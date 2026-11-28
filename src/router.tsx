@@ -165,6 +165,9 @@ const CountryHub = lazyPage(() =>
     default: module.CountryHub,
   })),
 );
+const CountryDecisionPack = lazyPage(() =>
+  import("./pages/CountryDecisionPack.js").then((module) => ({ default: module.CountryDecisionPack })),
+);
 const CountryCompare = lazyPage(() =>
   import("./pages/CountryCompare.js").then((module) => ({
     default: module.CountryCompare,
@@ -739,6 +742,10 @@ const router = createBrowserRouter([
             <CountryCompare />
           </Suspense>
         ),
+      },
+      {
+        path: "/countries/:slug/decision-pack",
+        element: <Suspense fallback={ROUTE_FALLBACK}><CountryDecisionPack /></Suspense>,
       },
       {
         path: "/countries/:slug",
