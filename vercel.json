@@ -68,6 +68,12 @@
       ]
     },
     {
+      "source": "/countries/:slug/decision-pack",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
@@ -99,6 +105,7 @@
   "rewrites": [
     { "source": "/ops", "destination": "/index.html" },
     { "source": "/monitor", "destination": "/index.html" },
+    { "source": "/countries/:slug/decision-pack", "destination": "/index.html" },
     { "source": "/regulators/:regulatorCode/compare", "destination": "/index.html" },
     { "source": "/regulators/:regulatorCode/actions", "destination": "/index.html" },
     { "source": "/regulators/:regulatorCode/analytics", "destination": "/index.html" },

@@ -1,8 +1,8 @@
 import { siteFetch } from "../utils/siteFetch.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Bookmark, Download, X } from "lucide-react";
-import { getCountryBySlug } from "../data/countries.js";
+import { ArrowLeft, Bookmark, ClipboardCheck, Download, X } from "lucide-react";
+import { countrySlug, getCountryBySlug } from "../data/countries.js";
 import { FATF_SOURCE_URL } from "../data/fatfStatus.js";
 import { buildCountryView, formatDate } from "../data/countryView.js";
 
@@ -92,6 +92,9 @@ export function CountryHub() {
           wraps. */}
       <div className="cx-ws__topbar">
         <div className="cx-ws__actions">
+          <Link className="cx-btn" to={`/countries/${countrySlug(country)}/decision-pack`}>
+            <ClipboardCheck size={14} aria-hidden="true" /> Build decision pack
+          </Link>
           <Link className="cx-btn" to="/developers#access">
             <Download size={14} /> API evidence exports
           </Link>
