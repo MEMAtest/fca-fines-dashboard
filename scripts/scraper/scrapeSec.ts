@@ -9,6 +9,8 @@ import {
   normalizeWhitespace,
 } from './lib/euFineHelpers.js';
 import { secSummaryParty } from './lib/secSummaryNames.js';
+import { secLedeParty } from './lib/secLedeNames.js';
+import { parseSecCivilPenaltyAmount } from './lib/secPenalty.js';
 import { assessEntityName, unnamedParty, UNNAMED_PARTY_CATEGORY } from './lib/entityName.js';
 import { confidentSecName, isPlaceLedInstitution } from './lib/secNames.js';
 import { runScraper } from './lib/runScraper.js';
@@ -105,7 +107,7 @@ function extractSecPageCount(html: string) {
   return highestPageIndex + 1;
 }
 
-function parseSecDetail(html: string): SecPressReleaseDetail {
+export function parseSecDetail(html: string): SecPressReleaseDetail {
   const $ = cheerio.load(html);
   const subtitle = normalizeWhitespace($('.field--name-field-sub-title').first().text()) || null;
   const bodyText = normalizeWhitespace($('.field--name-body').first().text());
@@ -389,12 +391,20 @@ async function enrichSecRelease(row: SecPressReleaseRow) {
       return null;
     }
 
-  const amount = parseSecMonetaryRelief(detail.bodyText);
+  // The amount is parsed from the FULL release body (the stored summary is cut at 500 characters). The legacy
+  // parser keeps its place in the content hash (identityAmount) so stored rows are updated, not duplicated; where
+  // it finds nothing, the civil-penalty parser supplies the amount.
+  const legacyAmount = parseSecMonetaryRelief(detail.bodyText);
+  const amount = legacyAmount ?? parseSecCivilPenaltyAmount(detail.bodyText);
   const summary = detail.subtitle
     ? `${detail.subtitle}. ${detail.bodyText.slice(0, 500)}`
     : detail.bodyText.slice(0, 500);
   // Headline first; when it only describes the party, a respondent named in an explicit position of the summary.
-  const named = extractSecNamedParty(row.title, detail.bodyText) ?? secSummaryParty(summary);
+  const fullText = detail.subtitle ? `${detail.subtitle}. ${detail.bodyText}` : detail.bodyText;
+  const named = extractSecNamedParty(row.title, detail.bodyText)
+    ?? secSummaryParty(summary)
+    ?? secLedeParty(row.title, fullText)?.name
+    ?? null;
   const secParty = { name: named ?? unnamedParty('SEC').name, named: named !== null };
 
   return buildEuFineRecord({
@@ -406,6 +416,7 @@ async function enrichSecRelease(row: SecPressReleaseRow) {
     identityFirm: legacyExtractSecPrimaryEntity(row.title),
     firmCategory: secParty.named ? 'Firm or Individual' : UNNAMED_PARTY_CATEGORY,
     amount,
+    identityAmount: legacyAmount,
     currency: 'USD',
     dateIssued: row.dateIssued,
     breachType: row.title,
@@ -418,6 +429,8 @@ async function enrichSecRelease(row: SecPressReleaseRow) {
       subtitle: detail.subtitle,
       resourceUrls: detail.resourceUrls,
       amount,
+      // Full release text: the 500 character summary dropped penalties and names that appear later.
+      bodyText: detail.bodyText,
     },
   });
   } catch (error) {
