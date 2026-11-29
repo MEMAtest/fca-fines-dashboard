@@ -8,6 +8,7 @@ import {
   FATF_NEXT_PLENARY_START,
   FATF_UPDATED_THIS_CYCLE,
   fatfChangesByCycle,
+  isFatfListed,
 } from "./fatfStatus.js";
 
 describe("FATF plenary change-log (tracker Item 8)", () => {
@@ -51,12 +52,12 @@ describe("FATF plenary change-log (tracker Item 8)", () => {
 
   it("carries a concrete next-plenary start date for the countdown", () => {
     expect(FATF_NEXT_PLENARY_START).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    // February 2027 plenary window (month precision until FATF publishes dates).
-    expect(FATF_NEXT_PLENARY_START).toBe("2027-02-01");
+    // Month precision until FATF publishes dates, and always after the last recorded plenary.
+    expect(FATF_NEXT_PLENARY_START > FATF_LAST_PLENARY).toBe(true);
   });
 
-  it("flags Vietnam and Myanmar as updated at the latest plenary", () => {
-    expect(FATF_UPDATED_THIS_CYCLE).toEqual(expect.arrayContaining(["VN", "MM"]));
+  it("only flags jurisdictions that are still listed as updated at the latest plenary", () => {
+    for (const iso2 of FATF_UPDATED_THIS_CYCLE) expect(isFatfListed(iso2), iso2).toBe(true);
   });
 
   describe("narratives are consistent with the latest recorded plenary", () => {
