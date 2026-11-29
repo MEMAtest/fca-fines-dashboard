@@ -22,8 +22,8 @@ mkdir -p "$(dirname "$LOG")"
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; }
 notify() {
   # Always log the message and what osascript said, so the log proves the notification was attempted.
-  osascript -e "display notification \"${1//\"/\'}\" with title \"RegActions FATF verify\" sound name \"Basso\"" >/dev/null 2>&1
-  log "NOTIFY (osascript rc=$?): $1"
+  local m="${1:0:200}"; osascript -e "display notification \"${m//\"/\'}\" with title \"RegActions FATF verify\" sound name \"Basso\"" >/dev/null 2>&1
+  log "NOTIFY (osascript rc=$?): $m"
 }
 cleanup() { rm -f "$OUT"; cd "$REPO" 2>/dev/null && git worktree remove --force "$WT" >/dev/null 2>&1; git -C "$REPO" branch -D "$BRANCH" >/dev/null 2>&1; }
 fail() { log "FAILED: $1"; notify "Failed: $1 (see ~/Library/Logs/regactions-fatf-verify.log)"; cleanup; exit 1; }
@@ -62,7 +62,7 @@ pr_wait_and_merge() { # $1 = PR url; returns 0 only if merged
 case $rc in
 0)
   if [ -z "$(git status --porcelain -- src scripts)" ]; then
-    log "SUCCESS: FATF lists in sync with the live FATF page; no evidence change, nothing to do"; cleanup; exit 0
+    log "SUCCESS${FIXTURE:+ (fixture)}: FATF lists in sync with the FATF page; no evidence change, nothing to do"; cleanup; exit 0
   fi
   [ -n "$FIXTURE" ] && { log "SUCCESS (fixture): in sync; would open an evidence-refresh PR"; cleanup; exit 0; }
   git add -A src scripts
@@ -78,6 +78,8 @@ case $rc in
   SUMMARY=$(grep '^FATF_SUMMARY:' "$OUT" | head -1 | sed 's/^FATF_SUMMARY: //')
   GUARDS=$(grep '^FATF_GUARDRAIL:' "$OUT" | sed 's/^FATF_GUARDRAIL: //' | paste -sd';' -)
   BODY=$(sed -n '/^FATF_PR_BODY_BEGIN/,/^FATF_PR_BODY_END/p' "$OUT" | sed '1d;$d')
+  NCH=$(echo "$SUMMARY" | tr ';' '\n' | wc -l | tr -d ' ')
+  SHORT="$NCH change(s), FATF $(echo "$SUMMARY" | sed -n 's/.*(FATF \(.*\))$/\1/p')"
   log "DRIFT: $SUMMARY${GUARDS:+ | GUARDRAILS: $GUARDS}"
   # The full suite, including the wording and score tests, on the regenerated files. Failures that already exist on
   # origin/main (EX63 lacks some local files and binaries) are subtracted, so only failures the update causes count.
@@ -106,22 +108,22 @@ Full test suite FAILED on the regenerated file, so this will not auto-merge. New
   fi
   rm -f "$OUT.after" "$OUT.base" "$OUT.new" .fatf-tests-after.json .fatf-tests-base.json
   if [ -n "$FIXTURE" ]; then
-    log "DRY RUN (fixture): would open a PR titled 'data(fatf): $SUMMARY'; body:\n$BODY"
-    if [ $rc -eq 5 ] || [ $trc -ne 0 ]; then notify "FATF drift needs a person: ${GUARDS:-see log} ($SUMMARY)"; else notify "FATF drift auto-update ready: $SUMMARY"; fi
+    log "DRY RUN (fixture): would open a PR titled 'data(fatf): update FATF lists ($SHORT)'; body:\n$BODY"
+    if [ $rc -eq 5 ] || [ $trc -ne 0 ]; then notify "FATF drift needs a person: ${GUARDS:-see log} ($SHORT)"; else notify "FATF drift auto-update ready: $SHORT"; fi
     log "RESULT (fixture): rc=$rc tests=$trc"
     cleanup; exit 0
   fi
   git add -A src scripts
-  git commit -qm "data(fatf): update FATF lists - $SUMMARY" >>"$LOG" 2>&1 || fail "commit"
+  git commit -qm "data(fatf): update FATF lists ($SHORT)" >>"$LOG" 2>&1 || fail "commit"
   git push -q origin "HEAD:$BRANCH" >>"$LOG" 2>&1 || fail "push"
-  PR=$(gh pr create --base main --head "$BRANCH" --title "data(fatf): update FATF lists - $SUMMARY" --body "$BODY" 2>>"$LOG" | tail -1)
+  PR=$(gh pr create --base main --head "$BRANCH" --title "data(fatf): update FATF lists ($SHORT)" --body "$BODY" 2>>"$LOG" | tail -1)
   [ -n "$PR" ] || fail "gh pr create"
   log "opened $PR"
   if [ $rc -eq 5 ] || [ $trc -ne 0 ]; then
     notify "FATF drift PR $PR NOT merged, needs a person: ${GUARDS:-see PR}"; log "STOPPED: $PR left open (${GUARDS})"; cleanup; exit 1
   fi
   if pr_wait_and_merge "$PR"; then
-    log "SUCCESS: FATF drift ($SUMMARY) auto-updated and merged $PR"; notify "FATF lists updated and merged: $SUMMARY"; cleanup; exit 0
+    log "SUCCESS: FATF drift ($SUMMARY) auto-updated and merged $PR"; notify "FATF lists updated and merged: $SHORT"; cleanup; exit 0
   fi
   notify "FATF drift PR $PR checks not green; left open"; cleanup; exit 1 ;;
 *)
