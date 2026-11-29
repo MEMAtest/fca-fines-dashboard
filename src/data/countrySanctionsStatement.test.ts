@@ -46,7 +46,9 @@ describe("domestic sanctions regimes data", () => {
     expect(getDomesticSanctionsRegime("AU")?.laws).toContain("Autonomous Sanctions Act 2011");
     expect(getDomesticSanctionsRegime("CH")?.laws).toContain("Embargo Act (EmbA)");
     expect(getDomesticSanctionsRegime("JP")?.laws).toContain("Foreign Exchange and Foreign Trade Act");
-    expect(getDomesticSanctionsRegime("NO")).toBeUndefined();
+    expect(getDomesticSanctionsRegime("NO")?.laws.join(" ")).toContain("sanksjonsloven");
+    expect(getDomesticSanctionsRegime("NO")?.sourceUrl).toBe("https://lovdata.no/dokument/NL/lov/2021-04-16-18");
+    expect(getDomesticSanctionsRegime("NO")?.listName).not.toMatch(/consolidated/i);
     expect(getDomesticSanctionsRegime("NG")).toBeUndefined();
     expect(domesticSanctionsCountries()).toContain("DE");
   });
