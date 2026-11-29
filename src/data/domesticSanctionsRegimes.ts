@@ -101,6 +101,14 @@ export const DOMESTIC_SANCTIONS_REGIMES: DomesticSanctionsRegime[] = [
     listUrl: "https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/economic_sanctions/list.html",
     reviewed: REVIEWED,
   },
+  {
+    iso2: ["NO"],
+    laws: ["Sanctions Act (sanksjonsloven) of 16 April 2021 No. 18"],
+    listName: "Annexes to Norway's sanctions regulations, published on Lovdata (designated persons are listed regulation by regulation)",
+    sourceUrl: "https://lovdata.no/dokument/NL/lov/2021-04-16-18",
+    listUrl: "https://lovdata.no/dokument/SF/forskrift/2014-08-15-1076",
+    reviewed: "2026-11-29",
+  },
 ];
 
 const BY_ISO2 = new Map<string, DomesticSanctionsRegime>();
