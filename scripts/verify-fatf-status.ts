@@ -12,12 +12,18 @@
  *
  * Exit codes: 0 = in sync · 1 = drift detected (update src/data/fatfStatus.ts) ·
  *             2 = could not obtain live list (manual check needed) ·
- *             3 = unexpected verifier error.
+ *             3 = unexpected verifier error ·
+ *             4 = drift, --update rewrote src/data/fatfStatus.ts, guardrails clear (auto-merge allowed after green tests + CI) ·
+ *             5 = drift, --update rewrote the file but a guardrail tripped (open a PR, do NOT merge).
+ *
+ * --update also prints FATF_PR_BODY_BEGIN ... FATF_PR_BODY_END and "FATF_GUARDRAIL:" lines for the Mac job.
  */
 
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { FATF_SOURCE_URL } from "../src/data/fatfStatus.js";
+import { applyFatfUpdate, buildPrBody, planFatfUpdate } from "./lib/fatfAutoUpdate.js";
+import { FATF_LAST_PLENARY } from "../src/data/fatfStatus.js";
 import {
   extractMentionedIso2,
   diffFatfStatus,
@@ -149,6 +155,7 @@ async function main(): Promise<void> {
     sourceUrl: FATF_SOURCE_URL,
     lane: source.lane,
     sha256,
+    pageText: source.text,
     liveBlack: [...liveBlack].sort(),
     liveGrey: [...liveGrey].sort(),
     diff,
@@ -161,6 +168,22 @@ async function main(): Promise<void> {
     const refreshed = refreshFatfVerificationMetadata(current, checkedAt.slice(0, 10), sha256);
     writeFileSync(statusPath, refreshed);
     console.log(`Refreshed FATF verification metadata in ${statusPath}.`);
+  }
+  if (!diff.inSync && process.argv.includes("--update")) {
+    const statusPath = "src/data/fatfStatus.ts";
+    const plan = planFatfUpdate(source.text, undefined, FATF_LAST_PLENARY);
+    if (!plan.plenary) {
+      console.error("FATF_GUARDRAIL: no plenary date found on the page; nothing written");
+      process.exit(1);
+    }
+    let next = applyFatfUpdate(readFileSync(statusPath, "utf8"), plan);
+    next = refreshFatfVerificationMetadata(next, checkedAt.slice(0, 10), sha256);
+    writeFileSync(statusPath, next);
+    console.log(`FATF_PR_BODY_BEGIN\n${buildPrBody(plan, FATF_SOURCE_URL, sha256, checkedAt.slice(0, 10))}\nFATF_PR_BODY_END`);
+    console.log(`FATF_SUMMARY: ${plan.changes.map((c) => `${c.iso2} ${c.from}->${c.to}`).join("; ") || "plenary date only"} (FATF ${plan.plenary})`);
+    for (const g of plan.guardrails) console.log(`FATF_GUARDRAIL: ${g}`);
+    console.log(`Rewrote ${statusPath} from the FATF page.`);
+    process.exit(plan.guardrails.length ? 5 : 4);
   }
   process.exit(diff.inSync ? 0 : 1);
 }
