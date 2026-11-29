@@ -13,6 +13,9 @@ import { secLedeParty } from './lib/secLedeNames.js';
 import { parseSecCivilPenaltyAmount } from './lib/secPenalty.js';
 import { assessEntityName, unnamedParty, UNNAMED_PARTY_CATEGORY } from './lib/entityName.js';
 import { confidentSecName, isPlaceLedInstitution } from './lib/secNames.js';
+import { alignSecRecordsToStored, type StoredSecIdentity } from './lib/secReleaseKey.js';
+import { getSqlClient } from '../../server/db.js';
+import { resolveConnectionString } from '../lib/dbTarget.js';
 import { runScraper } from './lib/runScraper.js';
 import { envInt, isBackfillRun, isoDateDaysAgo } from './lib/incrementalWindow.js';
 
@@ -508,7 +511,28 @@ export async function loadSecLiveRecords() {
     console.warn(`⚠️ ${rejectedCount} SEC enrichment(s) failed out of ${candidateRows.length} candidates`);
   }
 
-  return records;
+  return alignToStoredReleases(records);
+}
+
+/**
+ * The same release has been stored under several URL forms and hashes (title slugs, full re-ingests), and every form
+ * inserted another row. Records are re-pointed at the row already stored for their release so the upsert updates it.
+ */
+async function alignToStoredReleases<T extends { contentHash: string; sourceUrl: string; finalNoticeUrl: string | null }>(records: T[]): Promise<T[]> {
+  if (!resolveConnectionString()) return records;
+  try {
+    const stored = (await getSqlClient()(
+      `SELECT content_hash, source_url, final_notice_url, firm_category, amount, created_at FROM eu_fines WHERE regulator = 'SEC'`,
+      [],
+    )) as unknown as StoredSecIdentity[];
+    const aligned = alignSecRecordsToStored(records, stored);
+    const moved = aligned.filter((record, index) => record.contentHash !== records[index].contentHash).length;
+    if (moved > 0) console.log(`   Re-pointed ${moved} SEC record(s) at the row already stored for the same release`);
+    return aligned;
+  } catch (error) {
+    console.warn(`⚠️ Could not align SEC records to stored releases: ${error instanceof Error ? error.message : String(error)}`);
+    return records;
+  }
 }
 
 export async function main() {
