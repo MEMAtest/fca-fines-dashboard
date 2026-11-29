@@ -239,3 +239,17 @@ export function applyFatfUpdate(source: string, plan: FatfUpdatePlan): string {
   }
   return out;
 }
+
+/** Keep the pinned head-count assertions in countries.test.ts in step with the regenerated lists. */
+export function applyCountsToTest(testSource: string, black: number, grey: number, plenary: string): string {
+  const total = black + grey;
+  const label = plenaryLabel(plenary);
+  const a = /it\("has \d+ black-list and \d+ grey-list jurisdictions \([^)]*\)"/;
+  const b = /expect\(black\.length\)\.toBe\(\d+\);\n(\s*)expect\(grey\.length\)\.toBe\(\d+\);/;
+  const c = /it\("fatfListedIso2 returns all \d+ codes", \(\) => \{\n(\s*)expect\(fatfListedIso2\(\)\.length\)\.toBe\(\d+\);/;
+  if (!a.test(testSource) || !b.test(testSource) || !c.test(testSource)) throw new Error("could not find the FATF head-count assertions");
+  return testSource
+    .replace(a, `it("has ${black} black-list and ${grey} grey-list jurisdictions (${label} plenary)"`)
+    .replace(b, (_m, ws) => `expect(black.length).toBe(${black});\n${ws}expect(grey.length).toBe(${grey});`)
+    .replace(c, (_m, ws) => `it("fatfListedIso2 returns all ${total} codes", () => {\n${ws}expect(fatfListedIso2().length).toBe(${total});`);
+}

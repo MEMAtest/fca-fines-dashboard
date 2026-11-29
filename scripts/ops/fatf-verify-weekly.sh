@@ -79,17 +79,32 @@ case $rc in
   GUARDS=$(grep '^FATF_GUARDRAIL:' "$OUT" | sed 's/^FATF_GUARDRAIL: //' | paste -sd';' -)
   BODY=$(sed -n '/^FATF_PR_BODY_BEGIN/,/^FATF_PR_BODY_END/p' "$OUT" | sed '1d;$d')
   log "DRIFT: $SUMMARY${GUARDS:+ | GUARDRAILS: $GUARDS}"
-  # The full suite, including the wording and score tests, on the regenerated file.
-  ~/bin/rx bash -c 'npx vitest run' >"$OUT.tests" 2>&1; trc=$?
-  tail -12 "$OUT.tests" >> "$LOG"
+  # The full suite, including the wording and score tests, on the regenerated files. Failures that already exist on
+  # origin/main (EX63 lacks some local files and binaries) are subtracted, so only failures the update causes count.
+  failed_tests() { python3 -c 'import json,sys
+d=json.load(open(sys.argv[1]))
+for f in d["testResults"]:
+    for t in f["assertionResults"]:
+        if t["status"]=="failed": print(f["name"].split("/ws/",1)[-1].split("/",1)[-1]+" > "+t["fullName"])
+    if f["status"]=="failed" and not any(t["status"]=="failed" for t in f["assertionResults"]): print(f["name"]+" > suite failed to run")' "$1" | sort -u; }
+  ~/bin/rx bash -c 'npx vitest run --reporter=json --outputFile=.fatf-tests-after.json >/dev/null 2>&1; true'
+  failed_tests .fatf-tests-after.json > "$OUT.after"
+  if [ -s "$OUT.after" ]; then
+    git stash -q -- src scripts && ~/bin/rx bash -c 'npx vitest run --reporter=json --outputFile=.fatf-tests-base.json >/dev/null 2>&1; true'; git stash pop -q
+    failed_tests .fatf-tests-base.json > "$OUT.base"
+    comm -23 "$OUT.after" "$OUT.base" > "$OUT.new"
+  else : > "$OUT.new"; fi
+  log "tests: $(wc -l < "$OUT.after" | tr -d ' ') failing after the update, $(wc -l < "$OUT.new" | tr -d ' ') caused by it"
+  trc=0; [ -s "$OUT.new" ] && trc=1
+  [ $trc -ne 0 ] && head -8 "$OUT.new" >> "$LOG"
   if [ $trc -ne 0 ]; then
-    FAILED=$(grep -E "FAIL|✗|×" "$OUT.tests" | head -8 | paste -sd';' -)
+    FAILED=$(cut -c1-160 "$OUT.new" | head -8 | paste -sd';' -)
     BODY="$BODY
 
-Full test suite FAILED on the regenerated file, so this will not auto-merge: $FAILED"
+Full test suite FAILED on the regenerated file, so this will not auto-merge. New failures: $FAILED"
     GUARDS="${GUARDS:+$GUARDS; }full tests failed"
   fi
-  rm -f "$OUT.tests"
+  rm -f "$OUT.after" "$OUT.base" "$OUT.new" .fatf-tests-after.json .fatf-tests-base.json
   if [ -n "$FIXTURE" ]; then
     log "DRY RUN (fixture): would open a PR titled 'data(fatf): $SUMMARY'; body:\n$BODY"
     if [ $rc -eq 5 ] || [ $trc -ne 0 ]; then notify "FATF drift needs a person: ${GUARDS:-see log} ($SUMMARY)"; else notify "FATF drift auto-update ready: $SUMMARY"; fi

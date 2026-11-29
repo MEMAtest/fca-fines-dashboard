@@ -22,7 +22,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { FATF_SOURCE_URL } from "../src/data/fatfStatus.js";
-import { applyFatfUpdate, buildPrBody, planFatfUpdate } from "./lib/fatfAutoUpdate.js";
+import { applyCountsToTest, applyFatfUpdate, buildPrBody, planFatfUpdate } from "./lib/fatfAutoUpdate.js";
 import { FATF_LAST_PLENARY } from "../src/data/fatfStatus.js";
 import {
   extractMentionedIso2,
@@ -179,6 +179,8 @@ async function main(): Promise<void> {
     let next = applyFatfUpdate(readFileSync(statusPath, "utf8"), plan);
     next = refreshFatfVerificationMetadata(next, checkedAt.slice(0, 10), sha256);
     writeFileSync(statusPath, next);
+    const testPath = "src/data/countries.test.ts";
+    writeFileSync(testPath, applyCountsToTest(readFileSync(testPath, "utf8"), plan.black.length, plan.grey.length, plan.plenary));
     console.log(`FATF_PR_BODY_BEGIN\n${buildPrBody(plan, FATF_SOURCE_URL, sha256, checkedAt.slice(0, 10))}\nFATF_PR_BODY_END`);
     console.log(`FATF_SUMMARY: ${plan.changes.map((c) => `${c.iso2} ${c.from}->${c.to}`).join("; ") || "plenary date only"} (FATF ${plan.plenary})`);
     for (const g of plan.guardrails) console.log(`FATF_GUARDRAIL: ${g}`);
