@@ -275,7 +275,7 @@ jobs:
         id: fatf_lists
         run: |
           set +e
-          xvfb-run -a npm run country-risk:verify-fatf -- --write
+          npm run country-risk:verify-fatf -- --write
           exit_code=$?
           set -e
           case "$exit_code" in

@@ -77,8 +77,10 @@ export function planFatfUpdate(
   text: string,
   curated: FatfStatus[] = FATF_STATUS,
   currentPlenary: string,
+  /** Lists already read from another source (FinCEN); skips the page-text read and its cross-check. */
+  parsedOverride?: ParsedFatfPage,
 ): FatfUpdatePlan {
-  const page = parseFatfPage(text);
+  const page = parsedOverride ?? parseFatfPage(text);
   const guardrails: string[] = [];
 
   const resolve = (names: string[], label: string) => {
@@ -99,7 +101,7 @@ export function planFatfUpdate(
   for (const b of black) if (grey.has(b)) guardrails.push(`${b} appears on both lists`);
 
   // Cross-check the structured read against the older name-search read of the same page.
-  const idx = text.search(/jurisdictions?\s+under\s+increased\s+monitoring/i);
+  const idx = parsedOverride ? -1 : text.search(/jurisdictions?\s+under\s+increased\s+monitoring/i);
   if (idx >= 0) {
     const mb = extractMentionedIso2(text.slice(0, idx));
     const mg = extractMentionedIso2(text.slice(idx));
