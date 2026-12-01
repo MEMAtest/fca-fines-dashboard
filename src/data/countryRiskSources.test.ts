@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CPI_YEAR } from "./cpiData.js";
-import { COUNTRY_RISK_SOURCES, countryRiskSourcesAsOf, countryRiskSourcesForMethodology } from "./countryRiskSources.js";
+import { COUNTRY_RISK_SOURCES, FATF_PLENARY_GRACE_WEEKS, countryRiskSourcesAsOf, countryRiskSourcesForMethodology, fatfListsCurrentBetweenPlenaries } from "./countryRiskSources.js";
+import { FATF_NEXT_PLENARY_START, FATF_VERIFIED_AT } from "./fatfStatus.js";
 
 describe("country-risk source registry", () => {
   it("keeps Transparency International CPI outside the scored core", () => {
@@ -23,6 +24,17 @@ describe("country-risk source registry", () => {
     expect(future.find((source) => source.id === "fatf-assessments")?.state).toBe("stale");
     expect(future.find((source) => source.id === "world-bank-wgi")?.state).toBe("stale");
     expect(future.find((source) => source.id === "sanctions-regimes")?.state).toBe("stale");
+  });
+
+  it("keeps the FATF lists current between plenaries and stale once a plenary passes unchecked", () => {
+    const state = (d: string) => countryRiskSourcesAsOf(new Date(d)).find((source) => source.id === "fatf-lists")?.state;
+    const nextStart = new Date(FATF_NEXT_PLENARY_START).getTime();
+    const day = (offset: number) => new Date(nextStart + offset * 86_400_000).toISOString();
+    expect(state(FATF_VERIFIED_AT)).toBe("current");
+    expect(state(day(-1))).toBe("current"); // weeks after the last check, still before the next plenary
+    expect(state(day(FATF_PLENARY_GRACE_WEEKS * 7 - 1))).toBe("current"); // next plenary passed, FinCEN not yet published
+    expect(state(day(FATF_PLENARY_GRACE_WEEKS * 7 + 2))).toBe("stale"); // nothing verified within the grace
+    expect(fatfListsCurrentBetweenPlenaries("2020-01-01", new Date(FATF_VERIFIED_AT))).toBe(false); // checked before our plenary
   });
 
   it("marks FATF listing and sanctions as overlays only in v3 metadata", () => {

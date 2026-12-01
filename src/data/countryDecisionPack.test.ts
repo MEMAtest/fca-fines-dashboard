@@ -39,7 +39,7 @@ describe("country decision pack evidence", () => {
   });
 
   it("never treats an expired capture as clearance or quietly drops its retained legal references", () => {
-    const later = new Date("2027-01-18T12:00:00Z");
+    const later = new Date("2027-06-01T12:00:00Z");
     const evidence = buildCountryDecisionPackEvidence("IR", later);
     expect(evidence.fatfTreatment).toMatch(/Retained evidence only.*countermeasures/);
     expect(evidence.sanctionsTreatment).toContain("Do not infer the absence");
