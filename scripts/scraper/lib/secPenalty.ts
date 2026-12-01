@@ -26,7 +26,7 @@ const PENALTY_THEN_AMOUNT = new RegExp(String.raw`penalt(?:y|ies)(?: (?:of|total
 
 /** Wording near the figure that shows it is not an imposed penalty. */
 const NOT_IMPOSED =
-  /\b(?:seek|seeks|seeking|sought|will seek|asks?|asked|requests?|requested|alleges?|could|may be|may face|can be|would|potential(?:ly)?|maximum|up to|per violation|each violation|per day|statutory|faces?|to be determined|will be determined|waived|waive|deemed (?:satisfied|paid)|offset|previously|prior|earlier)\b|\bIn (?:an? )?(?:[A-Z][a-z]+ )?(?:19|20)\d\d\b/i;
+  /\b(?:seek|seeks|seeking|sought|will seek|asks?|asked|requests?|requested|alleges?|could|may be|may face|can be|would|potential(?:ly)?|maximum|up to|per violation|each violation|per day|statutory|faces?|to be determined|will be determined|waived|waive|deemed (?:satisfied|paid)|offset|previously|prior|earlier)\b|\bIn (?:an? )?(?:[A-Z][a-z]+ )?(?:19|20)\d\d\b|\bhave resulted in\b|\bhas resulted in\b|\bExamples? of\b|\bCases? Enforcing\b|\bin parallel\b|\bLabor Department\b|\bDepartment of Labor\b/i;
 /** Penalties paid to someone other than the SEC. */
 const OTHER_AGENCY =
   /\b(?:DOJ|Department of Justice|Justice Department|U\.S\. Attorney|CFTC|Commodity Futures|FINRA|Federal Reserve|Office of the Comptroller|FDIC|CFPB|OFAC|FinCEN|Financial Conduct Authority|Bank of England|BaFin|criminal (?:fine|penalt)|state regulators?|attorneys? general|NYAG|NYDFS|Department of Financial Services|foreign (?:authorit|regulator|government)|(?:Brazilian|Dutch|Swiss|German|French|Canadian|British|Australian|Mexican|U\.K\.|UK) (?:authorit|regulator|government|ministry))/i;
@@ -79,7 +79,20 @@ const UNPINNED = /penalt(?:y|ies),? (?:ranging|varying|between)\b|\bpenalt(?:y|i
 const LOWER_BOUND = /\b(?:more than|over|at least)\s*$/i;
 const MERGED_AFTER = /^\s*,?\s*(?:and |plus |as well as )?(?:disgorgement|prejudgment|pre-judgment|interest|restitution|forfeiture|reimbursement)/i;
 const MERGED_BEFORE = /(?:disgorgement|prejudgment interest|interest|restitution|forfeiture|relief)(?:,| and|, and| plus| or)?\s+(?:(?:a|an|the)\s+)?(?:(?:civil|monetary)\s+)?$/i;
+/** "$11.5 million in disgorgement, $1.1 million in prejudgment interest, and a penalty of $14 million": every relief item carries its own figure. */
+const ITEMISED_BEFORE = /(?:\$\s?[\d,.]+(?:\s*(?:million|billion|thousand))?\s+in\s+(?:disgorgement|prejudgment|pre-judgment|interest|restitution|forfeiture)|(?:disgorgement|prejudgment interest|pre-judgment interest|restitution|forfeiture)(?: and (?:prejudgment|pre-judgment) interest)?,? (?:of|totaling|totalling|in the amount of) \$\s?[\d,.]+)/i;
 const DEFINITE_REF = /\b(?:the|that|this|such|said|same)\s+(?:approximately |about |nearly |more than |over )?$/i;
+
+function restatesLede(all: Array<{ amount: number; sentence: string; sentenceIndex: number; total: boolean }>): boolean {
+  const dupes = [...new Set(all.filter((m) => all.filter((o) => o.amount === m.amount && o.sentenceIndex !== m.sentenceIndex).length > 0).map((m) => m.amount))];
+  if (dupes.length === 0) return false;
+  return dupes.every((amount) => {
+    const same = all.filter((m) => m.amount === amount).sort((a, b) => a.sentenceIndex - b.sentenceIndex);
+    const sentenceCount = new Set(same.map((m) => m.sentenceIndex)).size;
+    return same[0].sentenceIndex <= 2 && sentenceCount === 2
+      && !same.some((m) => /\b(?:each|respectively|both|separate|second|additional|another)\b/i.test(m.sentence));
+  });
+}
 
 export function parseSecCivilPenalties(bodyText: string | null | undefined): SecPenaltyResult {
   const result: SecPenaltyResult = { amount: null, mentions: [], rejected: [] };
@@ -115,7 +128,7 @@ export function parseSecCivilPenalties(bodyText: string | null | undefined): Sec
       const around = sentence.slice(Math.max(0, f.start - 25), f.end + 25);
       const each = /\beach\b/i.test(around) && f.amounts.length === 1 && !TOTAL_WORDING.test(around);
       if (f.kind === 'A' && MERGED_AFTER.test(sentence.slice(f.end)) && !/^\s*,?\s*(?:and |plus |as well as )?[a-z -]{3,40}(?:of|totaling|totalling|in the amount of)\s+(?:approximately |about )?\$/i.test(sentence.slice(f.end))) return ambiguous(`penalty merged with other relief: ${sentence.slice(0, 160)}`);
-      if (f.kind === 'B' && MERGED_BEFORE.test(sentence.slice(Math.max(0, f.penaltyAt - 40), f.penaltyAt))) return ambiguous(`penalty merged with other relief: ${sentence.slice(0, 160)}`);
+      if (f.kind === 'B' && MERGED_BEFORE.test(sentence.slice(Math.max(0, f.penaltyAt - 40), f.penaltyAt)) && !(/^penalt(?:y|ies) (?:of|in the amount of)\b/i.test(sentence.slice(f.start)) && ITEMISED_BEFORE.test(sentence.slice(Math.max(0, f.penaltyAt - 160), f.penaltyAt)))) return ambiguous(`penalty merged with other relief: ${sentence.slice(0, 160)}`);
       const lower = LOWER_BOUND.test(f.approx);
       const total = f.amounts.length === 1 && TOTAL_WORDING.test(sentence.slice(Math.max(0, f.start - 40), f.end));
       for (const amount of f.amounts) raw.push({ amount, sentence, total, sentenceIndex, each, definite, lower });
@@ -159,6 +172,10 @@ export function parseSecCivilPenalties(bodyText: string | null | undefined): Sec
   const each = all.find((m) => m.each);
   if (each) return ambiguous(`"each" penalty, number of payers unknown: ${each.sentence.slice(0, 160)}`);
   // The same figure in two sentences is either one restated penalty or two equal ones; only trust it when both readings agree.
+  // Exception: the headline sentence states the penalty and a later sentence restates it for the same payer
+  // ("will pay a $15 million civil penalty" ... "agreed to ... pay a $15 million civil penalty"). Only when the
+  // first statement is in the lede (first three sentences), nothing says "each"/"respectively", and one payer is implied.
+  if (sumOf(restated) !== sumOf(all) && restatesLede(all)) { result.amount = sumOf(restated); return result; }
   if (sumOf(restated) !== sumOf(all)) return ambiguous(`equal penalties in separate sentences (restated or separate): ${sumOf(restated)} vs ${sumOf(all)}`);
   result.amount = sumOf(restated);
   return result;

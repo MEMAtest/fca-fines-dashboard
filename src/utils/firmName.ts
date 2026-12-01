@@ -276,10 +276,53 @@ export function displayFirmName(raw: string | null | undefined): string {
   return cleanDisplayText(raw).replace(/[\s.,;:–-]+$/u, "").trim();
 }
 
+const COUNT_WORDS: Record<string, number> = {
+  two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+  thirty: 30, forty: 40, fifty: 50,
+};
+const TENS = new Set(["twenty", "thirty", "forty", "fifty"]);
+const GROUP_NOUN = "(?:firms|companies|advisers|advisors|broker-dealers|brokerages|agencies|banks|issuers)";
+const SWEEP_TOPICS: Array<[RegExp, string]> = [
+  [/record-?keeping/i, "recordkeeping sweep"],
+  [/short[- ]sell/i, "short-selling sweep"],
+  [/marketing rule/i, "marketing-rule sweep"],
+  [/form crs/i, "Form CRS sweep"],
+  [/custody rule/i, "custody-rule sweep"],
+  [/municipal/i, "municipal-bond sweep"],
+  [/whistleblower/i, "whistleblower-rule sweep"],
+  [/(?:late|beneficial ownership|form 13|form nt|13f)/i, "late-filings sweep"],
+];
+
+/**
+ * Plain label for a release that charges a group of firms ("Twenty-Six Firms to Pay More Than $390 Million
+ * Combined ...", "SEC Charges 11 Wall Street Firms with Widespread Recordkeeping Failures"):
+ * "26 firms (recordkeeping sweep)". Null when the headline does not start with a count of firms.
+ */
+export function multiFirmLabel(headline: string): string | null {
+  const text = headline.replace(/\s+/g, " ").trim();
+  const lead = text.replace(/^SEC\s+(?:Charges|Sanctions|Orders|Announces\s+Charges\s+Against|Files\s+Settled\s+Charges\s+Against)\s+(?:an\s+Additional\s+|Additional\s+)?/i, "");
+  const m = lead.match(new RegExp(`^(\\d{1,3}|[A-Za-z]+(?:-[A-Za-z]+)?)\\s+((?:[A-Za-z.\u2019'-]+\\s+){0,3}?${GROUP_NOUN})\\b`, "i"));
+  if (!m) return null;
+  const word = m[1].toLowerCase();
+  let count = Number(word);
+  if (!Number.isFinite(count)) {
+    const [head, tail] = word.split("-");
+    count = COUNT_WORDS[head] ?? NaN;
+    if (tail) count = TENS.has(head) && COUNT_WORDS[tail] && COUNT_WORDS[tail] < 10 ? count + COUNT_WORDS[tail] : NaN;
+  }
+  if (!Number.isFinite(count) || count < 2) return null;
+  const noun = m[2].replace(/\bWall Street\b/i, "Wall Street").split(" ").map((w) => (w === "Wall" || w === "Street" ? w : w.toLowerCase())).join(" ");
+  const topic = SWEEP_TOPICS.find(([re]) => re.test(text))?.[1] ?? "multi-party action";
+  return `${count} ${noun} (${topic})`;
+}
+
 /**
  * Name to show for a record. A release that names no party is stored with
  * firm_category 'Unnamed party' and an "Unnamed party (REG)" placeholder; record views show the
- * release headline instead. Stored data and ranking exclusions are unchanged.
+ * release headline instead, except that a release charging a group of firms gets a short multi-party
+ * label ("26 firms (recordkeeping sweep)") because its headline is a sentence. Stored data and ranking
+ * exclusions are unchanged.
  */
 export function displayPartyName(
   firm: unknown,
@@ -288,6 +331,6 @@ export function displayPartyName(
 ): { name: string; fromHeadline: boolean } {
   const name = String(firm ?? "");
   const headline = typeof breachType === "string" ? breachType.trim() : "";
-  if (category === "Unnamed party" && headline) return { name: headline, fromHeadline: true };
+  if (category === "Unnamed party" && headline) return { name: multiFirmLabel(headline) ?? headline, fromHeadline: true };
   return { name, fromHeadline: false };
 }
