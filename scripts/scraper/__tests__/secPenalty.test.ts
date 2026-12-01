@@ -92,3 +92,26 @@ describe('proposeFromRelease: whole page', () => {
     expect(proposeFromRelease({ breach_type: 'SEC Charges X', firm_category: 'Firm or Individual', amount: null }, html).amount).toBeNull();
   });
 });
+
+describe('itemised relief, restated lede figures and boilerplate (2026-12 residual review)', () => {
+  const cases: Array<[string, string, number | null]> = [
+    // each relief item carries its own figure, so "a penalty of $14 million" is separate
+    ['2012-76', 'The order requires UBS Puerto Rico to pay $11.5 million in disgorgement, $1.1 million in prejudgment interest, and a penalty of $14 million.', 14_000_000],
+    ['2018-174', 'Without admitting or denying the findings, Sanofi agreed to a cease-and-desist order and to pay $17.5 million in disgorgement, $2.7 million in prejudgment interest, and a civil penalty of $5 million.', 5_000_000],
+    // the lede states the penalty and the order restates it for the same payer: one penalty, not two
+    ['2023-46', 'The company has agreed to pay a $15 million civil penalty to settle the SEC’s charges. Rio Tinto consented to the SEC’s order. Rio Tinto agreed to pay a $15 million civil penalty.', 15_000_000],
+    // pure boilerplate about other cases is not this release’s penalty
+    ['2013-95', 'NASDAQ has agreed to settle the SEC’s charges by paying a $10 million penalty. These enforcement actions have resulted in more than $1.98 billion in penalties, disgorgement, and other monetary relief for investors.', 10_000_000],
+  ];
+  it.each(cases)('%s', (_id, text, expected) => {
+    expect(parseSecCivilPenaltyAmount(text)).toBe(expected);
+  });
+
+  it('still refuses a single merged figure', () => {
+    expect(parseSecCivilPenaltyAmount('To settle the SEC’s charges, the two Kraken entities agreed to pay $30 million in disgorgement, prejudgment interest, and civil penalties.')).toBeNull();
+  });
+
+  it('does not count another agency or parallel actions', () => {
+    expect(parseSecCivilPenaltyAmount('Interactive Brokers will pay an $11.5 million penalty to settle charges. In parallel actions, FINRA and the CFTC announced penalties of $15 million and $11.5 million, respectively.')).toBe(11_500_000);
+  });
+});

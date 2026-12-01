@@ -1,0 +1,777 @@
+[
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-25",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-25: USD 30 million is one figure for disgorgement, prejudgment interest and penalties; no separate penalty is stated."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-46",
+  "penaltyUsd": 15000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-46: civil penalty USD 15 million (stated twice; stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-222",
+  "penaltyUsd": 7800000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-222: penalty USD 7.8 million; the 2013 case in the release is earlier."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-76htm",
+  "penaltyUsd": 10000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-76htm: penalty USD 10 million; disgorgement USD 14.25 million and interest USD 3.98 million excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-196htm",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-196htm: only disgorgement USD 10.56 million and prejudgment interest USD 2.57 million are ordered; no penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-81htm",
+  "penaltyUsd": 14000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-81htm: penalty USD 14 million; disgorgement USD 11.5 million and interest USD 1.1 million excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-174",
+  "penaltyUsd": 5000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-174: civil penalty USD 5 million; disgorgement USD 17.5 million and interest USD 2.7 million excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-192",
+  "penaltyUsd": 12500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-192: penalty USD 12.5 million (stored figure double-counted it; other cases listed in the release are earlier)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2020-178",
+  "penaltyUsd": 11500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2020-178: SEC penalty USD 11.5 million; the FINRA and CFTC penalties are other agencies."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-160",
+  "penaltyUsd": 6500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-160: SEC civil penalty USD 6.5 million; disgorgement USD 400,000, interest, and the DOJ and FINRA amounts excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-151",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-151: SEC amount is USD 9.4 million disgorgement and interest; the USD 12.75 million penalty is DOJ."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-13",
+  "penaltyUsd": 2000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-13: two SEC penalties of USD 1 million (disclosure and cross-trading); Labor Department penalties and client distributions excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-129",
+  "penaltyUsd": 10000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-129: penalty USD 10 million (stored figure double-counted it); the UBS case is earlier."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-226",
+  "penaltyUsd": 40000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-226: Musk and Tesla each pay a separate USD 20 million penalty (USD 40 million in total)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-114",
+  "penaltyUsd": 10000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-114: penalty USD 10 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-73",
+  "penaltyUsd": 4800000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-73: civil penalty USD 4.8 million; disgorgement USD 4.1 million and interest USD 760,000 excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-212",
+  "penaltyUsd": 19000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-212: penalty USD 19 million."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-195",
+  "penaltyUsd": 3032698.36,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-195: sum of the 18 firm penalties listed in the release; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-80",
+  "penaltyUsd": 9000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-80: civil penalty USD 9 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-208",
+  "penaltyUsd": 11585000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-208: penalties USD 5.15 million, USD 515,000 and 37 x USD 160,000 = USD 11.585 million, the total the release states."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-221",
+  "penaltyUsd": 5000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-221: civil penalty USD 5 million; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-101",
+  "penaltyUsd": 8000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-101: civil penalty USD 8 million; the individuals' case is litigated, no penalty imposed."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-105",
+  "penaltyUsd": 5200000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-105: penalty about USD 5.2 million; USD 10.5 million disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-147",
+  "penaltyUsd": 3000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-147: penalties of USD 2 million (Harvest) and USD 1 million (Merrill); disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2019-183",
+  "penaltyUsd": 16100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2019-183: civil penalties USD 15 million (Nissan), USD 1 million (Ghosn), USD 100,000 (Kelly)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-31",
+  "penaltyUsd": 17000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-31: penalty USD 17 million; the USD 15 million penalty in the release is a 2019 case."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2021-266",
+  "penaltyUsd": 4500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2021-266: penalty USD 4.5 million; the USD 5.4 million repaid to clients is excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2013-182",
+  "penaltyUsd": 4234092.98,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2013-182: sum of the 22 firm penalties listed in the release; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-48",
+  "penaltyUsd": 4200000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-48: SEC penalty USD 4.2 million; USD 9.8 million is the DOJ agreement."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2019-143",
+  "penaltyUsd": 7000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2019-143: penalty USD 7 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-192",
+  "penaltyUsd": 7000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-192: penalty USD 7 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-199",
+  "penaltyUsd": 6750000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-199: civil penalty USD 6.75 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2021-145",
+  "penaltyUsd": 250000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2021-145: penalties of USD 125,000 each for two executives; disgorgement USD 12.85 million excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-147",
+  "penaltyUsd": 2850000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-147: penalty USD 2.85 million; disgorgement USD 1.8 million and interest USD 350,000 excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-101",
+  "penaltyUsd": 12525000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-101: civil penalties USD 12.5 million (company) and USD 25,000 (general counsel); five employees' penalties are only given as a range and are not counted."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2020-211",
+  "penaltyUsd": 6100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2020-211: penalty USD 6.1 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2017-62",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2017-62: USD 12 million is a single figure for disgorgement and penalties; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-126",
+  "penaltyUsd": 11000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-126: company penalty USD 11 million; the executive's USD 1 million combines penalties, disgorgement and interest and is not counted."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-42",
+  "penaltyUsd": 1950000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-42: SEC penalties USD 1.95 million; the USD 2 million CFTC penalty and disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2019-164",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2019-164: one figure for disgorgement, interest and civil penalty; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2020-109",
+  "penaltyUsd": 5000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2020-109: penalty USD 5 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-174",
+  "penaltyUsd": 1110000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-174: itemised penalties: 8 firm groups x USD 125 million, 2 x USD 50 million, 1 x USD 10 million = USD 1.11 billion (release: more than USD 1.1 billion)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2020-48",
+  "penaltyUsd": 2500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2020-48: civil penalty USD 2.5 million; disgorgement USD 5.4 million and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2017-33",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2017-33: one total for disgorgement, interest and penalties; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-209",
+  "penaltyUsd": 4000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-209: penalty USD 4 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-197htm",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-197htm: penalties only given approximately (\"nearly USD 1.9 million\") alongside disgorgement; not pinned."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-133htm",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-133htm: SEC amount is disgorgement and interest only; the USD 2.22 million penalty is DOJ."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-44",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-44: six salespeople's penalties are only given as a range; the release does not pin the total."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-124",
+  "penaltyUsd": 3600000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-124: penalty USD 3.6 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-50",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-50: penalties only given as \"approximately USD 1 million\" across many parties."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-34",
+  "penaltyUsd": 800000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-34: penalties USD 700,000 (adviser) and USD 100,000 (individual); repayment to funds excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-163",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-163: one combined figure for disgorgement, interest and penalty; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-204",
+  "penaltyUsd": 1000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-204: civil penalties USD 500,000 each for two individuals; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-125",
+  "penaltyUsd": 400000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-125: penalties USD 200,000 each for two individuals; disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2021-113",
+  "penaltyUsd": 2750000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2021-113: penalty USD 2.75 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-198",
+  "penaltyUsd": 4000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-198: SeaWorld penalty USD 4 million; the former CEO's amount combines penalty and disgorgement and is not counted."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-239",
+  "penaltyUsd": 915636.23,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-239: sum of the six firm penalties listed in the release; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-221",
+  "penaltyUsd": 2540000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-221: penalties USD 2.5 million (company), USD 30,000 and USD 10,000 (executives)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-127",
+  "penaltyUsd": 2500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-127: civil penalty USD 2.5 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2020-281",
+  "penaltyUsd": 2500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2020-281: civil penalty USD 2.5 million (settled action against Stumpf; the case against Tolstedt is litigated)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-256",
+  "penaltyUsd": 5200000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-256: penalties USD 5 million (company) and USD 100,000 each for two executives."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-94",
+  "penaltyUsd": 1750000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-94: penalties USD 1.4 million (company), USD 200,000, USD 75,000 and USD 75,000 (executives); disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-50",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-50: penalties of many respondents are mixed with disgorgement and not all stated."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-71htm",
+  "penaltyUsd": 500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-71htm: penalties USD 250,000 each for two individuals; disgorgement USD 4.3 million excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-18",
+  "penaltyUsd": 2200000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-18: penalties USD 1.5 million, 300,000, 250,000 and 150,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2019-197",
+  "penaltyUsd": 1620000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2019-197: civil penalties USD 1.5 million (company) and USD 120,000 (former CEO); disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-183",
+  "penaltyUsd": 1000000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-183: penalty USD 1,000,000; the USD 1.26 million headline includes disgorgement and interest."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2021-229",
+  "penaltyUsd": 2500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2021-229: penalty USD 2.5 million (partly offset by a CFTC payment, so the SEC figure is the stated penalty)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-247",
+  "penaltyUsd": 3085000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-247: penalties USD 2.75 million, 120,000, 120,000, 70,000 and 25,000; disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-78-sec-charges-former-morgan-stanley-executive-fcpa-violations-investment-adviser-fraud",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-78-sec-charges-former-morgan-stanley-executive-fcpa-violations-investment-adviser-fraud: only disgorgement of USD 254,589 and a real-estate interest are ordered; no penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-164",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-164: USD 70 million is not broken down into penalty and other relief; the USD 3.4 million is a payment to Brazilian authorities."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-24",
+  "penaltyUsd": 1125000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-24: penalties USD 1 million (company), 75,000 and 50,000 (executives); disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-86",
+  "penaltyUsd": 1500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-86: penalty USD 1.5 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-180",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-180: one figure for civil penalties, disgorgement and interest; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-122",
+  "penaltyUsd": 1500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-122: civil penalty USD 1.5 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-167",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-167: many respondents with repeated and approximate figures; the release does not pin the penalty total."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-170",
+  "penaltyUsd": 1100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-170: civil penalty USD 1.1 million; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-34",
+  "penaltyUsd": 1115000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-34: penalty USD 1,115,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-296",
+  "penaltyUsd": 850000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-296: penalties USD 100,000, 500,000, 150,000 and 100,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-142-sec-charges-chicago-based-consulting-firm-executives-accounting-violations",
+  "penaltyUsd": 1100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-142-sec-charges-chicago-based-consulting-firm-executives-accounting-violations: penalties USD 1 million (company), 50,000 and 50,000 (two individuals); disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-142htm",
+  "penaltyUsd": 1100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-142htm: penalties USD 1 million (company), 50,000 and 50,000 (two individuals); disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-280",
+  "penaltyUsd": 369534,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-280: penalties of USD 184,767 each for two individuals; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-134",
+  "penaltyUsd": 1250000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-134: penalty USD 1.25 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-140",
+  "penaltyUsd": 1250000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-140: penalty USD 1.25 million (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-184",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-184: six penalties include \"each pay USD 150,000\" for an unstated number of respondents."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-102",
+  "penaltyUsd": 1950000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-102: penalties USD 1.9 million (firm), 30,000 and 20,000 (partners)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-175",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-175: one figure for penalties, disgorgement and interest; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-267htm",
+  "penaltyUsd": 500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-267htm: penalties USD 450,000 (Aladdin entities) and USD 50,000 (executive); disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-267htm-sec-charges-connecticut-based-adviser-skin-game-misstatements-about-cdos",
+  "penaltyUsd": 500000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-267htm-sec-charges-connecticut-based-adviser-skin-game-misstatements-about-cdos: penalties USD 450,000 (Aladdin entities) and USD 50,000 (executive); disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-200",
+  "penaltyUsd": 800000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-200: penalty USD 800,000 (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-146htm",
+  "penaltyUsd": 539011.93,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-146htm: penalties USD 464,011.93, 50,000 and 25,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-302",
+  "penaltyUsd": 1590000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-302: penalties USD 1.5 million (firm), 3 x 25,000 and 15,000 (accountants)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-216",
+  "penaltyUsd": 750000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-216: penalty USD 750,000 (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-238",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-238: one figure for disgorgement, interest and civil penalties; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2020-226",
+  "penaltyUsd": 6615000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2020-226: civil penalties USD 5 million, 70,000, 45,000 and 1.5 million across the companies and executives."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-41htm",
+  "penaltyUsd": 267979,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-41htm: penalties USD 251,392 and 16,587; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-94",
+  "penaltyUsd": 125000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-94: civil penalty USD 125,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-168htm",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-168htm: penalty \"to be determined\"; stored amount is disgorgement and interest."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-221",
+  "penaltyUsd": 494836,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-221: CFO penalty USD 494,836; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-180htm",
+  "penaltyUsd": 200000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-180htm: penalties USD 100,000 (Focus Point), 50,000 each for two others; USD 900,000 disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-180htm-sec-charges-oregon-based-investment-adviser-failing-disclose-revenue-sharing-payments",
+  "penaltyUsd": 200000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-180htm-sec-charges-oregon-based-investment-adviser-failing-disclose-revenue-sharing-payments: penalties USD 100,000 (Focus Point), 50,000 each for two others; USD 900,000 disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-78",
+  "penaltyUsd": 330000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-78: penalties USD 300,000 (initial decision), 15,000 and 15,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-88",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-88: one figure for disgorgement, interest and civil penalties; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-97",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-97: six executives plus the company; the release does not pin every penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-179",
+  "penaltyUsd": 910000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-179: penalties USD 700,000 (company), 150,000, 30,000 and 30,000."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-7",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-7: outside directors' penalties are \"each USD 100,000\" with the number not stated."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2019-135",
+  "penaltyUsd": 100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2019-135: SEC civil penalty USD 100,000; the CFTC penalty is another agency."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-237",
+  "penaltyUsd": 750000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-237: penalties of USD 375,000 each for two affiliates; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-184",
+  "penaltyUsd": 925000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-184: penalties USD 500,000, 100,000, 75,000 and 250,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-266",
+  "penaltyUsd": 125000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-266: penalties USD 50,000, 50,000 and 25,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-166",
+  "penaltyUsd": 249152.5,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-166: penalties of four individuals totalling USD 249,152.50; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-274",
+  "penaltyUsd": 100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-274: penalties of USD 25,000 each for four lawyers; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-36",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-36: one total for disgorgement, interest and civil penalties; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-20",
+  "penaltyUsd": 220000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-20: penalties USD 150,000 and 70,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-179",
+  "penaltyUsd": 104000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-179: penalties USD 52,000 each for two executives; disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2019-104",
+  "penaltyUsd": 253881,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2019-104: civil penalty USD 253,881; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-199",
+  "penaltyUsd": 20350000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-199: penalties USD 20 million (company) and 250,000 (executive), the release states more than USD 20 million."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-90",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-90: main respondents' amounts combine penalty with disgorgement."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-185",
+  "penaltyUsd": 90000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-185: penalties USD 45,000 each for two owners; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-59",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-59: one total for disgorgement, interest and penalties; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2021-206",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2021-206: penalty \"to be determined\"; stored amount is disgorgement."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-196",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-196: firm figure combines disgorgement, interest and penalties."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-145",
+  "penaltyUsd": 327532,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-145: civil penalties of USD 163,766 each for the two companies; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-234",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-234: one total for disgorgement, interest and civil penalties; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-82htm",
+  "penaltyUsd": 415000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-82htm: penalties of USD 185,000, 100,000, 7,500 and three others totalling USD 122,500; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2023-64",
+  "penaltyUsd": 165800,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2023-64: penalties USD 79,200 + 6,600 + 80,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-37",
+  "penaltyUsd": 100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-37: penalties USD 25,000 each for two individuals and USD 50,000 for First Southwest; disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-11",
+  "penaltyUsd": 100000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-11: penalty USD 100,000 (stored figure double-counted it)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-148",
+  "penaltyUsd": 3866000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-148: sum of the 25 penalties listed in the release (more than USD 3.8 million)."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2021-125",
+  "penaltyUsd": 154434,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2021-125: penalty USD 154,434; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2020-135",
+  "penaltyUsd": 10375000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2020-135: penalties USD 10.3 million (company) and USD 75,000 (former CFO); disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-270htm",
+  "penaltyUsd": 375000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-270htm: penalties USD 125,000, 130,000 and 120,000; clawback excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2017-229",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2017-229: main respondent's figure combines disgorgement, interest and penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2013-189",
+  "penaltyUsd": 120635,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2013-189: penalty USD 120,635; the USD 92.8 million penalty belongs to another defendant."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2014-273",
+  "penaltyUsd": 10000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2014-273: penalty USD 10,000; disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-214",
+  "penaltyUsd": 2712931,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-214: penalties USD 2,582,931 (Artis) and USD 130,000 (supervisor); disgorgement and interest excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-191",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-191: the company and executive were not fined; the release states no SEC penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-181htm",
+  "penaltyUsd": 200000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-181htm: penalties USD 100,000 (company) and 50,000 each for two individuals."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-48",
+  "penaltyUsd": 2870000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-48: penalties USD 2.8 million, 50,000 and 20,000; one individual's combined figure is not counted."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2020-207",
+  "penaltyUsd": 150000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2020-207: penalties USD 25,000 each for three individuals and USD 75,000 for T.I.."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-46",
+  "penaltyUsd": 200000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-46: USD 200,000 in combined penalties for the five advisers."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-9",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-9: several respondents; penalties not all stated."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2015-37",
+  "penaltyUsd": 64012,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2015-37: penalty USD 64,012; disgorgement USD 32,006 excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-242htm",
+  "penaltyUsd": 125000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-242htm: penalties USD 50,000 each for two and USD 25,000 for one."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-10",
+  "penaltyUsd": 1075000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-10: penalties USD 1 million and USD 75,000; USD 81 million disgorgement excluded."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2018-100",
+  "penaltyUsd": 975000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2018-100: USD 75,000 civil penalty each for 13 advisers."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-35",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-35: one figure for civil penalties, disgorgement and interest; no separate penalty."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-218",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-218: company payment of USD 1 million is not described as a penalty; executives' penalties alone are partial."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2024-151",
+  "penaltyUsd": 40310000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2024-151: civil penalties USD 40 million, 175,000, 85,000 and 50,000."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-187",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-187: firm payment is \"monetary sanctions\", not split into penalty and other relief."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-175",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-175: penalties \"to be determined\"; stored amount is disgorgement and interest."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-17htm",
+  "penaltyUsd": 70000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2012-2012-17htm: penalties USD 35,000 each for two individuals."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2013-235",
+  "penaltyUsd": 365000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2013-235: penalties USD 20,000 (issuer), 300,000 (Piper Jaffray), 25,000, and USD 10,000 each for two others."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2016-125",
+  "penaltyUsd": 10000,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2016-125: penalty USD 10,000."
+ },
+ {
+  "url": "https://www.sec.gov/newsroom/press-releases/2022-105",
+  "penaltyUsd": null,
+  "reason": "Re-checked against https://www.sec.gov/newsroom/press-releases/2022-105: one figure for disgorgement and penalties; no separate penalty."
+ }
+]
