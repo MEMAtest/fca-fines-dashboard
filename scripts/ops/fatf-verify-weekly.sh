@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Weekly FATF list re-verification AND self-update, run from the Mac (launchd) with the heavy work on EX63 via rx.
-# FATF sits behind a Cloudflare challenge that GitHub-hosted runners cannot pass; a headed browser from EX63 can.
+# FATF's own site sits behind a bot challenge; we do not try to get past it. The job makes one plain request to FATF, then
+# reads FinCEN's public post-plenary release (fincen.gov, US government work, no challenge) and checks our lists against it.
 #   in sync        -> PR with refreshed evidence metadata, merged when CI is green
 #   drift          -> regenerate src/data/fatfStatus.ts from the FATF page, run the FULL test suite, open a PR whose body lists
 #                     every change, merge only when tests and CI are green AND no guardrail tripped
@@ -11,7 +12,7 @@
 # Installed copy: ~/bin/regactions-fatf-verify.sh   Agent: ~/Library/LaunchAgents/com.mema.regactions-fatf-verify.plist
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-REPO="$HOME/Documents/fca-fines-dashboard"
+REPO="${FATF_REPO:-$HOME/code/regactions-fatf}"  # outside ~/Documents: launchd jobs get EPERM there (macOS privacy)
 LOG="${FATF_LOG:-$HOME/Library/Logs/regactions-fatf-verify.log}"
 STAMP=$(date +%Y%m%d-%H%M%S)
 BRANCH="automation/fatf-verify-mac-$STAMP"
@@ -36,9 +37,9 @@ cd "$WT" || fail "cd worktree"
 if [ -n "$FIXTURE" ]; then
   VERIFY="npm run country-risk:verify-fatf -- --update --file $FIXTURE"
 else
-  VERIFY='FATF_BROWSER_HEADLESS=false xvfb-run -a npm run country-risk:verify-fatf -- --write --update'
+  VERIFY='npm run country-risk:verify-fatf -- --write --update'
 fi
-# Headed Chromium under xvfb on EX63 passes the FATF challenge; rx writes changed files back here.
+# Plain HTTP only, no browser. rx runs it on EX63 and writes changed files back here.
 ~/bin/rx bash -c "$VERIFY" >"$OUT" 2>&1
 rc=$?
 grep -v "^FATF_PR_BODY\|^$" "$OUT" | tail -15 >> "$LOG"
@@ -62,14 +63,14 @@ pr_wait_and_merge() { # $1 = PR url; returns 0 only if merged
 case $rc in
 0)
   if [ -z "$(git status --porcelain -- src scripts)" ]; then
-    log "SUCCESS${FIXTURE:+ (fixture)}: FATF lists in sync with the FATF page; no evidence change, nothing to do"; cleanup; exit 0
+    log "SUCCESS${FIXTURE:+ (fixture)}: FATF lists in sync with the source; no evidence change, nothing to do"; cleanup; exit 0
   fi
   [ -n "$FIXTURE" ] && { log "SUCCESS (fixture): in sync; would open an evidence-refresh PR"; cleanup; exit 0; }
   git add -A src scripts
   git commit -qm "data(country-risk): refresh FATF evidence (weekly Mac verification)" >>"$LOG" 2>&1 || fail "commit"
   git push -q origin "HEAD:$BRANCH" >>"$LOG" 2>&1 || fail "push"
   PR=$(gh pr create --base main --head "$BRANCH" --title "data(country-risk): refresh FATF evidence (weekly Mac verification)" \
-    --body "Automated weekly re-verification of the FATF black/grey lists, run from EX63 via the Mac (GitHub-hosted runners cannot pass FATF's Cloudflare challenge). The curated list was confirmed in sync with the live FATF page; only verification metadata changed." 2>>"$LOG" | tail -1)
+    --body "Automated weekly re-verification of the FATF black/grey lists against FinCEN's public post-plenary release, run from EX63 via the Mac. The curated list was confirmed in sync; only verification metadata changed." 2>>"$LOG" | tail -1)
   [ -n "$PR" ] || fail "gh pr create"
   log "opened $PR"
   if pr_wait_and_merge "$PR"; then log "SUCCESS: FATF lists in sync; evidence refresh merged $PR"; cleanup; exit 0; fi
@@ -127,5 +128,5 @@ Full test suite FAILED on the regenerated file, so this will not auto-merge. New
   fi
   notify "FATF drift PR $PR checks not green; left open"; cleanup; exit 1 ;;
 *)
-  fail "verify-fatf exit $rc (1 = drift but no update possible, 2 = FATF unreachable/unparseable, 3 = verifier error)" ;;
+  fail "verify-fatf exit $rc (1 = drift but no update possible, 2 = no source readable, 3 = verifier error)" ;;
 esac

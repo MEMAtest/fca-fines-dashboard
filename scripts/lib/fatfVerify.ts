@@ -3,8 +3,7 @@
  * (src/data/fatfStatus.ts) and the live FATF black/grey lists.
  *
  * FATF (fatf-gafi.org) is Cloudflare-protected and publishes prose, not a feed,
- * so live fetching is best-effort (a headless browser or a secondary source may
- * be needed in some environments). The value here is the pure, testable diff
+ * so the weekly job reads FinCEN's public post-plenary release instead (see fatfFincen.ts). The value here is the pure, testable diff
  * engine + token extraction, which runs regardless of how the live text is
  * obtained: pass in the "Call for Action" and "Increased Monitoring" section
  * text (or plain country lists) and it reports exactly what changed.
@@ -25,6 +24,7 @@ export function refreshFatfVerificationMetadata(
   source: string,
   verifiedAt: string,
   sha256: string,
+  sourceUrl?: string,
 ): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(verifiedAt)) {
     throw new Error(`Invalid FATF verification date: ${verifiedAt}`);
@@ -38,7 +38,11 @@ export function refreshFatfVerificationMetadata(
   if (!verifiedAtPattern.test(source) || !shaPattern.test(source)) {
     throw new Error("Could not locate FATF verification metadata constants");
   }
-  return source
+  const urlPattern = /export const FATF_VERIFIED_SOURCE_URL = "[^"]*";/;
+  const withUrl = sourceUrl && urlPattern.test(source)
+    ? source.replace(urlPattern, `export const FATF_VERIFIED_SOURCE_URL = "${sourceUrl.replace(/"/g, "")}";`)
+    : source;
+  return withUrl
     .replace(verifiedAtPattern, `export const FATF_VERIFIED_AT = "${verifiedAt}";`)
     .replace(shaPattern, `export const FATF_LIST_SHA256 = "${sha256}";`);
 }

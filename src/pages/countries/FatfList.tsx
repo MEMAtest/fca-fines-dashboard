@@ -370,7 +370,7 @@ export function FatfList() {
               ))}
             </ol>
             <p className="mon-changelog__src">
-              Verified against FATF plenary outcomes.{" "}
+              Verified against FATF plenary outcomes. FATF lists are checked against FinCEN&rsquo;s post-plenary advisory.{" "}
               <a href={FATF_SOURCE_URL} target="_blank" rel="noopener noreferrer">
                 FATF black &amp; grey lists <ExternalLink size={11} />
               </a>

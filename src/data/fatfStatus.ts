@@ -39,9 +39,11 @@ export interface FatfChange {
 /** Last plenary reflected in this data, and the next scheduled review. */
 export const FATF_LAST_PLENARY = "2026-10-30";
 /** Last direct verification of both official list pages (Playwright browser check). */
-export const FATF_VERIFIED_AT = "2026-11-27";
+export const FATF_VERIFIED_AT = "2026-12-01";
 /** SHA-256 of the official page HTML retained by the latest verification run. */
-export const FATF_LIST_SHA256 = "b794b41c99121ee7c8bbd850857f44c97ffa62e624ba5caa15ed76a00693403f";
+export const FATF_LIST_SHA256 = "bc0f6b1e6198ed7a19552a25b67948aeaec29101ba4b404f65ed551a464b46c3";
+/** Public page the lists were last checked against: FinCEN's post-plenary release (the FATF site is bot-protected). */
+export const FATF_VERIFIED_SOURCE_URL = "https://www.fincen.gov/news/news-releases/financial-action-task-force-identifies-jurisdictions-anti-money-laundering-6";
 export const FATF_NEXT_PLENARY = "2027-02"; // February 2027 plenary (month precision)
 /**
  * Start of the next FATF plenary window, for the live countdown. The October

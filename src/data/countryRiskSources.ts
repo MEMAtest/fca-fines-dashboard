@@ -1,5 +1,5 @@
 import { CPI_SOURCE, CPI_YEAR } from "./cpiData.js";
-import { FATF_LAST_PLENARY, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT } from "./fatfStatus.js";
+import { FATF_LAST_PLENARY, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT, FATF_VERIFIED_SOURCE_URL } from "./fatfStatus.js";
 import {
   FATF_ASSESSMENT_EFFECTIVE_AT,
   FATF_ASSESSMENT_RETRIEVED_AT,
@@ -42,7 +42,7 @@ const COUNTRY_RISK_SOURCE_BASE: CountryRiskSourceStatus[] = [
     effectiveAt: FATF_LAST_PLENARY,
     retrievedAt: FATF_VERIFIED_AT,
     sha256: FATF_LIST_SHA256,
-    note: `The official black and grey list statements were reverified on ${FATF_VERIFIED_AT}; detected status changes fail closed until the versioned evidence snapshot is regenerated.`,
+    note: `The FATF black and grey lists were checked on ${FATF_VERIFIED_AT} against FinCEN's public post-plenary release (${FATF_VERIFIED_SOURCE_URL}); detected status changes fail closed until the versioned evidence snapshot is regenerated.`,
   },
   {
     id: "fatf-assessments",
