@@ -1,5 +1,5 @@
 import { CPI_SOURCE, CPI_YEAR } from "./cpiData.js";
-import { FATF_LAST_PLENARY, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT, FATF_VERIFIED_SOURCE_URL } from "./fatfStatus.js";
+import { FATF_LAST_PLENARY, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT, FATF_VERIFIED_SOURCE_URL, FATF_NEXT_PLENARY_START } from "./fatfStatus.js";
 import {
   FATF_ASSESSMENT_EFFECTIVE_AT,
   FATF_ASSESSMENT_RETRIEVED_AT,
@@ -109,9 +109,27 @@ const MAX_AGE_DAYS: Partial<Record<CountryRiskSourceStatus["id"], number>> = {
   "sanctions-regimes": 8,
 };
 
+/**
+ * FATF only changes its lists at a plenary. Once we hold the latest plenary's lists and checked them after it happened,
+ * they stay current until the next scheduled plenary plus this grace, which covers the weeks before FinCEN publishes.
+ */
+export const FATF_PLENARY_GRACE_WEEKS = 8;
+
+export function fatfListsCurrentBetweenPlenaries(retrievedAt: string, asOf: Date): boolean {
+  const checked = new Date(retrievedAt).getTime();
+  const lastPlenary = new Date(FATF_LAST_PLENARY).getTime();
+  const nextStart = new Date(FATF_NEXT_PLENARY_START).getTime();
+  if ([checked, lastPlenary, nextStart].some(Number.isNaN)) return false;
+  const staleFrom = nextStart + FATF_PLENARY_GRACE_WEEKS * 7 * 86_400_000;
+  return checked >= lastPlenary && asOf.getTime() <= staleFrom;
+}
+
 export function countryRiskSourcesAsOf(asOf: Date): CountryRiskSourceStatus[] {
   return COUNTRY_RISK_SOURCE_BASE.map((source) => {
     const maximumAge = MAX_AGE_DAYS[source.id];
+    if (source.id === "fatf-lists" && source.state === "current" && source.retrievedAt && fatfListsCurrentBetweenPlenaries(source.retrievedAt, asOf)) {
+      return { ...source };
+    }
     if (source.state !== "current" || maximumAge === undefined || !source.retrievedAt) return { ...source };
     const retrievedAt = new Date(source.retrievedAt);
     const ageDays = (asOf.getTime() - retrievedAt.getTime()) / 86_400_000;
