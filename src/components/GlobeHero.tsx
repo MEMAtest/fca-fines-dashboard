@@ -260,7 +260,7 @@ export function GlobeHero({ onCountryClick, visualOnly = false, figures }: Globe
         lng: coords.lng,
         size: 0.2,
         color: '#A8B6C2',
-        label: `${country.countryName} — pipeline`,
+        label: `${country.countryName} — upcoming`,
         status: 'pipeline',
       });
     });
@@ -438,22 +438,22 @@ export function GlobeHero({ onCountryClick, visualOnly = false, figures }: Globe
               <div className="globe-legend__row">
                 <span className="globe-legend__swatch globe-legend__swatch--covered" aria-hidden="true" />
                 {typeof figures?.countries === 'number'
-                  ? `${figures.countries} countries with live feeds`
-                  : 'countries with live feeds'}
+                  ? `${figures.countries} countries covered`
+                  : 'countries covered'}
               </div>
               <div className="globe-legend__row globe-legend__row--pipeline">
                 <span className="globe-legend__swatch globe-legend__swatch--pipeline" aria-hidden="true" />
-                source validation pipeline
+                Upcoming coverage
               </div>
               <div className="globe-legend__row globe-legend__row--muted">
                 <span className="globe-legend__swatch globe-legend__swatch--uncovered" aria-hidden="true" />
-                no enforcement feed
+                Not yet covered
               </div>
               <div className="globe-legend__row">
                 <span className="globe-legend__dot" aria-hidden="true" />
                 {typeof figures?.regulatorFeeds === 'number'
-                  ? `${figures.regulatorFeeds} regulator feeds`
-                  : 'regulator feeds'}
+                  ? `${figures.regulatorFeeds} regulators covered`
+                  : 'regulators covered'}
               </div>
               <p className="globe-legend__hint">Drag to rotate · tap a country</p>
             </div>
@@ -481,7 +481,7 @@ function HoverTooltip({ countryCode }: { countryCode: string }) {
       <div className="globe-tooltip__header">
         <h4>{info.countryName}</h4>
         <span className={`globe-tooltip__count${isPipeline ? ' globe-tooltip__count--pipeline' : ''}`}>
-          {isPipeline ? 'Source validation pipeline' : `${info.totalRecords.toLocaleString()} actions`}
+          {isPipeline ? 'Upcoming coverage' : `${info.totalRecords.toLocaleString()} actions`}
         </span>
       </div>
       <div className="globe-tooltip__regulators">
@@ -496,7 +496,7 @@ function HoverTooltip({ countryCode }: { countryCode: string }) {
         ))}
       </div>
       <p className="globe-tooltip__hint">
-        {isPipeline ? 'Not counted as live until production gates pass' : 'Click for regulator details'}
+        {isPipeline ? 'We’re adding these regulators next.' : 'Click for regulator details'}
       </p>
     </motion.div>
   );

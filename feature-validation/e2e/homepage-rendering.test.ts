@@ -53,7 +53,7 @@ test.describe('Homepage Hero - Global Messaging Rendering', () => {
     expect(descText, 'Hero description must exist').toBeTruthy();
 
     // The lede must state the multi-regulator scope, not an FCA-only one.
-    expect(descText).toMatch(/live regulators/i);
+    expect(descText).toContain(`Search ${EXPECTED_REGULATOR_COUNT} regulators`);
     expect(descText).toContain(EXPECTED_REGULATOR_COUNT);
 
     // MUST NOT contain FCA-centric language

@@ -100,7 +100,7 @@ export function DecisionFoldIntro({ m }: { m: HubModel }) {
               <div className="cx-regsignal__summary" aria-label="Regulatory ecosystem summary">
                 <div><b>{regulatorySignal.officialDirectoryAuthorities}</b><span>official authorities mapped</span></div>
                 <div><b>{regulatorySignal.officialDirectoryRoles.length}</b><span>mandate families evidenced</span></div>
-                <div><b>{regulatorySignal.liveRegulators || "—"}</b><span>live RegActions feeds</span></div>
+                <div><b>{regulatorySignal.liveRegulators || "—"}</b><span>regulators covered</span></div>
                 <div><b>{regulatorySignal.liveObservedRecords ? regulatorySignal.liveObservedRecords.toLocaleString("en-GB") : "—"}</b><span>observed actions in snapshot</span></div>
               </div>
               <div className="cx-regsignal__status">
