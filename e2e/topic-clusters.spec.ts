@@ -1,5 +1,22 @@
 import { expect, test } from '@playwright/test';
 
+test("hover then click keeps FCA navigation available until dismissed", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Regulators", exact: true });
+  const link = page.getByRole("link", { name: /FCA fines this year/ });
+  await button.hover();
+  await expect(link).toBeVisible();
+  await button.click();
+  await expect(link).toBeVisible();
+  await button.click();
+  await expect(link).toBeHidden();
+  await button.press("Enter");
+  await expect(link).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(link).toBeHidden();
+});
+
 for (const width of [390, 1440]) {
   test(`current FCA report is reachable without scrolling at ${width}px`, async ({ page }) => {
     const year = new Date().getUTCFullYear();

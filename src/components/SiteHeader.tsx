@@ -152,7 +152,8 @@ const REGION_ORDER = [
 export function SiteHeader() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [regulatorDropdownOpen, setRegulatorDropdownOpen] = useState(false);
+  const [regulatorMenu, setRegulatorMenu] = useState<"closed" | "hover" | "clicked">("closed");
+  const regulatorDropdownOpen = regulatorMenu !== "closed";
   const [regulatorQuery, setRegulatorQuery] = useState("");
   const [mobileRegulatorsOpen, setMobileRegulatorsOpen] = useState(
     location.pathname.startsWith("/regulators"),
@@ -179,24 +180,24 @@ export function SiteHeader() {
         window.clearTimeout(regulatorCloseTimerRef.current);
         regulatorCloseTimerRef.current = null;
       }
-      setRegulatorDropdownOpen(false);
+      setRegulatorMenu("closed");
       setRegulatorQuery("");
     },
     [],
   );
-  const openRegulatorDropdown = useCallback(() => {
+  const openRegulatorDropdown = useCallback((mode: "hover" | "clicked") => {
     if (regulatorCloseTimerRef.current) {
       window.clearTimeout(regulatorCloseTimerRef.current);
       regulatorCloseTimerRef.current = null;
     }
-    setRegulatorDropdownOpen(true);
+    setRegulatorMenu(current => current === "clicked" ? current : mode);
   }, []);
   const scheduleRegulatorDropdownClose = useCallback(() => {
     if (regulatorCloseTimerRef.current) {
       window.clearTimeout(regulatorCloseTimerRef.current);
     }
     regulatorCloseTimerRef.current = window.setTimeout(() => {
-      setRegulatorDropdownOpen(false);
+      setRegulatorMenu("closed");
       setRegulatorQuery("");
       regulatorCloseTimerRef.current = null;
     }, 220);
@@ -364,7 +365,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     setMobileOpen(false);
-    setRegulatorDropdownOpen(false);
+    setRegulatorMenu("closed");
     setMoreOpen(false);
     setMobileRegulatorsOpen(
       location.pathname.startsWith("/regulators") ||
@@ -414,7 +415,7 @@ export function SiteHeader() {
           {/* Regulator Dropdown */}
           <div
             className="site-header__dropdown"
-            onMouseEnter={openRegulatorDropdown}
+            onMouseEnter={() => openRegulatorDropdown("hover")}
             onMouseLeave={scheduleRegulatorDropdownClose}
           >
             <button
@@ -425,7 +426,7 @@ export function SiteHeader() {
                   ? " site-header__link--active"
                   : ""
               }`}
-              onClick={() => setRegulatorDropdownOpen(!regulatorDropdownOpen)}
+              onClick={() => regulatorMenu === "clicked" ? closeRegulatorDropdown() : openRegulatorDropdown("clicked")}
               aria-expanded={regulatorDropdownOpen}
               aria-haspopup="true"
             >
