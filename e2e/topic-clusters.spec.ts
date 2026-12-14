@@ -16,6 +16,24 @@ for (const width of [390, 1440]) {
   });
 }
 
+test("monthly totals fit their cards after fonts load", async ({ page }) => {
+  const year = new Date().getUTCFullYear();
+  await page.route("**/api/site/unified/search**", route => route.fulfill({ json: {
+    results: [{ id: "example", regulator: "FCA", firm_individual: "Example plc",
+      amount_gbp: 12993700, year_issued: year, month_issued: 1, date_issued: year + "-01-01" }],
+    pagination: { total: 1 }
+  }}));
+  await page.goto("/topics/fca-fines-" + year);
+  const card = page.locator(".fca-report-months article").first();
+  await expect(card).toContainText("£12,993,700");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 390, 768, 1440]) {
+    await page.setViewportSize({width, height: 844});
+    expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+});
+
 test.describe('Topic Clusters', () => {
   test('should render AML enforcement cluster with core links', async ({ page }) => {
     await page.goto('/topics/aml-enforcement');

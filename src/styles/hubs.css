@@ -301,10 +301,10 @@
 .fca-report-chart { min-width: 0; padding: .8rem .7rem; border: 1px solid rgba(148,163,184,.35); border-radius: var(--radius-lg); }
 #fca-monthly-heading, #fca-fines-list-heading { scroll-margin-top: 6rem; }
 .fca-report-chart h3 { margin: 0 0 .5rem; }
-.fca-report-months { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .6rem; }
+.fca-report-months { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 9.5rem),1fr)); gap: .6rem; }
 .fca-report-months article { display: grid; gap: .35rem; min-height: 92px; padding: .8rem; border: 1px solid rgba(59,130,246,.22); border-radius: 9px; background: linear-gradient(145deg,#fff,#f1f7ff); }
 .fca-report-months span { color: var(--text-secondary); font-size: .78rem; font-weight: 700; text-transform: uppercase; }
-.fca-report-months strong { font-size: 1.05rem; }
+.fca-report-months strong { font-size: 1rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .fca-report-months small { margin-top: auto; color: var(--text-secondary); font-size: .75rem; }
 .fca-report-months__empty { opacity: .7; background: rgba(248,250,252,.9) !important; }
 .fca-report-table-wrap { overflow-x: auto; border-radius: var(--radius-lg); }
@@ -324,7 +324,6 @@
   .fca-report-metrics article { border-bottom: 0; }
   .fca-report-metrics article:nth-child(even) { border-right: 1px solid rgba(148,163,184,.25); }
   .fca-report-metrics article:last-child { border-right: 0; }
-  .fca-report-months { grid-template-columns: repeat(6,minmax(0,1fr)); }
 }
 
 @media (min-width: 1024px) {
@@ -340,7 +339,6 @@
     grid-column: auto;
   }
 
-  .fca-report-months { grid-template-columns: repeat(12,minmax(0,1fr)); }
 }
 
 /* ── Regulator hub (redesign, isolated namespace: does not touch .hub-* which
