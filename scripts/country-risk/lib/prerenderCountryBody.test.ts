@@ -91,7 +91,8 @@ describe("prerender country body: crawler-visible narrative prose", () => {
     expect(html).toContain("Regulatory ecosystem and enforcement visibility");
     expect(html).toContain("Transparency Index:</strong> not scored");
     expect(html).toContain("Central Bank of Curaçao and Sint Maarten");
-    expect(html).toContain("Provisional first-page scan signal");
+    expect(html).toContain("What it oversees:");
+    expect(html).not.toMatch(/Provisional first-page scan signal|snapshot checked|HTTP 404|challenge-protected/i);
     expect(html).not.toContain("Global Regulatory Fines");
   });
 

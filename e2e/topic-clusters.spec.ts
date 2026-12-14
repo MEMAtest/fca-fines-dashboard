@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test';
 
+for (const width of [390, 1440]) {
+  test(`current FCA report is reachable without scrolling at ${width}px`, async ({ page }) => {
+    const year = new Date().getUTCFullYear();
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const shortcut = page.getByRole('button', { name: 'FCA fines this year', exact: true });
+    await expect(shortcut).toBeInViewport({ ratio: 1 });
+    await shortcut.click();
+    await expect(page).toHaveURL(new RegExp('/topics/fca-fines-' + year + '$'));
+    await expect(page.getByRole('heading', { name: 'How many fines did the FCA issue in ' + year + '?' })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(/last verified|coverage confidence|machine.readable/i);
+  });
+}
+
 test.describe('Topic Clusters', () => {
   test('should render AML enforcement cluster with core links', async ({ page }) => {
     await page.goto('/topics/aml-enforcement');
@@ -34,7 +48,7 @@ test.describe('Topic Clusters', () => {
   test('should render the FCA 2026 answer and source pathways', async ({ page }) => {
     await page.goto('/topics/fca-fines-2026');
 
-    await expect(page.getByRole('heading', { name: 'How much has the FCA fined firms and individuals in 2026?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'How many fines did the FCA issue in 2026?' })).toBeVisible();
     await expect(page.getByRole('link', { name: /FCA 2026 fines page/i })).toHaveAttribute('href', 'https://www.fca.org.uk/news/news-stories/2026-fines');
     await expect(page.getByRole('link', { name: 'Complete FCA fines database' })).toHaveAttribute('href', '/regulators/fca');
   });

@@ -77,7 +77,7 @@ export function CountryHub() {
     ...buildHubModel(country, view, slug, persistedScoreHistory),
     country, view, slug, watched, setWatched, zoomed, setZoomed,
   };
-  const { statusHeading, latestSourceCheck } = m;
+  const { statusHeading } = m;
 
   return (
     <div className="cx-ws-wrap">
@@ -131,16 +131,11 @@ export function CountryHub() {
       </div>
 
       <div className="cx-ws__footer">
-        <span>
+        <span data-print-asof={formatDate(view.lastPlenary)}>
           FATF status as of {formatDate(view.lastPlenary)} plenary:{" "}
           <strong>{statusHeading}</strong>
         </span>
-        <span data-print-asof={latestSourceCheck ? formatDate(latestSourceCheck) : formatDate(view.lastPlenary)}>
-          {latestSourceCheck ? `Latest source check: ${formatDate(latestSourceCheck)}` : `Data as of ${formatDate(view.lastPlenary)}`} ·{" "}
-          <a href={FATF_SOURCE_URL} target="_blank" rel="noopener noreferrer">
-            sources
-          </a>
-        </span>
+        <a href={FATF_SOURCE_URL} target="_blank" rel="noopener noreferrer">FATF sources</a>
       </div>
 
       {zoomed && (

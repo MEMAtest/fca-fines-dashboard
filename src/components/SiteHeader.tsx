@@ -444,6 +444,9 @@ export function SiteHeader() {
                 className="site-header__dropdown-menu site-header__dropdown-menu--mega"
               >
                 <div className="site-header__mega-top">
+                  <Link to={`/topics/fca-fines-${new Date().getUTCFullYear()}`} className="site-header__mega-view-all" onClick={closeRegulatorDropdown}>
+                    FCA fines this year →
+                  </Link>
                   <Link
                     to="/regulators"
                     className="site-header__mega-view-all"
@@ -759,6 +762,9 @@ export function SiteHeader() {
                       id="mobile-regulators-panel"
                       className="site-header__mobile-accordion-panel"
                     >
+                      <Link to={`/topics/fca-fines-${new Date().getUTCFullYear()}`} className="site-header__mobile-regulator-link site-header__mobile-view-all" onClick={closeMobile}>
+                        FCA fines this year →
+                      </Link>
                       <label className="site-header__mobile-regulator-search">
                         <Search size={16} aria-hidden="true" />
                         <input

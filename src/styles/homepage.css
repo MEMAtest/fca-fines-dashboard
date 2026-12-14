@@ -452,6 +452,14 @@
   cursor: pointer;
 }
 
+.ra-hero__chip:first-of-type {
+  min-height: 44px;
+  font-weight: 700;
+  color: #fff;
+  background: #07654f;
+  border-color: #5fe3bc;
+}
+
 .ra-hero__chip:hover {
   border-color: var(--ra-accent-text);
   color: #fff;
@@ -549,10 +557,6 @@
     grid-template-columns: 1fr;
     padding: 3.2rem 1.5rem 2.8rem;
     gap: 2rem;
-  }
-
-  .ra-hero__side {
-    order: -1;
   }
 
   .ra-hero__title {

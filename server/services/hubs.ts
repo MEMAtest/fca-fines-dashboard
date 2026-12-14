@@ -15,6 +15,7 @@ import {
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { CONTROL_DISCOVERY_REGULATOR_CODES } from "../../src/data/controlDiscoveryScope.js";
 import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
+import { FCA_COURT_OUTCOME_SOURCE_PATHS } from "../../src/data/fcaFineReportScope.js";
 
 export const CYBER_CONTROL_CODE = "CYBER_OPERATIONAL_RESILIENCE";
 
@@ -724,6 +725,7 @@ export async function getRegulatorYearReport(
   year: number,
 ): Promise<RegulatorYearReport> {
   const sql = getSqlClient();
+  const excludedSources = regulatorCode === "FCA" ? FCA_COURT_OUTCOME_SOURCE_PATHS : [];
   const rows = (await sql(
     `
       SELECT firm_individual, firm_category,
@@ -740,10 +742,12 @@ export async function getRegulatorYearReport(
         AND year_issued = $2
         AND amount_gbp > 0
         AND requires_amount_review IS NOT TRUE
+        AND RTRIM(SPLIT_PART(SPLIT_PART(LOWER(COALESCE(source_url, '')), '?', 1), '#', 1), '/') <> ALL($3::text[])
+        AND RTRIM(SPLIT_PART(SPLIT_PART(LOWER(COALESCE(notice_url, '')), '?', 1), '#', 1), '/') <> ALL($3::text[])
       ORDER BY date_issued DESC, amount_gbp DESC
       LIMIT 500
     `,
-    [regulatorCode, year],
+    [regulatorCode, year, excludedSources],
   )) as any[];
   const previousRows = (await sql(
     `
@@ -754,8 +758,10 @@ export async function getRegulatorYearReport(
         AND year_issued = $2
         AND amount_gbp > 0
         AND requires_amount_review IS NOT TRUE
+        AND RTRIM(SPLIT_PART(SPLIT_PART(LOWER(COALESCE(source_url, '')), '?', 1), '#', 1), '/') <> ALL($3::text[])
+        AND RTRIM(SPLIT_PART(SPLIT_PART(LOWER(COALESCE(notice_url, '')), '?', 1), '#', 1), '/') <> ALL($3::text[])
     `,
-    [regulatorCode, year - 1],
+    [regulatorCode, year - 1, excludedSources],
   )) as any[];
 
   const fines = rows

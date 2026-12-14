@@ -378,6 +378,14 @@ export function authorityAccessLabel(state: RegulatoryAuthorityAccessState): str
   }[state];
 }
 
+/** Public explanation; keep the exact access state in research records and exports. */
+export function publicAuthoritySiteStatus(state: RegulatoryAuthorityAccessState): string {
+  if (state === "reachable") return "Official website available";
+  if (state === "no-public-website") return "We couldn’t find a public website";
+  if (state === "not-observed") return "Publication information isn’t available here";
+  return "We couldn’t read the regulator’s website";
+}
+
 export function countryEvidenceLabel(state: string): string {
   return {
     "local-authority-evidence": "Local authority evidence",

@@ -63,7 +63,8 @@ test.describe("individual FCA fine case", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Alpha Bank plc" })).toBeVisible();
     await expect(page.getByText("£12,000,000")).toBeVisible();
     await expect(page.getByText(caseRecord.summary)).toBeVisible();
-    await expect(page.getByText("Verified FCA case notice")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Official FCA notice", exact: true })).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/Last verified|Coverage confidence|machine.readable/i);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
     await expect(page.getByRole("link", { name: "AML controls", exact: true })).toHaveAttribute("href", "/breaches/aml-controls");
 

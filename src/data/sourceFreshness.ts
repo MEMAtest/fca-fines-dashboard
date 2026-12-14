@@ -5,20 +5,21 @@
  * reason class); nothing here is hand-maintained per regulator except the "no run history" list.
  */
 export const SOURCE_STALE_AFTER_DAYS = 30;
+const NEWER_NOTICES = "Newer notices may not be shown here. Check the regulator's website for the latest notices.";
 
 /** Live regulators with no scraper_runs history at all: never show them as verified. */
 export const NO_RUN_HISTORY: Record<string, string> = {
-  AMF: "No collection run has ever been recorded for AMF, so its last verification date is unknown.",
+  AMF: NEWER_NOTICES,
 };
 
 export type FailureClass = "blocked" | "maintenance" | "empty" | "unreachable" | "failed";
 
 const REASONS: Record<FailureClass, string> = {
-  blocked: "The official source refused our scheduled collection (HTTP 403 or a bot challenge), so new notices are not being collected automatically.",
-  maintenance: "The official source is showing a maintenance page, so new notices are not being collected automatically.",
-  empty: "The official source returned no usable listing to our scheduled collection, so new notices are not being collected automatically.",
-  unreachable: "The official source did not respond to our scheduled collection (timeout), so new notices are not being collected automatically.",
-  failed: "The latest scheduled collection failed validation and was held back, so new notices may not be shown.",
+  blocked: NEWER_NOTICES,
+  maintenance: NEWER_NOTICES,
+  empty: "This list may not include recent actions. An unchanged list does not mean no new action was taken.",
+  unreachable: NEWER_NOTICES,
+  failed: NEWER_NOTICES,
 };
 
 /** Classify a scraper_runs failure message into a public, non-sensitive reason class. */
@@ -63,9 +64,9 @@ export function evaluateSourceFreshness(
       show: true,
       kind: "stale",
       lastVerified,
-      reason: `The latest successful collection from the official source was ${Math.floor((now.getTime() - validLast.getTime()) / 86_400_000)} days ago. Newer notices may exist that are not yet shown.`,
+      reason: NEWER_NOTICES,
     };
   }
-  if (!validLast) return { show: true, kind: "unknown", lastVerified: null, reason: "No genuinely successful collection from the official source is recorded." };
+  if (!validLast) return { show: true, kind: "unknown", lastVerified: null, reason: NEWER_NOTICES };
   return { show: false };
 }

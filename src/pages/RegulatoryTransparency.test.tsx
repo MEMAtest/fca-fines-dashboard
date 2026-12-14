@@ -9,7 +9,7 @@ describe("RegulatoryTransparency", () => {
     render(<RegulatoryTransparency />);
 
     expect(screen.getByRole("heading", { name: /Regulatory ecosystem and enforcement visibility/i })).toBeInTheDocument();
-    expect(screen.getByText(/not scored while source qualification/i)).toBeInTheDocument();
+    expect(screen.getByText(/does not measure regulator effectiveness/i)).toBeInTheDocument();
     // The four-rung diagram and "How to read the evidence ladder" explainer no
     // longer render on this page: 612 of 643 authorities sit at one rung and
     // 31 at another, so a four-level diagram read as more precision than the

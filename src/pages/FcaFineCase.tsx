@@ -43,19 +43,6 @@ function formatDate(value: string | null) {
   }).format(parsed);
 }
 
-function formatCheckedDate(value: string | null) {
-  if (!value) return null;
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(parsed);
-}
-
 function hubSlug(value: string) {
   const slug = value
     .replace(/_/g, " ")
@@ -89,35 +76,35 @@ function statusLabel(value: string | null) {
 function sourceStatusCopy(status: FcaFineCaseSourceStatus) {
   if (status === "verified_publication") {
     return {
-      label: "Verified official publication",
-      detail: "The source resolves to a verified FCA publication.",
+      label: "FCA publication",
+      detail: "Read the case in the FCA’s own publication.",
       tone: "verified",
     } as const;
   }
   if (status === "verified_detail") {
     return {
-      label: "Verified FCA case notice",
-      detail: "The source resolves to a verified case-level FCA notice.",
+      label: "Official FCA notice",
+      detail: "Read the FCA’s notice for this case.",
       tone: "verified",
     } as const;
   }
   if (status === "official_unverified") {
     return {
-      label: "Official source pending verification",
-      detail: "The source is on the official FCA domain but has not yet completed the RegActions source check.",
+      label: "FCA website link",
+      detail: "The link goes to the FCA’s website, but we haven’t confirmed it leads to this case.",
       tone: "review",
     } as const;
   }
   if (status === "listing_only") {
     return {
       label: "FCA source list available",
-      detail: "A verified case-level source is not available. The FCA source list is provided instead.",
+      detail: "We don’t have a direct link to this case. Look for it in the FCA’s list of cases.",
       tone: "review",
     } as const;
   }
   return {
-    label: "Official source pending",
-    detail: "RegActions has not verified a reliable official source for this record.",
+    label: "Official notice not available here",
+    detail: "We don’t have a confirmed FCA link for this case.",
     tone: "missing",
   } as const;
 }
@@ -135,12 +122,12 @@ const QUALITY_REASON_COPY: Record<string, string> = {
   missing_source: "A reliable official source is not yet available.",
   source_missing: "A reliable official source is not yet available.",
   missing_official_source: "A reliable official FCA source is not yet available.",
-  source_unverified: "The official source has not completed verification.",
-  unverified_source: "The official source has not completed verification.",
-  source_check_missing: "The source check has not yet been completed.",
-  source_check_failed: "The latest source check did not complete successfully.",
-  source_domain_mismatch: "The source domain needs review.",
-  source_needs_review: "The source has been queued for manual review.",
+  source_unverified: "We don’t have a confirmed FCA link for this case.",
+  unverified_source: "We don’t have a confirmed FCA link for this case.",
+  source_check_missing: "We don’t have a confirmed FCA link for this case.",
+  source_check_failed: "We don’t have a confirmed FCA link for this case.",
+  source_domain_mismatch: "We don’t have a confirmed FCA link for this case.",
+  source_needs_review: "We don’t have a confirmed FCA link for this case.",
   amount_review_required: "The recorded amount requires review.",
   amount_under_review: "The recorded amount requires review.",
 };
@@ -288,7 +275,7 @@ export function FcaFineCase() {
   }, [record, themes]);
 
   if (loading) {
-    return <CaseState title="Loading FCA enforcement record" message="Checking the canonical record and its official evidence status." />;
+    return <CaseState title="Loading FCA enforcement record" message="The case details will appear here shortly." />;
   }
   if (errorStatus === 404) {
     return <CaseState title="FCA fine case not found" message="This case identifier does not match a published RegActions FCA fine record." />;
@@ -304,7 +291,6 @@ export function FcaFineCase() {
   }
 
   const sourceCopy = sourceStatusCopy(record.sourceStatus ?? "missing");
-  const checkedAt = formatCheckedDate(record.sourceLastVerifiedAt || record.sourceCheckedAt);
   const qualityReasons = qualityReasonCopy(record.quality.reasons);
   const routeDiffersFromCanonical = canonicalPath !== `/fca-fines/${routeYear}/${routeFirmSlug}/${caseId}`;
 
@@ -323,8 +309,7 @@ export function FcaFineCase() {
           <section className="fca-case-quality" role="note">
             <AlertTriangle size={19} aria-hidden="true" />
             <div>
-              <strong>Record held out of search indexing</strong>
-              <p>This page remains available for evidence review while its data quality is being completed.</p>
+              <strong>Some case details are incomplete</strong>
               {qualityReasons.length ? <ul>{qualityReasons.map((reason) => <li key={reason}>{reason}</li>)}</ul> : null}
             </div>
           </section>
@@ -332,7 +317,7 @@ export function FcaFineCase() {
 
         {routeDiffersFromCanonical ? (
           <p className="fca-case-canonical-note">
-            This record has a canonical location. <Link to={record.canonicalPath}>Open the canonical case page</Link>.
+            <Link to={record.canonicalPath}>Open the main page for this case</Link>.
           </p>
         ) : null}
 
@@ -397,8 +382,7 @@ export function FcaFineCase() {
             <section className="fca-case-card fca-case-methodology">
               <p className="fca-case-section-label">Methodology</p>
               <h2>How to interpret this record</h2>
-              <p>RegActions presents one canonical public enforcement record and links it to the available official evidence. A notice may contain more than one finding or outcome, so this page should not be treated as a count of every legal finding within the notice.</p>
-              <p>Theme classification and source checks support research. The official FCA material remains the authoritative source.</p>
+              <p>This page describes one enforcement case. The notice may cover more than one finding or outcome. Read the official FCA notice for the full decision.</p>
               <Link to="/methodology/enforcement">Review the RegActions methodology</Link>
             </section>
 
@@ -423,14 +407,9 @@ export function FcaFineCase() {
             <section className={`fca-case-source fca-case-source--${sourceCopy.tone}`}>
               {sourceCopy.tone === "verified" ? <CheckCircle2 aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
               <div>
-                <p className="fca-case-section-label">Evidence status</p>
+                <p className="fca-case-section-label">Source</p>
                 <h2>{sourceCopy.label}</h2>
                 <p>{sourceCopy.detail}</p>
-                <dl>
-                  {checkedAt ? <div><dt>Last verified</dt><dd>{checkedAt}</dd></div> : null}
-                  {record.sourceHttpStatus ? <div><dt>Source response</dt><dd>HTTP {record.sourceHttpStatus}</dd></div> : null}
-                  <div><dt>Official domain</dt><dd>{record.sourceOfficialDomainMatch === true ? "Matched" : record.sourceOfficialDomainMatch === false ? "Not confirmed" : "Not recorded"}</dd></div>
-                </dl>
                 {evidence ? <EvidenceTrigger className="fca-case-source__button" evidence={evidence}>Review evidence details</EvidenceTrigger> : null}
               </div>
             </section>

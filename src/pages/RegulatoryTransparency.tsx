@@ -22,24 +22,21 @@ export function RegulatoryTransparency() {
   return (
     <div className="about-page">
       <section className="about-hero">
-        <span className="about-eyebrow">Evidence map · research-only release</span>
         <h1>Regulatory ecosystem and enforcement visibility</h1>
         <p>
-          RegActions maps the official authorities, mandate families, publication access states and
-          enforcement-feed coverage behind each country profile. This is descriptive evidence—not
-          a judgement of regulatory strength and not part of Country Risk v3.
+          Find each country’s financial regulators, what they oversee and where they publish their decisions.
+          This directory does not measure regulator effectiveness or change country risk scores.
         </p>
-        <p><strong>Transparency Index:</strong> not scored while source qualification and shadow calibration continue.</p>
+        <p><strong>Transparency Index:</strong> not scored.</p>
       </section>
       <section className="about-section">
         <h2>What is included</h2>
         <ul>
-          <li>{REGULATORY_SIGNAL_COUNTRY_COUNT} jurisdiction records with an explicit evidence disposition.</li>
+          <li>Directory entries for {REGULATORY_SIGNAL_COUNTRY_COUNT} jurisdictions.</li>
           <li>Official authorities across central banking, prudential supervision, securities, insurance, pensions and financial intelligence.</li>
-          <li>Reachable, challenge-protected, access-blocked, timeout, no-public-website and unobservable states.</li>
-          <li>RegActions live and pipeline coverage shown separately from observed activity.</li>
+          <li>Official websites and links to country profiles. An official link does not necessarily mean the regulator’s cases are tracked on RegActions.</li>
         </ul>
-        <p>Observed enforcement is neutral: strong publication activity can reflect either effective supervision or higher misconduct, while no observation can reflect low-frequency reporting or access constraints. A blocked source is never described as no enforcement.</p>
+        <p>If we haven’t found published decisions, that doesn’t mean the regulator took no action.</p>
       </section>
       <section className="about-section">
         <h2>Browse jurisdiction evidence</h2>

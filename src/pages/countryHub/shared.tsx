@@ -1,7 +1,7 @@
 import { Flag, Landmark, Layers, Scale, ShieldCheck } from "lucide-react";
 import { bandFor, type RiskBand } from "../../data/countryRiskScore.js";
 import { CountryRiskEvidencePopover } from "../../components/CountryRiskEvidencePopover.js";
-import { authorityAccessLabel } from "../../data/regulatorySignal.js";
+import { publicAuthoritySiteStatus } from "../../data/regulatorySignal.js";
 
 export const BAND_COLOUR: Record<RiskBand, string> = {
   "very-high": "#dc2626",
@@ -79,11 +79,8 @@ export function controlTiles(band: RiskBand | null): { name: string; blurb: stri
  * one was never checked. Everything else is a limit on our check — the wording
  * says the publications could not be read, never that there were none.
  */
-export function authoritySiteStatus(state: Parameters<typeof authorityAccessLabel>[0]): string {
-  if (state === "reachable") return "official site reachable when checked";
-  if (state === "no-public-website") return "no public official website identified";
-  if (state === "not-observed") return "official site not checked in this snapshot";
-  return `${authorityAccessLabel(state).toLowerCase()} when checked, so its publications could not be read`;
+export function authoritySiteStatus(state: Parameters<typeof publicAuthoritySiteStatus>[0]): string {
+  return publicAuthoritySiteStatus(state);
 }
 
 /**

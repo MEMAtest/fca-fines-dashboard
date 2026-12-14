@@ -79,6 +79,7 @@ import {
   type Country,
 } from "../src/data/countries.js";
 import { ENFORCEMENT_COVERED_ISO2 } from "../src/data/countryEnforcement.js";
+import { enforcementMethodologyCopy } from "../src/data/enforcementMethodologyCopy.js";
 import {
   buildCountryView,
   buildCountryIndex,
@@ -95,7 +96,7 @@ import { isEuTaxListed } from "../src/data/euTaxList.js";
 import { getEgmontMember } from "../src/data/egmontMembership.js";
 import { getFatfAssessmentLink } from "../src/data/fatfAssessmentLinks.js";
 import { getBoRegister, boRegisterSignal } from "../src/data/boRegisters.js";
-import { getRegulatorySignalCountry, listRegulatorySignalCountries, authorityAccessLabel, roleLabel, type RegulatoryPublicationCandidate, type RegulatorySignalAuthority } from "../src/data/regulatorySignal.js";
+import { getRegulatorySignalCountry, listRegulatorySignalCountries, publicAuthoritySiteStatus, roleLabel, type RegulatorySignalAuthority } from "../src/data/regulatorySignal.js";
 import {
   buildCountryChanges,
   changesByDate,
@@ -334,16 +335,14 @@ function renderFcaFineCaseBody(
   const source = isOfficialFcaUrl(record.sourceUrl)
     ? `<a href="${escapeHtml(record.sourceUrl!)}" rel="noopener">Open the official FCA source</a>`
     : `<span>An official case-level source is not currently available.</span>`;
-  const status = indexability.indexable
-    ? "This page meets the public case-page evidence threshold."
-    : "This route is available for navigation but is excluded from search indexing until its evidence coverage meets the public case-page threshold.";
+  const note = indexability.indexable ? "" : "<p>Some case details are incomplete.</p>";
   const topicLink = record.year >= FCA_FINES_FIRST_YEAR && record.year <= new Date().getUTCFullYear()
     ? `<li><a href="/topics/fca-fines-${record.year}">FCA fines ${record.year} report</a></li>`
     : "";
   const firmHubSlug = normaliseFcaFineFirmSlug(record.firm);
   const firmHubLink = `<li><a href="/fca-fines/firms/${escapeHtml(firmHubSlug)}">See all FCA fines for ${escapeHtml(record.firm)}</a></li>`;
 
-  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><p><a href="/regulators/fca">FCA fines</a> / <a href="/years/${record.year}">${record.year}</a> / ${escapeHtml(record.firm)}</p><h1 class="seo-doc__title">${escapeHtml(record.firm)} FCA fine</h1><div class="seo-doc__body"><p>RegActions records a disclosed FCA monetary penalty of <strong>${escapeHtml(amount)}</strong> dated <strong>${escapeHtml(date)}</strong> for ${escapeHtml(record.firm)}.</p><h2>Case facts</h2><table><tbody><tr><th>Firm or individual</th><td>${escapeHtml(record.firm)}</td></tr><tr><th>Regulator</th><td>Financial Conduct Authority (FCA)</td></tr><tr><th>Date</th><td>${escapeHtml(date)}</td></tr><tr><th>Penalty</th><td>${escapeHtml(amount)}</td></tr><tr><th>RegActions breach classification</th><td>${escapeHtml(breach)}</td></tr><tr><th>Public case ID</th><td>${escapeHtml(record.caseId)}</td></tr></tbody></table><h2>Case summary</h2><p>${escapeHtml(summary)}</p><h2>Official evidence</h2><p>${source}</p><p>${escapeHtml(status)}</p><h2>Continue your research</h2><ul>${firmHubLink}<li><a href="/regulators/fca">Search the complete FCA fines database</a></li><li><a href="/fines/actions?regulator=FCA&amp;year=${record.year}">View FCA actions from ${record.year}</a></li><li><a href="/years/${record.year}">Compare enforcement actions in ${record.year}</a></li>${topicLink}<li><a href="/methodology/enforcement">Read the enforcement data methodology</a></li></ul><h2>Scope</h2><p>This page describes one source-linked monetary record. RegActions excludes non-monetary outcomes and amounts awaiting review from FCA fine totals. The FCA publication remains the authoritative source.</p></div></article></div></div>`;
+  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><p><a href="/regulators/fca">FCA fines</a> / <a href="/years/${record.year}">${record.year}</a> / ${escapeHtml(record.firm)}</p><h1 class="seo-doc__title">${escapeHtml(record.firm)} FCA fine</h1><div class="seo-doc__body"><p>RegActions records a disclosed FCA monetary penalty of <strong>${escapeHtml(amount)}</strong> dated <strong>${escapeHtml(date)}</strong> for ${escapeHtml(record.firm)}.</p><h2>Case facts</h2><table><tbody><tr><th>Firm or individual</th><td>${escapeHtml(record.firm)}</td></tr><tr><th>Regulator</th><td>Financial Conduct Authority (FCA)</td></tr><tr><th>Date</th><td>${escapeHtml(date)}</td></tr><tr><th>Penalty</th><td>${escapeHtml(amount)}</td></tr><tr><th>RegActions breach classification</th><td>${escapeHtml(breach)}</td></tr><tr><th>Public case ID</th><td>${escapeHtml(record.caseId)}</td></tr></tbody></table><h2>Case summary</h2><p>${escapeHtml(summary)}</p><h2>Official evidence</h2><p>${source}</p>${note}<h2>Continue your research</h2><ul>${firmHubLink}<li><a href="/regulators/fca">Search the complete FCA fines database</a></li><li><a href="/fines/actions?regulator=FCA&amp;year=${record.year}">View FCA actions from ${record.year}</a></li><li><a href="/years/${record.year}">Compare enforcement actions in ${record.year}</a></li>${topicLink}<li><a href="/methodology/enforcement">Read the enforcement data methodology</a></li></ul><h2>Scope</h2><p>This page describes one source-linked monetary record. RegActions excludes non-monetary outcomes and amounts awaiting review from FCA fine totals. The FCA publication remains the authoritative source.</p></div></article></div></div>`;
 }
 
 export function buildFcaFineCasePageMeta(
@@ -656,14 +655,14 @@ function buildRegulatorFaqItems(
     items.push({
       question: scopeYear ? `What is the largest ${code} fine in ${scopeYear}?` : `What is the largest ${code} fine?`,
       answer: scopeYear
-        ? `The largest ${code} fine issued in ${scopeYear} and currently recorded by RegActions is ${formatMoney(largestFine.amount, "GBP")}, issued to ${largestFine.firm}${largestFine.dateIssued ? ` on ${formatDate(largestFine.dateIssued)}` : ""} by the ${fullName}. This reflects amounts that have passed RegActions' amount-review gate; see the fines table below for the complete, source-linked list.`
-        : `The largest ${code} fine currently recorded by RegActions is ${formatMoney(largestFine.amount, "GBP")}, issued to ${largestFine.firm}${largestFine.dateIssued ? ` on ${formatDate(largestFine.dateIssued)}` : ""} by the ${fullName}. This reflects amounts that have passed RegActions' amount-review gate; see the ${code} fines database below for the complete, source-linked list.`,
+        ? `The largest ${code} fine issued in ${scopeYear} and currently recorded by RegActions is ${formatMoney(largestFine.amount, "GBP")}, issued to ${largestFine.firm}${largestFine.dateIssued ? ` on ${formatDate(largestFine.dateIssued)}` : ""} by the ${fullName}. This includes only confirmed fine amounts; see the fines table below for the complete, source-linked list.`
+        : `The largest ${code} fine currently recorded by RegActions is ${formatMoney(largestFine.amount, "GBP")}, issued to ${largestFine.firm}${largestFine.dateIssued ? ` on ${formatDate(largestFine.dateIssued)}` : ""} by the ${fullName}. This includes only confirmed fine amounts; see the ${code} fines database below for the complete, source-linked list.`,
     });
   }
   if (report && report.totalAmount > 0) {
     items.push({
       question: `How much has ${code} fined in ${report.year}?`,
-      answer: `RegActions records ${formatMoney(report.totalAmount, "GBP")} in disclosed ${fullName} (${code}) monetary penalties in ${report.year}, based on source-linked notices that have passed the amount-review gate. This excludes non-monetary actions such as prohibitions and public censures.`,
+      answer: `RegActions records ${formatMoney(report.totalAmount, "GBP")} in disclosed ${fullName} (${code}) fines in ${report.year}. This excludes non-monetary actions and amounts still being checked.${code === "FCA" ? " Court fines are counted separately." : ""}`,
     });
   }
   if (report && report.fineCount > 0) {
@@ -695,13 +694,13 @@ function buildCountryFinesFaqItems(
     const lf = summary.largestFine;
     items.push({
       question: `What is the largest regulatory fine in ${countryName}?`,
-      answer: `The largest regulatory fine recorded by RegActions for ${countryName} is ${formatMoney(lf.amount, "GBP")}, issued to ${lf.firm} by the ${lf.regulator}${lf.dateIssued ? ` on ${formatDate(lf.dateIssued)}` : ""}. This reflects amounts that have passed RegActions' amount-review gate.`,
+      answer: `The largest regulatory fine recorded by RegActions for ${countryName} is ${formatMoney(lf.amount, "GBP")}, issued to ${lf.firm} by the ${lf.regulator}${lf.dateIssued ? ` on ${formatDate(lf.dateIssued)}` : ""}. This includes only confirmed fine amounts.`,
     });
   }
   if (summary.totalAmount > 0) {
     items.push({
       question: `How much have regulators fined firms in ${countryName}?`,
-      answer: `RegActions records ${formatMoney(summary.totalAmount, "GBP")} in disclosed regulatory fines for ${countryName} across the regulators it tracks, based on source-linked notices that have passed the amount-review gate.`,
+      answer: `RegActions records ${formatMoney(summary.totalAmount, "GBP")} in disclosed regulatory fines for ${countryName} across the regulators it tracks, based on published notices with confirmed amounts.`,
     });
   }
   if (summary.actionCount > 0) {
@@ -785,14 +784,14 @@ function renderFcaYearReport(
   // deliberately terse (one sentence) so it reads well as a standalone
   // snippet/PAA answer, distinct from the fuller `summary` paragraph below.
   const headlineTotals = report
-    ? `<p class="hub-fines-totals">The FCA has issued <strong>${report.fineCount.toLocaleString("en-GB")}</strong> monetary penalties totalling <strong>${escapeHtml(formatMoney(report.totalAmount, "GBP"))}</strong> in ${year}${lastUpdatedDate ? ` (last updated ${escapeHtml(formatDate(lastUpdatedDate))})` : ""}.</p>`
+    ? `<p class="hub-fines-totals">RegActions records <strong>${report.fineCount.toLocaleString("en-GB")}</strong> FCA-issued fines totalling <strong>${escapeHtml(formatMoney(report.totalAmount, "GBP"))}</strong> in ${year}.</p>`
     : "";
   const lastUpdatedStamp = lastUpdatedDate
     ? `<p class="hub-last-updated">Last updated ${escapeHtml(formatDate(lastUpdatedDate))}</p>`
     : "";
   const summary = report
-    ? `<p>RegActions records <strong>${escapeHtml(formatMoney(report.totalAmount, "GBP"))}</strong> across <strong>${report.fineCount.toLocaleString("en-GB")}</strong> disclosed monetary penalties in ${year}. The latest included penalty is dated ${escapeHtml(formatDate(report.latestDate ?? `${year}-01-01`))}.</p>`
-    : `<p>This report tracks disclosed FCA monetary penalties in ${year}, month by month. Current totals are loaded from the source-linked RegActions evidence set in the interactive view.</p>`;
+    ? report.latestDate ? `<p>Latest FCA fine in this report: ${escapeHtml(formatDate(report.latestDate))}.</p>` : ""
+    : `<p>Open the interactive report for the latest figures or check the FCA's published list below.</p>`;
   const monthlyRows = report?.monthly
     .filter((month) => month.fineCount > 0)
     .map((month) => `<tr><td>${escapeHtml(new Intl.DateTimeFormat("en-GB", { month: "long" }).format(new Date(Date.UTC(year, month.month - 1, 1))))}</td><td>${month.fineCount.toLocaleString("en-GB")}</td><td>${escapeHtml(formatMoney(month.totalAmount, "GBP"))}</td></tr>`)
@@ -813,7 +812,7 @@ function renderFcaYearReport(
   const finesTable = fineRows
     ? `<h3>FCA fines issued in ${year}</h3><table><thead><tr><th>Firm or individual</th><th>Date</th><th>Amount</th><th>Breach</th><th>Evidence</th></tr></thead><tbody>${fineRows}</tbody></table>`
     : "";
-  return `<section class="fca-year-report"><h2>How much has the FCA fined firms and individuals in ${year}?</h2>${headlineTotals}${lastUpdatedStamp}${summary}<p>The total includes positive monetary penalties with amounts that have passed the RegActions amount-review gate. It excludes non-monetary actions and records whose amounts require review.</p><p><a href="${officialUrl}" rel="noopener">Check the FCA's official ${year} fines page</a> · <a href="/regulators/fca">Explore the complete FCA fines database</a> · <a href="/topics/fca-fines-${year}">Read the FCA fines ${year} monthly report</a> · <a href="/fines/actions?regulator=FCA&amp;year=${year}">Open the ${year} actions workspace</a></p><h3>What counts as an FCA fine?</h3><p>An FCA fine is a financial penalty imposed by the Financial Conduct Authority and disclosed through an official notice or annual fines page. RegActions keeps monetary penalties separate from prohibitions, cancellations, public censures and other non-monetary enforcement outcomes. This prevents action counts from being mistaken for fine counts and makes the published total easier to audit.</p><h3>How to verify an FCA penalty</h3><p>Start with the firm or individual, penalty date and disclosed amount, then open the linked FCA notice. The notice explains the rule breaches, affected period and sanction. RegActions provides the comparison and monthly analysis layer, while the regulator publication remains the authoritative source for the decision.</p>${monthlyTable}${finesTable}</section>`;
+  return `<section class="fca-year-report"><h2>How many fines did the FCA issue in ${year}?</h2>${headlineTotals}${lastUpdatedStamp}${summary}<p>Court fines, bans, cancellations and amounts still being checked are not included.</p><p><a href="${officialUrl}" rel="noopener">Check the FCA's official ${year} fines page</a> · <a href="/regulators/fca">Explore the FCA fines database</a> · <a href="/topics/fca-fines-${year}">Read the FCA fines ${year} monthly report</a> · <a href="/fines/actions?regulator=FCA&amp;year=${year}">View all ${year} FCA enforcement actions</a></p>${monthlyTable}${finesTable}</section>`;
 }
 
 /**
@@ -880,7 +879,7 @@ function buildLargestFcaFinesFaqItems(
   if (largest && largest.amount > 0) {
     items.push({
       question: "What is the biggest FCA fine ever?",
-      answer: `The biggest FCA fine RegActions has recorded is ${formatMoney(largest.amount, "GBP")}, issued to ${largest.firm}${largest.dateIssued ? ` on ${formatDate(largest.dateIssued)}` : ""}. This reflects amounts that have passed RegActions' amount-review gate; see the ranked table below for the complete list.`,
+      answer: `The biggest FCA fine RegActions has recorded is ${formatMoney(largest.amount, "GBP")}, issued to ${largest.firm}${largest.dateIssued ? ` on ${formatDate(largest.dateIssued)}` : ""}. This includes only confirmed fine amounts; see the ranked table below for the complete list.`,
     });
   }
   if (topFines.length > 0) {
@@ -896,7 +895,7 @@ function buildLargestFcaFinesFaqItems(
   if (mostFinedFirm && mostFinedFirm.totalAmount > 0) {
     items.push({
       question: "Which firm has been fined most by the FCA?",
-      answer: `Based on disclosed monetary penalties recorded by RegActions, ${mostFinedFirm.firm} has paid the most in total FCA fines: ${formatMoney(mostFinedFirm.totalAmount, "GBP")} across ${mostFinedFirm.fineCount.toLocaleString("en-GB")} penalties. This reflects amounts that have passed RegActions' amount-review gate.`,
+      answer: `Based on disclosed monetary penalties recorded by RegActions, ${mostFinedFirm.firm} has paid the most in total FCA fines: ${formatMoney(mostFinedFirm.totalAmount, "GBP")} across ${mostFinedFirm.fineCount.toLocaleString("en-GB")} penalties. This includes only confirmed fine amounts.`,
     });
   }
   return items;
@@ -918,7 +917,7 @@ function renderLargestFcaFinesPageBody(
   const lastUpdatedStamp = lastUpdatedDate
     ? `<p class="hub-last-updated">Last updated ${escapeHtml(formatDate(lastUpdatedDate))}</p>`
     : "";
-  const intro = `<p>RegActions tracks every disclosed Financial Conduct Authority monetary penalty with a source-linked official notice. This page ranks the largest FCA fines by amount across the whole tracked period (${FCA_FINES_FIRST_YEAR} to date), excluding amounts still awaiting RegActions' amount-review gate.</p>`;
+  const intro = `<p>RegActions tracks every disclosed Financial Conduct Authority monetary penalty with a source-linked official notice. This page ranks the largest FCA fines by amount across the whole tracked period (${FCA_FINES_FIRST_YEAR} to date), excluding amounts still being checked.</p>`;
   const rows = topFines
     .map((fine, index) => {
       const year = fine.dateIssued ? fine.dateIssued.slice(0, 4) : null;
@@ -968,7 +967,7 @@ function buildStateOfFcaEnforcementFaqItems(
   if (report.allTimeTotal > 0) {
     items.push({
       question: "What is the total value of all FCA fines?",
-      answer: `Since ${report.firstYear}, RegActions records ${formatMoney(report.allTimeTotal, "GBP")} in disclosed FCA monetary penalties across ${report.allTimeCount.toLocaleString("en-GB")} penalties, based on source-linked notices that have passed the amount-review gate.`,
+      answer: `Since ${report.firstYear}, RegActions records ${formatMoney(report.allTimeTotal, "GBP")} in disclosed FCA monetary penalties across ${report.allTimeCount.toLocaleString("en-GB")} penalties, based on published notices with confirmed amounts.`,
     });
   }
   if (report.averageFine > 0) {
@@ -1010,7 +1009,7 @@ function renderStateOfFcaEnforcementBody(
   const lastUpdatedStamp = report.lastUpdatedDate
     ? `<p class="hub-last-updated">Last updated ${escapeHtml(formatDate(report.lastUpdatedDate))}</p>`
     : "";
-  const intro = `<p>RegActions tracks every disclosed Financial Conduct Authority monetary penalty with a source-linked official notice. This report covers ${report.firstYear} to ${report.currentYear} (${report.yearsCovered} years with recorded fines), excluding amounts still awaiting RegActions' amount-review gate.</p>`;
+  const intro = `<p>RegActions tracks every disclosed Financial Conduct Authority monetary penalty with a source-linked official notice. This report covers ${report.firstYear} to ${report.currentYear} (${report.yearsCovered} years with recorded fines), excluding amounts still being checked.</p>`;
 
   const highestYear = report.yearly.slice().sort((a, b) => b.totalAmount - a.totalAmount)[0] ?? null;
   const headlineStats = `<h2>Headline figures</h2><table class="hub-fines-table"><tbody>
@@ -1102,7 +1101,7 @@ function buildFcaFirmHubFaqItems(
   if (firm.totalAmount > 0) {
     items.push({
       question: `How much has ${firm.firm} been fined by the FCA?`,
-      answer: `The FCA has fined ${firm.firm} ${formatMoney(firm.totalAmount, "GBP")} across ${firm.fineCount.toLocaleString("en-GB")} penalt${firm.fineCount === 1 ? "y" : "ies"} recorded by RegActions, based on source-linked notices that have passed the amount-review gate.`,
+      answer: `The FCA has fined ${firm.firm} ${formatMoney(firm.totalAmount, "GBP")} across ${firm.fineCount.toLocaleString("en-GB")} penalt${firm.fineCount === 1 ? "y" : "ies"} recorded by RegActions, based on published notices with confirmed amounts.`,
     });
   }
   if (firm.fineCount > 0) {
@@ -1146,7 +1145,7 @@ function renderFcaFirmHubBody(firm: FcaFirmHubDetails, currentYear: number): str
       return `<tr><td><a href="${escapeHtml(fine.casePath)}">${escapeHtml(formatDate(fine.dateIssued ?? ""))}</a></td><td>${escapeHtml(formatMoney(fine.amount, "GBP"))}${reviewNote}</td><td>${escapeHtml(fine.breach || "Not classified")}</td><td>${source}</td></tr>`;
     })
     .join("");
-  const finesTable = `<h2>All FCA fines for ${name}</h2><table class="hub-fines-table"><thead><tr><th>Date</th><th>Amount</th><th>Breach category</th><th>Source</th></tr></thead><tbody>${fineRows}</tbody></table><p>Amounts are normalised to GBP. Penalties still awaiting RegActions' amount-review gate are listed but excluded from the totals above.</p>`;
+  const finesTable = `<h2>All FCA fines for ${name}</h2><table class="hub-fines-table"><thead><tr><th>Date</th><th>Amount</th><th>Breach category</th><th>Source</th></tr></thead><tbody>${fineRows}</tbody></table><p>Amounts are normalised to GBP. Penalties still being checked are listed but excluded from the totals above.</p>`;
 
   const breachRows = firm.breachBreakdown
     .map((b) => `<tr><td>${escapeHtml(b.name)}</td><td>${b.count.toLocaleString("en-GB")}</td><td>${escapeHtml(formatMoney(b.totalAmount, "GBP"))}</td></tr>`)
@@ -1305,8 +1304,6 @@ const REGULATORY_EVIDENCE_LEVELS = [
   ["Score eligible", "Shown only when the authority evidence schema explicitly records score-eligible; no authority currently does."],
 ] as const;
 
-const REGULATORY_LIMITED_ACCESS = new Set(["challenge-protected", "access-blocked", "timeout", "network-error", "http-error", "http-404"]);
-
 function regulatoryAuthorityEvidenceLevel(authority: RegulatorySignalAuthority): 1 | 2 | 3 | 4 {
   return REGULATORY_AUTHORITY_LEVEL[authority.evidenceLevel];
 }
@@ -1316,48 +1313,15 @@ function regulatorySignalEvidenceLevel(signal: ReturnType<typeof getRegulatorySi
   return signal.authorities.reduce<1 | 2 | 3 | 4>((highest, authority) => Math.max(highest, regulatoryAuthorityEvidenceLevel(authority)) as 1 | 2 | 3 | 4, 1);
 }
 
-function regulatoryCandidateHtml(candidate: RegulatoryPublicationCandidate, accessLimited: boolean): string {
-  const qualifiedOwned = candidate.contextLabel === "authority-owned-qualified-route"
-    && candidate.sourceHostScope === "authority-owned"
-    && candidate.qualificationState === "approved-for-human-contract";
-  const externalOfficial = candidate.contextLabel === "external-official-context" || candidate.sourceHostScope === "official-external";
-  const title = qualifiedOwned && candidate.publicationKind === "enforcement"
-    ? "Official authority-owned enforcement route"
-    : qualifiedOwned && candidate.publicationKind === "regulatory-update"
-      ? "Official authority-owned regulatory-update route"
-      : qualifiedOwned
-        ? "Qualified authority-owned publication route"
-        : externalOfficial
-          ? "External official context"
-          : "Unqualified publication candidate";
-  const note = qualifiedOwned
-    ? "Authority-owned and approved for the human-reviewed route contract."
-    : externalOfficial
-      ? "Official external context only; it is not authority-owned and cannot establish local activity or enforcement visibility."
-      : "Research candidate only; it is not promoted to an official enforcement or regulatory-update route.";
-  return `<li><strong>${escapeHtml(title)}:</strong> <a href="${escapeHtml(candidate.url)}" rel="noopener">${escapeHtml(candidate.label || "Unlabelled candidate")}</a><p>${escapeHtml(note)}</p><p>Route type: ${escapeHtml(candidate.publicationRouteType || "not classified")} · Source scope: ${escapeHtml(candidate.sourceHostScope || "not classified")} · Qualification: ${escapeHtml(candidate.qualificationState || "not classified")} · Provisional scan signal: ${escapeHtml(accessLimited ? "unknown" : candidate.provisionalSignal)} · Observed months: ${accessLimited ? "unknown" : candidate.observedMonthCount} · Latest observed month: ${escapeHtml(accessLimited ? "unknown" : candidate.latestObservedMonth || "unknown")}</p></li>`;
-}
-
 function regulatoryAuthorityHtml(authority: RegulatorySignalAuthority): string {
-  const accessLimited = REGULATORY_LIMITED_ACCESS.has(authority.accessState);
-  const activitySignal = accessLimited ? "unknown" : authority.activity.signal;
-  const observedCount = accessLimited ? "unknown" : String(authority.activity.observedMonthCount);
-  const latestMonth = accessLimited ? "unknown" : authority.activity.latestObservedMonth || "unknown";
-  const activityNote = accessLimited
-    ? "Source access was limited during this research check, so activity remains unknown. This is not evidence of inactivity."
-    : authority.activity.note;
-  const candidates = authority.publicationCandidates.length
-    ? `<h4>Publication candidates and qualification</h4><ul>${authority.publicationCandidates.map((candidate) => regulatoryCandidateHtml(candidate, accessLimited)).join("")}</ul>`
-    : `<p>No publication candidate is qualified. Regulatory activity and enforcement visibility remain unknown.</p>`;
-  const accessCaveat = accessLimited ? `<p>Activity and enforcement visibility remain unknown; this access limitation does not establish that the authority has no enforcement activity.</p>` : "";
-  return `<li><details><summary><strong>${escapeHtml(authority.name)}</strong> — ${escapeHtml(authorityAccessLabel(authority.accessState))}</summary><p><strong>Mandates:</strong> ${escapeHtml(authority.mandate.map(roleLabel).join(", ") || "Mandate family not classified")} · <strong>Access status:</strong> ${escapeHtml(authorityAccessLabel(authority.accessState))} · <strong>Research/publication snapshot checked:</strong> ${escapeHtml(authority.sourceCheckedAt.slice(0, 10))}</p>${authority.website ? `<p><a href="${escapeHtml(authority.website)}" rel="noopener">Official authority site</a></p>` : ""}<h4>Provisional first-page scan signal</h4><p>Signal: ${escapeHtml(activitySignal)} · Observed month count: ${observedCount} · Latest observed month: ${escapeHtml(latestMonth)}.</p><p>${escapeHtml(activityNote)}</p><details><summary>Scan contract and precision</summary><p>${escapeHtml(authority.activity.scanContract.scanType)} · ${escapeHtml(authority.activity.scanContract.startMonth)} to ${escapeHtml(authority.activity.scanContract.endMonth)} · as of ${escapeHtml(authority.activity.scanContract.asOf)} · ${escapeHtml(authority.activity.scanContract.datePrecision)} precision · ${escapeHtml(authority.activity.scanContract.archiveBoundary)}. This is not a validated engagement frequency.</p></details>${candidates}${accessCaveat}</details></li>`;
+  return `<li><strong>${escapeHtml(authority.name)}</strong><p><strong>What it oversees:</strong> ${escapeHtml(authority.mandate.map(roleLabel).join(", ") || "Not listed")} · ${escapeHtml(publicAuthoritySiteStatus(authority.accessState))}</p>${authority.website ? `<a href="${escapeHtml(authority.website)}" rel="noopener">Official website</a>` : ""}</li>`;
 }
 
 function regulatoryLadderHtml(signal: NonNullable<ReturnType<typeof getRegulatorySignalCountry>>): string {
   const enforcementCount = signal.authorities.filter((authority) => authority.evidenceLevel === "enforcement-visible" || authority.evidenceLevel === "score-eligible").length;
   const enforcement = enforcementCount > 0
-    ? `${enforcementCount} authorities are classified enforcement-visible by the authority evidence schema, based on qualified authority-owned route evidence and provisional first-page month observations. This is not a validated engagement frequency.`
-    : "No authority is classified enforcement-visible or score-eligible in the authority evidence schema. Enforcement visibility remains unknown or limited to identity/activity evidence; this is not evidence of no enforcement.";
+    ? `We found published enforcement decisions from ${enforcementCount} of the authorities listed. This does not tell us how often they publish.`
+    : "We don’t have confirmed published decisions here. That doesn’t mean no action was taken.";
   const authorities = signal.authorities.length ? `<ul>${signal.authorities.map(regulatoryAuthorityHtml).join("")}</ul>` : `<p>No authority entry was resolved in the directory snapshot. This is not evidence that no regulator exists.</p>`;
   return `<p><strong>Local authority evidence:</strong> ${escapeHtml(signal.authorityEvidenceState)}. This describes evidence availability, not regulatory quality or enforcement effectiveness. A source we could not reach is an access limitation, never evidence of no enforcement.</p><p><strong>Enforcement visibility:</strong> ${escapeHtml(enforcement)}</p><h3>Authorities and mandate evidence</h3>${authorities}`;
 }
@@ -1848,12 +1812,12 @@ function renderRegulatoryTransparencyBody(): string {
     const countryHref = country ? `/countries/${countrySlug(country)}` : "/countries";
     const authorityItems = signal.authorities.length
       ? `<ul>${signal.authorities.slice(0, 2).map((authority) => {
-          return `<li><strong>${escapeHtml(authority.name)}</strong><br>${escapeHtml(authority.mandate.map(roleLabel).join(", ") || "Mandate family not classified")} · ${escapeHtml(authorityAccessLabel(authority.accessState))}</li>`;
+          return `<li><strong>${escapeHtml(authority.name)}</strong><br>${escapeHtml(authority.mandate.map(roleLabel).join(", ") || "Mandate family not classified")} · ${escapeHtml(publicAuthoritySiteStatus(authority.accessState))}</li>`;
         }).join("")}</ul>${signal.authorities.length > 2 ? `<p>+ ${signal.authorities.length - 2} more mapped authorities.</p>` : ""}`
       : `<p>No authority entry was resolved in the directory snapshot. This is not evidence that no regulator exists.</p>`;
     return `<article><h3>${escapeHtml(signal.name)} (${signal.iso2})</h3><p><strong>Transparency Index:</strong> not scored</p><p>${escapeHtml(signal.authorityEvidenceState)} · ${signal.officialDirectoryAuthorities} mapped official authorities. ${enforcementCount > 0 ? `${enforcementCount} authority evidence records are enforcement-visible.` : "Enforcement visibility remains unknown or limited to identity/activity evidence."} A blocked source is not described as no enforcement.</p>${authorityItems}<p><a href="${escapeHtml(countryHref)}">View full country evidence</a></p></article>`;
   }).join("");
-  return `<main class="content-page"><h1>Regulatory ecosystem and enforcement visibility</h1><p>RegActions maps official authorities, mandate families, publication access states and RegActions feed coverage across 213 jurisdictions. This evidence layer is separate from Country Risk v3 and does not judge regulatory strength.</p><p><strong>Transparency Index:</strong> not scored while source qualification and shadow calibration continue.</p><h2>Evidence states</h2><p>Reachable, challenge-protected, access-blocked, timeout, HTTP 404, no-public-website and unobservable states remain visible. Provisional first-page month observations are not a validated engagement frequency.</p><h2>Browse jurisdiction evidence</h2>${countries}<p><a href="/developers#access">Register for the read-only regulatory signal API</a> · <a href="/countries">Browse country profiles</a></p><h2>Official directory sources</h2><ul><li><a href="https://www.bis.org/regauth.htm" rel="noopener">BIS regulatory authorities</a></li><li><a href="https://www.iosco.org/v2/about/?subsection=membership&amp;memid=1" rel="noopener">IOSCO members</a></li><li><a href="https://www.iais.org/about-the-iais/iais-members/" rel="noopener">IAIS members</a></li><li><a href="https://www.iopsweb.org/en/membership/iops-members-and-observers.html" rel="noopener">IOPS members and observers</a></li><li><a href="https://egmontgroup.org/members-by-region/" rel="noopener">Egmont Group FIUs</a></li></ul></main>`;
+  return `<main class="content-page"><h1>Regulatory ecosystem and enforcement visibility</h1><p>RegActions maps official authorities, mandate families, publication access states and RegActions feed coverage across 213 jurisdictions. This evidence layer is separate from Country Risk v3 and does not judge regulatory strength.</p><p><strong>Transparency Index:</strong> not scored.</p><p>If we haven’t found published decisions, that doesn’t mean the regulator took no action.</p><h2>Browse jurisdiction evidence</h2>${countries}<p><a href="/developers#access">Register for the read-only regulatory signal API</a> · <a href="/countries">Browse country profiles</a></p><h2>Official directory sources</h2><ul><li><a href="https://www.bis.org/regauth.htm" rel="noopener">BIS regulatory authorities</a></li><li><a href="https://www.iosco.org/v2/about/?subsection=membership&amp;memid=1" rel="noopener">IOSCO members</a></li><li><a href="https://www.iais.org/about-the-iais/iais-members/" rel="noopener">IAIS members</a></li><li><a href="https://www.iopsweb.org/en/membership/iops-members-and-observers.html" rel="noopener">IOPS members and observers</a></li><li><a href="https://egmontgroup.org/members-by-region/" rel="noopener">Egmont Group FIUs</a></li></ul></main>`;
 }
 
 /**
@@ -1996,7 +1960,7 @@ function renderHomepageBody(): string {
 }
 
 function renderEnforcementMethodologyBody(): string {
-  return `<main class="content-page"><header><span class="eyebrow">Evidence and counting contract</span><h1>Enforcement data methodology</h1><p>RegActions separates source records, cases, actions and monetary outcomes so totals remain reproducible and limitations remain visible.</p></header><section><h2>Counting unit</h2><p>The primary counting unit is a canonical public enforcement case. One regulator operation may produce several notices or outcomes, and one notice may cover several subjects.</p></section><section><h2>Canonical identity and duplicates</h2><p>Source rows are matched into canonical cases using regulator, entity, date, source and outcome evidence. Duplicate source rows are collapsed and each published case receives an immutable public identifier.</p></section><section><h2>Monetary outcomes</h2><p>Original currency and reported value are retained. GBP and EUR normalisation supports comparison but does not restate the legal outcome. Values requiring review are excluded from monetary analysis.</p></section><section><h2>Source evidence</h2><p>A link is called verified only after a persisted source check confirms a reachable case-level source on a configured official regulator domain. Listing pages and unchecked official links remain explicitly provisional.</p></section><section><h2>Freshness and coverage</h2><p>Latest official action date, last successful source check and last ingestion time are separate measures. Coverage confidence reflects archive completeness, collection method and operational stability.</p></section></main>`;
+  return `<main class="content-page"><header><h1>Enforcement data methodology</h1><p>${escapeHtml(enforcementMethodologyCopy.intro)}</p></header>${enforcementMethodologyCopy.sections.map(({ title, text }) => `<section><h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p></section>`).join("")}</main>`;
 }
 
 function renderBlogListingBody(): string {
@@ -2280,7 +2244,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     ogType: "website",
     bodyContent: renderStaticPageBody(
       "RegActions Data Hub",
-      "Browse live and pipeline regulator coverage, open dedicated regulator hubs, and move from high-level enforcement intelligence into searchable records.",
+      "Browse financial regulators by region, open their enforcement records and see where coverage is expanding.",
       [
         {
           heading: "What You Can Search",
@@ -2579,7 +2543,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       [
         {
           heading: "Coverage Expansion",
-          body: "The coverage roadmap separates live regulators from validated pipeline sources so users can understand current depth and planned expansion.",
+          body: "See the regulators already covered and where we are adding enforcement records next.",
         },
         {
           heading: "Product Direction",

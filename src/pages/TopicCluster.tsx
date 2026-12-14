@@ -25,6 +25,7 @@ import {
 } from "../data/topicClusters.js";
 import { injectStructuredData, useSEO } from "../hooks/useSEO.js";
 import { useUnifiedData } from "../hooks/useUnifiedData.js";
+import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
 import type { FineRecord } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { getFcaFineCasePath } from "../utils/fcaFineCasePath.js";
@@ -50,7 +51,7 @@ function formatReportDate(value: string) {
 
 function monetaryFines(records: FineRecord[]) {
   return records
-    .filter((record) => !record.requires_amount_review && record.amount > 0)
+    .filter((record) => !record.requires_amount_review && record.amount > 0 && !isFcaCourtOutcome(record))
     .slice()
     .sort((left, right) => right.date_issued.localeCompare(left.date_issued));
 }
@@ -61,7 +62,13 @@ function FcaFinesYearReport({ year }: { year: number }) {
   const previous = useUnifiedData({ regulator: "FCA", country: "All", year: year - 1, currency: "GBP" });
   const { openEvidence } = useEvidenceModal();
   const fines = useMemo(() => monetaryFines(current.fines), [current.fines]);
-  const previousFines = useMemo(() => monetaryFines(previous.fines), [previous.fines]);
+  const now = new Date();
+  const isCurrentYear = year === now.getUTCFullYear();
+  const throughDay = now.toISOString().slice(5, 10);
+  const previousFines = useMemo(
+    () => monetaryFines(previous.fines).filter((record) => !isCurrentYear || record.date_issued.slice(5, 10) <= throughDay),
+    [previous.fines, isCurrentYear, throughDay],
+  );
   const total = useMemo(() => fines.reduce((sum, record) => sum + record.amount, 0), [fines]);
   const previousTotal = useMemo(() => previousFines.reduce((sum, record) => sum + record.amount, 0), [previousFines]);
   const monthly = useMemo(
@@ -73,31 +80,32 @@ function FcaFinesYearReport({ year }: { year: number }) {
     [fines],
   );
   const movement = previousTotal > 0 ? ((total - previousTotal) / previousTotal) * 100 : null;
-  const loading = current.loading || previous.loading;
-  const error = current.error || previous.error;
+  const loading = current.loading;
+  const error = current.error;
 
   return (
     <>
       <section className="fca-report-answer" aria-labelledby="fca-report-answer-heading">
         <div>
-          <span className="hub-chip">Current answer</span>
-          <h2 id="fca-report-answer-heading">How much has the FCA fined firms and individuals in {year}?</h2>
+          <h2 id="fca-report-answer-heading">How many fines did the FCA issue in {year}?</h2>
           {loading ? (
-            <p>Loading the latest source-linked FCA monetary penalties.</p>
+            <p>Loading FCA fines…</p>
           ) : error ? (
             <p>The live total is temporarily unavailable. The official FCA annual fines page remains available below.</p>
           ) : (
             <p>
-              RegActions currently records <strong>{formatWorkspaceAmount(total)}</strong> across{" "}
-              <strong>{formatWorkspaceActionCount(fines.length)}</strong> with disclosed monetary values in {year}.
-              {fines[0] ? ` The latest recorded monetary penalty was issued on ${formatReportDate(fines[0].date_issued)}.` : ""}
+              <strong>{fines.length.toLocaleString("en-GB")} {fines.length === 1 ? "fine" : "fines"}</strong>
+              {" totalling "}<strong>{new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(total)}</strong>.
+              {fines[0] ? ` Latest FCA fine in this report: ${formatReportDate(fines[0].date_issued)}.` : ""}
             </p>
           )}
           <p className="fca-report-answer__scope">
-            This total excludes non-monetary outcomes, undisclosed amounts and records still awaiting amount review. It is a RegActions evidence view and should be read alongside the FCA's own published total.
+            Counts FCA-issued fines with a published amount in RegActions. Court fines, bans, cancellations and amounts still being checked are not included.
           </p>
         </div>
         <div className="fca-report-answer__links">
+          <a href="#fca-monthly-heading">Monthly charts</a>
+          <a href="#fca-fines-list-heading">List of fines</a>
           <a href={officialUrl} target="_blank" rel="noreferrer">FCA {year} fines page <ExternalLink size={14} /></a>
           <Link to="/regulators/fca">Complete FCA fines database</Link>
           <Link to={`/fines/actions?year=${year}&regulator=FCA`}>Open all {year} FCA actions</Link>
@@ -109,21 +117,44 @@ function FcaFinesYearReport({ year }: { year: number }) {
           <section className="fca-report-metrics" aria-label={`FCA fines ${year} key figures`}>
             <article><span>Total disclosed fines</span><strong>{formatWorkspaceAmount(total)}</strong><small>{year} monetary outcomes</small></article>
             <article><span>Monetary penalties</span><strong>{fines.length.toLocaleString("en-GB")}</strong><small>Published amounts only</small></article>
-            <article><span>Largest fine</span><strong>{formatWorkspaceAmount(largest?.amount ?? 0)}</strong><small>{largest?.firm_individual ?? "No monetary fine recorded"}</small></article>
-            <article><span>Versus {year - 1}</span><strong>{movement === null ? "Not available" : `${movement >= 0 ? "+" : ""}${movement.toFixed(1)}%`}</strong><small>{formatWorkspaceAmount(previousTotal)} in {year - 1}</small></article>
+            <article><span>Largest fine</span><strong>{formatWorkspaceAmount(largest?.amount ?? 0)}</strong><small>{largest && total > 0 ? `${largest.firm_individual} · ${(largest.amount / total * 100).toFixed(1)}% of the total` : "No monetary fine recorded"}</small></article>
+            <article><span>{isCurrentYear ? "Same period in" : "Versus"} {year - 1}</span>
+              <strong>{previous.loading ? "Loading…" : previous.error || movement === null ? "Not available" : `${movement >= 0 ? "+" : ""}${movement.toFixed(1)}%`}</strong>
+              {!previous.loading && !previous.error && <small>{formatWorkspaceAmount(previousTotal)}{isCurrentYear ? " by this date" : ` in ${year - 1}`}</small>}
+            </article>
           </section>
 
           <section className="hub-section" aria-labelledby="fca-monthly-heading">
             <div className="fca-report-section-heading">
-              <div><h2 id="fca-monthly-heading">FCA fines by month in {year}</h2><p>Monthly disclosed monetary penalties in the current RegActions evidence set.</p></div>
+              <div><h2 id="fca-monthly-heading" tabIndex={-1}>FCA fines by month in {year}</h2><p>Compare the number and value of fines each month.</p></div>
               <Link to={`/fines/actions?year=${year}&regulator=FCA`}>Open interactive view</Link>
             </div>
+            <div className="fca-report-charts" aria-hidden="true">
+              {([
+                { title: "Number of fines", key: "count", colour: "#0B8463" },
+                { title: "Value of fines", key: "amount", colour: "#2265AE" },
+              ] as const).map(({ title, key, colour }) => (
+                <div className="fca-report-chart" key={key}>
+                  <h3>{title}</h3>
+                  <ResponsiveContainer width="100%" height={220} minWidth={0} initialDimension={{ width: 360, height: 220 }}>
+                    <BarChart data={monthly.map((point) => ({ ...point, monthLabel: point.label.split(" ")[0] }))}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="monthLabel" interval="preserveStartEnd" minTickGap={6} />
+                      <YAxis width={54} allowDecimals={false} tickFormatter={(value) => key === "amount" ? formatWorkspaceAmount(Number(value)) : String(value)} />
+                      <Tooltip formatter={(value) => [key === "amount" ? formatWorkspaceAmount(Number(value)) : Number(value), title]} />
+                      <Bar dataKey={key} fill={colour} isAnimationActive={false} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ))}
+            </div>
+            <h3>Monthly figures</h3>
             <div className="fca-report-months">
               {monthly.map((item) => (
                 <article key={item.key} className={item.count ? "" : "fca-report-months__empty"}>
                   <span>{item.label}</span>
-                  <strong>{formatWorkspaceAmount(item.amount)}</strong>
-                  <small>{item.count ? formatWorkspaceActionCount(item.count) : "No monetary fine"}</small>
+                  <strong>£{item.amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</strong>
+                  <small>{item.count} {item.count === 1 ? "fine" : "fines"}</small>
                 </article>
               ))}
             </div>
@@ -131,7 +162,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
 
           <section className="hub-section" aria-labelledby="fca-fines-list-heading">
             <div className="fca-report-section-heading">
-              <div><h2 id="fca-fines-list-heading">FCA fines issued in {year}</h2><p>Select an evidence link to review the RegActions source summary before opening the regulator notice.</p></div>
+              <div><h2 id="fca-fines-list-heading" tabIndex={-1}>FCA fines issued in {year}</h2><p>Open a case to see what happened and read the official notice.</p></div>
             </div>
             <div className="fca-report-table-wrap">
               <table className="hub-table">
@@ -145,7 +176,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
                       <tr key={`${record.canonical_case_id ?? record.id}-${record.date_issued}`}>
                         <td>{formatReportDate(record.date_issued)}</td>
                         <td>{casePath ? <Link className="hub-link" to={casePath}>{record.firm_individual}</Link> : record.firm_individual}</td>
-                        <td><strong>{formatWorkspaceAmount(record.amount)}</strong></td>
+                        <td><strong>£{record.amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</strong></td>
                         <td>{formatBreachCategory(record.breach_type || record.breach_categories?.[0] || "Not classified")}</td>
                         <td><a className="hub-link" href={href} onClick={(event) => { event.preventDefault(); openEvidence(evidence); }}>View evidence</a></td>
                       </tr>
@@ -159,7 +190,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
           <section className="topic-cluster-layout" aria-label="FCA fines methodology and review">
             <article className="hub-card">
               <h2>How this total is calculated</h2>
-              <p>RegActions counts canonical FCA records dated in {year} where a positive GBP monetary amount is published and the amount is not awaiting review. Duplicate source rows are consolidated before totals are calculated.</p>
+              <p>Each disclosed FCA fine is counted once. Court outcomes remain available in enforcement search, but are not included in this total.</p>
               <p><Link className="hub-link" to="/methodology/enforcement">Read the enforcement data methodology</Link></p>
             </article>
             <article className="hub-card">
@@ -270,7 +301,7 @@ function LargestFcaFinesLeaderboard() {
             <p>No ranked monetary penalty is currently available.</p>
           )}
           <p className="fca-report-answer__scope">
-            This reflects amounts that have passed RegActions' amount-review gate across the whole tracked period.
+            This includes only confirmed fine amounts across the whole tracked period.
           </p>
         </div>
         <div className="fca-report-answer__links">
@@ -435,7 +466,7 @@ function StateOfFcaEnforcementReport() {
             </p>
           )}
           <p className="fca-report-answer__scope">
-            Figures exclude non-monetary outcomes, undisclosed amounts and records still awaiting RegActions' amount-review gate.
+            Figures exclude non-monetary outcomes, undisclosed amounts and records still being checked.
           </p>
         </div>
         <div className="fca-report-answer__links">
@@ -575,7 +606,7 @@ function StateOfFcaEnforcementReport() {
             </article>
             <article className="hub-card">
               <h2>How this report is built</h2>
-              <p>Every figure on this page is calculated at build time from RegActions' source-linked FCA fines evidence. Totals include only positive, disclosed monetary penalties that have passed the amount-review gate; non-monetary outcomes and undisclosed amounts are excluded.</p>
+              <p>Totals include only confirmed FCA fines with published amounts. They exclude bans and other actions without a fine.</p>
               <p><Link className="hub-link" to="/about">About RegActions and MEMA Consultants</Link></p>
             </article>
           </section>
@@ -699,17 +730,17 @@ export function TopicCluster() {
       <div className="hub-page topic-cluster-page">
         <div className="hub-container">
           <header className="hub-hero topic-cluster-hero">
-            <span className="hub-chip">{generatedMeta.eyebrow}</span>
+            {yearFromSlug === null && <span className="hub-chip">{generatedMeta.eyebrow}</span>}
             <h1>{generatedMeta.title}</h1>
-            <p>{generatedMeta.description}</p>
-            <div className="hub-hero__actions">
+            {yearFromSlug === null && <p>{generatedMeta.description}</p>}
+            {yearFromSlug === null && <div className="hub-hero__actions">
               <Link to="/regulators/fca" className="btn btn-primary">
                 FCA fines database
               </Link>
               <Link to={`/topics/${LARGEST_FCA_FINES_SLUG}`} className="btn btn-ghost">
                 Largest FCA fines
               </Link>
-            </div>
+            </div>}
           </header>
 
           {yearFromSlug !== null && <FcaFinesYearReport year={yearFromSlug} />}
@@ -750,17 +781,17 @@ export function TopicCluster() {
     <div className="hub-page topic-cluster-page">
       <div className="hub-container">
         <header className="hub-hero topic-cluster-hero">
-          <span className="hub-chip">{cluster.eyebrow}</span>
+          {yearFromSlug === null && <span className="hub-chip">{cluster.eyebrow}</span>}
           <h1>{cluster.title}</h1>
-          <p>{cluster.description}</p>
-          <div className="hub-hero__actions">
+          {yearFromSlug === null && <p>{cluster.description}</p>}
+          {yearFromSlug === null && <div className="hub-hero__actions">
             <Link to="/blog" className="btn btn-primary">
               Read Insights
             </Link>
             <Link to="/regulators" className="btn btn-ghost">
               Open Data Hub
             </Link>
-          </div>
+          </div>}
         </header>
 
         {yearFromSlug !== null && <FcaFinesYearReport year={yearFromSlug} />}

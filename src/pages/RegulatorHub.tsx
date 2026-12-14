@@ -5,6 +5,7 @@ import {
   getRegulatorCoverage,
   hasPublicRegulatorHub,
 } from "../data/regulatorCoverage.js";
+import { publicRegulatorScope } from "../data/publicRegulatorScope.js";
 import { DataCoverageNotice } from "../components/DataCoverageNotice.js";
 import { SourceFreshnessNotice } from "../components/SourceFreshnessNotice.js";
 import RegulatorMark from "../components/RegulatorMark.js";
@@ -39,10 +40,6 @@ function formatCurrency(value: number, currency: "GBP" | "EUR"): string {
     return `${symbol}${(numeric / 1_000).toFixed(0)}K`;
   }
   return `${symbol}${numeric.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
-}
-
-function automationLevelLabel(value: string) {
-  return value.replaceAll("_", " ").replace(/^./, (char) => char.toUpperCase());
 }
 
 export function RegulatorHub() {
@@ -192,13 +189,6 @@ export function RegulatorHub() {
     { label: "Average fine", value: formatCurrency(averageFine, currency), note: "Across disclosed actions" },
   ];
 
-  const healthCards = [
-    { label: "Coverage confidence", value: coverage.operationalConfidence === "standard" ? "Standard" : "Directional", note: automationLevelLabel(coverage.automationLevel) },
-    { label: "Collection lane", value: coverage.feedContract.cadence === "daily" ? "Daily lane" : "Fragile lane", note: coverage.feedContract.collectionMethod },
-    { label: "Coverage status", value: coverage.coverageStatus.replace(/^./, (char) => char.toUpperCase()), note: `${coverage.years} on record` },
-    { label: "Stale-after window", value: `${coverage.feedContract.staleAfterDays}d`, note: "Before an operator check is triggered" },
-  ];
-
   return (
     <div className="reg-hub-page">
       <div className="reg-hub-shell">
@@ -222,13 +212,8 @@ export function RegulatorHub() {
             </div>
             <h1>{coverage.fullName}</h1>
             <p>
-              {coverage.note ?? `${coverage.fullName} enforcement activity in ${coverage.country}, with every action linked to an official source where available.`}
+              {publicRegulatorScope(coverage)}
             </p>
-            <div className="reg-hub-hero__lane">
-              {coverage.feedContract.cadence === "daily" ? "Daily lane" : "Fragile lane"}
-              <span />
-              {coverage.operationalConfidence === "standard" ? "Standard confidence" : "Directional confidence"}
-            </div>
             <div className="reg-hub-hero__currency">
               <label htmlFor="currency-select">Currency</label>
               <select
@@ -275,7 +260,7 @@ export function RegulatorHub() {
         </div>
 
         {loading && <div className="reg-hub-loading">Loading {coverage.name} enforcement data...</div>}
-        {error && <div className="reg-hub-error">Error loading data: {error}</div>}
+        {error && <div className="reg-hub-error" role="alert">Enforcement records are temporarily unavailable. You can still check the official sources below.</div>}
 
         {coverage.officialSources.length > 0 && (
           <>
@@ -381,20 +366,6 @@ export function RegulatorHub() {
               </>
             )}
 
-            <div className="reg-hub-section-head">
-              <span>06</span>
-              <h2>Source health</h2>
-              <i />
-            </div>
-            <div className="reg-hub-health-grid">
-              {healthCards.map((card) => (
-                <div key={card.label} className="reg-hub-card">
-                  <span>{card.label}</span>
-                  <strong>{card.value}</strong>
-                  <small>{card.note}</small>
-                </div>
-              ))}
-            </div>
           </>
         )}
       </div>

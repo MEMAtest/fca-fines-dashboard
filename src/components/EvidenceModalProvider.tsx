@@ -103,35 +103,35 @@ function evidenceThemes(evidence: EvidenceCase) {
 function sourceStatusCopy(evidence: EvidenceCase) {
   if (evidence.sourceStatus === "verified_publication") {
     return {
-      label: "Verified official publication",
+      label: "Official publication",
       detail: "The evidence link points to an official regulator document or publication.",
       tone: "verified",
     } as const;
   }
   if (evidence.sourceStatus === "verified_detail") {
     return {
-      label: "Verified regulator notice",
-      detail: "The evidence link points to the regulator's case-level notice.",
+      label: "Official regulator notice",
+      detail: "Read the regulator’s notice for this case.",
       tone: "verified",
     } as const;
   }
   if (evidence.sourceStatus === "official_unverified") {
     return {
       label: "Official source link",
-      detail: "This link points to an apparent regulator source but has not yet passed a persisted RegActions source check.",
+      detail: "We haven’t confirmed that this link leads to the notice for this case.",
       tone: "listing",
     } as const;
   }
   if (evidence.sourceStatus === "listing_only") {
     return {
       label: "Regulator source list",
-      detail: "A case-level link is not verified. The regulator's official source list is available instead.",
+      detail: "We don’t have a direct link to this case. Look for it in the regulator’s list of cases.",
       tone: "listing",
     } as const;
   }
   return {
-    label: "Official link pending verification",
-    detail: "RegActions has not verified a reliable official link for this case, so no external link is shown.",
+    label: "Official notice not available here",
+    detail: "We don’t have a confirmed regulator link for this case.",
     tone: "missing",
   } as const;
 }
@@ -299,7 +299,7 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
 
           <section className="evidence-modal__section">
             <h3>RegActions summary</h3>
-            <p>{evidence.summary?.trim() || "A case summary is not currently available. Review the source status below before opening external evidence."}</p>
+            <p>{evidence.summary?.trim() || "No summary is available. See the source below for more details."}</p>
           </section>
 
           {themes.length > 0 ? (
@@ -322,7 +322,7 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
                   <summary>Full match evidence</summary>
                   <p className="evidence-modal__control-match-full">{match.passage}</p>
                   {match.matchedConcept || match.matchReasons?.length ? <small>{[match.matchedConcept ? `Matched concept: ${match.matchedConcept}` : null, ...(match.matchReasons ?? [])].filter(Boolean).join(" · ")}</small> : null}
-                  {match.respondent || match.attributionMethod || match.contentHash || match.locator || match.date ? <small>{[match.respondent ? `Respondent: ${match.respondent}` : null, match.attributionMethod ? `Attribution: ${match.attributionMethod}` : null, match.date ? `Source checked: ${formatDate(match.date)}` : null, match.locator ? `Location: ${match.locator}` : null, match.contentHash ? `SHA-256: ${match.contentHash}` : null].filter(Boolean).join(" · ")}</small> : null}
+                  {match.respondent || match.locator ? <small>{[match.respondent ? `Respondent: ${match.respondent}` : null, match.locator ? `Location in source: ${match.locator}` : null].filter(Boolean).join(" · ")}</small> : null}
                   {match.sourceUrl ? <a href={match.sourceUrl} target="_blank" rel="noreferrer">Open source document <ExternalLink size={12}/></a> : null}
                 </details>
               </div>)}
@@ -335,7 +335,6 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
               <strong>{sourceCopy.label}</strong>
               <p>{evidence.sourceWindowNote || sourceCopy.detail}</p>
               {host ? <small>{host}</small> : null}
-              {evidence.sourceCheckedAt ? <small>Checked {formatDate(evidence.sourceCheckedAt)}{evidence.sourceHttpStatus ? ` | HTTP ${evidence.sourceHttpStatus}` : ""}</small> : null}
               <small>Case ID {evidence.id}</small>
             </div>
           </section>

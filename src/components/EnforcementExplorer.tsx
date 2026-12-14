@@ -394,7 +394,7 @@ export function EnforcementExplorer() {
                       <summary>Full match evidence</summary>
                       <blockquote>{match.passage}</blockquote>
                       {match.matchedConcept || match.matchReasons?.length ? <small>{[match.matchedConcept ? `Matched concept: ${match.matchedConcept}` : null, ...(match.matchReasons ?? [])].filter(Boolean).join(" · ")}</small> : null}
-                      {match.respondent || match.attributionMethod || match.contentHash || match.locator || match.date ? <small>{[match.respondent ? `Respondent: ${match.respondent}` : null, match.attributionMethod ? `Attribution: ${match.attributionMethod}` : null, match.date ? `Source checked: ${formatDate(match.date)}` : null, match.locator ? `Location: ${match.locator}` : null, match.contentHash ? `SHA-256: ${match.contentHash}` : null].filter(Boolean).join(" · ")}</small> : null}
+                      {match.respondent || match.locator ? <small>{[match.respondent ? `Respondent: ${match.respondent}` : null, match.locator ? `Location in source: ${match.locator}` : null].filter(Boolean).join(" · ")}</small> : null}
                       {match.sourceUrl ? <a href={match.sourceUrl} target="_blank" rel="noreferrer">Open source document</a> : null}
                     </details>
                   </div>)}
