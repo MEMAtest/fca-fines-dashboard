@@ -1074,7 +1074,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
       {
         label: "BCB sanctioning proceedings OData API",
         url: "https://olinda.bcb.gov.br/olinda/servico/Gepad_QuadroPenalidades/versao/v1/odata/QuadroGeralProcessoAdministrativoSancionador",
-        description: "Official machine-readable OData endpoint used by the scraper.",
+        description: "Official enforcement data published by the regulator.",
         role: "api",
       },
     ],
@@ -1116,7 +1116,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
       {
         label: "CNBV sanctions API",
         url: "https://publicacion-sanciones-service.cnbv.gob.mx/api/sanctions",
-        description: "Official machine-readable CNBV sanctions endpoint used by the regulator's public search application.",
+        description: "Official CNBV sanctions records available through the regulator's public register.",
         role: "api",
       },
     ],

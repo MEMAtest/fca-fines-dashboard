@@ -887,6 +887,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
         <p>{view === "compare" ? "Select up to three years and five regulators or themes. Normal views open the underlying evidence on click." : "Search global regulatory fines, financial penalties and source-linked enforcement actions in one working view."}</p>
       </div>
       <div className="workspace-page__heading-actions">
+        {view === "overview" && <Link className="workspace-button" to={`/topics/fca-fines-${new Date().getUTCFullYear()}`}>FCA fines this year</Link>}
         <Link className="workspace-button workspace-button--primary" to={`/board-pack?from=${encodeURIComponent(`/fines${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)}&fromLabel=Fines%20workspace`}><Sparkles size={15} /> Create board pack</Link>
         <button type="button" className={`workspace-button${compareMode ? " workspace-button--active" : ""}`} disabled={loading} onClick={() => { const next = !compareMode; setCompareMode(next); if (next) trackEvent("comparison_mode_entered", { surface: "fines_workspace" }); }}><SlidersHorizontal size={15} /> {compareMode ? "Exit compare mode" : "Compare selections"}</button>
         <button type="button" className="workspace-button" disabled={loading || overview.loading || queryPending} onClick={() => void exportCurrentEvidence()}><Download size={15} /> Export evidence</button>

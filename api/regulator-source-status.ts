@@ -4,7 +4,7 @@ import { classifyRunFailure, type RegulatorRunStatus } from "../src/data/sourceF
 
 /**
  * Public, date-only feed: the latest successful (non-quarantined) scheduled collection per
- * regulator, from scraper_runs. Used by regulator pages to say "Last verified <date>".
+ * regulator, from scraper_runs. Used to decide whether to warn that newer notices may be missing.
  * Exposes no run URLs, errors or counts.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {

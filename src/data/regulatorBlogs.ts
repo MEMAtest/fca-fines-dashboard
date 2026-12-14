@@ -11,6 +11,7 @@ import {
   REGULATOR_COVERAGE,
 } from "./regulatorCoverage.js";
 import type { RegulatorCoverage } from "./regulatorCoverage.js";
+import { publicRegulatorScope } from "./publicRegulatorScope.js";
 import type {
   BlogArticleMeta,
   StructuredRegulatorArticle,
@@ -47,35 +48,6 @@ function toTitleLabel(value: string): string {
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
-}
-
-function describeCoverageStatus(coverage: RegulatorCoverage): string {
-  switch (coverage.coverageStatus) {
-    case "anchor":
-      return "Anchor coverage with the strongest historical depth in the current product.";
-    case "growing":
-      return "Growing live coverage with enough depth for trend work, but still expanding over time.";
-    case "emerging":
-      return "Emerging coverage that is directionally useful, but should be read with more caution than the anchor datasets.";
-  }
-}
-
-function describeMaturity(coverage: RegulatorCoverage): string {
-  switch (coverage.maturity) {
-    case "anchor":
-      return "The public record is deep enough to support year-on-year analysis and heavier editorial treatment.";
-    case "emerging":
-      return "The dataset is meaningful for monitoring and benchmarking, but not yet at flagship depth.";
-    case "limited":
-      return "The dataset is usable, but it is still better treated as a directional intelligence feed than a fully mature archive.";
-  }
-}
-
-function describeOperationalConfidence(coverage: RegulatorCoverage): string {
-  if (coverage.operationalConfidence === "lower") {
-    return "Official publication coverage is still developing, so trend analysis should be treated as directional.";
-  }
-  return "Official publication coverage is reviewed regularly and is suitable for routine monitoring.";
 }
 
 function describePublicationSurface(coverage: RegulatorCoverage): string {
@@ -184,18 +156,13 @@ function buildCoverageMetrics(
   coverage: RegulatorCoverage,
 ): StructuredRegulatorMetric[] {
   return [
-    { label: "Coverage window", value: coverage.years },
+    { label: "Years covered", value: coverage.years },
     { label: "Actions tracked", value: String(coverage.count) },
-    { label: "Publication model", value: describePublicationSurface(coverage) },
+    { label: "Where cases are published", value: describePublicationSurface(coverage) },
     { label: "Native currency", value: coverage.nativeCurrency },
     {
       label: "Dashboard currency",
       value: toCurrencyLabel(code, coverage.defaultCurrency),
-    },
-    {
-      label: "Coverage stance",
-      value: `${toTitleLabel(coverage.coverageStatus)} coverage`,
-      note: describeOperationalConfidence(coverage),
     },
   ];
 }
@@ -204,19 +171,14 @@ function buildCoverageAssessment(
   coverage: RegulatorCoverage,
 ): StructuredRegulatorSection {
   return {
-    heading: "Coverage Assessment",
-    intro:
-      "This guide treats the regulator feed as public enforcement intelligence. It is designed to show what the public record is good for, and where the current dataset may have coverage gaps or formatting differences compared to other major regulators.",
+    heading: "What’s included",
     paragraphs: [
-      `${coverage.fullName} is currently tracked across ${coverage.years}, with ${coverage.count} published actions normalised into the dashboard.`,
-      describeCoverageStatus(coverage),
-      describeMaturity(coverage),
+      `This guide covers ${coverage.fullName} records in RegActions from ${coverage.years}.`,
+      publicRegulatorScope(coverage),
     ],
     bullets: [
-      `Operational confidence: ${describeOperationalConfidence(coverage)}`,
-      `Primary source model: ${describePublicationSurface(coverage)}.`,
+      `Where the regulator publishes cases: ${describePublicationSurface(coverage)}.`,
       `Jurisdiction: ${coverage.country} (${coverage.region}).`,
-      describeOperationalConfidence(coverage),
     ],
   };
 }

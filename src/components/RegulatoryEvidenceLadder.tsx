@@ -6,7 +6,7 @@ import type {
   RegulatorySignalAuthority,
   RegulatorySignalCountry,
 } from "../data/regulatorySignal.js";
-import { authorityAccessLabel, countryEvidenceLabel, roleLabel } from "../data/regulatorySignal.js";
+import { publicAuthoritySiteStatus, countryEvidenceLabel, roleLabel } from "../data/regulatorySignal.js";
 import { AuthorityMark } from "./AuthorityMark.js";
 
 type EvidenceLevel = 1 | 2 | 3 | 4;
@@ -51,10 +51,6 @@ function authorityAccessTone(state: RegulatoryAuthorityAccessState): string {
   return "unobserved";
 }
 
-function checkedDate(value: string): string {
-  return value ? value.slice(0, 10) : "not recorded";
-}
-
 function OfficialLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
@@ -63,27 +59,10 @@ function OfficialLink({ href, children }: { href: string; children: ReactNode })
   );
 }
 
-/**
- * What we could see of an authority's own site when we last looked, in one
- * line. A site we could not reach is reported as an access limitation on this
- * check, never rephrased as evidence that the authority does nothing.
- */
-function siteStatusLine(authority: RegulatorySignalAuthority): string {
-  const state = authority.accessState;
-  if (state === "reachable") return "Official site reachable when checked.";
-  if (state === "no-public-website") return "No public official website identified.";
-  if (state === "not-observed") return "Official site not checked in this snapshot.";
-  return `${authorityAccessLabel(state)} when checked — an access limitation on this research check, not a finding that the authority takes no enforcement action.`;
-}
-
-/**
- * The reachability status line plus, where applicable, the enforcement-visible
- * note, as one string. Shared by the full card and the compact list item so
- * the two surfaces never drift into different wording for the same fact.
- */
+/** Shared by the full and compact cards. Missing access does not imply no enforcement. */
 function authorityStatusSummary(authority: RegulatorySignalAuthority): string {
   const enforcementVisible = authority.evidenceLevel === "enforcement-visible" || authority.evidenceLevel === "score-eligible";
-  return `${siteStatusLine(authority)}${enforcementVisible ? " Classified as enforcement-visible: this authority's own publications evidence enforcement outcomes." : ""}`;
+  return `${publicAuthoritySiteStatus(authority.accessState)}.${enforcementVisible ? " This regulator publishes enforcement decisions." : ""}`;
 }
 
 /**
@@ -113,15 +92,12 @@ function AuthorityStatusCard({ authority }: { authority: RegulatorySignalAuthori
       </p>
       {authority.website && <OfficialLink href={authority.website}>Official authority site</OfficialLink>}
       <details className="reg-evidence-provenance">
-        <summary><Info size={12} aria-hidden="true" /> Identity source provenance and dates</summary>
+        <summary><Info size={12} aria-hidden="true" /> Official directory sources</summary>
         <div>
-          <span>Research effective: {checkedDate(authority.researchEffectiveAt)}</span>
-          <span>Retrieved: {checkedDate(authority.retrievedAt)}</span>
           <span>Directory source: {authority.identityProvenance.directorySources.length ? authority.identityProvenance.directorySources.join(", ") : "not recorded"}</span>
           {authority.identityProvenance.evidenceUrls.length > 0 && <span>Directory evidence: {authority.identityProvenance.evidenceUrls.map((url) => <OfficialLink key={url} href={url}>Official directory listing</OfficialLink>)}</span>}
         </div>
       </details>
-      {LIMITED_STATES.has(authority.accessState) && <p className="reg-evidence-authority__caveat">The access limitation describes this research check only. Activity and enforcement visibility remain unknown; it does not establish that the authority has no enforcement activity.</p>}
     </div>
   );
 }
@@ -131,8 +107,8 @@ export function RegulatoryEvidenceLadder({ country, compact = false, fullEvidenc
   const currentLevel = level === null ? null : LEVELS[level - 1];
   const enforcementAuthorities = country.authorities.filter((authority) => authority.evidenceLevel === "enforcement-visible" || authority.evidenceLevel === "score-eligible");
   const enforcementCopy = enforcementAuthorities.length > 0
-    ? `${enforcementAuthorities.length} authorit${enforcementAuthorities.length === 1 ? "y is" : "ies are"} classified as enforcement-visible in the authority evidence schema. This is based on qualified authority-owned route evidence and provisional first-page month observations; it is not a validated engagement frequency.`
-    : "No authority is classified as enforcement-visible or score-eligible in the authority evidence schema. Enforcement visibility remains unknown or limited to identity/activity evidence; this is not evidence of no enforcement.";
+    ? `We found published enforcement decisions from ${enforcementAuthorities.length} of the authorities listed. This does not tell us how often they publish.`
+    : "We don’t have confirmed published decisions here. That doesn’t mean no action was taken.";
   if (compact) {
     return (
       <div className="reg-evidence-ladder reg-evidence-ladder--compact">

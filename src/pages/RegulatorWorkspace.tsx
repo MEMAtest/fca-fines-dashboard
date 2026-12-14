@@ -29,6 +29,8 @@ import {
   getRegulatorCoverage,
 } from "../data/regulatorCoverage.js";
 import { getCountryByIso2, countrySlug } from "../data/countries.js";
+import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
+import { publicRegulatorScope } from "../data/publicRegulatorScope.js";
 import { useDebounce } from "../hooks/useDebounce.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { useUnifiedData } from "../hooks/useUnifiedData.js";
@@ -182,7 +184,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   }, [yearly]);
 
   const currentYearFines = useMemo(() => primary.fines
-    .filter((record) => record.year_issued === CURRENT_YEAR && !record.requires_amount_review && record.amount > 0)
+    .filter((record) => record.year_issued === CURRENT_YEAR && !record.requires_amount_review && record.amount > 0 && !isFcaCourtOutcome(record))
     .sort((left, right) => right.date_issued.localeCompare(left.date_issued)), [primary.fines]);
   const currentYearTotal = useMemo(
     () => currentYearFines.reduce((total, record) => total + record.amount, 0),
@@ -227,11 +229,9 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
               <span className="regulator-workspace__kicker">{coverage.country} · {coverage.sourceType === "sro" ? "Self-regulatory organisation" : "Conduct regulator"}</span>
               <h1>{isFcaOverview ? "FCA Fines Database and Enforcement Actions" : `${coverage.fullName} (${code})`}</h1>
               <p><ShieldCheck size={13} /> {isFcaOverview ? `${coverage.fullName} enforcement activity and official-source evidence for the United Kingdom.` : `All data on this page reflects ${code} enforcement activity in ${coverage.country}.`}</p>
-              <div className="regulator-workspace__lane">
-                {coverage.feedContract.cadence === "daily" ? "Daily lane" : "Fragile lane"}
-                <span />
-                {coverage.operationalConfidence === "standard" ? "Standard confidence" : "Directional confidence"}
-              </div>
+              {isFcaOverview && <div className="regulator-workspace__answer-links">
+                <Link to={`/topics/fca-fines-${CURRENT_YEAR}`}>FCA fines this year <ArrowRight size={13} /></Link>
+              </div>}
             </div>
           </div>
           <div className="regulator-workspace__context">
@@ -264,7 +264,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
         <div className="workspace-page">
           {regulatorHero}
           <div className="workspace-error" role="alert">
-            <p>{primary.error}</p>
+            <p>We couldn't load the enforcement records right now.</p>
             <button type="button" className="workspace-button" onClick={() => window.location.reload()}>
               Try again
             </button>
@@ -332,10 +332,10 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
               <span>Latest FCA fines</span>
               <h2 id="fca-fines-current-year">FCA fines in {CURRENT_YEAR}</h2>
               <p>
-                RegActions currently records {formatWorkspaceAmount(currentYearTotal)} across {formatWorkspaceActionCount(currentYearFines.length)} with a disclosed monetary penalty in {CURRENT_YEAR}. Non-monetary actions and amounts awaiting review are excluded from this total.
+                {currentYearFines.length.toLocaleString("en-GB")} FCA-issued {currentYearFines.length === 1 ? "fine" : "fines"} totalling £{currentYearTotal.toLocaleString("en-GB", { maximumFractionDigits: 2 })}. Court fines, non-monetary actions and amounts still being checked are not included.
               </p>
               <div className="regulator-workspace__answer-links">
-                <Link to={`/topics/fca-fines-${CURRENT_YEAR}`}>View the {CURRENT_YEAR} monthly report <ArrowRight size={13} /></Link>
+                <Link to={`/topics/fca-fines-${CURRENT_YEAR}`}>View the {CURRENT_YEAR} monthly report and charts <ArrowRight size={13} /></Link>
               <a href={`https://www.fca.org.uk/news/news-stories/${CURRENT_YEAR}-fines`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("official_source_opened", { surface: "regulator_workspace", regulator: code, source_status: "official_unverified" })}>Check the FCA&apos;s official fines page <ExternalLink size={13} /></a>
               </div>
             </div>
@@ -349,12 +349,9 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
         <ZoneHeader index="01" title="Coverage and filters" />
         <SourceFreshnessNotice code={code} />
-        <section className="workspace-assurance-strip" aria-label={`${code} coverage assurance`} data-print-asof={(() => { const d = exact?.latestSourceCheckAt ?? exact?.latestIngestionAt ?? exact?.latestDate; return d ? formatDate(d) : undefined; })()}>
-          <div><span>Coverage confidence</span><strong>{coverage.operationalConfidence === "standard" ? "Standard" : "Directional"}</strong><small>{coverage.automationLevel.replaceAll("_", " ")}</small></div>
-          <div><span>Latest official action</span><strong>{exact?.latestDate ? formatDate(exact.latestDate) : "Not recorded"}</strong><small>Action date, not collection time</small></div>
-          <div><span>Last source check</span><strong>{exact?.latestSourceCheckAt ? formatDate(exact.latestSourceCheckAt) : "Pending verification run"}</strong><small>{coverage.feedContract.cadence} source cadence</small></div>
-          <div><span>Last ingestion</span><strong>{exact?.latestIngestionAt ? formatDate(exact.latestIngestionAt) : "Not recorded"}</strong><small>{coverage.coverageStatus} archive</small></div>
-          <div><span>Amount review</span><strong>{exact?.amountReviewCount ?? 0}</strong><small>Excluded from monetary totals</small></div>
+        <section className="workspace-assurance-strip" aria-label={`${code} records at a glance`}>
+          <div><span>Latest action on record</span><strong>{exact?.latestDate ? formatDate(exact.latestDate) : "Not recorded"}</strong></div>
+          <div><span>Amounts not yet confirmed</span><strong>{exact?.amountReviewCount ?? "Not available"}</strong><small>Not included in fine totals</small></div>
         </section>
 
         <section className="workspace-filterbar" aria-label={`${code} filters`}>
@@ -420,7 +417,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
             <ZoneHeader index="06" title="Scope, methodology and official sources" />
             <div className="workspace-grid">
               <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Regulator scope, methodology and data</h2></div><table className="workspace-table"><tbody><tr><th>Scope</th><td>{coverage.fullName} activity in {coverage.country}</td></tr><tr><th>Time period</th><td>{coverage.years}</td></tr><tr><th>Coverage</th><td>{formatWorkspaceActionCount(metrics.count)} in the current view</td></tr><tr><th>Currency</th><td>Normalised to GBP for comparison</td></tr>{reportCountry && <tr><th>Country risk</th><td><Link to={`/countries/${countrySlug(reportCountry)}`}>Country risk report: {reportCountry.name} →</Link></td></tr>}</tbody></table></section>
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>About {coverage.fullName}</h2></div><p style={{fontSize:11,lineHeight:1.55,color:"#53667a"}}>{coverage.note ?? `${coverage.fullName} is the primary regulatory authority represented in this public enforcement workspace.`}</p></section>
+              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Coverage</h2></div><p style={{fontSize:11,lineHeight:1.55,color:"#53667a"}}>{publicRegulatorScope(coverage)}</p></section>
               {coverage.officialSources.length > 0 && (
                 <section className="workspace-card workspace-card--full reg-hub-sources" aria-labelledby="regulator-workspace-sources-title">
                   <p className="reg-hub-sources__eyebrow">Verified entry points</p>

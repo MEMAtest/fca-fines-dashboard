@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { EvidenceModalProvider } from "../components/EvidenceModalProvider.js";
 import { TopicCluster } from "./TopicCluster.js";
+import { FCA_COURT_OUTCOME_SOURCE_PATHS } from "../data/fcaFineReportScope.js";
 
 vi.mock("../hooks/useSEO.js", () => ({
   useSEO: vi.fn(),
@@ -27,6 +28,15 @@ vi.mock("../hooks/useUnifiedData.js", () => ({
       year_issued: 2026,
       month_issued: 3,
       requires_amount_review: false,
+    }, {
+      id: "court-outcome-1",
+      firm_individual: "Example court defendant",
+      regulator: "FCA",
+      source_url: FCA_COURT_OUTCOME_SOURCE_PATHS[0],
+      amount: 3_287,
+      date_issued: "2026-11-19",
+      year_issued: 2026,
+      month_issued: 11,
     }] : [{
       id: "fca-2025-1",
       fine_reference: "FCA-2025-1",
@@ -61,7 +71,10 @@ describe("FCA fines 2026 topic report", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: "How much has the FCA fined firms and individuals in 2026?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "How many fines did the FCA issue in 2026?" })).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "How many fines did the FCA issue in 2026?" })).getByText("1 fine", { exact: true })).toBeInTheDocument();
+    expect(screen.queryByText("Example court defendant")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Monthly charts" })).toHaveAttribute("href", "#fca-monthly-heading");
     expect(screen.getAllByText("£12m").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "FCA fines by month in 2026" })).toBeInTheDocument();
     expect(screen.getAllByText("Example Bank plc").length).toBeGreaterThan(0);

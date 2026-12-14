@@ -122,13 +122,13 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
     });
 
     test('should own the broad FCA fines query with an answer-first static body', () => {
-      expect(html).toContain('<title>FCA Fines: Latest Penalties, Totals and Enforcement Actions | RegActions</title>');
+      expect(html).toContain('<title>FCA Fines Database: Latest Penalties &amp; Final Notices | RegActions</title>');
       const body = rootHtml(html);
       // The prerendered SEO shell now uses neutral `seo-doc` classes rather
       // than borrowing the blog's, so blog.css no longer styles the crawlable
       // homepage, hubs and country reports. The heading text is unchanged.
-      expect(body).toContain('<h1 class="seo-doc__title">FCA Fines and Enforcement Actions</h1>');
-      expect(body).toContain('How much has the FCA fined firms and individuals in 2026?');
+      expect(body).toContain('<h1 class="seo-doc__title">FCA Fines Database and Enforcement Actions</h1>');
+      expect(body).toContain('How many fines did the FCA issue in 2026?');
       expect(body).toContain('/topics/fca-fines-2026');
       expect(body).toContain('https://www.fca.org.uk/news/news-stories/2026-fines');
     });
@@ -249,7 +249,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
 
     test('should answer the query and expose source-linked paths before hydration', () => {
       const body = rootHtml(html);
-      expect(body).toContain('How much has the FCA fined firms and individuals in 2026?');
+      expect(body).toContain('How many fines did the FCA issue in 2026?');
       expect(body).toContain('Monthly breakdown');
       expect(body).toContain('https://www.fca.org.uk/news/news-stories/2026-fines');
       expect(body).toContain('/regulators/fca');

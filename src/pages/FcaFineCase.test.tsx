@@ -106,7 +106,8 @@ describe("FcaFineCase", () => {
     expect(screen.getByRole("link", { name: "AML controls" })).toHaveAttribute("href", "/breaches/aml-controls");
     expect(screen.getByRole("link", { name: /FCA actions in 2025/i })).toHaveAttribute("href", "/years/2025");
     expect(screen.getByRole("link", { name: /All matched firm records/i })).toHaveAttribute("href", "/firms/alpha-bank-plc");
-    expect(screen.getByText("Verified FCA case notice")).toBeInTheDocument();
+    expect(screen.getByText("Official FCA notice")).toBeInTheDocument();
+    expect(screen.queryByText(/last verified|source response|HTTP 200|official domain/i)).not.toBeInTheDocument();
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
     expect(fetchFcaFineCase).toHaveBeenCalledWith(CASE_ID, expect.any(AbortSignal));
   });
@@ -118,7 +119,8 @@ describe("FcaFineCase", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Review source evidence/i }));
 
     expect(screen.getByRole("dialog", { name: "Alpha Bank plc" })).toBeInTheDocument();
-    expect(screen.getByText("Verified regulator notice")).toBeInTheDocument();
+    expect(screen.getByText("Official regulator notice")).toBeInTheDocument();
+    expect(screen.queryByText(/checked.*20 july|HTTP 200/i)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open official source/i })).toHaveAttribute(
       "href",
       record.resolvedSourceUrl,
@@ -149,7 +151,7 @@ describe("FcaFineCase", () => {
 
     renderPage();
 
-    expect(await screen.findByText("Record held out of search indexing")).toBeInTheDocument();
+    expect(await screen.findByText("Some case details are incomplete")).toBeInTheDocument();
     expect(screen.getByText("A case summary is not yet available.")).toBeInTheDocument();
     expect(screen.getByText("A reliable official FCA source is not yet available.")).toBeInTheDocument();
     expect(screen.getByText(/A concise case summary is not currently available/i)).toBeInTheDocument();

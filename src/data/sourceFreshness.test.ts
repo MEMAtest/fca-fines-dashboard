@@ -5,10 +5,11 @@ const now = new Date("2026-11-14T12:00:00Z");
 const ok = { lastSuccessAt: "2026-11-14T05:00:00Z", latestStatus: "success", failureClass: null } as const;
 
 describe("evaluateSourceFreshness", () => {
-  it("a currently failing source shows its reason and its true last success date", () => {
+  it("a currently failing source explains what users might be missing and shows its true last success date", () => {
     const r = evaluateSourceFreshness("BAFIN", { lastSuccessAt: "2026-11-04T05:49:00Z", latestStatus: "error", failureClass: "blocked" }, true, now);
     expect(r).toMatchObject({ show: true, kind: "failing", lastVerified: "2026-11-04" });
-    expect((r as { reason: string }).reason).toMatch(/refused/);
+    expect(r.show && r.reason).toContain("Newer notices may not be shown here");
+    expect(r.show && r.reason).not.toMatch(/HTTP|bot challenge|403/);
   });
   it("never failing and never successful has no date", () => {
     expect(evaluateSourceFreshness("X", { lastSuccessAt: null, latestStatus: "error", failureClass: "empty" }, true, now)).toMatchObject({ show: true, lastVerified: null });

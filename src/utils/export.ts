@@ -44,8 +44,6 @@ function formatRecords(
     "Control evidence attribution methods": record.control_matches?.map((match) => match.attributionMethod).filter(Boolean).join("; ") || "—",
     Regulator: record.regulator,
     "Official Source URL": getBestRecordSourceUrl(record) || "—",
-    "Source Status": record.source_link_status || "official_unverified",
-    "Source Last Checked": record.source_checked_at || "Not yet checked",
     "Exported At": generatedAt,
     "Workspace Scope": scope,
     "Methodology Version": "enforcement-evidence-v1",

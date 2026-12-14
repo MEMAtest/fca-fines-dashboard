@@ -49,7 +49,7 @@ describe("EvidenceModalProvider", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open Alpha evidence" }));
 
     expect(screen.getByRole("dialog", { name: "Alpha Bank plc" })).toBeInTheDocument();
-    expect(screen.getByText("Verified regulator notice")).toBeInTheDocument();
+    expect(screen.getByText("Official regulator notice")).toBeInTheDocument();
     expect(screen.getByText("£12,000,000")).toBeInTheDocument();
     expect(window.location.href).toBe(initialUrl);
     expect(screen.getByRole("link", { name: /Open official source/i })).toHaveAttribute(
@@ -70,7 +70,7 @@ describe("EvidenceModalProvider", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open Alpha evidence" }));
 
-    expect(screen.getByText("Official link pending verification")).toBeInTheDocument();
+    expect(screen.getByText("Official notice not available here")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Open official source/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Copy source link/i })).not.toBeInTheDocument();
   });

@@ -293,7 +293,7 @@ test.describe("FCA regulator workspace", () => {
   });
 
   test("shows a regulator-restricted executive summary with annual movement", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1, name: "FCA Fines and Enforcement Actions" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "FCA Fines Database and Enforcement Actions" })).toBeVisible();
     await expect(page.getByText("You are viewing data for")).toBeVisible();
     await expect(page.getByText("FCA · United Kingdom")).toBeVisible();
     await expect(page.getByText("Charts and tables are restricted to this regulator.")).toBeVisible();
@@ -313,7 +313,7 @@ test.describe("FCA regulator workspace", () => {
     await expect(drawer).toContainText("1 matching action with source evidence where available.");
     await drawer.getByRole("button", { name: "View evidence" }).click();
     const evidence = page.getByRole("dialog", { name: "Alpha Bank plc" });
-    await expect(evidence.getByText("Verified regulator notice")).toBeVisible();
+    await expect(evidence.getByText("Official regulator notice")).toBeVisible();
     await expect(evidence.getByRole("link", { name: /Open official source/i })).toHaveAttribute("href", /fca\.org\.uk/);
     await evidence.getByRole("button", { name: "Return to results" }).click();
     await expect(drawer).toBeVisible();
@@ -327,7 +327,7 @@ test.describe("Fines Command Centre", () => {
 
   test("opens the actions represented by an analytical concern", async ({ page }) => {
     await page.goto("/fines");
-    await expect(page.getByRole("heading", { level: 1, name: "Fines Command Centre" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Regulatory Fines Database" })).toBeVisible();
     await expect(page.getByText("+247.5%")).toBeVisible();
     await expect(page.getByText("2025 vs 2024")).toBeVisible();
     await saveQaScreenshot(page, "fines-command-centre-desktop");
@@ -366,7 +366,7 @@ test.describe("Fines Command Centre", () => {
   test("keeps the Command Centre usable at a 390px mobile width", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fines");
-    await expect(page.getByRole("heading", { level: 1, name: "Fines Command Centre" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Regulatory Fines Database" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open workspace navigation" })).toBeVisible();
     await expect(page.getByRole("button", { name: "AML £13.9m", exact: true })).toBeVisible();
     const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
@@ -404,7 +404,7 @@ test.describe("Shared regulator workspace pattern", () => {
     await expect(page.getByText("6", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("£1.9m", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "JFSC fines over time (GBP)" })).toBeVisible();
-    await page.getByRole("button", { name: "Governance and controls £1.9m", exact: true }).click();
+    await page.getByRole("button", { name: "Governance and Controls £1.9m", exact: true }).click();
     const drawer = page.getByRole("dialog", { name: "Governance and controls" });
     await expect(drawer.getByText("Garfield Bennett Trust Company Limited")).toBeVisible();
     await drawer.getByRole("button", { name: "View evidence" }).first().click();

@@ -503,8 +503,8 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
       onClick: () => navigate(`/search?theme=${encodeURIComponent(t.label)}`),
     }));
     return [
+      { label: 'FCA fines this year', onClick: () => navigate(`/topics/fca-fines-${new Date().getUTCFullYear()}`) },
       ...themeChips,
-      { label: 'FCA', onClick: () => navigate('/search?regulator=FCA') },
     ].slice(0, 4);
   }, [data?.themes, navigate]);
 

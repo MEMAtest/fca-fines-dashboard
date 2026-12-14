@@ -204,8 +204,7 @@ export function FcaFirmHub() {
                   <p>
                     The FCA has fined {firm.firm} {currency.format(firm.totalAmount)} across{" "}
                     {firm.fineCount} penalt{firm.fineCount === 1 ? "y" : "ies"} recorded by
-                    RegActions, based on source-linked notices that have passed the
-                    amount-review gate.
+                    RegActions, based on published notices with confirmed amounts.
                   </p>
                 </div>
                 <div className="country-faq__item">

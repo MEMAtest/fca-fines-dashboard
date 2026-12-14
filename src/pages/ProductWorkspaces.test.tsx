@@ -185,6 +185,8 @@ describe("product workspaces", () => {
     }));
     expect(screen.getByText(/Financial Conduct Authority enforcement activity and official-source evidence/i)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "FCA fines in 2026" })).toBeInTheDocument();
+    expect(screen.getByText("Latest action on record")).toBeInTheDocument();
+    expect(screen.queryByText(/last checked|coverage confidence|records last updated/i)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /View the 2026 monthly report/i })).toHaveAttribute("href", "/topics/fca-fines-2026");
     expect(screen.getByRole("link", { name: /official fines page/i })).toHaveAttribute("href", "https://www.fca.org.uk/news/news-stories/2026-fines");
     expect(screen.getByText(/You are viewing data for/i)).toBeInTheDocument();

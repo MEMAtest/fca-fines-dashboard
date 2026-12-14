@@ -9,7 +9,7 @@ import {
 } from "../data/regulatorCoverage.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { WorkspaceReturnLink } from "../components/WorkspaceReturnLink.js";
-import { HONEST_REGIONAL_COVERAGE, NOT_MACHINE_ACCESSIBLE_SOURCES } from "../data/regionalCoverage.js";
+import { HONEST_REGIONAL_COVERAGE, UPCOMING_COVERAGE } from "../data/regionalCoverage.js";
 import "../styles/regulators-grid.css";
 import "../styles/workspace-return.css";
 
@@ -75,10 +75,8 @@ function sortRegulators(
 
 export function Regulators() {
   useSEO({
-    title:
-      "Consolidated Global Regulator Intelligence | Live Hubs & Expansion Pipeline",
-    description:
-      "Interactive grid of live and pipeline financial regulators. Filter by region, sort by enforcement actions, and explore regulator hubs.",
+    title: "Financial Regulators and Enforcement Data by Region",
+    description: "Find a financial regulator, browse enforcement records by region and see where coverage is expanding.",
     canonicalPath: "/regulators",
     ogType: "website",
   });
@@ -103,43 +101,42 @@ export function Regulators() {
       <WorkspaceReturnLink />
       <div className="reg-grid-page__header">
         <h1 className="reg-grid-page__title">
-          Consolidated Global Regulator Intelligence
+          Financial regulators
         </h1>
         <p className="reg-grid-page__subtitle">
-          Built on deep FCA history, with {liveCount} configured live regulator
-          feeds. {pipelineCount} more are in the validated pipeline; current
-          action totals load from each live hub.
+          Explore published enforcement records from {liveCount} regulators.
+          {" "}{pipelineCount} more are listed as upcoming.
         </p>
       </div>
 
-      <section className="reg-grid__regional-coverage" aria-label="Regional coverage status">
-        <h2>Regional coverage status</h2>
-        <p>Counts distinguish production feeds from validated pipeline, internal work and researched tracked sources. This is not continent-wide coverage.</p>
+      <Link to={`/topics/fca-fines-${new Date().getUTCFullYear()}`} className="reg-grid__uk-workspace">
+        <span><strong>FCA fines this year</strong><small>See how many fines were issued, the total and the monthly breakdown.</small></span>
+        <span className="reg-grid__uk-workspace-cta">View FCA fines →</span>
+      </Link>
+
+      <section className="reg-grid__regional-coverage" aria-label="Coverage by region">
+        <h2>Coverage by region</h2>
+        <Link to="/countries">Browse by country →</Link>
         <div className="reg-grid__regional-grid">
           {HONEST_REGIONAL_COVERAGE.map((summary) => (
             <article key={summary.region} className="reg-grid__regional-card">
               <h3>{summary.region}</h3>
               <div className="reg-grid__regional-counts">
                 <span><strong>{summary.live}</strong> live</span>
-                <span><strong>{summary.pipeline}</strong> pipeline</span>
-                <span><strong>{summary.internal}</strong> internal</span>
-                <span><strong>{summary.researched}</strong> researched</span>
+                <span><strong>{summary.pipeline}</strong> upcoming</span>
               </div>
-              <p>{summary.region === "Europe" ? "23 of 26 tracked regulators are live; this is not continent-wide coverage." : "Mexico, Brazil, Argentina and Chile (CMF and UAF) are live; Colombia and Peru are not yet covered."}</p>
-              {summary.gaps.length > 0 && <p className="reg-grid__regional-gaps"><strong>Named gaps:</strong> {summary.gaps.join(", ")}</p>}
-              <small>{summary.roadmap}</small>
+              <p>{summary.region === "Europe" ? "Upcoming: CONSOB and Banco de Portugal." : "Explore records from Mexico, Brazil, Argentina and Chile. Colombia and Peru are not yet covered."}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="reg-grid__regional-coverage" aria-label="Sources not machine-accessible">
-        <h2>Sources we cannot read automatically</h2>
-        <p>These regulators publish enforcement information we have checked but cannot collect from an official machine-readable route. They are not covered and are not counted above.</p>
+      <section className="reg-grid__regional-coverage" aria-label="Upcoming coverage">
+        <h2>Upcoming coverage</h2>
         <ul className="reg-grid__uncovered-list">
-          {NOT_MACHINE_ACCESSIBLE_SOURCES.map((source) => (
+          {UPCOMING_COVERAGE.map((source) => (
             <li key={source.regulator}>
-              <strong>{source.regulator}</strong> ({source.country}): {source.reason}
+              <strong>{source.regulator}</strong> · {source.country}
             </li>
           ))}
         </ul>
@@ -185,7 +182,7 @@ export function Regulators() {
           onClick={() => setShowAll(!showAll)}
           aria-pressed={showAll}
         >
-          {showAll ? "Live + Pipeline" : "Live only"}
+          {showAll ? "Live and upcoming" : "Live only"}
         </button>
       </div>
 
@@ -220,12 +217,12 @@ export function Regulators() {
                 <span
                   className={`reg-grid__card-badge ${isLive ? "reg-grid__card-badge--live" : "reg-grid__card-badge--pipeline"}`}
                 >
-                  {isLive ? "Live" : "Pipeline"}
+                  {isLive ? "Live" : "Upcoming"}
                 </span>
               </div>
 
               <span className="reg-grid__card-count">
-                {isLive ? "Live feed" : "Pipeline source"}
+                {isLive ? "View enforcement records" : "Official regulator website"}
               </span>
 
               <span className="reg-grid__card-country">{reg.country}</span>
@@ -269,13 +266,11 @@ export function Regulators() {
       {/* Footer */}
       <div className="reg-grid__footer">
         <p>
-          The current live product is anchored in FCA depth and expanding into
-          global public enforcement feeds. Pipeline regulators are not tracked
-          yet: no data is ingested, so the absence of an entry here says nothing
-          about whether a regulator has taken enforcement action.
+          We’re adding more regulators. If you can’t find a decision here,
+          check the regulator’s own website.
         </p>
-        <Link to="/regulators" className="reg-grid__footer-cta">
-          Open live dashboard
+        <Link to="/search" className="reg-grid__footer-cta">
+          Search enforcement cases
         </Link>
       </div>
     </div>

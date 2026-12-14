@@ -18,10 +18,6 @@ function loadStatus(): Promise<Record<string, RegulatorRunStatus>> {
   return cached;
 }
 
-function formatDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-}
-
 export function SourceFreshnessNotice({ code }: { code: string }) {
   const [status, setStatus] = useState<Status>({ loaded: false, data: {} });
   useEffect(() => {
@@ -37,9 +33,6 @@ export function SourceFreshnessNotice({ code }: { code: string }) {
     <div className="data-coverage data-coverage--caution" role="note" data-testid="source-freshness-notice">
       <div className="data-coverage__icon"><AlertCircle size={20} /></div>
       <div className="data-coverage__content">
-        <div className="data-coverage__header">
-          <strong>Last verified: {result.lastVerified ? formatDate(result.lastVerified) : "no successful collection recorded"}</strong>
-        </div>
         <p className="data-coverage__note">{result.reason}</p>
       </div>
     </div>

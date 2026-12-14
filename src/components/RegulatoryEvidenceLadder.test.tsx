@@ -33,7 +33,7 @@ describe("RegulatoryEvidenceLadder", () => {
       ["challenge-protected", "access-blocked", "timeout", "network-error", "http-error", "http-404"].includes(a.accessState),
     );
     if (limited.length > 0) {
-      expect(screen.getAllByText(/access limitation/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/couldn’t read the regulator’s website/i).length).toBeGreaterThan(0);
     }
   });
 
@@ -44,14 +44,14 @@ describe("RegulatoryEvidenceLadder", () => {
       (a) => a.evidenceLevel === "enforcement-visible" || a.evidenceLevel === "score-eligible",
     );
     if (enforcementVisible.length > 0) {
-      expect(screen.getAllByText(/Classified as enforcement-visible/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/publishes enforcement decisions/i).length).toBeGreaterThan(0);
     }
   });
 
   it("keeps every authority's identity provenance on the card", () => {
     const country = getRegulatorySignalCountry("GB")!;
     render(<RegulatoryEvidenceLadder country={country} />);
-    expect(screen.getAllByText(/Identity source provenance and dates/i).length).toBe(country.authorities.length);
+    expect(screen.getAllByText(/Official directory sources/i).length).toBe(country.authorities.length);
   });
 
   it("treats blocked and HTTP 404 access as an access limitation, not evidence of inactivity", () => {
@@ -61,7 +61,7 @@ describe("RegulatoryEvidenceLadder", () => {
     expect(authorityCards.length).toBe(blockedCountry.authorities.length);
     for (const authority of blockedCountry.authorities) {
       const card = screen.getByText(authority.name).closest(".reg-evidence-authority")!;
-      expect(within(card as HTMLElement).getByText(/access limitation on this research check|reachable when checked|no public official website|not checked in this snapshot/i)).toBeInTheDocument();
+      expect(within(card as HTMLElement).getByText(/couldn’t read the regulator’s website|official website available|couldn’t find a public website|publication information isn’t available here/i)).toBeInTheDocument();
     }
   });
 
@@ -70,7 +70,7 @@ describe("RegulatoryEvidenceLadder", () => {
     expect(container.querySelector(".reg-evidence-ladder--compact")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: /Authority summary for Algeria/i }).children).toHaveLength(2);
     expect(screen.getByRole("link", { name: /View full country evidence/i })).toHaveAttribute("href", "/countries");
-    expect(screen.queryByText(/Identity source provenance/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Official directory sources/i)).not.toBeInTheDocument();
   });
 
   it("drops the Level N rung framing from the compact card in favour of a plain status line", () => {
@@ -83,7 +83,7 @@ describe("RegulatoryEvidenceLadder", () => {
     const items = screen.getByRole("list", { name: /Authority summary for Algeria/i }).querySelectorAll("li");
     expect(items.length).toBe(Math.min(2, country.authorities.length));
     for (const item of items) {
-      expect(item.textContent).toMatch(/reachable when checked|no public official website|not checked in this snapshot|access limitation on this research check/i);
+      expect(item.textContent).toMatch(/couldn’t read the regulator’s website|official website available|couldn’t find a public website|publication information isn’t available here/i);
     }
   });
 

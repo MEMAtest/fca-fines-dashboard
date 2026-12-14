@@ -7,7 +7,7 @@ import { DomainBar } from "./shared.js";
 import type { HubModel } from "./model.js";
 
 export function RailSection({ m }: { m: HubModel }) {
-  const { view, publicExplanation, latestSourceCheck, watchpointsAll, sources, riskV3, publicSurface } = m;
+  const { view, publicExplanation, watchpointsAll, sources, riskV3, publicSurface } = m;
   return (
     <>
           <details className="cx-fold cx-fold--rail">
@@ -135,7 +135,7 @@ export function RailSection({ m }: { m: HubModel }) {
               ))}
             </ul>
             <details className="cx-meth__details">
-              <summary>Evidence dates and freshness</summary>
+              <summary>Dates covered by each source</summary>
               <ul className="cx-public-evidence__freshness">
                 {publicSurface.freshness.map((item) => (
                   <li key={item.id}>
@@ -169,9 +169,6 @@ export function RailSection({ m }: { m: HubModel }) {
                 <li key={s}>{s}</li>
               ))}
             </ul>
-            {latestSourceCheck && (
-              <p className="cx-card__note">Latest source check: {formatDate(latestSourceCheck)}.</p>
-            )}
             <Link to="/countries/methodology" className="cx-card__link">
               View all sources →
             </Link>
