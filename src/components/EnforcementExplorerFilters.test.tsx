@@ -192,7 +192,10 @@ describe("EnforcementExplorer filter URL state", () => {
     expect(card?.querySelector("details")).not.toHaveAttribute("open");
     fireEvent.click(screen.getByText("Full match evidence"));
     expect(screen.getByRole("link", { name: "Open source document" })).toHaveAttribute("href", "https://regulator.example/notice");
-    expect(screen.getByText(new RegExp(`SHA-256: sha256:${"a".repeat(64)}`))).toBeInTheDocument();
+    expect(card).toHaveTextContent("Respondent: Example Bank");
+    expect(card).toHaveTextContent("Location in source: paragraph 18");
+    expect(card).toHaveTextContent(longPassage);
+    expect(card).not.toHaveTextContent(/SHA-256|sha256:|Source checked:|Attribution:/i);
   });
 
   it("formats scope only from server-resolved filters", () => {
