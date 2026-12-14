@@ -14,6 +14,6 @@ test('the regulator workspace keeps its identity when the data fails', async ({ 
   await page.goto('/regulators/fca');
 
   await expect(page.locator('h1')).toHaveText(/FCA Fines Database and Enforcement Actions/);
-  await expect(page.getByRole('alert')).toContainText(/Unable to load regulatory data/);
+  await expect(page.getByRole('alert')).toContainText(/We couldn't load the enforcement records right now/);
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
