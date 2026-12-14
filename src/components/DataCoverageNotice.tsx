@@ -22,12 +22,12 @@ export function DataCoverageNotice({
     showWarning && (isLowerConfidence || isLimitedSample || isRecentWindow);
   const lowerConfidenceMessage =
     coverage.automationLevel === "curated_archive"
-      ? "This regulator publishes outcomes across separate official documents. Treat trend comparisons as directional while the historical record is expanded."
+      ? "This regulator publishes decisions in separate official documents. Some older cases may be missing, so take care when comparing years."
       : coverage.automationLevel === "sparse_source"
-        ? "This regulator is live, but the official source publishes very few explicit monetary penalties. Trend views are directionally useful, but the source itself remains sparse."
+        ? "This regulator publishes very few fines. One large fine can make a year look unusual."
         : coverage.automationLevel === "low_frequency"
-          ? "This regulator's official source publishes enforcement outcomes irregularly. The archive is monitored in full, but quiet periods make trend comparisons directional."
-        : "This regulator currently has a thinner official publication history than the anchor datasets. Treat trend comparisons as directional while coverage expands.";
+          ? "This regulator publishes decisions irregularly. A gap in the records does not mean there were no cases."
+        : "We have a limited history for this regulator. Take care when comparing years.";
   const modifierClass = shouldShowWarning
     ? isLowerConfidence
       ? "data-coverage--caution"
@@ -64,9 +64,9 @@ export function DataCoverageNotice({
         )}
         {!isLowerConfidence && !isLimitedSample && isRecentWindow && (
           <p className="data-coverage__warning-text">
-            The currently published live window begins in{" "}
-            {coverage.earliestYear}. Earlier archive coverage is still being
-            expanded.
+            Our records begin in{" "}
+            {coverage.earliestYear}. Earlier decisions may be
+            missing.
           </p>
         )}
       </div>

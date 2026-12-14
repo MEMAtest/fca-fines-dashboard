@@ -351,7 +351,7 @@ function MonthlyTopFinesSection() {
             <span className="ra-eyebrow">{monthLabel} · up to {asAtLabel}</span>
             <h2 id="ra-monthly-title" className="ra-monthly__title">This month’s largest fines</h2>
             <p className="ra-monthly__lede">
-              Five of the largest disclosed penalties from {PUBLIC_REGULATOR_COUNT} live regulator feeds.
+              Five of the largest disclosed penalties from {PUBLIC_REGULATOR_COUNT} regulators.
               Amounts show financial penalties only.
             </p>
           </div>
@@ -538,7 +538,7 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
             in one searchable record.
           </h1>
           <p className="ra-hero__lede">
-            Search {PUBLIC_REGULATOR_COUNT} live regulators for the fine, the breach, the firm and the primary
+            Search {PUBLIC_REGULATOR_COUNT} regulators for the fine, the breach, the firm and the primary
             source, then take the evidence straight into a board pack.
           </p>
 
@@ -627,7 +627,7 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
           </form>
 
           <div className="ra-hero__stats">
-            <StatTile label="live regulators" value={compactCount.format(PUBLIC_REGULATOR_COUNT)} loading={false} />
+            <StatTile label="regulators covered" value={compactCount.format(PUBLIC_REGULATOR_COUNT)} loading={false} />
             <StatTile
               label="enforcement actions"
               value={data ? compactCount.format(data.metrics.count) : null}
@@ -1035,7 +1035,7 @@ function CoverageRailSection() {
         <div>
           <span className="ra-eyebrow">Coverage</span>
           <h2 className="ra-rail-section__title">
-            {PUBLIC_REGULATOR_COUNT} live regulators across {REGION_COUNT} regions
+            {PUBLIC_REGULATOR_COUNT} regulators across {REGION_COUNT} regions
           </h2>
         </div>
         <Link to="/countries" className="ra-rail-section__cta">

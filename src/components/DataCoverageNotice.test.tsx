@@ -32,7 +32,7 @@ describe("DataCoverageNotice", () => {
 
     expect(
       screen.getAllByText(
-        /official source publishes very few explicit monetary penalties/i,
+        /regulator publishes very few fines/i,
       ),
     ).toHaveLength(1);
     expect(

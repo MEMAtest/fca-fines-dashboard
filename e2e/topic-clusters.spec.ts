@@ -7,6 +7,8 @@ for (const width of [390, 1440]) {
     await page.goto('/');
     const shortcut = page.getByRole('button', { name: 'FCA fines this year', exact: true });
     await expect(shortcut).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".globe-legend")).toContainText("Upcoming coverage");
+    await expect(page.locator("body")).not.toContainText(/source validation pipeline|production gates|enforcement feed|live feeds/i);
     await shortcut.click();
     await expect(page).toHaveURL(new RegExp('/topics/fca-fines-' + year + '$'));
     await expect(page.getByRole('heading', { name: 'How many fines did the FCA issue in ' + year + '?' })).toBeVisible();
