@@ -301,6 +301,7 @@
 .fca-report-chart { min-width: 0; padding: .8rem .7rem; border: 1px solid rgba(148,163,184,.35); border-radius: var(--radius-lg); }
 #fca-monthly-heading, #fca-fines-list-heading { scroll-margin-top: 6rem; }
 .fca-report-chart h3 { margin: 0 0 .5rem; }
+.fca-report-chart .recharts-cartesian-axis-tick-value { font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .fca-report-months { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 9.5rem),1fr)); gap: .6rem; }
 .fca-report-months article { display: grid; gap: .35rem; min-height: 92px; padding: .8rem; border: 1px solid rgba(59,130,246,.22); border-radius: 9px; background: linear-gradient(145deg,#fff,#f1f7ff); }
 .fca-report-months span { color: var(--text-secondary); font-size: .78rem; font-weight: 700; text-transform: uppercase; }
@@ -402,11 +403,9 @@
 .reg-hub-card--table { padding: 0; overflow: hidden; }
 .reg-hub-table-scroll { overflow-x: auto; }
 
-/* Each bar has a 28px floor, so a decade-plus of data cannot shrink below
-   ~400px and widened the page by 203px at 320px. Scroll the chart instead of
-   the document; the floor is what keeps the bars readable. */
-.reg-hub-timeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(28px,1fr); align-items: end; gap: .5rem; height: 180px; max-width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: .25rem; }
-.reg-hub-timeline__bar { display: grid; grid-template-rows: 1fr auto auto; align-items: end; justify-items: center; gap: .3rem; height: 100%; }
+/* Wrap whole years, not the chart viewport. All rows use the same bar scale. */
+.reg-hub-timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 2.5rem), 1fr)); gap: .875rem .375rem; }
+.reg-hub-timeline__bar { display: grid; grid-template-rows: clamp(4rem, 10vw, 8rem) auto auto; align-items: end; justify-items: center; gap: .3rem; }
 .reg-hub-timeline__bar div { width: 100%; max-width: 34px; border-radius: 4px 4px 0 0; background: var(--ra-accent); }
 .reg-hub-timeline__bar span { color: var(--ra-text-tertiary); font-size: .72rem; }
 .reg-hub-timeline__bar em { color: var(--ra-ink); font-family: var(--ra-font-mono); font-size: .74rem; font-style: normal; font-weight: 700; }

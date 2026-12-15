@@ -5,7 +5,7 @@ import {
   type UnifiedOverviewResponse,
 } from "../api.js";
 
-export function useWorkspaceOverview(params: UnifiedOverviewParams) {
+export function useWorkspaceOverview(params: UnifiedOverviewParams, enabled = true) {
   const stableParams = useMemo(() => params, [
     params.regulator,
     params.country,
@@ -22,6 +22,7 @@ export function useWorkspaceOverview(params: UnifiedOverviewParams) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     setLoading(true);
     setError(null);
@@ -36,7 +37,7 @@ export function useWorkspaceOverview(params: UnifiedOverviewParams) {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [stableParams]);
+  }, [stableParams, enabled]);
 
   return { data, loading, error };
 }

@@ -64,6 +64,8 @@ function FcaFinesYearReport({ year }: { year: number }) {
   const fines = useMemo(() => monetaryFines(current.fines), [current.fines]);
   const now = new Date();
   const isCurrentYear = year === now.getUTCFullYear();
+  const currentMonth = now.getUTCMonth();
+  const monthName = now.toLocaleString("en-GB", { month: "long", timeZone: "UTC" });
   const throughDay = now.toISOString().slice(5, 10);
   const previousFines = useMemo(
     () => monetaryFines(previous.fines).filter((record) => !isCurrentYear || record.date_issued.slice(5, 10) <= throughDay),
@@ -72,8 +74,13 @@ function FcaFinesYearReport({ year }: { year: number }) {
   const total = useMemo(() => fines.reduce((sum, record) => sum + record.amount, 0), [fines]);
   const previousTotal = useMemo(() => previousFines.reduce((sum, record) => sum + record.amount, 0), [previousFines]);
   const monthly = useMemo(
-    () => buildContiguousMonthlyWindow(buildMonthlyTrend(fines), year),
-    [fines, year],
+    () => buildContiguousMonthlyWindow(buildMonthlyTrend(fines), year, new Date(year, isCurrentYear ? currentMonth : 11, 1)),
+    [fines, year, currentMonth, isCurrentYear],
+  );
+  const courtMonths = useMemo(() =>
+    buildMonthlyTrend(current.fines.filter(record =>
+      isFcaCourtOutcome(record) && !record.requires_amount_review && record.amount > 0)),
+    [current.fines],
   );
   const largest = useMemo(
     () => fines.slice().sort((left, right) => right.amount - left.amount)[0] ?? null,
@@ -117,7 +124,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
           <section className="fca-report-metrics" aria-label={`FCA fines ${year} key figures`}>
             <article><span>Total disclosed fines</span><strong>{formatWorkspaceAmount(total)}</strong><small>{year} monetary outcomes</small></article>
             <article><span>Monetary penalties</span><strong>{fines.length.toLocaleString("en-GB")}</strong><small>Published amounts only</small></article>
-            <article><span>Largest fine</span><strong>{formatWorkspaceAmount(largest?.amount ?? 0)}</strong><small>{largest && total > 0 ? `${largest.firm_individual} · ${(largest.amount / total * 100).toFixed(1)}% of the total` : "No monetary fine recorded"}</small></article>
+            <article><span>Largest fine</span><strong>{largest ? formatWorkspaceAmount(largest.amount) : "—"}</strong><small>{largest && total > 0 ? `${largest.firm_individual} · ${(largest.amount / total * 100).toFixed(1)}% of the total` : "No monetary fine recorded"}</small></article>
             <article><span>{isCurrentYear ? "Same period in" : "Versus"} {year - 1}</span>
               <strong>{previous.loading ? "Loading…" : previous.error || movement === null ? "Not available" : `${movement >= 0 ? "+" : ""}${movement.toFixed(1)}%`}</strong>
               {!previous.loading && !previous.error && <small>{formatWorkspaceAmount(previousTotal)}{isCurrentYear ? " by this date" : ` in ${year - 1}`}</small>}
@@ -126,7 +133,17 @@ function FcaFinesYearReport({ year }: { year: number }) {
 
           <section className="hub-section" aria-labelledby="fca-monthly-heading">
             <div className="fca-report-section-heading">
-              <div><h2 id="fca-monthly-heading" tabIndex={-1}>FCA fines by month in {year}</h2><p>Compare the number and value of fines each month.</p></div>
+              <div>
+                <h2 id="fca-monthly-heading" tabIndex={-1}>FCA fines by month in {year}</h2>
+                <p>A blank month means no FCA-issued fine is listed here.{isCurrentYear && ` ${monthName} is still in progress.`}</p>
+                {courtMonths.map(point => (
+                  <p key={point.key}>
+                    {new Date(year, (point.month ?? 1) - 1, 1).toLocaleString("en-GB", { month: "long" })}:{" "}
+                    {point.count} {point.count === 1 ? "court fine" : "court fines"} totalling £{point.amount.toLocaleString("en-GB")} {point.count === 1 ? "is" : "are"} excluded from the FCA total.
+                    {" "}<a className="hub-link" href={officialUrl}>See the FCA list</a>
+                  </p>
+                ))}
+              </div>
               <Link to={`/fines/actions?year=${year}&regulator=FCA`}>Open interactive view</Link>
             </div>
             <div className="fca-report-charts" aria-hidden="true">
@@ -137,10 +154,10 @@ function FcaFinesYearReport({ year }: { year: number }) {
                 <div className="fca-report-chart" key={key}>
                   <h3>{title}</h3>
                   <ResponsiveContainer width="100%" height={220} minWidth={0} initialDimension={{ width: 360, height: 220 }}>
-                    <BarChart data={monthly.map((point) => ({ ...point, monthLabel: point.label.split(" ")[0] }))}>
+                    <BarChart margin={{ top: 10, left: 6, right: 8, bottom: 0 }} data={monthly.map((point) => ({ ...point, monthLabel: point.label.split(" ")[0] }))}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="monthLabel" interval="preserveStartEnd" minTickGap={6} />
-                      <YAxis width={54} allowDecimals={false} tickFormatter={(value) => key === "amount" ? formatWorkspaceAmount(Number(value)) : String(value)} />
+                      <YAxis width="auto" allowDecimals={false} tickFormatter={(value) => key === "amount" ? formatWorkspaceAmount(Number(value)) : String(value)} />
                       <Tooltip formatter={(value) => [key === "amount" ? formatWorkspaceAmount(Number(value)) : Number(value), title]} />
                       <Bar dataKey={key} fill={colour} isAnimationActive={false} />
                     </BarChart>
@@ -152,7 +169,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
             <div className="fca-report-months">
               {monthly.map((item) => (
                 <article key={item.key} className={item.count ? "" : "fca-report-months__empty"}>
-                  <span>{item.label}</span>
+                  <span>{item.label}{isCurrentYear && item.month === currentMonth + 1 ? " · So far" : ""}</span>
                   <strong>£{item.amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</strong>
                   <small>{item.count} {item.count === 1 ? "fine" : "fines"}</small>
                 </article>
@@ -496,7 +513,7 @@ function StateOfFcaEnforcementReport() {
                 <LineChart data={yearly} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.3)" />
                   <XAxis dataKey="year" tick={{ fill: "#94a3b8", fontSize: 12 }} />
-                  <YAxis tick={{ fill: "#94a3b8", fontSize: 12 }} tickFormatter={formatCompactGbp} width={64} />
+                  <YAxis tick={{ fill: "#94a3b8", fontSize: 12 }} tickFormatter={formatCompactGbp} width="auto" />
                   <Tooltip formatter={(value: any) => formatWorkspaceAmount(Number(value))} labelFormatter={(label) => `${label}`} />
                   <Line type="monotone" dataKey="total" stroke="#3b82f6" strokeWidth={2} dot={false} name="Total fines" />
                 </LineChart>

@@ -1,4 +1,23 @@
 /* ── Consolidated Regulator Intelligence Grid ── */
+.annual-finder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  border: 1px solid rgba(148,163,184,.4);
+  border-radius: 1rem;
+  background: var(--ra-surface);
+}
+.annual-finder h2 { margin: 0; flex-basis: 100%; font-size: 1.25rem; }
+.annual-finder label { flex: 1 1 12rem; min-width: 0; display: grid; gap: .4rem; font-weight: 600; }
+.annual-finder label:nth-of-type(2) { flex: 2 1 16rem; }
+.annual-finder label:last-of-type { flex-basis: 6rem; }
+.annual-finder select { min-width: 0; width: 100%; padding: .65rem; min-height: 44px; font-size: 1rem; border: 1px solid #99acbe; border-radius: .5rem; background: white; color: #0b1f2a; }
+.annual-finder a { display: flex; align-items: center; justify-content: center; flex: 1 1 12rem; min-height: 44px; text-align: center; color: #086451; font-weight: 650; }
+.annual-finder .annual-finder__primary { background: #086451; color: white; border-radius: .5rem; text-decoration: none; padding: .5rem; }
+.annual-finder .annual-finder__primary:hover { background: #064a3c; }
 
 .reg-grid-page {
   max-width: 1400px;

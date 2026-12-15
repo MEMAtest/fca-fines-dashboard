@@ -1,4 +1,7 @@
 import { SourceFreshnessNotice } from "../components/SourceFreshnessNotice.js";
+import { JurisdictionArt } from "../components/JurisdictionArt.js";
+import "../styles/jurisdiction.css";
+import { Gavel, Layers, ChartColumn, Trophy, Landmark, CalendarDays, Tags } from "lucide-react";
 import { PrintButton } from "../components/PrintBrand.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -33,20 +36,20 @@ import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
 import { publicRegulatorScope } from "../data/publicRegulatorScope.js";
 import { useDebounce } from "../hooks/useDebounce.js";
 import { useSEO } from "../hooks/useSEO.js";
-import { useUnifiedData } from "../hooks/useUnifiedData.js";
+import { fineLabel, hasFineAmount, regulatorFigures, rankedBreakdown } from "../utils/regulatorFigures.js";
+import { transformUnifiedRecord, useUnifiedData } from "../hooks/useUnifiedData.js";
 import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
 import type { FineRecord } from "../types.js";
 import {
   buildBreakdown,
   buildYearlyTrend,
+  buildMonthlyTrend,
   formatWorkspaceActionCount,
-  formatScopedAmount,
   buildScopeInsight,
   scopeState,
   buildLeadingThemeInsight,
   formatWorkspaceAmount,
   getRecordThemes,
-  getWorkspaceMetrics,
   recordsForSelection,
 } from "../utils/workspaceAnalytics.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
@@ -88,6 +91,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const coverage = getRegulatorCoverage(regulatorCode);
   const code = coverage?.code ?? regulatorCode.toUpperCase();
+  const [series, setSeries] = useState<"Fines" | "Actions">("Fines");
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
   const year = Number(searchParams.get("year") || 0);
   const theme = searchParams.get("theme") || "All";
@@ -141,14 +145,14 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   // Search is sent to the server (debounced) so firms older than the latest 500 rows are found.
   const debouncedQuery = useDebounce(query, 300);
   const primary = useUnifiedData({ regulator: code, country: "All", year, currency: "GBP", q: debouncedQuery });
-  const comparison = useUnifiedData({ regulator: comparisonRegulator, country: "All", year, currency: "GBP", q: debouncedQuery });
+  const comparison = useUnifiedData({ regulator: comparisonRegulator, country: "All", year, currency: "GBP", q: debouncedQuery }, view === "compare");
   // Full-page loader only on the first load for this regulator; later reloads (a new search) keep the search box mounted.
   const loadedFor = useRef<string | null>(null);
   if (!primary.loading) loadedFor.current = code;
   const showInitialLoader = primary.loading && loadedFor.current !== code;
   const searching = primary.loading && loadedFor.current === code;
   const primaryOverview = useWorkspaceOverview({ regulator: code, year: year || undefined, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP" });
-  const comparisonOverview = useWorkspaceOverview({ regulator: comparisonRegulator, year: year || undefined, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP" });
+  const comparisonOverview = useWorkspaceOverview({ regulator: comparisonRegulator, year: year || undefined, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP" }, view === "compare");
 
   const records = useMemo(() => primary.fines.filter((record) => {
     if (theme !== "All" && !getRecordThemes(record).includes(theme)) return false;
@@ -161,30 +165,43 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
     return true;
   }), [comparison.fines, sector, theme]);
 
-  const sampleMetrics = useMemo(() => getWorkspaceMetrics(records), [records]);
-  const yearly = useMemo(() => primaryOverview.data?.yearly ?? buildYearlyTrend(records), [primaryOverview.data?.yearly, records]);
-  const themes = useMemo(() => (primaryOverview.data?.themes ?? buildBreakdown(records, getRecordThemes, 7)).slice(0,7), [primaryOverview.data?.themes, records]);
-  const sectors = useMemo(() => (primaryOverview.data?.sectors ?? buildBreakdown(records, (record) => [record.firm_category || "Sector not recorded"], 7)).slice(0,7), [primaryOverview.data?.sectors, records]);
-  const actionTypes = useMemo(() => buildBreakdown(records, (record) => [record.breach_type || "Not classified"], 7), [records]);
+  const overview = primaryOverview.loading || primaryOverview.error ? null : primaryOverview.data;
+  const other = comparisonOverview.loading || comparisonOverview.error ? null : comparisonOverview.data;
+  const metrics = useMemo(() => regulatorFigures(records, overview), [records, overview]);
+  const comparisonMetrics = useMemo(() => regulatorFigures(comparisonRecords, other), [comparisonRecords, other]);
+  const money = metrics.hasAmounts;
+  const chartRows = useMemo(() => records.map(r => hasFineAmount(r) ? r : { ...r, amount: 0 }), [records]);
+  const yearly = useMemo(() => overview?.yearly ?? buildYearlyTrend(chartRows), [overview, chartRows]);
+  const themes = useMemo(() => rankedBreakdown(overview?.themes ?? buildBreakdown(chartRows, getRecordThemes, 30), money), [overview, chartRows, money]);
+  const sectors = useMemo(() => rankedBreakdown(overview?.sectors ?? buildBreakdown(chartRows, record => [record.firm_category || "Sector not recorded"], 20), money), [overview, chartRows, money]);
+  const actionTypes = useMemo(() => rankedBreakdown(buildBreakdown(chartRows, record => [record.breach_type || "Not classified"], 30), money), [chartRows, money]);
   const recent = useMemo(() => records.slice().sort((a,b) => b.date_issued.localeCompare(a.date_issued)), [records]);
-  const top = useMemo(() => records.slice().sort((a,b) => b.amount-a.amount), [records]);
-  const years = useMemo(() => Array.from(new Set(primary.fines.map((record) => record.year_issued))).sort((a,b) => b-a), [primary.fines]);
+  const top = useMemo(() => money && overview?.largestActions?.length
+    ? overview.largestActions.map(r => transformUnifiedRecord(r, "GBP")).filter(hasFineAmount) : metrics.top, [money, overview, metrics]);
+  // The selected year limits the search result. Keep the other years selectable.
+  const years = useMemo(() => {
+    const first = Number(coverage?.years.slice(0, 4));
+    const options = new Set(primary.fines.map(record => record.year_issued));
+    if (year) options.add(year);
+    if (first >= 1900) for (let y = CURRENT_YEAR; y >= first; y--) options.add(y);
+    return Array.from(options).sort((a,b) => b-a);
+  }, [primary.fines, coverage?.years, year]);
   const themeOptions = useMemo(() => buildBreakdown(primary.fines, getRecordThemes, 50).map((entry) => entry.label), [primary.fines]);
   const sectorOptions = useMemo(() => Array.from(new Set(primary.fines.map((record) => record.firm_category || "Sector not recorded"))).sort(), [primary.fines]);
   const yearComparison = useMemo(() => {
     const populated = yearly.filter((point) => point.count > 0).slice().sort((left, right) => left.year - right.year);
     const latest = populated[populated.length - 1];
     const previous = latest
-      ? populated.find((point) => point.year === latest.year - 1) ?? populated[populated.length - 2]
+      ? populated.find((point) => point.year === latest.year - 1)
       : undefined;
-    const change = latest && previous && previous.amount > 0
+    const change = latest && previous && previous.amount > 0 && latest.amount > 0
       ? ((latest.amount - previous.amount) / previous.amount) * 100
       : null;
     return { latest, previous, change };
   }, [yearly]);
 
   const currentYearFines = useMemo(() => primary.fines
-    .filter((record) => record.year_issued === CURRENT_YEAR && !record.requires_amount_review && record.amount > 0 && !isFcaCourtOutcome(record))
+    .filter((record) => record.year_issued === CURRENT_YEAR && hasFineAmount(record) && !isFcaCourtOutcome(record))
     .sort((left, right) => right.date_issued.localeCompare(left.date_issued)), [primary.fines]);
   const currentYearTotal = useMemo(
     () => currentYearFines.reduce((total, record) => total + record.amount, 0),
@@ -195,7 +212,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
     [currentYearFines],
   );
   const isFcaOverview = code === "FCA" && view === "overview";
-  const showFcaAnswer = isFcaOverview && year === 0 && theme === "All" && sector === "All" && !query;
+  const showFcaAnswer = isFcaOverview && year === 0 && theme === "All" && sector === "All" && !query && !debouncedQuery && !primary.loading;
 
   useSEO({
     title: isFcaOverview
@@ -218,17 +235,23 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const reportCountry = coverage.countryCode ? getCountryByIso2(coverage.countryCode) : undefined;
   // Every value in this hero comes from the static regulator coverage record,
   // not from the fetched actions, so it can paint immediately. The page used to
-  // be replaced wholesale by "Loading {code} enforcement intelligence..." until
+  // be replaced wholesale by "Loading {code} actions…" until
   // both the primary and comparison regulators had finished paging — over four
   // seconds warm — leaving the page with no <h1> and no identity until then.
   const regulatorHero = (
         <section className="regulator-workspace__hero">
+          <JurisdictionArt iso={coverage.countryCode} />
           <div className="regulator-workspace__identity">
             <div className="regulator-workspace__mark"><RegulatorMark regulator={code} label={coverage.fullName} size="large" surface="dark" decorative /></div>
             <div>
-              <span className="regulator-workspace__kicker">{coverage.country} · {coverage.sourceType === "sro" ? "Self-regulatory organisation" : "Conduct regulator"}</span>
+              <span className="regulator-workspace__kicker">{coverage.country} · {coverage.sourceType === "sro" ? "Self-regulatory organisation" : "Financial authority"}</span>
               <h1>{isFcaOverview ? "FCA Fines Database and Enforcement Actions" : `${coverage.fullName} (${code})`}</h1>
-              <p><ShieldCheck size={13} /> {isFcaOverview ? `${coverage.fullName} enforcement activity and official-source evidence for the United Kingdom.` : `All data on this page reflects ${code} enforcement activity in ${coverage.country}.`}</p>
+              <p><ShieldCheck size={13} /> {isFcaOverview ? "Charts and tables are restricted to this regulator." : `Enforcement decisions and actions by ${code} in ${coverage.country}.`}</p>
+              {view === "overview" && !isFcaOverview && <div className="regulator-workspace__answer-links">
+                <Link to={year === CURRENT_YEAR ? `/regulators/${regulatorCode}` : `/regulators/${regulatorCode}?year=${CURRENT_YEAR}`}>
+                  {year === CURRENT_YEAR ? "See all years" : `View ${CURRENT_YEAR} actions and fines`} <ArrowRight size={13} />
+                </Link>
+              </div>}
               {isFcaOverview && <div className="regulator-workspace__answer-links">
                 <Link to={`/topics/fca-fines-${CURRENT_YEAR}`}>FCA fines this year <ArrowRight size={13} /></Link>
               </div>}
@@ -236,8 +259,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
           </div>
           <div className="regulator-workspace__context">
             <PrintButton className="workspace-button" />
-            <div className="regulator-workspace__country"><span>{coverage.flag}</span><div><strong>{coverage.country}</strong><small>Jurisdiction</small></div></div>
-            <div className="regulator-workspace__scope"><ShieldCheck size={18}/><div><small>You are viewing data for</small><strong>{code} · {coverage.country}</strong><span>Charts and tables are restricted to this regulator.</span></div></div>
+            <div className="regulator-workspace__country"><span>{coverage.flag}</span><div><small>You are viewing data for</small><strong>{code} · {coverage.country}</strong></div></div>
+            <div className="regulator-workspace__scope"><ShieldCheck size={18}/><div><small>Latest action on record</small><strong>{overview?.metrics.latestDate ? formatDate(overview.metrics.latestDate) : recent[0] ? formatDate(recent[0].date_issued) : "—"}</strong></div></div>
           </div>
         </section>
   );
@@ -245,9 +268,9 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   if (showInitialLoader)
     return (
       <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode} title={code}>
-        <div className="workspace-page">
+        <div className="workspace-page jurisdiction-report">
           {regulatorHero}
-          <div className="workspace-loading">Loading {code} enforcement intelligence...</div>
+          <div className="workspace-loading">Loading {code} actions…</div>
         </div>
       </ProductWorkspaceShell>
     );
@@ -261,7 +284,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   if (primary.error)
     return (
       <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode} title={code}>
-        <div className="workspace-page">
+        <div className="workspace-page jurisdiction-report">
           {regulatorHero}
           <div className="workspace-error" role="alert">
             <p>We couldn't load the enforcement records right now.</p>
@@ -273,12 +296,14 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
       </ProductWorkspaceShell>
     );
 
-  const openSelection = async (selection: {year?: number; theme?: string}, title: string) => {
-    setDrawer({ title, records: recordsForSelection(records, selection), description: "Loading the complete matching evidence set..." });
+  const openSelection = async (selection: {year?: number; month?: number; theme?: string}, title: string) => {
+    setDrawer({ title, records: recordsForSelection(records, selection), description: "Finding matching actions…" });
     try {
       const result = await fetchWorkspaceRecords({
         regulator: code,
+        q: debouncedQuery || undefined,
         year: selection.year ?? (year || undefined),
+        month: selection.month,
         breachCategory: selection.theme ?? (theme !== "All" ? theme : undefined),
         sector: sector !== "All" ? sector : undefined,
         sortBy: "date_issued",
@@ -292,35 +317,30 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
           : `${result.total.toLocaleString("en-GB")} matching ${result.total === 1 ? "action" : "actions"} with source evidence where available.`,
       } : current);
     } catch {
-      setDrawer((current) => current?.title === title ? { ...current, description: "The live record query could not be refreshed. The loaded working set is shown." } : current);
+      setDrawer((current) => current?.title === title ? { ...current, description: "We could not refresh the list. Showing the matching actions already on this page." } : current);
     }
   };
-  const exact = primaryOverview.data?.metrics;
+  const exact = overview?.metrics;
   const scopeCtx = { totalRows: primary.fines.length, filtersActive: year !== 0 || theme !== "All" || sector !== "All" || query.trim() !== "", error: primaryOverview.error ?? null };
-  const metrics = {
-    ...sampleMetrics,
-    count: exact?.count ?? sampleMetrics.count,
-    total: exact?.total ?? sampleMetrics.total,
-    average: exact?.average ?? sampleMetrics.average,
-    median: exact?.median ?? sampleMetrics.median,
-    affectedFirms: exact?.affectedFirms ?? sampleMetrics.affectedFirms,
-    largest: exact ? ({ amount: exact.largest, firm_individual: exact.largestFirm } as FineRecord) : sampleMetrics.largest,
-  };
-  const comparisonSampleMetrics = getWorkspaceMetrics(comparisonRecords);
-  const comparisonExact = comparisonOverview.data?.metrics;
-  const comparisonMetrics = {
-    ...comparisonSampleMetrics,
-    count: comparisonExact?.count ?? comparisonSampleMetrics.count,
-    total: comparisonExact?.total ?? comparisonSampleMetrics.total,
-    average: comparisonExact?.average ?? comparisonSampleMetrics.average,
-    median: comparisonExact?.median ?? comparisonSampleMetrics.median,
-    affectedFirms: comparisonExact?.affectedFirms ?? comparisonSampleMetrics.affectedFirms,
-    largest: comparisonExact ? ({ amount: comparisonExact.largest, firm_individual: comparisonExact.largestFirm } as FineRecord) : comparisonSampleMetrics.largest,
-  };
-  
+  const sizeLabel = (item: {count: number; amount: number}) =>
+    money ? fineLabel(item.amount, item.count) : formatWorkspaceActionCount(item.count);
+  const countOnly = !money && metrics.count > 0;
+  // BDI's loader assigns a single category to every entry. It cannot support a sector ranking.
+  const sectorLeader = code !== "BDI" && sectors.length > 1 && sectors[0]?.label && !/^(sector not recorded|unnamed party|firm or individual|final notice|legal entity|company|registered entity)$/i.test(sectors[0].label) ? sectors[0] : null;
+  const namedParties = overview?.metrics.affectedFirms ?? new Set(records.map(r => r.firm_individual).filter(Boolean)).size;
+  const periods = year ? overview?.monthly ?? buildMonthlyTrend(chartRows) : yearly;
+  const trend = periods.map(point => ({ ...point, fine: point.amount > 0 ? point.amount : null }));
+  const latestPeriod = trend[trend.length - 1];
+  const mostActive = trend.reduce<typeof latestPeriod | undefined>(
+    (peak, point) => !peak || point.count >= peak.count ? point : peak, undefined);
+  const openPeriod = (point: { year: number; month?: number; label: string }) =>
+    openSelection({year:point.year, month:point.month}, `${point.label} ${code} actions`);
+  const showFines = money && series === "Fines";
+  const chartLabel = (value: number) => showFines ? formatWorkspaceAmount(value) : value.toLocaleString("en-GB");
+
   return (
     <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode} title={code}>
-      <div className="workspace-page">
+      <div className="workspace-page jurisdiction-report">
         {/* Breadcrumbs come from SiteHeader (which also emits the BreadcrumbList
             JSON-LD). This page used to render a second, near-identical trail. */}
 
@@ -340,89 +360,104 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
               </div>
             </div>
             <div className="regulator-workspace__answer-metrics">
-              <div><span>Disclosed total</span><strong>{formatWorkspaceAmount(currentYearTotal)}</strong></div>
+              <div><span>Disclosed total</span><strong>{fineLabel(currentYearTotal, currentYearFines.length)}</strong></div>
               <div><span>Monetary penalties</span><strong>{currentYearFines.length.toLocaleString("en-GB")}</strong></div>
-              <div><span>Largest penalty</span><strong>{formatWorkspaceAmount(currentYearLargest?.amount ?? 0)}</strong><small>{currentYearLargest?.firm_individual ?? "No disclosed penalty recorded"}</small></div>
+              <div><span>Largest penalty</span><strong>{fineLabel(currentYearLargest?.amount ?? 0, currentYearFines.length)}</strong><small>{currentYearLargest?.firm_individual ?? "No disclosed penalty recorded"}</small></div>
             </div>
           </section>
         )}
 
-        <ZoneHeader index="01" title="Coverage and filters" />
+        <ZoneHeader index="01" title="Filters" />
         <SourceFreshnessNotice code={code} />
         <section className="workspace-assurance-strip" aria-label={`${code} records at a glance`}>
-          <div><span>Latest action on record</span><strong>{exact?.latestDate ? formatDate(exact.latestDate) : "Not recorded"}</strong></div>
-          <div><span>Amounts not yet confirmed</span><strong>{exact?.amountReviewCount ?? "Not available"}</strong><small>Not included in fine totals</small></div>
+
+          <div><span>Actions with a confirmed fine amount</span><strong>{metrics.priced.toLocaleString("en-GB")} of {metrics.count.toLocaleString("en-GB")}</strong><small>{code === "FCA" ? "This wider view includes court-imposed fines. The annual FCA report excludes them." : "Only confirmed amounts are included in totals."}</small></div>
         </section>
 
-        <section className="workspace-filterbar" aria-label={`${code} filters`}>
+        <section className={code === "BDI" ? "workspace-filterbar filters-no-sector" : "workspace-filterbar"} aria-label={`${code} filters`}>
           <label>Year<select value={year} onChange={(event) => updateScope("year", Number(event.target.value), 0)}><option value={0}>All years</option>{years.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
           <label>Regulator<select value={code} onChange={(event) => navigate(`/regulators/${event.target.value.toLowerCase()}/${view === "overview" ? "" : view}?${searchParams.toString()}`)}><option value={code}>{code}</option>{LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled && item.code !== code).map((item) => <option key={item.code} value={item.code}>{item.code}</option>)}</select></label>
-          <label>Country<select value={coverage.countryCode} disabled><option>{coverage.countryCode}</option></select></label>
+          <label>Country<select value={coverage.countryCode} disabled><option value={coverage.countryCode}>{coverage.country}</option></select></label>
           <label>Breach theme<select value={theme} onChange={(event) => updateScope("theme", event.target.value, "All")}><option>All</option>{themeOptions.map((value) => <option value={value} key={value}>{formatBreachCategory(value)}</option>)}</select></label>
-          <label>Sector<select value={sector} onChange={(event) => updateScope("sector", event.target.value, "All")}><option>All</option>{sectorOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
+          {code !== "BDI" && <label>Category<select value={sector} onChange={(event) => updateScope("sector", event.target.value, "All")}><option>All</option>{sectorOptions.map((value) => <option key={value}>{value}</option>)}</select></label>}
           <label>Search<input value={query} onChange={(event) => updateScope("q", event.target.value, "")} placeholder="Firm, person, keyword..." /></label>{searching ? <span className="workspace-searching" role="status" aria-live="polite">Searching…</span> : null}
         </section>
 
-        <ZoneHeader index="02" title="Headline metrics" />
+        <ZoneHeader index="02" title={year ? `${code} in ${year}${year === CURRENT_YEAR ? " so far" : ""}` : "At a glance"} />
         <section className="workspace-kpis">
-          <article className="workspace-kpi"><span>Total {code} fines</span><strong>{formatScopedAmount(metrics.total, metrics.count)}</strong><small>Disclosed monetary outcomes</small></article>
-          <article className="workspace-kpi"><span>Number of actions</span><strong>{metrics.count.toLocaleString("en-GB")}</strong><small>Matching current filters</small></article>
-          <article className="workspace-kpi"><span>Median fine</span><strong>{formatScopedAmount(metrics.median, metrics.count)}</strong><small>Current view median</small></article>
-          <article className="workspace-kpi"><span>Largest fine</span><strong>{formatScopedAmount(metrics.largest?.amount ?? 0, metrics.count)}</strong><small>{metrics.largest?.firm_individual ?? (scopeState(metrics.count, scopeCtx) === "none_loaded" ? "No actions loaded yet" : "No matching record")}</small></article>
-          <article className="workspace-kpi"><span>Most affected sector</span><strong>{sectors[0]?.label ?? "Not recorded"}</strong><small>{sectors[0] ? formatWorkspaceAmount(sectors[0].amount) : "No matching value"}</small></article>
-          <article className="workspace-kpi"><span>Year-over-year change</span><strong><em>{yearComparison.change === null ? "Not available" : `${yearComparison.change >= 0 ? "+" : ""}${yearComparison.change.toFixed(1)}%`}</em></strong><small>{yearComparison.latest && yearComparison.previous ? `${yearComparison.latest.year} vs ${yearComparison.previous.year}` : "Insufficient annual history"}</small></article>
+          <article className="workspace-kpi"><Gavel size={21} aria-hidden="true"/><span>{code === "FCA" ? "FCA and court fines" : `Total ${code} fines`}</span><strong>{fineLabel(metrics.total, metrics.count)}</strong><small>{countOnly ? "No confirmed fine amounts in these records" : "Disclosed fines only"}</small></article>
+          <article className="workspace-kpi"><Layers size={21} aria-hidden="true"/><span>Number of actions</span><strong>{metrics.count.toLocaleString("en-GB")}</strong><small>Matching current filters</small></article>
+          {countOnly ? <>
+            <article className="workspace-kpi"><CalendarDays size={21} aria-hidden="true"/><span>Latest {year ? "month" : "year"} on record</span><strong>{latestPeriod?.label ?? "—"}</strong><small>{latestPeriod && formatWorkspaceActionCount(latestPeriod.count)}</small></article>
+            <article className="workspace-kpi"><CalendarDays size={21} aria-hidden="true"/><span>Most active {year ? "month" : "year"}</span><strong>{mostActive?.label ?? "—"}</strong><small>{mostActive && formatWorkspaceActionCount(mostActive.count)}</small></article>
+          </> : <>
+          <article className="workspace-kpi"><ChartColumn size={21} aria-hidden="true"/><span>Median fine</span><strong>{fineLabel(metrics.median, metrics.count)}</strong><small>Disclosed fines only</small></article>
+          <article className="workspace-kpi"><Trophy size={21} aria-hidden="true"/><span>Largest fine</span><strong>{fineLabel(metrics.largest?.amount ?? 0, metrics.count)}</strong><small>{metrics.largest?.firm_individual ?? (countOnly ? "No confirmed amount" : scopeState(metrics.count, scopeCtx) === "none_loaded" ? "No actions loaded yet" : "No matching record")}</small></article>
+          </>}
+          <article className="workspace-kpi"><Landmark size={21} aria-hidden="true"/>{sectorLeader ? <><span>{money ? "Top category by fine value" : "Top category by actions"}</span><strong>{sectorLeader.label}</strong><small>{sizeLabel(sectorLeader)}</small></> : <><span>Firms and individuals</span><strong>{namedParties.toLocaleString("en-GB")}</strong><small>Distinct names in these records</small></>}</article>
+          {countOnly || year !== 0
+            ? <article className="workspace-kpi"><Tags size={21} aria-hidden="true"/><span>{money ? "Theme by fine value" : "Theme by actions"}</span><strong>{themes[0] ? formatBreachCategory(themes[0].label) : "Not recorded"}</strong><small>{themes[0] && sizeLabel(themes[0])}</small></article>
+            : <article className="workspace-kpi"><TrendingUp size={21} aria-hidden="true"/><span>Change in fine value</span><strong><em>{yearComparison.change === null ? "Not available" : `${yearComparison.change >= 0 ? "+" : ""}${yearComparison.change.toFixed(1)}%`}</em></strong><small>{yearComparison.latest && yearComparison.previous ? `${yearComparison.latest.year}${yearComparison.latest.year === CURRENT_YEAR ? " so far" : ""} vs ${yearComparison.previous.year}` : "Insufficient annual history"}</small></article>}
         </section>
 
         {view === "actions" ? (
           <>
             <ZoneHeader index="03" title="Enforcement register" />
-            <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>All {code} enforcement actions</h2><span>{records.length} records</span></div><RegulatorTable records={recent} limit={150} onOpen={(record) => setDrawer({ title: record.firm_individual, records:[record], description: record.summary })}/></section>
+            <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>{code} enforcement actions</h2><span>Showing {Math.min(150,records.length)} of {metrics.count}</span></div><RegulatorTable records={recent} limit={150} onOpen={(record) => setDrawer({ title: record.firm_individual, records:[record], description: record.summary })}/></section>
           </>
         ) : view === "compare" ? (
           <>
           <ZoneHeader index="03" title="Regulator comparison" />
-          <div className="workspace-grid">
+          <div className="workspace-grid workspace-grid--regulator">
             <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>Compare {code} with another regulator</h2><span>Identical filters apply to both regulators</span></div><div className="workspace-filterbar"><label>Primary regulator<select value={code} disabled><option>{code}</option></select></label><label>Comparator<select value={comparisonRegulator} onChange={(event) => updateScope("compare", event.target.value, "")} >{LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled && item.code !== code).map((item) => <option key={item.code} value={item.code}>{item.code}</option>)}</select></label><label>Year<select value={year} onChange={(event) => updateScope("year", Number(event.target.value), 0)}><option value={0}>All years</option>{years.map((value)=><option key={value} value={value}>{value}</option>)}</select></label></div><div className="workspace-scope-summary" role="status"><strong>Comparison scope</strong><span>{year || "All years"}</span><span>{theme}</span><span>{sector}</span>{query ? <span>Search: {query}</span> : null}</div></section>
-            {[{label:code,data:metrics},{label:comparisonRegulator,data:comparisonMetrics}].map((item) => <section className="workspace-card workspace-card--half" key={item.label}><div className="workspace-card__heading"><h2>{item.label}</h2><span>Current comparison scope</span></div><section className="workspace-kpis" style={{gridTemplateColumns:"repeat(2,1fr)",margin:0}}><article className="workspace-kpi"><span>Total value</span><strong>{formatScopedAmount(item.data.total, item.data.count)}</strong></article><article className="workspace-kpi"><span>Actions</span><strong>{item.data.count}</strong></article><article className="workspace-kpi"><span>Median</span><strong>{formatScopedAmount(item.data.median, item.data.count)}</strong></article><article className="workspace-kpi"><span>Largest</span><strong>{formatScopedAmount(item.data.largest?.amount ?? 0, item.data.count)}</strong></article></section></section>)}
-            <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{code} top penalties</h2></div><RegulatorTable records={top} limit={8} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>
-            <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{comparisonRegulator} top penalties</h2></div><RegulatorTable records={comparisonRecords.slice().sort((a,b)=>b.amount-a.amount)} limit={8} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>
+            {[{label:code,data:metrics},{label:comparisonRegulator,data:comparisonMetrics}].map((item) => <section className="workspace-card workspace-card--half" key={item.label}><div className="workspace-card__heading"><h2>{item.label}</h2><span>Current comparison scope</span></div><section className="workspace-kpis" style={{gridTemplateColumns:"repeat(2,1fr)",margin:0}}><article className="workspace-kpi"><Gavel size={21} aria-hidden="true"/><span>Total value</span><strong>{fineLabel(item.data.total, item.data.count)}</strong></article><article className="workspace-kpi"><span>Actions</span><strong>{item.data.count}</strong></article><article className="workspace-kpi"><span>Median</span><strong>{fineLabel(item.data.median, item.data.count)}</strong></article><article className="workspace-kpi"><span>Largest</span><strong>{fineLabel(item.data.largest?.amount ?? 0, item.data.count)}</strong></article></section></section>)}
+            {top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{code} top penalties</h2></div><RegulatorTable records={top} limit={8} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>}
+            {comparisonMetrics.top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{comparisonRegulator} top penalties</h2></div><RegulatorTable records={comparisonMetrics.top} limit={8} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>}
           </div>
           </>
         ) : (
           <>
             <ZoneHeader index="03" title="What changed" />
-            <div className="workspace-grid">
-              {view === "overview" && <section className="workspace-card"><div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div><p style={{fontSize:12,lineHeight:1.55,color:"#53667a"}}>{buildScopeInsight(code, themes[0]?.label, metrics.count, metrics.total, scopeCtx)}</p><ul className="workspace-insights"><li><CheckCircle2 size={14}/><span>{buildLeadingThemeInsight(themes[0]?.label, themes[0]?.share, metrics.count, scopeCtx)}</span></li><li><CheckCircle2 size={14}/><span>{sectors[0] ? `${sectors[0].label} is the leading affected sector.` : "Sector information is limited."}</span></li><li><TrendingUp size={14}/><span>{yearComparison.change === null ? "Annual movement cannot yet be calculated for this scope." : `Disclosed fine value moved ${Math.abs(yearComparison.change).toFixed(1)}% ${yearComparison.change >= 0 ? "up" : "down"} against the preceding annual period.`}</span></li><li><Info size={14}/><span>Open any chart mark or table row to review the underlying evidence.</span></li></ul></section>}
+            <div className="workspace-grid workspace-grid--regulator">
+              {view === "overview" && <section className="workspace-card"><div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div><p style={{fontSize:12,lineHeight:1.55,color:"#53667a"}}>{countOnly ? `We found ${formatWorkspaceActionCount(metrics.count)} for ${code}, but no confirmed fine amounts. The charts show the number of actions, not the value of fines.` : buildScopeInsight(code, themes[0]?.label, metrics.count, metrics.total, scopeCtx)}</p><ul className="workspace-insights"><li><CheckCircle2 size={14}/><span>{countOnly && themes[0] ? `${formatBreachCategory(themes[0].label)}: ${formatWorkspaceActionCount(themes[0].count)}.` : buildLeadingThemeInsight(themes[0]?.label, themes[0]?.share, metrics.count, scopeCtx)}</span></li><li><CheckCircle2 size={14}/><span>{sectorLeader ? `${sectorLeader.label}: ${sizeLabel(sectorLeader)}.` : `These records name ${namedParties.toLocaleString("en-GB")} distinct firms or individuals.`}</span></li>{money && <li><TrendingUp size={14}/><span>{yearComparison.change === null ? "Annual movement cannot yet be calculated for this scope." : `Disclosed fines in ${yearComparison.latest?.year}${yearComparison.latest?.year === CURRENT_YEAR ? " so far" : ""} are ${Math.abs(yearComparison.change).toFixed(1)}% ${yearComparison.change >= 0 ? "higher" : "lower"} than in all of ${yearComparison.previous?.year}.`}</span></li>}<li><Info size={14}/><span>Select a row to read the details of an action.</span></li></ul></section>}
 
-              <section className={`workspace-card ${view === "overview" ? "workspace-card--half" : "workspace-card--wide"}`}><div className="workspace-card__heading"><h2>{code} fines over time (GBP)</h2><span>Click a point to open its actions</span></div><div className="workspace-chart"><ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 520, height: 250 }}><AreaChart data={yearly} margin={{top:10,right:8,left:0,bottom:0}}><defs><linearGradient id="regulatorArea" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0FA77D" stopOpacity={.28}/><stop offset="95%" stopColor="#0FA77D" stopOpacity={0}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="label"/><YAxis width={62} tickFormatter={(value)=>formatWorkspaceAmount(Number(value))}/><Tooltip formatter={(value)=>formatWorkspaceAmount(Number(value))}/><Area isAnimationActive={false} dataKey="amount" type="monotone" stroke="#0B8463" strokeWidth={2.2} fill="url(#regulatorArea)" activeDot={{r:6,onClick:(_event:unknown,payload:any)=>openSelection({year:Number(payload?.payload?.year)},`${payload?.payload?.year} ${code} actions`)}}/></AreaChart></ResponsiveContainer></div></section>
+              {trend.length > 0 && <section className={`workspace-card ${view === "overview" ? "workspace-card--half" : "workspace-card--wide"}`}><div className="workspace-card__heading"><h2>{code} {showFines ? "fines over time (GBP)" : "actions over time"}</h2>{trend.length > 1 && <span>Select a {year ? "month" : "year"} to see its actions</span>}</div>
+              {money && <div className="trend-chart__controls" role="group" aria-label="Chart series">
+                {(["Fines", "Actions"] as const).map(label => (
+                  <button key={label} type="button" aria-pressed={series === label}
+                    className={`trend-chart__toggle${series === label ? " trend-chart__toggle--on" : ""}`}
+                    onClick={() => setSeries(label)}>{label}</button>
+                ))}
+              </div>}
+              {trend.length === 1 ? <button type="button" className="workspace-card__action" onClick={()=>openPeriod(trend[0])}>{trend[0].label}: {showFines ? fineLabel(trend[0].amount, trend[0].count) : formatWorkspaceActionCount(trend[0].count)} →</button> : <div className="workspace-chart"><ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 520, height: 250 }}><AreaChart data={trend} margin={{top:10,right:24,left:0,bottom:0}}><defs><linearGradient id="regulatorArea" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0FA77D" stopOpacity={.28}/><stop offset="95%" stopColor="#0FA77D" stopOpacity={0}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="label" interval="preserveStartEnd"/><YAxis width="auto" allowDecimals={false} tickFormatter={(value)=>chartLabel(Number(value))}/><Tooltip formatter={(value)=>chartLabel(Number(value))}/><Area isAnimationActive={false} dataKey={showFines ? "fine" : "count"} name={showFines ? "Fines" : "Actions"} dot={{r:3}} type="monotone" stroke="#0B8463" strokeWidth={2.2} fill="url(#regulatorArea)" activeDot={{r:6,onClick:(_event:unknown,payload:any)=>openPeriod(payload.payload)}}/></AreaChart></ResponsiveContainer></div>}</section>}
 
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Top breach themes</h2><button type="button" className="workspace-card__action" onClick={()=>setDrawer({title:`All ${code} themes`,records})}>View all <ArrowRight size={11}/></button></div><div className="workspace-bars">{themes.map((item)=><button type="button" className="workspace-bar" key={item.label} onClick={()=>openSelection({theme:item.label},item.label)}><span>{formatBreachCategory(item.label)}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{formatWorkspaceAmount(item.amount)}</strong></button>)}</div></section>
+              <section className="workspace-card"><div className="workspace-card__heading"><h2>Top breach themes</h2><button type="button" className="workspace-card__action" onClick={()=>setDrawer({title:`All ${code} themes`,records})}>View all <ArrowRight size={11}/></button></div><div className="workspace-bars">{themes.map((item)=><button type="button" className="workspace-bar" key={item.label} onClick={()=>openSelection({theme:item.label},item.label)}><span>{formatBreachCategory(item.label)}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>
             </div>
 
             <ZoneHeader index="04" title="Enforcement register" />
-            <div className="workspace-grid">
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Recent {code} enforcement actions</h2><Link to={`/regulators/${regulatorCode}/actions`} className="workspace-card__action">View all <ArrowRight size={11}/></Link></div><RegulatorTable records={recent} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Top penalties ({code})</h2><span>By disclosed value</span></div><RegulatorTable records={top} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>
+            <div className="workspace-grid workspace-grid--regulator">
+              <section className={`workspace-card ${top.length ? "workspace-card--half" : "workspace-card--full"}`}><div className="workspace-card__heading"><h2>Recent {code} enforcement actions</h2><Link to={`/regulators/${regulatorCode}/actions`} className="workspace-card__action">View all <ArrowRight size={11}/></Link></div><RegulatorTable records={recent} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>
+              {top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Top penalties ({code})</h2><span>By disclosed value</span></div><RegulatorTable records={top} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>}
 
-              {yearly.length > 0 && <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>{code} enforcement timeline</h2><span>Actions on record, by year</span></div><div className="reg-hub-timeline">{yearly.map((point) => <div key={point.year} className="reg-hub-timeline__bar"><div style={{ height: `${Math.max(6, (point.count / Math.max(1, ...yearly.map((entry) => entry.count))) * 100)}%` }} /><span>{point.year}</span><em>{point.count}</em></div>)}</div></section>}
+              {money && yearly.length > 1 && <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>{code} enforcement timeline</h2><span>Actions on record, by year</span></div><div className="reg-hub-timeline">{yearly.map((point) => <div key={point.year} className="reg-hub-timeline__bar"><div style={{ height: `${Math.max(6, (point.count / Math.max(1, ...yearly.map((entry) => entry.count))) * 100)}%` }} /><span>{point.year}</span><em>{point.count}</em></div>)}</div></section>}
             </div>
 
             <ZoneHeader index="05" title="Where the risk concentrates" />
-            <div className="workspace-grid">
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Fines by sector</h2><span>Click to drill down</span></div><div className="workspace-bars">{sectors.map((item)=><button className="workspace-bar" type="button" key={item.label} onClick={()=>setDrawer({title:item.label,records:records.filter((record)=>(record.firm_category||"Sector not recorded")===item.label)})}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{formatWorkspaceAmount(item.amount)}</strong></button>)}</div></section>
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Fines by action type</h2><span>Click to drill down</span></div><div className="workspace-treemap">{actionTypes.slice(0,6).map((item)=><button className="workspace-tile" type="button" key={item.label} onClick={()=>setDrawer({title:formatBreachCategory(item.label),records:records.filter((record)=>(record.breach_type||"Not classified")===item.label)})}><span>{formatBreachCategory(item.label)}</span><strong>{formatWorkspaceAmount(item.amount)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Key themes / emerging issues</h2></div><ul className="workspace-insights">{themes.slice(0,4).map((item)=><li key={item.label}><CheckCircle2 size={14}/><span>{formatBreachCategory(item.label)}: {formatWorkspaceActionCount(item.count)} and {formatWorkspaceAmount(item.amount)} in disclosed fines.</span></li>)}</ul></section>
+            <div className="workspace-grid workspace-grid--regulator">
+              {code !== "BDI" && <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by category</h2><span>Select to see actions</span></div><div className="workspace-bars">{sectors.map((item)=><button className="workspace-bar" type="button" key={item.label} onClick={()=>setDrawer({title:item.label,records:records.filter((record)=>(record.firm_category||"Sector not recorded")===item.label)})}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>}
+              <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by action type</h2><span>Select to see actions</span></div><div className="workspace-treemap">{actionTypes.slice(0,6).map((item)=><button className="workspace-tile" type="button" key={item.label} onClick={()=>setDrawer({title:formatBreachCategory(item.label),records:records.filter((record)=>(record.breach_type||"Not classified")===item.label)})}><span>{formatBreachCategory(item.label)}</span><strong>{sizeLabel(item)}</strong>{money && <small>{formatWorkspaceActionCount(item.count)}</small>}</button>)}</div></section>
+              <section className="workspace-card"><div className="workspace-card__heading"><h2>Themes in these actions</h2></div><ul className="workspace-insights">{themes.slice(0,4).map((item)=><li key={item.label}><CheckCircle2 size={14}/><span>{formatBreachCategory(item.label)}: {formatWorkspaceActionCount(item.count)}{money && ` and ${sizeLabel(item)} in disclosed fines`}.</span></li>)}</ul></section>
             </div>
 
             <ZoneHeader index="06" title="Scope, methodology and official sources" />
-            <div className="workspace-grid">
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Regulator scope, methodology and data</h2></div><table className="workspace-table"><tbody><tr><th>Scope</th><td>{coverage.fullName} activity in {coverage.country}</td></tr><tr><th>Time period</th><td>{coverage.years}</td></tr><tr><th>Coverage</th><td>{formatWorkspaceActionCount(metrics.count)} in the current view</td></tr><tr><th>Currency</th><td>Normalised to GBP for comparison</td></tr>{reportCountry && <tr><th>Country risk</th><td><Link to={`/countries/${countrySlug(reportCountry)}`}>Country risk report: {reportCountry.name} →</Link></td></tr>}</tbody></table></section>
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Coverage</h2></div><p style={{fontSize:11,lineHeight:1.55,color:"#53667a"}}>{publicRegulatorScope(coverage)}</p></section>
+            <div className="workspace-grid workspace-grid--regulator">
+              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>About these records</h2></div><table className="workspace-table"><tbody><tr><th>Scope</th><td>{coverage.fullName} activity in {coverage.country}</td></tr><tr><th>Time period</th><td>{coverage.years}</td></tr><tr><th>Coverage</th><td>{formatWorkspaceActionCount(metrics.count)} in the current view</td></tr>{money && <tr><th>Currency</th><td>British pounds (GBP)</td></tr>}{reportCountry && <tr><th>Country risk</th><td><Link to={`/countries/${countrySlug(reportCountry)}`}>Country risk report: {reportCountry.name} →</Link></td></tr>}</tbody></table>
+              <p style={{fontSize:11,lineHeight:1.55,color:"#53667a"}}>{publicRegulatorScope(coverage)}</p></section>
               {coverage.officialSources.length > 0 && (
-                <section className="workspace-card workspace-card--full reg-hub-sources" aria-labelledby="regulator-workspace-sources-title">
-                  <p className="reg-hub-sources__eyebrow">Verified entry points</p>
-                  <h2 id="regulator-workspace-sources-title">Verify against {code}&apos;s own publications</h2>
-                  <p className="reg-hub-sources__intro">Open the regulator&apos;s own publication pages to check sanctions, decisions and official records at source.</p>
+                <section className="workspace-card workspace-card--half reg-hub-sources" aria-labelledby="regulator-workspace-sources-title">
+                  <p className="reg-hub-sources__eyebrow">Official sources</p>
+                  <h2 id="regulator-workspace-sources-title">{code} publications</h2>
+                  <p className="reg-hub-sources__intro">Read the original decisions and notices from {code}.</p>
                   <div className="reg-hub-sources__grid">
                     {coverage.officialSources.map((source) => (
                       <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="reg-hub-sources__card" onClick={() => trackEvent("official_source_opened", { surface: "regulator_workspace", regulator: code, source_status: "official_unverified" })}>

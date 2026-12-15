@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { buildBoardPack } from "../src/utils/boardIntelligence.js";
 
 const FCA_RESULTS = [
   {
@@ -262,6 +263,19 @@ function overviewFor(regulator: string) {
 }
 
 async function installWorkspaceApi(page: Page) {
+  // Resolve only the IDs sent by the browser, against the same records as Explorer.
+  await page.route("**/api/board-pack/evidence", async route => {
+    const { profile, selectedCaseIds } = route.request().postDataJSON();
+    const records = FCA_RESULTS.map(row => ({
+      ...row, canonical_case_id: row.id, fine_reference: row.id,
+      amount: row.amount_gbp, final_notice_url: row.notice_url, requires_amount_review: false,
+    }));
+    await route.fulfill({ json: {
+      pack: buildBoardPack(records, profile, selectedCaseIds),
+      totalConsidered: records.length, methodologyVersion: "board-pack-evidence-v1",
+      analysisDate: "2026-10-17T12:00:00.000Z",
+    } });
+  });
   await page.route("**/api/site/unified/search**", async (route) => {
     const regulator = getRegulator(route);
     const results = resultsForRequest(route);

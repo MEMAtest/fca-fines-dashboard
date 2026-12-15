@@ -289,7 +289,7 @@ export function useUnifiedData({
   outcome,
   maximumRecords = 5000,
   offset = 0,
-}: UseUnifiedDataParams) {
+}: UseUnifiedDataParams, enabled = true) {
   const [fines, setFines] = useState<FineRecord[]>([]);
   const [stats, setStats] = useState<StatsResponse["data"] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -317,6 +317,7 @@ export function useUnifiedData({
   const [total, setTotal] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return;
     let mounted = true;
 
     async function load() {
@@ -385,7 +386,7 @@ export function useUnifiedData({
     return () => {
       mounted = false;
     };
-  }, [searchParams, currency, maximumRecords, offset]);
+  }, [searchParams, currency, maximumRecords, offset, enabled]);
 
   return { fines, stats, loading, error, total };
 }
