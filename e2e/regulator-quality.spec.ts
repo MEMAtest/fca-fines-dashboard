@@ -108,6 +108,40 @@ test("FCA monthly value labels fit inside the SVG, not just the page", async ({ 
   await checkWidths(page, ".fca-report-chart");
 });
 
+for (const fail of [false, true]) {
+  test(`A partial register never becomes the total when the summary is ${fail ? "unavailable" : "slow"}`, async ({ page }) => {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/api/site/unified/search**", route => {
+      const offset = Number(new URL(route.request().url()).searchParams.get("offset"));
+      const results = Array.from({ length: 500 }, (_, i) => ({
+        id: String(offset + i), regulator: "FDIC", firm_individual: "Test bank",
+        date_issued: "2026-01-01", year_issued: 2026, month_issued: 1, amount_gbp: 20,
+      }));
+      return route.fulfill({ json: { results, pagination: { total: 11195, offset, limit: 500, hasMore: true } } });
+    });
+    await page.route("**/api/unified/overview**", async route => {
+      await pending;
+      if (fail) return route.fulfill({ status: 503, json: { error: "Unavailable" } });
+      await route.fulfill({ json: {
+        metrics: { count: 11195, total: 223900, median: 20, largest: 20, affectedFirms: 1 },
+        yearly: [], themes: [], sectors: [], firms: [], regulators: [], monthly: [],
+      } });
+    });
+    await page.goto("/regulators/fdic");
+    try {
+      await expect(page.getByText("Loading the full totals…")).toBeVisible();
+      await expect(page.locator(".workspace-kpis")).toHaveCount(0);
+    } finally { release(); }
+    if (fail) {
+      await expect(page.getByText(/Partial figures are not shown/)).toBeVisible();
+      await expect(page.locator(".workspace-kpis")).toHaveCount(0);
+    } else {
+      await expect(page.locator(".workspace-kpi strong").nth(1)).toHaveText("11,195");
+    }
+  });
+}
+
 for (const regulator of ["FCA", "BDI"] as const) {
   test(`${regulator}: visible timeline, complete card rows and honest amounts`, async ({ page }) => {
     await fixture(page, regulator, true);
