@@ -134,7 +134,8 @@ export function RegulatorHub() {
   }, [coverage, canonicalPath]);
 
   // Calculate regulator-specific stats
-  const amounts = fines
+  const priced = fines.filter(fine => !fine.requires_amount_review && fine.amount_disclosed !== false && toNumber(fine.amount) > 0);
+  const amounts = priced
     .map((fine) => toNumber(fine.amount))
     .filter((amount) => amount > 0);
   const totalFines = fines.length;
@@ -143,7 +144,7 @@ export function RegulatorHub() {
   const averageFine = amounts.length > 0 ? totalAmount / amounts.length : 0;
 
   // Get top 10 fines
-  const topFines = [...fines]
+  const topFines = [...priced]
     .sort((a, b) => toNumber(b.amount) - toNumber(a.amount))
     .slice(0, 10);
 
@@ -183,10 +184,10 @@ export function RegulatorHub() {
   const maxYearCount = Math.max(1, ...yearData.map((entry) => entry.count));
 
   const heroStats = [
-    { label: "Total fines", value: formatCurrency(totalAmount, currency), note: `${coverage.years}` },
+    { label: "Total fines", value: priced.length ? formatCurrency(totalAmount, currency) : "Not available", note: `${coverage.years}` },
     { label: "Actions on record", value: totalFines.toLocaleString("en-GB"), note: "Matching current filters" },
-    { label: "Largest fine", value: formatCurrency(largestFine, currency), note: "Single action" },
-    { label: "Average fine", value: formatCurrency(averageFine, currency), note: "Across disclosed actions" },
+    { label: "Largest fine", value: priced.length ? formatCurrency(largestFine, currency) : "Not available", note: "Single action" },
+    { label: "Average fine", value: priced.length ? formatCurrency(averageFine, currency) : "Not available", note: "Across disclosed actions" },
   ];
 
   return (
@@ -270,7 +271,7 @@ export function RegulatorHub() {
               <i />
             </div>
             <section className="reg-hub-sources" aria-labelledby="official-sources-title">
-              <p className="reg-hub-sources__eyebrow">Verified entry points</p>
+              <p className="reg-hub-sources__eyebrow">Official publications</p>
               <h2 id="official-sources-title">
                 Verify against {coverage.code}&apos;s own publications
               </h2>
@@ -289,7 +290,7 @@ export function RegulatorHub() {
                 ))}
               </div>
               <p className="reg-hub-sources__footnote">
-                These links lead to regulator-level entry points. Individual action records provide case-specific source links where available.
+                For a specific decision, open the action to see its original notice where available.
               </p>
             </section>
           </>
@@ -329,7 +330,7 @@ export function RegulatorHub() {
                   {topBreaches.map(([category, count]) => (
                     <div key={category} className="reg-hub-card">
                       <strong>{category}</strong>
-                      <span>{count} {count === 1 ? "fine" : "fines"}</span>
+                      <span>{count} {count === 1 ? "action" : "actions"}</span>
                     </div>
                   ))}
                 </div>

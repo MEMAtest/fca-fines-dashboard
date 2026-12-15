@@ -122,7 +122,7 @@ export function ProductWorkspaceShell({
 
   return (
     <div
-      className={`product-workspace${collapsed ? " product-workspace--collapsed" : ""}`}
+      className={`product-workspace${scope === "regulator" ? " jurisdiction-shell" : ""}${collapsed ? " product-workspace--collapsed" : ""}`}
     >
       <button
         type="button"
@@ -167,7 +167,7 @@ export function ProductWorkspaceShell({
             return (
               <NavLink
                 key={label}
-                to={to}
+                to={scope === "regulator" && to.startsWith(base) ? to + location.search : to}
                 end={!segment}
                 className={({ isActive }) =>
                   `product-workspace__nav-link${isActive ? " product-workspace__nav-link--active" : ""}`
@@ -184,7 +184,7 @@ export function ProductWorkspaceShell({
           {secondaryNav.map(({ label, icon: Icon, to }) => (
             <Link
               key={label}
-              to={to}
+              to={scope === "regulator" && to.startsWith(base) ? to + location.search : to}
               className="product-workspace__nav-link"
               title={collapsed ? label : undefined}
               onClick={() => setMobileOpen(false)}

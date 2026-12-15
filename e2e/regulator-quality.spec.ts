@@ -1,0 +1,138 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const widths = [320, 375, 390, 768, 1024, 1280, 1440];
+const internalCopy = /last verified|coverage confidence|machine[ -]readable|verified entry points|production gates|source validation pipeline/i;
+
+// Deliberately exercise legacy aggregates which return zero and a named
+// "largest" firm even though no amount in the underlying results is known.
+async function fixture(page: Page, regulator: "FCA" | "BDI", history: boolean) {
+  const amount = regulator === "BDI" ? 0 : 13_331_700;
+  const rows = Array.from({ length: history ? 14 : 1 }, (_, i) => ({
+    id: `test-${i}`, regulator, firm_individual: `Example firm ${i}`,
+    date_issued: `${2026 - i}-03-03`, year_issued: 2026 - i, month_issued: 3,
+    amount_gbp: amount || null, monetaryPenaltyStatus: amount ? "disclosed" : "unknown",
+    recordClass: "enforcement_action", breach_categories: ["AML"], firm_category: "Banking",
+  }));
+  const count = rows.length;
+  const total = count * amount;
+  const category = { count, amount: total, share: amount ? 100 : 0 };
+  const results = history ? rows : [
+    ...rows,
+    ...[3287, 5908].map((value, index) => ({
+      ...rows[0], id: `court-${index}`, date_issued: "2026-11-19", month_issued: 11, amount_gbp: value,
+      source_url: "https://www.fca.org.uk/news/press-releases/geordie-shore-star-illegal-finfluencer-sentenced-promoting-high-risk-investments-social-media",
+    })),
+    { ...rows[0], id: "held", requires_amount_review: true, amount_gbp: 999999 },
+  ];
+  await page.route("**/api/site/unified/search**", route => {
+    const year = new URL(route.request().url()).searchParams.get("year");
+    const matching = results.filter(row => !year || row.year_issued === Number(year));
+    return route.fulfill({ json: {
+      results: matching, pagination: { total: matching.length, hasMore: false, offset: 0, limit: 500 },
+    }});
+  });
+  await page.route("**/api/unified/overview**", route => route.fulfill({ json: {
+    metrics: { count, total, average: amount, median: amount, largest: amount,
+      largestFirm: rows[0].firm_individual, affectedFirms: count, latestDate: rows[0].date_issued },
+    yearly: rows.map(({ year_issued: year }) => ({ key: String(year), label: String(year), year, amount, count: 1 })).reverse(),
+    themes: [{ ...category, label: "AML" }], sectors: [{ ...category, label: "Banking" }],
+    regulators: [{ ...category, label: regulator }], firms: [], monthly: [],
+  }}));
+}
+
+async function checkWidths(page: Page, chartSelector: string) {
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect.poll(() => page.evaluate(selector => {
+      const problems: string[] = [];
+      if (document.documentElement.scrollWidth > innerWidth + 1) problems.push("page overflow");
+      const monthly = selector === ".fca-report-chart";
+      const charts = document.querySelectorAll(selector);
+      if (charts.length !== (monthly ? 2 : 1)) problems.push("missing chart");
+      for (const chart of charts) {
+        const svg = chart.querySelector("svg.recharts-surface");
+        const ticks = chart.querySelectorAll("svg.recharts-surface text");
+        if (!svg || !ticks.length) {
+          problems.push("chart unavailable");
+          continue;
+        }
+        const labels = Array.from(ticks, tick => tick.textContent);
+        if (!(monthly ? ["Jan", "Dec"] : ["2013", "2026"]).every(label => labels.includes(label)))
+          problems.push(`missing dates: ${labels.join(", ")}`);
+        if (ticks.length < 4 || !svg.querySelector(monthly ? ".recharts-bar-rectangle path" : ".recharts-area-curve"))
+          problems.push("missing values or series");
+        const bounds = svg.getBoundingClientRect();
+        for (const tick of ticks) {
+          const box = tick.getBoundingClientRect();
+          if (!box.width || box.left < bounds.left - 1 || box.right > bounds.right + 1 ||
+              box.top < bounds.top - 1 || box.bottom > bounds.bottom + 1) {
+            problems.push(`clipped tick: ${tick.textContent}`);
+          }
+        }
+      }
+      for (const timeline of document.querySelectorAll(".reg-hub-timeline")) {
+        if (timeline.scrollWidth > timeline.clientWidth + 1 || timeline.scrollHeight > timeline.clientHeight + 1)
+          problems.push("timeline overflow");
+        const bounds = timeline.getBoundingClientRect();
+        for (const label of timeline.querySelectorAll("span,em")) {
+          const box = label.getBoundingClientRect();
+          if (!box.width || box.left < bounds.left - 1 || box.right > bounds.right + 1)
+            problems.push(`hidden timeline label: ${label.textContent}`);
+        }
+      }
+      for (const grid of document.querySelectorAll(".workspace-grid")) {
+        const last = grid.lastElementChild;
+        if (!last) continue;
+        const box = last.getBoundingClientRect();
+        const previous = last.previousElementSibling?.getBoundingClientRect();
+        if ((!previous || previous.bottom <= box.top) && box.width < grid.clientWidth * 0.9)
+          problems.push(`orphan card: ${last.querySelector("h2")?.textContent}`);
+      }
+      return problems;
+    }, chartSelector), { message: `Chart geometry at ${width}px`, timeout: 2500 }).toEqual([]);
+  }
+}
+
+test("FCA monthly value labels fit inside the SVG, not just the page", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-15T12:00:00Z"));
+  await fixture(page, "FCA", false);
+  await page.goto("/topics/fca-fines-2026");
+  await expect(page.locator(".fca-report-answer")).toContainText("1 fine totalling £13,331,700");
+  await expect(page.locator(".fca-report-section-heading").first()).toContainText("November: 2 court fines totalling £9,195");
+  await expect(page.locator(".fca-report-months article").last()).toContainText(/Dec.*so far/i);
+  await expect(page.locator(".fca-report-chart svg.recharts-surface")).toHaveCount(2);
+  await expect(page.locator(".fca-report-chart").last().locator("svg.recharts-surface")).toContainText("£");
+  await expect(page.locator("body")).not.toContainText(internalCopy);
+  await checkWidths(page, ".fca-report-chart");
+});
+
+for (const regulator of ["FCA", "BDI"] as const) {
+  test(`${regulator}: visible timeline, complete card rows and honest amounts`, async ({ page }) => {
+    await fixture(page, regulator, true);
+    await page.goto(`/regulators/${regulator.toLowerCase()}`);
+    await expect(page.locator(".workspace-chart svg.recharts-surface").first()).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(internalCopy);
+    if (regulator === "BDI") {
+      await expect(page.getByRole("heading", { name: "BDI actions over time" })).toBeVisible();
+      await expect(page.locator(".workspace-table").first()).toContainText("Example firm 0");
+      await expect(page.locator("body")).not.toContainText(/£0\b|top penalties|% of classified fine value/i);
+    } else {
+      const years = page.locator(".reg-hub-timeline__bar span");
+      await expect(years).toHaveText(Array.from({ length: 14 }, (_, index) => String(2013 + index)));
+      await expect(page.locator(".workspace-kpis")).toContainText("£");
+    }
+    await checkWidths(page, ".workspace-chart");
+    if (regulator === "BDI") {
+      await page.locator(".workspace-table tbody tr").first().press("Enter");
+      const summary = page.locator(".action-drawer__summary");
+      await expect(summary).toContainText("Not available");
+      await expect(summary).not.toContainText("£0");
+    } else {
+      await page.getByRole("group", {name:"Chart series"}).getByRole("button", {name:"Actions"}).click();
+      await expect(page.getByRole("heading", {name:"FCA actions over time"})).toBeVisible();
+      await expect(page.locator(".workspace-chart")).not.toContainText("£");
+    }
+  });
+}

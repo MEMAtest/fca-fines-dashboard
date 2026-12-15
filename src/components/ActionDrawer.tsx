@@ -46,7 +46,7 @@ function recordAmount(record: FineRecord, currency: string) {
 }
 
 function hasDisclosedAmount(record: FineRecord, amount: number) {
-  if (record.requires_amount_review) return false;
+  if (record.requires_amount_review || record.amount_disclosed === false || amount <= 0) return false;
   if (record.monetary_penalty_status) return record.monetary_penalty_status === "disclosed";
   return record.amount_disclosed ?? amount > 0;
 }
@@ -183,7 +183,7 @@ export function ActionDrawer({
 
         <div className="action-drawer__summary">
           <div><strong>{records.length.toLocaleString("en-GB")}</strong><span>Actions</span></div>
-          <div><strong>{formatWorkspaceAmount(total, currency)}</strong><span>Total value</span></div>
+          <div><strong>{total > 0 ? formatWorkspaceAmount(total, currency) : "Not available"}</strong><span>Disclosed value</span></div>
           <div><strong>{new Set(records.map((record) => record.firm_individual)).size}</strong><span>Firms / individuals</span></div>
         </div>
 

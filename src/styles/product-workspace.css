@@ -248,6 +248,17 @@
 .workspace-card--half { grid-column: span 6; }
 .workspace-card--wide { grid-column: span 8; }
 .workspace-card--full { grid-column: 1 / -1; }
+/* Regulator panels depend on the available data. Grow the last row to fill
+   the space rather than leaving an empty column for a missing panel. */
+.workspace-grid--regulator { display: flex; flex-wrap: wrap; }
+.workspace-grid--regulator > .workspace-card { flex: 1 1 17rem; overflow-wrap: anywhere; }
+.workspace-grid--regulator > .workspace-card--wide { flex-grow: 2; }
+.workspace-grid--regulator > .workspace-card--half { flex-basis: max(17rem, calc(50% - 6px)); }
+.workspace-grid--regulator > .workspace-card--full { flex-basis: 100%; }
+.workspace-grid--regulator > .workspace-card:has(.workspace-chart) { flex: 2 1 20rem; }
+.workspace-grid--regulator .workspace-chart .recharts-text { font-size: 11px; }
+.workspace-grid--regulator .workspace-tile { min-width: 0; }
+.workspace-grid--regulator .workspace-card__heading { flex-wrap: wrap; }
 .workspace-card__heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .workspace-card__heading h2 { margin: 0; font-size: 14px; letter-spacing: -.015em; }
 .workspace-card__heading span { color: var(--ra-text-tertiary); font-size: 10px; }
@@ -460,7 +471,7 @@
   .workspace-kpis { grid-template-columns: repeat(3, 1fr); }
   .workspace-kpi:nth-child(3) { border-right: 0; }
   .workspace-kpi:nth-child(-n+3) { border-bottom: 1px solid var(--ra-border); }
-  .workspace-card,.workspace-card--wide { grid-column: span 6; }
+  .workspace-card:where(:not(.workspace-card--full)),.workspace-card--wide { grid-column: span 6; }
   .workspace-hero-band { grid-template-columns: 1fr; gap: 1.4rem; }
   .workspace-hero-band__kpis { grid-template-columns: repeat(4, 1fr); margin-top: .4rem; }
 }
