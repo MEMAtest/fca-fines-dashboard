@@ -265,6 +265,12 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
         </section>
   );
 
+  // The register stops at 5,000 rows. Until the full summary arrives, those
+  // rows cannot support an all-time count, fine total or trend.
+  const needsSummary = primary.total > primary.fines.length && !overview?.metrics;
+  const needsComparison = view === "compare" && comparison.total > comparison.fines.length && !other?.metrics;
+  const waitingForSummary = (needsSummary && primaryOverview.loading)
+    || (needsComparison && comparisonOverview.loading);
   if (showInitialLoader)
     return (
       <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode} title={code}>
@@ -369,10 +375,10 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
         <ZoneHeader index="01" title="Filters" />
         <SourceFreshnessNotice code={code} />
-        <section className="workspace-assurance-strip" aria-label={`${code} records at a glance`}>
+        {!needsSummary && <section className="workspace-assurance-strip" aria-label={`${code} records at a glance`}>
 
           <div><span>Actions with a confirmed fine amount</span><strong>{metrics.priced.toLocaleString("en-GB")} of {metrics.count.toLocaleString("en-GB")}</strong><small>{code === "FCA" ? "This wider view includes court-imposed fines. The annual FCA report excludes them." : "Only confirmed amounts are included in totals."}</small></div>
-        </section>
+        </section>}
 
         <section className={code === "BDI" ? "workspace-filterbar filters-no-sector" : "workspace-filterbar"} aria-label={`${code} filters`}>
           <label>Year<select value={year} onChange={(event) => updateScope("year", Number(event.target.value), 0)}><option value={0}>All years</option>{years.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
@@ -383,6 +389,14 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
           <label>Search<input value={query} onChange={(event) => updateScope("q", event.target.value, "")} placeholder="Firm, person, keyword..." /></label>{searching ? <span className="workspace-searching" role="status" aria-live="polite">Searching…</span> : null}
         </section>
 
+        {waitingForSummary ? (
+          <div className="workspace-loading" role="status">Loading the full totals…</div>
+        ) : needsSummary || needsComparison ? (
+          <div className="workspace-error" role="alert">
+            <p>We couldn't load the full totals. Partial figures are not shown.</p>
+            <button type="button" className="workspace-button" onClick={() => window.location.reload()}>Try again</button>
+          </div>
+        ) : <>
         <ZoneHeader index="02" title={year ? `${code} in ${year}${year === CURRENT_YEAR ? " so far" : ""}` : "At a glance"} />
         <section className="workspace-kpis">
           <article className="workspace-kpi"><Gavel size={21} aria-hidden="true"/><span>{code === "FCA" ? "FCA and court fines" : `Total ${code} fines`}</span><strong>{fineLabel(metrics.total, metrics.count)}</strong><small>{countOnly ? "No confirmed fine amounts in these records" : "Disclosed fines only"}</small></article>
@@ -471,6 +485,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
             </div>
           </>
         )}
+        </>}
       </div>
       <ActionDrawer open={Boolean(drawer)} title={drawer?.title ?? `${code} actions`} description={drawer?.description} records={drawer?.records ?? []} surface="regulator_workspace" regulator={code} onClose={()=>setDrawer(null)}/>
     </ProductWorkspaceShell>
