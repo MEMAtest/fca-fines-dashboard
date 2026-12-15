@@ -112,6 +112,8 @@ for (const regulator of ["FCA", "BDI"] as const) {
   test(`${regulator}: visible timeline, complete card rows and honest amounts`, async ({ page }) => {
     await fixture(page, regulator, true);
     await page.goto(`/regulators/${regulator.toLowerCase()}`);
+    await expect(page.locator(".jurisdiction-art")).toHaveAttribute("data-country", regulator === "FCA" ? "GB" : "IT");
+    await expect(page.locator(".jurisdiction-outline")).toBeVisible();
     await expect(page.locator(".workspace-chart svg.recharts-surface").first()).toBeVisible();
     await expect(page.locator("body")).not.toContainText(internalCopy);
     if (regulator === "BDI") {
