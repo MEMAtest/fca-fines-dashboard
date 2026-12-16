@@ -112,6 +112,7 @@
     { "source": "/fines/actions", "destination": "/index.html" },
     { "source": "/fines/analytics", "destination": "/index.html" },
     { "source": "/fines/compare", "destination": "/index.html" },
+    { "source": "/compare-jurisdictions", "destination": "/index.html" },
     { "source": "/firms/:slug", "destination": "/index.html" },
     { "source": "/years/:year", "destination": "/index.html" },
     { "source": "/sectors/:slug", "destination": "/index.html" },

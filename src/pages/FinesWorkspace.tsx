@@ -1,3 +1,4 @@
+import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigationType, useSearchParams } from "react-router-dom";
 import {
@@ -287,7 +288,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const [regulator, setRegulator] = useState(searchParams.get("regulator") ?? "All");
   const [country, setCountry] = useState(searchParams.get("country") ?? "All");
   const [theme, setTheme] = useState(searchParams.get("theme") ?? "All");
-  const [sector, setSector] = useState(searchParams.get("sector") ?? "All");
+  const [sector, setSector] = useState(selectedSector(searchParams.get("sector")));
   const [outcome, setOutcome] = useState(searchParams.get("outcome") ?? "All");
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [page, setPage] = useState(() => parseResultPage(searchParams.get("page")));
@@ -306,7 +307,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     searchParams.get("q") ?? "",
     searchParams.get("outcome") ?? "All",
     searchParams.get("regulator") ?? "All",
-    searchParams.get("sector") ?? "All",
+    selectedSector(searchParams.get("sector")),
     searchParams.get("theme") ?? "All",
     searchParams.get("year") || "",
   ].join("|");
@@ -321,7 +322,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     setRegulator(searchParams.get("regulator") ?? "All");
     setCountry(searchParams.get("country") ?? "All");
     setTheme(searchParams.get("theme") ?? "All");
-    setSector(searchParams.get("sector") ?? "All");
+    setSector(selectedSector(searchParams.get("sector")));
     setOutcome(searchParams.get("outcome") ?? "All");
     setQuery(searchParams.get("q") ?? "");
     setSelectedYears(searchParams.get("years")?.split(",").map(Number).filter(Number.isSafeInteger).slice(0, 3) ?? []);
@@ -430,7 +431,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const countries = useMemo(() => Array.from(new Set(LIVE_REGULATOR_NAV_ITEMS.map((item) => item.countryCode))).sort(), []);
   const filtered = useMemo(() => fines.filter((record) => {
     if (theme !== "All" && !getRecordThemes(record).includes(theme)) return false;
-    if (sector !== "All" && record.firm_category !== sector) return false;
+    if (sector !== "All" && sectorGroup(record.firm_category, record.regulator) !== sector) return false;
     if (outcome === "Monetary" && !["disclosed", "undisclosed"].includes(record.monetary_penalty_status ?? "unknown")) return false;
     if (outcome === "Non-monetary" && record.monetary_penalty_status !== "none") return false;
     if (outcome === "Pending and alerts" && !["proceeding", "regulatory_alert"].includes(record.record_class ?? "unknown")) return false;
@@ -505,7 +506,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   );
   const themes = useMemo(() => (overview.data?.themes ?? buildBreakdown(filtered, getRecordThemes, 9)).slice(0, 9), [filtered, overview.data?.themes]);
   const regulators = useMemo(() => (overview.data?.regulators ?? buildBreakdown(filtered, (record) => [record.regulator], 9)).slice(0, 9), [filtered, overview.data?.regulators]);
-  const sectors = useMemo(() => (overview.data?.sectors ?? buildBreakdown(filtered, (record) => [record.firm_category || "Sector not recorded"], 8)).slice(0, 8), [filtered, overview.data?.sectors]);
+  const sectors = useMemo(() => (overview.data?.sectors ?? buildBreakdown(filtered, (record) => [sectorGroup(record.firm_category, record.regulator)], 8)).slice(0, 8), [filtered, overview.data?.sectors]);
 
   // Rank by the same measure the module claims to show, and size each bar
   // against the largest count rather than against `share`, which is share of

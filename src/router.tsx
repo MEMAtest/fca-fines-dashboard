@@ -263,6 +263,7 @@ const FcaFirmHub = lazyPage(() =>
     default: module.FcaFirmHub,
   })),
 );
+const JurisdictionComparison = lazyPage(() => import("./pages/JurisdictionComparison.js"));
 const RegulatorWorkspace = lazyPage(() =>
   import("./pages/RegulatorWorkspace.js").then((module) => ({
     default: module.RegulatorWorkspace,
@@ -385,6 +386,10 @@ const router = createBrowserRouter([
       {
         path: "/fines/analytics",
         element: <Suspense fallback={<DashboardSkeleton />}><FinesWorkspace view="analytics" /></Suspense>,
+      },
+      {
+        path: "/compare-jurisdictions",
+        element: <Suspense fallback={<DashboardSkeleton />}><JurisdictionComparison /></Suspense>,
       },
       {
         path: "/fines/compare",

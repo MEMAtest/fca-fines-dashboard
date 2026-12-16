@@ -170,6 +170,7 @@ export function Regulators() {
       <AnnualReportFinder />
       <section className="reg-grid__regional-coverage" aria-label="Coverage by region">
         <h2>Coverage by region</h2>
+        <Link to="/compare-jurisdictions">Compare jurisdictions →</Link>
         <Link to="/countries">Browse by country →</Link>
         <div className="reg-grid__regional-grid">
           {HONEST_REGIONAL_COVERAGE.map((summary) => (

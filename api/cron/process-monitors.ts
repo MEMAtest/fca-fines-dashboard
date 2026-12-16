@@ -1,3 +1,5 @@
+import { sectorSql } from "../../server/services/sectorSql.js";
+import { SECTOR_GROUPS } from "../../src/data/sectorGroups.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
 import { getSqlClient, type SqlClient } from "../../server/db.js";
@@ -54,7 +56,7 @@ export function buildMonitorScopeQuery(path: string, lastRunAt: string | null, m
 
   const scalarFilters: Array<[string, string, (value: string) => unknown]> = [
     ["country", "country_code = ?", String],
-    ["sector", "COALESCE(firm_category, 'Sector not recorded') = ?", String],
+    ["sector", SECTOR_GROUPS.includes(url.searchParams.get("sector") ?? "") ? `${sectorSql} = ?` : "firm_category = ?", String],
     ["minAmount", "trusted_amount_gbp >= ?", Number],
     ["maxAmount", "trusted_amount_gbp <= ?", Number],
   ];

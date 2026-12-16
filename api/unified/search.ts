@@ -1,3 +1,5 @@
+import { sectorSql } from "../../server/services/sectorSql.js";
+import { sectorGroup } from "../../src/data/sectorGroups.js";
 /**
  * Unified Search API - Search across ALL regulators (FCA + EU)
  *
@@ -279,8 +281,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (sector) {
-      conditions.push(`COALESCE(firm_category, 'Sector not recorded') = $${paramIndex++}`);
-      params.push(sector);
+      conditions.push(`${sectorSql} = $${paramIndex++}`);
+      params.push(sectorGroup(sector));
     }
 
     if (effectiveOutcome) {
