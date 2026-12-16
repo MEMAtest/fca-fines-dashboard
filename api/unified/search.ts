@@ -52,6 +52,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   setDeveloperApiCache(res, access);
 
   try {
+    if (req.query.ask !== undefined) {
+      if (Object.values(req.query).some(value => typeof value !== "string")) return res.status(400).json({error:"Invalid question"});
+      const { askQuery } = await import("../../server/services/ask.js");
+      const request = askQuery(req.query as Record<string,string>);
+      if (!request) return res.status(400).json({error:"Please narrow the question."});
+      if(request.controls) {
+        const [index]=await sql.unsafe("SELECT complete FROM public.enforcement_control_summary_index_state_versions WHERE scope_key='public' AND taxonomy_version=$1",[CONTROL_TAXONOMY_VERSION]);
+        if(!index?.complete)return res.status(503).json({error:"Control evidence unavailable"});
+      }
+      const [row] = await sql.unsafe(request.text,request.params);
+      return res.status(200).json(row.answer);
+    }
     // Parse query parameters
     const {
       q,                  // Browse or filter by firm, summary, breach or regulator

@@ -3,7 +3,8 @@ import { ScopePicker } from "../components/ScopePicker.js";
 import { actionLabel } from "../components/FineAmount.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Link, useNavigationType, useSearchParams } from "react-router-dom";
+import { askPath,isQuestion } from "../data/ask.js";
+import { Link, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 import {
   Area,
   AreaChart,
@@ -267,6 +268,7 @@ function RecordTable({ records, onOpen, limit = 8 }: { records: FineRecord[]; on
 }
 
 export function FinesWorkspace({ view }: FinesWorkspaceProps) {
+  const navigate=useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigationType = useNavigationType();
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
@@ -1040,7 +1042,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           <label className="workspace-filterbar__search">
             <span className="sr-only">Search enforcement actions</span>
             <Search size={14} aria-hidden="true" />
-            <input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search firm, person or keyword..." />
+            <input ref={searchInputRef} onKeyDown={e=>{if(e.key==="Enter"&&isQuestion(query)){e.preventDefault();navigate(askPath(query))}}} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search firm, person or keyword..." />
           </label>
           {searching ? <span className="workspace-searching" role="status" aria-live="polite">Searching…</span> : null}
           <span className="sr-only" aria-live="polite">{noMatch ? noMatchMessage : ""}</span>

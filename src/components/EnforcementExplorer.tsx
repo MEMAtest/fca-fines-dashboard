@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Download, FileSearch, Search, ShoppingBasket, X } from "lucide-react";
-import { useNavigationType, useSearchParams, type NavigationType } from "react-router-dom";
+import { askPath,isQuestion } from "../data/ask.js";
+import { useNavigate, useNavigationType, useSearchParams, type NavigationType } from "react-router-dom";
 import { fetchSearchCorrection, fetchUnifiedSearch } from "../api.js";
 import { PUBLIC_REGULATOR_SHELL_ITEMS } from "../data/regulatorShellNav.js";
 import { COUNTRIES, getCountryByIso2 } from "../data/countries.js";
@@ -81,6 +82,7 @@ export function EnforcementExplorer() {
   const navigationType = useNavigationType();
   const { openEvidence } = useEvidenceModal();
   const basket = useEvidenceBasket();
+  const navigate=useNavigate();
   const [queryDraft, setQueryDraft] = useState(searchParams.get("q") || "");
   const [records, setRecords] = useState<FineRecord[]>([]);
   const [total, setTotal] = useState(0);
@@ -305,7 +307,7 @@ export function EnforcementExplorer() {
         </div>
       </header>
 
-      <form className="enforcement-explorer__search" onSubmit={(event) => { event.preventDefault(); update({ q: queryDraft }); }}>
+      <form className="enforcement-explorer__search" onSubmit={(event) => { event.preventDefault(); if(isQuestion(queryDraft))navigate(askPath(queryDraft)); else update({ q: queryDraft }); }}>
         <Search size={19}/><input value={queryDraft} onChange={(event) => setQueryDraft(event.target.value)} placeholder="Firm, individual, specific control (e.g. cash monitoring), breach or regulator" aria-label="Search enforcement evidence"/><button type="submit">Search</button>{q ? <button type="button" className="is-clear" onClick={() => { setQueryDraft(""); update({ q: null }); }} aria-label="Clear search"><X size={16}/></button> : null}
       </form>
       <div className="enforcement-explorer__query-help">

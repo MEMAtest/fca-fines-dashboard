@@ -28,7 +28,7 @@ export class FcaFineCaseRequestError extends Error {
   }
 }
 
-async function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
+export async function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
   const response = path.startsWith("/api/site/")
     ? await siteFetch(API_BASE, path, init)
     : await fetch(`${API_BASE}${path}`, init);

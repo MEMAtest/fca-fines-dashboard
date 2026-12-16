@@ -30,6 +30,7 @@ const MORE_LINKS: Array<{
   kind: string;
   mailto?: boolean;
 }> = [
+  { to: "/search?ask=1", label: "Ask RegActions", kind: "TOOL" },
   { to: "/board-pack", label: "Board Pack", kind: "TOOL" },
   { to: "/topics", label: "Topics", kind: "HUB" },
   { to: "/breaches", label: "Breaches", kind: "HUB" },
@@ -666,8 +667,8 @@ export function SiteHeader() {
           >
             <Search size={16} strokeWidth={2.4} />
           </Link>
-          <Link to="/search" className="site-header__search-btn">
-            Search enforcement
+          <Link to="/search?ask=1" className="site-header__search-btn">
+            Ask<span className="ask-header-long"> RegActions</span>
             <ChevronRight size={14} strokeWidth={2.6} />
           </Link>
         </div>
