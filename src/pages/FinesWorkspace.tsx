@@ -1,3 +1,6 @@
+import { CaseSummary } from "../components/CaseSummary.js";
+import { ScopePicker } from "../components/ScopePicker.js";
+import { actionLabel } from "../components/FineAmount.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigationType, useSearchParams } from "react-router-dom";
@@ -171,9 +174,7 @@ function EnforcementRow({
         <tr className="workspace-table__detail-row">
           <td colSpan={6}>
             <div className="workspace-detail">
-              <p className="workspace-detail__summary">
-                {record.summary?.trim() || "No case summary is recorded for this action. Open the official source below for the regulator's own account."}
-              </p>
+              <div className="workspace-detail__summary"><CaseSummary text={record.summary??""} regulator={record.regulator??""}/></div>
               <div className="workspace-detail__chips">
                 {getRecordThemes(record).slice(0, 4).map((value) => (
                   <span className="workspace-tag" key={value}>{formatBreachCategory(value)}</span>
@@ -248,7 +249,7 @@ function EnforcementTable({
 function RecordTable({ records, onOpen, limit = 8 }: { records: FineRecord[]; onOpen: (record: FineRecord) => void; limit?: number }) {
   return (
     <table className="workspace-table">
-      <thead><tr><th>Date</th><th>Firm / individual</th><th>Regulator</th><th>Theme</th><th>Amount</th></tr></thead>
+      <thead><tr><th>Date</th><th>Firm / individual</th><th>Regulator</th><th>Theme</th><th>Action</th><th>Fine</th></tr></thead>
       <tbody>
         {records.slice(0, limit).map((record) => (
           <tr key={`${record.id ?? record.fine_reference}-${record.date_issued}`} onClick={() => onOpen(record)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") onOpen(record); }}>
@@ -256,6 +257,7 @@ function RecordTable({ records, onOpen, limit = 8 }: { records: FineRecord[]; on
             <td><strong>{displayFirmName(record.firm_individual)}</strong>{getFcaFineCasePath(record) ? <> <Link to={getFcaFineCasePath(record)!} onClick={(event) => event.stopPropagation()} aria-label={`Open ${record.firm_individual} FCA fine case`}>Case page</Link></> : null}</td>
             <td><span className="workspace-tag">{record.regulator}</span></td>
             <td>{formatBreachCategory(getRecordThemes(record)[0] ?? "")}</td>
+            <td>{actionLabel(record)}</td>
             <td><FineAmount record={record} /></td>
           </tr>
         ))}
@@ -429,9 +431,10 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const availableSectors = overview.data?.availableSectors ?? [];
 
   const countries = useMemo(() => Array.from(new Set(LIVE_REGULATOR_NAV_ITEMS.map((item) => item.countryCode))).sort(), []);
+  const countryName = (code: string) => LIVE_REGULATOR_NAV_ITEMS.find(item=>item.countryCode===code)?.country ?? code;
   const filtered = useMemo(() => fines.filter((record) => {
-    if (theme !== "All" && !getRecordThemes(record).includes(theme)) return false;
-    if (sector !== "All" && sectorGroup(record.firm_category, record.regulator) !== sector) return false;
+    if (theme !== "All" && !theme.split(",").some(t=>getRecordThemes(record).includes(t))) return false;
+    if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
     if (outcome === "Monetary" && !["disclosed", "undisclosed"].includes(record.monetary_penalty_status ?? "unknown")) return false;
     if (outcome === "Non-monetary" && record.monetary_penalty_status !== "none") return false;
     if (outcome === "Pending and alerts" && !["proceeding", "regulatory_alert"].includes(record.record_class ?? "unknown")) return false;
@@ -481,11 +484,16 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   // view" line on an expanded row. Scoped to what is loaded, never global.
   const activeFilters = useMemo(() => {
     const chips: Array<{ key: string; label: string; clear: () => void }> = [];
-    if (period) chips.push({ key: "year", label: periodYears.join(" + "), clear: () => setYear(0) });
-    if (country !== "All") chips.push({ key: "country", label: country, clear: () => setCountry("All") });
-    if (regulator !== "All") chips.push({ key: "regulator", label: regulator, clear: () => setRegulator("All") });
-    if (theme !== "All") chips.push({ key: "theme", label: formatBreachCategory(theme), clear: () => setTheme("All") });
-    if (sector !== "All") chips.push({ key: "sector", label: sector, clear: () => setSector("All") });
+    function addChoices(key: string, value: string, set: (next:string)=>void, format: (v:string)=>string = v=>v) {
+      if (!value || value==="All") return;
+      const choices=value.split(",");
+      for(const item of choices) chips.push({ key:key+":"+item, label:format(item), clear:()=>set(choices.filter(v=>v!==item).join(",") || (key==="year"?"":"All")) });
+    }
+    addChoices("year",period,setPeriod);
+    addChoices("country",country,setCountry,countryName);
+    addChoices("regulator",regulator,setRegulator);
+    addChoices("theme",theme,setTheme,formatBreachCategory);
+    addChoices("sector",sector,setSector);
     if (outcome !== "All") chips.push({ key: "outcome", label: outcome, clear: () => setOutcome("All") });
     if (query.trim()) chips.push({ key: "query", label: `"${query.trim()}"`, clear: () => setQuery("") });
     return chips;
@@ -689,12 +697,12 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     const regulatorsForComparison = selectedRegulators.length
       ? selectedRegulators
       : regulator !== "All"
-        ? [regulator]
+        ? regulator.split(",")
         : undefined;
     const themesForComparison = selectedThemes.length
       ? selectedThemes
       : theme !== "All"
-        ? [theme]
+        ? theme.split(",")
         : undefined;
     const shared: Omit<UnifiedOverviewParams, "year" | "regulator" | "breachCategory"> = {
       country: country !== "All" ? country : undefined,
@@ -845,8 +853,26 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const countOnly = !figures.hasAmounts && metricCount > 0;
   const metricMedian = figures.median;
   const metricLargest = exact?.largest ?? sampleMetrics.largest?.amount ?? 0;
-  const metricLargestFirm = exact?.largestFirm || sampleMetrics.largest?.firm_individual || "No matching action";
+  const largestName = exact?.largestFirm || sampleMetrics.largest?.firm_individual || "";
+  const metricLargestFirm = /^(?:[a-z]\.?\s*){1,2}$/i.test(largestName) ? "" : largestName;
   const metricAffectedFirms = exact?.affectedFirms ?? sampleMetrics.affectedFirms;
+  const topValue = (items: typeof regulators) => items.filter(item=>item.amount>0).sort((a,b)=>b.amount-a.amount)[0];
+  const leadingRegulator = topValue(overview.data?.regulators ?? []);
+  const leadingTheme = topValue((overview.data?.themes ?? []).filter(t=>!/^other|not classified/i.test(t.label)));
+  const scopePeriod = periodYears.length ? periodYears.join(" and ") : "All years";
+  const actionsQuery = new URLSearchParams(searchParams);
+  actionsQuery.delete("page");
+  const insights = <section className="workspace-card">
+    <div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div>
+    <p>{scopePeriod} · {formatWorkspaceActionCount(metricCount)}</p>
+    <ul className="workspace-insights">
+      {leadingRegulator && <li><CheckCircle2 size={14}/><span>{leadingRegulator.label}: {formatWorkspaceAmount(leadingRegulator.amount)} in disclosed fines
+        {(exact?.regulatorsInView ?? 0)>1 ? " — the highest total among the "+exact?.regulatorsInView+" regulators shown." : "."}</span></li>}
+      {leadingTheme && <li><CheckCircle2 size={14}/><span>{formatBreachCategory(leadingTheme.label)}: {leadingTheme.count.toLocaleString("en-GB")} actions linked to {formatWorkspaceAmount(leadingTheme.amount)} in fines.</span></li>}
+      {metricLargest>0 && <li><CheckCircle2 size={14}/><span>Largest disclosed fine: {formatWorkspaceAmount(metricLargest)}{metricLargestFirm ? " — "+metricLargestFirm : ""}.</span></li>}
+      <li><Link to={"/fines/actions?"+actionsQuery.toString()}>View matching enforcement actions →</Link></li>
+    </ul>
+  </section>;
   // Nothing matches an active search or filter (as opposed to nothing loaded yet).
   // Compare mode has its own selections and keeps its panels.
   const noMatch = !loading && !overview.loading && !overview.error && metricCount === 0 && activeFilters.length > 0
@@ -895,10 +921,12 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     <header className={`workspace-page__heading${view === "actions" ? " workspace-page__heading--band" : ""}`}>
       <div>
         <h1>{view === "overview" ? "Regulatory Fines Database" : view === "actions" ? "Regulatory enforcement actions" : view === "analytics" ? "Regulatory fines analytics" : "Compare regulatory fines"}</h1>
-        <p>{view === "compare" ? "Select up to three years and five regulators or themes. Normal views open the underlying evidence on click." : "Search global regulatory fines, financial penalties and source-linked enforcement actions in one working view."}</p>
+        <p>{view === "compare" ? "Select up to three years and five regulators or themes. Select a figure to see the cases behind it." : "Search global regulatory fines, financial penalties and source-linked enforcement actions in one working view."}</p>
       </div>
       <div className="workspace-page__heading-actions">
-        {view === "overview" && <Link className="workspace-button" to={`/topics/fca-fines-${new Date().getUTCFullYear()}`}>FCA fines this year</Link>}
+        {view === "overview" && (regulator==="FCA" && !query && sector==="All" && theme==="All" && outcome==="All" && country==="All"
+          ? <Link className="workspace-button" to={"/topics/fca-fines-"+new Date().getUTCFullYear()}>FCA fines this year</Link>
+          : <button className="workspace-button" type="button" onClick={()=>setYear(new Date().getUTCFullYear())}>{regulator!=="All" && !regulator.includes(",") ? regulator+" actions and fines this year" : "Actions and fines this year"}</button>)}
         <Link className="workspace-button workspace-button--primary" to={`/board-pack?from=${encodeURIComponent(`/fines${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)}&fromLabel=Fines%20workspace`}><Sparkles size={15} /> Create board pack</Link>
         <button type="button" className={`workspace-button${compareMode ? " workspace-button--active" : ""}`} disabled={loading} onClick={() => { const next = !compareMode; setCompareMode(next); if (next) trackEvent("comparison_mode_entered", { surface: "fines_workspace" }); }}><SlidersHorizontal size={15} /> {compareMode ? "Exit compare mode" : "Compare selections"}</button>
         <button type="button" className="workspace-button" disabled={loading || overview.loading || queryPending} onClick={() => void exportCurrentEvidence()}><Download size={15} /> Export evidence</button>
@@ -929,7 +957,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       <ProductWorkspaceShell scope="fines" title="Fines">
         <div className="workspace-page">
           {pageHeading}
-          <div className="workspace-error">Exact current-view figures are temporarily unavailable. The workspace has paused rather than substituting totals or charts from the current 100-record page. <button type="button" className="workspace-card__action" onClick={() => window.location.reload()}>Retry</button></div>
+          <div className="workspace-error">We couldn’t load the full totals. Please try again. <button type="button" className="workspace-card__action" onClick={() => window.location.reload()}>Retry</button></div>
         </div>
       </ProductWorkspaceShell>
     );
@@ -1016,10 +1044,10 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           </label>
           {searching ? <span className="workspace-searching" role="status" aria-live="polite">Searching…</span> : null}
           <span className="sr-only" aria-live="polite">{noMatch ? noMatchMessage : ""}</span>
-          <label>Jurisdiction<select value={country} onChange={(event) => setCountry(event.target.value)}><option>All</option>{countries.map((value) => <option value={value} key={value}>{value}</option>)}</select></label>
-          <label>Regulator<select value={regulator} onChange={(event) => setRegulator(event.target.value)}><option>All</option>{LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled).map((item) => <option value={item.code} key={item.code}>{item.code}</option>)}</select></label>
-          <label>Year<select value={periodYears.length > 1 ? "multi" : year} onChange={(event) => setYear(Number(event.target.value))}><option value={0}>All years</option>{periodYears.length > 1 && <option disabled value="multi">{periodYears.join(" + ")}</option>}{YEARS.map((value) => <option value={value} key={value}>{value}</option>)}</select></label>
-          <label>Theme<select value={theme} onChange={(event) => setTheme(event.target.value)}><option>All</option>{availableThemes.map((value) => <option value={value} key={value}>{formatBreachCategory(value)}</option>)}</select></label>
+          <ScopePicker label="Jurisdiction" options={countries} value={country} format={countryName} onChange={setCountry}/>
+          <ScopePicker label="Regulator" options={LIVE_REGULATOR_NAV_ITEMS.filter(item=>item.dashboardEnabled).map(item=>item.code)} value={regulator} onChange={setRegulator}/>
+          <ScopePicker label="Year" options={YEARS.map(String)} value={period} onChange={next=>setPeriod(next==="All"?"":next)}/>
+          <ScopePicker label="Theme" options={availableThemes} value={theme} format={formatBreachCategory} onChange={setTheme}/>
           <button
             type="button"
             className={`workspace-filterbar__more${moreFilters ? " is-open" : ""}`}
@@ -1030,11 +1058,11 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           </button>
           {moreFilters && (
             <>
-              <label className="workspace-filterbar__extra">Sector<select value={sector} onChange={(event) => setSector(event.target.value)}><option>All</option>{availableSectors.map((value) => <option value={value} key={value}>{value}</option>)}</select></label>
+              <ScopePicker label="Sector" options={availableSectors} value={sector} onChange={setSector}/>
               <label className="workspace-filterbar__extra">Outcome<select value={outcome} onChange={(event) => setOutcome(event.target.value)}><option>All</option><option>Monetary</option><option>Non-monetary</option><option>Pending and alerts</option></select></label>
             </>
           )}
-          {periodYears.length > 0 && <div className="workspace-years"><label>Add year<select value="" onChange={e=>setPeriod([...periodYears,Number(e.target.value)].sort((a,b)=>a-b).join(","))}><option value="" disabled>Choose year</option>{YEARS.filter(y=>!periodYears.includes(y)).map(y=><option key={y}>{y}</option>)}</select></label></div>}
+
         </section>
         {exportError ? <div className="workspace-error" role="alert">{exportError}</div> : null}
 
@@ -1053,12 +1081,12 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
         )}
 
         {!noMatch && <div className="workspace-outcome-summary" aria-label="Outcome breakdown for the loaded evidence">
-          <span><strong>{filtered.length.toLocaleString("en-GB")}</strong> loaded records:</span>
+          <span><strong>{filtered.length.toLocaleString("en-GB")}</strong> records in this sample:</span>
           <span><strong>{outcomeBreakdown.disclosed.toLocaleString("en-GB")}</strong> disclosed fines</span>
-          <span><strong>{outcomeBreakdown.undisclosed.toLocaleString("en-GB")}</strong> fines without a usable amount</span>
+          <span><strong>{outcomeBreakdown.undisclosed.toLocaleString("en-GB")}</strong> fines with no published or confirmed amount</span>
           <span><strong>{outcomeBreakdown.nonMonetary.toLocaleString("en-GB")}</strong> non-monetary sanctions</span>
           <span><strong>{outcomeBreakdown.pendingAlerts.toLocaleString("en-GB")}</strong> pending cases or alerts</span>
-          <span><strong>{outcomeBreakdown.unknown.toLocaleString("en-GB")}</strong> without a confirmed outcome</span>
+          <span><strong>{outcomeBreakdown.unknown.toLocaleString("en-GB")}</strong> with no fine details available</span>
         </div>}
 
         {/* A search or filter with no matches says so, rather than showing £0 tiles and empty charts. */}
@@ -1109,8 +1137,8 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           </>
         ) : view !== "overview" ? (
           <section className="workspace-kpis" aria-label="Current view key figures">
-            <article className="workspace-kpi"><span>Total fines</span><strong>{formatWorkspaceAmount(metricTotal)}</strong><small>{overview.error ? "Loaded working set" : "Exact current public view"}</small></article>
-            <article className="workspace-kpi"><span>Number of actions</span><strong>{metricCount.toLocaleString("en-GB")}</strong><small>Click any chart mark to inspect</small></article>
+            <article className="workspace-kpi"><span>Total fines</span><strong>{formatWorkspaceAmount(metricTotal)}</strong><small>{scopePeriod}</small></article>
+            <article className="workspace-kpi"><span>Number of actions</span><strong>{metricCount.toLocaleString("en-GB")}</strong><small>Matching your selection</small></article>
             <article className="workspace-kpi"><span>Median fine</span><strong>{fineLabel(metricMedian, metricCount)}</strong><small>Less distorted by outliers</small></article>
             <article className="workspace-kpi"><span>Largest fine</span><strong>{formatWorkspaceAmount(metricLargest)}</strong><small>{metricLargestFirm}</small></article>
             <article className="workspace-kpi"><span>Firms affected</span><strong>{metricAffectedFirms.toLocaleString("en-GB")}</strong><small>Distinct firms and individuals</small></article>
@@ -1234,13 +1262,13 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           </div>
         ) : countOnly ? countPanels : view === "overview" ? (
           <>
-            <ZoneHeader index="01" title="Where the value sits" />
+            <ZoneHeader index="01" title="Fines at a glance" />
             <div className="workspace-hero-band">
               <div>
-                <div className="workspace-hero-band__eyebrow">Total fines · current view</div>
+                <div className="workspace-hero-band__eyebrow">Disclosed fines · {periodYears.join(" + ") || "All years"}</div>
                 <div className="workspace-hero-band__total">{formatWorkspaceAmount(metricTotal)}</div>
                 <div className="workspace-hero-band__meta">
-                  <span>{formatWorkspaceActionCount(metricCount)}</span>
+                  <Link style={{color:"inherit"}} to={"/fines/actions?"+actionsQuery.toString()}>{formatWorkspaceActionCount(metricCount)}</Link>
                   <span>
                     <em>{annualMovement.change === null ? "Not available" : `${annualMovement.change >= 0 ? "+" : ""}${annualMovement.change.toFixed(1)}%`}</em>{" "}
                     {annualMovement.latest && annualMovement.previous ? `${annualMovement.latest.year} vs ${annualMovement.previous.year}` : "Insufficient annual history"}
@@ -1251,15 +1279,15 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
                 <div><span>Median fine</span><strong>{fineLabel(metricMedian, metricCount)}</strong><small>Less distorted by outliers</small></div>
                 <div><span>Largest fine</span><strong>{formatWorkspaceAmount(metricLargest)}</strong><small>{metricLargestFirm}</small></div>
                 <div><span>Firms affected</span><strong>{metricAffectedFirms.toLocaleString("en-GB")}</strong><small>Distinct firms and individuals</small></div>
-                <div><span>Regulators in view</span><strong>{exact?.regulatorsInView ?? 0}</strong><small>Exact current scope</small></div>
+                <div><span>Regulators in view</span><strong>{exact?.regulatorsInView ?? 0}</strong><small>Matching your filters</small></div>
               </div>
             </div>
 
             <ZoneHeader index="02" title="What changed" />
             <div className="workspace-grid">
               <section className="workspace-card workspace-card--half">
-                <div className="workspace-card__heading"><h2>Monthly fines trend</h2><span>Click a mark to open its actions</span></div>
-                <p className="workspace-chart__hint">Every mark is a drill-down. Filtering is a separate action inside the evidence drawer.</p>
+                <div className="workspace-card__heading"><h2>Monthly fines trend</h2></div>
+                <p className="workspace-chart__hint">Select a point to see the individual cases.</p>
                 <div className="workspace-chart">
                   <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 640, height: 250 }}>
                     <BarChart data={monthly} margin={{ top: 10, right: 6, left: 0, bottom: 0 }}>
@@ -1281,14 +1309,14 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             <ZoneHeader index="03" title="What to do next" />
             <div className="workspace-grid">
               <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>Recent enforcement actions</h2><Link className="workspace-card__action" to="/fines/actions">View all <ArrowRight size={11}/></Link></div><RecordTable records={recent} onOpen={(record) => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })} /></section>
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div><ul className="workspace-insights"><li><CheckCircle2 size={14}/><span>{themes[0] ? `${formatBreachCategory(themes[0].label)} represents the largest disclosed fine value in this view.` : "No dominant theme in the current view."}</span></li><li><CheckCircle2 size={14}/><span>{regulators[0] ? `${regulators[0].label} is the most active regulator by disclosed value.` : "No regulator activity matches the current filters."}</span></li><li><CheckCircle2 size={14}/><span>{metricLargest ? `${metricLargestFirm} is the largest penalty in scope at ${formatWorkspaceAmount(metricLargest)}.` : "No penalty is in scope."}</span></li><li><Info size={14}/><span>Open records to test each conclusion against the linked official evidence.</span></li></ul></section>
+            {insights}
             </div>
           </>
         ) : (
           <div className="workspace-grid">
             <section className={`workspace-card ${view === "analytics" ? "workspace-card--wide" : "workspace-card--half"}`}>
-              <div className="workspace-card__heading"><h2>{view === "analytics" ? "Fines over time" : "Monthly fines trend"}</h2><span>Click a mark to open its actions</span></div>
-              <p className="workspace-chart__hint">Every mark is a drill-down. Filtering is a separate action inside the evidence drawer.</p>
+              <div className="workspace-card__heading"><h2>{view === "analytics" ? "Fines over time" : "Monthly fines trend"}</h2></div>
+              <p className="workspace-chart__hint">Select a point to see the individual cases.</p>
               <div className="workspace-chart">
                 <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 640, height: 250 }}>
                   {view === "analytics" ? (
@@ -1313,10 +1341,10 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             </section>
 
             <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>{view === "analytics" ? "Largest penalties" : "Recent enforcement actions"}</h2><Link className="workspace-card__action" to="/fines/actions">View all <ArrowRight size={11}/></Link></div><RecordTable records={view === "analytics" ? top : recent} onOpen={(record) => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })} /></section>
-            <section className="workspace-card"><div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div><ul className="workspace-insights"><li><CheckCircle2 size={14}/><span>{themes[0] ? `${formatBreachCategory(themes[0].label)} represents the largest disclosed fine value in this view.` : "No dominant theme in the current view."}</span></li><li><CheckCircle2 size={14}/><span>{regulators[0] ? `${regulators[0].label} is the most active regulator by disclosed value.` : "No regulator activity matches the current filters."}</span></li><li><CheckCircle2 size={14}/><span>{metricLargest ? `${metricLargestFirm} is the largest penalty in scope at ${formatWorkspaceAmount(metricLargest)}.` : "No penalty is in scope."}</span></li><li><Info size={14}/><span>Open records to test each conclusion against the linked official evidence.</span></li></ul></section>
+            {insights}
 
             {view === "analytics" && <>
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Fine concentration</h2><span>Exact current view</span></div><button type="button" className="workspace-decision-metric" onClick={() => setDrawer({ title: "Ten largest penalties", records: top, description: `Top disclosed actions from the exact ${metricCount.toLocaleString("en-GB")}-action aggregate scope.` })}><strong>{decisionAnalytics.concentration.toFixed(1)}%</strong><span>of disclosed value sits in the ten largest penalties</span></button></section>
+              <section className="workspace-card"><div className="workspace-card__heading"><h2>Fine concentration</h2><span>Selected period</span></div><button type="button" className="workspace-decision-metric" onClick={() => setDrawer({ title: "Ten largest penalties", records: top, description: `Top disclosed actions from the exact ${metricCount.toLocaleString("en-GB")}-action aggregate scope.` })}><strong>{decisionAnalytics.concentration.toFixed(1)}%</strong><span>of disclosed value sits in the ten largest penalties</span></button></section>
               <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>Penalty-size distribution</h2><span>Exact counts · click to inspect</span></div><div className="workspace-distribution">{decisionAnalytics.buckets.map((bucket) => <button type="button" key={bucket.key} onClick={() => openSelection({ amountBand: bucket.key }, bucket.label)}><span>{bucket.label}</span><strong>{bucket.count.toLocaleString("en-GB")}</strong><i style={{height:`${Math.max(5,(bucket.count / Math.max(...decisionAnalytics.buckets.map((item) => item.count),1))*100)}%`}}/></button>)}</div></section>
               <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>Monthly enforcement heatmap</h2><span>Amount and action cadence</span></div><div className="workspace-heatmap">{monthly.slice(-24).map((item) => <button type="button" key={item.key} style={{"--heat":Math.max(.08,item.amount / Math.max(...monthly.map((point) => point.amount),1))} as CSSProperties} onClick={() => openSelection({year:item.year,month:item.month},`${item.label} actions`)}><span>{item.label}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
               <section className="workspace-card"><div className="workspace-card__heading"><h2>Outlier cases</h2><span>At least 3× the exact 75th percentile</span></div><p className="workspace-empty-guidance">Current-view 75th percentile: {formatWorkspaceAmount(decisionAnalytics.p75)}.</p><button type="button" className="workspace-button" disabled={decisionAnalytics.p75 <= 0} onClick={() => void openSelection({ minAmount: decisionAnalytics.p75 * 3 }, "Outlier cases")}>Review matching cases <ArrowRight size={11}/></button></section>

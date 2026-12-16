@@ -1,3 +1,4 @@
+import { CaseSummary } from "./CaseSummary.js";
 import {
   createContext,
   useCallback,
@@ -57,7 +58,7 @@ function formatDate(value: string) {
 
 function formatAmount(value: number | null | undefined, currency: string) {
   if (!Number.isFinite(Number(value)) || Number(value) <= 0) {
-    return "Non-monetary action";
+    return "Fine details unavailable";
   }
   try {
     return new Intl.NumberFormat("en-GB", {
@@ -118,20 +119,20 @@ function sourceStatusCopy(evidence: EvidenceCase) {
   if (evidence.sourceStatus === "official_unverified") {
     return {
       label: "Official source link",
-      detail: "We haven’t confirmed that this link leads to the notice for this case.",
+      detail: "This regulator page may not be the exact case notice. Check the name and date before relying on it.",
       tone: "listing",
     } as const;
   }
   if (evidence.sourceStatus === "listing_only") {
     return {
       label: "Regulator source list",
-      detail: "We don’t have a direct link to this case. Look for it in the regulator’s list of cases.",
+      detail: "Search the regulator’s archive by name and date.",
       tone: "listing",
     } as const;
   }
   return {
     label: "Official notice not available here",
-    detail: "We don’t have a confirmed regulator link for this case.",
+    detail: "The original notice is unavailable here.",
     tone: "missing",
   } as const;
 }
@@ -287,19 +288,19 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
             <p>Enforcement case</p>
             <h2 id={titleId}>{evidence.entity}</h2>
             <span id={descriptionId}>
-              Review the case inside RegActions before choosing whether to open the regulator's website.
+              See the case details and available sources below.
             </span>
           </div>
 
           <div className="evidence-modal__facts" aria-label="Case facts">
             <div><CalendarDays size={16} /><span>Date</span><strong>{formatDate(evidence.dateIssued)}</strong></div>
-            <div><Scale size={16} /><span>Amount</span><strong>{evidence.requiresAmountReview ? "Under review" : formatAmount(evidence.amount, evidence.currency)}</strong></div>
+            <div><Scale size={16} /><span>Amount</span><strong>{evidence.requiresAmountReview ? "Amount under review" : evidence.penaltyStatus === "none" ? "Non-financial action" : evidence.penaltyStatus === "undisclosed" ? "Amount not disclosed" : evidence.penaltyStatus === "unknown" ? "Fine details unavailable" : formatAmount(evidence.amount, evidence.currency)}</strong></div>
             <div><Landmark size={16} /><span>Regulator</span><strong>{evidence.regulatorFullName || evidence.regulator}</strong></div>
           </div>
 
           <section className="evidence-modal__section">
             <h3>RegActions summary</h3>
-            <p>{evidence.summary?.trim() || "No summary is available. See the source below for more details."}</p>
+            <CaseSummary regulator={evidence.regulator} text={evidence.summary ?? ""}/>
           </section>
 
           {themes.length > 0 ? (
@@ -330,12 +331,12 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
           ) : null}
 
           <section className={`evidence-modal__source evidence-modal__source--${sourceCopy.tone}`}>
-            {sourceCopy.tone === "missing" ? <FileWarning size={19} /> : <CheckCircle2 size={19} />}
+            {sourceCopy.tone !== "verified" ? <FileWarning size={19} /> : <CheckCircle2 size={19} />}
             <div>
               <strong>{sourceCopy.label}</strong>
               <p>{evidence.sourceWindowNote || sourceCopy.detail}</p>
               {host ? <small>{host}</small> : null}
-              <small>Case ID {evidence.id}</small>
+              <details><summary>Case reference</summary><small>{evidence.id}</small></details>
             </div>
           </section>
 

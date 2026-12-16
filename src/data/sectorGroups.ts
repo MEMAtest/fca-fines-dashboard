@@ -38,5 +38,5 @@ export function sectorGroup(label?: string | null, regulator?: string) {
   return !key || key === "n/a" || key === UNKNOWN_SECTOR.toLowerCase() ? UNKNOWN_SECTOR : index.get(key) ?? UNCLASSIFIED;
 }
 export function selectedSector(label?: string | null) {
-  return !label || label === "All" ? "All" : sectorGroup(label);
+  return !label || label === "All" ? "All" : label.split(",").map(part => sectorGroup(part)).join(",");
 }

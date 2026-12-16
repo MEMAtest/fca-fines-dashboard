@@ -42,6 +42,17 @@ function renderEvidence(evidence = verifiedEvidence) {
 }
 
 describe("EvidenceModalProvider", () => {
+  it("shows English and original wording without turning an unknown fine into a non-financial action", () => {
+    const evidence: EvidenceCase = {...verifiedEvidence, regulator:"BaFin", amount:null, penaltyStatus:"unknown",
+      summary:"Die Volksbank BRAWO eG mit Sitz in Wolfsburg muss sicherstellen, dass die Geschäftsorganisation ordnungsgemäß ist. Das hat die Finanzaufsicht Bafin angeordnet."};
+    render(<EvidenceModalProvider><OpenEvidence evidence={evidence}/></EvidenceModalProvider>);
+    fireEvent.click(screen.getByText("Open Alpha evidence"));
+    expect(screen.getByText("Fine details unavailable")).toBeVisible();
+    expect(screen.getByText(/BaFin ordered Volksbank/)).toBeVisible();
+    fireEvent.click(screen.getByText("View original text"));
+    expect(screen.getByText(/Die Volksbank BRAWO/)).toBeVisible();
+  });
+
   it("keeps the case in RegActions until the official source is explicitly selected", () => {
     const initialUrl = window.location.href;
     renderEvidence();

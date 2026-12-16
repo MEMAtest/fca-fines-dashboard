@@ -1,3 +1,4 @@
+import { ScopePicker } from "../components/ScopePicker.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
 import { SourceFreshnessNotice } from "../components/SourceFreshnessNotice.js";
 import { JurisdictionArt } from "../components/JurisdictionArt.js";
@@ -189,13 +190,13 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const comparisonOverview = useWorkspaceOverview({ regulator: comparisonRegulator, year: yearSelection, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP" }, view === "compare");
 
   const records = useMemo(() => primary.fines.filter((record) => {
-    if (theme !== "All" && !getRecordThemes(record).includes(theme)) return false;
-    if (sector !== "All" && sectorGroup(record.firm_category, record.regulator) !== sector) return false;
+    if (theme !== "All" && !theme.split(",").some(t=>getRecordThemes(record).includes(t))) return false;
+    if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
     return true;
   }), [primary.fines, sector, theme]);
   const comparisonRecords = useMemo(() => comparison.fines.filter((record) => {
-    if (theme !== "All" && !getRecordThemes(record).includes(theme)) return false;
-    if (sector !== "All" && sectorGroup(record.firm_category, record.regulator) !== sector) return false;
+    if (theme !== "All" && !theme.split(",").some(t=>getRecordThemes(record).includes(t))) return false;
+    if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
     return true;
   }), [comparison.fines, sector, theme]);
 
@@ -283,7 +284,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
               <p><ShieldCheck size={13} /> {isFcaOverview ? "Charts and tables are restricted to this regulator." : `Enforcement decisions and actions by ${code} in ${coverage.country}.`}</p>
               {view === "overview" && !isFcaOverview && <div className="regulator-workspace__answer-links">
                 <Link to={year === CURRENT_YEAR ? `/regulators/${regulatorCode}` : `/regulators/${regulatorCode}?year=${CURRENT_YEAR}`}>
-                  {year === CURRENT_YEAR ? "See all years" : `View ${CURRENT_YEAR} actions and fines`} <ArrowRight size={13} />
+                  {year === CURRENT_YEAR ? "See all years" : `${code} actions and fines this year (${CURRENT_YEAR})`} <ArrowRight size={13} />
                 </Link>
               </div>}
               {isFcaOverview && <div className="regulator-workspace__answer-links">
@@ -420,8 +421,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
           <label>Regulator<select value={code} onChange={(event) => navigate(`/regulators/${event.target.value.toLowerCase()}/${view === "overview" ? "" : view}?${searchParams.toString()}`)}><option value={code}>{code}</option>{LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled && item.code !== code).map((item) => <option key={item.code} value={item.code}>{item.code}</option>)}</select></label>
           <label>Country<select value={coverage.countryCode} disabled><option value={coverage.countryCode}>{coverage.country}</option></select></label>
-          <label>Breach theme<select value={theme} onChange={(event) => updateScope("theme", event.target.value, "All")}><option>All</option>{themeOptions.map((value) => <option value={value} key={value}>{formatBreachCategory(value)}</option>)}</select></label>
-          <label>Sector<select value={sector} onChange={(event) => updateScope("sector", event.target.value, "All")}><option>All</option>{sectorOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
+          <ScopePicker label="Breach theme" options={themeOptions} value={theme} format={formatBreachCategory} onChange={next=>updateScope("theme",next,"All")}/>
+          <ScopePicker label="Sector" options={sectorOptions} value={sector} onChange={next=>updateScope("sector",next,"All")}/>
           <label>Search<input value={query} onChange={(event) => updateScope("q", event.target.value, "")} placeholder="Firm, person, keyword..." /></label>{searching ? <span className="workspace-searching" role="status" aria-live="polite">Searching…</span> : null}
           {selectedYears.length > 0 && <div className="workspace-years"><label>Add year<select value="" onChange={e => updateScope("year", [...selectedYears, Number(e.target.value)].sort((a,b)=>a-b).join(","), "")}><option value="" disabled>Choose year</option>{years.filter(y=>!selectedYears.includes(y)).map(y=><option key={y}>{y}</option>)}</select></label><strong>{yearLabel}</strong><button type="button" className="workspace-button" onClick={()=>updateScope("year","","")}>All years</button></div>}
         </section>
@@ -436,8 +437,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
         ) : <>
         <ZoneHeader index="02" title={selectedYears.length ? `${code} in ${yearLabel}${selectedYears.includes(CURRENT_YEAR) ? " so far" : ""}` : "At a glance · All years"} />
         <section className="workspace-kpis">
-          <article className="workspace-kpi"><Gavel size={21} aria-hidden="true"/><span>{code === "FCA" ? "FCA and court fines" : `Total ${code} fines`}</span><strong>{fineLabel(metrics.total, metrics.count)}</strong><small>{countOnly ? "No confirmed fine amounts in these records" : "Disclosed fines only"}</small></article>
-          <article className="workspace-kpi"><Layers size={21} aria-hidden="true"/><span>Number of actions</span><strong>{metrics.count.toLocaleString("en-GB")}</strong><small>Matching current filters</small></article>
+          <article className="workspace-kpi"><Gavel size={21} aria-hidden="true"/><span>{code === "FCA" ? "FCA and court fines" : `Total ${code} fines`}</span><strong>{fineLabel(metrics.total, metrics.count)}</strong><small>{countOnly ? "No confirmed fine amounts in these records" : "Disclosed fines only"}</small>{view!=="actions" && <Link className="kpi-records" to={`/regulators/${regulatorCode}/actions?${searchParams.toString()}`}>View records →</Link>}</article>
+          <article className="workspace-kpi"><Layers size={21} aria-hidden="true"/><span>Number of actions</span><strong>{metrics.count.toLocaleString("en-GB")}</strong><small>Matching current filters</small>{view!=="actions" && <Link className="kpi-records" to={`/regulators/${regulatorCode}/actions?${searchParams.toString()}`}>View actions →</Link>}</article>
           {countOnly ? <>
             <article className="workspace-kpi"><CalendarDays size={21} aria-hidden="true"/><span>Latest {year ? "month" : "year"} on record</span><strong>{latestPeriod?.label ?? "—"}</strong><small>{latestPeriod && formatWorkspaceActionCount(latestPeriod.count)}</small></article>
             <article className="workspace-kpi"><CalendarDays size={21} aria-hidden="true"/><span>Most active {year ? "month" : "year"}</span><strong>{mostActive?.label ?? "—"}</strong><small>{mostActive && formatWorkspaceActionCount(mostActive.count)}</small></article>

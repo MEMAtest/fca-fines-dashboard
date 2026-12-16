@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import {
@@ -62,6 +62,13 @@ function FcaFinesYearReport({ year }: { year: number }) {
   const previous = useUnifiedData({ regulator: "FCA", country: "All", year: year - 1, currency: "GBP" });
   const { openEvidence } = useEvidenceModal();
   const fines = useMemo(() => monetaryFines(current.fines), [current.fines]);
+  const [monthKey, setMonthKey] = useState("");
+  const month = monthKey.startsWith(year + "-") ? monthKey.slice(5) : "";
+  const visibleFines = month ? fines.filter(record => Number(record.month_issued) === Number(month)) : fines;
+  function showMonth(n?: number) {
+    setMonthKey(n ? year + "-" + String(n).padStart(2,"0") : "");
+    requestAnimationFrame(() => document.getElementById("fca-fines-list-heading")?.focus());
+  }
   const now = new Date();
   const isCurrentYear = year === now.getUTCFullYear();
   const currentMonth = now.getUTCMonth();
@@ -159,7 +166,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
                       <XAxis dataKey="monthLabel" interval="preserveStartEnd" minTickGap={6} />
                       <YAxis width="auto" allowDecimals={false} tickFormatter={(value) => key === "amount" ? formatWorkspaceAmount(Number(value)) : String(value)} />
                       <Tooltip formatter={(value) => [key === "amount" ? formatWorkspaceAmount(Number(value)) : Number(value), title]} />
-                      <Bar dataKey={key} fill={colour} isAnimationActive={false} />
+                      <Bar cursor="pointer" onClick={(_, index) => showMonth(monthly[index]?.month)} dataKey={key} fill={colour} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -169,9 +176,11 @@ function FcaFinesYearReport({ year }: { year: number }) {
             <div className="fca-report-months">
               {monthly.map((item) => (
                 <article key={item.key} className={item.count ? "" : "fca-report-months__empty"}>
-                  <span>{item.label}{isCurrentYear && item.month === currentMonth + 1 ? " · So far" : ""}</span>
+                  <button type="button" aria-pressed={monthKey === item.key} onClick={() => showMonth(item.month)}>
+                    <span>{item.label}{isCurrentYear && item.month === currentMonth + 1 ? " · So far" : ""}</span>
                   <strong>£{item.amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</strong>
-                  <small>{item.count} {item.count === 1 ? "fine" : "fines"}</small>
+                  <small>{item.count ? item.count + (item.count === 1 ? " fine" : " fines") : "No fines recorded"}</small>
+                  </button>
                 </article>
               ))}
             </div>
@@ -179,13 +188,14 @@ function FcaFinesYearReport({ year }: { year: number }) {
 
           <section className="hub-section" aria-labelledby="fca-fines-list-heading">
             <div className="fca-report-section-heading">
-              <div><h2 id="fca-fines-list-heading" tabIndex={-1}>FCA fines issued in {year}</h2><p>Open a case to see what happened and read the official notice.</p></div>
+              <div><h2 id="fca-fines-list-heading" tabIndex={-1}>FCA fines issued in {month && new Date(year, Number(month)-1, 1).toLocaleString("en-GB",{month:"long"}) + " "}{year}</h2>{month && <button className="workspace-button" onClick={()=>showMonth()}>Show all {year} fines</button>}<p>Open a case to see what happened and read the official notice.</p></div>
             </div>
             <div className="fca-report-table-wrap">
               <table className="hub-table">
                 <thead><tr><th>Date</th><th>Firm or individual</th><th>Amount</th><th>Breach</th><th>Evidence</th></tr></thead>
                 <tbody>
-                  {fines.map((record) => {
+                  {!visibleFines.length && <tr><td colSpan={5}>No fines recorded for this period in this report.</td></tr>}
+                  {visibleFines.map((record) => {
                     const evidence = buildFineRecordEvidence(record, "fca_fines_report");
                     const href = evidence.directSourceUrl || evidence.listingSourceUrl || officialUrl;
                     const casePath = getFcaFineCasePath(record);

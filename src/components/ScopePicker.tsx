@@ -1,0 +1,39 @@
+import { useEffect, useRef, useState } from "react";
+
+interface Props {
+  label: string;
+  value: string;
+  options: readonly string[];
+  format?: (value: string) => string;
+  onChange: (value: string) => void;
+}
+export function ScopePicker({label, value, options, format = v => v, onChange}: Props) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const selected = value === "All" || !value ? [] : value.split(",");
+  const choices = [...new Set([...options, ...selected])];
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+  function finish() { setOpen(false); trigger.current?.focus(); }
+  return <div className="scope-picker" ref={root} onKeyDown={e=>{if(e.key==="Escape")finish()}}
+    onBlur={e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
+    <span>{label}</span>
+    <button type="button" ref={trigger} aria-label={label} aria-expanded={open} onClick={()=>setOpen(!open)}>
+      <span>{selected.length > 1 ? selected.length + " selected" : selected.length ? format(selected[0]) : label==="Year" ? "All years" : "All"}</span>⌄
+    </button>
+    {open && <div className="scope-picker__menu" role="group" aria-label={label}>
+      <div><button type="button" onClick={()=>onChange("All")}>Clear</button><button type="button" onClick={finish}>Done</button></div>
+      {choices.map(option=><label key={option}><input type="checkbox" checked={selected.includes(option)} onChange={e=>{
+        const next = e.target.checked ? [...selected,option] : selected.filter(item=>item!==option);
+        if(label==="Year")next.sort();
+        onChange(next.join(",") || "All");
+      }}/>{format(option)}</label>)}
+      {!choices.length && <p>No options for this selection</p>}
+    </div>}
+  </div>;
+}

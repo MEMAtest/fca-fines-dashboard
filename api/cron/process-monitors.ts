@@ -55,8 +55,8 @@ export function buildMonitorScopeQuery(path: string, lastRunAt: string | null, m
   )`, themes);
 
   const scalarFilters: Array<[string, string, (value: string) => unknown]> = [
-    ["country", "country_code = ?", String],
-    ["sector", SECTOR_GROUPS.includes(url.searchParams.get("sector") ?? "") ? `${sectorSql} = ?` : "firm_category = ?", String],
+    ["country", "country_code = ANY(?::text[])", value => value.split(",")],
+    ["sector", csv("sector").length > 1 ? `${sectorSql} = ANY(?::text[])` : SECTOR_GROUPS.includes(url.searchParams.get("sector") ?? "") ? `${sectorSql} = ?` : "firm_category = ?", value => value.includes(",") ? value.split(",") : value],
     ["minAmount", "trusted_amount_gbp >= ?", Number],
     ["maxAmount", "trusted_amount_gbp <= ?", Number],
   ];

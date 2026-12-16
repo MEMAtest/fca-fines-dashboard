@@ -1,0 +1,22 @@
+.workspace-kpi:has(.kpi-records){position:relative}
+.kpi-records{display:block;color:#09654d;font-size:12px;margin-top:6px}
+.kpi-records::after{position:absolute;inset:0;content:""}
+.workspace-kpi:has(.kpi-records:hover){box-shadow:inset 0 0 0 2px #08785b}
+.workspace-page .workspace-hero-band__kpis small{white-space:normal;overflow-wrap:anywhere}
+.workspace-filterbar[aria-label="Fines filters"] .workspace-filterbar__search input{font-size:14px;letter-spacing:normal}
+.workspace-filterbar[aria-label="Fines filters"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));align-items:end}
+.workspace-filterbar label.workspace-filterbar__search{display:flex;align-items:center;gap:8px;grid-column:span 2;min-width:0}
+.workspace-filterbar .workspace-filterbar__search input{font-size:14px;min-width:0;min-height:38px;font-weight:400}
+.workspace-filterbar__search:focus-within{outline:2px solid #08785b}
+.scope-picker{position:relative;min-width:0;align-self:end}
+.scope-picker>span{display:block;margin-bottom:4px;font-size:11px;font-weight:650}
+.scope-picker button{border:0;font:inherit;cursor:pointer;color:#085c4a;background:#e9f6f2;border-radius:7px;padding:8px 10px}
+.scope-picker>button{display:flex;justify-content:space-between;gap:4px;align-items:center;width:100%;min-height:38px;background:#fbfcfe;border:1px solid var(--ra-border);font-size:13px;color:var(--ra-ink)}
+.scope-picker>button span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.scope-picker__menu{position:absolute;top:100%;left:0;z-index:50;background:white;min-width:100%;width:max-content;max-width:min(255px,80vw);border:1px solid var(--ra-border);border-radius:10px;box-shadow:0 10px 26px #1233;max-height:min(330px,50vh);overflow:auto;padding:0 10px 10px}
+.scope-picker__menu>div{display:flex;justify-content:space-between;position:sticky;top:0;z-index:1;background:white;padding:8px 0;font-size:13px}
+.workspace-filterbar .scope-picker__menu label{display:flex;align-items:center;gap:9px;min-height:35px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ra-ink);text-transform:none;letter-spacing:0}
+.workspace-filterbar .scope-picker__menu input{width:17px;height:17px;min-height:0;accent-color:#067a59;flex:none}
+.scope-picker__menu label:hover{background:#f0faf6}
+@media(max-width:720px){.workspace-filterbar[aria-label="Fines filters"]{grid-template-columns:1fr 1fr}.scope-picker__menu{width:100%;overflow-wrap:anywhere}}
+@media(min-width:721px){.scope-picker__menu{max-width: max(100%,min(220px,22vw))}}
