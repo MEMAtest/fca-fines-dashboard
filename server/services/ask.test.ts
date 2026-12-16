@@ -1,4 +1,11 @@
+import { FCA_COURT_OUTCOME_SOURCE_PATHS } from "../../src/data/fcaFineReportScope.js";
 import { expect, it } from "vitest";
+it("restricts FCA fines to priced decisions outside court exclusions",()=>{
+  const q=askQuery({ask:"How many fines did the FCA issue this year?"});
+  expect(q?.text).toContain("WHEN regulator='FCA' THEN trusted_amount_gbp>0");
+  expect(q?.params).toContainEqual(FCA_COURT_OUTCOME_SOURCE_PATHS);
+  expect(askQuery({ask:"All FCA actions"})?.params).not.toContainEqual(FCA_COURT_OUTCOME_SOURCE_PATHS);
+});
 import { askQuery } from "./ask.js";
 import { parseAsk, examples } from "../../src/data/ask.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";

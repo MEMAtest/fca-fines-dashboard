@@ -1,3 +1,4 @@
+import { FCA_COURT_OUTCOME_SOURCE_PATHS } from "../../src/data/fcaFineReportScope.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 import { deutscheNames, parseAsk } from "../../src/data/ask.js";
 import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
@@ -53,12 +54,17 @@ export function askQuery(query: Record<string, string>) {
       );
   }
   const actions = query.askKind ? query.askKind === "actions" : p.allActions;
-  if (!actions)
-    rules.push(`((regulator='FCA' AND trusted_amount_gbp>0)
- OR breach_categories ? 'MONETARY_PENALTY'
+  if (!actions) {
+    // Match the annual FCA report, not related news or court sentences.
+    const excluded = bind([...FCA_COURT_OUTCOME_SOURCE_PATHS]);
+    rules.push(`(CASE WHEN regulator='FCA' THEN trusted_amount_gbp>0 AND requires_amount_review IS NOT TRUE
+ AND rtrim(split_part(split_part(lower(coalesce(source_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
+ AND rtrim(split_part(split_part(lower(coalesce(notice_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
+ ELSE breach_categories ? 'MONETARY_PENALTY'
  OR (trusted_amount_gbp>0 AND summary ~* '(pays|paid|agreed to pay) (a )?[$£€][0-9.,]+ (million |billion |thousand )?penalty')
  OR (regulator='BaFin' AND summary ~* 'Geldbuß(en|e).{0,120}(Euro|EUR)')
- OR (concat_ws(' ',breach_type,breach_categories::text,summary) ~* 'fine|penalt|monetary.sanction|penalis|penaliz' AND coalesce(summary,'') !~* 'any fine (is|are) not|fine (is|was) not confirmed' AND ${enforcementFinesOnlyPredicate()}))`);
+ OR (concat_ws(' ',breach_type,breach_categories::text,summary) ~* 'fine|penalt|monetary.sanction|penalis|penaliz' AND coalesce(summary,'') !~* 'any fine (is|are) not|fine (is|was) not confirmed' AND ${enforcementFinesOnlyPredicate()}) END)`);
+  }
   let source = "public.all_regulatory_fines_trusted";
   if (p.controlCodes.length) {
     const start = params.length + 1;
