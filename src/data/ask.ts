@@ -1,3 +1,4 @@
+import { recognisedNames, relationship } from "./askRelationships.js";
 import { PUBLIC_REGULATOR_NAV_ITEMS as regulators } from "./regulatorCoverage.js";
 
 export const examples = [
@@ -12,12 +13,7 @@ export const isQuestion = (s: string) =>
   );
 export const askPath = (q: string) =>
   "/search?ask=1&q=" + encodeURIComponent(q.trim());
-export const deutscheNames = [
-  "deutsche bank ag",
-  "deutsche bank aktiengesellschaft",
-  "deutsche bank ag, frankfurt am main, germany",
-  "deutsche bank aktiengesellschaft (arbn 064 165 162)",
-];
+export const deutscheNames = relationship("Deutsche Bank AG")!.company;
 export const controls: Record<string, string> = {
   "customer due diligence": "CDD_KYC",
   kyc: "CDD_KYC",
@@ -80,12 +76,8 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
   for (const [phrase, code] of Object.entries(controls))
     if (take(phrase)) controlCodes.push(code);
   if (!firm) {
-    if (
-      take("deutsche bank ag") ||
-      take("deutsche bank aktiengesellschaft") ||
-      take("deutsche bank")
-    )
-      firm = "Deutsche Bank AG";
+    const known = recognisedNames.find(take);
+    if (known) firm = known;
     else
       s = s.replace(
         /\b(?:how many times (?:has|was|have)|how often (?:has|was)) (.+?) (?:been )?fined\b/,
@@ -95,12 +87,9 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
         },
       );
   }
-  const db = [
-    "deutsche bank",
-    "deutsche bank ag",
-    "deutsche bank aktiengesellschaft",
-  ].includes(firm.toLowerCase());
-  if (db) firm = "Deutsche Bank AG";
+  const profile = relationship(firm);
+  if (profile) firm = profile.name;
+  const db = firm === "Deutsche Bank AG";
   const allActions =
     /\b(actions?|enforcement activity|notices?)\b/.test(s) &&
     !/\b(fines?|fined|penalties)\b/.test(s);
@@ -214,6 +203,14 @@ export type Answer = {
   years: Bucket[];
   themes: Bucket[];
   names: Bucket[];
+  companyCount?: number | null;
+  largest?: {
+    day: string;
+    regulator: string;
+    firm: string;
+    amount: number;
+    url: string | null;
+  } | null;
   records: {
     id: string;
     firm: string;
