@@ -96,6 +96,8 @@ export function AskRegActions() {
       }
       if (turn.focus === "ask-ownership")
         target.querySelector("details")?.setAttribute("open", "");
+      if (turn.focus === "ask-records")
+        target.querySelector("details")?.setAttribute("open", "");
       target.focus();
       target.scrollIntoView({ block: "center" });
       say("");
@@ -125,8 +127,8 @@ export function AskRegActions() {
     showPrompt({ url: turn.next.toString(), question: text.trim() });
     say("");
     write("");
-    set(turn.next);
-    again((x) => x + 1);
+    if (previous === turn.next.toString()) again((x) => x + 1);
+    else set(turn.next);
   }
   const kind = params.get("kind") || (p.allActions ? "actions" : "fines");
   const year = params.get("period") || "";

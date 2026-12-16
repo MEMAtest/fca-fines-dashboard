@@ -1,5 +1,5 @@
 import { parseAsk, themes, controls, sectors, type Plan } from "./ask.js";
-import { relationship } from "./askRelationships.js";
+import { relationship, recognisedNames } from "./askRelationships.js";
 import { PUBLIC_REGULATOR_NAV_ITEMS } from "./regulatorCoverage.js";
 
 function describe(p: Plan) {
@@ -63,16 +63,38 @@ export function nextQuestion(
     )
       return { focus: "ask-ownership" };
   }
+  // Protect legal names (including words such as Company or Group) before
+  // interpreting requests to change the scope.
+  const quoted: string[] = [];
+  let safe = raw.replace(
+    /["“]([^"”]+)["”]/g,
+    (_, name) => "~" + (quoted.push(name) - 1) + "~",
+  );
+  if (!quoted.length) {
+    const known = recognisedNames.find((n) => {
+      const i = safe.toLowerCase().indexOf(n.toLowerCase());
+      return (
+        i >= 0 &&
+        !/\w/.test(safe[i - 1] || "") &&
+        !/\w/.test(safe[i + n.length] || "")
+      );
+    });
+    if (known) {
+      const i = safe.toLowerCase().indexOf(known.toLowerCase());
+      safe = safe.slice(0, i) + "~0~" + safe.slice(i + known.length);
+      quoted.push(known);
+    }
+  }
   const group =
     /\b(wider group|whole group|verified group|full group|include subsidiaries|group|subsidiaries)\b/i.test(
-      raw,
+      safe,
     );
-  const related = /\b(related names|similar names|name matches)\b/i.test(raw);
+  const related = /\b(related names|similar names|name matches)\b/i.test(safe);
   const company =
     /\b(company only|only the company|just the company|parent only|company alone|bank alone|company itself|company|parent)\b/i.test(
-      raw,
+      safe,
     );
-  const cleaned = raw
+  const cleaned = safe
     .replace(
       /^(?:new[: ]+|start over[: ]+|what about |how about |what if |same for |do the same for |can you |could you |please |and |now )+/i,
       "",
@@ -85,7 +107,8 @@ export function nextQuestion(
     .replace(/£(\d{1,3}(?:,\d{3})+)/g, (m) => m.replaceAll(",", ""))
     .replace(/\b(?:versus|vs)\b/gi, "and")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .replace(/~(\d+)~/g, (m, i) => (quoted[i] ? '"' + quoted[i] + '"' : m));
   const p = parseAsk(
     cleaned.replace(/^compare (?:it|them) (?:with|to) /i, "") || "fines",
   );

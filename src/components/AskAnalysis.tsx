@@ -1,3 +1,4 @@
+import { formatBreachCategory } from "../utils/labelConversion.js";
 import type { Answer, Plan } from "../data/ask.js";
 import { relationship } from "../data/askRelationships.js";
 import { currentNoticeUrl } from "../utils/sourceLinks.js";
@@ -130,7 +131,7 @@ export function AskAnalysis({
       )}
       {first && (
         <p>
-          {first.label.replaceAll("_", " ")} appears on {first.n} of {a.n}{" "}
+          {formatBreachCategory(first.label)} appears on {first.n} of {a.n}{" "}
           records.{" "}
           {a.themes[1] && a.themes[1].n === first.n
             ? "Several themes share the highest count."
