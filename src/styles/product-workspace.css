@@ -269,6 +269,8 @@
 .workspace-pagination > span { color: var(--ra-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 .workspace-pagination .workspace-button:disabled { opacity: .45; cursor: not-allowed; }
 .workspace-table th { padding: 7px 6px; border-bottom: 1px solid var(--ra-border); color: var(--ra-text-tertiary); font-size: 8px; text-align: left; letter-spacing: .04em; text-transform: uppercase; }
+.workspace-table__sort { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.workspace-table__sort:focus-visible { outline: 2px solid var(--ra-accent, #0b8463); outline-offset: 2px; }
 .workspace-table td { padding: 8px 6px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
 .workspace-table tbody tr { cursor: pointer; }
 .workspace-table tbody tr:hover { background: #f7faff; }
@@ -855,3 +857,4 @@
   .workspace-modules { grid-template-columns: minmax(0, 1fr); }
 }
 .workspace-searching { align-self: center; font-size: 12px; color: var(--ra-text-secondary); }
+.workspace-years { grid-column: 1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:13px; }

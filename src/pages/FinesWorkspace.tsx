@@ -278,7 +278,12 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const [selectedThemes, setSelectedThemes] = useState<string[]>(() =>
     searchParams.get("themes")?.split(",").filter(Boolean).slice(0, 5) ?? [],
   );
-  const [year, setYear] = useState(Number(searchParams.get("year") ?? 0));
+  const [period, setPeriod] = useState(searchParams.get("year") || "");
+  const periodYears = useMemo(() => [...new Set(period.split(",").map(Number).filter(y => YEARS.includes(y)))], [period]);
+  const year = periodYears.length === 1 ? periodYears[0] : 0;
+  const yearParam = year || (periodYears.length ? periodYears : undefined);
+  const setYear = (value: number) => setPeriod(value ? String(value) : "");
+  const [ordering, setOrdering] = useState("newest");
   const [regulator, setRegulator] = useState(searchParams.get("regulator") ?? "All");
   const [country, setCountry] = useState(searchParams.get("country") ?? "All");
   const [theme, setTheme] = useState(searchParams.get("theme") ?? "All");
@@ -295,7 +300,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const filterSnapshot = useRef<Record<string, string> | null>(null);
   const lastPopSearch = useRef<string | null>(null);
   const pendingPopScope = useRef<string | null>(null);
-  const pageScope = `${country}|${query}|${outcome}|${regulator}|${sector}|${theme}|${year}`;
+  const pageScope = `${country}|${query}|${outcome}|${regulator}|${sector}|${theme}|${period}`;
   const urlScope = [
     searchParams.get("country") ?? "All",
     searchParams.get("q") ?? "",
@@ -303,7 +308,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     searchParams.get("regulator") ?? "All",
     searchParams.get("sector") ?? "All",
     searchParams.get("theme") ?? "All",
-    Number(searchParams.get("year") ?? 0) || 0,
+    searchParams.get("year") || "",
   ].join("|");
   const previousPageScope = useRef<string | null>(null);
 
@@ -312,7 +317,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     if (navigationType !== "POP" || lastPopSearch.current === serialized) return;
     lastPopSearch.current = serialized;
     pendingPopScope.current = urlScope;
-    setYear(Number(searchParams.get("year") ?? 0) || 0);
+    setPeriod(searchParams.get("year") || "");
     setRegulator(searchParams.get("regulator") ?? "All");
     setCountry(searchParams.get("country") ?? "All");
     setTheme(searchParams.get("theme") ?? "All");
@@ -392,7 +397,9 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const queryPending = query.trim() !== (debouncedQuery ?? "").trim();
   const pageSize = 100;
   const { fines, loading, error, total: serverRecordTotal = 0 } = useUnifiedData({
-    regulator, country, year, currency: "GBP", q: debouncedQuery,
+    regulator, country, year: yearParam, currency: "GBP", q: debouncedQuery,
+    sortBy: view !== "actions" ? "date_issued" : ordering === "name" ? "firm_individual" : ordering === "largest" ? "amount_gbp" : "date_issued",
+    order: view === "actions" && (ordering === "oldest" || ordering === "name") ? "asc" : "desc",
     breachCategory: theme, sector, outcome, maximumRecords: pageSize, offset: page * pageSize,
   });
   const pageCount = Math.max(1, Math.ceil(serverRecordTotal / pageSize));
@@ -406,7 +413,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const overview = useWorkspaceOverview({
     regulator,
     country,
-    year: year || undefined,
+    year: yearParam,
     breachCategory: theme,
     sector,
     q: debouncedQuery,
@@ -473,7 +480,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   // view" line on an expanded row. Scoped to what is loaded, never global.
   const activeFilters = useMemo(() => {
     const chips: Array<{ key: string; label: string; clear: () => void }> = [];
-    if (year) chips.push({ key: "year", label: String(year), clear: () => setYear(0) });
+    if (period) chips.push({ key: "year", label: periodYears.join(" + "), clear: () => setYear(0) });
     if (country !== "All") chips.push({ key: "country", label: country, clear: () => setCountry("All") });
     if (regulator !== "All") chips.push({ key: "regulator", label: regulator, clear: () => setRegulator("All") });
     if (theme !== "All") chips.push({ key: "theme", label: formatBreachCategory(theme), clear: () => setTheme("All") });
@@ -481,7 +488,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     if (outcome !== "All") chips.push({ key: "outcome", label: outcome, clear: () => setOutcome("All") });
     if (query.trim()) chips.push({ key: "query", label: `"${query.trim()}"`, clear: () => setQuery("") });
     return chips;
-  }, [year, country, regulator, theme, sector, outcome, query]);
+  }, [period, periodYears, country, regulator, theme, sector, outcome, query]);
 
   const themeCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -533,7 +540,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
 
   useEffect(() => {
     const next = new URLSearchParams();
-    if (year) next.set("year", String(year));
+    if (period) next.set("year", period);
     if (regulator !== "All") next.set("regulator", regulator);
     if (country !== "All") next.set("country", country);
     if (theme !== "All") next.set("theme", theme);
@@ -545,9 +552,9 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     if (selectedThemes.length) next.set("themes", selectedThemes.join(","));
     if (page) next.set("page", String(page));
     const currentSearch = searchParams.toString();
-    if (navigationType === "POP" && lastPopSearch.current === currentSearch && urlScope !== pageScope) return;
+    if (navigationType === "POP" && pendingPopScope.current === urlScope && urlScope !== pageScope) return;
     if (next.toString() !== currentSearch) setSearchParams(next, { replace: true });
-  }, [country, navigationType, outcome, page, pageScope, query, regulator, searchParams, sector, selectedRegulators, selectedThemes, selectedYears, setSearchParams, theme, urlScope, year]);
+  }, [country, navigationType, outcome, page, pageScope, query, regulator, searchParams, sector, selectedRegulators, selectedThemes, selectedYears, setSearchParams, theme, urlScope, period]);
 
   const openSelection = async (selection: { year?: number; month?: number; regulator?: string; theme?: string; sector?: string; firm?: string; amountBand?: string; minAmount?: number }, title: string) => {
     const records = recordsForSelection(filtered, selection);
@@ -567,7 +574,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       const result = await fetchWorkspaceRecords({
         regulator: selection.regulator ?? (regulator !== "All" ? regulator : undefined),
         country: country !== "All" ? country : undefined,
-        year: selection.year ?? (year || undefined),
+        year: selection.year ?? yearParam,
         month: selection.month,
         breachCategory: selection.theme ?? (theme !== "All" ? theme : undefined),
         sector: selection.sector ?? (sector !== "All" ? sector : undefined),
@@ -675,8 +682,8 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
 
     const years = selectedYears.length
       ? selectedYears
-      : year
-        ? [year]
+      : periodYears.length
+        ? periodYears
         : undefined;
     const regulatorsForComparison = selectedRegulators.length
       ? selectedRegulators
@@ -800,7 +807,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     selectedThemes,
     selectedYears,
     theme,
-    year,
+    periodYears,
   ]);
   const decisionAnalytics = {
     concentration: overview.data?.metrics.topTenConcentration ?? 0,
@@ -856,7 +863,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       const result = await fetchWorkspaceRecords({
         regulator: regulator !== "All" ? regulator : undefined,
         country: country !== "All" ? country : undefined,
-        year: year || undefined,
+        year: yearParam,
         q: debouncedQuery || undefined,
         breachCategory: theme !== "All" ? theme : undefined,
         sector: sector !== "All" ? sector : undefined,
@@ -1010,7 +1017,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           <span className="sr-only" aria-live="polite">{noMatch ? noMatchMessage : ""}</span>
           <label>Jurisdiction<select value={country} onChange={(event) => setCountry(event.target.value)}><option>All</option>{countries.map((value) => <option value={value} key={value}>{value}</option>)}</select></label>
           <label>Regulator<select value={regulator} onChange={(event) => setRegulator(event.target.value)}><option>All</option>{LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled).map((item) => <option value={item.code} key={item.code}>{item.code}</option>)}</select></label>
-          <label>Year<select value={year} onChange={(event) => setYear(Number(event.target.value))}><option value={0}>All years</option>{YEARS.map((value) => <option value={value} key={value}>{value}</option>)}</select></label>
+          <label>Year<select value={periodYears.length > 1 ? "multi" : year} onChange={(event) => setYear(Number(event.target.value))}><option value={0}>All years</option>{periodYears.length > 1 && <option disabled value="multi">{periodYears.join(" + ")}</option>}{YEARS.map((value) => <option value={value} key={value}>{value}</option>)}</select></label>
           <label>Theme<select value={theme} onChange={(event) => setTheme(event.target.value)}><option>All</option>{availableThemes.map((value) => <option value={value} key={value}>{formatBreachCategory(value)}</option>)}</select></label>
           <button
             type="button"
@@ -1026,6 +1033,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
               <label className="workspace-filterbar__extra">Outcome<select value={outcome} onChange={(event) => setOutcome(event.target.value)}><option>All</option><option>Monetary</option><option>Non-monetary</option><option>Pending and alerts</option></select></label>
             </>
           )}
+          {periodYears.length > 0 && <div className="workspace-years"><label>Add year<select value="" onChange={e=>setPeriod([...periodYears,Number(e.target.value)].sort((a,b)=>a-b).join(","))}><option value="" disabled>Choose year</option>{YEARS.filter(y=>!periodYears.includes(y)).map(y=><option key={y}>{y}</option>)}</select></label></div>}
         </section>
         {exportError ? <div className="workspace-error" role="alert">{exportError}</div> : null}
 
@@ -1204,7 +1212,10 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             </>}
             <section className="workspace-card workspace-card--full">
               <div className="workspace-card__heading"><h2>{metricCount.toLocaleString("en-GB")} enforcement {metricCount === 1 ? "action" : "actions"}</h2><span>{serverRecordTotal.toLocaleString("en-GB")} matching records · {filtered.length ? `${(displayedPage * pageSize + 1).toLocaleString("en-GB")}–${(displayedPage * pageSize + filtered.length).toLocaleString("en-GB")}` : "0"} shown</span></div>
-              <EnforcementTable records={recent} limit={100} themeCounts={themeCounts} onCompare={handleThemeClick} />
+              <label>Sort actions <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
+                <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="largest">Largest fine first</option><option value="name">Entity A–Z</option>
+              </select></label>
+              <EnforcementTable records={filtered} limit={100} themeCounts={themeCounts} onCompare={handleThemeClick} />
               <nav className="workspace-pagination" aria-label="Enforcement result pages">
                 <button type="button" className="workspace-button" disabled={page === 0 || loading} onClick={() => setPage((current) => Math.max(0, current - 1))}>Previous</button>
                 <span>Page {displayedPage + 1} of {pageCount}</span>

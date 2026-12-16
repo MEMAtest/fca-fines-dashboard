@@ -83,6 +83,22 @@ describe("europe phase 2 scrapers", () => {
     ).toBe("Get betal AB");
   });
 
+  it("parses current FI archive wording for firm sanctions", () => {
+    const page = parseFiseListPage(`
+      <div id="results">
+        <div class="list-item extended-click-area">
+          <h2><a href="/en/published/sanctions/financial-firms/2026/fi-issues-aifm-capital-a-remark-and-an-administrative-fine/">FI issues AIFM Capital a remark and an administrative fine</a></h2>
+          <div class="date-and-categories"><span class="date">2026-10-12</span></div>
+          <p class="introduction">Finansinspektionen issues AIFM Capital AB a remark and an administrative fine of SEK 2 million.</p>
+        </div>
+      </div>
+    `, "https://www.fi.se/en/published/sanctions/financial-firms/");
+
+    expect(page.entries).toHaveLength(1);
+    expect(extractFiseFirm(page.entries[0]!.title, page.entries[0]!.intro)).toBe("AIFM Capital AB");
+    expect(extractFiseFirm("Garantum Wealth Management PB receives a remark", "Garantum Wealth Management PB AB receives a remark")).toBe("Garantum Wealth Management PB");
+  });
+
   it("parses Finanstilsynet Norway listing pages and detail pages", () => {
     const listHtml = `
       <ul>

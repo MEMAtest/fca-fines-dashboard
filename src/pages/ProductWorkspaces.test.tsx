@@ -183,7 +183,7 @@ describe("product workspaces", () => {
       title: "FCA Fines Database: Latest Penalties & Final Notices | RegActions",
       canonicalPath: "/regulators/fca",
     }));
-    expect(screen.getByText(/Financial Conduct Authority enforcement activity and official-source evidence/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "FCA Fines Database and Enforcement Actions" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "FCA fines in 2026" })).toBeInTheDocument();
     expect(screen.getByText("Latest action on record")).toBeInTheDocument();
     expect(screen.queryByText(/last checked|coverage confidence|records last updated/i)).not.toBeInTheDocument();

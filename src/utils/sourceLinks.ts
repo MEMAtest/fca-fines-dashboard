@@ -21,12 +21,20 @@ export interface SourceLinkRecord {
 
 const DIRECT_LINK_DISABLED_REGULATORS = new Set(["AFM", "DNB", "ESMA"]);
 
+export function currentNoticeUrl<T>(url: T): T | string {
+  return url === "https://www.jerseyfsc.org/news-and-events/jfsc-enforces-first-financial-penalty-on-local-firm/"
+    ? "https://www.jerseyfsc.org/news-and-events/sanne-fiduciary-services-limited-sfsl/"
+    : url;
+}
+
 function normalizeUrl(url: string | null | undefined) {
   const trimmed = url?.trim();
   if (!trimmed || !/^https?:\/\//i.test(trimmed)) {
     return null;
   }
-  return trimmed;
+  // Replace the legacy Sanne news link with the JFSC's case-specific statement.
+  // This does not change the persisted assessment or verification status.
+  return currentNoticeUrl(trimmed);
 }
 
 function isLikelyListingPage(url: string) {

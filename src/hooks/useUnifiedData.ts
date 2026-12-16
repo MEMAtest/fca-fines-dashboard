@@ -15,7 +15,9 @@ import { classifyEnforcementOutcome } from "../data/enforcementOutcomes.js";
 interface UseUnifiedDataParams {
   regulator: string;
   country: string;
-  year: number;
+  year?: number | number[];
+  sortBy?: "date_issued" | "firm_individual" | "amount_gbp" | "amount_eur";
+  order?: "asc" | "desc";
   currency: string;
   /** Server-side search text. Without it only the latest records are loaded, so older firms cannot be found. */
   q?: string;
@@ -288,6 +290,8 @@ export function useUnifiedData({
   sector,
   outcome,
   maximumRecords = 5000,
+  sortBy = "date_issued",
+  order = "desc",
   offset = 0,
 }: UseUnifiedDataParams, enabled = true) {
   const [fines, setFines] = useState<FineRecord[]>([]);
@@ -308,10 +312,10 @@ export function useUnifiedData({
       outcome: outcome && outcome !== "All" ? outcome : undefined,
       limit: 500,
       offset,
-      sortBy: "date_issued",
-      order: "desc" as const,
+      sortBy,
+      order,
     }),
-    [regulator, country, year, currency, q, breachCategory, sector, outcome, offset],
+    [regulator, country, year, currency, q, breachCategory, sector, outcome, offset, sortBy, order],
   );
 
   const [total, setTotal] = useState(0);
