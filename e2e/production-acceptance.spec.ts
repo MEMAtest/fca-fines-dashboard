@@ -184,7 +184,9 @@ test("fines evidence drawer, comparison and monthly chart marks remain interacti
 
 test("regulator comparator applies a new regulator and year", async ({ page }) => {
   await assertPublicPage(page, "/regulators/fca", /FCA Fines Database and Enforcement Actions/i);
-  await page.getByRole("complementary", { name: "Workspace navigation" }).getByRole("link", { name: "Compare" }).click();
+  const navigation = page.getByRole("complementary", { name: "Workspace navigation" });
+  await expect(navigation.getByRole("link", { name: "Compare jurisdictions", exact: true })).toHaveAttribute("href", "/compare-jurisdictions");
+  await navigation.getByRole("link", { name: "Compare", exact: true }).click();
   await expect(page.getByLabel("Comparator")).toBeVisible({ timeout: 30_000 });
   await page.getByLabel("Comparator").selectOption("JFSC");
   await expect(page.getByLabel("Comparator")).toHaveValue("JFSC");
