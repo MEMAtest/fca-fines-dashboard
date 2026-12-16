@@ -1,3 +1,4 @@
+import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
 import { SourceFreshnessNotice } from "../components/SourceFreshnessNotice.js";
 import { JurisdictionArt } from "../components/JurisdictionArt.js";
 import "../styles/jurisdiction.css";
@@ -124,7 +125,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const yearSelection: number | number[] | undefined = selectedYears.length === 0 ? undefined : selectedYears.length === 1 ? selectedYears[0] : selectedYears;
   const yearLabel = selectedYears.length ? selectedYears.join(" + ") : "All years";
   const theme = searchParams.get("theme") || "All";
-  const sector = searchParams.get("sector") || "All";
+  const sector = selectedSector(searchParams.get("sector"));
   const query = searchParams.get("q") || "";
   const comparisonRegulator = searchParams.get("compare") || (code === "SEC" ? "FCA" : "SEC");
   const pageSize = 50;
@@ -189,12 +190,12 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
   const records = useMemo(() => primary.fines.filter((record) => {
     if (theme !== "All" && !getRecordThemes(record).includes(theme)) return false;
-    if (sector !== "All" && (record.firm_category || "Sector not recorded") !== sector) return false;
+    if (sector !== "All" && sectorGroup(record.firm_category, record.regulator) !== sector) return false;
     return true;
   }), [primary.fines, sector, theme]);
   const comparisonRecords = useMemo(() => comparison.fines.filter((record) => {
     if (theme !== "All" && !getRecordThemes(record).includes(theme)) return false;
-    if (sector !== "All" && (record.firm_category || "Sector not recorded") !== sector) return false;
+    if (sector !== "All" && sectorGroup(record.firm_category, record.regulator) !== sector) return false;
     return true;
   }), [comparison.fines, sector, theme]);
 
@@ -206,7 +207,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const chartRows = useMemo(() => records.map(r => hasFineAmount(r) ? r : { ...r, amount: 0 }), [records]);
   const yearly = useMemo(() => overview?.yearly ?? buildYearlyTrend(chartRows), [overview, chartRows]);
   const themes = useMemo(() => rankedBreakdown(overview?.themes ?? buildBreakdown(chartRows, getRecordThemes, 30), money), [overview, chartRows, money]);
-  const sectors = useMemo(() => rankedBreakdown(overview?.sectors ?? buildBreakdown(chartRows, record => [record.firm_category || "Sector not recorded"], 20), money), [overview, chartRows, money]);
+  const sectors = useMemo(() => rankedBreakdown(overview?.sectors ?? buildBreakdown(chartRows, record => [sectorGroup(record.firm_category, record.regulator)], 20), money), [overview, chartRows, money]);
   const actionTypes = useMemo(() => rankedBreakdown(buildBreakdown(chartRows, record => [record.breach_type || "Not classified"], 30), money), [chartRows, money]);
   const recent = useMemo(() => records.slice().sort((a,b) => b.date_issued.localeCompare(a.date_issued)), [records]);
   const top = useMemo(() => money && overview?.largestActions?.length
@@ -335,7 +336,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
       </ProductWorkspaceShell>
     );
 
-  const openSelection = async (selection: {year?: number; month?: number; theme?: string}, title: string) => {
+  const openSelection = async (selection: {year?: number; month?: number; theme?: string; sector?: string}, title: string) => {
     setDrawer({ title, records: recordsForSelection(records, selection), description: "Finding matching actions…" });
     try {
       const result = await fetchWorkspaceRecords({
@@ -344,7 +345,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
         year: selection.year ?? yearSelection,
         month: selection.month,
         breachCategory: selection.theme ?? (theme !== "All" ? theme : undefined),
-        sector: sector !== "All" ? sector : undefined,
+        sector: selection.sector ?? (sector !== "All" ? sector : undefined),
         sortBy: "date_issued",
         order: "desc",
       });
@@ -365,7 +366,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
     money ? fineLabel(item.amount, item.count) : formatWorkspaceActionCount(item.count);
   const countOnly = !money && metrics.count > 0;
   // BDI's loader assigns a single category to every entry. It cannot support a sector ranking.
-  const sectorLeader = code !== "BDI" && sectors.length > 1 && sectors[0]?.label && !/^(sector not recorded|unnamed party|firm or individual|final notice|legal entity|company|registered entity)$/i.test(sectors[0].label) ? sectors[0] : null;
+  const sectorLeader = code !== "BDI" && sectors.length > 1 && sectors[0]?.label && !/^(unclassified|sector not recorded|unnamed party|firm or individual|final notice|legal entity|company|registered entity)$/i.test(sectors[0].label) ? sectors[0] : null;
   const namedParties = overview?.metrics.affectedFirms ?? new Set(records.map(r => r.firm_individual).filter(Boolean)).size;
   const periods = year ? overview?.monthly ?? buildMonthlyTrend(chartRows) : yearly;
   const trend = periods.map(point => ({ ...point, fine: point.amount > 0 ? point.amount : null }));
@@ -413,14 +414,14 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
           <div><span>Actions with a confirmed fine amount</span><strong>{metrics.priced.toLocaleString("en-GB")} of {metrics.count.toLocaleString("en-GB")}</strong><small>{code === "FCA" ? "This wider view includes court-imposed fines. The annual FCA report excludes them." : "Only confirmed amounts are included in totals."} Period: {yearLabel}.</small></div>
         </section>}
 
-        <section className={code === "BDI" ? "workspace-filterbar filters-no-sector" : "workspace-filterbar"} aria-label={`${code} filters`}>
+        <section className="workspace-filterbar" aria-label={`${code} filters`}>
           <label>Year<select value={selectedYears.length > 1 ? "multi" : year} onChange={e => updateScope("year", Number(e.target.value), 0)}><option value={0}>All years</option>{selectedYears.length > 1 && <option disabled value="multi">{yearLabel}</option>}{years.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
 
 
           <label>Regulator<select value={code} onChange={(event) => navigate(`/regulators/${event.target.value.toLowerCase()}/${view === "overview" ? "" : view}?${searchParams.toString()}`)}><option value={code}>{code}</option>{LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled && item.code !== code).map((item) => <option key={item.code} value={item.code}>{item.code}</option>)}</select></label>
           <label>Country<select value={coverage.countryCode} disabled><option value={coverage.countryCode}>{coverage.country}</option></select></label>
           <label>Breach theme<select value={theme} onChange={(event) => updateScope("theme", event.target.value, "All")}><option>All</option>{themeOptions.map((value) => <option value={value} key={value}>{formatBreachCategory(value)}</option>)}</select></label>
-          {code !== "BDI" && <label>Category<select value={sector} onChange={(event) => updateScope("sector", event.target.value, "All")}><option>All</option>{sectorOptions.map((value) => <option key={value}>{value}</option>)}</select></label>}
+          <label>Sector<select value={sector} onChange={(event) => updateScope("sector", event.target.value, "All")}><option>All</option>{sectorOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label>Search<input value={query} onChange={(event) => updateScope("q", event.target.value, "")} placeholder="Firm, person, keyword..." /></label>{searching ? <span className="workspace-searching" role="status" aria-live="polite">Searching…</span> : null}
           {selectedYears.length > 0 && <div className="workspace-years"><label>Add year<select value="" onChange={e => updateScope("year", [...selectedYears, Number(e.target.value)].sort((a,b)=>a-b).join(","), "")}><option value="" disabled>Choose year</option>{years.filter(y=>!selectedYears.includes(y)).map(y=><option key={y}>{y}</option>)}</select></label><strong>{yearLabel}</strong><button type="button" className="workspace-button" onClick={()=>updateScope("year","","")}>All years</button></div>}
         </section>
@@ -444,7 +445,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
           <article className="workspace-kpi"><ChartColumn size={21} aria-hidden="true"/><span>Median fine</span><strong>{fineLabel(metrics.median, metrics.count)}</strong><small>Disclosed fines only</small></article>
           <article className="workspace-kpi"><Trophy size={21} aria-hidden="true"/><span>Largest fine</span><strong>{fineLabel(metrics.largest?.amount ?? 0, metrics.count)}</strong><small>{metrics.largest?.firm_individual ?? (countOnly ? "No confirmed amount" : scopeState(metrics.count, scopeCtx) === "none_loaded" ? "No actions loaded yet" : "No matching record")}</small></article>
           </>}
-          <article className="workspace-kpi"><Landmark size={21} aria-hidden="true"/>{sectorLeader ? <><span>{money ? "Top category by fine value" : "Top category by actions"}</span><strong>{sectorLeader.label}</strong><small>{sizeLabel(sectorLeader)}</small></> : <><span>Firms and individuals</span><strong>{namedParties.toLocaleString("en-GB")}</strong><small>Distinct names in these records</small></>}</article>
+          <article className="workspace-kpi"><Landmark size={21} aria-hidden="true"/>{sectorLeader ? <><span>{money ? "Top sector by fine value" : "Top sector by actions"}</span><strong>{sectorLeader.label}</strong><small>{sizeLabel(sectorLeader)}</small></> : <><span>Firms and individuals</span><strong>{namedParties.toLocaleString("en-GB")}</strong><small>Distinct names in these records</small></>}</article>
           {countOnly || selectedYears.length > 0
             ? <article className="workspace-kpi"><Tags size={21} aria-hidden="true"/><span>{money ? "Theme by fine value" : "Theme by actions"}</span><strong>{themes[0] ? formatBreachCategory(themes[0].label) : "Not recorded"}</strong><small>{themes[0] && sizeLabel(themes[0])}</small></article>
             : <article className="workspace-kpi"><TrendingUp size={21} aria-hidden="true"/><span>Change in fine value</span><strong><em>{yearComparison.change === null ? "Not available" : `${yearComparison.change >= 0 ? "+" : ""}${yearComparison.change.toFixed(1)}%`}</em></strong><small>{yearComparison.latest && yearComparison.previous ? `${yearComparison.latest.year}${yearComparison.latest.year === CURRENT_YEAR ? " so far" : ""} vs ${yearComparison.previous.year}` : "Insufficient annual history"}</small></article>}
@@ -494,7 +495,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
             <ZoneHeader index="05" title="Where the risk concentrates" />
             <div className="workspace-grid workspace-grid--regulator">
-              {code !== "BDI" && <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by category</h2><span>Select to see actions</span></div><div className="workspace-bars">{sectors.map((item)=><button className="workspace-bar" type="button" key={item.label} onClick={()=>setDrawer({title:item.label,records:records.filter((record)=>(record.firm_category||"Sector not recorded")===item.label)})}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>}
+              {code !== "BDI" && <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by sector</h2><span>Select to see actions</span></div><div className="workspace-bars">{sectors.map((item)=><button className="workspace-bar" type="button" key={item.label} onClick={()=>openSelection({sector:item.label},item.label)}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>}
               <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by action type</h2><span>Recent loaded actions only</span></div><div className="workspace-treemap">{actionTypes.slice(0,6).map((item)=><button className="workspace-tile" type="button" key={item.label} onClick={()=>setDrawer({title:formatBreachCategory(item.label),records:records.filter((record)=>(record.breach_type||"Not classified")===item.label)})}><span>{formatBreachCategory(item.label)}</span><strong>{sizeLabel(item)}</strong>{money && <small>{formatWorkspaceActionCount(item.count)}</small>}</button>)}</div></section>
               <section className="workspace-card"><div className="workspace-card__heading"><h2>Themes in these actions</h2></div><ul className="workspace-insights">{themes.slice(0,4).map((item)=><li key={item.label}><CheckCircle2 size={14}/><span>{formatBreachCategory(item.label)}: {formatWorkspaceActionCount(item.count)}{money && ` and ${sizeLabel(item)} in disclosed fines`}.</span></li>)}</ul></section>
             </div>

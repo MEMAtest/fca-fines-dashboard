@@ -84,6 +84,7 @@ export function ProductWorkspaceShell({
     fromLabel: returnLabel,
   }).toString();
   const secondaryNav = [
+    { label: "Compare jurisdictions", icon: GitCompareArrows, to: "/compare-jurisdictions" },
     {
       label: "Board Pack",
       icon: BookOpenCheck,
