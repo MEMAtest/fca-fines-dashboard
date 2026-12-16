@@ -1,3 +1,30 @@
+.ask-conversation {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.ask-conversation details {
+  flex: 1;
+  min-width: 160px;
+  border: 0;
+  margin: 0;
+}
+.ask-conversation details button {
+  display: grid;
+  text-align: left;
+  margin: 6px 0;
+  max-width: 100%;
+}
+.ask .ask-note {
+  border-left: 4px solid #d98014;
+  padding: 10px;
+  background: #fff8e9;
+}
+.ask [id] {
+  scroll-margin-top: 110px;
+}
 .ask .ask-compact {
   padding: 16px 20px;
 }

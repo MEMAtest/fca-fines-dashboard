@@ -1,3 +1,6 @@
+import { AskAnalysis, Ownership } from "./AskAnalysis.js";
+import { nextQuestion } from "../data/askDialogue.js";
+import { relationship } from "../data/askRelationships.js";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Sparkles } from "lucide-react";
@@ -61,7 +64,70 @@ export function AskRegActions() {
   const [draft, write] = useState(q);
   useEffect(() => write(parseAsk(q).error ? q : ""), [q]);
   const p = parseAsk(q);
-  const scope = params.get("scope") || (p.group ? "group" : "company");
+  const profile = relationship(p.firm);
+  const scope = params.get("scope") || (p.group ? "verified" : "company");
+  const [history, remember] = useState<
+    { question: string; url: string; answer: string }[]
+  >([]);
+  const [message, say] = useState("");
+  const [prompt, showPrompt] = useState({ url: "", question: "" });
+  function reset() {
+    write("");
+    say("");
+    remember([]);
+    showPrompt({ url: "", question: "" });
+    set({ ask: "1" });
+  }
+  function submit(text: string) {
+    if (/^(start over|reset|new question|clear all)$/i.test(text.trim()))
+      return reset();
+    const turn = nextQuestion(text, params);
+    if (turn.error) {
+      say(turn.error);
+      return;
+    }
+    if (turn.focus) {
+      const target = document.getElementById(turn.focus);
+      if (!target) {
+        say(
+          "I need matching records or a named firm for that. Try changing the year or company.",
+        );
+        return;
+      }
+      if (turn.focus === "ask-ownership")
+        target.querySelector("details")?.setAttribute("open", "");
+      target.focus();
+      target.scrollIntoView({ block: "center" });
+      say("");
+      write("");
+      return;
+    }
+    if (!turn.next) return;
+    const previous = params.toString();
+    if (q && a)
+      remember((items) =>
+        [
+          ...items,
+          {
+            question: prompt.url === previous ? prompt.question : q,
+            url: previous,
+            answer:
+              labels.join(" · ") +
+              " · " +
+              kind +
+              " · " +
+              a.n +
+              " records" +
+              (a.priced ? " · " + money(a.total) : ""),
+          },
+        ].slice(-10),
+      );
+    showPrompt({ url: turn.next.toString(), question: text.trim() });
+    say("");
+    write("");
+    set(turn.next);
+    again((x) => x + 1);
+  }
   const kind = params.get("kind") || (p.allActions ? "actions" : "fines");
   const year = params.get("period") || "";
   const page = Math.max(1, Number(params.get("p")) || 1);
@@ -75,7 +141,7 @@ export function AskRegActions() {
   const [response, save] = useState<{ key: string; answer?: Answer }>();
   const [retry, again] = useState(0);
   useEffect(() => {
-    if (!q || p.error) return;
+    if (!q || p.error || (scope === "verified" && !profile)) return;
     const controller = new AbortController();
     save(undefined);
     fetchJSON<Answer>("/api/site/unified/search?" + key, {
@@ -98,12 +164,15 @@ export function AskRegActions() {
     set(next, { preventScrollReset: true });
   }
   const date = new Date().getUTCFullYear();
+  const unavailable = scope === "verified" && !profile;
   const period = year || p.years.join(", ") || "All years";
   const labels = [
     p.firm
       ? scope === "group"
-        ? (p.db ? "Deutsche Bank" : p.firm) + " · wider names"
-        : p.firm
+        ? (profile?.family.brand ?? p.firm) + " · name matches"
+        : scope === "verified"
+          ? profile?.family.parent + " · documented group"
+          : p.firm
       : "",
     p.codes.join(" + ") ||
       "All " + PUBLIC_REGULATOR_CODES.length + " regulators",
@@ -124,56 +193,12 @@ export function AskRegActions() {
         <h1>Ask RegActions</h1>
         <p>
           Ask about a firm, compare regulators or find fines by year and topic.
+          Follow up with a year, country, theme or “What stands out?”
         </p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (draft.trim()) {
-              const follow = draft
-                .trim()
-                .toLowerCase()
-                .replace(/[?.]+$/, "")
-                .replace(
-                  /^(?:and |what about |how about |show me )?(?:the )?(?:in )?/,
-                  "",
-                );
-              if (q && !p.error) {
-                if (/^(20\d\d|last year|this year)$/.test(follow)) {
-                  refine(
-                    "period",
-                    follow === "last year"
-                      ? String(date - 1)
-                      : follow === "this year"
-                        ? String(date)
-                        : follow,
-                  );
-                  write("");
-                  return;
-                }
-                if (
-                  p.firm &&
-                  /^(wider group|group|company|company only)$/.test(follow)
-                ) {
-                  refine(
-                    "scope",
-                    follow.includes("group") ? "group" : "company",
-                  );
-                  write("");
-                  return;
-                }
-                if (/^(all actions|only fines|fines only)$/.test(follow)) {
-                  refine(
-                    "kind",
-                    follow === "all actions" ? "actions" : "fines",
-                  );
-                  write("");
-                  return;
-                }
-              }
-              set({ ask: "1", q: draft.trim() });
-              if (!parseAsk(draft).error) write("");
-              again((x) => x + 1);
-            }
+            if (draft.trim()) submit(draft);
           }}
         >
           <input
@@ -197,17 +222,51 @@ export function AskRegActions() {
         <small>
           {q && !p.error && (
             <>
-              Follow up with “What about 2024?”
-              {p.firm ? " or “Wider group”" : ""}.{" "}
+              Keep going: “What about 2024?”
+              {profile ? " or “Wider group”" : " or “Just AML”"}.{" "}
             </>
           )}
           Use public names only. Questions appear in the page address.
         </small>
       </header>
+      {message && (
+        <p role="alert" className="ask-note">
+          {message}
+        </p>
+      )}
+      {q && (
+        <div className="ask-conversation">
+          <button onClick={reset}>New question</button>
+          {history.length > 0 && (
+            <details>
+              <summary>Earlier questions ({history.length})</summary>
+              {history.map((t, i) => (
+                <button
+                  key={t.url + i}
+                  onClick={() => {
+                    say("");
+                    write("");
+                    showPrompt(t);
+                    set(new URLSearchParams(t.url));
+                    remember(history.slice(0, i));
+                  }}
+                >
+                  {t.question}
+                  <small>{t.answer}</small>
+                </button>
+              ))}
+            </details>
+          )}
+        </div>
+      )}
       {(!q || p.error) && (
         <section>
           {q && <p role="alert">{p.error}</p>}
           <h2>Try a question</h2>
+          <p>
+            Group disclosures available for Deutsche Bank, HSBC and Barclays.
+            For other firms, use the full legal name in quotes.
+          </p>
           {examples.map((s) => (
             <Link className="ask-example" key={s} to={askPath(s)}>
               {s}
@@ -219,7 +278,9 @@ export function AskRegActions() {
       {q && !p.error && (
         <>
           <section>
-            <h2 style={{ fontSize: "1.15rem" }}>{q}</h2>
+            <h2 style={{ fontSize: "1.15rem" }}>
+              {prompt.url === params.toString() ? prompt.question : q}
+            </h2>
             <p>{labels.join(" · ")}</p>
             {a && (
               <>
@@ -245,8 +306,9 @@ export function AskRegActions() {
               {p.firm && (
                 <div>
                   {[
-                    ["company", p.db ? "Deutsche Bank AG" : "Exact name"],
-                    ["group", p.db ? "Wider group" : "Related names"],
+                    ["company", profile?.name ?? "Exact name"],
+                    ...(profile ? [["verified", "Documented group"]] : []),
+                    ["group", "Related names"],
                   ].map(([k, t]) => (
                     <button
                       key={k}
@@ -285,18 +347,15 @@ export function AskRegActions() {
                 ))}
               </select>
             </div>
-            {p.firm && (
-              <p>
-                {scope === "group"
-                  ? "Includes records starting with the firm name, including subsidiaries, branches and joint actions. It can miss differently named affiliates or include unrelated names. This is not a verified ownership list."
-                  : p.db
-                    ? "Includes AG, Aktiengesellschaft, Frankfurt headquarters and Australian registration names. Excludes branches, joint notices and names without a legal suffix."
-                    : "Matches the complete party name only, not mentions in other cases."}
-              </p>
-            )}
+            {p.firm && <Ownership firm={p.firm} scope={scope} />}
             {!a ? (
               <p role="status">
-                {response?.key === key ? (
+                {unavailable ? (
+                  <span>
+                    No documented group for this firm. Choose Exact name or
+                    Related names.
+                  </span>
+                ) : response?.key === key ? (
                   <button onClick={() => again((x) => x + 1)}>
                     Couldn’t load records. Try again
                   </button>
@@ -357,7 +416,20 @@ export function AskRegActions() {
           </section>
           {a && a.n > 0 && (
             <>
-              <div className="ask-grid">
+              <AskAnalysis a={a} p={p} year={year} />
+              <div className="ask-refine">
+                {[
+                  "What stands out?",
+                  "Show sources",
+                  ...(profile ? ["Who owns it?"] : []),
+                  ...(year || p.years.length ? ["All years"] : ["Last year"]),
+                ].map((t) => (
+                  <button key={t} onClick={() => submit(t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+              <div id="ask-breakdown" className="ask-grid">
                 <Bars
                   title="By regulator"
                   items={a.regulators}
@@ -371,7 +443,7 @@ export function AskRegActions() {
                   <Bars title="Names on the records" items={a.names} />
                 )}
               </div>
-              <section id="ask-records">
+              <section id="ask-records" tabIndex={-1}>
                 <h2>Matching records</h2>
                 {a.records.map((r) => (
                   <details key={r.regulator + r.id}>

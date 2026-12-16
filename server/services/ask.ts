@@ -1,6 +1,7 @@
 import { FCA_COURT_OUTCOME_SOURCE_PATHS } from "../../src/data/fcaFineReportScope.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
-import { deutscheNames, parseAsk } from "../../src/data/ask.js";
+import { relationship } from "../../src/data/askRelationships.js";
+import { parseAsk } from "../../src/data/ask.js";
 import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { sectorSql } from "./sectorSql.js";
@@ -39,17 +40,26 @@ export function askQuery(query: Record<string, string>) {
     rules.push(sectorSql + " = ANY(" + bind(p.industries) + "::text[])");
   if (p.topics.length)
     rules.push("breach_categories ?| " + bind(p.topics) + "::text[]");
-  const group = query.askScope ? query.askScope === "group" : p.group;
+  const profile = relationship(p.firm);
+  const scope = query.askScope || (p.group ? "verified" : "company");
+  if (scope === "verified" && !profile) return null;
+  const group = scope === "group";
   if (p.firm) {
     if (group) {
-      const name = bind(p.db ? "deutsche bank" : p.firm.toLowerCase());
+      const name = bind((profile?.family.brand ?? p.firm).toLowerCase());
       rules.push(
         `starts_with(lower(trim(firm_individual)),${name}) AND substring(lower(trim(firm_individual)) from length(${name})+1 for 1) IN ('',' ','.',',',';','(','-')`,
       );
     } else
       rules.push(
         "lower(trim(firm_individual))=ANY(" +
-          bind(p.db ? deutscheNames : [p.firm.toLowerCase()]) +
+          bind(
+            profile
+              ? scope === "verified"
+                ? profile.all
+                : profile.company
+              : [p.firm.toLowerCase()],
+          ) +
           "::text[])",
       );
   }
@@ -103,6 +113,8 @@ export function askQuery(query: Record<string, string>) {
  ORDER BY regulator,coalesce(public_case_id::text,id::text),canonical_case_id,id
  ), cases AS MATERIALIZED (SELECT * FROM base WHERE NOT held ${p.minimum ? "AND amount>" + bind(p.minimum) : ""})
  SELECT json_build_object('n',count(*),'priced',count(amount),'total',coalesce(sum(amount),0),
+ 'companyCount',${profile && scope === "verified" ? "(SELECT count(*) FROM cases WHERE lower(trim(firm))=ANY(" + bind(profile.company) + "::text[]))" : "NULL::int"},
+ 'largest',(SELECT row_to_json(l) FROM (SELECT day,regulator,firm,amount,url FROM cases WHERE amount IS NOT NULL ORDER BY amount DESC,day DESC NULLS LAST,regulator,id LIMIT 1) l),
  'held',(SELECT count(*) FROM base WHERE held),
  'regulators',${buckets("regulator", 65)},'years',${buckets("year_issued::text", 100, "label DESC")},
  'names',${p.firm ? buckets("firm", 60) : "'[]'::json"},
