@@ -138,7 +138,8 @@ test("production reads the reconciled South Africa, Nigeria and Mexico datastore
 
 test("FCA official source links resolve", async ({ page }) => {
   await assertPublicPage(page, "/regulators/fca", /FCA Fines Database and Enforcement Actions/i);
-  await expect(page.locator('a[href^="https://www.fca.org.uk/"]').first()).toBeVisible({ timeout: 30_000 });
+  // The annual report link appears before the full regulator summary.
+  await expect(page.locator('a[href^="https://www.fca.org.uk/"]').nth(2)).toBeVisible({ timeout: 30_000 });
   const sources = await page.locator('a[href^="https://www.fca.org.uk/"]').evaluateAll((links) =>
     links.map((link) => (link as HTMLAnchorElement).href),
   );
