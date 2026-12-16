@@ -85,6 +85,7 @@ export function extractFiseFirm(title: string, text = "") {
   const normalizedTitle = normalizeWhitespace(title);
   const normalizedText = normalizeWhitespace(text);
   const titlePatterns = [
+    /^FI issues (.+?) a (?:remark|warning|caution)\b/i,
     /^FI withdraws(?: the)? authorisation (?:of|for) (.+)$/i,
     /^(.+?) receives\b/i,
     /^(.+?) is issued\b/i,
@@ -100,7 +101,7 @@ export function extractFiseFirm(title: string, text = "") {
       // Some FI titles truncate the legal suffix, but the summary repeats the
       // full company name. Prefer that fuller name when the title ends with a
       // lowercase token and the text includes a legal-suffix variant.
-      if (/\b[a-zåäö]{2,}\b/.test(titleCandidate) && normalizedText) {
+      if ((/\b[a-zåäö]{2,}\b/.test(titleCandidate) || /^FI issues /i.test(normalizedTitle)) && normalizedText) {
         const escapedTitleCandidate = titleCandidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const expandedMatch = normalizedText.match(
           new RegExp(
@@ -118,6 +119,7 @@ export function extractFiseFirm(title: string, text = "") {
   }
 
   const textPatterns = [
+    /^(?:The Swedish Financial Supervisory Authority \(FI\)\s+)?Finansinspektionen issues ([A-ZÅÄÖ][^,.]{2,}?)(?:\s+\([^)]*\))?\s+(?:a remark|a warning|a caution)\b/i,
     /^([A-ZÅÄÖ][^.(]{2,}?)\s+\([^)]+\)\s+is\b/,
     /^([A-ZÅÄÖ][^,.]{2,}?)\s+is\b/,
     /^Finansinspektionen has investigated ([A-ZÅÄÖ][^,.]{2,}?)(?:\s|,)/i,
