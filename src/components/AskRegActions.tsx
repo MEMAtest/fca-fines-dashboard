@@ -59,7 +59,7 @@ export function AskRegActions() {
   const [params, set] = useSearchParams();
   const q = params.get("q") || "";
   const [draft, write] = useState(q);
-  useEffect(() => write(q), [q]);
+  useEffect(() => write(parseAsk(q).error ? q : ""), [q]);
   const p = parseAsk(q);
   const scope = params.get("scope") || (p.group ? "group" : "company");
   const kind = params.get("kind") || (p.allActions ? "actions" : "fines");
@@ -117,7 +117,7 @@ export function AskRegActions() {
   const lead = a?.regulators[0];
   return (
     <div className="ask">
-      <header>
+      <header className={q && !p.error ? "ask-compact" : ""}>
         <div>
           <Sparkles size={18} /> ENFORCEMENT INTELLIGENCE
         </div>
@@ -171,6 +171,7 @@ export function AskRegActions() {
                 }
               }
               set({ ask: "1", q: draft.trim() });
+              if (!parseAsk(draft).error) write("");
               again((x) => x + 1);
             }
           }}
@@ -218,8 +219,28 @@ export function AskRegActions() {
       {q && !p.error && (
         <>
           <section>
-            <h2>{q}</h2>
+            <h2 style={{ fontSize: "1.15rem" }}>{q}</h2>
             <p>{labels.join(" · ")}</p>
+            {a && (
+              <>
+                <h2 className="ask-number" aria-live="polite">
+                  {a.n.toLocaleString("en-GB")}{" "}
+                  {kind === "fines" ? "fine or penalty" : "enforcement"}{" "}
+                  {a.n === 1 ? "record" : "records"}
+                </h2>
+                <p>
+                  {a.priced > 0 && (
+                    <>
+                      <strong>{money(a.total)}</strong> disclosed across{" "}
+                      {a.priced.toLocaleString("en-GB")}{" "}
+                      {a.priced === 1 ? "record" : "records"}.{" "}
+                    </>
+                  )}
+                  {a.n > a.priced &&
+                    a.n - a.priced + " without a usable GBP figure."}
+                </p>
+              </>
+            )}
             <div className="ask-refine">
               {p.firm && (
                 <div>
@@ -285,25 +306,6 @@ export function AskRegActions() {
               </p>
             ) : (
               <>
-                <h2 className="ask-number" aria-live="polite">
-                  {a.n.toLocaleString("en-GB")}{" "}
-                  {kind === "fines" ? "fine or penalty" : "enforcement"}{" "}
-                  {a.n === 1 ? "record" : "records"}
-                </h2>
-                <p>
-                  {a.priced ? (
-                    <>
-                      <strong>{money(a.total)}</strong> in disclosed amounts
-                      across {a.priced.toLocaleString("en-GB")} records.{" "}
-                    </>
-                  ) : (
-                    ""
-                  )}
-                  {a.n > a.priced &&
-                    a.n -
-                      a.priced +
-                      " without an amount included in the total."}
-                </p>
                 {lead &&
                   a.regulators.length > 1 &&
                   (p.byValue ? lead.total : lead.n) > 0 && (

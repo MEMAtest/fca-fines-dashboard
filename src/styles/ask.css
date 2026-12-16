@@ -1,3 +1,21 @@
+.ask .ask-compact {
+  padding: 16px 20px;
+}
+.ask .ask-compact > div,
+.ask .ask-compact > p {
+  display: none;
+}
+.ask .ask-compact h1 {
+  font-size: 24px;
+  margin: 0;
+}
+.ask .ask-compact form {
+  margin: 10px 0 6px;
+}
+.ask .ask-compact small {
+  display: block;
+  font-size: 13px;
+}
 .ask {
   max-width: 1100px;
   margin: clamp(14px, 3vw, 36px) auto;
