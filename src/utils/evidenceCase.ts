@@ -30,6 +30,7 @@ export interface EvidenceCase {
   country?: string | null;
   dateIssued: string;
   amount?: number | null;
+  penaltyStatus?: FineRecord["monetary_penalty_status"];
   currency: string;
   breachType?: string | null;
   categories: string[];
@@ -54,6 +55,7 @@ export interface EvidenceCaseInput extends SourceLinkRecord {
   country?: string | null;
   dateIssued: string;
   amount?: number | null;
+  penaltyStatus?: FineRecord["monetary_penalty_status"];
   currency?: string | null;
   breachType?: string | null;
   categories?: string[] | null;
@@ -94,6 +96,7 @@ export function buildEvidenceCase(
     country: input.country,
     dateIssued: input.dateIssued,
     amount: input.amount,
+    penaltyStatus: input.penaltyStatus,
     currency: input.currency || "GBP",
     breachType: input.breachType,
     categories: input.categories?.filter(Boolean) ?? [],
@@ -125,6 +128,7 @@ export function buildFineRecordEvidence(
     country: record.country_name,
     dateIssued: record.date_issued,
     amount: record.amount,
+    penaltyStatus: record.monetary_penalty_status,
     currency,
     breachType: record.breach_type,
     categories: record.breach_categories,

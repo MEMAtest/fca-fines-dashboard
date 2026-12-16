@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { EvidenceModalProvider } from "../components/EvidenceModalProvider.js";
@@ -74,6 +74,11 @@ describe("FCA fines 2026 topic report", () => {
     expect(screen.getByRole("heading", { name: "How many fines did the FCA issue in 2026?" })).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "How many fines did the FCA issue in 2026?" })).getByText("1 fine", { exact: true })).toBeInTheDocument();
     expect(screen.queryByText("Example court defendant")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button",{name:/Apr 26/i}));
+    expect(screen.getByText(/No fines recorded for this period/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button",{name:/Mar 26/i}));
+    expect(screen.getByRole("heading",{name:"FCA fines issued in March 2026"})).toBeVisible();
+    fireEvent.click(screen.getByRole("button",{name:"Show all 2026 fines"}));
     expect(screen.getByRole("link", { name: "Monthly charts" })).toHaveAttribute("href", "#fca-monthly-heading");
     expect(screen.getAllByText("£12m").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "FCA fines by month in 2026" })).toBeInTheDocument();

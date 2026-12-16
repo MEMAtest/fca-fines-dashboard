@@ -16,6 +16,13 @@ describe("monitor scope query", () => {
     expect(result.newWhere).toContain("created_at > $6::timestamptz");
   });
 
+  it("keeps jurisdictions and sectors as separate groups", () => {
+    const result = buildMonitorScopeQuery("/fines?country=GB,DE&sector=Banking,Payments", null);
+    expect(result.values).toEqual([["GB","DE"],["Banking","Payments"]]);
+    expect(result.baseWhere).toContain("country_code = ANY($1::text[])");
+    expect(result.baseWhere).toContain("ANY($2::text[])");
+  });
+
   it("supports multi-select comparison scopes", () => {
     const result = buildMonitorScopeQuery("/fines/compare?years=2024,2025&regulators=FCA,SEC&themes=AML,Market%20abuse", null);
     expect(result.values).toEqual([["FCA", "SEC"], [2024, 2025], ["AML", "Market abuse"]]);

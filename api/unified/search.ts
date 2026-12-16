@@ -114,12 +114,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const effectiveOutcome = outcome || undefined;
     const finesOnlyRequested = naturalControlQuery?.finesOnly || finesOnly === '1' || finesOnly === 'true';
     const worldwideCountryScope = countryScope === 'worldwide';
-    const explicitCountryCode = !worldwideCountryScope && country ? resolveCountry(country)?.iso2 ?? country.trim().toUpperCase() : null;
+    const countryList = !worldwideCountryScope && country ? country.split(",").map(c => resolveCountry(c.trim())?.iso2 ?? c.trim().toUpperCase()).filter(Boolean) : [];
+    const explicitCountryCode = countryList.join(",") || null;
     // Keep a compact, user-facing description of the same geography and
     // regulator perimeter used below. The UI must not re-parse q on its own.
     const explicitRegulatorCodes = regulator?.split(',').map((value) => value.trim()).filter(Boolean) ?? [];
     const resolvedCountryCodes = explicitCountryCode
-      ? [explicitCountryCode]
+      ? countryList
       : !worldwideCountryScope && controlSearchHints?.countryHints.length
         ? [...controlSearchHints.countryHints]
         : null;
@@ -213,7 +214,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       params.push(CONTROL_DISCOVERY_REGULATOR_CODES);
     }
 
-    if (country) {
+    if (countryList.length > 1) {
+      conditions.push(`country_code = ANY($${paramIndex++}::text[])`);
+      params.push(countryList);
+    } else if (country) {
       conditions.push(`country_code = $${paramIndex++}`);
       params.push(explicitCountryCode);
     } else if (!worldwideCountryScope && controlSearchHints?.countryHints.length) {
@@ -280,7 +284,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       params.push(breachList);
     }
 
-    if (sector) {
+    if (sector?.includes(",")) {
+      conditions.push(`${sectorSql} = ANY($${paramIndex++}::text[])`);
+      params.push(sector.split(",").map(label => sectorGroup(label)));
+    } else if (sector) {
       conditions.push(`${sectorSql} = $${paramIndex++}`);
       params.push(sectorGroup(sector));
     }

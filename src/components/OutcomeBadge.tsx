@@ -7,7 +7,7 @@ export function outcomeLabel(record: Pick<FineRecord, "primary_outcome" | "recor
   if (record.record_class === "proceeding") return "Pending";
   if (record.record_class === "informational_notice") return "Notice only";
   if (record.record_class === "enforcement_outcome") return "Enforcement action";
-  return "Review";
+  return "Regulatory action";
 }
 
 export function OutcomeBadge({ record }: { record: FineRecord }) {

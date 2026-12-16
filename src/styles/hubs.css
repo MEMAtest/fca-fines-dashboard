@@ -303,7 +303,10 @@
 .fca-report-chart h3 { margin: 0 0 .5rem; }
 .fca-report-chart .recharts-cartesian-axis-tick-value { font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .fca-report-months { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 9.5rem),1fr)); gap: .6rem; }
-.fca-report-months article { display: grid; gap: .35rem; min-height: 92px; padding: .8rem; border: 1px solid rgba(59,130,246,.22); border-radius: 9px; background: linear-gradient(145deg,#fff,#f1f7ff); }
+.fca-report-months article { display: grid;  min-height: 92px;  border: 1px solid rgba(59,130,246,.22); border-radius: 9px; background: linear-gradient(145deg,#fff,#f1f7ff); }
+.fca-report-months button { display:grid; gap:.35rem; color:inherit; text-align:left; font:inherit; background:transparent; border:0; border-radius:9px; padding:.8rem; cursor:pointer; }
+.fca-report-months button:is(:hover,:focus-visible,[aria-pressed=true]) { outline:2px solid #08785b; background:#e5f6ee; }
+#fca-fines-list-heading { scroll-margin-top:120px; }
 .fca-report-months span { color: var(--text-secondary); font-size: .78rem; font-weight: 700; text-transform: uppercase; }
 .fca-report-months strong { font-size: 1rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .fca-report-months small { margin-top: auto; color: var(--text-secondary); font-size: .75rem; }

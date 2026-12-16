@@ -29,6 +29,23 @@ describe("Fines search", () => {
     vi.mocked(fetchWorkspaceRecords).mockClear();
   });
 
+  it("keeps multiple filters together through summary and register requests", async () => {
+    vi.mocked(useUnifiedData).mockReturnValue({fines:latest,loading:false,total:1} as never);
+    vi.mocked(useWorkspaceOverview).mockReturnValue({data:{availableThemes:["AML","Disclosure"],availableSectors:["Banking","Payments"],metrics:{count:1,total:1000}, regulators:[],themes:[],sectors:[],yearly:[],monthly:[],firms:[]},loading:false} as never);
+    render(<MemoryRouter initialEntries={["/fines/actions?regulator=FCA,BaFin&country=GB,DE&sector=Bank,Payments"]}>
+      <EvidenceModalProvider><FinesWorkspace view="actions"/></EvidenceModalProvider>
+    </MemoryRouter>);
+    for (const [label, ...items] of [["Year","2023","2024"],["Theme","AML","Disclosure"]]) {
+      fireEvent.click(screen.getByRole("button",{name:label}));
+      for(const name of items) fireEvent.click(screen.getByRole("checkbox",{name}));
+      fireEvent.click(screen.getByRole("button",{name:"Done"}));
+    }
+    const expected = expect.objectContaining({year:[2023,2024],breachCategory:"AML,Disclosure",sector:"Banking,Payments",country:"GB,DE",regulator:"FCA,BaFin"});
+    expect(useUnifiedData).toHaveBeenLastCalledWith(expected);
+    expect(useWorkspaceOverview).toHaveBeenLastCalledWith(expected);
+    expect(screen.getByText("Alpha Bank")).toBeVisible();
+  });
+
   it("preserves deep-linked filters, pages bounded results, and passes the filter scope to the server", async () => {
     vi.mocked(useUnifiedData).mockImplementation(((_params: unknown) => ({
       fines: latest, stats: null, loading: false, error: null, total: 245,
@@ -43,7 +60,7 @@ describe("Fines search", () => {
       (params as { maximumRecords?: number; offset?: number; breachCategory?: string; sector?: string; outcome?: string })?.maximumRecords === 100 &&
       (params as { offset?: number }).offset === 100 &&
       (params as { breachCategory?: string }).breachCategory === "AML" &&
-      (params as { sector?: string }).sector === "Bank" &&
+      (params as { sector?: string }).sector === "Banking" &&
       (params as { outcome?: string }).outcome === "Monetary"
     ))).toBe(true));
     expect(screen.getByRole("navigation", { name: "Enforcement result pages" })).toBeInTheDocument();

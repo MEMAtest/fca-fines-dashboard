@@ -1,3 +1,4 @@
+@import "./scope-picker.css";
 .product-workspace {
   /* Legacy aliases kept so any stray selector below still resolves — the
      canonical values now come from tokens.css. */

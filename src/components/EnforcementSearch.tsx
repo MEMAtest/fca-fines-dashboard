@@ -947,7 +947,7 @@ export function EnforcementSearch() {
                       ? "Outcome pending"
                       : result.recordClass === "regulatory_alert"
                         ? "Alert only"
-                        : "Outcome not confirmed";
+                        : "Fine details unavailable";
 
               return (
               <div
