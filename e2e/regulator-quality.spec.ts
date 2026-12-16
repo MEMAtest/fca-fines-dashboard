@@ -1,6 +1,40 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const widths = [320, 375, 390, 768, 1024, 1280, 1440];
+
+test("Year, Add year, sort and pagination use one scope across the register and cards", async ({ page }) => {
+  const scope = (url: string) => new URL(url).searchParams;
+  const count = (url: string) => scope(url).get("year") === "2023" ? 30 : 80;
+  await page.route("**/api/site/unified/search**", route => {
+    const url = route.request().url(), params = scope(url);
+    const offset = Number(params.get("offset")), total = count(url);
+    const results = Array.from({ length: Math.min(Number(params.get("limit")), total - offset) }, (_, index) => ({
+      id: String(offset + index), regulator: "FCA", firm_individual: "Bank " + (offset + index),
+      date_issued: "2023-03-01", year_issued: 2023, month_issued: 3, amount_gbp: 20,
+    }));
+    return route.fulfill({ json: { results, pagination: { total, offset } } });
+  });
+  await page.route("**/api/unified/overview**", route => route.fulfill({ json: {
+    metrics: { count: count(route.request().url()), total: count(route.request().url()) * 20, median: 20, largest: 20 },
+    yearly: [], themes: [], sectors: [], firms: [], monthly: [], regulators: [],
+  }}));
+  await page.goto("/regulators/fca/actions");
+  const actions = page.locator(".workspace-kpi strong").nth(1);
+  await page.getByRole("combobox", { name:"Year", exact:true }).selectOption("2023");
+  await expect(actions).toHaveText("30");
+  await page.getByLabel("Add year").selectOption("2024");
+  await expect(actions).toHaveText("80");
+  await expect(page.locator(".workspace-table tbody tr")).toHaveCount(50);
+  await page.getByRole("button", {name:"Next 50"}).click();
+  await expect(page.locator(".workspace-table tbody tr").first()).toContainText("Bank 50");
+  const sorted = page.waitForRequest(r => scope(r.url()).get("sortBy") === "amount_gbp");
+  await page.getByRole("button", {name:"Sort by Fine",exact:true}).click();
+  const params = scope((await sorted).url());
+  expect(params.get("year")).toBe("2023,2024");
+  expect(Number(params.get("offset"))).toBe(0);
+  expect(params.get("order")).toBe("desc");
+  await expect(actions).toHaveText("80");
+});
 const internalCopy = /last verified|coverage confidence|machine[ -]readable|verified entry points|production gates|source validation pipeline/i;
 
 // Deliberately exercise legacy aggregates which return zero and a named

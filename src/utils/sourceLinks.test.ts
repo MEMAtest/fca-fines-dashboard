@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { deriveSourceLinkStatus } from "./sourceLinks.js";
+import { deriveSourceLinkStatus, getBestRecordSourceUrl, getRecordSourceStatus } from "./sourceLinks.js";
+
+it("maps only the legacy Sanne link to the official case statement without upgrading status", () => {
+  const record = { regulator: "JFSC", detail_url: "https://www.jerseyfsc.org/news-and-events/jfsc-enforces-first-financial-penalty-on-local-firm/", source_link_status: "official_unverified" as const };
+  expect(getBestRecordSourceUrl(record)).toBe("https://www.jerseyfsc.org/news-and-events/sanne-fiduciary-services-limited-sfsl/");
+  expect(getRecordSourceStatus(record)).toBe("official_unverified");
+  expect(getBestRecordSourceUrl({ ...record, detail_url: "https://www.jerseyfsc.org/news-and-events/other/" })).toBe("https://www.jerseyfsc.org/news-and-events/other/");
+});
 
 describe("deriveSourceLinkStatus", () => {
   it("does not infer verification from URL shape alone", () => {

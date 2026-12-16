@@ -8,6 +8,7 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import postgres from 'postgres';
+import { currentNoticeUrl } from '../../src/utils/sourceLinks.js';
 import { buildServerlessPostgresOptions, resolveConnectionString } from '../../server/db.js';
 import {
   buildFcaFineCasePath,
@@ -540,7 +541,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       FROM ${controlCaseSource}
       ${controlMatchesJoin}
       ${whereClause}
-      ORDER BY ${sortColumn} ${sortOrder}, canonical_case_id ASC, id ASC
+      ORDER BY ${sortColumn} ${sortOrder} NULLS LAST, canonical_case_id ASC, id ASC
       LIMIT $${paginationParamIndex}
       OFFSET $${paginationParamIndex + 1}
     `;
@@ -594,6 +595,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
       return {
         ...row,
+        notice_url: currentNoticeUrl(row.notice_url),
+        source_url: currentNoticeUrl(row.source_url),
         control_matches: (Array.isArray(row.control_matches) ? row.control_matches : []).flatMap((match: any) => {
           const label = CONTROL_DEFINITIONS.find((definition) => definition.code === match.code)?.label ?? match.code;
           const common = { ...match, label, matchedConcept: match.code };

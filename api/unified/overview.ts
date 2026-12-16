@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import postgres from "postgres";
+import { currentNoticeUrl } from "../../src/utils/sourceLinks.js";
 import { buildServerlessPostgresOptions, resolveConnectionString } from "../../server/db.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 import { enforcementOutcomePredicate } from "../../server/services/enforcementOutcomeSql.js";
@@ -128,7 +129,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ],
       availableThemes: Array.isArray(filterFacets?.[0]?.themes) ? filterFacets[0].themes.map(String) : [],
       availableSectors: Array.isArray(filterFacets?.[0]?.sectors) ? filterFacets[0].sectors.map(String) : [],
-      largestActions,
+      largestActions: largestActions.map(row => ({
+        ...row, notice_url: currentNoticeUrl(row.notice_url), source_url: currentNoticeUrl(row.source_url),
+      })),
       filters: {
         regulator: regulator ? regulator.split(",").map((value) => value.trim()).filter(Boolean) : null,
         country: country || null,
