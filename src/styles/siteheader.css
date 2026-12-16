@@ -389,8 +389,18 @@
   text-overflow: ellipsis;
 }
 
-/* Hide the solid search CTA once the nav row gets tight; the icon button
+@media (max-width: 380px) {
+  /* Explorer stays in the menu. Reserve room for Ask and the menu button
+     even with wide fallback fonts on compact phones. */
+  .site-header__actions .site-header__icon-btn {display:none}
+  .site-header__actions .site-header__search-btn {max-width:52px;justify-content:center}
+}
+/* Keep Ask compact once the nav row gets tight; the Explorer menu link
    still gives one-tap access to the search page at every width. */
+@media (max-width:1280px){
+  .site-header__actions .site-header__search-btn {display:inline-flex;padding:8px 12px;}
+  .site-header__actions .site-header__search-btn svg,.ask-header-long{display:none}
+}
 @media (max-width: 1280px) {
   .site-header__search-btn {
     display: none;
