@@ -4,6 +4,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { OffshoreCentres } from "./countryHub/OffshoreCentres.js";
 import { downloadCsvFile } from "../utils/csvFile.js";
 import {
   Link,
@@ -612,7 +613,8 @@ function GlobalIndex() {
           perception are shown as useful context but do not change the score.{" "}
           <Link to="/countries/methodology">How scores are calculated →</Link>
           {" · "}
-          <Link to="/countries/changes">See what changed →</Link>
+          <Link to="/countries/changes">See what changed →</Link>{" · "}
+          <Link to="/countries?view=offshore">Compare offshore financial centres →</Link>
         </p>
       </header>
 
@@ -944,7 +946,8 @@ function GlobalIndex() {
 }
 
 export function Countries() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  if (pathname === "/countries" && new URLSearchParams(search).get("view") === "offshore") return <OffshoreCentres />;
   return pathname.endsWith("/fatf-grey-list") ? <FatfList /> : <GlobalIndex />;
 }
 

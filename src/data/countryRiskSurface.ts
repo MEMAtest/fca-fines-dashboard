@@ -24,6 +24,7 @@ import {
 } from "./countryRiskSources.js";
 import {
   EU_TAX_LIST_REVIEWED,
+  EU_TAX_LIST_RETRIEVED,
   EU_TAX_LIST_SOURCE_URL,
   isEuTaxListed,
 } from "./euTaxList.js";
@@ -176,7 +177,7 @@ function contextualSignalsFor(iso2: string): CountryRiskContextSignal[] {
       value: euTaxListed ? "Listed in Annex I" : "Not listed in Annex I",
       scored: false,
       effectiveAt: EU_TAX_LIST_REVIEWED,
-      retrievedAt: EU_TAX_LIST_REVIEWED,
+      retrievedAt: EU_TAX_LIST_RETRIEVED,
       sourceUrl: EU_TAX_LIST_SOURCE_URL,
       licence: null,
       whyContextOnly: "Tax-cooperation status is shown as a separate exposure signal and is not silently added to the public score.",

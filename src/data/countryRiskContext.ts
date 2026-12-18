@@ -25,6 +25,7 @@ import {
 } from "./beneficialOwnershipRegisterData.js";
 import {
   EU_TAX_LIST_REVIEWED,
+  EU_TAX_LIST_RETRIEVED,
   EU_TAX_LIST_SOURCE_URL,
   isEuTaxListed,
 } from "./euTaxList.js";
@@ -186,7 +187,7 @@ function contextForFactor(iso2: string, factor: CountryRiskContextFactor): Count
       availability: "available",
       scored: false,
       value: { kind: "categorical", label: listed ? "EU Annex I listed" : "Not listed in EU Annex I", raw: listed ? "listed" : "not-listed", direction: "descriptive" },
-      source: { provider: "Council of the European Union", url: EU_TAX_LIST_SOURCE_URL, licence: null, effectiveAt: EU_TAX_LIST_REVIEWED, retrievedAt: EU_TAX_LIST_REVIEWED },
+      source: { provider: "Council of the European Union", url: EU_TAX_LIST_SOURCE_URL, licence: null, effectiveAt: EU_TAX_LIST_REVIEWED, retrievedAt: EU_TAX_LIST_RETRIEVED },
       sourceCandidates: SOURCE_CANDIDATES[factor],
       interpretation: meta.interpretation,
       limitation: meta.limitation,

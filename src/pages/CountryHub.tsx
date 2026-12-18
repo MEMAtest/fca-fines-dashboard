@@ -14,6 +14,7 @@ import { HeaderSection } from "./countryHub/HeaderSection.js";
 import { DecisionFoldIntro } from "./countryHub/DecisionFoldIntro.js";
 import { AnalysisFold } from "./countryHub/AnalysisFold.js";
 import { RailSection } from "./countryHub/RailSection.js";
+import { EnforcementSources, sources } from "./countryHub/EnforcementSources.js";
 
 export function CountryHub() {
   const { slug } = useParams<{ slug: string }>();
@@ -92,6 +93,7 @@ export function CountryHub() {
           wraps. */}
       <div className="cx-ws__topbar">
         <div className="cx-ws__actions">
+          {sources.has(country.iso2) && <a className="cx-btn" href="#local-enforcement">View enforcement records ↓</a>}
           <Link className="cx-btn" to={`/countries/${countrySlug(country)}/decision-pack`}>
             <ClipboardCheck size={14} aria-hidden="true" /> Build decision pack
           </Link>
@@ -130,6 +132,7 @@ export function CountryHub() {
         </aside>
       </div>
 
+      <EnforcementSources iso2={country.iso2} />
       <div className="cx-ws__footer">
         <span data-print-asof={formatDate(view.lastPlenary)}>
           FATF status as of {formatDate(view.lastPlenary)} plenary:{" "}

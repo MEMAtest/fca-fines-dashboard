@@ -9,11 +9,8 @@ import {
 } from "./euTaxList.js";
 
 describe("EU list of non-cooperative jurisdictions (Annex I)", () => {
-  it("holds the 10 jurisdictions from the 17 Feb 2026 Council update", () => {
-    // Council wording (17 Feb 2026): American Samoa, Anguilla, Guam, Palau,
-    // Panama, the Russian Federation, Turks and Caicos, US Virgin Islands,
-    // Vanuatu and Viet Nam.
-    expect(EU_TAX_LIST.length).toBe(10);
+  it("holds the 8 jurisdictions from the 9 October 2026 Council update", () => {
+    expect(euTaxListedIso2()).toEqual(["AS","AI","GU","PW","RU","TC","VI","VU"]);
   });
 
   it("resolves every listed ISO2 against countries.ts", () => {
@@ -24,10 +21,9 @@ describe("EU list of non-cooperative jurisdictions (Annex I)", () => {
   });
 
   it("spot-checks known listed jurisdictions (verified against the Council list)", () => {
-    // Panama and Russia ARE on the tax blacklist per the 17 Feb 2026 update.
-    expect(isEuTaxListed("PA")).toBe(true); // Panama
+    expect(isEuTaxListed("PA")).toBe(false);
     expect(isEuTaxListed("RU")).toBe(true); // Russia
-    expect(isEuTaxListed("VN")).toBe(true); // Vietnam (added Feb 2026)
+    expect(isEuTaxListed("VN")).toBe(false);
     expect(isEuTaxListed("TC")).toBe(true); // Turks and Caicos (added Feb 2026)
     expect(isEuTaxListed("VU")).toBe(true); // Vanuatu
   });
@@ -44,7 +40,7 @@ describe("EU list of non-cooperative jurisdictions (Annex I)", () => {
   });
 
   it("is case-insensitive on the ISO2 lookup", () => {
-    expect(isEuTaxListed("pa")).toBe(true);
+    expect(isEuTaxListed("pa")).toBe(false);
     expect(isEuTaxListed("ru")).toBe(true);
   });
 
