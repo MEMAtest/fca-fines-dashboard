@@ -54,8 +54,8 @@ describe("country changes surface", () => {
     // Long-listed jurisdictions re-confirmed by the Council are NOT changes:
     // e.g. Russia (listed 2023) must not appear as a dated per-country event.
     expect(country.some((e) => e.iso2 === "RU")).toBe(false);
-    expect(country.some((e) => e.iso2 === "VN" && /added/.test(e.title))).toBe(true);
-    expect(country.some((e) => e.iso2 === "TT" && /removed/.test(e.title))).toBe(true);
+    expect(country.some((e) => e.iso2 === "VN" && /removed/.test(e.title))).toBe(true);
+    expect(country.some((e) => e.iso2 === "PA" && /removed/.test(e.title))).toBe(true);
   });
 
   it("excludes coarse dataset-review events from the feed (they are not changes)", () => {

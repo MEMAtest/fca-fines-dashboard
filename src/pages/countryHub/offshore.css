@@ -1,0 +1,24 @@
+.ofc {max-width:1240px;margin:auto;padding:clamp(16px,3vw,40px);color:#123044;line-height:1.55;overflow-wrap:anywhere}
+.ofc a {color:#006651;font-weight:650;text-underline-offset:3px}
+.ofc header {background:linear-gradient(120deg,#092638,#075849);color:white;border-radius:18px;margin:16px 0;padding:clamp(18px,3vw,36px)}
+.ofc header h1 {font:700 clamp(1.7rem,4vw,2.8rem) Georgia,serif;margin:0;color:white}
+.ofc header p {max-width:70ch;color:#def5ee;margin-bottom:0}
+.ofc-tools,.ofc fieldset,.ofc footer {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0;border:none;margin:16px 0;min-width:0}
+.ofc legend {padding:0;margin-bottom:8px;font-weight:bold}
+.ofc button,.ofc select {min-height:44px;max-width:100%;padding:8px 12px;border:1px solid #b4d1ca;background:white;color:#005945;border-radius:10px;font:inherit;cursor:pointer}
+.ofc button[aria-pressed=true],.ofc-tools button {background:#006651;color:white}
+.ofc-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.ofc article {display:flex;flex-direction:column;min-width:0;background:white;border:1px solid #cbdedb;border-radius:16px;padding:18px;box-shadow:0 4px 14px #1230440a}
+.ofc article:first-child {border-top:4px solid #007759}
+.ofc article h2 {font:700 1.35rem Georgia,serif;margin:0}
+.ofc dl {margin:16px 0}
+.ofc dt {border-top:1px solid #e3edeb;color:#465d64;font-size:.85rem;padding-top:6px}
+.ofc dd {margin:0 0 6px;font-weight:650}
+.ofc footer {margin:auto 0 0;background:none;justify-content:space-between;font-size:.92rem}
+@media print {
+  .ofc .ofc-tools,.ofc fieldset,.ofc footer,.ofc>a {display:none}
+  .ofc header,.ofc header h1,.ofc header p {background:white;color:black;padding:0}
+  .ofc-grid {display:block}
+  .ofc article {break-inside:avoid;margin-bottom:8px;box-shadow:none;font-size:10pt}
+  .ofc article a[href^="https"]::after {content:" " attr(href);font-weight:normal}
+}
