@@ -7,6 +7,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { fetchUnifiedSearch, type UnifiedSearchResponse } from "../api.js";
+import { parseBreachCategories } from "../utils/breachCategories.js";
 import type { FineRecord, StatsResponse } from "../types.js";
 import { getRecordSourceStatus } from "../utils/sourceLinks.js";
 import { cleanDisplayText } from "../utils/firmName.js";
@@ -47,30 +48,6 @@ function toNumber(value: unknown): number {
 
 function toInteger(value: unknown): number {
   return Math.trunc(toNumber(value));
-}
-
-function parseBreachCategories(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return value.filter(
-      (entry): entry is string => typeof entry === "string" && entry.length > 0,
-    );
-  }
-
-  if (typeof value === "string") {
-    try {
-      const parsed = JSON.parse(value);
-      if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (entry): entry is string =>
-            typeof entry === "string" && entry.length > 0,
-        );
-      }
-    } catch {
-      return value ? [value] : [];
-    }
-  }
-
-  return [];
 }
 
 // Transform unified API response to match FineRecord interface

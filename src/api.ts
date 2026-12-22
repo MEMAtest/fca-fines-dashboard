@@ -1,3 +1,4 @@
+import { parseBreachCategories } from "./utils/breachCategories.js";
 import { siteFetch } from "./utils/siteFetch.js";
 import type {
   BreachResponse,
@@ -348,7 +349,9 @@ export function fetchSearchCorrection(params: {
   });
 }
 
-export function fetchUnifiedSearch(params: UnifiedSearchParams = {}) {
+export async function fetchUnifiedSearch(
+  params: UnifiedSearchParams = {},
+): Promise<UnifiedSearchResponse> {
   const queryParams = new URLSearchParams();
 
   if (params.q?.trim()) queryParams.set("q", params.q.trim());
@@ -396,9 +399,17 @@ export function fetchUnifiedSearch(params: UnifiedSearchParams = {}) {
 
   const queryString = queryParams.toString();
   const path = `/api/site/unified/search${queryString ? `?${queryString}` : ""}`;
-  return params.signal
-    ? fetchJSON<UnifiedSearchResponse>(path, { signal: params.signal })
-    : fetchCachedPublicRead<UnifiedSearchResponse>(path);
+  const response = params.signal
+    ? await fetchJSON<UnifiedSearchResponse>(path, { signal: params.signal })
+    : await fetchCachedPublicRead<UnifiedSearchResponse>(path);
+  if (!Array.isArray(response.results)) return response;
+  return {
+    ...response,
+    results: response.results.map((record) => ({
+      ...record,
+      breach_categories: parseBreachCategories(record.breach_categories),
+    })),
+  };
 }
 
 export function fetchUnifiedStats(year?: number, currency = "GBP") {
