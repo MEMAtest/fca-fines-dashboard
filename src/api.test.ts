@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchSearchCorrection, fetchUnifiedOverview, fetchUnifiedSearch } from "./api.js";
+import { buildMonthlyFineInsights } from "./utils/monthlyFineInsights.js";
 
 // Token handling is covered in siteFetch.test.ts; here only the request shape matters.
 vi.mock("./utils/siteFetch.js", () => ({
@@ -68,6 +69,26 @@ describe("public aggregate request sharing", () => {
     expect(url.searchParams.get("q")).toBe("natwest");
     expect(url.searchParams.get("control")).toBe("AML_CASH_CONTROLS,CDD_KYC");
     expect(url.searchParams.get("finesOnly")).toBe("1");
+  });
+
+  it("turns breach categories stored as text into a list, so the homepage can read them", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        results: [
+          { id: "1", amount_gbp: 10, breach_type: "Other", breach_categories: '["AML","PRINCIPLES"]' },
+          { id: "2", amount_gbp: 5, breach_type: "AML", breach_categories: ["AML"] },
+          { id: "3", amount_gbp: 1, breach_type: "AML", breach_categories: null },
+          { id: "4", amount_gbp: 1, breach_type: "AML", breach_categories: "FRAUD" },
+        ],
+        pagination: { total: 4 },
+      }),
+    }));
+
+    const { results } = await fetchUnifiedSearch({ q: "stored-as-text" });
+
+    expect(results.map((record) => record.breach_categories)).toEqual([["AML", "PRINCIPLES"], ["AML"], [], ["FRAUD"]]);
+    expect(() => buildMonthlyFineInsights(results)).not.toThrow();
   });
 
   it("keeps abortable comparison searches private to the caller", async () => {
