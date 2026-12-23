@@ -14,6 +14,7 @@ import {
   parseMonthNameDate,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
+import { UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
 
 const CSSF_BASE_URL = "https://www.cssf.lu";
 const CSSF_SEARCH_URL = "https://www.cssf.lu/en/search/sanction";
@@ -137,6 +138,33 @@ export function extractCssfFirm(subtitle: string) {
   return null;
 }
 
+const CSSF_ENTITY_CLASS =
+  /^the (?:credit institution|investment firm|(?:alternative )?investment fund manager|electronic money institution|payment institution|(?:specialised|support) PFS|réviseur d[’']entreprises agréé(?: \([^)]*\))?,?) +/i;
+const CSSF_COUNTED_CLASS = /^(two|three|four|five|six|seven|eight|nine|ten) +(.+)$/i;
+
+/**
+ * Party to display, from the value extractCssfFirm returns (which stays the
+ * content-hash identity). CSSF writes "the <class of entity> <name>" for named
+ * parties and "a <class of entity>" or "three <class>" when it names nobody.
+ */
+export function cssfParty(extracted: string): { name: string; unnamed: boolean } {
+  // Register history ("(formerly ...)", "(deleted ...)") is not part of the name.
+  const value = normalizeWhitespace(extracted).replace(/ *\((?:formerly|deleted) .*\)$/i, "");
+  if (value.startsWith("Unnamed ")) return { name: value, unnamed: true };
+
+  if (CSSF_ENTITY_CLASS.test(value)) {
+    return { name: value.replace(CSSF_ENTITY_CLASS, ""), unnamed: false };
+  }
+
+  const describe = (text: string) =>
+    normalizeWhitespace(text.replace(/[“”"]/g, "").replace(/\.$/, ""));
+  const counted = value.match(CSSF_COUNTED_CLASS);
+  if (counted) return { name: `Unnamed ${describe(counted[2])} (${counted[1].toLowerCase()})`, unnamed: true };
+  const classOnly = value.match(/^(?:an?|the(?= members\b)) +([a-zé].*)$/);
+  if (classOnly) return { name: `Unnamed ${describe(classOnly[1])}`, unnamed: true };
+  return { name: value, unnamed: false };
+}
+
 function categorizeCssfRecord(text: string) {
   const normalized = text.toLowerCase();
   const categories: string[] = [];
@@ -182,9 +210,9 @@ async function enrichCssfEntry(entry: CssfSearchEntry) {
   const detailHtml = await fetchText(entry.detailUrl, { timeout: 120_000 });
   const detail = parseCssfDetailHtml(detailHtml, entry.detailUrl);
   const dateIssued = extractCssfDate(detail.title || entry.title);
-  const firmIndividual = extractCssfFirm(detail.subtitle);
+  const extractedFirm = extractCssfFirm(detail.subtitle);
 
-  if (!dateIssued || !firmIndividual) {
+  if (!dateIssued || !extractedFirm) {
     throw new Error(`Unable to parse CSSF detail entry: ${entry.detailUrl}`);
   }
 
@@ -217,13 +245,16 @@ async function enrichCssfEntry(entry: CssfSearchEntry) {
   const legacyAmountIdentity =
     legacyExtracted !== null && legacyExtracted >= 1_000 ? legacyExtracted : null;
 
+  const party = cssfParty(extractedFirm);
+
   return buildEuFineRecord({
     regulator: "CSSF",
     regulatorFullName: "Commission de Surveillance du Secteur Financier",
     countryCode: "LU",
     countryName: "Luxembourg",
-    firmIndividual,
-    firmCategory: "Financial Institution",
+    firmIndividual: party.name,
+    identityFirm: extractedFirm,
+    firmCategory: party.unnamed ? UNNAMED_PARTY_CATEGORY : "Financial Institution",
     amount,
     legacyAmountIdentity,
     currency: "EUR",
