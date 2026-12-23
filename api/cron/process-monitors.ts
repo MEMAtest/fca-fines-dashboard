@@ -5,13 +5,15 @@ import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
 import { getSqlClient, type SqlClient } from "../../server/db.js";
 import { enqueueDigestItem } from "../../server/services/emailDigest.js";
 import { FIRST_SEEN_CTE_DEFINITION, freshRowCondition, freshWindowDays } from "../../server/services/freshRows.js";
-import { monitorResultsFragment, monitorSmokeEmail } from "../../server/services/emailTemplates/alerts.js";
+import { countryWatchFragment, monitorResultsFragment, monitorSmokeEmail } from "../../server/services/emailTemplates/alerts.js";
+import { resolvePageWatch, type PageWatch } from "../../src/data/pageWatch.js";
+import { countrySnapshot, nextBaseline, snapshotChanges, type CountrySnapshot } from "../../src/data/countryWatchSnapshot.js";
 
 interface MonitorRow extends Record<string, unknown> {
   id: string;
   email: string;
   label: string;
-  scope: { path?: string } | string;
+  scope: { path?: string; baseline?: Record<string, CountrySnapshot> } | string;
   frequency: "daily" | "weekly" | "monthly";
   management_token: string;
   last_run_at: string | null;
@@ -145,6 +147,67 @@ async function queueMonitorEmail(sql: SqlClient, monitor: MonitorRow, results: A
   return queued?.id ? String(queued.id) : null;
 }
 
+/**
+ * Compare the watched country pages with what the watcher was last told. The
+ * first run after confirmation only records today's answers.
+ */
+export function countryWatchResult(watch: PageWatch, baseline: Record<string, CountrySnapshot> | undefined) {
+  const next: Record<string, CountrySnapshot> = {};
+  const changes = watch.countries.flatMap((country) => {
+    const today = countrySnapshot(country);
+    const before = baseline?.[country.iso2];
+    next[country.iso2] = before ? nextBaseline(before, today) : today;
+    return before ? snapshotChanges(country.name, before, today) : [];
+  });
+  return { changes, baseline: next, first: !baseline };
+}
+
+async function processCountryWatch(sql: SqlClient, monitor: MonitorRow, watch: PageWatch) {
+  const scope = typeof monitor.scope === "string" ? JSON.parse(monitor.scope) : monitor.scope;
+  const result = countryWatchResult(watch, scope.baseline);
+  let messageId: string | null = null;
+  if (result.changes.length) {
+    const manageUrl = `${BASE_URL}/monitor?token=${encodeURIComponent(monitor.management_token)}`;
+    const fragment = countryWatchFragment({
+      label: watch.label,
+      changes: result.changes,
+      pageUrl: `${BASE_URL}${watch.path}`,
+      manageUrl,
+      unsubscribeUrl: `${manageUrl}&action=unsubscribe`,
+    });
+    const [first] = result.changes;
+    const queued = await enqueueDigestItem(sql, {
+      recipient: monitor.email,
+      audience: "customer",
+      cadence: monitor.frequency,
+      category: "country-watch",
+      fingerprint: `${monitor.id}:${result.changes.map((change) => `${change.country}|${change.what}|${change.after}`).join(";")}`.slice(0, 500),
+      subject: result.changes.length === 1 ? `${first.country}: ${first.what} changed` : `${watch.label}: ${result.changes.length} changes`,
+      html: fragment.html,
+      text: fragment.text,
+    });
+    messageId = queued?.id ? String(queued.id) : null;
+    await sql(
+      `INSERT INTO public.monitor_delivery_log (monitor_id, delivery_kind, delivery_status, provider, message_id)
+       VALUES ($1::uuid, 'notification', 'queued', 'digest_outbox', $2)`,
+      [monitor.id, messageId],
+    );
+  }
+  const notified = result.changes.length > 0;
+  await sql(
+    `UPDATE public.monitor_profiles
+     SET scope = jsonb_set(scope, '{baseline}', $2::text::jsonb), last_run_at = now(), new_item_count = $3,
+         baseline_established_at = COALESCE(baseline_established_at, now()),
+         last_notified_at = CASE WHEN $4::boolean THEN now() ELSE last_notified_at END,
+         last_notification_message_id = CASE WHEN $4::boolean THEN $5 ELSE last_notification_message_id END,
+         last_delivery_status = CASE WHEN $4::boolean THEN 'notification_queued' WHEN $6::boolean THEN 'baseline_set' ELSE last_delivery_status END,
+         last_error = NULL, updated_at = now()
+     WHERE id = $1::uuid`,
+    [monitor.id, JSON.stringify(result.baseline), result.changes.length, notified, messageId, result.first],
+  );
+  return notified;
+}
+
 export function buildMonitorSmokeMessage(monitor: Pick<MonitorRow, "label"> & { email?: string }) {
   const { subject, html, text } = monitorSmokeEmail({ label: monitor.label, recipient: monitor.email });
   return { subject, text, html };
@@ -232,8 +295,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
      FROM public.monitor_profiles
      WHERE status = 'active'
        AND (last_run_at IS NULL
-         OR (frequency = 'daily' AND last_run_at <= now() - interval '1 day')
-         OR (frequency = 'weekly' AND last_run_at <= now() - interval '7 days')
+         OR (frequency = 'daily' AND last_run_at <= now() - interval '20 hours')
+         OR (frequency = 'weekly' AND last_run_at <= now() - interval '6 days 20 hours')
          OR (frequency = 'monthly' AND last_run_at <= now() - interval '1 month'))
      ORDER BY last_run_at ASC NULLS FIRST LIMIT 100`,
   ) as MonitorRow[];
@@ -242,6 +305,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let failed = 0;
   for (const monitor of monitors) {
     try {
+      const scope = typeof monitor.scope === "string" ? JSON.parse(monitor.scope) : monitor.scope;
+      const watch = resolvePageWatch(typeof scope?.path === "string" ? scope.path : "");
+      if (watch?.countries.length) {
+        if (await processCountryWatch(sql, monitor, watch)) notified += 1;
+        continue;
+      }
       const results = await loadMonitorResults(sql, monitor);
       let messageId: string | null = null;
       if (monitor.last_run_at && results.newCount > 0) {

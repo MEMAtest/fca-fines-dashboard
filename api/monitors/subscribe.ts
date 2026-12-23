@@ -5,6 +5,7 @@ import { getSqlClient } from "../../server/db.js";
 import { monitorVerificationEmail } from "../../server/services/emailTemplates/account.js";
 import { recordProductFunnelEvent } from "../../server/services/productFunnel.js";
 import { buildProductFunnelEvent } from "../../src/utils/productAnalyticsContract.js";
+import { resolvePageWatch } from "../../src/data/pageWatch.js";
 
 const sql = getSqlClient();
 const ses = new SESClient({
@@ -22,7 +23,7 @@ function stableScope(value: unknown) {
   const scope = value as Record<string, unknown>;
   const path = typeof scope.path === "string" ? scope.path : "";
   if (!path.startsWith("/") || path.startsWith("//") || path.length > 1000) return null;
-  return { ...scope, path };
+  return { path };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -31,9 +32,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const body = req.body as Record<string, unknown>;
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    const label = typeof body.label === "string" ? body.label.trim().slice(0, 100) : "";
-    const frequency = ["daily", "weekly", "monthly"].includes(String(body.frequency)) ? String(body.frequency) : "weekly";
-    const scope = stableScope(body.scope);
+    const requestedScope = stableScope(body.scope);
+    // "Email me when this changes" on a page: the page address decides the name,
+    // the timing and the promise, so the email cannot say anything else.
+    const watch = body.kind === "page_watch" && requestedScope ? resolvePageWatch(requestedScope.path) : null;
+    if (body.kind === "page_watch" && !watch) return res.status(400).json({ error: "This page cannot be watched" });
+    const label = watch?.label ?? (typeof body.label === "string" ? body.label.trim().slice(0, 100) : "");
+    const frequency = watch?.frequency ?? (["daily", "weekly", "monthly"].includes(String(body.frequency)) ? String(body.frequency) : "weekly");
+    const scope = watch ? { path: watch.path } : requestedScope;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "A valid email is required" });
     if (!label) return res.status(400).json({ error: "A monitor name is required" });
     if (!scope) return res.status(400).json({ error: "A valid workspace scope is required" });
@@ -58,12 +64,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       )
       ON CONFLICT (email, scope_hash) DO UPDATE SET
         label = EXCLUDED.label,
-        scope = EXCLUDED.scope,
+        scope = CASE WHEN monitor_profiles.status = 'active' THEN monitor_profiles.scope ELSE EXCLUDED.scope END,
         frequency = EXCLUDED.frequency,
-        status = 'pending',
+        -- Anyone can type an address here, so asking again never switches off a
+        -- monitor its owner has already confirmed.
+        status = CASE WHEN monitor_profiles.status = 'active' THEN 'active' ELSE 'pending' END,
         verification_token = EXCLUDED.verification_token,
         verification_expires_at = EXCLUDED.verification_expires_at,
-        management_token = EXCLUDED.management_token,
         verification_message_id = NULL,
         verification_sent_at = NULL,
         last_delivery_status = 'none',
@@ -73,7 +80,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     monitorId = String(monitor.id);
 
     const verifyUrl = `${BASE_URL}/api/monitors/verify/${verificationToken}`;
-    const built = monitorVerificationEmail({ verifyUrl, label, frequency, recipient: email });
+    const built = monitorVerificationEmail({ verifyUrl, label, frequency, recipient: email, promise: watch?.promise });
     try {
       const delivery = await ses.send(new SendEmailCommand({
         Source: FROM_EMAIL,
@@ -103,7 +110,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         )
       `;
       const funnelEvent = buildProductFunnelEvent("monitor_submitted", {
-        surface: "monitor_modal",
+        surface: watch ? `watch_${watch.kind}` : "monitor_modal",
         frequency,
       }, randomUUID());
       if (funnelEvent) void recordProductFunnelEvent(funnelEvent, sql).catch(() => undefined);

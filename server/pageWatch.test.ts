@@ -1,0 +1,95 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { sql, send, enqueue } = vi.hoisted(() => ({
+  sql: vi.fn(async (..._args: unknown[]): Promise<unknown[]> => []),
+  send: vi.fn(async (_command: { input: any }) => ({ MessageId: "m-1" })),
+  enqueue: vi.fn(async (..._args: unknown[]) => ({ id: 7 })),
+}));
+vi.mock("./db.js", () => ({ getSqlClient: () => sql }));
+vi.mock("./services/productFunnel.js", () => ({ recordProductFunnelEvent: vi.fn(async () => ({ recorded: true })) }));
+vi.mock("./services/emailDigest.js", async (original) => ({ ...(await original<object>()), enqueueDigestItem: enqueue }));
+vi.mock("@aws-sdk/client-ses", () => ({
+  SESClient: class { send = send; },
+  SendEmailCommand: class { constructor(public input: unknown) {} },
+}));
+
+import subscribe from "../api/monitors/subscribe.js";
+import processMonitors from "../api/cron/process-monitors.js";
+import { getCountryByIso2 } from "../src/data/countries.js";
+import { countrySnapshot } from "../src/data/countryWatchSnapshot.js";
+
+function response() {
+  const res: any = { statusCode: 0, body: null, status(code: number) { this.statusCode = code; return this; }, json(body: unknown) { this.body = body; return this; } };
+  return res;
+}
+/** The statement text, whether called as a tagged template or a function. */
+const text = (call: unknown[]) => Array.isArray(call[0]) ? (call[0] as string[]).join("?") : String(call[0]);
+
+beforeEach(() => {
+  process.env.AWS_ACCESS_KEY_ID = "x"; process.env.AWS_SECRET_ACCESS_KEY = "x"; process.env.CRON_SECRET = "s";
+  sql.mockReset(); send.mockClear(); enqueue.mockClear();
+});
+
+describe("email me when this changes", () => {
+  const request = async (body: object) => {
+    sql.mockImplementation(async (...call: unknown[]) => text(call).includes("RETURNING id::text") ? [{ id: "1" }] : [{ count: 0 }]);
+    const res = response();
+    await subscribe({ method: "POST", body } as any, res);
+    return res;
+  };
+
+  it("stores one address per page and sends a confirmation that states the promise", async () => {
+    const res = await request({ kind: "page_watch", email: "A@Example.com", label: "Spam text", scope: { path: "/countries/lebanon/?x=1", extra: "no" } });
+    expect(res.statusCode).toBe(200);
+    const insert = sql.mock.calls.find((call) => text(call).includes("INSERT INTO public.monitor_profiles"))!;
+    expect(insert).toContain("a@example.com");
+    expect(insert).toContain("Lebanon");
+    expect(insert).toContain('{"path":"/countries/lebanon"}');
+    expect(insert).not.toContain("Spam text");
+    expect(text(insert)).toContain("WHEN monitor_profiles.status = 'active' THEN 'active'");
+    expect(text(insert)).not.toContain("management_token = EXCLUDED");
+    const message = send.mock.calls[0][0].input.Message;
+    expect(message.Subject.Data).toBe("Confirm: email me when Lebanon changes");
+    expect(message.Body.Text.Data).toContain("email you only when Lebanon's FATF status");
+  });
+
+  it("refuses a page that cannot be watched and sends nothing", async () => {
+    const res = await request({ kind: "page_watch", email: "a@example.com", scope: { path: "/countries/atlantis" } });
+    expect(res.statusCode).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("the daily check on a watched country", () => {
+  const run = async (scope: object) => {
+    sql.mockImplementation(async (...call: unknown[]) => text(call).includes("WHERE status = 'active'")
+      ? [{ id: "m", email: "a@example.com", label: "Lebanon", scope, frequency: "daily", management_token: "tok", last_run_at: null }] : []);
+    const res = response();
+    await processMonitors({ method: "GET", query: {}, headers: { authorization: "Bearer s" } } as any, res);
+    const update = sql.mock.calls.find((call) => text(call).includes("'{baseline}'"))!;
+    return { res, saved: JSON.parse((update[1] as string[])[1]) };
+  };
+  const today = countrySnapshot(getCountryByIso2("LB")!);
+
+  it("records today's answers first and sends nothing", async () => {
+    const { res, saved } = await run({ path: "/countries/lebanon" });
+    expect(res.body).toMatchObject({ processed: 1, notified: 0, failed: 0 });
+    expect(saved.LB).toEqual(today);
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the page says the same thing", async () => {
+    expect((await run({ path: "/countries/lebanon", baseline: { LB: today } })).res.body.notified).toBe(0);
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
+  it("emails before and after about that country only, with a one-click unsubscribe", async () => {
+    const { res } = await run({ path: "/countries/lebanon", baseline: { LB: { ...today, fatf: "Not currently listed" } } });
+    expect(res.body.notified).toBe(1);
+    const item = enqueue.mock.calls[0][1] as any;
+    expect(item).toMatchObject({ recipient: "a@example.com", cadence: "daily", subject: "Lebanon: FATF status changed" });
+    expect(item.text).toContain("Previously: Not currently listed");
+    expect(item.html).toContain("action=unsubscribe");
+    expect(sql.mock.calls.some((call) => text(call).includes("all_regulatory_fines"))).toBe(false);
+  });
+});

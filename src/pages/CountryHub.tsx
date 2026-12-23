@@ -1,12 +1,14 @@
 import { siteFetch } from "../utils/siteFetch.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Bookmark, ClipboardCheck, Download, X } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Download, X } from "lucide-react";
 import { countrySlug, getCountryBySlug } from "../data/countries.js";
 import { FATF_SOURCE_URL } from "../data/fatfStatus.js";
 import { buildCountryView, formatDate } from "../data/countryView.js";
 
 import "../styles/country-hub.css";
+import "./countryHub/answers.css";
+import { PageWatchButton } from "../components/PageWatchCard.js";
 import { PrintButton } from "../components/PrintBrand.js";
 import { AttrCard, ImpactCard, PeersCard, SectCard } from "./countryHub/cards.js";
 import { buildHubModel, type HubModel } from "./countryHub/model.js";
@@ -23,7 +25,6 @@ export function CountryHub() {
     () => (country ? buildCountryView(country) : undefined),
     [country],
   );
-  const [watched, setWatched] = useState(false);
   const [zoomed, setZoomed] = useState<null | "attr" | "impact" | "sect" | "peers">(null);
   const [persistedScoreHistory, setPersistedScoreHistory] = useState<Array<{
     date: string;
@@ -76,7 +77,7 @@ export function CountryHub() {
   }
   const m: HubModel = {
     ...buildHubModel(country, view, slug, persistedScoreHistory),
-    country, view, slug, watched, setWatched, zoomed, setZoomed,
+    country, view, slug, zoomed, setZoomed,
   };
   const { statusHeading } = m;
 
@@ -101,14 +102,7 @@ export function CountryHub() {
             <Download size={14} /> API evidence exports
           </Link>
           <PrintButton />
-          <button
-            type="button"
-            className={`cx-btn${watched ? " cx-btn--on" : ""}`}
-            aria-pressed={watched}
-            onClick={() => setWatched((w) => !w)}
-          >
-            <Bookmark size={14} /> {watched ? "Watching" : "Watch"}
-          </button>
+          <PageWatchButton path={`/countries/${countrySlug(country)}`} />
         </div>
       </div>
 
