@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { extractFirmName, transformRecord } from "../scrapeAfm.js";
+import { afmArticleText, extractFineAmount, extractFirmName, isAfmMeasure, transformRecord } from "../scrapeAfm.js";
 import { validatePreparedRecords } from "../lib/runScraper.js";
 
 describe("AFM ingestion safety regression", () => {
@@ -70,5 +70,36 @@ describe("AFM ingestion safety regression", () => {
     expect(migration).toMatch(/eu_fines_amount_not_nan[\s\S]*CHECK \(amount IS NULL OR amount::text <> 'NaN'\) NOT VALID/);
     expect(migration).toContain("eu_fines_amount_eur_not_nan");
     expect(migration).toContain("eu_fines_amount_gbp_not_nan");
+  });
+});
+
+describe("AFM measures in the current RSS feed", () => {
+  const page = (name: string) =>
+    afmArticleText(readFileSync(resolve(process.cwd(), "scripts/scraper/__tests__/fixtures", name), "utf8"));
+  const base = "https://www.afm.nl/en/sector/actueel/2026";
+
+  it("keeps measures and drops policy news that merely contains a keyword", () => {
+    expect(isAfmMeasure("AFM imposes three orders for incremental penalty payments on Baran Audit", `${base}/dec/mr-lod-baran-audit`)).toBe(true);
+    expect(isAfmMeasure("€195.000 boete voor ‘finfluencer’", `${base}/nov/mr-van-den-brink`)).toBe(true);
+    expect(isAfmMeasure("Banken vanaf 2027 verplicht tot aanbieden zakelijke basisbetaalrekening", `${base}/dec/sb-basisbetaalrekening`)).toBe(false);
+    expect(isAfmMeasure("European Supervisory Authorities Working Towards More Consistent Enforcement", `${base}/nov/sb-europese-toezichthouders`)).toBe(false);
+  });
+
+  it("reads the party and the English-formatted total from a penalty-payment measure", () => {
+    const title = "AFM imposes three orders for incremental penalty payments on Baran Audit due to serious deficiencies";
+    const body = page("afm-baran-sample.html");
+    expect(extractFirmName(title, body)).toBe("Baran Audit");
+    expect(extractFineAmount(title, body)).toBe(500_000);
+  });
+
+  it("takes an unnamed headline's party from AFM's fine sentence", () => {
+    const title = "€195.000 boete voor ‘finfluencer’ wegens samenwerken met illegale vermogensbeheerder Grinta Invest";
+    const body = page("afm-finfluencer-sample.html");
+    expect(extractFirmName(title, body)).toBe("Van den Brink");
+    expect(extractFineAmount(title, body)).toBe(195_000);
+  });
+
+  it("leaves the name blank instead of using the headline", () => {
+    expect(extractFirmName("European Supervisory Authorities Working Towards More Consistent Enforcement", "")).toBe("");
   });
 });
