@@ -9,6 +9,7 @@ import {
 } from "../scrapeFise.js";
 import {
   extractFtdkFirm,
+  FTDK_FINE_PAGE_URL,
   parseFtdkDetailHtml,
   parseFtdkListConfig,
   parseFtdkListHtml,
@@ -129,6 +130,11 @@ describe("europe phase 2 scrapers", () => {
     expect(correctFiseSibling("Folksam Sak", "Folksam ömsesidig livförsäkring (Folksam Liv or the company) is insurer.")).toBe("Folksam Liv");
     expect(correctFiseSibling("Folksam Sak", "Folksam ömsesidig sakförsäkring (Folksam Sak or the company)")).toBe("Folksam Sak");
     expect(correctFiseSibling("Garantum Wealth Management PB", "Garantum Wealth Management PB AB (Garantum PB or the company)")).toBe("Garantum Wealth Management PB");
+  });
+
+  it("uses Finanstilsynet Denmark's current listing path", () => {
+    // The former /tilsyn/inspektion-og-afgoerelser path now answers 301.
+    expect(new URL(FTDK_FINE_PAGE_URL).pathname).toBe("/tilsyn/inspektionsredegoerelser-og-afgoerelser");
   });
 
   it("parses current FI archive wording for firm sanctions", () => {

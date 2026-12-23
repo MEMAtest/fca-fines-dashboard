@@ -17,7 +17,7 @@ import { assessEntityName, isUnnamedPartyName, unnamedParty, UNNAMED_PARTY_CATEG
 const FTDK_BASE_URL = "https://www.finanstilsynet.dk";
 const FTDK_FINE_FILTER_DATA =
   "W3sicXVlcnkiOiIiLCJtb250aHMiOltdLCJjYXRlZ29yaXphdGlvbnMiOlsiMWQ2Yzg3MTctOTczZS00N2FlLWEyM2EtNDM0YjAwOTM1MjM1Il0sImFkZGl0aW9uYWxGaWx0ZXJzIjp7fSwidGVtcGxhdGUiOiJBbGwiLCJzb3J0QnkiOiJkYXRlIiwicGFnZSI6MSwibW9kdWxlSWQiOiJuYV9hOWI5OGIyMS03NWYxLTRlMGUtOWViYy00MTYxYmEwNWQ3YTkifV0=";
-const FTDK_FINE_PAGE_URL = `${FTDK_BASE_URL}/tilsyn/inspektion-og-afgoerelser?categorizations=8156&data=${encodeURIComponent(FTDK_FINE_FILTER_DATA)}`;
+export const FTDK_FINE_PAGE_URL = `${FTDK_BASE_URL}/tilsyn/inspektionsredegoerelser-og-afgoerelser?categorizations=8156&data=${encodeURIComponent(FTDK_FINE_FILTER_DATA)}`;
 const FTDK_PAGE_SIZE = 10;
 const FTDK_REQUEST_TIMEOUT_MS = 60_000;
 
