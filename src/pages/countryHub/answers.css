@@ -14,3 +14,19 @@
   .cx-keyans--first .cx-keyans__col--wide:last-child .cx-keyans__sub { display: block; }
   .cx-ws__rail > .cx-card, .cx-ws__rail > .page-watch { flex-basis: 100%; }
 }
+
+/* One Watch button at a time: beside the name on a phone, in the action row otherwise. */
+.cx-title__watch { display: none; }
+@media (max-width: 640px) {
+  .cx-title__watch { display: block; margin-left: auto; }
+  .cx-title__watch .cx-btn { min-height: 40px; }
+  .cx-topbar__watch { display: none; }
+}
+
+/* Five activities: three then two, with no hole in the row. */
+.cx-open .cx-impact__driver { color: #64748b; }
+@media (min-width: 900px) {
+  .cx-open .cx-impact__rows { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cx-open .cx-impact__rows > li { grid-column: span 2; }
+  .cx-open .cx-impact__rows > li:nth-child(n + 4) { grid-column: span 3; }
+}

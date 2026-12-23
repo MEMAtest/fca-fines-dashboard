@@ -2,7 +2,9 @@ import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, CheckCircle2, Clock, CalendarDays, Globe2, Info, Scale, ShieldCheck } from "lucide-react";
 import { countryRiskV3BandLabel, COUNTRY_RISK_V3_PILLAR_PLAIN } from "../../data/countryRiskV3Presentation.js";
+import { countrySlug } from "../../data/countries.js";
 import { formatDate } from "../../data/countryView.js";
+import { PageWatchButton } from "../../components/PageWatchCard.js";
 import { unscoredStatusLabel, hasLegalStatus } from "../../data/unscoredStatus.js";
 import { PILLAR_ICON, CONSIDER_ICON, ordinal } from "./shared.js";
 import type { HubModel } from "./model.js";
@@ -31,6 +33,7 @@ export function HeaderSection({ m }: { m: HubModel }) {
                 {!country.unMember && country.parent ? " · dependent territory" : ""}
               </p>
             </div>
+            <span className="cx-title__watch"><PageWatchButton path={`/countries/${countrySlug(country)}`} /></span>
           </header>
 
           {/* ── Key answer: everything a reader needs, in the first screen ── */}

@@ -51,6 +51,10 @@ export function RailSection({ m }: { m: HubModel }) {
             </Link>
           </div>
 
+          <RecentDevCard m={m} />
+          <PeersCard m={m} />
+          <AttrCard m={m} />
+
           <details className="cx-fold cx-fold--rail">
             <summary className="cx-fold__summary">More evidence</summary>
             <div className="cx-fold__body">
@@ -129,10 +133,6 @@ export function RailSection({ m }: { m: HubModel }) {
             </Link>
           </div>
 
-          <RecentDevCard m={m} />
-
-          <AttrCard m={m} />
-
           <div className="cx-card cx-public-evidence">
             <span className="cx-card__eyebrow">
               <ShieldCheck size={12} /> Public evidence layer
@@ -168,7 +168,6 @@ export function RailSection({ m }: { m: HubModel }) {
             <p className="cx-card__note">{publicSurface.note}</p>
           </div>
 
-          <PeersCard m={m} />
             </div>
           </details>
     </>

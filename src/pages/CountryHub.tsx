@@ -102,7 +102,7 @@ export function CountryHub() {
             <Download size={14} /> API evidence exports
           </Link>
           <PrintButton />
-          <PageWatchButton path={`/countries/${countrySlug(country)}`} />
+          <span className="cx-topbar__watch"><PageWatchButton path={`/countries/${countrySlug(country)}`} /></span>
         </div>
       </div>
 
