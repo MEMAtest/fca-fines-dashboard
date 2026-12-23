@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { OWN_AUTOMATION_USER_AGENT } from '../server/services/ownAutomation.js';
 
 interface EvalCase {
   id: string;
@@ -77,7 +78,10 @@ export async function fetchSearchCase(
 ) {
   const url = `${baseUrl.replace(/\/$/, '')}/api/search?q=${encodeURIComponent(testCase.query)}`;
   try {
-    const response = await request(url, { signal: AbortSignal.timeout(timeoutMs) });
+    const response = await request(url, {
+      headers: { 'user-agent': OWN_AUTOMATION_USER_AGENT },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
     return {
       testCase,
       responseOk: response.ok,

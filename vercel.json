@@ -107,6 +107,7 @@
     { "source": "/ops", "destination": "/index.html" },
     { "source": "/monitor", "destination": "/index.html" },
     { "source": "/countries/:slug/decision-pack", "destination": "/index.html" },
+    { "source": "/countries/compare/:pair([a-z-]+-vs-[a-z-]+)", "destination": "/index.html" },
     { "source": "/regulators/:regulatorCode/compare", "destination": "/index.html" },
     { "source": "/regulators/:regulatorCode/actions", "destination": "/index.html" },
     { "source": "/regulators/:regulatorCode/analytics", "destination": "/index.html" },

@@ -27,6 +27,13 @@ describe("regulator comparison deep-link contract", () => {
     expect(vercel.rewrites.indexOf(compareRewrite!)).toBeLessThan(notFoundRewriteIndex);
   });
 
+  it("opens a comparison that has no page of its own, so shared and emailed links work", () => {
+    const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8")) as { rewrites: Array<{ source: string; destination: string }> };
+    const index = vercel.rewrites.findIndex((rewrite) => rewrite.source === "/countries/compare/:pair([a-z-]+-vs-[a-z-]+)");
+    expect(vercel.rewrites[index]?.destination).toBe("/index.html");
+    expect(index).toBeLessThan(vercel.rewrites.findIndex((rewrite) => rewrite.destination === "/api/not-found"));
+  });
+
   it("serves the protected operations SPA before the intentional 404 fallback", () => {
     const routerSource = fs.readFileSync(path.join(root, "src/router.tsx"), "utf8");
     const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8")) as {

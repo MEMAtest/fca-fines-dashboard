@@ -24,6 +24,7 @@ import {
   buildEnforcementIdentityKey,
   buildEnforcementSourceIdentityKey,
 } from "./lib/ukEnforcementIdentity.js";
+import { adoptStoredFcaIdentities } from "./lib/fcaStoredIdentity.js";
 import { assertExpectedDbTarget, resolveConnectionString } from '../lib/dbTarget.js';
 import { refreshAllFinesSerialised } from './lib/refreshViews.js';
 import { scraperDbMaxConnections } from './lib/euFineHelpers.js';
@@ -487,7 +488,7 @@ export async function main() {
   // Keep every post-source step inside the lifecycle try/catch. A cleanup or
   // parser failure must close the source rows as error, not leave them running.
   if (!flags.seedOnly && !flags.dryRun && sql) {
-    sourceRecords = await removeExistingFcaFineDuplicates(sql, sourceRecords);
+    sourceRecords = await adoptStoredFcaIdentities(sql, await removeExistingFcaFineDuplicates(sql, sourceRecords));
   }
 
   const records = limitRecords(buildUKEnforcementRecords(sourceRecords), flags.limit);

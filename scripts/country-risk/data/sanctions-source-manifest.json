@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "approvedAt": "2026-11-05T21:44:46.931Z",
+  "approvedAt": "2026-12-23T23:52:24.037Z",
   "sources": [
     {
       "id": "ofac-programmes",
@@ -32,9 +32,9 @@
       "minimumBytes": 100000,
       "minimumRecords": 50,
       "requiredText": "legal_acts",
-      "approvedFingerprint": "02deba9262c4a053e741890355c67dd0114b6b980f30b5a40b63afb733ef0b2a",
+      "approvedFingerprint": "b8d9a1cc730aebd8da55ca02495a26402cb857c4af4631d1f130bf6658b12a3d",
       "approvedCoverageFingerprint": "04054286218040113833cf3dc869c70554706af46fdbacc47bdaf8ca579381b9",
-      "approvedScoringFingerprint": "35d91157b4d8eee1a94a9295976bbe9d41a4217ef793918fb3f4761ed74d3a07"
+      "approvedScoringFingerprint": "6aa2803d83eb2a0af83bdf3c46928057a7fa557b382be4daacfb11dca367482e"
     },
     {
       "id": "un-consolidated-list",

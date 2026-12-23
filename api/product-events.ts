@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { parseProductFunnelEvent } from "../src/utils/productAnalyticsContract.js";
+import { isOwnAutomation } from "../server/services/ownAutomation.js";
 import { recordProductFunnelEvent } from "../server/services/productFunnel.js";
 
 export function isTrustedProductEventRequest(headers: VercelRequest["headers"]) {
@@ -22,6 +23,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (contentLength > 4_096) return res.status(413).json({ error: "Event payload is too large" });
   const event = parseProductFunnelEvent(req.body);
   if (!event) return res.status(400).json({ error: "Invalid product event" });
+  if (isOwnAutomation(req.headers)) return res.status(200).json({ recorded: false });
   try {
     const result = await recordProductFunnelEvent(event);
     return res.status(result.recorded ? 201 : 200).json(result);

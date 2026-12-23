@@ -26,7 +26,7 @@ async function probe(path, kind) {
   const started = Date.now();
   try {
     const res = await fetch(`${baseUrl}${path}`, {
-      headers: { "user-agent": "RegActions-production-acceptance" },
+      headers: { "user-agent": "RegActionsMonitor/1.0 (production acceptance)" },
       signal: AbortSignal.timeout(timeoutMs),
     });
     const body = await res.text();
