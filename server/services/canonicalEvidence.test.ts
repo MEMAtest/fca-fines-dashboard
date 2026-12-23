@@ -132,7 +132,10 @@ describe("canonical regulatory evidence layer", () => {
 
   it("uses canonical case identity to keep paginated evidence stable", () => {
     const search = fs.readFileSync(path.join(root, "api/unified/search.ts"), "utf8");
-    expect(search).toContain("ORDER BY ${sortColumn} ${sortOrder} NULLS LAST, canonical_case_id ASC, id ASC");
+    // Every ordering ends in a unique tie-break, and the page keeps that order.
+    expect(search).toContain("pageOrder('canonical_case_id ASC, id ASC')");
+    expect(search).toContain("row_number() OVER (ORDER BY ${pageOrder('public_case_id ASC, id ASC')}) AS page_position");
+    expect(search).toContain("ORDER BY result_page.page_position");
   });
 
   it("keeps FCA-fines endpoints on the official annual fines dataset", () => {

@@ -174,7 +174,7 @@ test.describe('Enforcement Explorer', () => {
   test('renders the current browse-first product and default evidence', async ({ page }) => {
     await openExplorer(page);
 
-    await expect(page.getByText('Browse, filter and select canonical enforcement cases without entering a keyword.')).toBeVisible();
+    await expect(page.getByText('Browse, filter and select enforcement cases without entering a keyword.')).toBeVisible();
     await expect(page.getByText('3 results', { exact: true })).toBeVisible();
     await expect(page.getByText('Barclays Bank plc', { exact: true })).toBeVisible();
     await expect(page.getByText(/Natural Language Search/i)).toHaveCount(0);
@@ -206,7 +206,7 @@ test.describe('Enforcement Explorer', () => {
     await expect(page).toHaveURL(/q=Coinbsae(?:\+|%20)Europe(?:\+|%20)Limited/);
     await expect(page.getByRole('status')).toHaveText('No exact results for “Coinbsae Europe Limited”. Showing results for “coinbase europe limited”.');
     await expect(page.getByText('Coinbase Europe Limited', { exact: true })).toBeVisible();
-    await expect(page.getByText('1 results', { exact: true })).toBeVisible();
+    await expect(page.getByText('1 result', { exact: true })).toBeVisible();
   });
 
   test('hydrates a shared query URL and clears it explicitly', async ({ page }) => {
@@ -241,7 +241,7 @@ test.describe('Enforcement Explorer', () => {
     await expect(page).toHaveURL(/theme=Financial(?:\+|%20)crime/);
     await expect(page).toHaveURL(/sector=Cryptoassets/);
     await expect(page.getByText('Coinbase Europe Limited', { exact: true })).toBeVisible();
-    await expect(page.getByText('1 results', { exact: true })).toBeVisible();
+    await expect(page.getByText('1 result', { exact: true })).toBeVisible();
   });
 
   test('applies monetary bounds and sort order', async ({ page }) => {

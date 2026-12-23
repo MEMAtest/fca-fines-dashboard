@@ -485,6 +485,39 @@ describe("unified search theme filtering", () => {
     expect(unsafe).not.toHaveBeenCalled();
   });
 
+  it("chooses the page by id before building the wide rows, sorting on trusted amounts", async () => {
+    unsafe.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "0" }]);
+    const req = { method: "GET", query: { sortBy: "amount_gbp", limit: "14" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any;
+    await handler(req, response());
+    const [recordsSql, recordParams] = unsafe.mock.calls[0];
+    expect(recordsSql).toMatch(/WITH result_page AS MATERIALIZED \([\s\S]*ORDER BY trusted_amount_gbp DESC NULLS LAST, public_case_id ASC, id ASC[\s\S]*LIMIT \$2/);
+    expect(recordsSql).toContain("c.id = result_page.page_row_id");
+    expect(recordParams.slice(-2)).toEqual([14, 0]);
+  });
+
+  it("ranks the searched firm above records that only mention it, on request only", async () => {
+    unsafe.mockResolvedValue([]);
+    const search = async (query: Record<string, string>) => {
+      unsafe.mockClear();
+      await handler({ method: "GET", query, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any, response());
+      return unsafe.mock.calls;
+    };
+    const [[ranked, params], [, countParams]] = await search({ q: "NatWest (UK)", sortBy: "relevance" });
+    expect(ranked).toMatch(/WHEN firm_individual ~\* \$6 THEN 0\s+WHEN firm_individual ~\* \$7 THEN 1/);
+    expect(params.slice(0, -4)).toEqual(countParams);
+    expect(params.slice(-4, -2)).toEqual([100, 0]);
+    expect(params.at(-2)).toContain("NatWest[[:space:]]+\\(UK\\)");
+    expect(params.at(-2)).toContain("National[[:space:]]+Westminster[[:space:]]+Bank");
+
+    const [[byDate, byDateParams]] = await search({ q: "NatWest" });
+    expect(byDate).toContain("OR firm_individual ILIKE ANY($3::text[])");
+    expect(byDateParams[2]).toContain("%National Westminster Bank%");
+    expect(byDate).not.toContain("THEN 0");
+    const [[noQuery, noQueryParams]] = await search({ sortBy: "relevance", order: "asc" });
+    expect(noQuery).toContain("ORDER BY date_issued DESC NULLS LAST");
+    expect(noQueryParams).toHaveLength(3);
+  });
+
   it("defines fines-only from fine wording, not a monetary amount alone", () => {
     const predicate = enforcementFinesOnlyPredicate();
     expect(predicate).toContain("fine[ds]?");

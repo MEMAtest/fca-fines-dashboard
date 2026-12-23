@@ -89,7 +89,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } = req.query as Record<string, string>;
 
     // Validate inputs
-    const validSortColumns = ['date_issued', 'amount_gbp', 'amount_eur', 'firm_individual', 'regulator', 'country_code'];
+    const validSortColumns = ['relevance', 'date_issued', 'amount_gbp', 'amount_eur', 'firm_individual', 'regulator', 'country_code'];
     const sortColumn = validSortColumns.includes(sortBy) ? sortBy : 'date_issued';
     const sortOrder = order.toLowerCase() === 'asc' ? 'ASC' : 'DESC';
     const limitNum = Math.min(parseInt(limit) || 100, 5000); // Command Centre can request the public working set
@@ -451,14 +451,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             OR regulator ILIKE ${exactPhrasePlaceholder}
           )`);
         } else {
+          // A trading name also finds its registered name ("NatWest" is fined as
+          // National Westminster Bank).
+          const firmAliases = expandFirmAliasTerms(residualQuery);
+          const hasAliases = firmAliases.length > 1;
           conditions.push(`(
             firm_individual ILIKE $${paramIndex}
             OR summary ILIKE $${paramIndex}
             OR breach_type ILIKE $${paramIndex}
-            OR regulator ILIKE $${paramIndex}
+            OR regulator ILIKE $${paramIndex}${hasAliases ? `
+            OR firm_individual ILIKE ANY($${paramIndex + 1}::text[])` : ''}
           )`);
           params.push(`%${residualQuery}%`);
           paramIndex++;
+          if (hasAliases) {
+            params.push(firmAliases.map((alias) => `%${alias}%`));
+            paramIndex++;
+          }
         }
       }
     }
@@ -525,7 +534,52 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Query for results
     const countParams = [...params];
+
+    // Best match ranks a record by how its named party relates to the query:
+    // the party itself, then a party that contains it ("Jane Doe, Example
+    // Bank"), then records that only mention it. Newest first within each.
+    const rankByRelevance = sortColumn === 'relevance' && Boolean(residualQuery);
+    const relevanceParamIndex = paginationParamIndex + 2;
+    const pageOrder = (tieBreak: string) => {
+      if (rankByRelevance) {
+        return `CASE
+          WHEN firm_individual ~* $${relevanceParamIndex} THEN 0
+          WHEN firm_individual ~* $${relevanceParamIndex + 1} THEN 1
+          ELSE 2
+        END ASC, date_issued DESC NULLS LAST, ${tieBreak}`;
+      }
+      const column = sortColumn === 'relevance' ? 'date_issued'
+        : sortColumn === 'amount_gbp' ? 'trusted_amount_gbp'
+          : sortColumn === 'amount_eur' ? 'trusted_amount_eur'
+            : sortColumn;
+      return `${column} ${sortColumn === 'relevance' ? 'DESC' : sortOrder} NULLS LAST, ${tieBreak}`;
+    };
+
+    // The trusted view repairs evidence links row by row, so sorting the wide
+    // projection repaired every matching record to return one page. Choose the
+    // page by id first, then build the full rows for that page only. Control
+    // searches keep their bounded candidate source.
+    const pagedSource = requestedControls.length
+      ? { cte: '', from: `${controlCaseSource}
+      ${controlMatchesJoin}
+      ${whereClause}
+      ORDER BY ${pageOrder('canonical_case_id ASC, id ASC')}
+      LIMIT $${paginationParamIndex}
+      OFFSET $${paginationParamIndex + 1}` }
+      : { cte: `WITH result_page AS MATERIALIZED (
+        SELECT id AS page_row_id,
+          row_number() OVER (ORDER BY ${pageOrder('public_case_id ASC, id ASC')}) AS page_position
+        FROM ${controlCaseSource}
+        ${whereClause}
+        ORDER BY page_position
+        LIMIT $${paginationParamIndex}
+        OFFSET $${paginationParamIndex + 1}
+      )`, from: `result_page
+      INNER JOIN public.all_regulatory_fines_trusted AS c ON c.id = result_page.page_row_id
+      ${controlMatchesJoin}
+      ORDER BY result_page.page_position` };
     const query = `
+      ${pagedSource.cte}
       SELECT
         id,
         regulator,
@@ -559,18 +613,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         source_official_domain_match,
         source_content_hash,
         COALESCE(control_matches.matches, '[]'::jsonb) AS control_matches
-      FROM ${controlCaseSource}
-      ${controlMatchesJoin}
-      ${whereClause}
-      ORDER BY ${sortColumn} ${sortOrder} NULLS LAST, canonical_case_id ASC, id ASC
-      LIMIT $${paginationParamIndex}
-      OFFSET $${paginationParamIndex + 1}
+      FROM ${pagedSource.from}
     `;
 
     // Projection uses the same control set and current version as the EXISTS
     // filter. Non-control searches do not touch the optional control tables.
     if (requestedControls.length) params.push(requestedControls, CONTROL_TAXONOMY_VERSION);
     params.push(limitNum, offsetNum);
+    if (rankByRelevance) {
+      const names = [...new Set([
+        residualQuery,
+        prepareEnforcementSearch(residualQuery).firmIntentQueryWithoutLegalSuffix,
+      ].map((name) => name.trim()).filter(Boolean).flatMap((name) => expandFirmAliasTerms(name)))]
+        .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[[:space:]]+'))
+        .join('|');
+      params.push(`^(the )?(${names})([^[:alnum:]]|$)`, `(^|[^[:alnum:]])(${names})([^[:alnum:]]|$)`);
+    }
 
     const results = await sql.unsafe(query, params);
     const normalizedResults = results.map((row) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCountryByIso2 } from "./countries.js";
+import { COUNTRIES, getCountryByIso2 } from "./countries.js";
 import { buildCountryView } from "./countryView.js";
 
 /** Build a country's decision object via the shared view model. */
@@ -259,6 +259,46 @@ describe("pillar names in running prose", () => {
       expect(prose, iso2).not.toMatch(/legal and supervisory safeguards/i);
       expect(prose, iso2).not.toMatch(/financial-crime effectiveness/i);
       expect(prose, iso2).not.toMatch(/institutional integrity/i);
+    }
+  });
+});
+
+describe("due diligence heading and sentence agree", () => {
+  it("keeps the activity rows in line with the heading", () => {
+    const row = (iso2: string, activity: string) =>
+      decisionFor(iso2).businessImpact.find((item) => item.activity === activity)!;
+    expect(row("RS", "Payments and transactions").level).not.toBe("Enhanced");
+    expect(row("RS", "Payments and transactions").driver).toContain("does not restrict ordinary business");
+    expect(row("HK", "Trade and export activity")).toMatchObject({ level: "Elevated", driver: expect.stringContaining("arms embargo") });
+    expect(row("RU", "Ongoing monitoring").level).toBe("Enhanced");
+    expect(row("RU", "Trade and export activity").level).toBe("Enhanced");
+  });
+
+  it("for every country", () => {
+    for (const country of COUNTRIES) {
+      const { decision, sanctionsTier } = buildCountryView(country);
+      const enhancedHeading = /^Enhanced D/.test(decision.treatmentHeadline);
+      const everyRelationship = decision.treatment.includes("on every relationship");
+      const leadsEnhanced = decision.treatment.startsWith("Enhanced due diligence");
+      if (everyRelationship) expect(enhancedHeading, country.name).toBe(true);
+      if (enhancedHeading !== leadsEnhanced) {
+        throw new Error(`${country.name}: "${decision.treatmentHeadline}" above "${decision.treatment}"`);
+      }
+      if (sanctionsTier && !leadsEnhanced && decision.treatmentHeadline !== "More Information Needed") {
+        expect(decision.treatment, country.name).toMatch(/sanctions restrictions in force|targeted sanctions apply/);
+      }
+      expect(EM_DASH.test(decision.treatment), country.name).toBe(false);
+    }
+  });
+
+  it("keeps the band's level for Hong Kong and the stronger one for high-risk sanctioned countries", () => {
+    const hongKong = decisionFor("HK");
+    expect(hongKong.treatmentHeadline).toBe("Standard + Enhanced Checks");
+    expect(hongKong.treatment).toMatch(/^Standard due diligence for most relationships/);
+    expect(hongKong.treatment).toContain("Check every transaction against the sanctions restrictions");
+    for (const iso2 of ["RU", "BY", "SY", "VE", "AF", "LY"]) {
+      expect(decisionFor(iso2).treatmentHeadline, iso2).toBe("Enhanced Due Diligence");
+      expect(decisionFor(iso2).treatment, iso2).toContain("on every relationship");
     }
   });
 });

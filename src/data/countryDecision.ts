@@ -172,6 +172,20 @@ export function hasComprehensiveSanctions(sanctions?: CountrySanctions): boolean
   return !!sanctions?.programs.some((p) => p.tier === "comprehensive");
 }
 
+/** An arms embargo, or a bar on settling certain old claims, restricts little ordinary business. */
+const NARROW_MEASURE = /arms embargo on|satisfying of certain claims/i;
+
+/**
+ * Sectoral sanctions that reach ordinary business, as for Russia. The catalogue
+ * also files arms embargoes (Hong Kong) and claims clauses (Serbia, Montenegro)
+ * under the sectoral tier; those alone do not set the level of due diligence.
+ */
+function hasBroadSectoralSanctions(input: DecisionInput): boolean {
+  return input.sanctionsCoverageComplete && !!input.sanctions?.programs.some(
+    (programme) => programme.tier === "sectoral" && !NARROW_MEASURE.test(programme.program),
+  );
+}
+
 /**
  * The short label above the treatment sentence.
  *
@@ -184,9 +198,9 @@ export function treatmentHeadline(input: DecisionInput): string {
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   if (input.fatf?.requiredAction === "countermeasures" || comprehensive) return "Enhanced DD + Restrictions";
   if (input.fatf?.requiredAction === "enhanced-due-diligence") return "Enhanced Due Diligence";
-  if (!input.scoreAvailable) return "More Information Needed";
+  if (!input.scoreAvailable) return input.fatf ? "Enhanced Due Diligence" : "More Information Needed";
   const band = input.riskResult.band;
-  if (band === "very-high" || band === "high") return "Enhanced Due Diligence";
+  if (input.fatf || hasBroadSectoralSanctions(input) || band === "very-high" || band === "high") return "Enhanced Due Diligence";
   if (band === "moderate") return "Standard + Enhanced Checks";
   return "Standard Due Diligence";
 }
@@ -207,13 +221,23 @@ function treatmentFor(input: DecisionInput): string {
   // These used to be bare restatements of the heading above them ("Standard
   // due diligence." under "Standard Due Diligence"), which spent a line saying
   // nothing. Each now says what the treatment covers and where it stops.
-  if (band === "very-high" || (input.sanctionsCoverageComplete && input.sanctionsTier) || input.fatf)
+  const sanctionsTier = input.sanctionsCoverageComplete ? input.sanctionsTier : undefined;
+  if (band === "very-high" || (band === "high" && sanctionsTier) || hasBroadSectoralSanctions(input) || input.fatf)
     return "Enhanced due diligence on every relationship, with senior approval and enhanced ongoing monitoring.";
+  // Below the high band, a narrow measure (the arms embargo that covers Hong
+  // Kong, for example) adds a sanctions check and leaves the level of due
+  // diligence to the band. It used to force "every relationship" under a
+  // "Standard" heading.
+  const screening = sanctionsTier === "sectoral"
+    ? " Check every transaction against the sanctions restrictions in force, and screen all parties."
+    : sanctionsTier === "targeted"
+      ? " Screen every customer, owner and counterparty, because targeted sanctions apply to named parties."
+      : "";
   if (band === "high")
     return "Enhanced due diligence where defined risk triggers are present, and documented justification for accepting the relationship.";
   if (band === "moderate")
-    return "Standard due diligence for most relationships, with enhanced checks where defined risk triggers are present.";
-  return "Standard due diligence is appropriate for most relationships, with enhanced review where ownership, sector exposure or transaction patterns raise the risk.";
+    return `Standard due diligence for most relationships, with enhanced checks where defined risk triggers are present.${screening}`;
+  return `Standard due diligence is appropriate for most relationships, with enhanced review where ownership, sector exposure or transaction patterns raise the risk.${screening}`;
 }
 
 function verdict(input: DecisionInput): { headline: string; paragraph: string } {
@@ -391,6 +415,13 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   const tier = input.sanctionsCoverageComplete ? input.sanctionsTier : undefined;
   const imposers = sanctionsImposers(input);
+  const broadSectoral = hasBroadSectoralSanctions(input);
+  // Only an arms embargo or a claims clause, with or without named-party lists.
+  const narrowSectoral = tier === "sectoral" && !broadSectoral;
+  const namedParties = !!input.sanctions?.programs.some((programme) => programme.tier === "targeted");
+  const narrowDriver = input.sanctions?.programs.some((programme) => /arms embargo/i.test(programme.program))
+    ? "An arms embargo applies; other goods are not restricted by sector."
+    : "The only country measure bars settling certain old claims; it does not restrict ordinary business.";
   const countermeasures = input.fatf?.requiredAction === "countermeasures";
   const fatfListed = Boolean(input.fatf);
   const corruption = governanceRiskFor(input, "corruption");
@@ -439,10 +470,14 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
       }
     : {
         activity: "Payments and transactions",
-        level: sanctionsGap ? "Review" : tier || fatfListed ? "Enhanced" : base,
+        level: sanctionsGap ? "Review" : (tier && !(narrowSectoral && !namedParties)) || fatfListed ? "Enhanced" : base,
         implication: "Review transaction purpose, counterparties and the full payment routing.",
         driver: sanctionsGap
           ? sanctionsGapDriver
+          : narrowSectoral
+            ? namedParties
+              ? `Targeted ${imposers} measures reach named parties in the payment chain.`
+              : narrowDriver
           : tier
             ? `${tier.charAt(0).toUpperCase()}${tier.slice(1)} ${imposers} measures reach named parties in the payment chain.`
             : fatfListed
@@ -461,7 +496,7 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
         activity: "Trade and export activity",
         level: sanctionsGap
           ? "Review"
-          : tier === "sectoral" || countermeasures
+          : broadSectoral || countermeasures
             ? "Enhanced"
             : tier
               ? "Elevated"
@@ -469,6 +504,8 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
         implication: "Screen goods, end users and potential dual-use exposure.",
         driver: sanctionsGap
           ? sanctionsGapDriver
+          : narrowSectoral
+            ? narrowDriver
           : tier === "sectoral"
             ? `Sectoral ${imposers} measures restrict defined goods and sectors.`
             : countermeasures
@@ -503,12 +540,14 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
 
   const monitoring: BusinessImpactRow = {
     activity: "Ongoing monitoring",
-    level: countermeasures || comprehensive ? "Enhanced" : fatfListed ? "Enhanced" : base,
+    level: countermeasures || comprehensive || broadSectoral || fatfListed ? "Enhanced" : base,
     implication: "Alert on ownership changes, new designations and status changes.",
     driver: countermeasures
       ? "FATF countermeasures are in force and are reviewed at each plenary."
       : fatfListed
         ? `FATF status was last reviewed ${fmt(input.lastPlenary)} and can change at any plenary.`
+        : broadSectoral
+          ? `Sectoral ${imposers} measures are in force and are amended often.`
         : stability !== null && stability >= 6
           ? `Political stability risk ${stability.toFixed(1)}/10 makes the picture liable to change.`
           : `No listing or instability signal applies, so ${bandClause(input)}; status changes still follow designations and FATF plenary outcomes.`,

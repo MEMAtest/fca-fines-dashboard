@@ -112,7 +112,7 @@ export function EnforcementExplorer() {
   const sector = searchParams.get("sector") || "";
   const minAmount = numberParam(searchParams.get("minAmount"));
   const maxAmount = numberParam(searchParams.get("maxAmount"));
-  const sortBy = searchParams.get("sort") || "date_issued";
+  const sortBy = searchParams.get("sort") || (q.trim() ? "relevance" : "date_issued");
   const order = searchParams.get("order") === "asc" ? "asc" : "desc";
   const page = Math.max(1, Number(searchParams.get("page") || 1));
   const overview = useWorkspaceOverview({ currency: "GBP", includeSourceCheck: false });
@@ -300,7 +300,7 @@ export function EnforcementExplorer() {
           JSON-LD). This component used to render a second trail whose "Home"
           was a dead <span> rather than a link. */}
       <header className="workspace-page__heading">
-        <div><h1>Enforcement Explorer</h1><p>Browse, filter and select canonical enforcement cases without entering a keyword.</p></div>
+        <div><h1>Enforcement Explorer</h1><p>Browse, filter and select enforcement cases without entering a keyword.</p></div>
         <div className="workspace-page__heading-actions">
           <button className="workspace-button" type="button" onClick={addPage} disabled={!records.length}><ShoppingBasket size={15}/> Add page to pack</button>
           <button className="workspace-button" type="button" onClick={() => exportData({ filename: "regactions-enforcement-evidence", format: "csv", records: selectedOnPage.length ? selectedOnPage : records })} disabled={!records.length}><Download size={15}/> Export evidence</button>
@@ -337,10 +337,10 @@ export function EnforcementExplorer() {
         <label>Sector<select value={sector} onChange={(event) => update({ sector: event.target.value })}><option value="">All sectors</option>{sectorOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
         <label>Minimum GBP<input type="number" min="0" value={minAmount ?? ""} onChange={(event) => update({ minAmount: event.target.value })} placeholder="No minimum"/></label>
         <label>Maximum GBP<input type="number" min="0" value={maxAmount ?? ""} onChange={(event) => update({ maxAmount: event.target.value })} placeholder="No maximum"/></label>
-        <label>Sort<select value={`${sortBy}:${order}`} onChange={(event) => { const [nextSort, nextOrder] = event.target.value.split(":"); update({ sort: nextSort, order: nextOrder }); }}><option value="date_issued:desc">Newest first</option><option value="date_issued:asc">Oldest first</option><option value="amount_gbp:desc">Largest fine</option><option value="firm_individual:asc">Firm A-Z</option></select></label>
+        <label>Sort<select value={`${sortBy}:${order}`} onChange={(event) => { const [nextSort, nextOrder] = event.target.value.split(":"); update({ sort: nextSort, order: nextOrder }); }}>{q.trim() || sortBy === "relevance" ? <option value="relevance:desc">Best match</option> : null}<option value="date_issued:desc">Newest first</option><option value="date_issued:asc">Oldest first</option><option value="amount_gbp:desc">Largest fine</option><option value="firm_individual:asc">Firm A-Z</option></select></label>
       </section>
 
-      <div className="enforcement-explorer__summary"><strong>{total.toLocaleString("en-GB")} results</strong><span>{basket.items.length} selected for Board Pack</span><span>Review-required amounts are excluded from monetary analysis.</span>{hasActiveFilters ? <button type="button" className="enforcement-explorer__clear-filters" onClick={() => { setQueryDraft(""); update({ q: null, control: null, finesOnly: null, regulator: null, country: null, countryScope: null, year: null, theme: null, sector: null, minAmount: null, maxAmount: null, sort: null, order: null }); }}>Clear all filters</button> : null}</div>
+      <div className="enforcement-explorer__summary"><strong>{loading ? "Searching…" : error ? "Results unavailable" : `${total.toLocaleString("en-GB")} ${total === 1 ? "result" : "results"}`}</strong><span>{basket.items.length} selected for Board Pack</span><span>Review-required amounts are excluded from monetary analysis.</span>{hasActiveFilters ? <button type="button" className="enforcement-explorer__clear-filters" onClick={() => { setQueryDraft(""); update({ q: null, control: null, finesOnly: null, regulator: null, country: null, countryScope: null, year: null, theme: null, sector: null, minAmount: null, maxAmount: null, sort: null, order: null }); }}>Clear all filters</button> : null}</div>
       <div className="enforcement-explorer__scope" aria-live="polite" aria-atomic="true">
         <span>Search scope</span><strong>{resolvedScope ? describeResolvedScope(resolvedScope) : loading ? "Updating…" : "Scope unavailable"}</strong>
         <small>Showing observed matches in this scope; this is not an exhaustive coverage statement.</small>
@@ -357,7 +357,7 @@ export function EnforcementExplorer() {
         </div>
       ) : (
         <section className="enforcement-explorer__results" aria-label="Enforcement results">
-          <div className="enforcement-explorer__results-head"><span>Matching actions</span><span>{total.toLocaleString("en-GB")} observed in this scope</span></div>
+          <div className="enforcement-explorer__results-head"><span>Matching actions</span><span>{total.toLocaleString("en-GB")} found</span></div>
           {records.map((record) => {
             const evidence = buildFineRecordEvidence(record, "enforcement_search");
             const selected = basket.contains(evidence.id);
