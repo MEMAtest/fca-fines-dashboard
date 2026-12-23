@@ -88,7 +88,7 @@ November was the fifth month of 2026 without an FCA fine, after April, June, Jul
 
 For marketing and financial promotions teams, check who is promoting you. If your firm pays influencers, affiliates or introducers, keep a list of them, record who approved each promotion, and look at what they post. A follower count is not a defence, and the person posting can face a criminal charge.
 
-For compliance officers at small firms, the November list is a diary problem. Pay FCA invoices, file every return and answer every letter. Seven firms lost their permission over fees, and the one debt set out in full was under £4,000.
+For compliance officers at small firms, the November list is a diary problem. Pay FCA invoices, file every return and answer every letter. Seven firms lost their permission over fees, and the two debts set out in the notices, £3,784.54 and £1,282.93, were both under £4,000.
 
 For payment firms, match your FCA status to your HMRC registration at least once a year. If either one lapses, tell the FCA straight away.
 

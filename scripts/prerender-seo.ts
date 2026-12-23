@@ -90,7 +90,7 @@ import {
   type CountryView,
 } from "../src/data/countryView.js";
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
-import { countrySeo, fatfListSeo, fcaSeo } from "../src/data/pageSeo.js";
+import { countrySeo, fatfListSeo, fcaSeo, regulatorSeo } from "../src/data/pageSeo.js";
 import { buildSanctionsStatement, sanctionsCheckedDate } from "../src/data/countrySanctionsStatement.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";
 import { isEuTaxListed } from "../src/data/euTaxList.js";
@@ -3225,14 +3225,10 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       ? clampISODate(freshness.latestActionDate, todayISO())
       : null;
     // The FCA page is the site's most-shown page in Google: lead with the answer.
-    const fcaMeta = code === "FCA"
+    const { title, description } = code === "FCA"
       ? fcaSeo(currentYear, fcaYearReport && fcaYearReport.year === currentYear
         ? { count: fcaYearReport.fineCount, amount: fcaYearReport.totalAmount } : null)
-      : null;
-    const title = fcaMeta?.title ?? coverage.seoTitle
-      ?? `${code} Fines Database | ${coverage.fullName} Enforcement Actions`;
-    const description = fcaMeta?.description ?? coverage.seoDescription
-      ?? `Track ${coverage.fullName} (${code}) fines and enforcement actions from ${coverage.years}. Current totals are loaded from the live evidence view. Complete database with stats, trends, and analysis.`;
+      : regulatorSeo(code, coverage);
     const keywords = `${code} fines, ${coverage.fullName}, regulatory enforcement, financial penalties, ${coverage.country}, compliance data, ${code} enforcement`;
     // Same pure inputs feed both the visible FAQ block (inside
     // renderRegulatorHubBody) and this JSON-LD, so they cannot drift.

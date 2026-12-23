@@ -57,3 +57,12 @@ export function fcaSeo(year: number, totals?: { count: number; amount: number } 
       : `Every FCA fine in ${year}, with the running total.`} See who was fined, how much and why, with links to each Final Notice and every year since 2013.`,
   };
 }
+
+/** Every other regulator page. */
+export function regulatorSeo(code: string, coverage: { fullName: string; years: string; seoTitle?: string; seoDescription?: string }): PageSeo {
+  return {
+    title: coverage.seoTitle ?? `${code} Fines Database | ${coverage.fullName} Enforcement Actions`,
+    description: coverage.seoDescription
+      ?? `Track ${coverage.fullName} (${code}) fines and enforcement actions from ${coverage.years}: who was fined, how much and why, with links to the official notices.`,
+  };
+}

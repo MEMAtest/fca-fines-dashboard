@@ -36,6 +36,16 @@ describe("titles and descriptions Google shows", () => {
     }
   });
 
+  it("names the heavier legal status when the lower-scoring country carries it", () => {
+    for (const [hi, lo, status] of [["ER", "IR", "FATF black list"], ["DZ", "CU", "comprehensive sanctions"]] as const) {
+      const view = buildCompareView(getCountryByIso2(hi)!, getCountryByIso2(lo)!);
+      expect(view.metaDescription).toContain("scores higher");
+      expect(view.metaDescription).not.toContain("is higher risk");
+      expect(view.metaDescription).toContain(status);
+      expect(view.verdict).toContain(status);
+    }
+  });
+
   it("gives the FCA total only when it is known", () => {
     expect(fcaSeo(2026, { count: 20, amount: 20613006 }).description).toContain("20 fines worth £20,613,006 in 2026");
     expect(fcaSeo(2027, { count: 0, amount: 0 }).description).not.toContain("£");

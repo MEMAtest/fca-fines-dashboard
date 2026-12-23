@@ -189,8 +189,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
       expect(body.trim().length).toBeGreaterThan(1000);
       expect(h1Count(body)).toBe(1);
       expect(body).toContain('Regulatory Insights');
-      expect(body).toContain('/blog/wealth-managers-consumer-duty-enforcement');
-      expect(body).toContain("Wealth Managers: Why You&#39;re at the Front");
+      expect(body).toContain('/blog/fca-fines-november-2026');
       expect(body).not.toContain('/blog/biggest-fine-h1-2026-forensic');
       expect(body).not.toContain('DekaBank Deutsche Girozentrale');
       expect(body).toContain('/regulators');
