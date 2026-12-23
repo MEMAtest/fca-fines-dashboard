@@ -385,7 +385,7 @@ describe("EnforcementExplorer filter URL state", () => {
     expect(screen.getByText(notice, { exact: true })).toHaveAttribute("role", "status");
     expect(screen.getByLabelText("Search enforcement evidence")).toHaveValue("Coinbsae Europe Limited");
     expect(screen.getByText("Coinbase Europe Limited", { exact: true })).toBeVisible();
-    expect(screen.getByText("1 results", { exact: true })).toBeVisible();
+    expect(screen.getByText("1 result", { exact: true })).toBeVisible();
     expect(screen.getByTestId("location")).toHaveTextContent("q=Coinbsae%20Europe%20Limited");
 
     const retry = vi.mocked(fetchUnifiedSearch).mock.calls[1][0];
@@ -405,6 +405,17 @@ describe("EnforcementExplorer filter URL state", () => {
     expect(vi.mocked(fetchSearchCorrection).mock.calls[0][0]).toMatchObject({
       q: "Coinbsae Europe Limited", regulator: "CBI", year: 2025,
     });
+  });
+
+  it("says it is searching, never a zero total, until the results arrive", async () => {
+    let resolveSearch!: (value: never) => void;
+    vi.mocked(fetchUnifiedSearch).mockReset().mockReturnValueOnce(new Promise((resolve) => { resolveSearch = resolve; }) as never);
+    renderExplorer("/search?q=Barclays");
+    expect(screen.getByText("Searching…", { exact: true })).toBeVisible();
+    expect(screen.queryByText(/^0 results?$/)).not.toBeInTheDocument();
+    expect(vi.mocked(fetchUnifiedSearch).mock.calls[0][0]).toMatchObject({ sortBy: "relevance" });
+    resolveSearch({ results: [resultRecord("Barclays Bank Plc")], pagination: { total: 1 } } as never);
+    await waitFor(() => expect(screen.getByText("1 result", { exact: true })).toBeVisible());
   });
 
   it("does not let a cancelled correction request overwrite a newer query", async () => {

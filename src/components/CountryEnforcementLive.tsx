@@ -25,7 +25,7 @@ function fmtDate(iso: string): string {
 }
 
 function breachLabel(record: FineRecord): string {
-  if (record.breach_categories?.length) return record.breach_categories[0];
+  if (record.breach_categories?.length) return formatBreachCategory(record.breach_categories[0]);
   return record.breach_type ? formatBreachCategory(record.breach_type) : "—";
 }
 

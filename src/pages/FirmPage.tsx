@@ -1,3 +1,4 @@
+import { formatBreachCategory } from "../utils/labelConversion.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchFirm } from "../api.js";
@@ -185,7 +186,7 @@ export function FirmPage() {
                             className="hub-link"
                             to={`/dashboard?year=0&search=${encodeURIComponent(firm.name)}&scope=firm&breaches=${encodeURIComponent(b.name)}`}
                           >
-                            {b.name}
+                            {formatBreachCategory(b.name)}
                           </Link>
                         </td>
                         <td>{b.count}</td>
@@ -221,7 +222,7 @@ export function FirmPage() {
                         {(r.breach_categories?.length
                           ? r.breach_categories
                           : ["Unclassified"]
-                        ).join(", ")}
+                        ).map(formatBreachCategory).join(", ")}
                       </td>
                       <td>
                         <EvidenceTrigger className="hub-link hub-link--button" evidence={buildFineRecordEvidence(r, "firm_hub")}>View evidence</EvidenceTrigger>

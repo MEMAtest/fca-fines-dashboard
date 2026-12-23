@@ -1,3 +1,4 @@
+import { formatBreachCategory } from "../utils/labelConversion.js";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
@@ -357,7 +358,7 @@ export function RegulatorHub() {
                             <td>{fine.firm_individual}</td>
                             <td>{formatCurrency(fine.amount || 0, currency)}</td>
                             <td>{new Date(fine.date_issued).toLocaleDateString("en-GB")}</td>
-                            <td>{fine.breach_type}</td>
+                            <td>{formatBreachCategory(fine.breach_type || "Not classified")}</td>
                           </tr>
                         ))}
                       </tbody>

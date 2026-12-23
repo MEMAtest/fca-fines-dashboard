@@ -172,6 +172,20 @@ export function hasComprehensiveSanctions(sanctions?: CountrySanctions): boolean
   return !!sanctions?.programs.some((p) => p.tier === "comprehensive");
 }
 
+/** An arms embargo, or a bar on settling certain old claims, restricts little ordinary business. */
+const NARROW_MEASURE = /arms embargo on|satisfying of certain claims/i;
+
+/**
+ * Sectoral sanctions that reach ordinary business, as for Russia. The catalogue
+ * also files arms embargoes (Hong Kong) and claims clauses (Serbia, Montenegro)
+ * under the sectoral tier; those alone do not set the level of due diligence.
+ */
+function hasBroadSectoralSanctions(input: DecisionInput): boolean {
+  return input.sanctionsCoverageComplete && !!input.sanctions?.programs.some(
+    (programme) => programme.tier === "sectoral" && !NARROW_MEASURE.test(programme.program),
+  );
+}
+
 /**
  * The short label above the treatment sentence.
  *
@@ -184,9 +198,9 @@ export function treatmentHeadline(input: DecisionInput): string {
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   if (input.fatf?.requiredAction === "countermeasures" || comprehensive) return "Enhanced DD + Restrictions";
   if (input.fatf?.requiredAction === "enhanced-due-diligence") return "Enhanced Due Diligence";
-  if (!input.scoreAvailable) return "More Information Needed";
+  if (!input.scoreAvailable) return input.fatf ? "Enhanced Due Diligence" : "More Information Needed";
   const band = input.riskResult.band;
-  if (band === "very-high" || band === "high") return "Enhanced Due Diligence";
+  if (input.fatf || hasBroadSectoralSanctions(input) || band === "very-high" || band === "high") return "Enhanced Due Diligence";
   if (band === "moderate") return "Standard + Enhanced Checks";
   return "Standard Due Diligence";
 }
@@ -207,13 +221,23 @@ function treatmentFor(input: DecisionInput): string {
   // These used to be bare restatements of the heading above them ("Standard
   // due diligence." under "Standard Due Diligence"), which spent a line saying
   // nothing. Each now says what the treatment covers and where it stops.
-  if (band === "very-high" || (input.sanctionsCoverageComplete && input.sanctionsTier) || input.fatf)
+  const sanctionsTier = input.sanctionsCoverageComplete ? input.sanctionsTier : undefined;
+  if (band === "very-high" || (band === "high" && sanctionsTier) || hasBroadSectoralSanctions(input) || input.fatf)
     return "Enhanced due diligence on every relationship, with senior approval and enhanced ongoing monitoring.";
+  // Below the high band, a narrow measure (the arms embargo that covers Hong
+  // Kong, for example) adds a sanctions check and leaves the level of due
+  // diligence to the band. It used to force "every relationship" under a
+  // "Standard" heading.
+  const screening = sanctionsTier === "sectoral"
+    ? " Check every transaction against the sanctions restrictions in force, and screen all parties."
+    : sanctionsTier === "targeted"
+      ? " Screen every customer, owner and counterparty, because targeted sanctions apply to named parties."
+      : "";
   if (band === "high")
     return "Enhanced due diligence where defined risk triggers are present, and documented justification for accepting the relationship.";
   if (band === "moderate")
-    return "Standard due diligence for most relationships, with enhanced checks where defined risk triggers are present.";
-  return "Standard due diligence is appropriate for most relationships, with enhanced review where ownership, sector exposure or transaction patterns raise the risk.";
+    return `Standard due diligence for most relationships, with enhanced checks where defined risk triggers are present.${screening}`;
+  return `Standard due diligence is appropriate for most relationships, with enhanced review where ownership, sector exposure or transaction patterns raise the risk.${screening}`;
 }
 
 function verdict(input: DecisionInput): { headline: string; paragraph: string } {

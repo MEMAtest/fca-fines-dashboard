@@ -813,14 +813,14 @@ function WeeklyEnforcementSection() {
                   <span className="ra-week__row-mid">
                     <span className="ra-week__row-firm">{row.firm_individual}</span>
                     <span className="ra-week__row-theme">
-                      {(row.breach_categories?.[0] || row.breach_type || 'Not classified')} · {formatShortDate(row.date_issued)}
+                      {formatBreachCategory(row.breach_categories?.[0] || row.breach_type || 'Not classified')} · {formatShortDate(row.date_issued)}
                     </span>
                   </span>
                   <span className="ra-week__row-amount">
                     {typeof row.amount_gbp === 'number' && row.amount_gbp > 0 ? (
                       <span className="ra-week__row-amount-value">{gbpCompact(row.amount_gbp)}</span>
                     ) : (
-                      <span className="ra-week__row-amount-value ra-week__row-amount-value--muted">Under review</span>
+                      <span className="ra-week__row-amount-value ra-week__row-amount-value--muted">{row.requires_amount_review ? 'Under review' : 'Not disclosed'}</span>
                     )}
                   </span>
                 </Link>

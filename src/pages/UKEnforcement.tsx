@@ -1,3 +1,4 @@
+import { formatBreachCategory } from "../utils/labelConversion.js";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -391,7 +392,7 @@ export function UKEnforcement() {
                   <span>{formatDate(action.date_issued)}</span>
                 </div>
                 <h3><button type="button" onClick={() => openEvidence(buildUKActionEvidence(action, currency))}>{action.firm_individual}</button></h3>
-                <p>{action.summary || action.breach_type}</p>
+                <p>{action.summary || formatBreachCategory(action.breach_type || "Not classified")}</p>
                 <small>{sourceLabel(action)}</small>
               </div>
               <div className="uk-enforcement__action-side">
