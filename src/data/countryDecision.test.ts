@@ -264,6 +264,16 @@ describe("pillar names in running prose", () => {
 });
 
 describe("due diligence heading and sentence agree", () => {
+  it("keeps the activity rows in line with the heading", () => {
+    const row = (iso2: string, activity: string) =>
+      decisionFor(iso2).businessImpact.find((item) => item.activity === activity)!;
+    expect(row("RS", "Payments and transactions").level).not.toBe("Enhanced");
+    expect(row("RS", "Payments and transactions").driver).toContain("does not restrict ordinary business");
+    expect(row("HK", "Trade and export activity")).toMatchObject({ level: "Elevated", driver: expect.stringContaining("arms embargo") });
+    expect(row("RU", "Ongoing monitoring").level).toBe("Enhanced");
+    expect(row("RU", "Trade and export activity").level).toBe("Enhanced");
+  });
+
   it("for every country", () => {
     for (const country of COUNTRIES) {
       const { decision, sanctionsTier } = buildCountryView(country);

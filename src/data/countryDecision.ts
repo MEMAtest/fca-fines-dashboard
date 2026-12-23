@@ -415,6 +415,13 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   const tier = input.sanctionsCoverageComplete ? input.sanctionsTier : undefined;
   const imposers = sanctionsImposers(input);
+  const broadSectoral = hasBroadSectoralSanctions(input);
+  // Only an arms embargo or a claims clause, with or without named-party lists.
+  const narrowSectoral = tier === "sectoral" && !broadSectoral;
+  const namedParties = !!input.sanctions?.programs.some((programme) => programme.tier === "targeted");
+  const narrowDriver = input.sanctions?.programs.some((programme) => /arms embargo/i.test(programme.program))
+    ? "An arms embargo applies; other goods are not restricted by sector."
+    : "The only country measure bars settling certain old claims; it does not restrict ordinary business.";
   const countermeasures = input.fatf?.requiredAction === "countermeasures";
   const fatfListed = Boolean(input.fatf);
   const corruption = governanceRiskFor(input, "corruption");
@@ -463,10 +470,14 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
       }
     : {
         activity: "Payments and transactions",
-        level: sanctionsGap ? "Review" : tier || fatfListed ? "Enhanced" : base,
+        level: sanctionsGap ? "Review" : (tier && !(narrowSectoral && !namedParties)) || fatfListed ? "Enhanced" : base,
         implication: "Review transaction purpose, counterparties and the full payment routing.",
         driver: sanctionsGap
           ? sanctionsGapDriver
+          : narrowSectoral
+            ? namedParties
+              ? `Targeted ${imposers} measures reach named parties in the payment chain.`
+              : narrowDriver
           : tier
             ? `${tier.charAt(0).toUpperCase()}${tier.slice(1)} ${imposers} measures reach named parties in the payment chain.`
             : fatfListed
@@ -485,7 +496,7 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
         activity: "Trade and export activity",
         level: sanctionsGap
           ? "Review"
-          : tier === "sectoral" || countermeasures
+          : broadSectoral || countermeasures
             ? "Enhanced"
             : tier
               ? "Elevated"
@@ -493,6 +504,8 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
         implication: "Screen goods, end users and potential dual-use exposure.",
         driver: sanctionsGap
           ? sanctionsGapDriver
+          : narrowSectoral
+            ? narrowDriver
           : tier === "sectoral"
             ? `Sectoral ${imposers} measures restrict defined goods and sectors.`
             : countermeasures
@@ -527,12 +540,14 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
 
   const monitoring: BusinessImpactRow = {
     activity: "Ongoing monitoring",
-    level: countermeasures || comprehensive ? "Enhanced" : fatfListed ? "Enhanced" : base,
+    level: countermeasures || comprehensive || broadSectoral || fatfListed ? "Enhanced" : base,
     implication: "Alert on ownership changes, new designations and status changes.",
     driver: countermeasures
       ? "FATF countermeasures are in force and are reviewed at each plenary."
       : fatfListed
         ? `FATF status was last reviewed ${fmt(input.lastPlenary)} and can change at any plenary.`
+        : broadSectoral
+          ? `Sectoral ${imposers} measures are in force and are amended often.`
         : stability !== null && stability >= 6
           ? `Political stability risk ${stability.toFixed(1)}/10 makes the picture liable to change.`
           : `No listing or instability signal applies, so ${bandClause(input)}; status changes still follow designations and FATF plenary outcomes.`,

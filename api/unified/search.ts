@@ -451,14 +451,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             OR regulator ILIKE ${exactPhrasePlaceholder}
           )`);
         } else {
+          // A trading name also finds its registered name ("NatWest" is fined as
+          // National Westminster Bank).
+          const firmAliases = expandFirmAliasTerms(residualQuery);
+          const hasAliases = firmAliases.length > 1;
           conditions.push(`(
             firm_individual ILIKE $${paramIndex}
             OR summary ILIKE $${paramIndex}
             OR breach_type ILIKE $${paramIndex}
-            OR regulator ILIKE $${paramIndex}
+            OR regulator ILIKE $${paramIndex}${hasAliases ? `
+            OR firm_individual ILIKE ANY($${paramIndex + 1}::text[])` : ''}
           )`);
           params.push(`%${residualQuery}%`);
           paramIndex++;
+          if (hasAliases) {
+            params.push(firmAliases.map((alias) => `%${alias}%`));
+            paramIndex++;
+          }
         }
       }
     }
@@ -559,7 +568,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       OFFSET $${paginationParamIndex + 1}` }
       : { cte: `WITH result_page AS MATERIALIZED (
         SELECT id AS page_row_id,
-          row_number() OVER (ORDER BY ${pageOrder('id ASC')}) AS page_position
+          row_number() OVER (ORDER BY ${pageOrder('public_case_id ASC, id ASC')}) AS page_position
         FROM ${controlCaseSource}
         ${whereClause}
         ORDER BY page_position

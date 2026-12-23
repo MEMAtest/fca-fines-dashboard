@@ -134,7 +134,7 @@ describe("canonical regulatory evidence layer", () => {
     const search = fs.readFileSync(path.join(root, "api/unified/search.ts"), "utf8");
     // Every ordering ends in a unique tie-break, and the page keeps that order.
     expect(search).toContain("pageOrder('canonical_case_id ASC, id ASC')");
-    expect(search).toContain("row_number() OVER (ORDER BY ${pageOrder('id ASC')}) AS page_position");
+    expect(search).toContain("row_number() OVER (ORDER BY ${pageOrder('public_case_id ASC, id ASC')}) AS page_position");
     expect(search).toContain("ORDER BY result_page.page_position");
   });
 
