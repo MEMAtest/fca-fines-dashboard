@@ -8,6 +8,7 @@
 .cx-open { min-width: 0; }
 .cx-open__title { margin: 0.6rem 0 0.75rem; font-family: var(--ra-font-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.25; color: var(--ra-ink, #0f172a); }
 @media (max-width: 640px) {
+  .cx-title { padding-top: 0.9rem; }
   .cx-title .cx-ident__flag { font-size: 2rem; }
   .cx-title .cx-ident__name { font-size: 1.6rem; }
   /* The advice sentence is the answer; keep it readable on a phone too. */
