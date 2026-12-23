@@ -81,3 +81,35 @@ test.describe('Country page item-14 signals + height', () => {
     }
   });
 });
+
+test('comparison fits a phone without sideways scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/countries/compare/afghanistan-vs-north-korea');
+  await expect(page.locator('.cxc-grid')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test.describe('Email me when this changes', () => {
+  for (const [path, promise] of [
+    ['/countries/lebanon', "only when Lebanon's FATF status"],
+    ['/countries/compare/afghanistan-vs-north-korea', "only when either country's FATF status"],
+    ['/regulators/fca', 'only when RegActions records new FCA enforcement actions'],
+  ]) {
+    test(`${path} asks for an email and says to check the inbox`, async ({ page }) => {
+      const sent: unknown[] = [];
+      await page.route('**/api/monitors/subscribe', async (route) => {
+        sent.push(route.request().postDataJSON());
+        await route.fulfill({ json: { success: true } });
+      });
+      await page.route('**/api/site/unified/search**', (route) => route.fulfill({ json: { results: [], pagination: { total: 0, limit: 100, offset: 0 } } }));
+      await page.goto(path);
+      const card = page.locator('#email-me');
+      await expect(card).toContainText(promise);
+      await card.getByLabel('Email address').fill('reader@example.com');
+      await card.getByRole('button', { name: 'Email me' }).click();
+      await expect(card.getByRole('status')).toContainText('Check your inbox');
+      await expect(card).not.toContainText('Watching');
+      expect(sent).toEqual([{ kind: 'page_watch', email: 'reader@example.com', scope: { path } }]);
+    });
+  }
+});

@@ -254,4 +254,9 @@
   .cxc-heads__vs { display: none; }
   .cxc-reports { grid-template-columns: 1fr; }
   .cxc-title { font-size: 1.35rem; }
+  .cxc-header { margin-top: 0.9rem; }
+  .cxc-table { padding-inline: 0.6rem; }
+  .cxc-grid { table-layout: fixed; font-size: 0.82rem; }
+  .cxc-grid :is(th, td) { padding-inline: 0.4rem; overflow-wrap: break-word; hyphens: auto; }
+  .cxc-rowlabel { white-space: normal; }
 }

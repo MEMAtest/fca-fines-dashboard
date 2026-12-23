@@ -15,3 +15,10 @@
 .page-watch p.page-watch__error { margin-top: 0.5rem; color: #b42318; font-weight: 600; }
 @media print { .page-watch { display: none; } }
 .page-watch__again { padding: 0; border: 0; background: none; color: #0b6b56; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Full-width placements: words on the left, the form on the right. */
+.cxc-watch, .regulator-workspace__watch { margin: 0 0 1.25rem; }
+@media (min-width: 760px) {
+  :is(.cxc-watch, .regulator-workspace__watch) .page-watch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); column-gap: 2rem; align-content: center; }
+  :is(.cxc-watch, .regulator-workspace__watch) .page-watch form { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+}

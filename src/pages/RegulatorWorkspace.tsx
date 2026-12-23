@@ -5,6 +5,7 @@ import { JurisdictionArt } from "../components/JurisdictionArt.js";
 import "../styles/jurisdiction.css";
 import { Gavel, Layers, ChartColumn, Trophy, Landmark, CalendarDays, Tags } from "lucide-react";
 import { PrintButton } from "../components/PrintBrand.js";
+import { PageWatchCard } from "../components/PageWatchCard.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -408,6 +409,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
             </div>
           </section>
         )}
+
+        {view === "overview" && <div className="regulator-workspace__watch"><PageWatchCard path={`/regulators/${regulatorCode}`} /></div>}
 
         <ZoneHeader index="01" title="Filters" />
         <SourceFreshnessNotice code={code} />

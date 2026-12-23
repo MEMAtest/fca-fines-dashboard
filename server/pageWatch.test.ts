@@ -14,6 +14,8 @@ vi.mock("@aws-sdk/client-ses", () => ({
 }));
 
 import subscribe from "../api/monitors/subscribe.js";
+import verify from "../api/monitors/verify/[token].js";
+import { recordProductFunnelEvent } from "./services/productFunnel.js";
 import processMonitors from "../api/cron/process-monitors.js";
 import { getCountryByIso2 } from "../src/data/countries.js";
 import { countrySnapshot } from "../src/data/countryWatchSnapshot.js";
@@ -101,5 +103,17 @@ describe("the daily check on a watched country", () => {
     expect(item.text).toContain("Previously: Not currently listed");
     expect(item.html).toContain("action=unsubscribe");
     expect(sql.mock.calls.some((call) => text(call).includes("all_regulatory_fines"))).toBe(false);
+  });
+});
+
+describe("confirming", () => {
+  it("records which kind of page the reader signed up from, then opens their settings", async () => {
+    sql.mockResolvedValue([{ management_token: "m-token", frequency: "daily", path: "/countries/compare/afghanistan-vs-north-korea" }]);
+    const redirect = vi.fn();
+    await verify({ method: "GET", query: { token: "3f2b8c1a-1111-4222-8333-444455556666" } } as any, { ...response(), redirect } as any);
+    expect(vi.mocked(recordProductFunnelEvent).mock.lastCall?.[0]).toMatchObject({
+      eventName: "monitor_verified", dimensions: { surface: "watch_comparison", frequency: "daily" },
+    });
+    expect(redirect.mock.calls[0][0]).toContain("/monitor?token=m-token&status=verified");
   });
 });

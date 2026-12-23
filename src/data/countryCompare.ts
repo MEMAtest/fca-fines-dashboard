@@ -413,10 +413,10 @@ export function buildVerdict(a: CompareSide, b: CompareSide): string {
 
   // One scored, one withheld.
   if (a.score !== null && b.score === null) {
-    return `${a.country.name} carries a published RegActions risk score of ${a.score.toFixed(1)}/10, while ${b.country.name}'s headline score is withheld for insufficient underlying v3 evidence, so the two are not directly rank-comparable on the composite.`;
+    return `${a.country.name} carries a published RegActions risk score of ${a.score.toFixed(1)}/10, while ${b.country.name}'s headline score is withheld for insufficient underlying evidence, so the two are not directly rank-comparable on the composite.`;
   }
   if (b.score !== null && a.score === null) {
-    return `${b.country.name} carries a published RegActions risk score of ${b.score.toFixed(1)}/10, while ${a.country.name}'s headline score is withheld for insufficient underlying v3 evidence, so the two are not directly rank-comparable on the composite.`;
+    return `${b.country.name} carries a published RegActions risk score of ${b.score.toFixed(1)}/10, while ${a.country.name}'s headline score is withheld for insufficient underlying evidence, so the two are not directly rank-comparable on the composite.`;
   }
 
   // Neither scored → fall back to the sharpest categorical discriminator.
@@ -424,9 +424,9 @@ export function buildVerdict(a: CompareSide, b: CompareSide): string {
   const fb = fatfSeverity(vb);
   if (fa !== fb) {
     const hi = fa > fb ? a : b;
-    return `Both countries have their composite score withheld for insufficient underlying v3 evidence; on FATF listing status, ${hi.country.name} currently reads as the higher-risk jurisdiction.`;
+    return `Both countries have their composite score withheld for insufficient underlying evidence; on FATF listing status, ${hi.country.name} currently reads as the higher-risk jurisdiction.`;
   }
-  return `Both countries have their composite score withheld for insufficient underlying v3 evidence, so compare them on the specific FATF, sanctions and governance signals below rather than a single number.`;
+  return `Both countries have their composite score withheld for insufficient underlying evidence, so compare them on the specific FATF, sanctions and governance signals below rather than a single number.`;
 }
 
 /**
@@ -458,7 +458,7 @@ function topDriver(hi: CountryView, lo: CountryView): string | undefined {
     .filter((candidate): candidate is { key: keyof typeof labels; gap: number; hiScore: number; loScore: number } => candidate !== null)
     .sort((left, right) => Math.abs(right.gap) - Math.abs(left.gap));
   const strongest = candidates[0];
-  if (!strongest || strongest.gap <= 0) return "higher v3 pillar risk overall";
+  if (!strongest || strongest.gap <= 0) return undefined;
   return `higher ${labels[strongest.key]} risk (${strongest.hiScore.toFixed(1)} vs ${strongest.loScore.toFixed(1)})`;
 }
 
