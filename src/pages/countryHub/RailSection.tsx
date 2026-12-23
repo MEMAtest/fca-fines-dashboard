@@ -1,3 +1,5 @@
+import { PageWatchCard } from "../../components/PageWatchCard.js";
+import { countrySlug } from "../../data/countries.js";
 import { Link } from "react-router-dom";
 import { BookOpen, Flag, Info, ShieldCheck } from "lucide-react";
 import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
@@ -10,8 +12,8 @@ export function RailSection({ m }: { m: HubModel }) {
   const { view, publicExplanation, watchpointsAll, sources, riskV3, publicSurface } = m;
   return (
     <>
-          <details className="cx-fold cx-fold--rail">
-          <summary className="cx-fold__summary">Watchpoints</summary>
+          <PageWatchCard path={`/countries/${countrySlug(m.country)}`} />
+
           <div className="cx-card cx-watchpoints">
             <span className="cx-card__eyebrow"><Flag size={12} /> Watchpoints</span>
             {watchpointsAll.length > 0 ? (
@@ -34,7 +36,24 @@ export function RailSection({ m }: { m: HubModel }) {
               </details>
             )}
           </div>
-          </details>
+
+          <div className="cx-card cx-srcs">
+            <span className="cx-card__eyebrow">
+              <BookOpen size={12} /> Sources
+            </span>
+            <ul className="cx-srcs__list">
+              {sources.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            <Link to="/countries/methodology" className="cx-card__link">
+              View all sources →
+            </Link>
+          </div>
+
+          <RecentDevCard m={m} />
+          <PeersCard m={m} />
+          <AttrCard m={m} />
 
           <details className="cx-fold cx-fold--rail">
             <summary className="cx-fold__summary">More evidence</summary>
@@ -114,10 +133,6 @@ export function RailSection({ m }: { m: HubModel }) {
             </Link>
           </div>
 
-          <RecentDevCard m={m} />
-
-          <AttrCard m={m} />
-
           <div className="cx-card cx-public-evidence">
             <span className="cx-card__eyebrow">
               <ShieldCheck size={12} /> Public evidence layer
@@ -153,26 +168,7 @@ export function RailSection({ m }: { m: HubModel }) {
             <p className="cx-card__note">{publicSurface.note}</p>
           </div>
 
-          <PeersCard m={m} />
             </div>
-          </details>
-
-
-          <details className="cx-fold cx-fold--rail">
-          <summary className="cx-fold__summary">Sources</summary>
-          <div className="cx-card cx-srcs">
-            <span className="cx-card__eyebrow">
-              <BookOpen size={12} /> Sources
-            </span>
-            <ul className="cx-srcs__list">
-              {sources.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-            <Link to="/countries/methodology" className="cx-card__link">
-              View all sources →
-            </Link>
-          </div>
           </details>
     </>
   );

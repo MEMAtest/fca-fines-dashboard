@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Bell, Pause, Play, Trash2 } from "lucide-react";
+import { resolvePageWatch } from "../data/pageWatch.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { setWatchState } from "../utils/pageWatchState.js";
 import "../styles/content-page.css";
 
 interface ManagedMonitor {
@@ -13,30 +15,112 @@ interface ManagedMonitor {
   last_result_count: number;
   new_item_count: number;
 }
+
+const STATUS_WORDS: Record<string, string> = { active: "On", paused: "Paused", pending: "Waiting for you to confirm", unsubscribed: "Unsubscribed" };
+
+const TRY_AGAIN = "Something went wrong at our end. Please try again.";
+class LinkProblem extends Error { constructor(public unknownLink: boolean) { super("link"); } }
+
 export function Monitor() {
-  useSEO({ title: "Manage Monitor | RegActions", description: "Manage a verified RegActions enforcement monitor." });
+  useSEO({ title: "Manage your email updates | RegActions", description: "Pause, change or stop RegActions email updates." });
   const [params] = useSearchParams();
   const token = params.get("token") || "";
+  const status = params.get("status");
+  const oneClickUnsubscribe = params.get("action") === "unsubscribe";
   const [monitor, setMonitor] = useState<ManagedMonitor | null>(null);
-  const [message, setMessage] = useState(params.get("status") === "verified" ? "Monitor verified." : "");
+  const [failed, setFailed] = useState(false);
+  const [message, setMessage] = useState(status === "verified" ? "Confirmed. You will get an email when something changes." : "");
+  const unsubscribed = useRef(false);
+  const endpoint = `/api/monitors/manage?token=${encodeURIComponent(token)}`;
+
+  const show = (next: ManagedMonitor) => {
+    setMonitor(next);
+    if (next.scope?.path) setWatchState(next.scope.path, next.status === "active" ? "on" : "off");
+  };
 
   const refresh = async () => {
+    const response = await fetch(endpoint);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new LinkProblem(response.status === 400 || response.status === 404);
+    show(data.monitor);
+    return data.monitor as ManagedMonitor;
+  };
+
+  const unsubscribe = async (current: ManagedMonitor) => {
+    const response = await fetch(endpoint, { method: "DELETE" }).catch(() => null);
+    if (!response?.ok) return setMessage("We could not unsubscribe you yet. Please use the Unsubscribe button below.");
+    show({ ...current, status: "unsubscribed" });
+    setMessage("You are unsubscribed. We will not email you about this again.");
+  };
+
+  useEffect(() => {
     if (!token) return;
-    const response = await fetch(`/api/monitors/manage?token=${encodeURIComponent(token)}`);
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Monitor not found");
-    setMonitor(data.monitor);
+    void refresh().then((current) => {
+      if (oneClickUnsubscribe && !unsubscribed.current && current.status !== "unsubscribed") {
+        unsubscribed.current = true;
+        return unsubscribe(current);
+      }
+    }).catch((cause) => {
+      setFailed(true);
+      setMessage(cause instanceof LinkProblem && cause.unknownLink ? "This link no longer works. Sign up again from the page you want to watch." : TRY_AGAIN);
+    });
+  }, [token]);
+
+  const update = async (payload: Record<string, string>) => {
+    const response = await fetch(endpoint, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => null);
+    if (!response?.ok) return setMessage("We could not save that. Please try again.");
+    await refresh().then(() => setMessage("Saved."), () => setMessage(TRY_AGAIN));
   };
 
-  useEffect(() => { void refresh().catch((error) => setMessage(error.message)); }, [token]);
+  if (!token) {
+    const expired = status === "invalid";
+    return (
+      <main className="content-page">
+        <h1>{expired ? "This link has expired or was already replaced" : "Open the link in your email"}</h1>
+        <p>{expired ? "Sign up again from the page you want to watch and we will send a new link." : "Every RegActions update email has a link to pause or unsubscribe."}</p>
+        <Link to="/countries">Country risk reports</Link>
+      </main>
+    );
+  }
 
-  const update = async (payload: Record<string,string>) => {
-    const response = await fetch(`/api/monitors/manage?token=${encodeURIComponent(token)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    if (!response.ok) return setMessage("The monitor could not be updated.");
-    await refresh();
-    setMessage("Monitor updated.");
-  };
-
-  if (!token) return <main className="content-page"><h1>Monitor link required</h1><p>Open the management link sent to your verified email address.</p><Link to="/search">Return to Enforcement Explorer</Link></main>;
-  return <main className="content-page"><header><span className="eyebrow"><Bell size={15}/> Verified email monitor</span><h1>{monitor?.label || "Loading monitor..."}</h1><p>Saved monitors are optional. RegActions research and Board Pack downloads remain available without an account.</p></header>{message ? <p role="status">{message}</p> : null}{monitor ? <section><dl><div><dt>Status</dt><dd>{monitor.status}</dd></div><div><dt>Frequency</dt><dd>{monitor.frequency}</dd></div><div><dt>Last run</dt><dd>{monitor.last_run_at ? new Date(monitor.last_run_at).toLocaleString("en-GB") : "Not run yet"}</dd></div><div><dt>Latest results</dt><dd>{monitor.last_result_count}</dd></div><div><dt>New items</dt><dd>{monitor.new_item_count}</dd></div></dl><p>{monitor.scope?.path ? <Link to={monitor.scope.path}>Open saved evidence scope</Link> : null}</p><label>Frequency <select value={monitor.frequency} onChange={(event) => update({ frequency: event.target.value })}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><div className="workspace-page__heading-actions"><button className="workspace-button" type="button" onClick={() => update({ status: monitor.status === "paused" ? "active" : "paused" })}>{monitor.status === "paused" ? <Play size={15}/> : <Pause size={15}/>} {monitor.status === "paused" ? "Resume" : "Pause"}</button><button className="workspace-button" type="button" onClick={async () => { await fetch(`/api/monitors/manage?token=${encodeURIComponent(token)}`, { method: "DELETE" }); setMonitor({ ...monitor, status: "unsubscribed" }); setMessage("Monitor unsubscribed."); }}><Trash2 size={15}/> Unsubscribe</button></div></section> : null}</main>;
+  const watch = resolvePageWatch(monitor?.scope?.path ?? "");
+  const countryWatch = Boolean(watch?.countries.length);
+  return (
+    <main className="content-page">
+      <header>
+        <span className="eyebrow"><Bell size={15} aria-hidden="true" /> Email updates</span>
+        <h1>{monitor?.label || (failed ? "Your email updates" : "Loading…")}</h1>
+        {watch ? <p>{watch.promise}</p> : null}
+      </header>
+      {message ? <p role="status"><strong>{message}</strong></p> : null}
+      {monitor ? (
+        <section>
+          <dl>
+            <div><dt>Status</dt><dd>{STATUS_WORDS[monitor.status] ?? monitor.status}</dd></div>
+            <div><dt>Last checked</dt><dd>{monitor.last_run_at ? new Date(monitor.last_run_at).toLocaleString("en-GB") : "First check is tomorrow morning"}</dd></div>
+            {countryWatch ? null : <>
+              <div><dt>Latest results</dt><dd>{monitor.last_result_count}</dd></div>
+              <div><dt>New items</dt><dd>{monitor.new_item_count}</dd></div>
+            </>}
+          </dl>
+          {monitor.scope?.path ? <p><Link to={monitor.scope.path}>{watch ? "Open the page" : "Open saved evidence scope"}</Link></p> : null}
+          {countryWatch || monitor.status === "unsubscribed" ? null : (
+            <label>Frequency <select value={monitor.frequency} onChange={(event) => update({ frequency: event.target.value })}>
+              <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+            </select></label>
+          )}
+          <div className="workspace-page__heading-actions">
+            {monitor.status === "unsubscribed" ? (
+              <button className="workspace-button" type="button" onClick={() => update({ status: "active" })}><Play size={15} aria-hidden="true" /> Start again</button>
+            ) : <>
+              <button className="workspace-button" type="button" onClick={() => update({ status: monitor.status === "paused" ? "active" : "paused" })}>
+                {monitor.status === "paused" ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />} {monitor.status === "paused" ? "Resume" : "Pause"}
+              </button>
+              <button className="workspace-button" type="button" onClick={() => unsubscribe(monitor)}><Trash2 size={15} aria-hidden="true" /> Unsubscribe</button>
+            </>}
+          </div>
+        </section>
+      ) : null}
+    </main>
+  );
 }

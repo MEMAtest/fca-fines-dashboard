@@ -1,0 +1,33 @@
+/* Answers-first country report: name, legal answers, score, then guidance in the open. */
+.cx-title { display: flex; align-items: center; gap: 0.9rem; }
+.cx-title .cx-ident__sub { margin-bottom: 0; }
+.cx-ws__main > .cx-keyans--first { margin-top: 0; }
+.cx-keyans--first .cx-card__eyebrow { color: #64748b; margin-bottom: 0.35rem; }
+.cx-keyans--first .cx-keyans__big { font-size: 1.12rem; }
+.cx-hero.cx-hero--score { display: block; }
+.cx-open { min-width: 0; }
+.cx-open__title { margin: 0.6rem 0 0.75rem; font-family: var(--ra-font-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.25; color: var(--ra-ink, #0f172a); }
+@media (max-width: 640px) {
+  .cx-title { padding-top: 0.9rem; }
+  .cx-title .cx-ident__flag { font-size: 2rem; }
+  .cx-title .cx-ident__name { font-size: 1.6rem; }
+  /* The advice sentence is the answer; keep it readable on a phone too. */
+  .cx-keyans--first .cx-keyans__col--wide:last-child .cx-keyans__sub { display: block; }
+  .cx-ws__rail > .cx-card, .cx-ws__rail > .page-watch { flex-basis: 100%; }
+}
+
+/* One Watch button at a time: beside the name on a phone, in the action row otherwise. */
+.cx-title__watch { display: none; }
+@media (max-width: 640px) {
+  .cx-title__watch { display: block; margin-left: auto; }
+  .cx-title__watch .cx-btn { min-height: 40px; }
+  .cx-topbar__watch { display: none; }
+}
+
+/* Five activities: three then two, with no hole in the row. */
+.cx-open .cx-impact__driver { color: #64748b; }
+@media (min-width: 900px) {
+  .cx-open .cx-impact__rows { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cx-open .cx-impact__rows > li { grid-column: span 2; }
+  .cx-open .cx-impact__rows > li:nth-child(n + 4) { grid-column: span 3; }
+}

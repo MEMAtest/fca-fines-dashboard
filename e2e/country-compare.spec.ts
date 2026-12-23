@@ -66,17 +66,18 @@ test.describe('Country page item-14 signals + height', () => {
     await page.screenshot({ path: '/tmp/d2_country_signals.png', fullPage: true });
   });
 
-  test('country page height stays within budget (<= ~1750px)', async ({ page }) => {
+  test('answers come first, and the guidance is open without clicking', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/countries/united-states');
-    // Let layout settle (lazy map, fonts).
-    await page.waitForTimeout(1200);
-    const height = await page.evaluate(() => {
-      const wrap = document.querySelector('.cx-ws-wrap');
-      return wrap ? (wrap as HTMLElement).getBoundingClientRect().height : document.body.scrollHeight;
-    });
-    // Log for the report and assert the budget.
-    console.log('country page .cx-ws-wrap height:', height);
-    expect(height).toBeLessThanOrEqual(1800);
+    for (const slug of ['united-states', 'lebanon']) {
+      await page.goto(`/countries/${slug}`);
+      const answers = page.getByRole('region', { name: 'Key answer' });
+      await expect(answers).toBeInViewport({ ratio: 1 });
+      await expect(answers).toContainText('Recommended treatment');
+      for (const id of ['cx-sec-consider', 'cx-sec-treatment', 'cx-sec-score']) {
+        await expect(page.locator(`#${id} .cx-card`).first()).toBeVisible();
+      }
+      await expect(page.locator('.cx-srcs')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Watch', exact: true })).toBeVisible();
+    }
   });
 });

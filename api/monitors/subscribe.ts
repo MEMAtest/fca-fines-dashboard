@@ -5,6 +5,7 @@ import { getSqlClient } from "../../server/db.js";
 import { monitorVerificationEmail } from "../../server/services/emailTemplates/account.js";
 import { recordProductFunnelEvent } from "../../server/services/productFunnel.js";
 import { buildProductFunnelEvent } from "../../src/utils/productAnalyticsContract.js";
+import { resolvePageWatch } from "../../src/data/pageWatch.js";
 
 const sql = getSqlClient();
 const ses = new SESClient({
@@ -22,7 +23,7 @@ function stableScope(value: unknown) {
   const scope = value as Record<string, unknown>;
   const path = typeof scope.path === "string" ? scope.path : "";
   if (!path.startsWith("/") || path.startsWith("//") || path.length > 1000) return null;
-  return { ...scope, path };
+  return { path };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -31,9 +32,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const body = req.body as Record<string, unknown>;
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    const label = typeof body.label === "string" ? body.label.trim().slice(0, 100) : "";
-    const frequency = ["daily", "weekly", "monthly"].includes(String(body.frequency)) ? String(body.frequency) : "weekly";
-    const scope = stableScope(body.scope);
+    const requestedScope = stableScope(body.scope);
+    // "Email me when this changes" on a page: the page address decides the name,
+    // the timing and the promise, so the email cannot say anything else.
+    const watch = body.kind === "page_watch" && requestedScope ? resolvePageWatch(requestedScope.path) : null;
+    if (body.kind === "page_watch" && !watch) return res.status(400).json({ error: "This page cannot be watched" });
+    const label = watch?.label ?? (typeof body.label === "string" ? body.label.trim().slice(0, 100) : "");
+    const frequency = watch?.frequency ?? (["daily", "weekly", "monthly"].includes(String(body.frequency)) ? String(body.frequency) : "weekly");
+    const scope = watch ? { path: watch.path } : requestedScope;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "A valid email is required" });
     if (!label) return res.status(400).json({ error: "A monitor name is required" });
     if (!scope) return res.status(400).json({ error: "A valid workspace scope is required" });
@@ -42,7 +48,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const [rate] = await sql`SELECT COUNT(*)::int AS count FROM public.monitor_profiles WHERE email = ${email} AND updated_at > now() - interval '1 hour'`;
-    if (Number(rate?.count ?? 0) >= 5) return res.status(429).json({ error: "Too many monitor requests. Try again later." });
+    // Asking again updates one row, so the emails themselves are counted too.
+    const [mailed] = await sql`
+      SELECT COUNT(*)::int AS count
+      FROM public.monitor_delivery_log AS delivery
+      JOIN public.monitor_profiles AS monitor ON monitor.id = delivery.monitor_id
+      WHERE monitor.email = ${email} AND delivery.delivery_kind = 'verification'
+        AND delivery.created_at > now() - interval '1 hour'
+    `;
+    if (Number(rate?.count ?? 0) >= 5 || Number(mailed?.count ?? 0) >= 5) return res.status(429).json({ error: "Too many monitor requests. Try again later." });
 
     const scopeJson = JSON.stringify(scope);
     const scopeHash = createHash("sha256").update(scopeJson).digest("hex");
@@ -57,13 +71,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ${verificationToken}::uuid, now() + interval '7 days', ${managementToken}::uuid, now()
       )
       ON CONFLICT (email, scope_hash) DO UPDATE SET
-        label = EXCLUDED.label,
-        scope = EXCLUDED.scope,
-        frequency = EXCLUDED.frequency,
-        status = 'pending',
+        -- Anyone can type an address here, so asking again never changes or
+        -- switches off a monitor its owner has already confirmed.
+        label = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.label ELSE EXCLUDED.label END,
+        scope = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.scope ELSE EXCLUDED.scope END,
+        frequency = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.frequency ELSE EXCLUDED.frequency END,
+        status = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.status ELSE 'pending' END,
         verification_token = EXCLUDED.verification_token,
         verification_expires_at = EXCLUDED.verification_expires_at,
-        management_token = EXCLUDED.management_token,
         verification_message_id = NULL,
         verification_sent_at = NULL,
         last_delivery_status = 'none',
@@ -73,7 +88,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     monitorId = String(monitor.id);
 
     const verifyUrl = `${BASE_URL}/api/monitors/verify/${verificationToken}`;
-    const built = monitorVerificationEmail({ verifyUrl, label, frequency, recipient: email });
+    const built = monitorVerificationEmail({ verifyUrl, label, frequency, recipient: email, promise: watch?.promise });
     try {
       const delivery = await ses.send(new SendEmailCommand({
         Source: FROM_EMAIL,
@@ -103,10 +118,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         )
       `;
       const funnelEvent = buildProductFunnelEvent("monitor_submitted", {
-        surface: "monitor_modal",
+        surface: watch ? `watch_${watch.kind}` : "monitor_modal",
         frequency,
       }, randomUUID());
-      if (funnelEvent) void recordProductFunnelEvent(funnelEvent, sql).catch(() => undefined);
+      if (funnelEvent) await recordProductFunnelEvent(funnelEvent, sql).catch(() => undefined);
       return res.status(200).json({ success: true, message: "Verification email sent" });
     } catch (deliveryError) {
       const message = deliveryError instanceof Error ? deliveryError.message : String(deliveryError);

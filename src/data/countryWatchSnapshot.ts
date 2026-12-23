@@ -1,0 +1,74 @@
+/**
+ * The published answers for one country, and the differences between two dates.
+ *
+ * A watch compares what the page says today with what it said when the visitor
+ * was last told, so nothing has to be logged by hand for an email to go out.
+ */
+import type { Country } from "./countries.js";
+import { buildCountryView } from "./countryView.js";
+import { buildSanctionsStatement, sanctionsCheckedDate } from "./countrySanctionsStatement.js";
+import { isEuTaxListed } from "./euTaxList.js";
+import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
+
+export interface CountrySnapshot {
+  fatf: string;
+  /** Null when our own check was incomplete: that is a gap, not a change. */
+  sanctions: string | null;
+  /** Who imposes what, so rewording our own sentence never looks like a change. */
+  sanctionsKey: string;
+  euTaxList: string;
+  dueDiligence: string;
+  score: number | null;
+  methodology: string;
+}
+
+export interface CountryChange { country: string; what: string; before: string; after: string }
+
+/** A smaller move than this is source noise, not news. */
+const SCORE_STEP = 0.5;
+
+export function countrySnapshot(country: Country): CountrySnapshot {
+  const view = buildCountryView(country);
+  const sanctions = buildSanctionsStatement({
+    name: country.name, iso2: country.iso2, sanctions: view.sanctions,
+    coverageComplete: view.sanctionsCoverageComplete, checkedDate: sanctionsCheckedDate(),
+  });
+  return {
+    fatf: view.statusHeading,
+    sanctions: sanctions.state === "incomplete" ? null : sanctions.predicate,
+    sanctionsKey: [...new Set((view.sanctions?.programs ?? []).map((item) => `${item.imposer}:${item.tier}`))].sort().join(","),
+    euTaxList: isEuTaxListed(country.iso2) ? "On the EU tax list" : "Not on the EU tax list",
+    dueDiligence: view.decision.treatmentHeadline,
+    score: view.riskV3.score,
+    methodology: CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
+  };
+}
+
+const sentence = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+export function snapshotChanges(country: string, before: CountrySnapshot, after: CountrySnapshot): CountryChange[] {
+  const changes: CountryChange[] = [];
+  const text = (what: string, from: string | null, to: string | null) => {
+    if (from !== null && to !== null && from !== to) changes.push({ country, what, before: sentence(from), after: sentence(to) });
+  };
+  text("FATF status", before.fatf, after.fatf);
+  if (before.sanctionsKey !== after.sanctionsKey) text("Sanctions", before.sanctions, after.sanctions);
+  text("EU tax list", before.euTaxList, after.euTaxList);
+  // The advice is worked out from the sanctions check, so a gap there is not advice changing.
+  if (after.sanctions !== null && before.sanctions !== null) text("Recommended due diligence", before.dueDiligence, after.dueDiligence);
+  // A new scoring method moves every country at once; that is our change, not theirs.
+  if (before.methodology === after.methodology && before.score !== after.score) {
+    const moved = before.score === null || after.score === null || Math.abs(after.score - before.score) >= SCORE_STEP - 1e-9;
+    const label = (score: number | null) => score === null ? "Not scored" : `${score.toFixed(1)} out of 10`;
+    if (moved) changes.push({ country, what: "Risk score", before: label(before.score), after: label(after.score) });
+  }
+  return changes;
+}
+
+/** What to compare with next time: keep the last known value where today has a gap or a small move. */
+export function nextBaseline(before: CountrySnapshot, after: CountrySnapshot): CountrySnapshot {
+  const smallMove = before.methodology === after.methodology && before.score !== null && after.score !== null
+    && Math.abs(after.score - before.score) < SCORE_STEP - 1e-9;
+  const known = after.sanctions === null ? { sanctions: before.sanctions, sanctionsKey: before.sanctionsKey, dueDiligence: before.dueDiligence } : {};
+  return { ...after, ...known, score: smallMove ? before.score : after.score };
+}

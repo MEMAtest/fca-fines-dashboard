@@ -52,3 +52,15 @@ A later stage does not start its release until the earlier stage has passed.
 | 5.1 | Our own automated visits and searches are no longer recorded as visitors. |
 | 5.2 | Each failing job is repaired and has a passing run, or its outside cause is recorded with evidence. |
 | 5.3 | Sanctions evidence is refreshed and the date shown on country pages is within its limit. |
+
+## Results
+### Stage 1: passed, live 23 Dec 2026 (#506)
+Walked on regactions.com at 1440px and 390px with analytics blocked: 12 journeys on each size, no page errors, no sideways scrolling.
+- 1.1 Met. Heading and advice agree for every country (unit test over the full list) and on Hong Kong, Russia, Serbia, Lebanon, Nigeria and Singapore live.
+- 1.2 Met. Four firm searches went from "Searching…" straight to the total.
+- 1.3 Met. Barclays, HSBC, NatWest and Revolut each list their own records first. NatWest now also finds National Westminster Bank.
+- 1.4 Met. FCA top penalties run £284.4m down to £216.4m.
+- 1.5 Met. No raw code on any page walked.
+- 1.6 Met. The homepage says "Not disclosed" where no amount was published.
+- 1.7 Met. Latest records 0.76s to 0.94s, from 4.7s.
+- Code review found two faults (record order on ties, activity rows out of step with the advice); both fixed before release.

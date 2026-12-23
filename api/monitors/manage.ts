@@ -20,6 +20,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   if (req.method === "DELETE") {
     const [monitor] = await sql`UPDATE public.monitor_profiles SET status = 'unsubscribed', updated_at = now() WHERE management_token = ${token}::uuid RETURNING id`;
+    // An alert already waiting for tomorrow's send must not follow the goodbye.
+    if (monitor) await sql`UPDATE public.email_digest_outbox SET status = 'suppressed', updated_at = now() WHERE status = 'pending' AND category IN ('country-watch', 'saved-monitor') AND fingerprint LIKE ${`${monitor.id}:%`}`;
     return monitor ? res.status(200).json({ success: true }) : res.status(404).json({ error: "Monitor not found" });
   }
   return res.status(405).json({ error: "Method not allowed" });

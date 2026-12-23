@@ -2,7 +2,9 @@ import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, CheckCircle2, Clock, CalendarDays, Globe2, Info, Scale, ShieldCheck } from "lucide-react";
 import { countryRiskV3BandLabel, COUNTRY_RISK_V3_PILLAR_PLAIN } from "../../data/countryRiskV3Presentation.js";
+import { countrySlug } from "../../data/countries.js";
 import { formatDate } from "../../data/countryView.js";
+import { PageWatchButton } from "../../components/PageWatchCard.js";
 import { unscoredStatusLabel, hasLegalStatus } from "../../data/unscoredStatus.js";
 import { PILLAR_ICON, CONSIDER_ICON, ordinal } from "./shared.js";
 import type { HubModel } from "./model.js";
@@ -19,26 +21,45 @@ export function HeaderSection({ m }: { m: HubModel }) {
   const { country, view, rank, publicExplanation, publishedScore, publishedBand, markerPct, sourcesLastUpdated, nextPlenaryLabel, globalAverage, decision, sanctionsStatement, statusHeading } = m;
   return (
     <>
-          {/* ── Header: identity | overall risk score ── */}
-          <div className="cx-ws__head">
-            <div className="cx-card cx-hero">
-            <div className="cx-ident">
-              <span className={`cx-ident__flag cx-ident__flag--${publishedBand ?? "insufficient"}`} aria-hidden="true">
-                {view.flag}
-              </span>
-              <div>
-                <h1 className="cx-ident__name">{country.name}</h1>
-                <p className="cx-ident__sub">
-                  {country.region} · {country.subregion}
-                  {!country.unMember && country.parent ? " · dependent territory" : ""}
-                </p>
-                <div className="cx-ident__chips">
-                  <span className="cx-wchip">{country.region}</span>
-                  <span className="cx-wchip">{country.subregion}</span>
-                </div>
-              </div>
+          {/* ── Who this report is about, then the answers, then the score ── */}
+          <header className="cx-title">
+            <span className={`cx-ident__flag cx-ident__flag--${publishedBand ?? "insufficient"}`} aria-hidden="true">
+              {view.flag}
+            </span>
+            <div>
+              <h1 className="cx-ident__name">{country.name}</h1>
+              <p className="cx-ident__sub">
+                {country.region} · {country.subregion}
+                {!country.unMember && country.parent ? " · dependent territory" : ""}
+              </p>
             </div>
+            <span className="cx-title__watch"><PageWatchButton path={`/countries/${countrySlug(country)}`} /></span>
+          </header>
 
+          {/* ── Key answer: everything a reader needs, in the first screen ── */}
+          <section className="cx-card cx-keyans cx-keyans--first" aria-label="Key answer">
+            <div className="cx-keyans__col">
+              <span className="cx-card__eyebrow">FATF status</span>
+              <p className="cx-keyans__big">{statusHeading}</p>
+              <p className="cx-keyans__sub">As of the {formatDate(view.lastPlenary)} plenary.</p>
+            </div>
+            <div className="cx-keyans__col cx-keyans__col--wide">
+              <span className="cx-card__eyebrow">Sanctions</span>
+              <p className="cx-keyans__big">{sanctionsStatement.headline}</p>
+              {sanctionsStatement.domestic && (
+                <p className="cx-keyans__sub" data-testid="domestic-sanctions">{sanctionsStatement.domestic}</p>
+              )}
+              <p className="cx-keyans__sub">{sanctionsStatement.screening}</p>
+            </div>
+            <div className="cx-keyans__col cx-keyans__col--wide">
+              <span className="cx-card__eyebrow">Recommended treatment</span>
+              <p className="cx-keyans__big">{decision.treatmentHeadline}</p>
+              <p className="cx-keyans__sub">{decision.treatment}</p>
+            </div>
+          </section>
+
+          <div className="cx-ws__head">
+            <div className="cx-card cx-hero cx-hero--score">
             <div className="cx-osc">
               <span className="cx-card__eyebrow">
                 Overall risk score <Info size={12} className="cx-osc__info" />
@@ -114,31 +135,87 @@ export function HeaderSection({ m }: { m: HubModel }) {
           </div>
 
 
-          {/* ── Key answer: everything a reader needs, in the first screen ── */}
-          <section className="cx-card cx-keyans" aria-label="Key answer">
-            <div className="cx-keyans__col">
-              <span className="cx-card__eyebrow">FATF status</span>
-              <p className="cx-keyans__big">{statusHeading}</p>
-              <p className="cx-keyans__sub">As of the {formatDate(view.lastPlenary)} plenary.</p>
-            </div>
-            <div className="cx-keyans__col cx-keyans__col--wide">
-              <span className="cx-card__eyebrow">Sanctions</span>
-              <p className="cx-keyans__big">{sanctionsStatement.headline}</p>
-              {sanctionsStatement.domestic && (
-                <p className="cx-keyans__sub" data-testid="domestic-sanctions">{sanctionsStatement.domestic}</p>
-              )}
-              <p className="cx-keyans__sub">{sanctionsStatement.screening}</p>
-            </div>
-            <div className="cx-keyans__col cx-keyans__col--wide">
-              <span className="cx-card__eyebrow">Recommended treatment</span>
-              <p className="cx-keyans__big">{decision.treatmentHeadline}</p>
-              <p className="cx-keyans__sub">{decision.treatment}</p>
-            </div>
+          {/* ── What firms should consider ── */}
+          <section className="cx-open" id="cx-sec-consider">
+          <h2 className="cx-open__title">What firms should consider</h2>
+          <div className="cx-card cx-consider">
+            <table className="cx-consider__table">
+              <thead>
+                <tr>
+                  <th scope="col">Risk factor</th>
+                  <th scope="col">Why it matters</th>
+                  <th scope="col">Mitigants</th>
+                </tr>
+              </thead>
+              <tbody>
+                {decision.considerations.map((row) => {
+                  const RowIcon = CONSIDER_ICON[row.key] ?? ShieldCheck;
+                  return (
+                    <tr key={row.key}>
+                      <th scope="row">
+                        <span className="cx-consider__factor">
+                          <RowIcon size={15} aria-hidden="true" /> <span>{row.factor}</span>
+                        </span>
+                      </th>
+                      <td>{row.why}</td>
+                      <td>
+                        <ul>{row.mitigants.map((item) => <li key={item}>{item}</li>)}</ul>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
           </section>
 
-          {/* ── 01 How the score is calculated ── */}
-          <details className="cx-fold cx-fold--section" id="cx-sec-score">
-          <summary className="cx-fold__summary">How the score is calculated</summary>
+          {/* ── Recommended treatment ── */}
+          <section className="cx-open" id="cx-sec-treatment">
+          <h2 className="cx-open__title">Recommended treatment and what it means for each activity</h2>
+          <div className="cx-card cx-treatment">
+            <div className="cx-treatment__head">
+              <div className={`cx-treatment__mark cx-treatment__mark--${publishedBand ?? "insufficient"}`} aria-hidden="true">
+                <ShieldCheck size={26} />
+              </div>
+              <div className="cx-treatment__lead">
+                <h3>{decision.treatmentHeadline}</h3>
+                <p>{decision.treatment}</p>
+              </div>
+              <div className="cx-treatment__controls">
+                <span className="cx-card__eyebrow">Key controls</span>
+                <ul>
+                  {decision.treatmentChecklist.slice(0, 4).map((item) => (
+                    <li key={item}><CheckCircle2 size={13} aria-hidden="true" /> {item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="cx-treatment__impact">
+              <span className="cx-card__eyebrow"><Briefcase size={12} /> What this means for each activity</span>
+              <ul className="cx-impact__rows">
+                {decision.businessImpact.map((row) => (
+                  <li key={row.activity}>
+                    <div className="cx-impact__head">
+                      <span className="cx-impact__activity">{row.activity}</span>
+                      <span className={`cx-impact__level cx-impact__level--${row.level.toLowerCase()}`}>{row.level}</span>
+                    </div>
+                    <p className="cx-impact__implication">{row.implication}</p>
+                    <p className="cx-impact__driver">{row.driver}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="cx-card__note">
+                Each level is set from the evidence named beneath it. Only a sanctions programme we
+                hold can set &ldquo;Restricted&rdquo;; the rest follow the assessed risk. Generic
+                guidance, not legal advice.
+              </p>
+            </div>
+          </div>
+          </section>
+
+          {/* ── How the score is calculated ── */}
+          <section className="cx-open" id="cx-sec-score">
+          <h2 className="cx-open__title">How the score is calculated</h2>
           <div className="cx-card cx-howscore">
             <ul className="cx-howscore__grid">
               {publicExplanation.pillars.map((pillar) => {
@@ -190,85 +267,7 @@ export function HeaderSection({ m }: { m: HubModel }) {
               </details>
             )}
           </div>
-          </details>
-
-          {/* ── 02 What firms should consider ── */}
-          <details className="cx-fold cx-fold--section" id="cx-sec-consider">
-          <summary className="cx-fold__summary">What firms should consider</summary>
-          <div className="cx-card cx-consider">
-            <table className="cx-consider__table">
-              <thead>
-                <tr>
-                  <th scope="col">Risk factor</th>
-                  <th scope="col">Why it matters</th>
-                  <th scope="col">Mitigants</th>
-                </tr>
-              </thead>
-              <tbody>
-                {decision.considerations.map((row) => {
-                  const RowIcon = CONSIDER_ICON[row.key] ?? ShieldCheck;
-                  return (
-                    <tr key={row.key}>
-                      <th scope="row">
-                        <span className="cx-consider__factor">
-                          <RowIcon size={15} aria-hidden="true" /> <span>{row.factor}</span>
-                        </span>
-                      </th>
-                      <td>{row.why}</td>
-                      <td>
-                        <ul>{row.mitigants.map((item) => <li key={item}>{item}</li>)}</ul>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          </details>
-
-          {/* ── 03 Recommended treatment ── */}
-          <details className="cx-fold cx-fold--section" id="cx-sec-treatment">
-          <summary className="cx-fold__summary">Recommended treatment and what it means for each activity</summary>
-          <div className="cx-card cx-treatment">
-            <div className="cx-treatment__head">
-              <div className={`cx-treatment__mark cx-treatment__mark--${publishedBand ?? "insufficient"}`} aria-hidden="true">
-                <ShieldCheck size={26} />
-              </div>
-              <div className="cx-treatment__lead">
-                <h3>{decision.treatmentHeadline}</h3>
-                <p>{decision.treatment}</p>
-              </div>
-              <div className="cx-treatment__controls">
-                <span className="cx-card__eyebrow">Key controls</span>
-                <ul>
-                  {decision.treatmentChecklist.slice(0, 4).map((item) => (
-                    <li key={item}><CheckCircle2 size={13} aria-hidden="true" /> {item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <div className="cx-treatment__impact">
-              <span className="cx-card__eyebrow"><Briefcase size={12} /> What this means for each activity</span>
-              <ul className="cx-impact__rows">
-                {decision.businessImpact.map((row) => (
-                  <li key={row.activity}>
-                    <div className="cx-impact__head">
-                      <span className="cx-impact__activity">{row.activity}</span>
-                      <span className={`cx-impact__level cx-impact__level--${row.level.toLowerCase()}`}>{row.level}</span>
-                    </div>
-                    <p className="cx-impact__implication">{row.implication}</p>
-                    <p className="cx-impact__driver">{row.driver}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="cx-card__note">
-                Each level is set from the evidence named beneath it. Only a sanctions programme we
-                hold can set &ldquo;Restricted&rdquo;; the rest follow the assessed risk. Generic
-                guidance, not legal advice.
-              </p>
-            </div>
-          </div>
-          </details>
+          </section>
 
     </>
   );

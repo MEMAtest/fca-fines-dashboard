@@ -273,6 +273,30 @@ export function monitorResultsFragment(input: {
   ]);
 }
 
+/** Before and after for each published answer that changed on a watched country page. */
+export function countryWatchFragment(input: {
+  label: string;
+  changes: Array<{ country: string; what: string; before: string; after: string }>;
+  pageUrl: string;
+  manageUrl: string;
+  unsubscribeUrl: string;
+}): { html: string; text: string } {
+  return renderEmailFragment([
+    eyebrow(['Watch', input.label]),
+    lede(`${input.changes.length} ${plural(input.changes.length, 'change')} on the page you are watching.`),
+    ...storyList(input.changes.map((change) => ({
+      chips: [{ label: change.country }],
+      title: `${change.what}: ${change.after}`,
+      summary: `Previously: ${change.before}`,
+    }))),
+    ...buttons([{ label: 'Open the page', href: input.pageUrl }]),
+    noteWithLinks('', [
+      { label: 'Unsubscribe', href: input.unsubscribeUrl },
+      { label: 'Pause or manage', href: input.manageUrl },
+    ]),
+  ]);
+}
+
 export function monitorSmokeEmail(input: { label: string; recipient?: string | null; now?: Date }): BuiltEmail {
   const subject = `RegActions monitor delivery test: ${input.label}`;
   const blocks: Block[] = [

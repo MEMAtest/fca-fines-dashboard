@@ -189,7 +189,24 @@ export function monitorVerificationEmail(input: {
   frequency: string;
   recipient?: string | null;
   now?: Date;
+  /** Set for "email me when this changes": what will and will not trigger an email. */
+  promise?: string;
 }): BuiltEmail {
+  if (input.promise) {
+    return verificationDocument({
+      subject: `Confirm: email me when ${input.label} changes`,
+      area: 'Watch',
+      label: 'Watch',
+      heading: `Watch ${input.label}`,
+      intro: `You asked RegActions to email you when ${input.label} changes. ${input.promise}`,
+      buttonLabel: 'Confirm and start watching',
+      verifyUrl: input.verifyUrl,
+      expiry: 'This link expires in seven days. No account is required.',
+      ignoreNote: 'If you did not ask for this, ignore this email and nothing will be sent.',
+      recipient: input.recipient,
+      now: input.now,
+    });
+  }
   return verificationDocument({
     subject: `Verify your RegActions monitor: ${input.label}`,
     area: 'Monitor',

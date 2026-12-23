@@ -188,8 +188,6 @@ export type HubModel = ReturnType<typeof buildHubModel> & {
   country: NonNullable<ReturnType<typeof getCountryBySlug>>;
   view: ReturnType<typeof buildCountryView>;
   slug: string | undefined;
-  watched: boolean;
-  setWatched: (fn: (w: boolean) => boolean) => void;
   zoomed: null | "attr" | "impact" | "sect" | "peers";
   setZoomed: (z: null | "attr" | "impact" | "sect" | "peers") => void;
 };
