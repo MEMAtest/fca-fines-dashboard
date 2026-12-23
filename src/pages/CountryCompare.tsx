@@ -16,6 +16,7 @@ import {
   type CompareRow,
   type CompareSide,
 } from "../data/countryCompare.js";
+import { PageWatchCard } from "../components/PageWatchCard.js";
 import { getFatfAssessmentLink } from "../data/fatfAssessmentLinks.js";
 import { useSEO } from "../hooks/useSEO.js";
 import "../styles/country-compare.css";
@@ -150,6 +151,8 @@ export function CountryCompare() {
           </p>
         ) : null}
       </section>
+
+      <div className="cxc-watch"><PageWatchCard path={view.canonicalPath} /></div>
 
       {(meA || meB) && (
         <section className="cx-card cxc-me" aria-label="FATF mutual evaluations">

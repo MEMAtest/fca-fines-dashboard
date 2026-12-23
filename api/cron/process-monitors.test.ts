@@ -7,7 +7,7 @@ describe("monitor scope query", () => {
       "/regulators/fca/analytics?year=2025&theme=AML&sector=Banking&q=controls",
       "2026-07-16T08:00:00.000Z",
     );
-    expect(result.baseWhere).toContain("regulator = ANY($1::text[])");
+    expect(result.baseWhere).toContain("upper(regulator) = ANY($1::text[])");
     expect(result.baseWhere).toContain("year_issued = ANY($2::int[])");
     expect(result.baseWhere).toContain("jsonb_array_elements_text");
     expect(result.baseWhere).toContain("firm_category");

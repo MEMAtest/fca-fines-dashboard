@@ -48,7 +48,8 @@ export function buildMonitorScopeQuery(path: string, lastRunAt: string | null, m
   const years = [...new Set([...csv("year"), ...csv("years")].map(Number).filter(Number.isFinite))];
   const themes = [...new Set([...csv("theme"), ...csv("themes"), ...csv("breachCategory")].filter((value) => value !== "All"))];
 
-  if (regulators.length) add("regulator = ANY(?::text[])", regulators);
+  // Codes are stored as each source writes them ("BaFin"), so compare in capitals.
+  if (regulators.length) add("upper(regulator) = ANY(?::text[])", [...new Set(regulators.map((value) => value.toUpperCase()))]);
   if (years.length) add("year_issued = ANY(?::int[])", years);
   if (themes.length) add(`EXISTS (
     SELECT 1 FROM jsonb_array_elements_text(
@@ -133,6 +134,7 @@ async function queueMonitorEmail(sql: SqlClient, monitor: MonitorRow, results: A
     })),
     scopeUrl,
     manageUrl,
+    unsubscribeUrl: `${manageUrl}&action=unsubscribe`,
   });
   const queued = await enqueueDigestItem(sql, {
     recipient: monitor.email,

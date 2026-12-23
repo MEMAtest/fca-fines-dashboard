@@ -18,7 +18,7 @@ describe('missing fields never leak into joined text', () => {
     ['fine alert', T.fineAlertFragment({ fines: [{ firm: 'X', regulator: 'FCA', amount: null, date: '2026-10-05', breachType: null, noticeUrl: null }], unsubscribeUrl: `${B}/u` })],
     ['alert single', alertEmail('X', 95_000, null, '2026-10-05', `${B}/n`, 't')],
     ['persona', personaDigestEmail({ personaName: 'P', personaId: 'p', unsubscribeToken: 't', items: [{ title: 'T', authority: '', date: '', summary: '' }] })],
-    ['monitor results', T.monitorResultsFragment({ label: 'L', newCount: 1, rows: [{ firm: 'F', regulator: 'FCA', date: '2026-10-05', breachType: null }], scopeUrl: `${B}/s`, manageUrl: `${B}/m` })],
+    ['monitor results', T.monitorResultsFragment({ label: 'L', newCount: 1, rows: [{ firm: 'F', regulator: 'FCA', date: '2026-10-05', breachType: null }], scopeUrl: `${B}/s`, manageUrl: `${B}/m`, unsubscribeUrl: `${B}/m` })],
   ];
   it.each(outputs)('%s has no dangling separators or placeholder words', (_name, out) => {
     for (const text of [visible(out.html), out.text]) {

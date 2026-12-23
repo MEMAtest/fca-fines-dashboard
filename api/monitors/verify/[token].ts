@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { getSqlClient } from "../../../server/db.js";
 import { recordProductFunnelEvent } from "../../../server/services/productFunnel.js";
 import { buildProductFunnelEvent } from "../../../src/utils/productAnalyticsContract.js";
+import { resolvePageWatch } from "../../../src/data/pageWatch.js";
 
 const sql = getSqlClient();
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.trim() || "https://regactions.com";
@@ -18,12 +19,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     WHERE verification_token = ${token}::uuid
       AND verification_expires_at > now()
       AND status IN ('pending', 'active', 'paused')
-    RETURNING management_token, frequency
+    RETURNING management_token, frequency, scope->>'path' AS path
   `.catch(() => []);
   if (!monitor) return res.redirect(`${BASE_URL}/monitor?status=invalid`);
+  const watch = resolvePageWatch(String(monitor.path ?? ""));
   const funnelEvent = buildProductFunnelEvent("monitor_verified", {
+    surface: watch ? `watch_${watch.kind}` : "monitor_modal",
     frequency: monitor.frequency,
   }, randomUUID());
-  if (funnelEvent) void recordProductFunnelEvent(funnelEvent, sql).catch(() => undefined);
+  if (funnelEvent) await recordProductFunnelEvent(funnelEvent, sql).catch(() => undefined);
   return res.redirect(`${BASE_URL}/monitor?token=${monitor.management_token}&status=verified`);
 }

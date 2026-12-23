@@ -77,6 +77,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         scope = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.scope ELSE EXCLUDED.scope END,
         frequency = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.frequency ELSE EXCLUDED.frequency END,
         status = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.status ELSE 'pending' END,
+        -- Coming back after unsubscribing starts afresh, not from the old date.
+        last_run_at = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.last_run_at ELSE NULL END,
         verification_token = EXCLUDED.verification_token,
         verification_expires_at = EXCLUDED.verification_expires_at,
         verification_message_id = NULL,

@@ -73,7 +73,7 @@ const EVENT_PROPERTY_KEYS: Record<ProductFunnelEventName, ReadonlyArray<keyof Pr
   board_pack_advisory_opened: ["archetype"],
   board_pack_advisory_requested: ["archetype", "result_status"],
   monitor_submitted: ["surface", "frequency"],
-  monitor_verified: ["frequency"],
+  monitor_verified: ["surface", "frequency"],
   briefing_generated: ["surface", "result_status"],
 };
 
