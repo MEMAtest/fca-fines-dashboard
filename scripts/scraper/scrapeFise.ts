@@ -26,7 +26,14 @@ export interface FiseEntry {
 
 interface FiseListPage {
   entries: FiseEntry[];
-  nextPageUrl: string | null;
+  /** The "show more" endpoint behind the list, or null when the list is complete. */
+  loadMoreUrl: string | null;
+  lastPage: number;
+}
+
+interface FiseLoadMoreResponse {
+  totalHits?: number;
+  items?: Array<{ title?: string; url?: string; published?: string; ingress?: string }>;
 }
 
 interface FiseDetail {
@@ -61,14 +68,37 @@ export function parseFiseListPage(html: string, pageUrl: string): FiseListPage {
     });
   });
 
-  const nextHref = normalizeWhitespace(
-    $("#paging a[href]").first().attr("href") || "",
-  );
+  // "Show more" is script-driven: ?page=N on the HTML page always repeats the
+  // first ten. The site's script reads <list>/loadmore?page=N (JSON) instead.
+  const pager = $("#paging a[href]").first();
+  const moreHref = normalizeWhitespace(pager.attr("href") || "");
+  const loadMoreUrl = moreHref
+    ? makeAbsoluteUrl(pageUrl, moreHref.replace(/\/\w*\?/, "/loadmore?"))
+    : null;
 
   return {
     entries: [...entries.values()],
-    nextPageUrl: nextHref ? makeAbsoluteUrl(pageUrl, nextHref) : null,
+    loadMoreUrl,
+    lastPage: Number.parseInt(pager.attr("data-last-page") || "1", 10) || 1,
   };
+}
+
+export function parseFiseLoadMore(payload: string): { entries: FiseEntry[]; totalHits: number } {
+  const data = JSON.parse(payload) as FiseLoadMoreResponse;
+  const entries = (data.items ?? []).flatMap((item) => {
+    const title = normalizeWhitespace(item.title || "");
+    const href = normalizeWhitespace(item.url || "");
+    const dateIssued = parseFiseDate(item.published || "");
+    if (!title || !href || !dateIssued) return [];
+    return [{
+      title,
+      detailUrl: makeAbsoluteUrl(FISE_BASE_URL, href),
+      dateIssued,
+      // The JSON ingress can carry inline markup.
+      intro: normalizeWhitespace(cheerio.load(item.ingress || "", null, false).text()),
+    }];
+  });
+  return { entries, totalHits: data.totalHits ?? 0 };
 }
 
 export function parseFiseDate(input: string) {
@@ -81,13 +111,24 @@ export function parseFiseDate(input: string) {
   return `${match[1]}-${match[2]}-${match[3]}`;
 }
 
+/** Extractor as some stored rows were hashed; content-hash identity ONLY. */
+function legacyExtractFiseFirm(title: string) {
+  return /[’']s authorisation is withdrawn$/i.test(normalizeWhitespace(title))
+    ? "Finansinspektionen"
+    : null;
+}
+
 export function extractFiseFirm(title: string, text = "") {
   const normalizedTitle = normalizeWhitespace(title);
   const normalizedText = normalizeWhitespace(text);
   const titlePatterns = [
     /^FI issues (.+?) a (?:remark|warning|caution)\b/i,
     /^FI withdraws(?: the)? authorisation (?:of|for) (.+)$/i,
-    /^(.+?) receives\b/i,
+    /^(.+?) rec(?:ei|ie)ves\b/i, // FI has published "recieves"
+    /^(.+?)[’']s authorisation is withdrawn$/i,
+    /^Withdrawn authorisation for (.+)$/i,
+    /^(.+?) shall pay\b/i,
+    /^([^:]+): adverse remark\b/i,
     /^(.+?) is issued\b/i,
     /^(.+?) gets\b/i,
     /^Warning issued to (.+)$/i,
@@ -133,6 +174,19 @@ export function extractFiseFirm(title: string, text = "") {
   }
 
   return null;
+}
+
+/**
+ * FI has headlined a Folksam Liv decision "Folksam Sak". When the decision page
+ * calls "the company" a sibling of the headline name (same first word, same
+ * length, different rest), the decision text wins.
+ */
+export function correctFiseSibling(headlineName: string, detailText: string) {
+  const alias = normalizeWhitespace(detailText).match(/\(([^()]{3,60}?) or the company\)/i)?.[1];
+  if (!alias) return headlineName;
+  const [a, b] = [headlineName.split(" "), alias.split(" ")];
+  const sibling = a.length === 2 && b.length === 2 && a[0] === b[0] && a[1] !== b[1];
+  return sibling ? alias : headlineName;
 }
 
 export function parseFiseDetailHtml(html: string, detailUrl: string): FiseDetail {
@@ -190,31 +244,26 @@ function categorizeFiseRecord(text: string) {
   return categories.length > 0 ? categories : ["SUPERVISORY_SANCTION"];
 }
 
-export async function loadFiseEntries(limit: number | null) {
+export async function loadFiseEntries(
+  limit: number | null,
+  getText: (url: string) => Promise<string> = fetchText,
+) {
   const entries = new Map<string, FiseEntry>();
-  let nextPageUrl: string | null = FISE_LIST_URL;
-  const visitedPages = new Set<string>();
+  const firstPage = parseFiseListPage(await getText(FISE_LIST_URL), FISE_LIST_URL);
+  for (const entry of firstPage.entries) entries.set(entry.detailUrl, entry);
 
-  while (nextPageUrl) {
-    if (visitedPages.has(nextPageUrl)) {
-      break;
+  if (firstPage.loadMoreUrl) {
+    for (let page = 2; page <= firstPage.lastPage && !(limit && entries.size >= limit); page += 1) {
+      const url = new URL(firstPage.loadMoreUrl);
+      url.searchParams.set("page", String(page));
+      const more = parseFiseLoadMore(await getText(url.toString()));
+      if (more.entries.length === 0) break;
+      for (const entry of more.entries) entries.set(entry.detailUrl, entry);
     }
-    visitedPages.add(nextPageUrl);
-
-    const html = await fetchText(nextPageUrl);
-    const page = parseFiseListPage(html, nextPageUrl);
-
-    for (const entry of page.entries) {
-      entries.set(entry.detailUrl, entry);
-      if (limit && entries.size >= limit) {
-        return [...entries.values()];
-      }
-    }
-
-    nextPageUrl = page.nextPageUrl;
   }
 
-  return [...entries.values()];
+  const all = [...entries.values()];
+  return limit ? all.slice(0, limit) : all;
 }
 
 async function enrichFiseEntry(entry: FiseEntry) {
@@ -231,9 +280,12 @@ async function enrichFiseEntry(entry: FiseEntry) {
   }
 
   const textCorpus = `${entry.title} ${entry.intro} ${detail.summary} ${pdfText}`;
-  const firmIndividual = extractFiseFirm(entry.title, `${entry.intro} ${detail.summary} ${pdfText}`);
+  const headlineName = extractFiseFirm(entry.title, `${entry.intro} ${detail.summary} ${pdfText}`);
+  const firmIndividual = headlineName && correctFiseSibling(headlineName, `${entry.intro} ${detail.summary}`);
 
-  if (!firmIndividual) {
+  // FI itself is never the sanctioned party.
+  if (!firmIndividual || /^Finansinspektionen$/i.test(firmIndividual)) {
+    console.warn(`⚠️ Skipping FISE entry with no single named party: ${entry.title} (${entry.detailUrl})`);
     return null;
   }
 
@@ -266,6 +318,7 @@ async function enrichFiseEntry(entry: FiseEntry) {
     countryCode: "SE",
     countryName: "Sweden",
     firmIndividual,
+    identityFirm: legacyExtractFiseFirm(entry.title) ?? firmIndividual,
     firmCategory: "Financial Institution",
     amount,
     legacyAmountIdentity,
@@ -273,7 +326,7 @@ async function enrichFiseEntry(entry: FiseEntry) {
     dateIssued: detail.dateIssued || entry.dateIssued,
     breachType: detail.title || entry.title,
     breachCategories: categorizeFiseRecord(textCorpus),
-    summary: entry.intro || detail.summary || entry.title,
+    summary: (entry.intro.length >= 10 ? entry.intro : detail.summary) || entry.title,
     finalNoticeUrl: detail.pdfUrl,
     sourceUrl: entry.detailUrl,
     rawPayload: {
