@@ -18,6 +18,9 @@ interface ManagedMonitor {
 
 const STATUS_WORDS: Record<string, string> = { active: "On", paused: "Paused", pending: "Waiting for you to confirm", unsubscribed: "Unsubscribed" };
 
+const TRY_AGAIN = "Something went wrong at our end. Please try again.";
+class LinkProblem extends Error { constructor(public unknownLink: boolean) { super("link"); } }
+
 export function Monitor() {
   useSEO({ title: "Manage your email updates | RegActions", description: "Pause, change or stop RegActions email updates." });
   const [params] = useSearchParams();
@@ -37,15 +40,15 @@ export function Monitor() {
 
   const refresh = async () => {
     const response = await fetch(endpoint);
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Monitor not found");
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new LinkProblem(response.status === 400 || response.status === 404);
     show(data.monitor);
     return data.monitor as ManagedMonitor;
   };
 
   const unsubscribe = async (current: ManagedMonitor) => {
-    const response = await fetch(endpoint, { method: "DELETE" });
-    if (!response.ok) return setMessage("We could not unsubscribe you. Please try again.");
+    const response = await fetch(endpoint, { method: "DELETE" }).catch(() => null);
+    if (!response?.ok) return setMessage("We could not unsubscribe you yet. Please use the Unsubscribe button below.");
     show({ ...current, status: "unsubscribed" });
     setMessage("You are unsubscribed. We will not email you about this again.");
   };
@@ -57,14 +60,16 @@ export function Monitor() {
         unsubscribed.current = true;
         return unsubscribe(current);
       }
-    }).catch(() => { setFailed(true); setMessage("This link no longer works. Sign up again from the page you want to watch."); });
+    }).catch((cause) => {
+      setFailed(true);
+      setMessage(cause instanceof LinkProblem && cause.unknownLink ? "This link no longer works. Sign up again from the page you want to watch." : TRY_AGAIN);
+    });
   }, [token]);
 
   const update = async (payload: Record<string, string>) => {
-    const response = await fetch(endpoint, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    if (!response.ok) return setMessage("We could not save that. Please try again.");
-    await refresh();
-    setMessage("Saved.");
+    const response = await fetch(endpoint, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => null);
+    if (!response?.ok) return setMessage("We could not save that. Please try again.");
+    await refresh().then(() => setMessage("Saved."), () => setMessage(TRY_AGAIN));
   };
 
   if (!token) {
@@ -84,7 +89,7 @@ export function Monitor() {
     <main className="content-page">
       <header>
         <span className="eyebrow"><Bell size={15} aria-hidden="true" /> Email updates</span>
-        <h1>{monitor?.label || (failed ? "Link not recognised" : "Loading…")}</h1>
+        <h1>{monitor?.label || (failed ? "Your email updates" : "Loading…")}</h1>
         {watch ? <p>{watch.promise}</p> : null}
       </header>
       {message ? <p role="status"><strong>{message}</strong></p> : null}

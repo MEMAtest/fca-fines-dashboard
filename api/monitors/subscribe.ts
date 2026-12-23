@@ -48,7 +48,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const [rate] = await sql`SELECT COUNT(*)::int AS count FROM public.monitor_profiles WHERE email = ${email} AND updated_at > now() - interval '1 hour'`;
-    if (Number(rate?.count ?? 0) >= 5) return res.status(429).json({ error: "Too many monitor requests. Try again later." });
+    // Asking again updates one row, so the emails themselves are counted too.
+    const [mailed] = await sql`
+      SELECT COUNT(*)::int AS count
+      FROM public.monitor_delivery_log AS delivery
+      JOIN public.monitor_profiles AS monitor ON monitor.id = delivery.monitor_id
+      WHERE monitor.email = ${email} AND delivery.delivery_kind = 'verification'
+        AND delivery.created_at > now() - interval '1 hour'
+    `;
+    if (Number(rate?.count ?? 0) >= 5 || Number(mailed?.count ?? 0) >= 5) return res.status(429).json({ error: "Too many monitor requests. Try again later." });
 
     const scopeJson = JSON.stringify(scope);
     const scopeHash = createHash("sha256").update(scopeJson).digest("hex");
@@ -63,12 +71,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ${verificationToken}::uuid, now() + interval '7 days', ${managementToken}::uuid, now()
       )
       ON CONFLICT (email, scope_hash) DO UPDATE SET
-        label = EXCLUDED.label,
-        scope = CASE WHEN monitor_profiles.status = 'active' THEN monitor_profiles.scope ELSE EXCLUDED.scope END,
-        frequency = EXCLUDED.frequency,
-        -- Anyone can type an address here, so asking again never switches off a
-        -- monitor its owner has already confirmed.
-        status = CASE WHEN monitor_profiles.status = 'active' THEN 'active' ELSE 'pending' END,
+        -- Anyone can type an address here, so asking again never changes or
+        -- switches off a monitor its owner has already confirmed.
+        label = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.label ELSE EXCLUDED.label END,
+        scope = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.scope ELSE EXCLUDED.scope END,
+        frequency = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.frequency ELSE EXCLUDED.frequency END,
+        status = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.status ELSE 'pending' END,
         verification_token = EXCLUDED.verification_token,
         verification_expires_at = EXCLUDED.verification_expires_at,
         verification_message_id = NULL,
@@ -113,7 +121,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         surface: watch ? `watch_${watch.kind}` : "monitor_modal",
         frequency,
       }, randomUUID());
-      if (funnelEvent) void recordProductFunnelEvent(funnelEvent, sql).catch(() => undefined);
+      if (funnelEvent) await recordProductFunnelEvent(funnelEvent, sql).catch(() => undefined);
       return res.status(200).json({ success: true, message: "Verification email sent" });
     } catch (deliveryError) {
       const message = deliveryError instanceof Error ? deliveryError.message : String(deliveryError);

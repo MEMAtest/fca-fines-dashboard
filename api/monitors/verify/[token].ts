@@ -17,7 +17,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     SET status = 'active', last_delivery_status = 'verified', updated_at = now()
     WHERE verification_token = ${token}::uuid
       AND verification_expires_at > now()
-      AND status IN ('pending', 'active')
+      AND status IN ('pending', 'active', 'paused')
     RETURNING management_token, frequency
   `.catch(() => []);
   if (!monitor) return res.redirect(`${BASE_URL}/monitor?status=invalid`);

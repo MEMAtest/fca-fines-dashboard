@@ -14,3 +14,4 @@
 .page-watch__small a { color: #0b6b56; }
 .page-watch p.page-watch__error { margin-top: 0.5rem; color: #b42318; font-weight: 600; }
 @media print { .page-watch { display: none; } }
+.page-watch__again { padding: 0; border: 0; background: none; color: #0b6b56; font: inherit; text-decoration: underline; cursor: pointer; }

@@ -37,7 +37,7 @@ describe("what counts as a change", () => {
 
   it("ignores reworded sentences, gaps in our own checks, small moves and new scoring methods", () => {
     expect(snapshotChanges("Lebanon", { ...today, sanctions: "worded differently" }, today)).toEqual([]);
-    expect(snapshotChanges("Lebanon", today, { ...today, sanctions: null, sanctionsKey: "" })).toEqual([]);
+    expect(snapshotChanges("Lebanon", today, { ...today, sanctions: null, sanctionsKey: "", dueDiligence: "Standard Due Diligence" })).toEqual([]);
     expect(snapshotChanges("Lebanon", { ...today, score: today.score! - 0.4 }, today)).toEqual([]);
     expect(snapshotChanges("Lebanon", { ...today, score: 1, methodology: "older" }, today)).toEqual([]);
   });

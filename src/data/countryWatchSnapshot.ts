@@ -54,7 +54,8 @@ export function snapshotChanges(country: string, before: CountrySnapshot, after:
   text("FATF status", before.fatf, after.fatf);
   if (before.sanctionsKey !== after.sanctionsKey) text("Sanctions", before.sanctions, after.sanctions);
   text("EU tax list", before.euTaxList, after.euTaxList);
-  text("Recommended due diligence", before.dueDiligence, after.dueDiligence);
+  // The advice is worked out from the sanctions check, so a gap there is not advice changing.
+  if (after.sanctions !== null && before.sanctions !== null) text("Recommended due diligence", before.dueDiligence, after.dueDiligence);
   // A new scoring method moves every country at once; that is our change, not theirs.
   if (before.methodology === after.methodology && before.score !== after.score) {
     const moved = before.score === null || after.score === null || Math.abs(after.score - before.score) >= SCORE_STEP - 1e-9;
@@ -68,6 +69,6 @@ export function snapshotChanges(country: string, before: CountrySnapshot, after:
 export function nextBaseline(before: CountrySnapshot, after: CountrySnapshot): CountrySnapshot {
   const smallMove = before.methodology === after.methodology && before.score !== null && after.score !== null
     && Math.abs(after.score - before.score) < SCORE_STEP - 1e-9;
-  const known = after.sanctions === null ? { sanctions: before.sanctions, sanctionsKey: before.sanctionsKey } : {};
+  const known = after.sanctions === null ? { sanctions: before.sanctions, sanctionsKey: before.sanctionsKey, dueDiligence: before.dueDiligence } : {};
   return { ...after, ...known, score: smallMove ? before.score : after.score };
 }

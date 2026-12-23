@@ -43,8 +43,9 @@ export function PageWatchCard({ path }: { path: string }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
+  const [again, setAgain] = useState(false);
   const inputId = useId();
-  useEffect(() => { setError(""); setSentTo(""); }, [path]);
+  useEffect(() => { setError(""); setSentTo(""); setAgain(false); }, [path]);
   if (!watch) return null;
 
   const submit = async (event: FormEvent) => {
@@ -60,7 +61,7 @@ export function PageWatchCard({ path }: { path: string }) {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "We could not send the confirmation email. Please try again.");
       setSentTo(email.trim());
-      setWatchState(watch.path, "requested");
+      if (state !== "on") setWatchState(watch.path, "requested");
     } catch (cause) {
       setError(cause instanceof Error && cause.message !== "Failed to fetch" ? cause.message : "We could not send the confirmation email. Please try again.");
     } finally {
@@ -81,8 +82,8 @@ export function PageWatchCard({ path }: { path: string }) {
       ) : (
         <>
           <p className="page-watch__promise">{watch.promise}</p>
-          {state === "on" ? (
-            <p className="page-watch__small">Use the link in any of our emails to pause or unsubscribe.</p>
+          {state === "on" && !again ? (
+            <p className="page-watch__small">Use the link in any of our emails to pause or unsubscribe. <button type="button" className="page-watch__again" onClick={() => setAgain(true)}>Use another email address</button></p>
           ) : (
             <form onSubmit={submit}>
               <label htmlFor={inputId}>Email address</label>

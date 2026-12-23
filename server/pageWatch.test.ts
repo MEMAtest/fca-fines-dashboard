@@ -46,11 +46,21 @@ describe("email me when this changes", () => {
     expect(insert).toContain("Lebanon");
     expect(insert).toContain('{"path":"/countries/lebanon"}');
     expect(insert).not.toContain("Spam text");
-    expect(text(insert)).toContain("WHEN monitor_profiles.status = 'active' THEN 'active'");
+    for (const column of ["label", "scope", "frequency", "status"]) {
+      expect(text(insert)).toContain(`${column} = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.${column}`);
+    }
     expect(text(insert)).not.toContain("management_token = EXCLUDED");
     const message = send.mock.calls[0][0].input.Message;
     expect(message.Subject.Data).toBe("Confirm: email me when Lebanon changes");
     expect(message.Body.Text.Data).toContain("email you only when Lebanon's FATF status");
+  });
+
+  it("stops after five confirmation emails to one address in an hour, even for the same page", async () => {
+    sql.mockImplementation(async (...call: unknown[]) => [{ count: text(call).includes("monitor_delivery_log") ? 5 : 1 }]);
+    const res = response();
+    await subscribe({ method: "POST", body: { kind: "page_watch", email: "a@example.com", scope: { path: "/countries/lebanon" } } } as any, res);
+    expect(res.statusCode).toBe(429);
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("refuses a page that cannot be watched and sends nothing", async () => {

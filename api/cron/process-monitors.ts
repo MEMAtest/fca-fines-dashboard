@@ -187,11 +187,6 @@ async function processCountryWatch(sql: SqlClient, monitor: MonitorRow, watch: P
       text: fragment.text,
     });
     messageId = queued?.id ? String(queued.id) : null;
-    await sql(
-      `INSERT INTO public.monitor_delivery_log (monitor_id, delivery_kind, delivery_status, provider, message_id)
-       VALUES ($1::uuid, 'notification', 'queued', 'digest_outbox', $2)`,
-      [monitor.id, messageId],
-    );
   }
   const notified = result.changes.length > 0;
   await sql(
@@ -205,6 +200,14 @@ async function processCountryWatch(sql: SqlClient, monitor: MonitorRow, watch: P
      WHERE id = $1::uuid`,
     [monitor.id, JSON.stringify(result.baseline), result.changes.length, notified, messageId, result.first],
   );
+  // Logged after the baseline is saved: a logging fault must not repeat the email.
+  if (notified) {
+    await sql(
+      `INSERT INTO public.monitor_delivery_log (monitor_id, delivery_kind, delivery_status, provider, message_id)
+       VALUES ($1::uuid, 'notification', 'queued', 'digest_outbox', $2)`,
+      [monitor.id, messageId],
+    );
+  }
   return notified;
 }
 
@@ -298,7 +301,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          OR (frequency = 'daily' AND last_run_at <= now() - interval '20 hours')
          OR (frequency = 'weekly' AND last_run_at <= now() - interval '6 days 20 hours')
          OR (frequency = 'monthly' AND last_run_at <= now() - interval '1 month'))
-     ORDER BY last_run_at ASC NULLS FIRST LIMIT 100`,
+     ORDER BY last_run_at ASC NULLS FIRST LIMIT 500`,
   ) as MonitorRow[];
 
   let notified = 0;
