@@ -257,6 +257,7 @@ export function monitorResultsFragment(input: {
   rows: Array<{ firm: string; regulator: string; date: string; breachType: string | null }>;
   scopeUrl: string;
   manageUrl: string;
+  unsubscribeUrl: string;
 }): { html: string; text: string } {
   return renderEmailFragment([
     eyebrow(['Monitor']),
@@ -269,7 +270,10 @@ export function monitorResultsFragment(input: {
     }))),
     ...(input.newCount > input.rows.length ? [smallPrint(`Showing the ${input.rows.length} most recent of ${input.newCount} new results.`)] : []),
     ...buttons([{ label: 'Open the saved evidence scope', href: input.scopeUrl }]),
-    noteWithLinks('', [{ label: 'Pause, change or unsubscribe from this monitor', href: input.manageUrl }]),
+    noteWithLinks('', [
+      { label: 'Unsubscribe', href: input.unsubscribeUrl },
+      { label: 'Pause or manage', href: input.manageUrl },
+    ]),
   ]);
 }
 

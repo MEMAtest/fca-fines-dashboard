@@ -5067,6 +5067,7 @@ button.cx-dist__seg:hover { opacity: 0.85; }
   .cx-ws-wrap { display: flex; flex-direction: column; }
   .cx-ws-wrap > .cx-ws { order: 1; }
   .cx-ws-wrap > .cx-ws__topbar { order: 2; }
+  .cx-ws-wrap > .local-enforcement { order: 1; }
   .cx-ws-wrap > .cx-ws__footer { order: 3; }
   .cx-ws__head .cx-ident__chips,
   .cx-ws__head .cx-hero__foot,

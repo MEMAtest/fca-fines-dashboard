@@ -64,3 +64,13 @@ Walked on regactions.com at 1440px and 390px with analytics blocked: 12 journeys
 - 1.6 Met. The homepage says "Not disclosed" where no amount was published.
 - 1.7 Met. Latest records 0.76s to 0.94s, from 4.7s.
 - Code review found two faults (record order on ties, activity rows out of step with the advice); both fixed before release.
+
+### Stage 2: passed, live 23 Dec 2026 (#507)
+Walked on regactions.com: six country reports at 1440px and 390px, no page errors, no failed requests, no sideways scrolling.
+- 2.1 Met. FATF, sanctions and recommended treatment end 354px to 434px down a 900px screen.
+- 2.2 Met. Guidance, score explanation and sources are open on all six.
+- 2.3 Met. The right side now runs to about 1,650px beside a 2,050px page; it stopped near 1,000px before.
+- 2.4 Met. A real sign-up sent the confirmation email within a minute. The button said "Confirm by email to watch", then "Watching" after the link was opened.
+- 2.5 Met for detection, content and unsubscribe. The daily check recorded a silent first answer, then queued one alert about that country only when the saved answer differed. Unsubscribing took one click and cancelled the alert waiting to go. The alert itself goes out in the 07:00 digest; a test alert was left in that queue to prove the last step.
+- Code review found six issues, all but one fixed before release. Left as is: if the database fails between queueing an alert and saving the new baseline, the same alert could be sent twice.
+- Found on the walk: on phones, the eight countries with a local register showed it above the answers. Fixed with stage 3.

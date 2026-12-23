@@ -117,3 +117,12 @@ describe("confirming", () => {
     expect(redirect.mock.calls[0][0]).toContain("/monitor?token=m-token&status=verified");
   });
 });
+
+describe("coming back after unsubscribing", () => {
+  it("starts from today, not from the last time the old watch ran", async () => {
+    sql.mockResolvedValue([{ count: 0, id: "m1", status: "pending", verification_token: "t" }]);
+    await subscribe({ method: "POST", body: { kind: "page_watch", email: "a@example.com", scope: { path: "/regulators/bafin" } } } as any, response());
+    const insert = sql.mock.calls.find((call) => text(call).includes("ON CONFLICT"))!;
+    expect(text(insert)).toMatch(/last_run_at = CASE WHEN monitor_profiles\.status IN \('active', 'paused'\) THEN monitor_profiles\.last_run_at ELSE NULL END/);
+  });
+});

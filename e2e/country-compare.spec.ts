@@ -89,6 +89,12 @@ test('comparison fits a phone without sideways scrolling', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test('on a phone the answers come before the local register', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/countries/british-virgin-islands');
+  await expect(page.getByRole('region', { name: 'Key answer' })).toBeInViewport({ ratio: 1 });
+});
+
 test.describe('Email me when this changes', () => {
   for (const [path, promise] of [
     ['/countries/lebanon', "only when Lebanon's FATF status"],
