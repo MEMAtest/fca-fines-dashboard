@@ -24,6 +24,7 @@ import {
   buildEnforcementIdentityKey,
   buildEnforcementSourceIdentityKey,
 } from "./lib/ukEnforcementIdentity.js";
+import { unreadFcaNotices } from "./lib/fcaFeeds.js";
 import { adoptStoredFcaIdentities } from "./lib/fcaStoredIdentity.js";
 import { assertExpectedDbTarget, resolveConnectionString } from '../lib/dbTarget.js';
 import { refreshAllFinesSerialised } from './lib/refreshViews.js';
@@ -547,7 +548,9 @@ export async function main() {
           recordsPrepared: run.records.length,
           inserted: outcome.inserted,
           updated: outcome.updated,
-          errorMessage: null,
+          errorMessage: run.regulator === "FCA" && unreadFcaNotices.length > 0
+            ? `Read by hand, name or date not clear: ${unreadFcaNotices.join(" ")}`.slice(0, 1_000)
+            : null,
           startedAt: run.startedAt,
         });
         completedRunRegulators.add(run.regulator);

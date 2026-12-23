@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { UKEnforcementSeedRecord } from "../data/ukEnforcementSeed.js";
-import { adoptStoredIdentities } from "../lib/fcaStoredIdentity.js";
+import { adoptStoredIdentities, sameFcaParty } from "../lib/fcaStoredIdentity.js";
 import { parseFcaNewsRss, parseFinalNoticeText, parseNoticeSitemap, parseSitemapIndex } from "../lib/fcaFeeds.js";
 
 const notice = (to: string, dated: string, action: string) =>
@@ -38,13 +38,36 @@ describe("FCA published feeds", () => {
       .toMatchObject({ name: "Paul Baker", dateIssued: "2026-12-08" });
   });
 
-  it("updates the stored row when a notice names the same party differently", () => {
-    const record = (firmIndividual: string, file = "john-burford-2026") => ({ regulator: "FCA", firmIndividual, noticeUrl: `https://www.fca.org.uk/publication/final-notices/${file}.pdf` }) as UKEnforcementSeedRecord;
-    const row = (firmIndividual: string) => ({ firmIndividual, noticeUrl: record("").noticeUrl, sourceIdentityKey: `FCA::${firmIndividual.toLowerCase()}::${record("").noticeUrl}` });
-    expect(adoptStoredIdentities([record("John Charles Burford")], [row("John Burford")])[0]).toMatchObject({ firmIndividual: "John Burford", identityFirm: "john burford" });
-    // Two people in one document stay separate, and a new notice is left alone.
-    expect(adoptStoredIdentities([record("A Person"), record("B Person")], [row("A Person")])[1].identityFirm).toBeUndefined();
-    expect(adoptStoredIdentities([record("New Firm Ltd", "new-firm-2026")], [row("John Burford")])[0].identityFirm).toBeUndefined();
+  describe("a notice that is already stored", () => {
+    const url = (file: string) => `https://www.fca.org.uk/publication/final-notices/${file}.pdf`;
+    const press = "https://www.fca.org.uk/news/press-releases/x";
+    const record = (firmIndividual: string, file: string, sourceUrl = url(file), amount: number | null = null) =>
+      ({ regulator: "FCA", firmIndividual, noticeUrl: url(file), sourceUrl, amount }) as UKEnforcementSeedRecord;
+    const row = (firmIndividual: string, file: string) =>
+      ({ firmIndividual, noticeUrl: url(file), sourceIdentityKey: `FCA::${firmIndividual.toLowerCase()}::${url(file)}` });
+
+    it("never replaces a stored fine once its press release has left the feed", () => {
+      expect(adoptStoredIdentities([record("Example Bank Plc", "example")], [row("Example Bank Plc", "example")])).toEqual([]);
+      expect(adoptStoredIdentities([record("John Charles Burford", "burford")], [row("John Burford", "burford")])).toEqual([]);
+      expect(adoptStoredIdentities([record("Terence Peters", "peters")], [row("Terence Peters t/a Dymchurch Car Centre", "peters")])).toEqual([]);
+    });
+
+    it("lets a press release update the stored row in place", () => {
+      expect(adoptStoredIdentities([record("John Charles Burford", "burford", press, 5000)], [row("John Burford", "burford")]))
+        .toMatchObject([{ firmIndividual: "John Burford", identityFirm: "john burford", amount: 5000 }]);
+    });
+
+    it("keeps two people named in one notice apart", () => {
+      const [kept] = adoptStoredIdentities([record("Esmeralda Toni", "shared")], [row("Paul Taylor", "shared")]);
+      expect(kept).toMatchObject({ firmIndividual: "Esmeralda Toni" });
+      expect(kept.identityFirm).toBeUndefined();
+      expect(sameFcaParty("Mary Jones", "Peter Jones")).toBe(false);
+      expect(sameFcaParty("First Loans Ltd", "Second Cars Ltd")).toBe(false);
+    });
+
+    it("stores a new notice", () => {
+      expect(adoptStoredIdentities([record("New Firm Ltd", "new-firm")], [row("John Burford", "burford")])).toHaveLength(1);
+    });
   });
 
   it("keeps the notice's own date when an old notice is uploaded again", () => {

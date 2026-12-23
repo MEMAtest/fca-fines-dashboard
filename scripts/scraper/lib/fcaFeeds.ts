@@ -99,6 +99,9 @@ export async function fetchFcaPressReleases(cutoffIso: string): Promise<FcaFeedR
   return items.filter((item) => item.dateIssued >= cutoffIso);
 }
 
+/** Notices the last read could not make sense of. Kept on the run record so they are not lost quietly. */
+export const unreadFcaNotices: string[] = [];
+
 export async function fetchFcaFinalNotices(cutoffIso: string): Promise<FcaFeedResult[]> {
   const pages = parseSitemapIndex(await fetchText(FCA_SITEMAP_URL, { headers: HEADERS }));
   if (pages.length === 0) throw new Error("FCA sitemap listed no pages");
@@ -106,12 +109,12 @@ export async function fetchFcaFinalNotices(cutoffIso: string): Promise<FcaFeedRe
   if (!xml.some((page) => page.includes(NOTICE_PATH))) throw new Error("FCA sitemap no longer lists final notices");
   const urls = [...new Set(xml.flatMap((page) => parseNoticeSitemap(page, cutoffIso)))];
 
-  let unread = 0;
+  unreadFcaNotices.length = 0;
   const notices = await politeMap(urls, async (url) => {
     try {
       const details = parseFinalNoticeText(await readPdf(url));
       if (!details) {
-        unread += 1;
+        unreadFcaNotices.push(url);
         console.warn(`FCA final notice skipped, name or date not clear: ${url}`);
         return null;
       }
@@ -125,13 +128,14 @@ export async function fetchFcaFinalNotices(cutoffIso: string): Promise<FcaFeedRe
         url,
       } satisfies FcaFeedResult;
     } catch (error) {
-      unread += 1;
+      unreadFcaNotices.push(url);
       console.warn(`FCA final notice could not be read: ${url} (${error instanceof Error ? error.message : String(error)})`);
       return null;
     }
   });
+  const unread = unreadFcaNotices.length;
   // A few odd documents are normal. Losing most of them means the reader is broken.
-  if (urls.length >= 5 && unread > urls.length / 2) {
+  if (urls.length >= 2 && unread > urls.length / 2) {
     throw new Error(`FCA final notices: ${unread} of ${urls.length} could not be read`);
   }
   console.log(`[FCA enforcement] ${urls.length} final notices uploaded since ${cutoffIso}; ${unread} could not be read`);

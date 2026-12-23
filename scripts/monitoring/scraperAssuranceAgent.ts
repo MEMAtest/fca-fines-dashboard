@@ -427,9 +427,11 @@ export function buildScraperRunIssues(
     const liveHealth = healthByRegulator.get(regulator);
     const liveDataIsHealthy = liveHealth?.severity === "ok";
     // A source that refuses automated visits cannot be repaired here, so it is listed
-    // as a watch item. If it has refused for the whole window, someone has to act.
+    // as a watch item for 14 days. After that, or once its data is out of date (checked
+    // separately from these runs), someone has to act.
     const blockedSource = /^\[blocked\]/i.test(latest.errorMessage ?? "");
-    const answeredRecently = ordered.some((run) => run.status === "success");
+    const answeredRecently = ordered.some((run) => run.status === "success"
+      && new Date(latest.startedAt).getTime() - new Date(run.startedAt).getTime() <= 14 * 86_400_000);
     const severity =
       isConsecutiveFailure && !liveDataIsHealthy && !(blockedSource && answeredRecently) ? "action_required" : "watch";
 

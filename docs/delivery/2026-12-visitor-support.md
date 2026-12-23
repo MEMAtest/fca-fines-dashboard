@@ -98,7 +98,7 @@ Found on the walk and fixed in stage 5: comparisons without a page of their own 
 
 ### EU sanctions change approved on 23 December 2026
 
-The sanctions refresh stopped on 17 December because the EU source changed. All 109 measures on the five changed regimes are the same as before. What changed:
+The sanctions refresh stopped on 17 December because the EU source changed. All 110 measures on the five changed regimes are the same as before. What changed:
 
 | Regime | Old end date | New end date | Checked against |
 | --- | --- | --- | --- |
