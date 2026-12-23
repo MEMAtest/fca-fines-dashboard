@@ -13,6 +13,7 @@
  * the tree (EU tax list, Egmont, FATF mutual-evaluation links, BO registers).
  */
 
+import { FATF_LAST_PLENARY } from "./fatfStatus.js";
 import {
   COUNTRIES,
   countrySlug,
@@ -372,7 +373,7 @@ export function buildCompareView(a: Country, b: Country): CompareView {
 
   const verdict = buildVerdict(sideA, sideB);
   const canonicalPath = comparePath(a, b);
-  const title = `${a.name} vs ${b.name}: Country Risk Compared | RegActions`;
+  const title = `${a.name} vs ${b.name}: Which Is Higher Risk? (${FATF_LAST_PLENARY.slice(0, 4)})`;
   const metaDescription = compareMetaDescription(sideA, sideB);
 
   return { a: sideA, b: sideB, rows, verdict, canonicalPath, title, metaDescription };
@@ -408,7 +409,7 @@ export function buildVerdict(a: CompareSide, b: CompareSide): string {
     }
     const [hi, lo] = a.score > b.score ? [a, b] : [b, a];
     const driver = topDriver(hi.view, lo.view);
-    return `${hi.country.name} currently carries the higher assessed risk (${hi.score!.toFixed(1)} vs ${lo.score!.toFixed(1)} on the RegActions 0-10 scale)${driver ? `, driven by ${driver}` : ""}.`;
+    return `${hi.country.name} currently carries the higher assessed risk (${hi.score!.toFixed(1)} vs ${lo.score!.toFixed(1)} on the RegActions 0-10 scale)${driver ? `, driven by ${driver}` : ""}.${legalStatusCaveat(hi, lo)}`;
   }
 
   // One scored, one withheld.
@@ -462,10 +463,26 @@ function topDriver(hi: CountryView, lo: CountryView): string | undefined {
   return `higher ${labels[strongest.key]} risk (${strongest.hiScore.toFixed(1)} vs ${strongest.loScore.toFixed(1)})`;
 }
 
+/**
+ * The score leaves out FATF listing and sanctions. When the lower-scoring country
+ * carries the heavier legal status, a bare "higher risk" would mislead (Eritrea
+ * scores above Iran; Algeria above Cuba), so that status is always named.
+ */
+function legalStatusCaveat(hi: CompareSide, lo: CompareSide): string {
+  const facts: string[] = [];
+  if (fatfSeverity(lo.view) > fatfSeverity(hi.view)) facts.push(`on the FATF ${fatfSeverity(lo.view) === 2 ? "black" : "grey"} list`);
+  if (sanctionsSeverity(lo.view) > sanctionsSeverity(hi.view)) facts.push(`under ${lo.view.sanctionsTier} sanctions`);
+  return facts.length ? ` But ${lo.country.name} is ${facts.join(" and ")}, which the score does not count.` : "";
+}
+
 function compareMetaDescription(a: CompareSide, b: CompareSide): string {
-  const sa = a.score === null ? "withheld" : `${a.score.toFixed(1)}/10`;
-  const sb = b.score === null ? "withheld" : `${b.score.toFixed(1)}/10`;
-  return `Compare ${a.country.name} vs ${b.country.name} on AML/CFT country risk: RegActions v3 score (${sa} vs ${sb}), its effectiveness, safeguards and governance pillars, plus FATF and sanctions treatment overlays, side by side with cited sources.`;
+  const table = "Compare FATF status, sanctions, corruption and governance side by side, with sources.";
+  if (a.score === null || b.score === null) return `${a.country.name} vs ${b.country.name}. ${table}`;
+  const [hi, lo] = a.score >= b.score ? [a, b] : [b, a];
+  if (hi.score! - lo.score! < 0.1) return `${a.country.name} and ${b.country.name} score about the same for country risk (${a.score.toFixed(1)} and ${b.score.toFixed(1)} out of 10). ${table}`;
+  const caveat = legalStatusCaveat(hi, lo);
+  const scores = `${hi.score!.toFixed(1)} out of 10, against ${lo.score!.toFixed(1)} for ${lo.country.name}.`;
+  return caveat ? `${hi.country.name} scores higher: ${scores}${caveat}` : `${hi.country.name} is higher risk: ${scores} ${table}`;
 }
 
 // ---------------------------------------------------------------------------

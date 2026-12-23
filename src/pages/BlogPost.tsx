@@ -321,7 +321,13 @@ const RELATED_ARTICLES: Record<string, string[]> = {
     "fca-fines-october-2026",
     "senior-managers-regime-fca-fines",
   ],
+  "fca-fines-november-2026": [
+    "fca-fines-october-2026",
+    "fca-fines-individuals-personal-accountability",
+    "fca-enforcement-trends-2013-2025",
+  ],
   "fca-fines-october-2026": [
+    "fca-fines-november-2026",
     "fca-fines-september-2026",
     "fca-fines-individuals-personal-accountability",
     "fca-enforcement-trends-2013-2025",

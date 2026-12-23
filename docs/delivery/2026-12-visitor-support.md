@@ -74,3 +74,14 @@ Walked on regactions.com: six country reports at 1440px and 390px, no page error
 - 2.5 Met for detection, content and unsubscribe. The daily check recorded a silent first answer, then queued one alert about that country only when the saved answer differed. Unsubscribing took one click and cancelled the alert waiting to go. The alert itself goes out in the 07:00 digest; a test alert was left in that queue to prove the last step.
 - Code review found six issues, all but one fixed before release. Left as is: if the database fails between queueing an alert and saving the new baseline, the same alert could be sent twice.
 - Found on the walk: on phones, the eight countries with a local register showed it above the answers. Fixed with stage 3.
+
+### Stage 3: released 23 December 2026 (PR #508, 4b98638)
+
+| Criterion | Result |
+| --- | --- |
+| 3.1 Email option on country, comparison and FCA pages | Met. Checked on 6 pages at 1440px and 390px: no JavaScript errors, no sideways scrolling. Every other regulator page has it too. |
+| 3.2 Page, confirmation, active, unsubscribed | Met for comparison, FCA and BaFin pages with real sign-ups and real confirmation emails. A first check stays silent; a later change queues one alert. |
+| 3.3 Each sign-up step recorded | Met. "Submitted" and "confirmed" are both recorded with the page type. Confirmations were being lost before; fixed. |
+| Production acceptance on the released commit | Passed. |
+| Rehearsal records removed | Met, except one Lebanon watch kept until the 24 December morning email proves final delivery. |
+

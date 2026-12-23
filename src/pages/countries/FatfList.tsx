@@ -51,6 +51,8 @@ import {
 import {
   formatDate,
 } from "../../data/countryView.js";
+import { fatfListSeo } from "../../data/pageSeo.js";
+import { useSEO } from "../../hooks/useSEO.js";
 
 
 import "../../styles/country-hub.css";
@@ -139,6 +141,7 @@ function MonitoringCard({ item }: { item: ListedCountry }) {
 }
 
 export function FatfList() {
+  useSEO({ ...fatfListSeo(), canonicalPath: "/countries/fatf-grey-list", ogType: "website" });
   const listed = useMemo(buildListed, []);
   const [query, setQuery] = useState("");
   const [listFilter, setListFilter] = useState<"all" | FatfStatus["listing"]>("all");
@@ -217,8 +220,8 @@ export function FatfList() {
     <div className="mon">
       <header className="mon__header">
         <div>
-          <h1 className="mon__title">Country Monitoring Command Centre</h1>
-          <p className="mon__subtitle">FATF monitoring lists and country risk status</p>
+          <h1 className="mon__title">FATF grey list and black list {FATF_LAST_PLENARY.slice(0, 4)}</h1>
+          <p className="mon__subtitle">Every country on the FATF lists, what changed, and what it means for firms</p>
           <p className="mon__asof">
             <strong>{grey.length}</strong> jurisdictions under increased monitoring
             {" · "}as of {formatDate(FATF_LAST_PLENARY)}

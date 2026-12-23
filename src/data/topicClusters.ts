@@ -106,9 +106,14 @@ export const topicClusters: TopicCluster[] = [
     ],
     primaryArticles: [
       {
+        title: "FCA Fines November 2026: Two Court Fines and 11 Cancellations",
+        slug: "fca-fines-november-2026",
+        role: "Latest monthly tracker",
+      },
+      {
         title: "FCA Fines October 2026: No New Fines, Two Bans and Three Cancellations",
         slug: "fca-fines-october-2026",
-        role: "Latest monthly tracker",
+        role: "Prohibitions and cancellations",
       },
       {
         title: "FCA Fines September 2026: Odey £1.53m and Three Tribunal Outcomes",

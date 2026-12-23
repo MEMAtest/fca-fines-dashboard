@@ -180,7 +180,7 @@ describe("product workspaces", () => {
     render(<MemoryRouter initialEntries={["/regulators/fca"]}><EvidenceModalProvider><Routes><Route path="/regulators/:regulatorCode" element={<RegulatorWorkspace view="overview" />} /></Routes></EvidenceModalProvider></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "FCA Fines Database and Enforcement Actions" })).toBeInTheDocument();
     expect(useSEO).toHaveBeenCalledWith(expect.objectContaining({
-      title: "FCA Fines Database: Latest Penalties & Final Notices | RegActions",
+      title: expect.stringMatching(/^FCA Fines \d{4}: Latest Fines, Total and Full List/),
       canonicalPath: "/regulators/fca",
     }));
     expect(screen.getByRole("heading", { name: "FCA Fines Database and Enforcement Actions" })).toBeInTheDocument();

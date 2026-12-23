@@ -100,6 +100,6 @@ Each quarter end (2nd of Jan/Apr/Jul/Oct) `.github/workflows/quarterly-data-stud
 2. Writes the article in `src/data/blogDataStudies.ts` (prose only; use bare "N pounds" for amounts that are not individual source records, or the gate's amount check will flag them).
 3. Runs `npx tsx scripts/check-quarterly-article.ts --slug=<slug> --year=<y> --quarter=<q>` (the repo's quality and evidence gate) and `npx tsx scripts/generate-blog-index.ts --write`.
 
-Monthly series: April to October 2026 published 6 Nov 2026 (June and October added outside the calendar; module per month in `src/data/fcaMonthly2026/`; check with `npx tsx scripts/check-monthly-article.ts --slug=<slug> --year=2026 --month=<n>`).
+Monthly series: November 2026 published 23 Dec 2026; April to October 2026 published 6 Nov 2026 (June and October added outside the calendar; module per month in `src/data/fcaMonthly2026/`; check with `npx tsx scripts/check-monthly-article.ts --slug=<slug> --year=2026 --month=<n>`).
 
 Published: Q3 2026 (`state-of-global-enforcement-q3-2026`).
