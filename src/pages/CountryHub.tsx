@@ -16,6 +16,8 @@ import { HeaderSection } from "./countryHub/HeaderSection.js";
 import { DecisionFoldIntro } from "./countryHub/DecisionFoldIntro.js";
 import { AnalysisFold } from "./countryHub/AnalysisFold.js";
 import { RailSection } from "./countryHub/RailSection.js";
+import { countrySeo } from "../data/pageSeo.js";
+import { useSEO } from "../hooks/useSEO.js";
 import { EnforcementSources, sources } from "./countryHub/EnforcementSources.js";
 
 export function CountryHub() {
@@ -25,6 +27,9 @@ export function CountryHub() {
     () => (country ? buildCountryView(country) : undefined),
     [country],
   );
+  useSEO(country && view
+    ? { ...countrySeo(view), canonicalPath: `/countries/${countrySlug(country)}`, ogType: "website" }
+    : { title: "Country not found | RegActions", description: "We do not have a risk report for that country yet.", robots: "noindex, follow" });
   const [zoomed, setZoomed] = useState<null | "attr" | "impact" | "sect" | "peers">(null);
   const [persistedScoreHistory, setPersistedScoreHistory] = useState<Array<{
     date: string;

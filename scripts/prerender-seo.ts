@@ -90,6 +90,7 @@ import {
   type CountryView,
 } from "../src/data/countryView.js";
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
+import { countrySeo, fatfListSeo, fcaSeo } from "../src/data/pageSeo.js";
 import { buildSanctionsStatement, sanctionsCheckedDate } from "../src/data/countrySanctionsStatement.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";
 import { isEuTaxListed } from "../src/data/euTaxList.js";
@@ -3223,9 +3224,14 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     const latestActionDate = freshness?.latestActionDate
       ? clampISODate(freshness.latestActionDate, todayISO())
       : null;
-    const title = coverage.seoTitle
+    // The FCA page is the site's most-shown page in Google: lead with the answer.
+    const fcaMeta = code === "FCA"
+      ? fcaSeo(currentYear, fcaYearReport && fcaYearReport.year === currentYear
+        ? { count: fcaYearReport.fineCount, amount: fcaYearReport.totalAmount } : null)
+      : null;
+    const title = fcaMeta?.title ?? coverage.seoTitle
       ?? `${code} Fines Database | ${coverage.fullName} Enforcement Actions`;
-    const description = coverage.seoDescription
+    const description = fcaMeta?.description ?? coverage.seoDescription
       ?? `Track ${coverage.fullName} (${code}) fines and enforcement actions from ${coverage.years}. Current totals are loaded from the live evidence view. Complete database with stats, trends, and analysis.`;
     const keywords = `${code} fines, ${coverage.fullName}, regulatory enforcement, financial penalties, ${coverage.country}, compliance data, ${code} enforcement`;
     // Same pure inputs feed both the visible FAQ block (inside
@@ -3394,8 +3400,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   });
   pages.push({
     path: "/countries/fatf-grey-list",
-    title: `FATF Grey List ${fatfYear} | Countries Under Increased Monitoring`,
-    description: `The FATF grey list ${fatfYear}: all jurisdictions under increased monitoring, plus the black list, current as of the ${FATF_LAST_PLENARY} plenary with recent additions and removals.`,
+    ...fatfListSeo(),
     keywords: `FATF grey list ${fatfYear}, FATF grey list countries, increased monitoring, FATF black list, AML high-risk countries`,
     ogType: "website",
     bodyContent: renderCountriesIndexBody(),
@@ -3553,16 +3558,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       coverageComplete: view.sanctionsCoverageComplete,
       checkedDate: sanctionsCheckedDate(),
     });
-    const title = status
-      ? `${country.name} FATF Status ${fatfYear} | Country Risk Report`
-      : sanctionsClassificationPublished
-        ? `${country.name} Sanctions & Country Risk | Is ${country.name} Sanctioned?`
-        : `${country.name} Financial Enforcement & Regulators | Country Risk`;
-    const description = status
-      ? `Is ${country.name} on the FATF grey list? ${country.name} is on the FATF ${listLabel.toLowerCase()} as of the ${FATF_LAST_PLENARY} plenary. AML/CFT country risk profile with sanctions, enforcement activity and cited sources.`
-      : sanctionsClassificationPublished
-        ? `Is ${country.name} sanctioned? ${metaSanctions.headline} Country risk profile: sanctions posture, FATF status, enforcement activity and cited sources.`
-        : `${country.name} financial regulators, enforcement activity and AML/CFT risk. RegActions shows live-feed availability and a cited regulatory ecosystem map; current action totals come from the evidence API. Country risk profile with cited sources.`;
+    const { title, description } = countrySeo(view);
     const keywords = status
       ? `${country.name} FATF, ${country.name} grey list, ${country.name} AML risk, is ${country.name} high risk, ${country.name} country risk`
       : sanctionsClassificationPublished

@@ -21,6 +21,8 @@ export interface PageWatch {
 
 const COUNTRY_FACTS = "FATF status, sanctions, EU tax list status, recommended due diligence or risk score";
 
+const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
+
 export function resolvePageWatch(rawPath: string): PageWatch | null {
   const path = rawPath.split(/[?#]/)[0].replace(/\/+$/, "");
   const regulator = path.match(/^\/regulators\/([a-z0-9-]+)$/i)?.[1];
@@ -40,7 +42,7 @@ export function resolvePageWatch(rawPath: string): PageWatch | null {
   if (countries.length === 1) {
     return {
       kind: "country", path: `/countries/${countrySlug(countries[0])}`, label: countries[0].name, countries, frequency: "daily",
-      promise: `We check every day and email you only when ${countries[0].name}'s ${COUNTRY_FACTS} changes.`,
+      promise: `We check every day and email you only when ${possessive(countries[0].name)} ${COUNTRY_FACTS} changes.`,
     };
   }
   return {

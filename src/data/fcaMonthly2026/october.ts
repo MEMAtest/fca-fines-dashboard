@@ -92,7 +92,7 @@ For boards and non-executive directors, ask for a quarterly confirmation that fe
 
 ## What Comes Next
 
-The November tracker will pick up the November notices, including the cancellation of Adelphi Special Risks Limited. See the [FCA fines 2026 topic hub](/topics/fca-fines-2026) for the full year, and use [RegActions enforcement search](/search?q=FCA%20final%20notice%20October%202026) to look up an individual notice.
+[FCA Fines November 2026](/blog/fca-fines-november-2026) covers the November notices, including the cancellation of Adelphi Special Risks Limited. See the [FCA fines 2026 topic hub](/topics/fca-fines-2026) for the full year, and use [RegActions enforcement search](/search?q=FCA%20final%20notice%20October%202026) to look up an individual notice.
 
 ## About the Data
 

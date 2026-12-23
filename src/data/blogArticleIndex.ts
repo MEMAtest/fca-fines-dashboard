@@ -16,6 +16,14 @@ export interface BlogArticleCard {
 /** Published articles, newest first. */
 export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
+    "slug": "fca-fines-november-2026",
+    "title": "FCA Fines November 2026: Two Court Fines and 11 Cancellations",
+    "excerpt": "The FCA imposed no fine of its own in November 2026. A court fined two finfluencers, 11 firms lost their permission or registration, and the FCA's own total for the year stayed at 19.8 million pounds.",
+    "category": "FCA Fines 2026",
+    "date": "December 2026",
+    "dateISO": "2026-12-23"
+  },
+  {
     "slug": "board-guide-aml-controls",
     "title": "Board Guide: Enhancing AML Controls Through Enforcement Insights",
     "excerpt": "Recent enforcement data highlights persistent Anti-Money Laundering (AML) control failures across global regulators. This analysis identifies common deficiencies in independent testing, risk-based procedures.",
@@ -546,4 +554,4 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
 ];
 
 /** Total published articles, for "all N insights" style counts. */
-export const BLOG_ARTICLE_COUNT = 66;
+export const BLOG_ARTICLE_COUNT = 67;

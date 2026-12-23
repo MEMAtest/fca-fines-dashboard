@@ -122,7 +122,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
     });
 
     test('should own the broad FCA fines query with an answer-first static body', () => {
-      expect(html).toContain('<title>FCA Fines Database: Latest Penalties &amp; Final Notices | RegActions</title>');
+      expect(html).toMatch(/<title>FCA Fines \d{4}: Latest Fines, Total and Full List \| RegActions<\/title>/);
       const body = rootHtml(html);
       // The prerendered SEO shell now uses neutral `seo-doc` classes rather
       // than borrowing the blog's, so blog.css no longer styles the crawlable

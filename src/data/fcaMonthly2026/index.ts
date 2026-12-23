@@ -10,9 +10,11 @@ import { fcaFinesJuly2026 } from "./july.js";
 import { fcaFinesAugust2026 } from "./august.js";
 import { fcaFinesSeptember2026 } from "./september.js";
 import { fcaFinesOctober2026 } from "./october.js";
+import { fcaFinesNovember2026 } from "./november.js";
 
 // Newest month first so equal publication dates list the latest tracker first.
 export const fcaMonthly2026Articles: BlogArticleMeta[] = [
+  fcaFinesNovember2026,
   fcaFinesOctober2026,
   fcaFinesSeptember2026,
   fcaFinesAugust2026,

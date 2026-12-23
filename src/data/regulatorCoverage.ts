@@ -267,8 +267,6 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     coverageStatus: "anchor",
     maturity: "anchor",
     dashboardEnabled: true,
-    seoTitle: "FCA Fines Database: Latest Penalties & Final Notices | RegActions",
-    seoDescription: "Search the live FCA fines database for penalties, enforcement actions and Final Notices. Review 2026 totals, firms, breach themes and official FCA evidence.",
     officialSources: [
       {
         label: "FCA news search",

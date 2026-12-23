@@ -36,6 +36,7 @@ import {
 } from "../data/regulatorCoverage.js";
 import { getCountryByIso2, countrySlug } from "../data/countries.js";
 import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
+import { fcaSeo } from "../data/pageSeo.js";
 import { publicRegulatorScope } from "../data/publicRegulatorScope.js";
 import { useDebounce } from "../hooks/useDebounce.js";
 import { useSEO } from "../hooks/useSEO.js";
@@ -252,12 +253,17 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const showFcaAnswer = isFcaOverview && selectedYears.length === 0 && theme === "All" && sector === "All" && !query && !debouncedQuery && !primary.loading;
 
   useSEO({
-    title: isFcaOverview
-      ? "FCA Fines Database: Latest Penalties & Final Notices | RegActions"
-      : `${coverage?.fullName ?? code} ${view === "overview" ? "Executive Summary" : view} | RegActions`,
-    description: isFcaOverview
-      ? `Search the live FCA fines database for penalties, enforcement actions and Final Notices. Review ${CURRENT_YEAR} totals, firms, breach themes and official FCA evidence.`
-      : `Public enforcement intelligence, penalties and official evidence for ${coverage?.fullName ?? code}.`,
+    ...(isFcaOverview
+      ? fcaSeo(CURRENT_YEAR, primary.loading ? null : { count: currentYearFines.length, amount: currentYearTotal })
+      : {
+        // The overview keeps the title Google was given in the prerendered page.
+        title: view === "overview"
+          ? coverage?.seoTitle ?? `${code} Fines Database | ${coverage?.fullName ?? code} Enforcement Actions`
+          : `${coverage?.fullName ?? code} ${view} | RegActions`,
+        description: view === "overview" && coverage?.seoDescription
+          ? coverage.seoDescription
+          : `Public enforcement intelligence, penalties and official evidence for ${coverage?.fullName ?? code}.`,
+      }),
     keywords: isFcaOverview
       ? `FCA fines, FCA fines ${CURRENT_YEAR}, FCA penalties, Financial Conduct Authority fines, FCA enforcement actions`
       : undefined,

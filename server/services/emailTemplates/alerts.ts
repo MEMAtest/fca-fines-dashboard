@@ -261,7 +261,7 @@ export function monitorResultsFragment(input: {
 }): { html: string; text: string } {
   return renderEmailFragment([
     eyebrow(['Monitor']),
-    lede(`RegActions found ${input.newCount} new enforcement ${plural(input.newCount, 'result')} in your verified evidence scope.`),
+    lede(`RegActions recorded ${input.newCount} new enforcement ${plural(input.newCount, 'action')} on the page you are watching.`),
     ...storyList(input.rows.map((r) => ({
       chips: [{ label: r.regulator }],
       meta: r.date,
@@ -269,7 +269,7 @@ export function monitorResultsFragment(input: {
       summary: r.breachType || 'Theme not recorded',
     }))),
     ...(input.newCount > input.rows.length ? [smallPrint(`Showing the ${input.rows.length} most recent of ${input.newCount} new results.`)] : []),
-    ...buttons([{ label: 'Open the saved evidence scope', href: input.scopeUrl }]),
+    ...buttons([{ label: 'Open the page', href: input.scopeUrl }]),
     noteWithLinks('', [
       { label: 'Unsubscribe', href: input.unsubscribeUrl },
       { label: 'Pause or manage', href: input.manageUrl },

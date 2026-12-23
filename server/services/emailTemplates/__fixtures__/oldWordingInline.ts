@@ -30,7 +30,7 @@ export const oldInline: Record<string, { lines: string[]; hrefs: string[] }> = {
     hrefs: [`${B}/api/monitors/verify/tok-v`],
   },
   'monitor.results': {
-    lines: ['UK payments safeguarding', 'RegActions found 3 new enforcement results in your verified evidence scope.', 'Brightwater Payments plc', 'FCA · 2026-10-09 · Safeguarding failures', 'Alder Mutual Society', 'PRA · 2026-10-06 · Theme not recorded', 'Open the saved evidence scope', 'Unsubscribe', 'Pause or manage'],
+    lines: ['UK payments safeguarding', 'RegActions recorded 3 new enforcement actions on the page you are watching.', 'Brightwater Payments plc', 'FCA · 2026-10-09 · Safeguarding failures', 'Alder Mutual Society', 'PRA · 2026-10-06 · Theme not recorded', 'Open the page', 'Unsubscribe', 'Pause or manage'],
     hrefs: [`${B}/search?q=safeguarding`, `${B}/monitor?token=abc`],
   },
   'country.changes': {
