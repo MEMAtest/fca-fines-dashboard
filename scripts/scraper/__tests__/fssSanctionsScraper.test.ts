@@ -251,6 +251,10 @@ describe("FSS Korean inspection-sanctions archive", () => {
       detailHtml.replace("제재내용 공개안_하나증권", "제재내용 공시_하나증권"),
       row.detailUrl,
     )).not.toBeNull();
+    // Since November 2026 some attachments carry only the case number and firm name.
+    const caseNamed = detailHtml.replace("202400579_01_202400579 제재내용 공개안_하나증권.pdf</span>", "202400579_01_261105 하나증권.pdf</span>");
+    expect(parseFssSanctionsDetailHtml(caseNamed, row.detailUrl)?.pdfName).toBe("202400579_01_261105 하나증권.pdf");
+    expect(parseFssSanctionsDetailHtml(caseNamed.replace("file=202400579_01_", "file=999999999_01_"), row.detailUrl)).toBeNull();
     const attachmentUrlPattern = /\/fss\.hpdownload\?[^\"]+/;
     const parameterReordered = detailHtml.replace(
       attachmentUrlPattern,
