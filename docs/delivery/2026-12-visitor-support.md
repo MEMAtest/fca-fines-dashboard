@@ -106,3 +106,42 @@ The sanctions refresh stopped on 17 December because the EU source changed. All 
 | Türkiye, drilling | 30 November 2026 | 30 November 2027 | Council Decision (CFSP) 2026/2621 |
 | Lebanon | 31 July 2026 | 31 July 2027 | Council Decision (CFSP) 2026/1767 (draft text and the Maltese sanctions board) |
 | Belarus, Ukraine | No change | No change | New legal references only |
+
+### Stage 5: released 24 December 2026 (PRs #510, #513 and #514, 7faf227)
+
+| Criterion | Result |
+| --- | --- |
+| 5.1 Our own automated visits and searches are not recorded | Met. A live walk of 24 page loads and three production acceptance runs left no page views, searches or events behind. |
+| 5.2 Failing jobs repaired, or the outside cause recorded | Met, with the outside causes below. |
+| 5.3 Sanctions evidence refreshed, date shown and within 8 days | Met. Country pages show "checked 24 Dec 2026". |
+| Production acceptance on the released commit | Passed. |
+| Final live walk | Passed. 15 pages at 1440px and 390px: no errors, no failed requests, no sideways scrolling. |
+
+**Repaired, each with a real successful run on 24 December**
+
+| Regulator | New records | Notes |
+| --- | --- | --- |
+| FCA notices | 4 | First success since 9 December. |
+| AFM (Netherlands) | 2 | |
+| Finanstilsynet (Denmark) | 3 | 53 matched to stored records after the site changed its addresses. |
+| FSS (South Korea) | 63 | October to December 2026. |
+| FSCA (South Africa) | 0 | 611 read and up to date. |
+| SFC (Hong Kong) | 21 | Criminal convictions that were not being read. |
+| CSSF (Luxembourg) | 3 | |
+| Finansinspektionen (Sweden) | 8 | SEB and Swedbank now show SEK 1 billion and SEK 4 billion; they showed 1 and 4. |
+
+The scraper server was running code from October. It now runs 7faf227; the old version is kept there as the branch `server-before-20261224`. It does not update itself after a release.
+
+Older duplicate rows are now kept in line with the corrected record, so the site keeps hiding them. A copy of the affected rows from before that change is on the database server in `/root/regactions-backups`. A comparison with it found no row missing and no amount lost.
+
+**Still failing on 24 December**
+
+| Cause | Regulators |
+| --- | --- |
+| The regulator refuses automated visits. Not to be bypassed. | BaFin, TWFSC, OJK, ICO, CIRO |
+| Our database firewall turns away some GitHub machines. Its list of GitHub addresses has not refreshed since 3 April. | CNBV, ASIC, GHSEC in this run; different ones each time |
+| The regulator's site did not answer | SPK, CMF |
+| The source returned no records | FTNO |
+| All 630 published records updated, but 65 stored records are no longer published and need a review | CVM |
+
+**Not yet proven:** the editorial engine has a new model and no live run yet. Its next scheduled run is 25 December, 03:00 UTC. The weekly Search Console job still needs a new key.
