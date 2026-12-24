@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { retireStaleRows } from './lib/retireStaleRows.js';
+import { matchStoredCvmCases, retireSupersededCvmCases } from './lib/cvmStoredCases.js';
 import { createReadStream } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -261,15 +261,8 @@ export async function main() {
     region: "Latin America",
     liveLoader: loadCvmLiveRecords,
     testLoader: loadCvmLiveRecords,
-    afterUpsert: async (sql, records) => {
-      await retireStaleRows({
-        sql,
-        table: 'eu_fines',
-        regulators: ['CVM'],
-        label: 'CVM',
-        keepKeys: new Set(records.map((record) => record.contentHash)),
-      });
-    },
+    matchStored: matchStoredCvmCases,
+    afterUpsert: retireSupersededCvmCases,
   });
 }
 
