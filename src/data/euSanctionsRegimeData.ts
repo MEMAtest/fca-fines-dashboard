@@ -37,11 +37,11 @@ export interface EuSanctionsRegimeRecord {
 
 export const EU_SANCTIONS_REGIME_SNAPSHOT = {
   "sourceUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
-  "sourceFingerprint": "02deba9262c4a053e741890355c67dd0114b6b980f30b5a40b63afb733ef0b2a",
-  "sourceRawSha256": "9baf902c0abb2c1a0f0aac720ec1a5137126cf1456871b45895d9a4dcefe912f",
-  "sourceReportSha256": "b51258d8f590df965d38ae0af9b5502cba21bdf6f7659f353fb924b5f11da29a",
-  "retrievedAt": "2026-12-13T06:47:27.747Z",
-  "dataSha256": "0e2c7909c559dcfca1cb7f691bd250192753b45f5f88566be9fcbe98c60aacad",
+  "sourceFingerprint": "b8d9a1cc730aebd8da55ca02495a26402cb857c4af4631d1f130bf6658b12a3d",
+  "sourceRawSha256": "87ca74ba28e235491fd505abbbddc64f6688d8b583685051a52f22b659ddd883",
+  "sourceReportSha256": "7997067d415dc96bb1cf2b3a729a022a86a021b8649c151a81217fc52f2bda59",
+  "retrievedAt": "2026-12-24T00:14:10.371Z",
+  "dataSha256": "b7b5b09cdd4c6fa3ce00880fd546646e567d430d7f463f2281315a645e15f267",
   "recordCount": 49
 } as const;
 
@@ -198,7 +198,7 @@ export const EU_SANCTIONS_REGIMES: EuSanctionsRegimeRecord[] = [
     ],
     "legalStatus": "active",
     "expiration": "2027-02-27T23:00:00.000Z",
-    "lastAmendedAt": "2026-04-22T22:00:00.000Z",
+    "lastAmendedAt": "2026-12-16T23:00:00.000Z",
     "relationship": "direct-country-exposure",
     "measures": [
       {
@@ -629,58 +629,51 @@ export const EU_SANCTIONS_REGIMES: EuSanctionsRegimeRecord[] = [
       {
         "id": 4,
         "title": "Council Regulation concerning restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
-        "number": "24.07.2026 consolidated basic legal act - (EC) No 765/2006",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0765-20260724",
+        "number": "15.10.2026 consolidated basic legal act - (EC) No 765/2006",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0765-20261015",
         "type": "EC Council Regulation"
       },
       {
         "id": 1734,
         "title": "Council Decision concerning restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
-        "number": "23.07.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/1847",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601847",
+        "number": "17.12.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2842",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602842",
         "type": "EU Council Decision"
       },
       {
         "id": 1764,
         "title": "Council Decision concerning restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
-        "number": "24.07.2026 consolidated basic legal act - 2012/642/CFSP",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012D0642-20260724",
+        "number": "15.10.2026 consolidated basic legal act - 2012/642/CFSP",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012D0642-20261015",
         "type": "EC Council Decision"
       },
       {
         "id": 1783,
         "title": "Council Regulation concerning restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
-        "number": "23.07.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/1846",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601817",
+        "number": "17.12.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2845",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602845",
         "type": "EU Council Regulation"
       },
       {
         "id": 1784,
         "title": "Council Implementing Regulation concerning restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
-        "number": "23.07.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/1817",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601817",
+        "number": "17.12.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2843",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602843",
         "type": "EU Council Implementing Regulation"
       },
       {
         "id": 1785,
         "title": "Council Implementing Decision concerning restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
-        "number": "23.07.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/1816",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601817",
+        "number": "17.12.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2844",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602844",
         "type": "EU Council Implementing Decision"
-      },
-      {
-        "id": 1795,
-        "title": "Council Regulation concerning restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
-        "number": "11.8.2026 amendments not yet included in consolidated legal act - (EU) 2026/513",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R0513R%2801%29&qid=1786537732417",
-        "type": "EC Council Regulation"
       }
     ],
     "primaryLegalAct": {
       "id": 4,
       "title": "Council Regulation concerning restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
-      "number": "24.07.2026 consolidated basic legal act - (EC) No 765/2006",
-      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0765-20260724",
+      "number": "15.10.2026 consolidated basic legal act - (EC) No 765/2006",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0765-20261015",
       "type": "EC Council Regulation"
     },
     "apiUrl": "https://sanctionsmap.eu/api/v1/regime/2?lang=en"
@@ -3012,8 +3005,8 @@ export const EU_SANCTIONS_REGIMES: EuSanctionsRegimeRecord[] = [
     "adoptedBy": "EU",
     "programmeCodes": [],
     "legalStatus": "active",
-    "expiration": "2027-07-30T22:00:00.000Z",
-    "lastAmendedAt": "2026-06-24T22:00:00.000Z",
+    "expiration": "2029-12-18T23:00:00.000Z",
+    "lastAmendedAt": "2026-12-16T23:00:00.000Z",
     "relationship": "direct-country-exposure",
     "measures": [
       {
@@ -3727,37 +3720,37 @@ export const EU_SANCTIONS_REGIMES: EuSanctionsRegimeRecord[] = [
       {
         "id": 48,
         "title": "Council Decision concerning restrictive measures in view of Russia's actions destabilising the situation in Ukraine",
-        "number": "24.07.2026 consolidated basic legal act - (CFSP) 2014/512",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014D0512-20260724&qid=1786537732417",
+        "number": "27.11.2026 consolidated basic legal act - (CFSP) 2014/512",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014D0512-20261127",
         "type": "EU Council Decision"
       },
       {
         "id": 49,
         "title": "Council Regulation concerning restrictive measures in view of Russia's actions destabilising the situation in Ukraine",
-        "number": "24.07.2026 consolidated basic legal act - (EU) No 833/2014",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0833-20260724",
+        "number": "27.11.2026 consolidated basic legal act - (EU) No 833/2014",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0833-20261127",
         "type": "EU Council Regulation"
       },
       {
         "id": 1796,
         "title": "Council Regulation concerning restrictive measures in view of Russia’s actions destabilising the situation in Ukraine",
-        "number": "11.08.2026 amendments not yet included in consolidated legal act - (EU) 2026/506",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R0506R%2803%29&qid=1786537732417",
+        "number": "17.12.2026 amendments not yet included in consolidated legal act - (EU) 2026/2846",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602846",
         "type": "EC Council Regulation"
       },
       {
         "id": 1799,
         "title": "Council Decision concerning restrictive measures in view of Russia’s actions destabilising the situation in Ukraine",
-        "number": "31.07.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/1849",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026D1849R%2801%29&qid=1786537732417",
+        "number": "17.12.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2847",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602847",
         "type": "EC Council Decision"
       }
     ],
     "primaryLegalAct": {
       "id": 49,
       "title": "Council Regulation concerning restrictive measures in view of Russia's actions destabilising the situation in Ukraine",
-      "number": "24.07.2026 consolidated basic legal act - (EU) No 833/2014",
-      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0833-20260724",
+      "number": "27.11.2026 consolidated basic legal act - (EU) No 833/2014",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0833-20261127",
       "type": "EU Council Regulation"
     },
     "apiUrl": "https://sanctionsmap.eu/api/v1/regime/26?lang=en"
@@ -4661,7 +4654,7 @@ export const EU_SANCTIONS_REGIMES: EuSanctionsRegimeRecord[] = [
     ],
     "legalStatus": "active",
     "expiration": "2029-09-21T22:00:00.000Z",
-    "lastAmendedAt": "2026-09-21T22:00:00.000Z",
+    "lastAmendedAt": "2026-12-16T23:00:00.000Z",
     "relationship": "situation-related",
     "measures": [
       {
@@ -4695,58 +4688,44 @@ export const EU_SANCTIONS_REGIMES: EuSanctionsRegimeRecord[] = [
       {
         "id": 566,
         "title": "Council Decision concerning restrictive measures in respect of actions undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
-        "number": "15.10.2026 consolidated basic legal act - 2014/145/CFSP",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014D0145-20261015",
+        "number": "16.11.2026 consolidated basic legal act - 2014/145/CFSP",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014D0145-20261116",
         "type": "EU Council Decision"
       },
       {
         "id": 567,
         "title": "Council Regulation concerning restrictive measures in respect of actions undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
-        "number": "15.10.2026 consolidated legal act - (EU) No 269/2014",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0269-20261015",
+        "number": "16.11.2026 consolidated legal act - (EU) No 269/2014",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0269-20261116",
         "type": "EU Council Regulation"
-      },
-      {
-        "id": 1804,
-        "title": "Council Decision concerning restrictive measures in respect of actions  undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
-        "number": "12.10.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2291",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202602291",
-        "type": "EC Council Decision"
-      },
-      {
-        "id": 1805,
-        "title": "Council Decision  concerning restrictive measures in respect of actions  undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
-        "number": "12.10.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2279",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202602279",
-        "type": "EC Council Decision"
       },
       {
         "id": 1806,
         "title": "Council Implementing Regulation concerning restrictive measures in respect of actions undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
-        "number": "12.10.2026 amendments not yet included in the consolidated legal act  - (CFSP) 2026/2281",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202602281",
-        "type": "EU Council Implementing Regulation"
+        "number": "17.12.2026 amendments not yet included in the consolidated legal act  - (CFSP) 2026/2828",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602828",
+        "type": "EU Council Regulation"
       },
       {
         "id": 1809,
         "title": "Council decision concerning restrictive measures in respect of actions  undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
-        "number": "15.10.2026 amendments not yet included in the consolidated legal act - (CFSP)  2026/2332",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202602332",
+        "number": "17.12.2026 amendments not yet included in the consolidated legal act - (CFSP)  2026/2827",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602827",
         "type": "EC Council Decision"
       },
       {
         "id": 1810,
         "title": "Council Implementing Regulation concerning restrictive measures in respect of actions  undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
-        "number": "15.10.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2333",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202602333",
+        "number": "17.12.2026 amendments not yet included in the consolidated legal act - (CFSP) 2026/2829",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602829",
         "type": "EU Commission Implementing Regulation"
       }
     ],
     "primaryLegalAct": {
       "id": 567,
       "title": "Council Regulation concerning restrictive measures in respect of actions undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
-      "number": "15.10.2026 consolidated legal act - (EU) No 269/2014",
-      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0269-20261015",
+      "number": "16.11.2026 consolidated legal act - (EU) No 269/2014",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0269-20261116",
       "type": "EU Council Regulation"
     },
     "apiUrl": "https://sanctionsmap.eu/api/v1/regime/36?lang=en"
@@ -5525,11 +5504,9 @@ export const EU_SANCTIONS_REGIMES: EuSanctionsRegimeRecord[] = [
     "country": "Türkiye",
     "specification": "Restrictive measures in view of Türkiye’s  unauthorised drilling activities in the Eastern Mediterranean",
     "adoptedBy": "EU",
-    "programmeCodes": [
-      "TUR"
-    ],
+    "programmeCodes": [],
     "legalStatus": "active",
-    "expiration": "2026-11-29T23:00:00.000Z",
+    "expiration": "2027-11-29T23:00:00.000Z",
     "lastAmendedAt": "2025-11-24T23:00:00.000Z",
     "relationship": "situation-related",
     "measures": [
@@ -5593,7 +5570,7 @@ export const EU_SANCTIONS_REGIMES: EuSanctionsRegimeRecord[] = [
     "adoptedBy": "EU",
     "programmeCodes": [],
     "legalStatus": "active",
-    "expiration": "2026-07-30T22:00:00.000Z",
+    "expiration": "2027-07-30T22:00:00.000Z",
     "lastAmendedAt": "2025-07-24T22:00:00.000Z",
     "relationship": "direct-country-exposure",
     "measures": [
