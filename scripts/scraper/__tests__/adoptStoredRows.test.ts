@@ -12,6 +12,12 @@ describe("matching a record to the row already stored for its notice", () => {
     expect(dk.contentHash).toBe("newer");
   });
 
+  it("ignores punctuation that changed when the site moved", () => {
+    const row = record("new", "https://www.finanstilsynet.dk/tilsyn/inspektionsredegoerelser-og-afgoerelser/2025/jul/boede-til-kompasbank-as-for-x");
+    adoptStoredRows([row], [stored("old", "https://www.finanstilsynet.dk/tilsyn/inspektion-og-afgoerelser/2025/jul/boede-til-kompasbank-a/s-for-x-")]);
+    expect(row.contentHash).toBe("old");
+  });
+
   it("leaves known rows, new notices, other dates and shared notices alone", () => {
     const known = record("a", "https://x.test/1"); const fresh = record("b", "https://x.test/2"); const other = record("c", "https://x.test/3", "2026-01-01");
     const [one, two] = [record("d", "https://x.test/4"), record("e", "https://x.test/4")];

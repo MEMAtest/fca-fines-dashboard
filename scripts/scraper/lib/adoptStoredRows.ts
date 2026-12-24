@@ -7,8 +7,9 @@ export interface StoredRowKey { contentHash: string; dateIssued: string; noticeU
 const RENAMED: Array<[RegExp, string]> = [[/\/tilsyn\/inspektionsredegoerelser-og-afgoerelser\//, "/tilsyn/inspektion-og-afgoerelser/"]];
 
 export function noticeKey(url: string | null | undefined): string {
-  const plain = (url ?? "").trim().toLowerCase().replace(/\/+$/, "");
-  return RENAMED.reduce((value, [from, to]) => value.replace(from, to), plain);
+  const plain = RENAMED.reduce((value, [from, to]) => value.replace(from, to), (url ?? "").trim().toLowerCase());
+  // Punctuation in an address changes when a site is moved ("bank-a/s-for" becomes "bank-as-for").
+  return plain.replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
 /**

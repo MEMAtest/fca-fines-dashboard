@@ -100,7 +100,8 @@ describe("europe phase 2 scrapers", () => {
     const requested: string[] = [];
     const entries = await loadFiseEntries(null, async (url) => {
       requested.push(url);
-      if (url.includes("page=2")) return loadMore;
+      // The sample holds two of FI's 51 entries, so the list says 3 in all.
+      if (url.includes("page=2")) return loadMore.replace('"totalHits": 51', '"totalHits": 3');
       return url.includes("loadmore") ? '{"totalHits":3,"items":[]}' : listHtml;
     });
 
@@ -114,6 +115,13 @@ describe("europe phase 2 scrapers", () => {
       dateIssued: "2025-11-12",
       detailUrl: "https://www.fi.se/en/published/sanctions/financial-firms/2025/avida-finans-receives-a-remark-and-administrative-fine/",
     });
+  });
+
+  it("refuses a short FI list instead of treating it as complete", async () => {
+    const loadMore = readFileSync("scripts/scraper/__tests__/fixtures/fise-loadmore-sample.json", "utf8");
+    const listHtml = `<div id="paging"><a href="/en/published/sanctions/financial-firms/?page=2" data-last-page="6">Visa fler</a></div>`;
+    await expect(loadFiseEntries(null, async (url) => url.includes("page=2") ? loadMore : url.includes("loadmore") ? '{"totalHits":51,"items":[]}' : listHtml))
+      .rejects.toThrow("read 2 of 51");
   });
 
   it("names the party in FI's other sanction headlines, never FI itself", () => {
