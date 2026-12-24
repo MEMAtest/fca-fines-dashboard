@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  isSfcNonRecord,
   extractSfcFirm,
   parseSfcAmount,
   parseSfcPressReleaseHtml,
+  resolveSfcParties,
 } from "../scrapeSfc.js";
 
 describe("SFC scraper", () => {
@@ -40,5 +42,28 @@ describe("SFC scraper", () => {
 
     expect(extractSfcFirm(title)).toBe("Saxo Capital Markets HK Limited");
     expect(parseSfcAmount(title, "")).toBe(4_000_000);
+  });
+
+  it("names the convicted people when the headline leads with something else", () => {
+    const names = (title: string, body: string) => resolveSfcParties(title, body).names;
+    expect(names("Telegram chat group host convicted of unlicensed activity", "The Eastern Magistrates’ Court today convicted Mr Wong Ming Chung for providing investment advice without a licence.")).toEqual(["Wong Ming Chung"]);
+    expect(names("Court upholds conviction of Law Sai Hung", "The Court of First Instance has dismissed the appeal of Mr Law Sai Hung, a director of Brilliance Capital Management Limited, against his conviction.")).toEqual(["Law Sai Hung"]);
+    expect(names("High Court convicts three of false trading", "The Court of First Instance today convicted three individuals, Ms Sit Yi Ki, Ms Lam Wing Ki and Mr Tam Cheuk Hang of conspiracy.")).toEqual(["Sit Yi Ki", "Lam Wing Ki", "Tam Cheuk Hang"]);
+    expect(names("Company secretary convicted of insider dealing", "The Eastern Magistrates’ Court today convicted Mr Chow Chiu Chi, company secretary of China Automation Group Limited, of insider dealing.")).toEqual(["Chow Chiu Chi"]);
+  });
+
+  it("keeps a company named in the headline, and a prosecution as it was", () => {
+    expect(resolveSfcParties("Wai Chun Holdings Group Limited convicted", "The Eastern Magistrates’ Court today convicted Wai Chun Holdings Group Limited and its chairman Mr Lam Ching Kui.").names).toEqual(["Wai Chun Holdings Group Limited"]);
+    expect(resolveSfcParties("SFC commences criminal proceedings against Segantii Capital Management", "The SFC has commenced criminal proceedings against Segantii Capital Management, Mr Simon Sadler and Mr Daniel La Rocca.").names).toHaveLength(1);
+  });
+
+  it("does not turn the SFC's own ban into a conviction", () => {
+    expect(resolveSfcParties("SFC bans Lam Ching Chiu and Wong Siu Fung for five years", "The SFC has banned Mr Lam Ching Chiu and Mr Wong Siu Fung after they were convicted of fraud."))
+      .toEqual({ names: ["Lam Ching Chiu and Wong Siu Fung"], criminal: null });
+  });
+
+  it("leaves out a headline that names nobody, and sentencing that was put off", () => {
+    expect(isSfcNonRecord("SFC-ICAC operation leads to conviction of Convoy Global’s former senior executives", "Four people were convicted at the District Court today.")).toBe(true);
+    expect(isSfcNonRecord("Sentencing of two convicted of false trading adjourned", "The Eastern Magistrates’ Courts has ordered reports for Mr Lin Tai Fung following their conviction. The Court adjourned the sentencing.")).toBe(true);
   });
 });

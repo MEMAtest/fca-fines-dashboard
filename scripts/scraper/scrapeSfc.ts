@@ -263,6 +263,8 @@ export function sfcCriminalKind(title: string, body = ''): 'conviction' | 'prose
 }
 
 export function isSfcProcedural(title: string, body = ''): boolean {
+  // Sentencing put off to a later date: the conviction itself was a release of its own.
+  if (/\bsentencing\b/i.test(title) && /\badjourn\w*/i.test(`${title} ${body.slice(0, 600)}`)) return true;
   return SFC_PROCEDURAL.test(title) && sfcCriminalKind(title, body) !== 'conviction';
 }
 
@@ -274,6 +276,15 @@ export function extractSfcDefendants(body: string): string[] {
     if (!names.includes(match[1])) names.push(match[1]);
   }
   return names;
+}
+
+const SFC_COMPANY = /\b(?:limited|ltd|inc|plc|company|corporation|holdings|group|securities|bank|ag|llc|l\.l\.c)\b\.?/i;
+const SFC_HEADLINE_NOT_NAME = /\b(?:leads? to|upholds?|dismisses) .*\bconvictions?\b|\bconvictions? of\b/i;
+
+/** Every word of the headline name appears in the full name ("Christopher Tse" in "Christopher Tse Kwok Wing"). */
+function nameWithin(headline: string, name: string) {
+  const words = name.toLowerCase().split(/\s+/);
+  return headline.toLowerCase().split(/\s+/).every((word) => words.includes(word));
 }
 
 export interface SfcParties {
@@ -289,7 +300,16 @@ export interface SfcParties {
 export function resolveSfcParties(title: string, body = ''): SfcParties {
   const criminal = isSfcProcedural(title, body) ? null : sfcCriminalKind(title, body);
   if (isSfcProcedural(title, body)) return { names: [], criminal: null };
-  const fromTitle = extractSfcPartyFromTitle(title);
+  const headline = extractSfcPartyFromTitle(title);
+  // Court headlines often lead with something else ("Telegram group host convicted", "Court
+  // upholds conviction of ..."). When the release names the people, they are the party unless
+  // the headline gives one of them, or a company.
+  const ownSanction = /^SFC\s/i.test(title) && SFC_SANCTION_VERBS.test(title);
+  if (criminal === 'conviction' && !ownSanction && headline && !(SFC_COMPANY.test(headline) && headline.includes(' '))) {
+    const people = extractSfcDefendants(body).filter((name) => assessEntityName(name).ok);
+    if (people.length > 0 && !people.some((name) => nameWithin(headline, name))) return { names: people, criminal };
+  }
+  const fromTitle = headline && SFC_HEADLINE_NOT_NAME.test(headline) ? null : headline;
   if (fromTitle) return { names: [fromTitle], criminal: sfcCriminalKind(title) };
   if (criminal) {
     const defendants = extractSfcDefendants(body).filter((name) => assessEntityName(name).ok);
