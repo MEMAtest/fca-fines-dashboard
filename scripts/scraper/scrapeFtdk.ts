@@ -479,7 +479,6 @@ export async function main() {
     liveLoader: loadFtdkLiveRecords,
     testLoader: loadFtdkLiveRecords,
     matchStoredByNotice: true,
-    preserveExistingEnrichmentWhenIncomingAmountNull: true,
   });
 }
 
