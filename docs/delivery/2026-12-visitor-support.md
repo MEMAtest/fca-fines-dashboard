@@ -130,7 +130,7 @@ The sanctions refresh stopped on 17 December because the EU source changed. All 
 | CSSF (Luxembourg) | 3 | |
 | Finansinspektionen (Sweden) | 8 | SEB and Swedbank now show SEK 1 billion and SEK 4 billion; they showed 1 and 4. |
 
-The scraper server was running code from October. It now runs 7faf227; the old version is kept there as the branch `server-before-20261224`. It does not update itself after a release.
+The scraper server was running code from October. It now runs f17e435; the old version is kept there as the branch `server-before-20261224`. It does not update itself after a release.
 
 Older duplicate rows are now kept in line with the corrected record, so the site keeps hiding them. A copy of the affected rows from before that change is on the database server in `/root/regactions-backups`. A comparison with it found no row missing and no amount lost.
 
@@ -139,9 +139,13 @@ Older duplicate rows are now kept in line with the corrected record, so the site
 | Cause | Regulators |
 | --- | --- |
 | The regulator refuses automated visits. Not to be bypassed. | BaFin, TWFSC, OJK, ICO, CIRO |
-| Our database firewall turns away some GitHub machines. Its list of GitHub addresses has not refreshed since 3 April. | CNBV, ASIC, GHSEC in this run; different ones each time |
-| The regulator's site did not answer | SPK, CMF |
+| The regulator's site did not answer | SPK. AMF was down for maintenance that day. |
 | The source returned no records | FTNO |
-| All 630 published records updated, but 65 stored records are no longer published and need a review | CVM |
 
-**Not yet proven:** the editorial engine has a new model and no live run yet. Its next scheduled run is 25 December, 03:00 UTC. The weekly Search Console job still needs a new key.
+**Not yet proven:** the editorial engine has a new model and no live run yet. Its next scheduled run is 25 December, 03:00 UTC.
+
+**Repaired later on 24 December**
+
+- **Database firewall.** The script that refreshes GitHub's addresses had lost its quotes, and could not find `ipset` when run by cron. It is rewritten: 5,790 ranges are live, from 4,737. It replaces the live list only with a complete new one. The next full regulator run had no database timeouts.
+- **Weekly Search Console report.** The key was replaced and the report ran.
+- **CVM (Brazil, #516).** Each step of a case was stored as another sanction. A case is now updated in place, and 75 rows left from earlier steps were moved to the archive table `eu_fines_retired_entity_names`.
