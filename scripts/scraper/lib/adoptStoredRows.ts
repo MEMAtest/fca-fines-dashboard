@@ -47,8 +47,18 @@ export function adoptStoredRows(records: DbReadyRecord[], stored: StoredRowKey[]
 }
 
 const withoutQuery = (url: string | null | undefined) => noticeKey((url ?? "").split("?")[0]);
-/** "the investment fund manager X", "a bank" and "Unnamed bank" name the same party as "X" and "a bank". */
-const plainName = (name: string) => nameKey(name.replace(/^(?:unnamed|an?|the)\s+/i, "").replace(/\s*\((?:formerly|deleted|two|three|four|five)\b.*$/i, ""));
+/** "the investment fund manager " before a capitalised name. "of" and the like would make it a person at the firm. */
+const CLASS_PREFIX = /^(?:the|an?)\s+(?:(?!(?:of|at|for|by|to|with)\b)(?:[a-zà-ÿ][a-zà-ÿ’'-]*|PFS|\([^)]*\)),?\s+)+(?=[^a-zà-ÿ(\s])/;
+
+/** The party without class wording, register history or company form, so two spellings of one party are equal. */
+function plainName(name: string) {
+  return nameKey(name
+    .replace(/\s*\((?:formerly|deleted|two|three|four|five)\b.*$/i, "")
+    .replace(/\(?[“"(]*approved statutory auditor[”")]*\)?/i, "")
+    .replace(/^Unnamed\s+/, "a ").replace(CLASS_PREFIX, "")
+    .replace(/^(?:an?|the)\s+/i, "").replace(/^(?:two|three|four|five)\s+(?=[a-zà-ÿ])/i, "")
+    .replace(/\s+(?:AB|A\/S|Ltd|plc)\.?$/i, ""));
+}
 
 export interface StoredCopy { kept: string; copy: string }
 
@@ -76,8 +86,9 @@ export function findStoredCopies(records: DbReadyRecord[], stored: StoredRowKey[
       const sameSource = source !== "" && sources.get(source) === 1 && withoutQuery(row.sourceUrl) === source;
       if (!sameNotice && !sameSource) return false;
       if (previous !== undefined && nameKey(previous) === nameKey(row.firmIndividual)) return true;
-      const other = plainName(row.firmIndividual);
-      return Math.min(name.length, other.length) >= 3 && (name.includes(other) || other.includes(name));
+      // An old reading error gave the regulator itself as the party.
+      if (record.regulatorFullName && nameKey(row.firmIndividual) === nameKey(record.regulatorFullName)) return true;
+      return name !== "" && plainName(row.firmIndividual) === name;
     }).map((row) => ({ kept: record.contentHash, copy: row.contentHash }));
   });
 }
@@ -99,7 +110,7 @@ export async function adoptStoredEuFineRows(sql: postgres.Sql, regulator: string
   return { adopted: adoptStoredRows(records, stored), copies: findStoredCopies(records, stored) };
 }
 
-/** Gives each copy the values of the row just written. Reviewed, corrected and suppressed rows are left as they are. */
+/** Gives each copy the values of the row just written. Reviewed, corrected and suppressed rows are left as they are, and their values are not passed on. */
 export async function alignStoredCopies(sql: postgres.Sql, copies: StoredCopy[], keepAmountWhenNull: boolean): Promise<number> {
   if (copies.length === 0) return 0;
   const corrected = [...loadVerifiedCorrectionIds("eu_fines")];
@@ -115,8 +126,8 @@ export async function alignStoredCopies(sql: postgres.Sql, copies: StoredCopy[],
     JOIN eu_fines k ON k.content_hash = pair.kept
     WHERE c.content_hash = pair.copy
       AND NOT (c.id::text = ANY(${corrected}))
-      AND NOT EXISTS (SELECT 1 FROM regulatory_case_amount_reviews r WHERE r.source_row_id = c.id::text)
-      AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = c.id::text)
+      AND NOT EXISTS (SELECT 1 FROM regulatory_case_amount_reviews r WHERE r.source_row_id IN (c.id::text, k.id::text))
+      AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id IN (c.id::text, k.id::text))
       AND (c.firm_individual, c.amount, c.final_notice_url, c.source_url, c.summary)
           IS DISTINCT FROM (k.firm_individual, k.amount, k.final_notice_url, k.source_url, k.summary)`;
   return result.count;

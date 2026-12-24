@@ -55,4 +55,18 @@ describe("matching a record to the row already stored for its notice", () => {
     const both = [record("a", "https://x.test/list", "2024-05-22", "One Bank"), record("b", "https://x.test/list", "2024-05-22", "Two Bank")];
     expect(findStoredCopies(both, [stored("old", "https://x.test/list", "2026-04-05", "2024-05-22", "One Bank")])).toEqual([]);
   });
+
+  it("tells spellings of one party from a different party with a similar name", () => {
+    const isCopy = (now: string, old: string) => findStoredCopies(
+      [record("k", "https://x.test/n", "2024-05-22", now)], [stored("old", "https://x.test/n", "2026-04-05", "2024-05-22", old)]).length === 1;
+    for (const [now, old] of [
+      ["Unnamed investment fund manager", "an investment fund manager"], ["Mr Thierry GRUN", "the réviseur d’entreprises agréé (approved statutory auditor), Mr Thierry GRUN"],
+      ["Unnamed réviseur d’entreprises agréé (approved statutory auditor)", "a réviseur d’entreprises agréé (“approved statutory auditor”)"],
+      ["Unnamed alternative investment fund managers (three)", "three alternative investment fund managers"], ["Celina Fondförvaltning AB", "Celina Fondförvaltning"],
+      ["Funds Avenue S.A.", "Funds Avenue S.A. (formerly Fuchs Asset Management S.A.)"],
+    ]) expect([now, isCopy(now, old)]).toEqual([now, true]);
+    for (const [now, old] of [
+      ["Danske Bank", "Former CEO of Danske Bank"], ["Danske Bank", "the former director of Danske Bank"], ["Nordea", "Nordea Liv & Pension"], ["Spar Nord Bank", "Nord Bank"],
+    ]) expect([old, isCopy(now, old)]).toEqual([old, false]);
+  });
 });
