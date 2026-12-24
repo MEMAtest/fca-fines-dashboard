@@ -106,5 +106,8 @@ describe("AFM measures in the current RSS feed", () => {
   it("does not read a daily penalty, a ceiling or a starting amount as the fine", () => {
     expect(extractFineAmount("Order", "A penalty of €10,000 per day, with a maximum of €100,000.")).toBeNull();
     expect(extractFineAmount("Fine", "The basic amount €500,000 was reduced. The AFM imposed a fine of €375,000.")).toBe(375_000);
+    expect(extractFineAmount("Fine", "The maximum fine for this breach is €5 million. The AFM imposed a fine of €375,000.")).toBe(375_000);
+    expect(extractFineAmount("Fine", "The basic amount for this category is set at €500,000.")).toBeNull();
+    expect(extractFineAmount("Fine", "The firm manages €3 billion. It must pay a fine of €375,000.")).toBe(375_000);
   });
 });

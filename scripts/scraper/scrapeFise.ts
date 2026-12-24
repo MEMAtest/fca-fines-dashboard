@@ -252,6 +252,9 @@ export async function loadFiseEntries(
   const firstPage = parseFiseListPage(await getText(FISE_LIST_URL), FISE_LIST_URL);
   for (const entry of firstPage.entries) entries.set(entry.detailUrl, entry);
 
+  // FI's list always runs over several pages. Without its pager we would store page one only.
+  if (!limit && (!firstPage.loadMoreUrl || firstPage.lastPage < 2)) throw new Error("FISE list has no further pages; its layout has probably changed");
+
   let totalHits = 0;
   if (firstPage.loadMoreUrl) {
     for (let page = 2; page <= firstPage.lastPage && !(limit && entries.size >= limit); page += 1) {

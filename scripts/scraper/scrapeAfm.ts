@@ -110,6 +110,7 @@ async function scrapeAfmPage(): Promise<AFMRecord[]> {
   console.log(`✅ Fetched ${items.length} items from RSS feed`);
 
   const records: AFMRecord[] = [];
+  const failed: string[] = [];
 
   for (const item of items) {
     const title = item.title?.[0] || '';
@@ -160,8 +161,12 @@ async function scrapeAfmPage(): Promise<AFMRecord[]> {
       console.log(`   ⚖️  Breach: ${breach}`);
     } catch (error) {
       console.error(`   ⚠️  Failed to fetch ${link}:`, error);
+      failed.push(link);
     }
   }
+
+  // A measure we could not read must show as a failed run, not as a shorter list.
+  if (failed.length > 0) throw new Error(`AFM articles could not be read: ${failed.join(', ')}`);
 
   console.log(`\n🎯 Filtered to ${records.length} enforcement-related items`);
   return records;
@@ -253,10 +258,17 @@ export function extractFirmName(title: string, body?: string): string {
 /** "€500,000" (English pages) and "€195.000" / "€1,5 miljoen" (Dutch pages). */
 export function extractFineAmount(title: string, body: string): number | null {
   const text = `${title} ${body}`;
-  // Daily penalties, ceilings and the starting amount of a calculation are not the fine.
-  const match = [...text.matchAll(/(?:€|EUR)\s*(\d[\d.,]*)(\s*(?:million|miljoen|mln)\b)?/gi)].find((item) =>
-    !/^\s*(?:per|a|each)\s+(?:day|week|month|dag|maand)\b/i.test(text.slice(item.index + item[0].length))
-    && !/(?:basic amount|basisbedrag|maximum|maximaal|max\.|up to)(?:\s+(?:of|van|amount|bedrag|penalty))*\s*$/i.test(text.slice(0, item.index)));
+  // Only the sum that was imposed: in the headline, or after "imposed", "must pay" and the like.
+  // Ceilings, daily penalties and the starting amount of a calculation are not the fine.
+  const notTheFine = /\b(?:maximum|maximaal|maximale|max|up to|ten hoogste|basic|basisbedrag|basisboete)\b/i;
+  const match = [...text.matchAll(/(?:€|EUR)\s*(\d[\d.,]*)(\s*(?:million|miljoen|mln)\b)?/gi)].find((item) => {
+    const after = text.slice(item.index + item[0].length);
+    if (/^\s*(?:per|a|each)\s+(?:day|week|month|dag|maand)\b/i.test(after)) return false;
+    if (item.index < title.length) return !notTheFine.test(title.slice(0, item.index));
+    const lead = text.slice(Math.max(title.length, item.index - 160), item.index)
+      .match(/\b(?:imposed|imposes|legt|legde|opgelegd|must (?:therefore |now )?pay|has to pay|shall pay|fined)\b[^.;€]*$/i)?.[0];
+    return lead !== undefined && !notTheFine.test(lead);
+  });
   if (!match) return null;
   const digits = match[1].replace(/[.,]+$/, '');
   const grouped = /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/.test(digits);

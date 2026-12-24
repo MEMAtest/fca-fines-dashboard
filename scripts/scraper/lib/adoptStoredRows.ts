@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 import type { DbReadyRecord } from "./euFineHelpers.js";
 
-export interface StoredRowKey { contentHash: string; dateIssued: string; noticeUrl: string; updatedAt: string }
+export interface StoredRowKey { contentHash: string; firmIndividual: string; dateIssued: string; noticeUrl: string; updatedAt: string }
 
 /** Finanstilsynet renamed this section in December 2026; the old addresses redirect. */
 const RENAMED: Array<[RegExp, string]> = [[/\/tilsyn\/inspektionsredegoerelser-og-afgoerelser\//, "/tilsyn/inspektion-og-afgoerelser/"]];
@@ -11,6 +11,8 @@ export function noticeKey(url: string | null | undefined): string {
   // Punctuation in an address changes when a site is moved ("bank-a/s-for" becomes "bank-as-for").
   return plain.replace(/[^\p{L}\p{N}]+/gu, "");
 }
+
+const nameKey = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
 /**
  * A row is found again by a hash of its name, amount, date and address. When a scraper
@@ -31,7 +33,10 @@ export function adoptStoredRows(records: DbReadyRecord[], stored: StoredRowKey[]
   for (const record of records) {
     const key = keyOf(record);
     if (held.has(record.contentHash) || !key || uses.get(key) !== 1) continue;
-    const row = newestFirst.find((item) => noticeKey(item.noticeUrl) === key && item.dateIssued === record.dateIssued && !taken.has(item.contentHash));
+    const rows = newestFirst.filter((item) => noticeKey(item.noticeUrl) === key && item.dateIssued === record.dateIssued && !taken.has(item.contentHash));
+    // Copies of one party are fine. Several parties on the notice: only the one this record names.
+    const several = new Set(rows.map((item) => nameKey(item.firmIndividual))).size > 1;
+    const row = several ? rows.find((item) => nameKey(item.firmIndividual) === nameKey(record.firmIndividual)) : rows[0];
     if (!row) continue;
     record.contentHash = row.contentHash;
     taken.add(row.contentHash);
@@ -42,10 +47,10 @@ export function adoptStoredRows(records: DbReadyRecord[], stored: StoredRowKey[]
 
 export async function adoptStoredEuFineRows(sql: postgres.Sql, regulator: string, records: DbReadyRecord[]) {
   const rows = await sql`
-    SELECT content_hash, date_issued::text AS date_issued, COALESCE(NULLIF(final_notice_url, ''), source_url) AS url,
+    SELECT content_hash, firm_individual, date_issued::text AS date_issued, COALESCE(NULLIF(final_notice_url, ''), source_url) AS url,
            COALESCE(updated_at, created_at)::text AS updated_at
     FROM eu_fines WHERE regulator = ${regulator}`;
   return adoptStoredRows(records, rows.map((row) => ({
-    contentHash: String(row.content_hash), dateIssued: String(row.date_issued), noticeUrl: String(row.url ?? ""), updatedAt: String(row.updated_at ?? ""),
+    contentHash: String(row.content_hash), firmIndividual: String(row.firm_individual), dateIssued: String(row.date_issued), noticeUrl: String(row.url ?? ""), updatedAt: String(row.updated_at ?? ""),
   })));
 }

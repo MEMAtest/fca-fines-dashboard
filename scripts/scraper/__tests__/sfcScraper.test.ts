@@ -77,4 +77,16 @@ describe("SFC scraper", () => {
     expect(resolveSfcParties("Segantii Capital Management convicted", "The Court today convicted Segantii Capital Management, Mr Simon Sadler and Mr Daniel La Rocca.").names).toEqual(["Segantii Capital Management"]);
     expect(isSfcNonRecord("Court convicts Wong Tai Man of insider dealing; sentencing adjourned", "The Court today convicted Mr Wong Tai Man of insider dealing. The case was adjourned.")).toBe(false);
   });
+
+  it("applies the same rule when the headline names nobody, and keeps everyone convicted", () => {
+    const names = (body: string) => resolveSfcParties("Unlicensed adviser convicted of fraud", body).names;
+    expect(names("The Court today convicted Mr Lee Ka Ho of defrauding Ms Chan Mei Ling.")).toEqual(["Lee Ka Ho"]);
+    expect(names("The Court today convicted Mr Lee Ka Ho, for defrauding his client, Ms Chan Mei Ling.")).toEqual(["Lee Ka Ho"]);
+    expect(names("The Court today convicted Mr Lee Ka Ho, chairman of ABC Limited, and Mr Chan Tai Man of fraud.")).toEqual(["Lee Ka Ho", "Chan Tai Man"]);
+    expect(names("The Court today convicted Mr Lee Ka Ho (Lee) and Mr Chan Tai Man of fraud.")).toEqual(["Lee Ka Ho", "Chan Tai Man"]);
+  });
+
+  it("does not publish a conviction that was quashed", () => {
+    expect(isSfcNonRecord("Court allows appeal and quashes conviction of Wong Tai Man", "The Court of First Instance has allowed the appeal of Mr Wong Tai Man and quashed his conviction.")).toBe(true);
+  });
 });

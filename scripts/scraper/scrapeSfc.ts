@@ -263,6 +263,8 @@ export function sfcCriminalKind(title: string, body = ''): 'conviction' | 'prose
 }
 
 export function isSfcProcedural(title: string, body = ''): boolean {
+  // A conviction that was overturned is not one to publish.
+  if (/\bquash\w*|\bacquit\w*|\bconvictions? (?:is |are )?(?:set aside|overturned)/i.test(title) || /\bquash\w*[^.]{0,60}\bconviction|\bconviction[^.]{0,60}\bquash/i.test(body.slice(0, 450))) return true;
   // Sentencing put off to a later date: the conviction itself was a release of its own.
   if (/^sentencing\b/i.test(title) && /\badjourn\w*/i.test(`${title} ${body.slice(0, 600)}`)) return true;
   return SFC_PROCEDURAL.test(title) && sfcCriminalKind(title, body) !== 'conviction';
@@ -297,9 +299,11 @@ const SFC_FULL_NAME = "[A-Z][a-z'’-]+(?:\\s+[A-Z][a-z'’-]+){1,3}";
  */
 export function extractSfcConvicted(body: string): string[] {
   const first = normalizeWhitespace(body).split(/(?<=[.)])\s+(?=[A-Z])/)[0] ?? '';
-  const one = `${SFC_HONORIFIC}${SFC_FULL_NAME}`;
+  const one = `${SFC_HONORIFIC}${SFC_FULL_NAME}(?:\\s*\\([^)]{1,40}\\))?`;
+  // "Mr A, chairman of ABC Limited, and Mr B": a role may sit between the names, a deed may not.
+  const role = "(?:,\\s+(?:an?|the|then|former|formerly|chairman|chairwoman|chief|director|executive|managing|company|responsible|licensed)\\b(?![^,]*\\b(?:defraud|victim|client|against))[^,]{0,90}(?=,?\\s+and\\s))?";
   // "convicted three individuals, Ms A, Ms B and Mr C" / "convicted Mr A and his brother-in-law, Mr B"
-  const list = `${one}(?:(?:,| and| and (?:his|her) [a-z-]+,?|,? and)\\s+${one})*`;
+  const list = `${one}(?:${role}(?:,| and| and (?:his|her) [a-z-]+,?|,? and)\\s+${one})*`;
   const lead = "(?:convicted|sentenced|(?:appeal|conviction) (?:of|by))\\s+(?:(?:two|three|four|five|six|both)\\s+[a-z -]{3,40},\\s+)?";
   const match = first.match(new RegExp(`\\b${lead}(${list})`)) ?? first.match(new RegExp(`(${list})\\s+(?:was|were|has been|have been)\\s+(?:today\\s+)?(?:convicted|sentenced)`));
   if (!match) return [];
@@ -336,7 +340,8 @@ export function resolveSfcParties(title: string, body = ''): SfcParties {
   const fromTitle = headline && SFC_HEADLINE_NOT_NAME.test(headline) ? null : headline;
   if (fromTitle) return { names: [fromTitle], criminal: sfcCriminalKind(title) };
   if (criminal) {
-    const defendants = extractSfcDefendants(body).filter((name) => assessEntityName(name).ok);
+    const named = criminal === 'conviction' ? extractSfcConvicted(body) : extractSfcDefendants(body);
+    const defendants = named.filter((name) => assessEntityName(name).ok);
     if (defendants.length > 0) return { names: defendants, criminal };
   }
   return { names: [], criminal: null };
