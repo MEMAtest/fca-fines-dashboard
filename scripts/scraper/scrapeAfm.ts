@@ -40,6 +40,8 @@ async function main() {
     regulatorCode: 'AFM',
     liveLoader: loadAfmLiveRecords,
     testLoader: async () => getTestData().map(transformRecord),
+    matchStoredByNotice: true,
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
     // The official RSS currently exposes two enforcement items in the active
     // window. Keep the source fail-closed on zero/one while reconciling the
     // published two-row window instead of quarantining a valid quiet feed
@@ -124,6 +126,7 @@ async function scrapeAfmPage(): Promise<AFMRecord[]> {
 
     try {
       const detailResponse = await fetch(link);
+      if (!detailResponse.ok) throw new Error(`HTTP ${detailResponse.status}`);
       const html = await detailResponse.text();
 
       // Extract metadata
@@ -249,7 +252,11 @@ export function extractFirmName(title: string, body?: string): string {
 
 /** "€500,000" (English pages) and "€195.000" / "€1,5 miljoen" (Dutch pages). */
 export function extractFineAmount(title: string, body: string): number | null {
-  const match = `${title} ${body}`.match(/(?:€|EUR)\s*(\d[\d.,]*)(\s*(?:million|miljoen|mln)\b)?/i);
+  const text = `${title} ${body}`;
+  // Daily penalties, ceilings and the starting amount of a calculation are not the fine.
+  const match = [...text.matchAll(/(?:€|EUR)\s*(\d[\d.,]*)(\s*(?:million|miljoen|mln)\b)?/gi)].find((item) =>
+    !/^\s*(?:per|a|each)\s+(?:day|week|month|dag|maand)\b/i.test(text.slice(item.index + item[0].length))
+    && !/(?:basic amount|basisbedrag|maximum|maximaal|max\.|up to)(?:\s+(?:of|van|amount|bedrag|penalty))*\s*$/i.test(text.slice(0, item.index)));
   if (!match) return null;
   const digits = match[1].replace(/[.,]+$/, '');
   const grouped = /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/.test(digits);

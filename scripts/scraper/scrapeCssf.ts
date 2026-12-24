@@ -140,7 +140,7 @@ export function extractCssfFirm(subtitle: string) {
 
 const CSSF_ENTITY_CLASS =
   /^the (?:credit institution|investment firm|(?:alternative )?investment fund manager|electronic money institution|payment institution|(?:specialised|support) PFS|réviseur d[’']entreprises agréé(?: \([^)]*\))?,?) +/i;
-const CSSF_COUNTED_CLASS = /^(two|three|four|five|six|seven|eight|nine|ten) +(.+)$/i;
+const CSSF_COUNTED_CLASS = /^([Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en) +([a-zé].*)$/;
 
 /**
  * Party to display, from the value extractCssfFirm returns (which stays the
@@ -294,6 +294,7 @@ export async function main() {
     name: "🇱🇺 CSSF Administrative Sanctions Scraper",
     liveLoader: loadCssfLiveRecords,
     testLoader: loadCssfLiveRecords,
+    matchStoredByNotice: true,
   });
 }
 

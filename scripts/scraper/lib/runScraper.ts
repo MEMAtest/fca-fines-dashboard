@@ -1,3 +1,4 @@
+import { adoptStoredEuFineRows } from "./adoptStoredRows.js";
 import { assertExpectedDbTarget } from "../../lib/dbTarget.js";
 import { runLoaderWithGuard, SourceBlockedError } from "./sourceFetchGuard.js";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -51,6 +52,8 @@ export interface RunnerOptions {
   qualityContract?: ScraperQualityContractOverride;
   /** Keep an earlier evidence-backed amount/summary when this run deliberately skips enrichment. */
   preserveExistingEnrichmentWhenIncomingAmountNull?: boolean;
+  /** Update the row already stored for a notice when the record's own hash is new. */
+  matchStoredByNotice?: boolean;
 }
 
 interface ScraperRunSummary {
@@ -336,6 +339,10 @@ async function runScraperAttempt(
     await assertPreparedCountContinuity(sql, options, contract, records.length, summary.latestPreparedDate, flags);
 
     if (options.beforeUpsert) await options.beforeUpsert(sql);
+    if (options.matchStoredByNotice) {
+      const adopted = await adoptStoredEuFineRows(sql, contract.regulatorCode, records);
+      if (adopted > 0) console.log(`🔗 ${adopted} record${adopted === 1 ? '' : 's'} matched to the stored row for the same notice`);
+    }
 
     // Persist the official, prepared source evidence before any public-record
     // upsert. This creates a reviewable discovery queue even if the following

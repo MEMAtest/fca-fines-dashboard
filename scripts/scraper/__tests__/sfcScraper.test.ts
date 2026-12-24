@@ -66,4 +66,15 @@ describe("SFC scraper", () => {
     expect(isSfcNonRecord("SFC-ICAC operation leads to conviction of Convoy Global’s former senior executives", "Four people were convicted at the District Court today.")).toBe(true);
     expect(isSfcNonRecord("Sentencing of two convicted of false trading adjourned", "The Eastern Magistrates’ Courts has ordered reports for Mr Lin Tai Fung following their conviction. The Court adjourned the sentencing.")).toBe(true);
   });
+
+  it("never names a victim as the convicted person", () => {
+    const body = "The Eastern Magistrates’ Court today convicted a Telegram group host of defrauding Ms Chan Mei Ling of $2 million.";
+    expect(resolveSfcParties("Telegram group host convicted", body).names).toEqual([]);
+    expect(resolveSfcParties("Company secretary convicted", "The Court today convicted Mr Chow Chiu Chi of defrauding his client, Ms Chan Mei Ling.").names).toEqual(["Chow Chiu Chi"]);
+  });
+
+  it("keeps a convicted company without a company suffix, and a conviction with sentencing to come", () => {
+    expect(resolveSfcParties("Segantii Capital Management convicted", "The Court today convicted Segantii Capital Management, Mr Simon Sadler and Mr Daniel La Rocca.").names).toEqual(["Segantii Capital Management"]);
+    expect(isSfcNonRecord("Court convicts Wong Tai Man of insider dealing; sentencing adjourned", "The Court today convicted Mr Wong Tai Man of insider dealing. The case was adjourned.")).toBe(false);
+  });
 });

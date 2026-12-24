@@ -478,6 +478,8 @@ export async function main() {
     name: "🇩🇰 Finanstilsynet Denmark Judgments and Fines Scraper",
     liveLoader: loadFtdkLiveRecords,
     testLoader: loadFtdkLiveRecords,
+    matchStoredByNotice: true,
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
   });
 }
 

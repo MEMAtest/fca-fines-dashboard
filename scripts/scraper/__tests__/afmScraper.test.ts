@@ -102,4 +102,9 @@ describe("AFM measures in the current RSS feed", () => {
   it("leaves the name blank instead of using the headline", () => {
     expect(extractFirmName("European Supervisory Authorities Working Towards More Consistent Enforcement", "")).toBe("");
   });
+
+  it("does not read a daily penalty, a ceiling or a starting amount as the fine", () => {
+    expect(extractFineAmount("Order", "A penalty of €10,000 per day, with a maximum of €100,000.")).toBeNull();
+    expect(extractFineAmount("Fine", "The basic amount €500,000 was reduced. The AFM imposed a fine of €375,000.")).toBe(375_000);
+  });
 });

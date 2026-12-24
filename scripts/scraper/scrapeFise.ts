@@ -252,16 +252,22 @@ export async function loadFiseEntries(
   const firstPage = parseFiseListPage(await getText(FISE_LIST_URL), FISE_LIST_URL);
   for (const entry of firstPage.entries) entries.set(entry.detailUrl, entry);
 
+  let totalHits = 0;
   if (firstPage.loadMoreUrl) {
     for (let page = 2; page <= firstPage.lastPage && !(limit && entries.size >= limit); page += 1) {
       const url = new URL(firstPage.loadMoreUrl);
       url.searchParams.set("page", String(page));
       const more = parseFiseLoadMore(await getText(url.toString()));
+      totalHits = Math.max(totalHits, more.totalHits);
       if (more.entries.length === 0) break;
       for (const entry of more.entries) entries.set(entry.detailUrl, entry);
     }
   }
 
+  // A short list would look like a complete one, so say so instead.
+  if (!limit && entries.size < totalHits * 0.9) {
+    throw new Error(`FISE list incomplete: read ${entries.size} of ${totalHits} entries`);
+  }
   const all = [...entries.values()];
   return limit ? all.slice(0, limit) : all;
 }
@@ -349,6 +355,8 @@ export async function main() {
     name: "🇸🇪 Finansinspektionen Sanctions Scraper",
     liveLoader: loadFiseLiveRecords,
     testLoader: loadFiseLiveRecords,
+    matchStoredByNotice: true,
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
   });
 }
 
