@@ -7,7 +7,7 @@ export interface StoredCvmCase { id: string; contentHash: string; processId: str
 
 /** The dataset drops accents, or adds "- EM LIQUIDAÇÃO EXTRAJUDICIAL", to a party it already listed. */
 const partyKey = (firm: string) => firm.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase()
-  .replace(/\s+-\s+em (?:liquidacao|recuperacao|falencia)\b.*$/, "").replace(/[^\p{L}\p{N}]+/gu, "");
+  .replace(/\s*-\s*em (?:liquidacao|recuperacao|falencia)\b.*$/, "").replace(/[^\p{L}\p{N}]+/gu, "");
 const caseKey = (processId: unknown, firm: string) => `${String(processId ?? "").replace(/\D+/g, "")}::${partyKey(firm)}`;
 const recordKey = (record: DbReadyRecord) => caseKey((JSON.parse(record.rawPayload) as { processId?: string } | null)?.processId, record.firmIndividual);
 const hasCase = (key: string) => !key.startsWith("::");

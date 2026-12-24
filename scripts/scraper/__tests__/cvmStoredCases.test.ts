@@ -33,7 +33,7 @@ describe("CVM cases that move on", () => {
 
   it("knows a firm whose accents were dropped or that is now in liquidation", () => {
     const old = [stored("5", "old", "400/1", "QI Títulos e Valores S.A.", "2026-11-17")];
-    const now = [record("n", "400/1", "QI TITULOS E VALORES S.A. - EM LIQUIDAÇÃO EXTRAJUDICIAL")];
+    const now = [record("n", "400/1", "QI TITULOS E VALORES S.A.- EM LIQUIDAÇÃO EXTRAJUDICIAL")];
     expect(adoptStoredCvmCases(now, old)).toBe(1);
     const both = [record("n1", "400/1", "QI Titulos e Valores S.A."), record("n2", "400/1", "QI Títulos e Valores S.A. - em liquidação")];
     expect(adoptStoredCvmCases(both, old)).toBe(1);
