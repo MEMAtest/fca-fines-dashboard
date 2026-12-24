@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DbReadyRecord } from "../lib/euFineHelpers.js";
-import { adoptStoredCvmCases, findSupersededCvmCases, type StoredCvmCase } from "../lib/cvmStoredCases.js";
+import { adoptStoredCvmCases, findSupersededCvmCases, findUnpublishedCvmCases, type StoredCvmCase } from "../lib/cvmStoredCases.js";
 
 const record = (contentHash: string, processId: string, firmIndividual: string) =>
   ({ contentHash, firmIndividual, rawPayload: JSON.stringify({ processId }) }) as DbReadyRecord;
@@ -25,8 +25,10 @@ describe("CVM cases that move on", () => {
     expect(findSupersededCvmCases(records, rows)).toEqual([]);
   });
 
-  it("never lists a case the source did not return", () => {
-    expect(findSupersededCvmCases([record("bob", "199/1", "Bob Reis")], rows)).toEqual([]);
+  it("never archives a case the source did not return, but reports it", () => {
+    const records = [record("bob", "199/1", "Bob Reis"), record("dec", "199/1", "Ana Lima")];
+    expect(findSupersededCvmCases(records, rows)).toEqual(["1"]);
+    expect(findUnpublishedCvmCases(records, rows).map((row) => row.id)).toEqual(["4"]);
   });
 
   it("knows a firm whose accents were dropped or that is now in liquidation", () => {
