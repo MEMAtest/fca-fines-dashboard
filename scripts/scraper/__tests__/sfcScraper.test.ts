@@ -89,4 +89,9 @@ describe("SFC scraper", () => {
   it("does not publish a conviction that was quashed", () => {
     expect(isSfcNonRecord("Court allows appeal and quashes conviction of Wong Tai Man", "The Court of First Instance has allowed the appeal of Mr Wong Tai Man and quashed his conviction.")).toBe(true);
   });
+
+  it("still names the person when the sentence is turned round, or the SFC acts after a conviction", () => {
+    expect(resolveSfcParties("SFC secures first conviction against a solicitor for breaching secrecy provision", "A Hong Kong practicing solicitor, Mr Tse Yin Fung, was convicted today at the Eastern Magistrates’ Courts.").names).toEqual(["Tse Yin Fung"]);
+    expect(resolveSfcParties("SFC suspends finfluencer for 16 months", "The SFC has suspended Mr Wong Ming Chung, a finfluencer known as Franky Wong, for 16 months following his criminal conviction.").names).toEqual(["Wong Ming Chung"]);
+  });
 });

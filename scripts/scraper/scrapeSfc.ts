@@ -294,7 +294,7 @@ const SFC_HONORIFIC = "(?:Mr|Ms|Mrs|Miss|Dr)\\.?\\s+";
 const SFC_FULL_NAME = "[A-Z][a-z'’-]+(?:\\s+[A-Z][a-z'’-]+){1,3}";
 
 /**
- * People the release says were convicted or sentenced. Only names that directly follow that
+ * People the release says were convicted, sentenced or sanctioned. Only names that directly follow that
  * verb count, so a victim or witness in the same sentence is never listed.
  */
 export function extractSfcConvicted(body: string): string[] {
@@ -304,8 +304,8 @@ export function extractSfcConvicted(body: string): string[] {
   const role = "(?:,\\s+(?:an?|the|then|former|formerly|chairman|chairwoman|chief|director|executive|managing|company|responsible|licensed)\\b(?![^,]*\\b(?:defraud|victim|client|against))[^,]{0,90}(?=,?\\s+and\\s))?";
   // "convicted three individuals, Ms A, Ms B and Mr C" / "convicted Mr A and his brother-in-law, Mr B"
   const list = `${one}(?:${role}(?:,| and| and (?:his|her) [a-z-]+,?|,? and)\\s+${one})*`;
-  const lead = "(?:convicted|sentenced|(?:appeal|conviction) (?:of|by))\\s+(?:(?:two|three|four|five|six|both)\\s+[a-z -]{3,40},\\s+)?";
-  const match = first.match(new RegExp(`\\b${lead}(${list})`)) ?? first.match(new RegExp(`(${list})\\s+(?:was|were|has been|have been)\\s+(?:today\\s+)?(?:convicted|sentenced)`));
+  const lead = "(?:convicted|sentenced|suspended|banned|prohibited|reprimanded|fined|(?:appeal|conviction) (?:of|by))\\s+(?:(?:two|three|four|five|six|both)\\s+[a-z -]{3,40},\\s+)?";
+  const match = first.match(new RegExp(`\\b${lead}(${list})`)) ?? first.match(new RegExp(`(${list}),?\\s+(?:was|were|has been|have been)\\s+(?:today\\s+)?(?:convicted|sentenced)`));
   if (!match) return [];
   return [...new Set([...match[1].matchAll(new RegExp(`${SFC_HONORIFIC}(${SFC_FULL_NAME})`, 'g'))].map((item) => item[1]))];
 }
