@@ -191,6 +191,30 @@ export async function loadFscaPages(loadHtml: HtmlLoader = (url) => fetchText(ur
   return [...rows.values()];
 }
 
+type FscaPage = Pick<import("playwright").Page, "goto" | "waitForSelector" | "waitForTimeout" | "waitForEvent" | "getByRole">;
+
+/**
+ * The archive is a Blazor grid: its rows render before the button is wired to
+ * the server, so an early click can be silently lost and no download arrives.
+ * Reload and ask again, a bounded number of times.
+ */
+export async function requestFscaExport(page: FscaPage, attempts = 3) {
+  for (let attempt = 1; ; attempt += 1) {
+    await page.goto(FSCA_ARCHIVE_URL, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await page.waitForSelector("table tbody tr", { timeout: 120_000 });
+    await page.waitForTimeout(1_500 * attempt);
+    try {
+      const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
+      downloadPromise.catch(() => undefined);
+      await page.getByRole("button", { name: "Download", exact: true }).click({ timeout: 60_000 });
+      return await downloadPromise;
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+      console.warn(`⚠️ FSCA export attempt ${attempt} of ${attempts} produced no download; reloading.`);
+    }
+  }
+}
+
 export async function loadFscaLiveRecords(): Promise<DbReadyRecord[]> {
   // Query-string pagination on this Blazor grid returns page one repeatedly.
   // Its official Download control exposes the complete reconciled archive and
@@ -205,12 +229,7 @@ export async function loadFscaLiveRecords(): Promise<DbReadyRecord[]> {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const page = await browser.newPage({ acceptDownloads: true });
       try {
-        await page.goto(FSCA_ARCHIVE_URL, { waitUntil: "domcontentloaded", timeout: 120_000 });
-        await page.waitForSelector("table tbody tr", { timeout: 120_000 });
-        await page.waitForTimeout(1_500);
-        const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
-        await page.getByRole("button", { name: "Download", exact: true }).click({ timeout: 60_000 });
-        const download = await downloadPromise;
+        const download = await requestFscaExport(page);
         const stream = await download.createReadStream();
         const chunks: Buffer[] = [];
         for await (const chunk of stream) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
