@@ -83,6 +83,7 @@ describe("SFC scraper", () => {
     expect(names("The Court today convicted Mr Lee Ka Ho of defrauding Ms Chan Mei Ling.")).toEqual(["Lee Ka Ho"]);
     expect(names("The Court today convicted Mr Lee Ka Ho, for defrauding his client, Ms Chan Mei Ling.")).toEqual(["Lee Ka Ho"]);
     expect(names("The Court today convicted Mr Lee Ka Ho, chairman of ABC Limited, and Mr Chan Tai Man of fraud.")).toEqual(["Lee Ka Ho", "Chan Tai Man"]);
+    expect(names("The Court today convicted Mr Lee Ka Ho, a licensed representative who deceived Ms Chan Mei Ling and Mr Wong Tai Man into investing.")).toEqual(["Lee Ka Ho"]);
     expect(names("The Court today convicted Mr Lee Ka Ho (Lee) and Mr Chan Tai Man of fraud.")).toEqual(["Lee Ka Ho", "Chan Tai Man"]);
   });
 

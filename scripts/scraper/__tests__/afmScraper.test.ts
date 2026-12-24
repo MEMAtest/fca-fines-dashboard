@@ -108,6 +108,7 @@ describe("AFM measures in the current RSS feed", () => {
     expect(extractFineAmount("Fine", "The basic amount €500,000 was reduced. The AFM imposed a fine of €375,000.")).toBe(375_000);
     expect(extractFineAmount("Fine", "The maximum fine for this breach is €5 million. The AFM imposed a fine of €375,000.")).toBe(375_000);
     expect(extractFineAmount("Fine", "The basic amount for this category is set at €500,000.")).toBeNull();
+    expect(extractFineAmount("Fine", "The AFM imposed a fine on Foo B.V. of €375,000.")).toBe(375_000);
     expect(extractFineAmount("Fine", "The firm manages €3 billion. It must pay a fine of €375,000.")).toBe(375_000);
   });
 });

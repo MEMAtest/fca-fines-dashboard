@@ -257,7 +257,8 @@ export function extractFirmName(title: string, body?: string): string {
 
 /** "€500,000" (English pages) and "€195.000" / "€1,5 miljoen" (Dutch pages). */
 export function extractFineAmount(title: string, body: string): number | null {
-  const text = `${title} ${body}`;
+  // "B.V." and "N.V." are not the end of a sentence.
+  const text = `${title} ${body.replace(/\b([BN])\.\s?V\./g, '$1V')}`;
   // Only the sum that was imposed: in the headline, or after "imposed", "must pay" and the like.
   // Ceilings, daily penalties and the starting amount of a calculation are not the fine.
   const notTheFine = /\b(?:maximum|maximaal|maximale|max|up to|ten hoogste|basic|basisbedrag|basisboete)\b/i;

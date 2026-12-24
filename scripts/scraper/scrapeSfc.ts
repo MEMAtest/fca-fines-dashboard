@@ -301,7 +301,7 @@ export function extractSfcConvicted(body: string): string[] {
   const first = normalizeWhitespace(body).split(/(?<=[.)])\s+(?=[A-Z])/)[0] ?? '';
   const one = `${SFC_HONORIFIC}${SFC_FULL_NAME}(?:\\s*\\([^)]{1,40}\\))?`;
   // "Mr A, chairman of ABC Limited, and Mr B": a role may sit between the names, a deed may not.
-  const role = "(?:,\\s+(?:an?|the|then|former|formerly|chairman|chairwoman|chief|director|executive|managing|company|responsible|licensed)\\b(?![^,]*\\b(?:defraud|victim|client|against))[^,]{0,90}(?=,?\\s+and\\s))?";
+  const role = "(?:,\\s+(?:an?|the|then|former|formerly|chairman|chairwoman|chief|director|executive|managing|company|responsible|licensed)\\b(?![^,]*\\b(?:who|defraud\\w*|victims?|clients?|against|Mr|Ms|Mrs|Miss|Dr)\\b)[^,]{0,90}(?=,?\\s+and\\s))?";
   // "convicted three individuals, Ms A, Ms B and Mr C" / "convicted Mr A and his brother-in-law, Mr B"
   const list = `${one}(?:${role}(?:,| and| and (?:his|her) [a-z-]+,?|,? and)\\s+${one})*`;
   const lead = "(?:convicted|sentenced|suspended|banned|prohibited|reprimanded|fined|(?:appeal|conviction) (?:of|by))\\s+(?:(?:two|three|four|five|six|both)\\s+[a-z -]{3,40},\\s+)?";
