@@ -39,7 +39,7 @@ The accepted OpenRouter model split is:
 
 - Drafting: `deepseek/deepseek-v3.2`
 - Initial regulatory verification: `mistralai/mistral-small-3.2-24b-instruct`
-- Copy, visual and head editorial review: `google/gemini-2.5-flash`
+- Copy, visual and head editorial review: `anthropic/claude-haiku-5.5` (`google/gemini-2.5-flash` was withdrawn in December 2026)
 - Final post-copy regulatory verification: `openai/gpt-4.1-mini` through OpenRouter
 - Selective inline illustration: `bytedance-seed/seedream-4.5`
 

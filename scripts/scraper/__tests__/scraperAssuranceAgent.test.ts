@@ -211,6 +211,12 @@ describe("scraperAssuranceAgent", () => {
     expect(issues[0].message).toContain("two most recent");
   });
 
+  it("watches a source that refuses us, until it has refused for the whole window", () => {
+    const run = (status: string, day: number) => ({ regulator: "ICO", status, startedAt: `2026-12-${day}T05:00:00Z`, errorMessage: status === "success" ? null : "[blocked] ico.org.uk: HTTP 403 (access refused)", runUrl: null, recordsPrepared: 0 });
+    expect(buildScraperRunIssues([run("error", 23), run("error", 22), run("success", 17)])[0]?.severity).toBe("watch");
+    expect(buildScraperRunIssues([run("error", 23), run("error", 22), run("error", 17)])[0]?.severity).toBe("action_required");
+  });
+
   it("treats terminal timed-out leases as scraper failures", () => {
     const issues = buildScraperRunIssues([
       { regulator: "SEC", status: "timed_out", startedAt: "2026-04-26T12:00:00Z", errorMessage: "Timed out", runUrl: null, recordsPrepared: 0 },

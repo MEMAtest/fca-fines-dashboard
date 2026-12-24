@@ -57,9 +57,9 @@ const OPENROUTER_DEFAULT_MODELS = {
   drafting: "deepseek/deepseek-v3.2",
   regulatoryInitial: "mistralai/mistral-small-3.2-24b-instruct",
   regulatoryFinal: "openai/gpt-4.1-mini",
-  copy: "google/gemini-2.5-flash",
-  visual: "google/gemini-2.5-flash",
-  head: "google/gemini-2.5-flash",
+  copy: "anthropic/claude-haiku-5.5",
+  visual: "anthropic/claude-haiku-5.5",
+  head: "anthropic/claude-haiku-5.5",
 } as const;
 
 function defaultModel(role: keyof typeof OPENAI_DEFAULT_MODELS): string {
@@ -184,6 +184,11 @@ function metadataValidationSummary(error: { issues: Array<{ path: PropertyKey[];
     .join("; ");
 }
 
+/** Claude Haiku 5.5 does not take a temperature. */
+function samplingFor(model: string, temperature: number) {
+  return model.startsWith("anthropic/") ? {} : { temperature };
+}
+
 async function runStructured<T>({
   model,
   name,
@@ -217,11 +222,11 @@ async function runStructured<T>({
         { role: "user", content: user },
       ],
       response_format: zodResponseFormat(schema, name),
-      temperature,
+      ...samplingFor(model, temperature),
       max_tokens: maxTokens,
       reasoning: { effort: reasoningEffort },
       plugins,
-    } as Parameters<OpenAI["chat"]["completions"]["create"]>[0]) as unknown as {
+    } as unknown as Parameters<OpenAI["chat"]["completions"]["create"]>[0]) as unknown as {
       choices: Array<{ message: { content: string | null } }>;
     };
     const raw = completion.choices[0]?.message.content;
@@ -1163,10 +1168,10 @@ export async function runVisualEditorAgent({
           },
         ],
         response_format: zodResponseFormat(VisualReviewSchema, "regactions_visual_review"),
-        temperature: 0.1,
+        ...samplingFor(EDITORIAL_MODELS.visual, 0.1),
         max_tokens: 4_000,
         plugins: [{ id: "response-healing" }],
-      } as Parameters<OpenAI["chat"]["completions"]["parse"]>[0]);
+      } as unknown as Parameters<OpenAI["chat"]["completions"]["parse"]>[0]);
       if (!response.choices[0]?.message.parsed) throw new Error("regactions_visual_review returned no structured output");
       return response.choices[0].message.parsed as VisualReview;
     });

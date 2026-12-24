@@ -10,6 +10,9 @@ const analyticsAllowed = !isSensitiveAnalyticsPath(window.location.pathname);
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <AppRouter />
-    {analyticsAllowed ? <Analytics /> : null}
+    {analyticsAllowed
+      // Browsers driven by a test script, ours included, are not visitors.
+      ? <Analytics beforeSend={(event) => (navigator.webdriver ? null : event)} />
+      : null}
   </React.StrictMode>,
 );

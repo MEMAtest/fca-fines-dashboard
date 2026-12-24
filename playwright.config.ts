@@ -2,6 +2,11 @@ import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:5173';
 const useExternalBaseURL = Boolean(process.env.PLAYWRIGHT_BASE_URL);
+// Runs against the live site name themselves, so they are not counted as visitors
+// (server/services/ownAutomation.ts). Local runs keep the plain browser name.
+const named = (device: (typeof devices)[string]) => useExternalBaseURL
+  ? { ...device, userAgent: `${device.userAgent} RegActionsMonitor/1.0` }
+  : { ...device };
 const testDir = process.env.PLAYWRIGHT_TEST_DIR || './e2e';
 
 export default defineConfig({
@@ -26,15 +31,15 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: named(devices['Desktop Chrome']),
     },
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: named(devices['Desktop Firefox']),
     },
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      use: named(devices['Desktop Safari']),
     },
   ],
   webServer: useExternalBaseURL

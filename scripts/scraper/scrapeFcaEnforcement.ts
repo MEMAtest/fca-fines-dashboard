@@ -14,11 +14,7 @@ import {
   normalizeWhitespace,
   parseMonthNameDate,
 } from "./lib/euFineHelpers.js";
-import {
-  createFlareSolverrClient,
-  flareSolverrEnabled,
-  type FlareSolverrClient,
-} from "./lib/flaresolverr.js";
+import { fetchFcaFinalNotices, fetchFcaPressReleases } from "./lib/fcaFeeds.js";
 import {
   buildEnforcementContentHash,
   buildEnforcementIdentityKey,
@@ -29,44 +25,17 @@ import { refreshAllFinesSerialised } from './lib/refreshViews.js';
 import { scraperDbMaxConnections } from './lib/euFineHelpers.js';
 
 const FCA_BASE_URL = "https://www.fca.org.uk";
-const PRESS_RELEASES_URL =
-  "https://www.fca.org.uk/news/search-results?category=press%20releases&sort_by=dmetaZ";
-const FINAL_NOTICES_URL =
-  "https://www.fca.org.uk/publications/search-results?category=final%20notices&sort_by=dmetaZ";
 const DEFAULT_DAYS_BACK = 90;
-const DEFAULT_MAX_PAGES = 8;
 const GBP = "GBP";
 
-const FCA_BROWSER_HEADERS: Record<string, string> = {
-  "User-Agent":
-    process.env.FCA_USER_AGENT ||
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-  Accept:
-    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+const FCA_REQUEST_HEADERS: Record<string, string> = {
+  "User-Agent": "RegActions/1.0 (+https://regactions.com)",
+  Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
   "Accept-Language": "en-GB,en;q=0.9",
-  "Accept-Encoding": "gzip, deflate, br",
-  Connection: "keep-alive",
-  "Upgrade-Insecure-Requests": "1",
-  "Sec-Fetch-Dest": "document",
-  "Sec-Fetch-Mode": "navigate",
-  "Sec-Fetch-Site": "none",
-  "Sec-Fetch-User": "?1",
-  "Cache-Control": "max-age=0",
-  Referer: `${FCA_BASE_URL}/news`,
 };
 
-// When FLARESOLVERR_URL is set, all FCA fetches route through a shared
-// FlareSolverr browser session that clears Cloudflare's "Just a moment"
-// challenge (required on datacenter IPs such as Hetzner/CI). When unset,
-// fetches go direct via fetchText, which works from residential IPs and local
-// runs. The session is created in scrapeFcaEnforcement() and torn down there.
-let flareClient: FlareSolverrClient | null = null;
-
 async function fetchFcaHtml(url: string): Promise<string> {
-  if (flareClient) {
-    return flareClient.get(url);
-  }
-  return fetchText(url, { headers: FCA_BROWSER_HEADERS });
+  return fetchText(url, { headers: FCA_REQUEST_HEADERS });
 }
 
 interface FcaSearchResult {
@@ -84,11 +53,6 @@ interface FcaAction extends UKEnforcementSeedRecord {
 function getDaysBack() {
   const parsed = Number.parseInt(process.env.FCA_ENFORCEMENT_DAYS_BACK || "", 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_DAYS_BACK;
-}
-
-function getMaxPages() {
-  const parsed = Number.parseInt(process.env.FCA_ENFORCEMENT_MAX_PAGES || "", 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_MAX_PAGES;
 }
 
 function shouldLogProgress() {
@@ -606,30 +570,6 @@ export function parseFcaFinalNoticeResult(result: FcaSearchResult): FcaAction | 
   };
 }
 
-async function fetchSearchResults(baseUrl: string, cutoffIso: string, sourceLabel: string) {
-  const results: FcaSearchResult[] = [];
-  const maxPages = getMaxPages();
-
-  for (let page = 0; page < maxPages; page += 1) {
-    const start = page * 10 + 1;
-    const html = await fetchFcaHtml(`${baseUrl}&start=${start}`);
-    const pageResults = parseFcaSearchResults(html);
-    if (pageResults.length === 0) break;
-
-    results.push(...pageResults.filter((result) => result.dateIssued >= cutoffIso));
-    if (shouldLogProgress() && (page === 0 || (page + 1) % 10 === 0)) {
-      const newest = pageResults[0]?.dateIssued ?? "unknown";
-      const oldest = pageResults[pageResults.length - 1]?.dateIssued ?? "unknown";
-      console.log(
-        `[FCA enforcement] ${sourceLabel}: fetched page ${page + 1}/${maxPages}; page date range ${newest} to ${oldest}; kept ${results.length}`,
-      );
-    }
-    if (pageResults.some((result) => result.dateIssued < cutoffIso)) break;
-  }
-
-  return results;
-}
-
 function dedupeActions(records: FcaAction[]) {
   const seen = new Set<string>();
   const deduped: FcaAction[] = [];
@@ -692,27 +632,10 @@ function canonicaliseWeakNoticeSubjects(records: FcaAction[]) {
 }
 
 export async function scrapeFcaEnforcement(): Promise<UKEnforcementSeedRecord[]> {
-  if (flareSolverrEnabled()) {
-    flareClient = await createFlareSolverrClient();
-    console.log(
-      "[FCA enforcement] Routing fetches through FlareSolverr to clear the Cloudflare challenge",
-    );
-  }
-  try {
-    return await scrapeFcaEnforcementInner();
-  } finally {
-    if (flareClient) {
-      await flareClient.destroy();
-      flareClient = null;
-    }
-  }
-}
-
-async function scrapeFcaEnforcementInner(): Promise<UKEnforcementSeedRecord[]> {
   const cutoffIso = cutoffDateIso();
   const [pressResults, finalNoticeResults] = await Promise.all([
-    fetchSearchResults(PRESS_RELEASES_URL, cutoffIso, "press releases"),
-    fetchSearchResults(FINAL_NOTICES_URL, cutoffIso, "final notices"),
+    fetchFcaPressReleases(cutoffIso),
+    fetchFcaFinalNotices(cutoffIso),
   ]);
 
   const enforcementPressResults = pressResults.filter(isLikelyEnforcementResult);

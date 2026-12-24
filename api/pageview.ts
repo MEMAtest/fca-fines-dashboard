@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { recordPageview } from '../server/services/analytics.js';
+import { isOwnAutomation } from '../server/services/ownAutomation.js';
 import { canonicalizeAnalyticsPath } from '../src/utils/analyticsPath.js';
 
 function sanitizePath(input: unknown): string {
@@ -34,6 +35,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ success: false, error: 'Method not allowed' });
   }
+
+  if (isOwnAutomation(req.headers)) return res.status(204).end();
 
   try {
     const path = sanitizePath(req.query?.path as string);

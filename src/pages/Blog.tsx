@@ -630,9 +630,9 @@ export function Blog() {
     safePage > 1 ? `${baseUrl}/blog?page=${safePage - 1}` : undefined;
 
   useSEO({
-    title: "Regulatory Insights | Global Enforcement Intelligence",
+    title: "RegActions Blog | Regulatory Enforcement Analysis & Insights",
     description:
-      "Search and filter RegActions insights on global regulator enforcement trends, FCA fines, Consumer Duty, AML, sanctions, market abuse, and cross-regulator compliance themes.",
+      "Expert analysis of regulator fines, biggest penalties, enforcement trends, and compliance guidance across global financial regulators.",
     keywords:
       "regulatory insights, enforcement intelligence, FCA fines 2026, Consumer Duty enforcement, AML fines, sanctions enforcement, regulator analysis",
     canonicalPath: "/blog",

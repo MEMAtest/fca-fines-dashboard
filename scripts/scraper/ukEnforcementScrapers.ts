@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { classifyBlocked, SourceBlockedError } from "./lib/sourceFetchGuard.js";
 import type { UKEnforcementDomain } from "../../src/data/ukEnforcement.js";
 import {
   fetchText,
@@ -712,6 +713,8 @@ async function fetchIcoSearchPage(pageNumber: number) {
     }),
   });
 
+  const refused = classifyBlocked(response.status);
+  if (refused) throw new SourceBlockedError(refused, "ico.org.uk");
   if (!response.ok) {
     throw new Error(`ICO search API failed with ${response.status}`);
   }

@@ -67,6 +67,7 @@ export function CountryCompare() {
       ? `${view.a.country.name} ${view.b.country.name} country risk, AML country risk comparison, FATF comparison`
       : "country risk comparison, AML country risk, FATF comparison",
     canonicalPath: view?.canonicalPath ?? "/countries",
+    robots: view ? undefined : "noindex, follow",
     ogType: "website",
   });
 

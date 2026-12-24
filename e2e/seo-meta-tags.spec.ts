@@ -167,7 +167,7 @@ test.describe('SEO Meta Tags', () => {
       await expect(page.locator('h1')).toBeVisible();
 
       // Title tag
-      await expect(page).toHaveTitle(/Regulatory Insights/);
+      await expect(page).toHaveTitle(/RegActions Blog/);
 
       // Meta description
       const description = await page.locator('meta[name="description"]').getAttribute('content');

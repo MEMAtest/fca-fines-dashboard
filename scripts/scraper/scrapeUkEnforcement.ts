@@ -24,6 +24,8 @@ import {
   buildEnforcementIdentityKey,
   buildEnforcementSourceIdentityKey,
 } from "./lib/ukEnforcementIdentity.js";
+import { unreadFcaNotices } from "./lib/fcaFeeds.js";
+import { adoptStoredFcaIdentities } from "./lib/fcaStoredIdentity.js";
 import { assertExpectedDbTarget, resolveConnectionString } from '../lib/dbTarget.js';
 import { refreshAllFinesSerialised } from './lib/refreshViews.js';
 import { scraperDbMaxConnections } from './lib/euFineHelpers.js';
@@ -487,7 +489,7 @@ export async function main() {
   // Keep every post-source step inside the lifecycle try/catch. A cleanup or
   // parser failure must close the source rows as error, not leave them running.
   if (!flags.seedOnly && !flags.dryRun && sql) {
-    sourceRecords = await removeExistingFcaFineDuplicates(sql, sourceRecords);
+    sourceRecords = await adoptStoredFcaIdentities(sql, await removeExistingFcaFineDuplicates(sql, sourceRecords));
   }
 
   const records = limitRecords(buildUKEnforcementRecords(sourceRecords), flags.limit);
@@ -546,7 +548,9 @@ export async function main() {
           recordsPrepared: run.records.length,
           inserted: outcome.inserted,
           updated: outcome.updated,
-          errorMessage: null,
+          errorMessage: run.regulator === "FCA" && unreadFcaNotices.length > 0
+            ? `Read by hand, name or date not clear: ${unreadFcaNotices.join(" ")}`.slice(0, 1_000)
+            : null,
           startedAt: run.startedAt,
         });
         completedRunRegulators.add(run.regulator);

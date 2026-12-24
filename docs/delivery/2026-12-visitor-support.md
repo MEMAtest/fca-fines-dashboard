@@ -85,3 +85,24 @@ Walked on regactions.com: six country reports at 1440px and 390px, no page error
 | Production acceptance on the released commit | Passed. |
 | Rehearsal records removed | Met, except one Lebanon watch kept until the 24 December morning email proves final delivery. |
 
+### Stage 4: released 23 December 2026 (PR #509, 9dfee68)
+
+| Criterion | Result |
+| --- | --- |
+| 4.1 Titles and descriptions answer the search | Met. The prerendered page and the loaded page agree on FCA, BaFin, grey list, country and comparison pages at 1440px and 390px. |
+| 4.2 November 2026 FCA fines article live and correct | Met. Checked against the FCA fines page, the press release and all 11 Final Notices. The article quality check scored 91 of 100, not a pass: it only knows FCA fines in our records, so it flags the two court fines. Those were checked by hand. |
+| 4.3 Trailing-slash addresses redirect permanently | Met. 308 to the address without the slash on page and API addresses, keeping any query. |
+| Production acceptance on the released commit | Passed. |
+
+Found on the walk and fixed in stage 5: comparisons without a page of their own answered 404 when opened directly, and the blog list changed its title after loading.
+
+### EU sanctions change approved on 23 December 2026
+
+The sanctions refresh stopped on 17 December because the EU source changed. All 110 measures on the five changed regimes are the same as before. What changed:
+
+| Regime | Old end date | New end date | Checked against |
+| --- | --- | --- | --- |
+| Russia, sectoral | 31 July 2027 | 19 December 2029 | Council Decision (CFSP) 2026/2847, Article 9 |
+| Türkiye, drilling | 30 November 2026 | 30 November 2027 | Council Decision (CFSP) 2026/2621 |
+| Lebanon | 31 July 2026 | 31 July 2027 | Council Decision (CFSP) 2026/1767 (draft text and the Maltese sanctions board) |
+| Belarus, Ukraine | No change | No change | New legal references only |

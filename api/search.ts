@@ -7,6 +7,7 @@
  * - phrase and token fallback matching for broader enforcement themes
  */
 
+import { isOwnAutomation } from '../server/services/ownAutomation.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { PUBLIC_REGULATOR_CODES } from '../src/data/regulatorCoverage.js';
 import { UK_ENFORCEMENT_REGULATOR_CODES } from '../src/data/ukEnforcement.js';
@@ -805,7 +806,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         searchTerms: prepared.searchTerms,
         reason: 'Query contained only low-signal terms',
       });
-      await recordSearchAnalytics(
+      if (!isOwnAutomation(req.headers)) await recordSearchAnalytics(
         buildSearchAnalyticsRecord({
           query: q,
           prepared,
@@ -1547,7 +1548,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
     };
 
-    await recordSearchAnalytics(
+    if (!isOwnAutomation(req.headers)) await recordSearchAnalytics(
       buildSearchAnalyticsRecord({
         query: q,
         prepared,
