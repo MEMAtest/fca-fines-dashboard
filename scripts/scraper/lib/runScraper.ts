@@ -54,6 +54,8 @@ export interface RunnerOptions {
   preserveExistingEnrichmentWhenIncomingAmountNull?: boolean;
   /** Update the row already stored for a notice when the record's own hash is new. */
   matchStoredByNotice?: boolean;
+  /** For sources with a case number of their own: point records at the rows already stored for the case. */
+  matchStored?: (sql: ReturnType<typeof createSqlClient>, records: DbReadyRecord[]) => Promise<void>;
 }
 
 interface ScraperRunSummary {
@@ -339,6 +341,8 @@ async function runScraperAttempt(
     await assertPreparedCountContinuity(sql, options, contract, records.length, summary.latestPreparedDate, flags);
 
     if (options.beforeUpsert) await options.beforeUpsert(sql);
+    if (options.matchStored) await options.matchStored(sql, records);
+
     let copies: StoredCopy[] = [];
     if (options.matchStoredByNotice) {
       const matched = await adoptStoredEuFineRows(sql, contract.regulatorCode, records);
