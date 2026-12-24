@@ -1,7 +1,8 @@
 import type postgres from "postgres";
+import { loadVerifiedCorrectionIds } from "./protectVerifiedAmounts.js";
 import type { DbReadyRecord } from "./euFineHelpers.js";
 
-export interface StoredRowKey { contentHash: string; firmIndividual: string; dateIssued: string; noticeUrl: string; updatedAt: string }
+export interface StoredRowKey { contentHash: string; firmIndividual: string; dateIssued: string; noticeUrl: string; sourceUrl?: string; updatedAt: string }
 
 /** Finanstilsynet renamed this section in December 2026; the old addresses redirect. */
 const RENAMED: Array<[RegExp, string]> = [[/\/tilsyn\/inspektionsredegoerelser-og-afgoerelser\//, "/tilsyn/inspektion-og-afgoerelser/"]];
@@ -45,12 +46,89 @@ export function adoptStoredRows(records: DbReadyRecord[], stored: StoredRowKey[]
   return adopted;
 }
 
-export async function adoptStoredEuFineRows(sql: postgres.Sql, regulator: string, records: DbReadyRecord[]) {
+const withoutQuery = (url: string | null | undefined) => noticeKey((url ?? "").split("?")[0]);
+/** "the investment fund manager " before a capitalised name. "of" and the like would make it a person at the firm. */
+const CLASS_PREFIX = /^(?:the|an?)\s+(?:(?!(?:of|at|for|by|to|with)\b)(?:[a-zà-ÿ][a-zà-ÿ’'-]*|PFS|\([^)]*\)),?\s+)+(?=[^a-zà-ÿ(\s])/;
+
+/** The party without class wording, register history or company form, so two spellings of one party are equal. */
+function plainName(name: string) {
+  return nameKey(name
+    .replace(/\s*\((?:formerly|deleted|two|three|four|five)\b.*$/i, "")
+    .replace(/\(?[“"(]*approved statutory auditor[”")]*\)?/i, "")
+    .replace(/^Unnamed\s+/, "a ").replace(CLASS_PREFIX, "")
+    .replace(/^(?:an?|the)\s+/i, "").replace(/^(?:two|three|four|five)\s+(?=[a-zà-ÿ])/i, "")
+    .replace(/\s+(?:AB|A\/S|Ltd|plc)\.?$/i, ""));
+}
+
+export interface StoredCopy { kept: string; copy: string }
+
+/**
+ * Earlier imports left several copies of some decisions. The site hides copies only while
+ * they are identical, so a correction to one would bring the others back into view. This
+ * finds the copies of each incoming record: same notice, same date, and the name the stored
+ * row had until now or a form of the new one. Another party on the notice is not a copy.
+ */
+export function findStoredCopies(records: DbReadyRecord[], stored: StoredRowKey[]): StoredCopy[] {
+  const incoming = new Set(records.map((record) => record.contentHash));
+  const byHash = new Map(stored.map((row) => [row.contentHash, row]));
+  const count = (keys: string[]) => keys.reduce((map, key) => map.set(key, (map.get(key) ?? 0) + 1), new Map<string, number>());
+  const notices = count(records.map((record) => noticeKey(record.finalNoticeUrl)));
+  const sources = count(records.map((record) => withoutQuery(record.sourceUrl)));
+
+  return records.flatMap((record) => {
+    const notice = noticeKey(record.finalNoticeUrl);
+    const source = withoutQuery(record.sourceUrl);
+    const previous = byHash.get(record.contentHash)?.firmIndividual;
+    const name = plainName(record.firmIndividual);
+    return stored.filter((row) => {
+      if (incoming.has(row.contentHash) || row.dateIssued !== record.dateIssued) return false;
+      const sameNotice = notice !== "" && notices.get(notice) === 1 && noticeKey(row.noticeUrl) === notice;
+      const sameSource = source !== "" && sources.get(source) === 1 && withoutQuery(row.sourceUrl) === source;
+      if (!sameNotice && !sameSource) return false;
+      if (previous !== undefined && nameKey(previous) === nameKey(row.firmIndividual)) return true;
+      // An old reading error gave the regulator itself as the party.
+      if (record.regulatorFullName && nameKey(row.firmIndividual) === nameKey(record.regulatorFullName)) return true;
+      return name !== "" && plainName(row.firmIndividual) === name;
+    }).map((row) => ({ kept: record.contentHash, copy: row.contentHash }));
+  });
+}
+
+async function readStored(sql: postgres.Sql, regulator: string): Promise<StoredRowKey[]> {
   const rows = await sql`
-    SELECT content_hash, firm_individual, date_issued::text AS date_issued, COALESCE(NULLIF(final_notice_url, ''), source_url) AS url,
-           COALESCE(updated_at, created_at)::text AS updated_at
+    SELECT content_hash, firm_individual, date_issued::text AS date_issued, source_url,
+           COALESCE(NULLIF(final_notice_url, ''), source_url) AS url, COALESCE(updated_at, created_at)::text AS updated_at
     FROM eu_fines WHERE regulator = ${regulator}`;
-  return adoptStoredRows(records, rows.map((row) => ({
-    contentHash: String(row.content_hash), firmIndividual: String(row.firm_individual), dateIssued: String(row.date_issued), noticeUrl: String(row.url ?? ""), updatedAt: String(row.updated_at ?? ""),
-  })));
+  return rows.map((row) => ({
+    contentHash: String(row.content_hash), firmIndividual: String(row.firm_individual), dateIssued: String(row.date_issued),
+    noticeUrl: String(row.url ?? ""), sourceUrl: String(row.source_url ?? ""), updatedAt: String(row.updated_at ?? ""),
+  }));
+}
+
+/** Matches records to stored rows, and lists the copies to bring into line once they are written. */
+export async function adoptStoredEuFineRows(sql: postgres.Sql, regulator: string, records: DbReadyRecord[]) {
+  const stored = await readStored(sql, regulator);
+  return { adopted: adoptStoredRows(records, stored), copies: findStoredCopies(records, stored) };
+}
+
+/** Gives each copy the values of the row just written. Reviewed, corrected and suppressed rows are left as they are, and their values are not passed on. */
+export async function alignStoredCopies(sql: postgres.Sql, copies: StoredCopy[], keepAmountWhenNull: boolean): Promise<number> {
+  if (copies.length === 0) return 0;
+  const corrected = [...loadVerifiedCorrectionIds("eu_fines")];
+  const result = await sql`
+    UPDATE eu_fines c SET
+      firm_individual = k.firm_individual, firm_category = k.firm_category,
+      amount = CASE WHEN ${keepAmountWhenNull} AND k.amount IS NULL THEN c.amount ELSE k.amount END,
+      amount_eur = CASE WHEN ${keepAmountWhenNull} AND k.amount IS NULL THEN c.amount_eur ELSE k.amount_eur END,
+      amount_gbp = CASE WHEN ${keepAmountWhenNull} AND k.amount IS NULL THEN c.amount_gbp ELSE k.amount_gbp END,
+      currency = k.currency, breach_type = k.breach_type, breach_categories = k.breach_categories, summary = k.summary,
+      final_notice_url = k.final_notice_url, source_url = k.source_url, updated_at = NOW()
+    FROM unnest(${copies.map((item) => item.kept)}::text[], ${copies.map((item) => item.copy)}::text[]) AS pair(kept, copy)
+    JOIN eu_fines k ON k.content_hash = pair.kept
+    WHERE c.content_hash = pair.copy
+      AND NOT (c.id::text = ANY(${corrected}))
+      AND NOT EXISTS (SELECT 1 FROM regulatory_case_amount_reviews r WHERE r.source_row_id IN (c.id::text, k.id::text))
+      AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id IN (c.id::text, k.id::text))
+      AND (c.firm_individual, c.amount, c.final_notice_url, c.source_url, c.summary)
+          IS DISTINCT FROM (k.firm_individual, k.amount, k.final_notice_url, k.source_url, k.summary)`;
+  return result.count;
 }

@@ -1,4 +1,4 @@
-import { adoptStoredEuFineRows } from "./adoptStoredRows.js";
+import { adoptStoredEuFineRows, alignStoredCopies, type StoredCopy } from "./adoptStoredRows.js";
 import { assertExpectedDbTarget } from "../../lib/dbTarget.js";
 import { runLoaderWithGuard, SourceBlockedError } from "./sourceFetchGuard.js";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -339,9 +339,11 @@ async function runScraperAttempt(
     await assertPreparedCountContinuity(sql, options, contract, records.length, summary.latestPreparedDate, flags);
 
     if (options.beforeUpsert) await options.beforeUpsert(sql);
+    let copies: StoredCopy[] = [];
     if (options.matchStoredByNotice) {
-      const adopted = await adoptStoredEuFineRows(sql, contract.regulatorCode, records);
-      if (adopted > 0) console.log(`🔗 ${adopted} record${adopted === 1 ? '' : 's'} matched to the stored row for the same notice`);
+      const matched = await adoptStoredEuFineRows(sql, contract.regulatorCode, records);
+      copies = matched.copies;
+      if (matched.adopted > 0) console.log(`🔗 ${matched.adopted} record${matched.adopted === 1 ? '' : 's'} matched to the stored row for the same notice`);
     }
 
     // Persist the official, prepared source evidence before any public-record
@@ -366,6 +368,11 @@ async function runScraperAttempt(
       throw new Error(
         `${options.name} quarantined: ${result.errors} database upsert error${result.errors === 1 ? "" : "s"}. The public view was not refreshed.`,
       );
+    }
+
+    if (copies.length > 0) {
+      const aligned = await alignStoredCopies(sql, copies, options.preserveExistingEnrichmentWhenIncomingAmountNull === true);
+      console.log(`🧾 ${copies.length} older copies checked, ${aligned} brought into line`);
     }
 
     const amountReviews = await queueAmountReviews(sql, records);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DbReadyRecord } from "../lib/euFineHelpers.js";
-import { adoptStoredRows } from "../lib/adoptStoredRows.js";
+import { adoptStoredRows, findStoredCopies } from "../lib/adoptStoredRows.js";
 
 const record = (contentHash: string, finalNoticeUrl: string, dateIssued = "2025-12-02", firmIndividual = "One Bank") => ({ contentHash, firmIndividual, finalNoticeUrl, sourceUrl: finalNoticeUrl, dateIssued }) as DbReadyRecord;
 const stored = (contentHash: string, noticeUrl: string, updatedAt = "2026-04-17", dateIssued = "2025-12-02", firmIndividual = "One Bank") => ({ contentHash, firmIndividual, noticeUrl, dateIssued, updatedAt });
@@ -31,5 +31,42 @@ describe("matching a record to the row already stored for its notice", () => {
     const rows = [stored("a", "https://x.test/1"), stored("z", "https://x.test/1"), stored("y", "https://x.test/3"), stored("w", "https://x.test/4")];
     expect(adoptStoredRows([known, fresh, other, one, two], rows)).toBe(0);
     expect([known, fresh, other, one, two].map((item) => item.contentHash)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("finds the older copies of a corrected record, and never another party on the notice", () => {
+    const now = { ...record("k", "https://x.test/n", "2024-05-22", "Cement GP"), sourceUrl: "https://x.test/doc" };
+    const rows = [
+      stored("k", "https://x.test/n", "2026-12-24", "2024-05-22", "Cement GP"),
+      stored("old", "https://x.test/n", "2026-04-16", "2024-05-22", "the investment fund manager Cement GP"),
+      { ...stored("nopdf", "https://x.test/doc?language=en", "2026-04-29", "2024-05-22", "Cement GP"), sourceUrl: "https://x.test/doc?language=en" },
+      stored("other", "https://x.test/n", "2026-04-16", "2024-05-22", "Glacier Capital"),
+      stored("later", "https://x.test/n", "2026-04-16", "2025-01-01", "Cement GP"),
+    ];
+    expect(findStoredCopies([now], rows).map((item) => item.copy)).toEqual(["old", "nopdf"]);
+  });
+
+  it("uses the name the row had until now, for a party that is no longer named", () => {
+    const now = record("k", "https://x.test/n", "2024-05-22", "Unnamed individual (FTDK)");
+    const rows = [stored("k", "https://x.test/n", "2026-04-18", "2024-05-22", "Personen"), stored("old", "https://x.test/n", "2026-04-05", "2024-05-22", "Personen")];
+    expect(findStoredCopies([now], rows)).toEqual([{ kept: "k", copy: "old" }]);
+  });
+
+  it("does not match on an address that several incoming records share", () => {
+    const both = [record("a", "https://x.test/list", "2024-05-22", "One Bank"), record("b", "https://x.test/list", "2024-05-22", "Two Bank")];
+    expect(findStoredCopies(both, [stored("old", "https://x.test/list", "2026-04-05", "2024-05-22", "One Bank")])).toEqual([]);
+  });
+
+  it("tells spellings of one party from a different party with a similar name", () => {
+    const isCopy = (now: string, old: string) => findStoredCopies(
+      [record("k", "https://x.test/n", "2024-05-22", now)], [stored("old", "https://x.test/n", "2026-04-05", "2024-05-22", old)]).length === 1;
+    for (const [now, old] of [
+      ["Unnamed investment fund manager", "an investment fund manager"], ["Mr Thierry GRUN", "the réviseur d’entreprises agréé (approved statutory auditor), Mr Thierry GRUN"],
+      ["Unnamed réviseur d’entreprises agréé (approved statutory auditor)", "a réviseur d’entreprises agréé (“approved statutory auditor”)"],
+      ["Unnamed alternative investment fund managers (three)", "three alternative investment fund managers"], ["Celina Fondförvaltning AB", "Celina Fondförvaltning"],
+      ["Funds Avenue S.A.", "Funds Avenue S.A. (formerly Fuchs Asset Management S.A.)"],
+    ]) expect([now, isCopy(now, old)]).toEqual([now, true]);
+    for (const [now, old] of [
+      ["Danske Bank", "Former CEO of Danske Bank"], ["Danske Bank", "the former director of Danske Bank"], ["Nordea", "Nordea Liv & Pension"], ["Spar Nord Bank", "Nord Bank"],
+    ]) expect([old, isCopy(now, old)]).toEqual([old, false]);
   });
 });
