@@ -9,7 +9,7 @@ import {
   FRAGILE_LIVE_REGULATOR_CODES,
   LIVE_REGULATOR_NAV_ITEMS,
 } from "../../../src/data/regulatorCoverage.js";
-import { extractCssfFirm } from "../scrapeCssf.js";
+import { cssfParty, extractCssfFirm } from "../scrapeCssf.js";
 import { parseGhanaSecNewsletterIndex } from "../scrapeGhanaSec.js";
 import { isoDateDaysAgo } from "../lib/incrementalWindow.js";
 
@@ -148,6 +148,18 @@ describe("pipeline parsers", () => {
     ).toBe("Unnamed réviseur d’entreprises agréé (approved statutory auditor)");
     expect(extractCssfFirm("Administrative fine imposed on Opexia PSF S.A.")).toBe("Opexia PSF S.A.");
     expect(extractCssfFirm("Something unrelated")).toBeNull();
+
+    // Real subtitles: named parties sit behind their class, anonymised ones are only a class.
+    const party = (subtitle: string) => cssfParty(extractCssfFirm(subtitle)!);
+    expect(party("Administrative fine imposed on the investment fund manager Zeus Asset Management S.A."))
+      .toEqual({ name: "Zeus Asset Management S.A.", unnamed: false });
+    expect(party("Administrative fine imposed on the investment fund manager UBS Asset Management (Europe) S.A. (formerly known as UBS Fund Management (Luxembourg) S.A. into which Credit Suisse Fund Management S.A. was merged on 1 October 2024)").name)
+      .toBe("UBS Asset Management (Europe) S.A.");
+    expect(party("Administrative fine imposed on an investment fund manager"))
+      .toEqual({ name: "Unnamed investment fund manager", unnamed: true });
+    expect(party("Administrative fine imposed on three alternative investment fund managers"))
+      .toEqual({ name: "Unnamed alternative investment fund managers (three)", unnamed: true });
+    expect(party("Administrative fine imposed on the members of the board of directors of an electronic money institution").unnamed).toBe(true);
   });
 
   it("reads Ghana SEC quarterly newsletter PDFs from the index newest first", () => {

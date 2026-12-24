@@ -1,11 +1,15 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   extractFiseFirm,
+  loadFiseEntries,
+  correctFiseSibling,
   parseFiseDetailHtml,
   parseFiseListPage,
 } from "../scrapeFise.js";
 import {
   extractFtdkFirm,
+  FTDK_FINE_PAGE_URL,
   parseFtdkDetailHtml,
   parseFtdkListConfig,
   parseFtdkListHtml,
@@ -59,9 +63,10 @@ describe("europe phase 2 scrapers", () => {
       "https://www.fi.se/en/published/sanctions/financial-firms/",
     );
     expect(page.entries).toHaveLength(1);
-    expect(page.nextPageUrl).toBe(
-      "https://www.fi.se/en/published/sanctions/financial-firms/?page=2",
+    expect(page.loadMoreUrl).toBe(
+      "https://www.fi.se/en/published/sanctions/financial-firms/loadmore?page=2",
     );
+    expect(page.lastPage).toBe(5);
     expect(page.entries[0]?.dateIssued).toBe("2025-11-12");
 
     const detail = parseFiseDetailHtml(
@@ -81,6 +86,63 @@ describe("europe phase 2 scrapers", () => {
         "Finansinspektionen withdraws the authorisation of the payment institution Get betal AB.",
       ),
     ).toBe("Get betal AB");
+  });
+
+  it("follows FI's show-more endpoint instead of the repeating ?page= HTML", async () => {
+    const loadMore = readFileSync("scripts/scraper/__tests__/fixtures/fise-loadmore-sample.json", "utf8");
+    const listHtml = `
+      <div class="list-item extended-click-area">
+        <h2><a href="/en/published/sanctions/financial-firms/2026/kpa/">KPA recieves warning and administrative fine</a></h2>
+        <span class="date">2026-12-16</span>
+      </div>
+      <div id="paging"><a href="/en/published/sanctions/financial-firms/?page=2" data-last-page="3">Visa fler</a></div>
+    `;
+    const requested: string[] = [];
+    const entries = await loadFiseEntries(null, async (url) => {
+      requested.push(url);
+      // The sample holds two of FI's 51 entries, so the list says 3 in all.
+      if (url.includes("page=2")) return loadMore.replace('"totalHits": 51', '"totalHits": 3');
+      return url.includes("loadmore") ? '{"totalHits":3,"items":[]}' : listHtml;
+    });
+
+    expect(requested.slice(1)).toEqual([
+      "https://www.fi.se/en/published/sanctions/financial-firms/loadmore?page=2",
+      "https://www.fi.se/en/published/sanctions/financial-firms/loadmore?page=3",
+    ]);
+    expect(entries).toHaveLength(3);
+    expect(entries[1]).toMatchObject({
+      title: "Avida Finans receives a remark and administrative fine",
+      dateIssued: "2025-11-12",
+      detailUrl: "https://www.fi.se/en/published/sanctions/financial-firms/2025/avida-finans-receives-a-remark-and-administrative-fine/",
+    });
+  });
+
+  it("refuses a short FI list instead of treating it as complete", async () => {
+    const loadMore = readFileSync("scripts/scraper/__tests__/fixtures/fise-loadmore-sample.json", "utf8");
+    const listHtml = `<div id="paging"><a href="/en/published/sanctions/financial-firms/?page=2" data-last-page="6">Visa fler</a></div>`;
+    await expect(loadFiseEntries(null, async (url) => url.includes("page=2") ? loadMore : url.includes("loadmore") ? '{"totalHits":51,"items":[]}' : listHtml))
+      .rejects.toThrow("read 2 of 51");
+  });
+
+  it("names the party in FI's other sanction headlines, never FI itself", () => {
+    expect(extractFiseFirm("KPA recieves warning and administrative fine")).toBe("KPA");
+    expect(extractFiseFirm(
+      "Nord Fondkommission AB’s authorisation is withdrawn",
+      "Finansinspektionen is withdrawing the authorisation.",
+    )).toBe("Nord Fondkommission AB");
+    expect(extractFiseFirm("Withdrawn authorisation for Exceed Capital Sverige AB")).toBe("Exceed Capital Sverige AB");
+    expect(extractFiseFirm("Amal Express shall pay an administrative fine")).toBe("Amal Express");
+  });
+
+  it("prefers the decision's own company name over a sibling in FI's headline", () => {
+    expect(correctFiseSibling("Folksam Sak", "Folksam ömsesidig livförsäkring (Folksam Liv or the company) is insurer.")).toBe("Folksam Liv");
+    expect(correctFiseSibling("Folksam Sak", "Folksam ömsesidig sakförsäkring (Folksam Sak or the company)")).toBe("Folksam Sak");
+    expect(correctFiseSibling("Garantum Wealth Management PB", "Garantum Wealth Management PB AB (Garantum PB or the company)")).toBe("Garantum Wealth Management PB");
+  });
+
+  it("uses Finanstilsynet Denmark's current listing path", () => {
+    // The former /tilsyn/inspektion-og-afgoerelser path now answers 301.
+    expect(new URL(FTDK_FINE_PAGE_URL).pathname).toBe("/tilsyn/inspektionsredegoerelser-og-afgoerelser");
   });
 
   it("parses current FI archive wording for firm sanctions", () => {

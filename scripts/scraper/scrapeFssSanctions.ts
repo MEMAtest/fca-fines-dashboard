@@ -223,7 +223,7 @@ export function parseFssSanctionsDetailHtml(
   const pdfField = $("dl.form-group").filter((_, element) =>
     normalizeWhitespace($(element).find("dt").text()).includes("첨부파일"),
   ).first();
-  const pdf = pdfField.find("a[href]").toArray().map((element) => {
+  const attachments = pdfField.find("a[href]").toArray().map((element) => {
     const href = $(element).attr("href")?.trim() || "";
     const name = normalizeWhitespace($(element).find(".name").text() || $(element).text());
     let url: URL;
@@ -231,18 +231,23 @@ export function parseFssSanctionsDetailHtml(
     const file = url.searchParams.get("file");
     const path = url.searchParams.get("path");
     if (url.origin !== FSS_BASE_URL || url.pathname !== "/fss.hpdownload"
-      || !file?.toLowerCase().includes(".pdf") || !path
-      // Older archive items use `공시` in place of the newer `공개안`.
-      // Both are official sanction-disclosure PDFs in the same attachment field.
-      || !/(?:제재내용[\s_]*)?(?:공개(?:안)?|공시).*\.pdf$/i.test(name)) return null;
+      || !file?.toLowerCase().includes(".pdf") || !path) return null;
+    // Older archive items use `공시` in place of the newer `공개안`.
+    // Both are official sanction-disclosure PDFs in the same attachment field.
+    const titled = /(?:제재내용[\s_]*)?(?:공개(?:안)?|공시).*\.pdf$/i.test(name);
+    // Since November 2026 some are named only "<case number>_01_<date> <firm>.pdf".
+    const caseFile = file.startsWith(`${identity.examMgmtNo}_`) && /\.pdf$/i.test(name);
+    if (!titled && !caseFile) return null;
     // FSS alternates query-parameter ordering and can add viewer metadata.
     // Keep only the official identity pair, sorted to stabilize contentHash.
     url.search = "";
     url.searchParams.set("file", file);
     url.searchParams.set("path", path);
     url.searchParams.sort();
-    return { url: url.toString(), name };
-  }).find((item) => item !== null);
+    return { url: url.toString(), name, titled };
+  }).filter((item) => item !== null);
+  // Prefer a disclosure-titled file; a case-numbered one counts only when unambiguous.
+  const pdf = attachments.find((item) => item.titled) ?? (attachments.length === 1 ? attachments[0] : undefined);
   if (!pdf) return null;
 
   return {

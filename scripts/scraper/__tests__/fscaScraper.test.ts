@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import XLSX from "xlsx";
-import { buildFscaRecords, buildFscaRecord, FSCA_DATABASE_READINESS, parseFscaArchiveHtml, parseFscaArchivePageCount, parseFscaDate, parseFscaOperativeAmount, parseFscaWorkbook } from "../scrapeFsca.js";
+import { buildFscaRecords, buildFscaRecord, FSCA_DATABASE_READINESS, parseFscaArchiveHtml, parseFscaArchivePageCount, parseFscaDate, parseFscaOperativeAmount, parseFscaWorkbook, requestFscaExport } from "../scrapeFsca.js";
 
 const fixture = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures/fsca-sample.html"), "utf8");
 
@@ -77,5 +77,36 @@ describe("FSCA official archive parser", () => {
       .toBeNull();
     expect(parseFscaOperativeAmount("Administrative penalty of R2 million was suspended pending appeal."))
       .toBeNull();
+  });
+});
+
+describe("FSCA official export", () => {
+  const fakePage = (failures: number) => {
+    let asked = 0;
+    let loads = 0;
+    const page = {
+      goto: async () => { loads += 1; return null; },
+      waitForSelector: async () => null,
+      waitForTimeout: async () => undefined,
+      waitForEvent: async () => {
+        asked += 1;
+        if (asked <= failures) throw new Error('page.waitForEvent: Timeout 60000ms exceeded while waiting for event "download"');
+        return "download";
+      },
+      getByRole: () => ({ click: async () => undefined }),
+    } as unknown as Parameters<typeof requestFscaExport>[0];
+    return { page, loads: () => loads };
+  };
+
+  it("reloads and asks again when the first click produces no download", async () => {
+    const fake = fakePage(1);
+    await expect(requestFscaExport(fake.page)).resolves.toBe("download");
+    expect(fake.loads()).toBe(2);
+  });
+
+  it("still fails after three silent clicks", async () => {
+    const fake = fakePage(3);
+    await expect(requestFscaExport(fake.page)).rejects.toThrow(/download/);
+    expect(fake.loads()).toBe(3);
   });
 });

@@ -9,9 +9,9 @@
 
 import 'dotenv/config';
 import { parseStringPromise } from 'xml2js';
-import { extractNameFromBodyText } from './lib/bodyTextExtractor.js';
+import * as cheerio from 'cheerio';
 import { validateExtractedName } from './lib/nameValidation.js';
-import { buildEuFineRecord, type DbReadyRecord } from './lib/euFineHelpers.js';
+import { buildEuFineRecord, normalizeWhitespace, type DbReadyRecord } from './lib/euFineHelpers.js';
 import { runScraper } from './lib/runScraper.js';
 
 const AFM_CONFIG = {
@@ -40,6 +40,8 @@ async function main() {
     regulatorCode: 'AFM',
     liveLoader: loadAfmLiveRecords,
     testLoader: async () => getTestData().map(transformRecord),
+    matchStoredByNotice: true,
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
     // The official RSS currently exposes two enforcement items in the active
     // window. Keep the source fail-closed on zero/one while reconciling the
     // published two-row window instead of quarantining a valid quiet feed
@@ -107,16 +109,8 @@ async function scrapeAfmPage(): Promise<AFMRecord[]> {
 
   console.log(`✅ Fetched ${items.length} items from RSS feed`);
 
-  // Filter for enforcement-related items
-  const enforcementKeywords = [
-    'fine', 'fines', 'fined', 'penalty', 'penalties',
-    'sanction', 'sanctions', 'sanctioned',
-    'ban', 'banned', 'bans',
-    'enforcement', 'measure', 'disciplinary',
-    'breach', 'violation', 'boete', 'boetes'
-  ];
-
   const records: AFMRecord[] = [];
+  const failed: string[] = [];
 
   for (const item of items) {
     const title = item.title?.[0] || '';
@@ -124,10 +118,7 @@ async function scrapeAfmPage(): Promise<AFMRecord[]> {
     const pubDateStr = item.pubDate?.[0] || '';
     const pubDate = new Date(pubDateStr);
 
-    const titleLower = title.toLowerCase();
-    const isEnforcement = enforcementKeywords.some(kw => titleLower.includes(kw));
-
-    if (!isEnforcement) continue;
+    if (!isAfmMeasure(title, link)) continue;
 
     console.log(`\n📄 Processing: ${title}`);
 
@@ -136,20 +127,22 @@ async function scrapeAfmPage(): Promise<AFMRecord[]> {
 
     try {
       const detailResponse = await fetch(link);
+      if (!detailResponse.ok) throw new Error(`HTTP ${detailResponse.status}`);
       const html = await detailResponse.text();
 
       // Extract metadata
       const metaDescMatch = html.match(/<meta name="description" content="([^"]+)"/i);
       const description = metaDescMatch ? metaDescMatch[1] : '';
 
-      // PHASE 3 FIX: Extract firm name with body text fallback
-      const firm = extractFirmName(title, html);
+      // Read the article only: page chrome and meta tags are not evidence.
+      const body = afmArticleText(html);
+      const firm = extractFirmName(title, body);
 
       // Extract fine amount
-      const amount = extractFineAmount(title, html);
+      const amount = extractFineAmount(title, body);
 
       // Extract breach type
-      const breach = classifyBreachType(title, html);
+      const breach = classifyBreachType(title, body);
 
       records.push({
         firm,
@@ -158,7 +151,9 @@ async function scrapeAfmPage(): Promise<AFMRecord[]> {
         date: pubDate.toISOString().split('T')[0],
         breach,
         link,
-        summary: description || title
+        summary: [description || title, body.match(/In beroep heeft de rechtbank[^.]*?(?:€\s?[\d.]+[^.]*?){2}\./)?.[0]]
+          .filter(Boolean)
+          .join('. ')
       });
 
       console.log(`   👤 Firm: ${firm}`);
@@ -166,11 +161,34 @@ async function scrapeAfmPage(): Promise<AFMRecord[]> {
       console.log(`   ⚖️  Breach: ${breach}`);
     } catch (error) {
       console.error(`   ⚠️  Failed to fetch ${link}:`, error);
+      failed.push(link);
     }
   }
 
+  // A measure we could not read must show as a failed run, not as a shorter list.
+  if (failed.length > 0) throw new Error(`AFM articles could not be read: ${failed.join(', ')}`);
+
   console.log(`\n🎯 Filtered to ${records.length} enforcement-related items`);
   return records;
+}
+
+/**
+ * AFM publishes measures under an "mr-" (maatregel) page name. Outside that,
+ * only unambiguous sanction wording counts: "ban" inside "Banken" and the word
+ * "enforcement" in policy news are not actions.
+ */
+export function isAfmMeasure(title: string, link: string) {
+  return /\/mr-[^/]+\/?$/.test(link)
+    || /\b(?:fines|fined|boetes?|dwangsom|incremental penalty|instruction issued)\b/i.test(title);
+}
+
+export function afmArticleText(html: string) {
+  const $ = cheerio.load(html);
+  const article = $('main').length ? $('main') : $('body');
+  article.find('script, style, nav').remove();
+  // AFM leaves sentences as bare text inside divs; keep elements apart with spaces.
+  article.find('h1, h2, h3, p, li, div, br').after(' ');
+  return normalizeWhitespace(article.text());
 }
 
 export function isLikelyAfmEntityName(value: string) {
@@ -197,7 +215,7 @@ function validateAfmCandidate(value: string) {
   return null;
 }
 
-export function extractFirmName(title: string, html?: string): string {
+export function extractFirmName(title: string, body?: string): string {
   // Prefer explicit headline grammar over body/fallback extraction. The
   // capture must be non-greedy: a character class such as [^for] rejects any
   // firm containing the letters f, o, or r and broke normal AFM headlines.
@@ -207,6 +225,7 @@ export function extractFirmName(title: string, html?: string): string {
     /^Boete\s+van\s+€?\s*[\d.,]+\s+(?:voor|for)\s+(.+?)\s+(?:wegens|for)\b/i,
     /^Instruction\s+issued\s+to\s+(.+?)\s+for\s+(?:breach|failure|violating)\b/i,
     /^(.+?)\s+(?:fined|sanctioned)\b/i,
+    /^AFM\s+imposes\b.*?\bon\s+(.+?)\s+(?:due to|for)\b/i,
   ];
 
   for (const pattern of titlePatterns) {
@@ -224,57 +243,48 @@ export function extractFirmName(title: string, html?: string): string {
     if (candidate && isLikelyAfmEntityName(candidate)) return candidate;
   }
 
-  // PHASE 3 FIX: Try body text extraction if HTML provided
-  if (html) {
-    const bodyExtraction = extractNameFromBodyText(html, 'nl');
-    if (bodyExtraction && isLikelyAfmEntityName(bodyExtraction)) {
-      return bodyExtraction;
-    }
-  }
+  // Headline names nobody ("boete voor ‘finfluencer’"): take the party from
+  // AFM's own sentence "boete op van €195.000 aan <naam>, omdat ...".
+  const sentence = body?.match(
+    /\bboete op van €\s?[\d.,]+(?:\s+(?:miljoen|mln))?\s+aan\s+(.+?)(?:,|\s+(?:omdat|wegens|voor)\b)/i,
+  )?.[1];
+  if (sentence && isLikelyAfmEntityName(sentence)) return sentence;
 
-  // PHASE 3 FIX: Reduce fallback length from 100 to 60
-  // Do not promote a headline or page furniture as the regulated party. An
-  // unrecognisable extraction is deliberately blank and will be quarantined by
-  // the common ingestion validator with the source payload retained.
-  const fallback = validateAfmCandidate(title.slice(0, 60)) || '';
-  return fallback && isLikelyAfmEntityName(fallback) ? fallback : '';
+  // No recognisable party: deliberately blank, so the common ingestion
+  // validator quarantines the record. A headline is never used as a name.
+  return '';
 }
 
-function extractFineAmount(title: string, html: string): number | null {
-  const text = `${title} ${html}`;
-
-  // Patterns: €300,000 or €1.600.000 (Dutch format)
-  const patterns = [
-    /€\s*([\d,\.]+)\s*(?:million|miljoen|mln)?/i,
-    /EUR\s*([\d,\.]+)\s*(?:million|miljoen|mln)?/i,
-    /([\d,\.]+)\s*euro/i
-  ];
-
-  for (const pattern of patterns) {
-    const match = text.match(pattern);
-    if (match) {
-      // Handle Dutch number format (periods as thousand separators, commas as decimals)
-      let amount = match[1].replace(/\./g, '').replace(/,/g, '.');
-      let numAmount = parseFloat(amount);
-
-      // Only multiply by 1M if the number is small (< 1000) AND text contains "million"
-      // This prevents double-counting when amounts are already in full euros (e.g., "€300,000")
-      if (numAmount < 1000 && (text.toLowerCase().includes('million') || text.toLowerCase().includes('miljoen') || text.toLowerCase().includes('mln'))) {
-        numAmount *= 1_000_000;
-      }
-
-      return Number.isFinite(numAmount) ? numAmount : null;
-    }
-  }
-
-  return null;
+/** "€500,000" (English pages) and "€195.000" / "€1,5 miljoen" (Dutch pages). */
+export function extractFineAmount(title: string, body: string): number | null {
+  // "B.V." and "N.V." are not the end of a sentence.
+  const text = `${title} ${body.replace(/\b([BN])\.\s?V\./g, '$1V')}`;
+  // Only the sum that was imposed: in the headline, or after "imposed", "must pay" and the like.
+  // Ceilings, daily penalties and the starting amount of a calculation are not the fine.
+  const notTheFine = /\b(?:maximum|maximaal|maximale|max|up to|ten hoogste|basic|basisbedrag|basisboete)\b/i;
+  const match = [...text.matchAll(/(?:€|EUR)\s*(\d[\d.,]*)(\s*(?:million|miljoen|mln)\b)?/gi)].find((item) => {
+    const after = text.slice(item.index + item[0].length);
+    if (/^\s*(?:per|a|each)\s+(?:day|week|month|dag|maand)\b/i.test(after)) return false;
+    if (item.index < title.length) return !notTheFine.test(title.slice(0, item.index));
+    const lead = text.slice(Math.max(title.length, item.index - 160), item.index)
+      .match(/\b(?:imposed|imposes|legt|legde|opgelegd|must (?:therefore |now )?pay|has to pay|shall pay|fined)\b[^.;€]*$/i)?.[0];
+    return lead !== undefined && !notTheFine.test(lead);
+  });
+  if (!match) return null;
+  const digits = match[1].replace(/[.,]+$/, '');
+  const grouped = /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/.test(digits);
+  const value = grouped
+    ? Number(digits.replace(/[.,]/g, ''))
+    : Number(digits.replace(/\.(?=\d{3})/g, '').replace(',', '.'));
+  if (!Number.isFinite(value)) return null;
+  return match[2] ? value * 1_000_000 : value;
 }
 
 function classifyBreachType(title: string, html: string): string {
   const text = `${title} ${html}`.toLowerCase();
 
   if (text.includes('advertising') || text.includes('reclame')) return 'ADVERTISING_BREACH';
-  if (text.includes('aml') || text.includes('wwft') || text.includes('money laundering')) return 'AML_CTF';
+  if (/\b(?:aml|wwft)\b|money laundering|witwas/.test(text)) return 'AML_CTF';
   if (text.includes('exam') || text.includes('fraud')) return 'FRAUD';
   if (text.includes('conduct') || text.includes('gedrag')) return 'CONDUCT';
   if (text.includes('disclosure') || text.includes('reporting')) return 'DISCLOSURE';

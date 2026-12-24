@@ -263,6 +263,10 @@ export function sfcCriminalKind(title: string, body = ''): 'conviction' | 'prose
 }
 
 export function isSfcProcedural(title: string, body = ''): boolean {
+  // A conviction that was overturned is not one to publish.
+  if (/\bquash\w*|\bacquit\w*|\bconvictions? (?:is |are )?(?:set aside|overturned)/i.test(title) || /\bquash\w*[^.]{0,60}\bconviction|\bconviction[^.]{0,60}\bquash/i.test(body.slice(0, 450))) return true;
+  // Sentencing put off to a later date: the conviction itself was a release of its own.
+  if (/^sentencing\b/i.test(title) && /\badjourn\w*/i.test(`${title} ${body.slice(0, 600)}`)) return true;
   return SFC_PROCEDURAL.test(title) && sfcCriminalKind(title, body) !== 'conviction';
 }
 
@@ -274,6 +278,36 @@ export function extractSfcDefendants(body: string): string[] {
     if (!names.includes(match[1])) names.push(match[1]);
   }
   return names;
+}
+
+const SFC_COMPANY = /\b(?:limited|ltd|inc|plc|company|corporation|holdings|group|securities|bank|ag|llc|l\.l\.c)\b\.?/i;
+const SFC_HEADLINE_NOT_NAME = /\b(?:leads? to|upholds?|dismisses) .*\bconvictions?\b|\bconvictions? of\b/i;
+
+/** Every word of the headline name appears in the full name ("Christopher Tse" in "Christopher Tse Kwok Wing"). */
+function nameWithin(headline: string, name: string) {
+  const words = name.toLowerCase().split(/\s+/);
+  return headline.toLowerCase().split(/\s+/).every((word) => words.includes(word));
+}
+
+const SFC_PERSON = /^[A-Z][a-z'’-]+(?: [A-Z][a-z'’-]+){1,4}$/;
+const SFC_HONORIFIC = "(?:Mr|Ms|Mrs|Miss|Dr)\\.?\\s+";
+const SFC_FULL_NAME = "[A-Z][a-z'’-]+(?:\\s+[A-Z][a-z'’-]+){1,3}";
+
+/**
+ * People the release says were convicted, sentenced or sanctioned. Only names that directly follow that
+ * verb count, so a victim or witness in the same sentence is never listed.
+ */
+export function extractSfcConvicted(body: string): string[] {
+  const first = normalizeWhitespace(body).split(/(?<=[.)])\s+(?=[A-Z])/)[0] ?? '';
+  const one = `${SFC_HONORIFIC}${SFC_FULL_NAME}(?:\\s*\\([^)]{1,40}\\))?`;
+  // "Mr A, chairman of ABC Limited, and Mr B": a role may sit between the names, a deed may not.
+  const role = "(?:,\\s+(?:an?|the|then|former|formerly|chairman|chairwoman|chief|director|executive|managing|company|responsible|licensed)\\b(?![^,]*\\b(?:who|defraud\\w*|victims?|clients?|against|Mr|Ms|Mrs|Miss|Dr)\\b)[^,]{0,90}(?=,?\\s+and\\s))?";
+  // "convicted three individuals, Ms A, Ms B and Mr C" / "convicted Mr A and his brother-in-law, Mr B"
+  const list = `${one}(?:${role}(?:,| and| and (?:his|her) [a-z-]+,?|,? and)\\s+${one})*`;
+  const lead = "(?:convicted|sentenced|suspended|banned|prohibited|reprimanded|fined|(?:appeal|conviction) (?:of|by))\\s+(?:(?:two|three|four|five|six|both)\\s+[a-z -]{3,40},\\s+)?";
+  const match = first.match(new RegExp(`\\b${lead}(${list})`)) ?? first.match(new RegExp(`(${list}),?\\s+(?:was|were|has been|have been)\\s+(?:today\\s+)?(?:convicted|sentenced)`));
+  if (!match) return [];
+  return [...new Set([...match[1].matchAll(new RegExp(`${SFC_HONORIFIC}(${SFC_FULL_NAME})`, 'g'))].map((item) => item[1]))];
 }
 
 export interface SfcParties {
@@ -289,10 +323,25 @@ export interface SfcParties {
 export function resolveSfcParties(title: string, body = ''): SfcParties {
   const criminal = isSfcProcedural(title, body) ? null : sfcCriminalKind(title, body);
   if (isSfcProcedural(title, body)) return { names: [], criminal: null };
-  const fromTitle = extractSfcPartyFromTitle(title);
+  const headline = extractSfcPartyFromTitle(title);
+  // Court headlines often lead with something else ("Telegram group host convicted", "Court
+  // upholds conviction of ..."). The party is then whoever the release says was convicted,
+  // unless the headline gives one of them, or a company. The SFC's own bans are left alone.
+  const ownSanction = /^SFC\s/i.test(title) && SFC_SANCTION_VERBS.test(title);
+  if (criminal === 'conviction' && !ownSanction && headline) {
+    const isCompany = (SFC_COMPANY.test(headline) && headline.includes(' ')) || normalizeWhitespace(body).includes(`convicted ${headline}`);
+    const convicted = extractSfcConvicted(body).filter((name) => assessEntityName(name).ok);
+    if (!isCompany && !convicted.some((name) => nameWithin(headline, name))) {
+      if (convicted.length > 0) return { names: convicted, criminal };
+      // Nobody is clearly named as convicted: better no name than the wrong one.
+      if (!SFC_PERSON.test(headline)) return { names: [], criminal: null };
+    }
+  }
+  const fromTitle = headline && SFC_HEADLINE_NOT_NAME.test(headline) ? null : headline;
   if (fromTitle) return { names: [fromTitle], criminal: sfcCriminalKind(title) };
   if (criminal) {
-    const defendants = extractSfcDefendants(body).filter((name) => assessEntityName(name).ok);
+    const named = criminal === 'conviction' ? extractSfcConvicted(body) : extractSfcDefendants(body);
+    const defendants = named.filter((name) => assessEntityName(name).ok);
     if (defendants.length > 0) return { names: defendants, criminal };
   }
   return { names: [], criminal: null };
