@@ -148,7 +148,7 @@ export function parseFcaFineTable(
       amount,
       dateIssued,
       breachType: detectPrimaryBreach(summary),
-      breachCategories: detectBreachCategories(summary),
+      breachCategories: breachCategoriesFor(summary, finalNoticeUrl),
       summary,
       regulator: 'FCA',
       finalNoticeUrl,
@@ -272,9 +272,18 @@ function parseCurrency(text: string): number {
   return computed;
 }
 
+/**
+ * Financial-crime cases whose one-line summary in the fines table never says so. Monzo's reads "breaches of
+ * PRIN 3 and s.55L ... related to conduct"; the notice itself is about its financial crime controls.
+ */
+const NOTICE_EXTRA_CATEGORIES: Record<string, string[]> = {
+  'https://www.fca.org.uk/publication/final-notices/monzo-bank-limited.pdf': ['AML'],
+};
+
 const BREACH_KEYWORDS: { pattern: RegExp; label: string }[] = [
   // Financial Crime & AML
-  { pattern: /money laundering|aml|anti-money|financial crime|proceeds of crime|sanctions?|terrorist financ/i, label: 'AML' },
+  // SYSC 6.3 is the FCA's financial-crime systems chapter, so a notice that cites it by number is an AML case.
+  { pattern: /money laundering|aml|anti-money|financial crime|proceeds of crime|sanctions?|terrorist financ|\bSYSC\b[^;]{0,40}\b6\.3\.\d/i, label: 'AML' },
   { pattern: /fraud|fraudulent|dishonest|decepti|mislead|false|forgery/i, label: 'FRAUD' },
 
   // Systems & Controls
@@ -314,8 +323,9 @@ function detectPrimaryBreach(text: string): string | null {
   return entry ? entry.label : null;
 }
 
-function detectBreachCategories(text: string): string[] {
-  return BREACH_KEYWORDS.filter((item) => item.pattern.test(text)).map((item) => item.label);
+export function breachCategoriesFor(summary: string, noticeUrl: string | null): string[] {
+  const found = BREACH_KEYWORDS.filter((item) => item.pattern.test(summary)).map((item) => item.label);
+  return [...new Set([...(NOTICE_EXTRA_CATEGORIES[noticeUrl ?? ''] ?? []), ...found])];
 }
 
 function detectFirmCategory(text: string): string | null {
@@ -379,7 +389,7 @@ async function upsertRecords(records: FcaFineRecord[]) {
           ${record.finalNoticeUrl},
           ${record.summary},
           ${record.breachType},
-          ${JSON.stringify(record.breachCategories)},
+          ${sql.json(record.breachCategories)},
           ${record.amount},
           ${record.dateIssued.toISOString().slice(0, 10)},
           ${record.dateIssued.getUTCFullYear()},

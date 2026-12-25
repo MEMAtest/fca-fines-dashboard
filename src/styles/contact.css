@@ -226,6 +226,11 @@
   color: var(--ra-accent-text);
 }
 
+.contact-page__aside-item > svg {
+  flex: 0 0 16px;
+  margin-top: 0.15rem;
+}
+
 .contact-page__aside-item strong {
   display: block;
   font-size: 0.9rem;

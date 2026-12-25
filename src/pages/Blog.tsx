@@ -217,19 +217,14 @@ const TOPIC_PATHWAYS: TopicPathway[] = [
         to: "/topics/aml-enforcement",
       },
       {
-        label: "Global AML comparison",
-        description: "Compare AML enforcement themes across regulators.",
-        to: "/blog/global-aml-enforcement-comparison-2026",
+        label: "FCA fines on banks",
+        description: "See every FCA fine on a bank in one list.",
+        to: "/blog/fca-fines-banks-complete-list",
       },
       {
         label: "FCA AML fines",
         description: "Review the FCA-specific AML enforcement record.",
         to: "/blog/fca-aml-fines-anti-money-laundering",
-      },
-      {
-        label: "Board AML controls",
-        description: "Translate AML findings into board-level prompts.",
-        to: "/blog/board-guide-aml-controls-global-enforcement",
       },
     ],
   },
@@ -273,9 +268,9 @@ const TOPIC_PATHWAYS: TopicPathway[] = [
         to: "/topics/market-abuse-enforcement",
       },
       {
-        label: "Global market abuse comparison",
-        description: "Compare FCA, SEC, AMF, SEBI, and SFC approaches.",
-        to: "/blog/market-abuse-enforcement-global-comparison",
+        label: "FCA fines March 2026",
+        description: "Market disclosure and controls, led by John Wood Group.",
+        to: "/blog/fca-fines-march-2026",
       },
       {
         label: "Search market abuse",
@@ -301,9 +296,9 @@ const TOPIC_PATHWAYS: TopicPathway[] = [
         to: "/board-pack",
       },
       {
-        label: "Governance enforcement guide",
-        description: "Read board accountability patterns across actions.",
-        to: "/blog/board-guide-governance-accountability-enforcement",
+        label: "Senior managers and FCA fines",
+        description: "Read how the Senior Managers Regime features in fines.",
+        to: "/blog/senior-managers-regime-fca-fines",
       },
       {
         label: "MEMA compliance support",
@@ -729,7 +724,7 @@ export function Blog() {
         </div>
       </section>
 
-      <main className="insights-shell">
+      <div className="insights-shell">
         <aside className="insights-sidebar" aria-label="Insights filters">
           <div className="insights-sidebar__inner">
           <div className="insights-panel insights-panel--filters">
@@ -1051,7 +1046,7 @@ export function Blog() {
             />
           </div>
         </aside>
-      </main>
+      </div>
 
       <section className="yearly-analysis-section" aria-labelledby="yearly-heading">
         <div className="blog-section-header">
@@ -1088,12 +1083,12 @@ export function Blog() {
                     <div className="yearly-card-stat-value">
                       {yearData?.totalFines || 0}
                     </div>
-                    <div className="yearly-card-stat-label">Actions</div>
+                    <div className="yearly-card-stat-label">Fines</div>
                   </div>
                 </div>
                 <p className="yearly-card-highlight">
                   Largest:{" "}
-                  {yearData?.largestFine.firm.split(" ").slice(0, 3).join(" ")}{" "}
+                  {yearData?.largestFine.firm.split(/[\s,]+/).slice(0, 3).join(" ")}{" "}
                   - {formatYearlyCurrency(yearData?.largestFine.amount || 0)}
                 </p>
               </MotionLink>

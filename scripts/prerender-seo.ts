@@ -3095,34 +3095,34 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   });
   pages.push({
     path: "/years",
-    title: "Enforcement Actions by Year | 2013-2026 Annual Summaries",
+    title: "FCA Fines by Year | Annual Totals 2013-2026",
     description:
-      "Browse regulatory enforcement actions by year. Compare enforcement totals and jump into the dashboard for each year’s full list of actions.",
+      "FCA fines by year since 2013. Compare the number and value of penalties, then open a year to see every fine.",
     keywords:
-      "regulatory fines by year, enforcement actions 2026, enforcement actions 2025, financial enforcement by year",
+      "FCA fines by year, FCA fines 2026, FCA fines 2025, UK regulatory fines by year",
     ogType: "website",
-    bodyContent: '<main class="content-page"><h1>Enforcement actions by year</h1><p>Compare annual enforcement totals and open each year\'s full evidence set.</p></main>',
+    bodyContent: '<main class="content-page"><h1>FCA fines by year</h1><p>Yearly totals for fines imposed by the UK Financial Conduct Authority. Open a year to see every fine.</p></main>',
   });
   pages.push({
     path: "/sectors",
-    title: "Regulatory Fines by Sector | Banks, Insurance, Individuals and More",
+    title: "FCA Fines by Sector | Banks, Insurance, Individuals and More",
     description:
-      "Browse regulatory fines by firm category (sector). View which sectors receive the most penalties and jump into filtered dashboard views.",
+      "FCA fines grouped by sector. See which types of firm receive the most penalties and open the cases behind each total.",
     keywords:
-      "regulatory fines by sector, bank enforcement penalties, insurance enforcement penalties, individual enforcement penalties",
+      "FCA fines by sector, FCA bank fines, FCA insurance fines, FCA fines individuals",
     ogType: "website",
-    bodyContent: '<main class="content-page"><h1>Regulatory fines by sector</h1><p>Review which sectors receive the most enforcement attention and monetary penalties.</p></main>',
+    bodyContent: '<main class="content-page"><h1>FCA fines by sector</h1><p>Fines imposed by the UK Financial Conduct Authority, grouped by type of firm.</p></main>',
   });
   pages.push({
     path: "/firms",
     title:
-      "Top Penalty Recipients | Firms and Individuals With the Largest Penalties (2013-2026)",
+      "Biggest FCA Fines by Firm and Individual | 2013-2026",
     description:
-      "Browse the biggest regulatory penalty recipients across 2013-2026. Open an entity page to see totals, largest penalties, and full enforcement history.",
+      "The firms and individuals with the largest FCA fines since 2013. Open a name to see its total, its largest penalty and every fine.",
     keywords:
-      "top regulatory fines firms, biggest enforcement penalty recipients, fines by firm, fines by individual, largest regulatory penalties",
+      "biggest FCA fines by firm, largest FCA fines, FCA fines individuals, FCA penalties by firm",
     ogType: "website",
-    bodyContent: '<main class="content-page"><h1>Top firms and individuals</h1><p>Browse leading penalty recipients and their source-linked enforcement history.</p></main>',
+    bodyContent: '<main class="content-page"><h1>Biggest FCA fines by firm and individual</h1><p>Everyone fined by the UK Financial Conduct Authority since 2013, ranked by total.</p></main>',
   });
 
   // 4b. Regulator Hub Pages
@@ -3964,8 +3964,8 @@ async function buildPageMetas(): Promise<PageMeta[]> {
 
     years.slice(0, 25).forEach((y: any) => {
       const indexable = y.fineCount >= MIN_ENTITY_ACTIONS_FOR_INDEX;
-      const title = `Enforcement Actions ${y.year} | ${y.fineCount} actions totalling ${gbp.format(y.totalAmount)}`;
-      const description = `Explore regulatory fines issued in ${y.year}. ${y.fineCount} actions totalling ${gbp.format(y.totalAmount)}.`;
+      const title = `FCA Fines ${y.year} | ${y.fineCount} fines totalling ${gbp.format(y.totalAmount)}`;
+      const description = `Every FCA fine issued in ${y.year}: ${y.fineCount} fines totalling ${gbp.format(y.totalAmount)}.`;
       pages.push({
         path: `/years/${y.year}`,
         title,
@@ -3989,8 +3989,8 @@ async function buildPageMetas(): Promise<PageMeta[]> {
 
     sectors.slice(0, 30).forEach((s: any) => {
       const indexable = s.fineCount >= MIN_ENTITY_ACTIONS_FOR_INDEX;
-      const title = `Regulatory Fines for ${s.name} | ${s.fineCount} actions totalling ${gbp.format(s.totalAmount)}`;
-      const description = `Explore regulatory enforcement actions for ${s.name}. ${s.fineCount} actions totalling ${gbp.format(s.totalAmount)} across 2013-2026.`;
+      const title = `FCA Fines for ${s.name} | ${s.fineCount} fines totalling ${gbp.format(s.totalAmount)}`;
+      const description = `FCA fines in the ${s.name} sector: ${s.fineCount} fines totalling ${gbp.format(s.totalAmount)}, 2013-2026.`;
       pages.push({
         path: `/sectors/${s.slug}`,
         title,

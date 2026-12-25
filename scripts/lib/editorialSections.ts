@@ -135,14 +135,35 @@ export function composeDraftedSections(
   drafted: DraftedSection[],
 ) {
   const byKey = new Map(drafted.map((section) => [section.key, section.markdown.trim()]));
-  return outline.sections.map((section) => {
+  return dropRepeatedSentences(outline.sections.map((section) => {
     const markdown = byKey.get(section.key);
     if (!markdown) throw new Error(`Missing drafted section: ${section.key}`);
     const withoutHeading = markdown
       .replace(/^\s*##\s+[^\n]+\n*/i, "")
       .trim();
     return `## ${section.heading}\n\n${withoutHeading}`;
-  }).join("\n\n");
+  }).join("\n\n"));
+}
+
+/**
+ * Keep the first copy of any sentence and drop later identical ones. Sections are drafted
+ * separately, so stock lines ("The monetary amount for this action is not verified.") recur and
+ * fail the duplicate check. Uses the same 45-character rule as that check in articleQuality.ts.
+ */
+export function dropRepeatedSentences(content: string) {
+  const seen = new Set<string>();
+  const lines = content.split("\n").flatMap((line) => {
+    if (!line.trim() || /^\s*(#|\|)/.test(line)) return [line];
+    const kept = line.split(/(?<=[.!?])\s+/).filter((sentence) => {
+      const key = sentence.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      if (key.length < 45) return true;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).join(" ");
+    return kept.replace(/^\s*(?:[-*]|\d+\.)?\s*$/, "") ? [kept] : [];
+  });
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
 export interface ParsedArticleSection {

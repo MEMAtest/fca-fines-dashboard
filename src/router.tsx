@@ -889,7 +889,7 @@ const router = createBrowserRouter([
       {
         path: "/blog/payments-firm-fca-aml-enforcement",
         element: (
-          <Navigate to="/blog/payments-firms-fca-aml-enforcement" replace />
+          <Navigate to="/blog/fca-aml-fines-anti-money-laundering" replace />
         ),
       },
       {

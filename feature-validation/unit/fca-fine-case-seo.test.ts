@@ -59,7 +59,7 @@ describe("FCA fine case prerender policy", () => {
     const meta = buildFcaFineCasePageMeta(weak);
     expect(meta.noindex).toBe(true);
     expect(meta.includeInSitemap).toBe(false);
-    expect(meta.bodyContent).toContain("excluded from search indexing");
+    expect(meta.bodyContent).toContain("Some case details are incomplete.");
   });
 
   it("renders unique canonical, breadcrumb, facts, schema and crawlable links", () => {

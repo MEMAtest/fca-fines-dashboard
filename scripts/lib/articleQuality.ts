@@ -589,11 +589,11 @@ interface MonetaryClaim {
 }
 
 const CURRENCY_CODES = new Set([
-  'AED', 'AUD', 'BRL', 'CAD', 'CHF', 'CLP', 'CNY', 'DKK', 'EUR', 'GBP', 'HKD',
-  'INR', 'JPY', 'KRW', 'MXN', 'NOK', 'NZD', 'SAR', 'SEK', 'SGD', 'TWD', 'USD', 'ZAR',
+  'AED', 'AUD', 'BRL', 'CAD', 'CHF', 'CLP', 'CNY', 'CZK', 'DKK', 'EUR', 'GBP', 'GHS', 'HKD', 'IDR',
+  'INR', 'JPY', 'KRW', 'KYD', 'MXN', 'MYR', 'NGN', 'NOK', 'NZD', 'SAR', 'SEK', 'SGD', 'TRY', 'TWD', 'USD', 'ZAR',
 ]);
 
-function extractAmounts(content: string): MonetaryClaim[] {
+export function extractAmounts(content: string): MonetaryClaim[] {
   const amounts: MonetaryClaim[] = [];
   // Single regex that matches £1.2M, $500K, €2.3B, £1,234,567 with optional multiplier
   const pattern = /([£$€])\s*([\d,.]+)\s*(billion|million|B|M|K|bn|mn)?\b/gi;
@@ -629,6 +629,13 @@ function extractAmounts(content: string): MonetaryClaim[] {
     if (value > 0 && !isNaN(value) && CURRENCY_CODES.has(match[1])) {
       amounts.push({ amount: value, currency: match[1] });
     }
+  }
+
+  // Malaysian notices write the ringgit as "RM500,000".
+  for (const ringgit of content.matchAll(/\bRM\s?(\d[\d,]*(?:\.\d+)?)\s*(billion|million|bn|mn|m)?\b/gi)) {
+    const unit = ringgit[2]?.toLowerCase();
+    const value = parseFloat(ringgit[1].replace(/,/g, '')) * (unit ? (unit.startsWith('b') ? 1_000_000_000 : 1_000_000) : 1);
+    if (value > 0) amounts.push({ amount: value, currency: 'MYR' });
   }
 
   return [...new Map(amounts.map((claim) => [`${claim.currency}:${claim.amount}`, claim])).values()];

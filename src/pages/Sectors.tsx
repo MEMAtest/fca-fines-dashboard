@@ -12,11 +12,11 @@ const currency = new Intl.NumberFormat("en-GB", {
 
 export function Sectors() {
   useSEO({
-    title: "Regulatory Fines by Sector | Banks, Insurance, Individuals and More",
+    title: "FCA Fines by Sector | Banks, Insurance, Individuals and More",
     description:
-      "Browse regulatory fines by firm category (sector). View which sectors receive the most penalties and jump into filtered dashboard views.",
+      "FCA fines grouped by sector. See which types of firm receive the most penalties and open the cases behind each total.",
     keywords:
-      "regulatory fines by sector, bank enforcement penalties, insurance enforcement penalties, individual enforcement penalties",
+      "FCA fines by sector, FCA bank fines, FCA insurance fines, FCA fines individuals",
     canonicalPath: "/sectors",
     ogType: "website",
   });
@@ -51,10 +51,10 @@ export function Sectors() {
     <div className="hub-page">
       <div className="hub-container">
         <header className="hub-hero">
-          <h1>Regulatory Fines by Sector</h1>
+          <h1>FCA fines by sector</h1>
           <p>
-            Explore enforcement actions grouped by firm category and see which
-            sectors attract the largest penalties.
+            Fines imposed by the UK’s Financial Conduct Authority, grouped by
+            type of firm. For other regulators, use the full fines search.
           </p>
           <div className="hub-hero__actions">
             <Link to="/fines?year=0" className="btn btn-primary">

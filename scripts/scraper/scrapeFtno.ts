@@ -64,6 +64,25 @@ export function parseFtnoDate(input: string) {
   return toIsoDateFromParts(year, Number.parseInt(match[2], 10), Number.parseInt(match[1], 10));
 }
 
+/**
+ * Since late November 2026 the site draws its pages in the browser. The content is in the page as JSON
+ * ({"linkText":"13.08.2026: ...","href":"/..."}) and there are no anchors, headings or paragraphs to read.
+ */
+function pageDataLinks(html: string) {
+  return [...html.matchAll(/"linkText":("(?:[^"\\]|\\.)*"),"href":("(?:[^"\\]|\\.)*")/g)]
+    .map(([, text, href]) => ({ text: JSON.parse(text) as string, href: JSON.parse(href) as string }));
+}
+
+/** Heading and paragraph text from the same page data. */
+function pageDataText(html: string) {
+  const heading = html.match(/"heading":("(?:[^"\\]|\\.)*")/)?.[1];
+  const paragraphs = [...html.matchAll(/:("<p[ >](?:[^"\\]|\\.)*")/g)].map(([, value]) => JSON.parse(value) as string);
+  return {
+    heading: heading ? (JSON.parse(heading) as string) : "",
+    body: cheerio.load(paragraphs.join(" ")).text(),
+  };
+}
+
 export function parseFtnoListingHtml(
   html: string,
   listUrl: string,
@@ -72,9 +91,14 @@ export function parseFtnoListingHtml(
   const $ = cheerio.load(html);
   const entries = new Map<string, FtnoEntry>();
 
-  $("a[href]").each((_, element) => {
-    const text = normalizeWhitespace($(element).text());
-    const href = normalizeWhitespace($(element).attr("href") || "");
+  const links = $("a[href]")
+    .map((_, element) => ({ text: $(element).text(), href: $(element).attr("href") || "" }))
+    .get()
+    .concat(pageDataLinks(html));
+
+  links.forEach((link) => {
+    const text = normalizeWhitespace(link.text);
+    const href = normalizeWhitespace(link.href);
     const match = text.match(/^(\d{2}\.\d{2}\.\d{2,4}):\s+(.+)$/);
 
     if (!match || !href) {
@@ -129,8 +153,11 @@ export function extractFtnoFirm(title: string, text = "") {
 
 export function parseFtnoDetailHtml(html: string) {
   const $ = cheerio.load(html);
+  const pageData = pageDataText(html);
   const pdfHref = normalizeWhitespace(
-    $('a[href$=".pdf"]').first().attr("href") || "",
+    $('a[href$=".pdf"]').first().attr("href")
+      || pageDataLinks(html).find((link) => /\.pdf$/i.test(link.href))?.href
+      || "",
   );
   const bodyRoot = $("#articleMainBody");
   const scopedParagraphText = (selectors: string) =>
@@ -142,7 +169,8 @@ export function parseFtnoDetailHtml(html: string) {
   const paragraphText =
     (bodyRoot.length > 0 ? scopedParagraphText("#articleMainBody p, #articleMainBody li") : "")
     || scopedParagraphText("main p, main li, article p, article li, .article p, .article li, .rich-text p, .rich-text li")
-    || scopedParagraphText("p");
+    || scopedParagraphText("p")
+    || pageData.body;
   const cleanedBody = normalizeWhitespace(
     paragraphText
       .replace(/Jump to main content/gi, "")
@@ -154,7 +182,7 @@ export function parseFtnoDetailHtml(html: string) {
   );
 
   return {
-    title: normalizeWhitespace($("h1").first().text()),
+    title: normalizeWhitespace($("h1").first().text() || pageData.heading),
     pdfUrl: pdfHref ? makeAbsoluteUrl(FTNO_BASE_URL, pdfHref) : null,
     body: cleanedBody,
   } satisfies FtnoDetail;

@@ -12,11 +12,11 @@ const currency = new Intl.NumberFormat("en-GB", {
 
 export function Years() {
   useSEO({
-    title: "Enforcement Actions by Year | 2013-2026 Annual Summaries",
+    title: "FCA Fines by Year | Annual Totals 2013-2026",
     description:
-      "Browse regulatory enforcement actions by year. Compare enforcement totals and jump into the dashboard for each year’s full list of actions.",
+      "FCA fines by year since 2013. Compare the number and value of penalties, then open a year to see every fine.",
     keywords:
-      "regulatory fines by year, enforcement actions 2026, enforcement actions 2025, financial enforcement by year",
+      "FCA fines by year, FCA fines 2026, FCA fines 2025, UK regulatory fines by year",
     canonicalPath: "/years",
     ogType: "website",
   });
@@ -52,10 +52,10 @@ export function Years() {
     <div className="hub-page">
       <div className="hub-container">
         <header className="hub-hero">
-          <h1>Enforcement Actions by Year</h1>
+          <h1>FCA fines by year</h1>
           <p>
-            Annual summaries across the full enforcement dataset. Use the
-            dashboard for the complete record and exports.
+            Yearly totals for fines imposed by the UK’s Financial Conduct
+            Authority. For other regulators, use the full fines search.
           </p>
           <div className="hub-hero__actions">
             <Link to="/fines?year=0" className="btn btn-primary">

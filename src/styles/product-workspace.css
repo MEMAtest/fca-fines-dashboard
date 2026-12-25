@@ -187,7 +187,7 @@
 .workspace-hero-band__kpis > div { min-width: 0; padding: 0 1rem; border-left: 1px solid rgba(255,255,255,.14); }
 .workspace-hero-band__kpis > div:first-child { border-left: 0; padding-left: 0; }
 .workspace-hero-band__kpis span { display: block; font-size: .62rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: rgba(226,232,240,.6); }
-.workspace-hero-band__kpis strong { display: block; font-family: var(--ra-font-mono); font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; margin: .38rem 0 .2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-hero-band__kpis strong { display: block; font-family: var(--ra-font-mono); font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; margin: .38rem 0 .2rem; line-height: 1.15; }
 .workspace-hero-band__kpis small { display: block; font-size: .68rem; line-height: 1.4; color: rgba(226,232,240,.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── "So what" callouts under a chart or list, deriving analysis from the

@@ -45,30 +45,21 @@ import {
 } from "../components/YearlyArticleCharts.js";
 import {
   Top20FinesChart,
-  Top20BreachTypesChart,
   AMLFinesChart,
   AMLTrendChart,
   BankFinesComparisonChart,
   AllYearsEnforcementChart,
-  FinalNoticesBreakdownChart,
-  SMCREnforcementChart,
   Fines2025MonthlyChart,
   Fines2025BreachChart,
   CumulativeFinesChart,
   Q1_2026_EnforcementChart,
-  Enforcement2026BreakdownChart,
   InsuranceFinesChart,
-  InsuranceBreachChart,
   InsuranceTrendChart,
   Jan2026EnforcementChart,
   HistoricalJanuaryChart,
-  EnforcementTrendOutlookChart,
-  EnforcementPriorityChart,
   HistoricalFebruaryChart,
-  Feb2026ThemesChart,
   IndividualVsFirmChart,
   TopIndividualFinesChart,
-  IndividualActionTypesChart,
 } from "../components/MainArticleCharts.js";
 import "../styles/blog.css";
 
@@ -1161,7 +1152,6 @@ function BlogArticlePage({ article }: { article: BlogArticleMeta }) {
           {article.id === "largest-fca-fines-history" && (
             <div className="article-charts-section">
               <Top20FinesChart />
-              <Top20BreachTypesChart />
             </div>
           )}
 
@@ -1197,15 +1187,9 @@ function BlogArticlePage({ article }: { article: BlogArticleMeta }) {
             </div>
           )}
 
-          {article.id === "fca-final-notices" && (
-            <div className="article-charts-section">
-              <FinalNoticesBreakdownChart />
-            </div>
-          )}
-
           {article.id === "senior-managers-regime-fines" && (
             <div className="article-charts-section">
-              <SMCREnforcementChart />
+              <IndividualVsFirmChart />
             </div>
           )}
 
@@ -1218,15 +1202,13 @@ function BlogArticlePage({ article }: { article: BlogArticleMeta }) {
 
           {article.id === "fca-enforcement-outlook-february-2026" && (
             <div className="article-charts-section">
-              <EnforcementTrendOutlookChart />
-              <EnforcementPriorityChart />
+              <AllYearsEnforcementChart />
             </div>
           )}
 
           {article.id === "fca-fines-february-2026" && (
             <div className="article-charts-section">
               <HistoricalFebruaryChart />
-              <Feb2026ThemesChart />
             </div>
           )}
 
@@ -1234,21 +1216,18 @@ function BlogArticlePage({ article }: { article: BlogArticleMeta }) {
             <div className="article-charts-section">
               <IndividualVsFirmChart />
               <TopIndividualFinesChart />
-              <IndividualActionTypesChart />
             </div>
           )}
 
           {article.id === "fca-fines-march-2026" && (
             <div className="article-charts-section">
               <Q1_2026_EnforcementChart />
-              <Enforcement2026BreakdownChart />
             </div>
           )}
 
           {article.id === "fca-fines-insurance" && (
             <div className="article-charts-section">
               <InsuranceFinesChart />
-              <InsuranceBreachChart />
               <InsuranceTrendChart />
             </div>
           )}
@@ -1388,7 +1367,7 @@ function YearlyArticlePage({ article }: { article: YearlyArticleMeta }) {
                   <div className="stats-summary-value">
                     {yearlyFCAData[article.year].totalFines}
                   </div>
-                  <div className="stats-summary-label">Actions</div>
+                  <div className="stats-summary-label">Fines</div>
                 </div>
                 <div className="stats-summary-item">
                   <div className="stats-summary-value">

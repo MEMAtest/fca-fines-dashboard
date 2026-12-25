@@ -223,18 +223,18 @@ For an interactive view of FCA enforcement activity by firm category, year and b
     content: `
 ## FCA vs SEC Enforcement: 5 Differences That Actually Matter
 
-**The SEC has historically imposed four to five times as many monetary penalties per year as the FCA, with aggregate dollar values five to thirty times higher. In 2025, for the first time in a decade, that gap closed completely — both regulators settled at roughly thirty monetary penalties for the year.** The convergence is not because the FCA accelerated. It is because the SEC slowed dramatically under a new administration. Understanding why and how the two regulators differ matters for any compliance team comparing UK and US enforcement records, and especially for groups whose policies are calibrated against the wrong reference point.
+**The SEC has historically imposed four to five times as many monetary penalties per year as the FCA, with aggregate dollar values five to thirty times higher. In 2025, for the first time in a decade, that gap nearly closed: the FCA imposed 23 monetary penalties and the SEC roughly thirty.** The convergence is not because the FCA accelerated. It is because the SEC slowed dramatically under a new administration. Understanding why and how the two regulators differ matters for any compliance team comparing UK and US enforcement records, and especially for groups whose policies are calibrated against the wrong reference point.
 
 ## The Headline Numbers
 
 | Year | FCA monetary | FCA total | SEC monetary | SEC total (GBP equiv) |
 | ---- | ------------ | --------- | ------------ | --------------------- |
 | 2020 | 13 | £193m | 120 | £7.8bn |
-| 2021 | 15 | £620m | 96 | £3.1bn |
-| 2022 | 31 | £262m | 108 | £14.1bn |
-| 2023 | 21 | £859m | 140 | £2.4bn |
-| 2024 | 37 | £260m | 152 | £11.3bn |
-| 2025 | 30 | £506m | 30 | £620m |
+| 2021 | 10 | £568m | 96 | £3.1bn |
+| 2022 | 26 | £215m | 108 | £14.1bn |
+| 2023 | 12 | £53m | 140 | £2.4bn |
+| 2024 | 27 | £176m | 152 | £11.3bn |
+| 2025 | 23 | £124m | 30 | £620m |
 
 What looks like the same number in 2025 hides five structural differences that compliance teams should understand before they treat the two regulators as comparable.
 

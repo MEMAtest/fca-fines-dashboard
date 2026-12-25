@@ -20,10 +20,9 @@ export function regulatorFigures(rows: FineRecord[], overview?: UnifiedOverviewR
   const priced = total > 0 ? (unknown ? count - unknown.count : exact?.disclosedAmountCount ?? fines.length) : 0;
   const hasAmounts = total > 0 && Number.isFinite(total) && priced > 0;
   const largest = exact ? { amount: exact.largest, firm_individual: exact.largestFirm } : sample.largest;
-  // SQL percentiles include explicit zeroes. If the complete set of positive
-  // amounts is here, compute its median; otherwise avoid a contaminated median.
+  // The overview API takes the median over positive amounts only.
   const median = !exact || (rows.length === count && priced === fines.length)
-    ? sample.median : exact.disclosedAmountCount === priced ? exact.median : 0;
+    ? sample.median : exact.median;
   return {
     count, hasAmounts, priced, total: hasAmounts ? total : 0,
     median: hasAmounts ? median : 0,

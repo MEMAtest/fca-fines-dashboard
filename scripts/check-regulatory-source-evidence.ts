@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
+import * as cheerio from "cheerio";
 import postgres, { type Sql } from "postgres";
 import "dotenv/config";
 import { resolveConnectionString } from "../server/db.js";
@@ -9,8 +10,11 @@ import {
   type SourceLinkStatus,
 } from "../src/utils/sourceLinks.js";
 
-export const CHECKER_VERSION = "source-check-v2";
-const MAX_HASH_BYTES = 64 * 1024;
+export const CHECKER_VERSION = "source-check-v3";
+// FCA pages carry over 120 KB of code before their first word.
+const MAX_HASH_BYTES = 512 * 1024;
+// PDFs keep the original window, so their stored fingerprints still compare like with like.
+const FILE_HASH_BYTES = 64 * 1024;
 const REQUEST_TIMEOUT_MS = 10_000;
 
 export interface SourceCandidate {
@@ -118,6 +122,7 @@ export function deriveAssessmentDecision(
     const contentChanged = Boolean(
       candidate.last_successful_content_hash &&
       result.contentHash &&
+      isTextHash(candidate.last_successful_content_hash) === isTextHash(result.contentHash) &&
       candidate.last_successful_content_hash !== result.contentHash,
     );
     return {
@@ -174,6 +179,24 @@ export function deriveAssessmentDecision(
   };
 }
 
+/** Marks a fingerprint made from a web page's readable text, so it is never compared with an older raw one. */
+const TEXT_HASH_PREFIX = "text1:";
+const isTextHash = (hash: string) => hash.startsWith(TEXT_HASH_PREFIX);
+
+/**
+ * Fingerprint the words a reader sees. Regulator pages put a fresh random code in their scripts on every
+ * load, so hashing the raw page reported a change every time and hid sound cases from search.
+ */
+export function hashSourceContent(content: Buffer, contentType: string) {
+  const digest = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
+  if (!/html/i.test(contentType)) return digest(content.subarray(0, FILE_HASH_BYTES));
+  const $ = cheerio.load(content.toString("utf8"));
+  $("script, style, noscript, template, nav, header, footer, form, iframe").remove();
+  const root = $("main").length > 0 ? $("main") : $("body");
+  const text = root.text().replace(/\s+/g, " ").trim();
+  return text ? `${TEXT_HASH_PREFIX}${digest(text)}` : null;
+}
+
 async function readHash(response: Response) {
   const reader = response.body?.getReader();
   if (!reader) return null;
@@ -192,9 +215,10 @@ async function readHash(response: Response) {
     await reader.cancel().catch(() => undefined);
   }
   if (!chunks.length) return null;
-  return createHash("sha256")
-    .update(Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))))
-    .digest("hex");
+  return hashSourceContent(
+    Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))),
+    response.headers.get("content-type") ?? "",
+  );
 }
 
 export async function checkOfficialSource(

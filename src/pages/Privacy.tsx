@@ -10,9 +10,11 @@ export function Privacy() {
   return (
     <div className="about-page">
       <section className="about-hero">
-        <span className="about-eyebrow">Privacy</span>
-        <h1>Privacy notice</h1>
-        <p>Last updated 9 September 2026</p>
+        <div className="about-hero__grid"><div className="about-hero__content">
+          <p className="about-eyebrow">Privacy</p>
+          <h1>Privacy notice</h1>
+          <p>Last updated 9 September 2026</p>
+        </div></div>
       </section>
       <section className="about-section">
         <h2>Who we are</h2>

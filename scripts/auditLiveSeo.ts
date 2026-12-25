@@ -206,7 +206,7 @@ async function main() {
   });
   record(
     "legacy payments slug resolves canonical URL",
-    legacy.url === `${baseUrl}/blog/payments-firms-fca-aml-enforcement`,
+    legacy.ok && legacy.url === `${baseUrl}/blog/fca-aml-fines-anti-money-laundering`,
     legacy.url,
   );
 

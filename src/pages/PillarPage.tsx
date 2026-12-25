@@ -175,9 +175,10 @@ export function PillarPage() {
             {/* Section 4 */}
             <h2>4. Biggest FCA Fines of All Time</h2>
             <p>
-              The 20 largest FCA fines range from £284 million (Barclays, FX
-              manipulation) to significant AML penalties against Deutsche Bank,
-              HSBC, and NatWest. These cases have shaped regulatory expectations
+              The 20 largest FCA fines range from £284 million (Barclays,
+              foreign exchange, 2015) to £76 million (Stewart Ford, 2019), and
+              include large AML penalties against NatWest, Deutsche Bank and
+              Santander. These cases have shaped regulatory expectations
               and demonstrate the FCA's willingness to impose substantial
               sanctions for serious misconduct.
             </p>
@@ -193,7 +194,7 @@ export function PillarPage() {
             <p>
               FCA enforcement shows clear cyclical patterns. The peak year was
               2014 (£1.47 billion, driven by FX enforcement), followed by the
-              quietest year in 2016 (£22 million). AML enforcement drove a
+              quietest full year in 2016 (£35 million). AML enforcement drove a
               resurgence in 2021 (£568 million). Understanding these cycles
               helps compliance teams anticipate regulatory focus.
             </p>
@@ -244,12 +245,12 @@ export function PillarPage() {
             {/* Section 7 */}
             <h2>7. AML and Financial Crime Fines</h2>
             <p>
-              Anti-money laundering failures represent the single largest
-              enforcement category, accounting for approximately 25% of total
-              FCA fine value (over £1.2 billion). Major AML cases include
-              Deutsche Bank's £227 million penalty for Russian mirror trades,
-              HSBC's £176 million for transaction monitoring failures, and the
-              landmark NatWest criminal prosecution in 2021.
+              Anti-money laundering and financial crime failings account for
+              about £1.1 billion of FCA fines since 2013, around 22% of the
+              total. Major cases include the £264.8 million NatWest criminal
+              conviction in 2021, Deutsche Bank's £163 million penalty for
+              Russian mirror trades in 2017, and Santander UK's £107.8 million
+              in 2022.
             </p>
             <p>
               <Link to="/blog/fca-aml-fines-anti-money-laundering">

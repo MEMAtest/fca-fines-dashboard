@@ -490,7 +490,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fca-fines-2025-complete-list",
     "title": "FCA Fines 2025: Complete List of All Penalties This Year",
-    "excerpt": "Track all FCA fines issued in 2025. Updated list includes Nationwide £44m, Barclays £39m, and all enforcement actions. See total fines and trends.",
+    "excerpt": "Every FCA fine issued in 2025, with dates, amounts and reasons: £124.2 million across 23 penalties, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m.",
     "category": "FCA Fines 2025",
     "date": "January 2025",
     "dateISO": "2025-01-18"

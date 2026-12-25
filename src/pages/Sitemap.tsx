@@ -54,10 +54,10 @@ export function Sitemap() {
                 <Link to="/breaches/cyber-operational-resilience">Cyber enforcement evidence</Link>
               </li>
               <li>
-                <Link to="/years">Enforcement Actions by Year</Link>
+                <Link to="/years">FCA Fines by Year</Link>
               </li>
               <li>
-                <Link to="/sectors">Enforcement Actions by Sector</Link>
+                <Link to="/sectors">FCA Fines by Sector</Link>
               </li>
               <li>
                 <Link to="/firms">Top Firms & Individuals</Link>

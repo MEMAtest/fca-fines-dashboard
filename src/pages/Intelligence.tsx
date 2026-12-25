@@ -406,7 +406,7 @@ export function Intelligence() {
         </div>
       </aside>
 
-      <main className="intelligence-page">
+      <div className="intelligence-page">
         <section className="intelligence-page__header">
         <div>
           <p className="intelligence-page__eyebrow">
@@ -990,7 +990,7 @@ export function Intelligence() {
           ) : null}
         </section>
       </section>
-      </main>
+      </div>
     </div>
   );
 }

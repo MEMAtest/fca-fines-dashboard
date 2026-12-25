@@ -103,7 +103,7 @@ export function Developers() {
         </div>
       </aside>
 
-      <main className="developers-docs__main">
+      <div className="developers-docs__main">
         <section className="developers-hero" id="overview">
           <div className="developers-hero__copy">
             <span className="developers-hero__eyebrow">Free registered access</span>
@@ -281,7 +281,7 @@ X-RateLimit-Daily-Limit: 10000`}</code></pre>
             <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com <ArrowUpRight aria-hidden="true" /></a>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

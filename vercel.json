@@ -38,7 +38,67 @@
     },
     {
       "source": "/blog/payments-firm-fca-aml-enforcement",
-      "destination": "/blog/payments-firms-fca-aml-enforcement",
+      "destination": "/blog/fca-aml-fines-anti-money-laundering",
+      "permanent": false
+    },
+    {
+      "source": "/fca-fines/2025/neil-sedgwick-dwane/5fee6109-01d3-4427-8f1f-e3b2d5bbcc73",
+      "destination": "/fca-fines/2025/neil-dwane/cb5239de-6695-4865-a885-6fef9027dc46",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/2024/metro-bank/3b56af2a-746c-44cd-b14e-fd8747896181",
+      "destination": "/fca-fines/2024/metro-bank-plc/f724cf99-3a9a-451a-b1b6-e718958837df",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/2024/volkswagen-finance/85df39e1-e10b-47b9-b1ae-83dfb6c7f303",
+      "destination": "/fca-fines/2024/volkswagen-financial-services-uk-limited/4874c5eb-36f1-4089-bad8-29df030be950",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/2024/tsb/1c43daed-4ca7-424f-801d-aa2f659f79ac",
+      "destination": "/fca-fines/2024/tsb-bank-plc/b1542efd-07af-44dc-b6cc-51d8ef9635a5",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/2024/starling-bank/9139d698-b9b3-494f-911c-055cebbf8e2d",
+      "destination": "/fca-fines/2024/starling-bank-limited/25b4e04b-6f34-48e5-a701-67b804c8da5f",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/2022/three-broker-firms/2b2a0426-c044-458e-bf44-161db4a526a9",
+      "destination": "/fca-fines/2022/bgc-brokers-lp-gfi-securities-limited-and-gfi-brokers-limited/1305e659-db92-420b-af97-c5f1520fb9de",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/2022/pembrokeshire-mortgage-centre-limited/ecf996a5-6734-4838-808c-4b3515452408",
+      "destination": "/fca-fines/2022/pembrokeshire-mortgage-centre-limited/afc82c1b-0d8e-4a2d-bc4c-79ae568eb094",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/2021/warning-notice-statement-21-5/3674bf2f-6684-46a9-96d5-c0adc872a2ae",
+      "destination": "/fca-fines/2022/gam-international/1790b577-7f72-4d3d-9f26-5f16ffc0f837",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/firms/metro-bank",
+      "destination": "/fca-fines/firms/metro-bank-plc",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/firms/tsb",
+      "destination": "/fca-fines/firms/tsb-bank-plc",
+      "permanent": true
+    },
+    {
+      "source": "/fca-fines/firms/starling-bank",
+      "destination": "/fca-fines/firms/starling-bank-limited",
+      "permanent": true
+    },
+    {
+      "source": "/board-intelligence",
+      "destination": "/board-pack",
       "permanent": true
     },
     {

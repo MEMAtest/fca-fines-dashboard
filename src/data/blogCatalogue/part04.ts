@@ -76,7 +76,7 @@ Contextualising £12,993,700 against the FCA's enforcement record for issuer-lev
 | 2023 | Multiple AML firms | £1m–£8m | AML systems |
 | 2022 | Santander UK | £107.8m | AML control failures |
 | 2021 | NatWest | £264.8m | AML systems |
-| 2017 | Deutsche Bank | £227m | AML / mirror trades |
+| 2017 | Deutsche Bank | £163.1m | AML / mirror trades |
 | 2026 | John Wood Group PLC | £12.99m | Fraud-related disclosure |
 
 The John Wood Group penalty sits in a mid-range tier — above the typical individual penalty, below the mega-AML cases — but its significance within 2026 is disproportionate, representing 77% of all H1 monetary value. It signals that the FCA's corporate-disclosure track is running at meaningful scale, a dimension that compliance and legal teams at listed companies should weight alongside the AML and conduct-finance tracks that receive more coverage.
@@ -500,7 +500,7 @@ For UK-headquartered banking groups with US operations, OCC enforcement creates 
     content: `
 ## Global AML Enforcement 2026: Which Regulators Fine the Most?
 
-**Anti-money laundering enforcement has intensified globally, with cumulative AML penalties exceeding $50 billion across all regulators since 2010.** AUSTRAC's $1.3 billion Westpac fine, FinCEN's billion-dollar HSBC penalty, and the FCA's criminal prosecution of NatWest demonstrate that AML failures now carry existential financial and reputational consequences.
+**Anti-money laundering enforcement has intensified globally, with cumulative AML penalties exceeding $50 billion across all regulators since 2010.** AUSTRAC's A$1.3 billion Westpac penalty, FinCEN's US$3.4 billion Binance penalty, and the FCA's criminal prosecution of NatWest demonstrate that AML failures now carry existential financial and reputational consequences.
 
 ## The Global AML Enforcement Landscape
 
@@ -510,10 +510,11 @@ AML enforcement varies dramatically by jurisdiction — in penalty calculation m
 
 The largest AML penalties have been imposed by:
 
-- **AUSTRAC** (Australia): $1.3 billion against Westpac (2020) — calculated on a per-breach basis across 23 million reporting failures
+- **FinCEN** (US): US$3.4 billion against Binance (2023) and US$1.3 billion against TD Bank (2024), the largest against a bank
+- **AUSTRAC** (Australia): A$1.3 billion against Westpac (2020) — calculated on a per-breach basis across 23 million reporting failures
 - **US regulators** (DOJ/FinCEN/OCC): $1.9 billion against HSBC (2012) — combined federal enforcement across multiple agencies
-- **FCA** (UK): £264.8 million against NatWest (2021) — notably a criminal prosecution under the Proceeds of Crime Act
-- **BaFin/DOJ**: €630 million against Deutsche Bank (2017) — for Russian mirror trade laundering
+- **FCA** (UK): £264.8 million against NatWest (2021) — a criminal conviction under the Money Laundering Regulations 2007
+- **Deutsche Bank mirror trades** (2017): £163.1 million from the FCA and US$425 million from the New York Department of Financial Services
 - **MAS** (Singapore): Multiple actions post-1MDB totalling hundreds of millions in combined penalties and licence revocations
 
 ### Regional Enforcement Approaches

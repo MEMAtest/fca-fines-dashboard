@@ -75,7 +75,7 @@ export function Topics() {
         </div>
       </aside>
 
-      <main className="hub-main">
+      <div className="hub-main">
         <h1 className="hub-main__title">Explore enforcement topics</h1>
         <p className="hub-main__lede">
           Fast entry points into the data: breach categories, yearly enforcement, firm sectors, and the
@@ -118,7 +118,7 @@ export function Topics() {
             </Link>
           ))}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
