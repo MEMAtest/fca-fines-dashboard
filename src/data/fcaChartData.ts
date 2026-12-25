@@ -1871,7 +1871,7 @@ export const fcaChartData = {
     "firm": "Nationwide Building Society",
     "amount": 44078500,
     "year": 2025,
-    "breach": "Systems & Controls"
+    "breach": "AML"
    },
    "monthlyData": [
     {
@@ -1937,14 +1937,9 @@ export const fcaChartData = {
    ],
    "breachData": [
     {
-     "category": "Systems & Controls",
-     "amount": 47172100,
-     "count": 2
-    },
-    {
      "category": "AML",
-     "amount": 41266363,
-     "count": 3
+     "amount": 85344863,
+     "count": 4
     },
     {
      "category": "Principles",
@@ -1954,6 +1949,11 @@ export const fcaChartData = {
     {
      "category": "Investment",
      "amount": 9245900,
+     "count": 1
+    },
+    {
+     "category": "Systems & Controls",
+     "amount": 3093600,
      "count": 1
     },
     {
@@ -1997,7 +1997,7 @@ export const fcaChartData = {
      "firm": "Nationwide Building Society",
      "amount": 44078500,
      "year": 2025,
-     "breach": "Systems & Controls"
+     "breach": "AML"
     },
     {
      "firm": "Barclays Bank plc",
@@ -2186,6 +2186,12 @@ export const fcaChartData = {
    "breach": "AML"
   },
   {
+   "firm": "Nationwide Building Society",
+   "amount": 44078500,
+   "year": 2025,
+   "breach": "AML"
+  },
+  {
    "firm": "Barclays Bank plc",
    "amount": 39314700,
    "year": 2025,
@@ -2200,12 +2206,6 @@ export const fcaChartData = {
   {
    "firm": "Starling Bank Limited",
    "amount": 28959426,
-   "year": 2024,
-   "breach": "AML"
-  },
-  {
-   "firm": "Metro Bank plc",
-   "amount": 16675200,
    "year": 2024,
    "breach": "AML"
   }
@@ -2273,8 +2273,8 @@ export const fcaChartData = {
   },
   {
    "year": "2025",
-   "amount": 41266363,
-   "count": 3
+   "amount": 106436163,
+   "count": 5
   }
  ],
  "banks": [
