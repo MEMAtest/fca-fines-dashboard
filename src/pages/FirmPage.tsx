@@ -205,7 +205,7 @@ export function FirmPage() {
                   <tr>
                     <th>Date</th>
                     <th>Amount</th>
-                    <th>Regulator</th>
+                    <th className="hub-table__regulator">Regulator</th>
                     <th>Breach categories</th>
                     <th>Notice</th>
                   </tr>
@@ -217,7 +217,7 @@ export function FirmPage() {
                     >
                       <td>{getFcaFineCasePath(r) ? <Link className="hub-link" to={getFcaFineCasePath(r)!}>{formatDate(r.date_issued)}</Link> : <EvidenceTrigger className="hub-link hub-link--button" evidence={buildFineRecordEvidence(r, "firm_hub")}>{formatDate(r.date_issued)}</EvidenceTrigger>}</td>
                       <td>{currency.format(r.amount)}</td>
-                      <td>{r.regulator}</td>
+                      <td className="hub-table__regulator">{r.regulator}</td>
                       <td>
                         {(r.breach_categories?.length
                           ? r.breach_categories

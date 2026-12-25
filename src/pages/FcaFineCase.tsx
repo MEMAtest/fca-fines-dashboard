@@ -22,6 +22,7 @@ import type {
   FcaFineCaseSourceStatus,
 } from "../types.js";
 import { buildEvidenceCase } from "../utils/evidenceCase.js";
+import { formatBreachCategory } from "../utils/labelConversion.js";
 import "../styles/fca-fine-case.css";
 
 const currency = new Intl.NumberFormat("en-GB", {
@@ -394,7 +395,7 @@ export function FcaFineCase() {
                   {record.relatedCases.slice(0, 4).map((related) => (
                     <Link key={related.caseId} to={related.canonicalPath}>
                       <span>{formatDate(related.dateIssued)}</span>
-                      <strong>{related.breach || related.categories[0] || "FCA enforcement record"}</strong>
+                      <strong>{related.breach || related.categories[0] ? formatBreachCategory((related.breach || related.categories[0])!) : "FCA enforcement record"}</strong>
                       <em>{related.amount > 0 ? currency.format(related.amount) : "Non-monetary action"}</em>
                     </Link>
                   ))}

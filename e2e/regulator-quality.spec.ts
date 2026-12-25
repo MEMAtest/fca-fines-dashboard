@@ -81,7 +81,7 @@ async function checkWidths(page: Page, chartSelector: string) {
     await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     await expect.poll(() => page.evaluate(selector => {
       const problems: string[] = [];
-      if (document.documentElement.scrollWidth > innerWidth + 1) problems.push("page overflow");
+      if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) problems.push("page overflow");
       const monthly = selector === ".fca-report-chart";
       const charts = document.querySelectorAll(selector);
       if (charts.length !== (monthly ? 2 : 1)) problems.push("missing chart");

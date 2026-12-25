@@ -207,7 +207,7 @@ test.describe('Operations control room on a narrow viewport', () => {
     expect(scraperBox).not.toBeNull();
     expect(Math.abs((sourceBox?.x ?? 0) - (scraperBox?.x ?? 0))).toBeLessThan(2);
     expect(scraperBox?.y ?? 0).toBeGreaterThan((sourceBox?.y ?? 0) + (sourceBox?.height ?? 0));
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   });

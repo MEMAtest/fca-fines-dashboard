@@ -933,3 +933,19 @@
     border-left: 0;
   }
 }
+
+/* Phones: hub tables were wider than the screen, so the browser zoomed the whole
+   page out. Tighten them to fit; a table that still cannot fit scrolls in its own box. */
+@media (max-width: 640px) {
+  .hub-section:has(> .hub-table) { overflow-x: auto; }
+  .hub-section > .hub-table { box-shadow: none; font-size: 0.8125rem; line-height: 1.4; }
+  .hub-section > .hub-table :is(th, td) { padding: 0.7rem 0.3rem; }
+  .hub-section > .hub-table :is(th, td):first-child { padding-left: 0.65rem; }
+  .hub-section > .hub-table :is(th, td):last-child { padding-right: 0.5rem; }
+  .hub-section > .hub-table th { font-size: 0.625rem; letter-spacing: 0; }
+  .hub-section > .hub-table td:first-child { overflow-wrap: anywhere; hyphens: auto; }
+  .hub-section > .hub-table th:first-child { min-width: 3.1rem; }
+  .hub-hero h1 { overflow-wrap: anywhere; font-size: clamp(1.7rem, 8vw, 2rem); }
+  /* Always the FCA on firm pages, and the page says so above the table. */
+  .hub-table__regulator { display: none; }
+}

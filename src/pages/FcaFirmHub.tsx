@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { fetchFcaFirmHub } from "../api.js";
 import { useSEO } from "../hooks/useSEO.js";
 import type { FcaFirmHubDetails } from "../types.js";
+import { formatBreachCategory } from "../utils/labelConversion.js";
 import { LARGEST_FCA_FINES_SLUG } from "../data/topicClusters.js";
 
 const currency = new Intl.NumberFormat("en-GB", {
@@ -20,6 +21,10 @@ function formatDate(value: string | null) {
     month: "short",
     year: "numeric",
   });
+}
+
+function breachLabel(raw: string | null | undefined) {
+  return !raw || raw === "Not classified" ? "Not classified" : formatBreachCategory(raw);
 }
 
 export function FcaFirmHub() {
@@ -148,7 +153,7 @@ export function FcaFirmHub() {
                   <tbody>
                     {firm.breachBreakdown.map((b) => (
                       <tr key={b.name}>
-                        <td>{b.name}</td>
+                        <td>{breachLabel(b.name)}</td>
                         <td>{b.count}</td>
                         <td>{currency.format(b.totalAmount)}</td>
                       </tr>
@@ -175,7 +180,7 @@ export function FcaFirmHub() {
                     <tr key={f.caseId}>
                       <td>{formatDate(f.dateIssued)}</td>
                       <td>{currency.format(f.amount)}</td>
-                      <td>{f.breach || "Not classified"}</td>
+                      <td>{breachLabel(f.breach)}</td>
                       <td>
                         <Link className="hub-link" to={f.casePath}>
                           View case

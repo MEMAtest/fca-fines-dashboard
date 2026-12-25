@@ -220,8 +220,23 @@ test("390px mobile smoke has no horizontal overflow on the public workspaces", a
     ["/board-pack", /Create a committee-ready enforcement brief/i],
   ] as const) {
     await assertPublicPage(mobilePage, route, heading);
-    await expect.poll(() => mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect.poll(() => mobilePage.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await saveScreenshot(mobilePage, `mobile-${route.slice(1).replaceAll("/", "-")}`);
+  }
+  await mobilePage.context().close();
+});
+
+test("390px tables on firm, year and breach pages fit the phone", async ({ browser }) => {
+  test.setTimeout(150_000);
+  const mobilePage = await newMobilePage(browser);
+  // These tables fill from live data, so a local build cannot show the fault.
+  for (const route of ["/firms", "/firms/monzo-bank-limited", "/years/2024", "/breaches/principles"]) {
+    await mobilePage.goto(route, { waitUntil: "domcontentloaded" });
+    await expect(mobilePage.locator(".hub-table tbody tr").first(), route).toBeVisible({ timeout: 30_000 });
+    await expect.poll(
+      () => mobilePage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      { message: `${route} is wider than a phone` },
+    ).toBeLessThanOrEqual(0);
   }
   await mobilePage.context().close();
 });
