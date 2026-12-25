@@ -167,6 +167,28 @@ describe("enforcement search SQL", () => {
     expect(queries.some(({ sql }) => sql.includes("candidate_tier"))).toBe(false);
   });
 
+  it("leaves a word alone when it is already part of a stored firm name", async () => {
+    const answer = (stored: boolean) => (sql: string) => {
+      if (sql.includes("AS prefix_specificity")) return [{ firm_individual: "Chae Min Ho", regulator: "FSS", regulator_full_name: "Financial Supervisory Service", country_name: "South Korea" }];
+      return stored && sql.includes("AS stored_word") ? [{ stored_word: "chase" }] : [];
+    };
+    const ask = async () => {
+      let payload: { metadata?: { correction?: { correctedQuery?: string } | null } } | undefined;
+      const req = { method: "GET", query: { q: "Chase", correctionOnly: "1" }, headers: {}, socket: {} };
+      const res = {
+        setHeader: vi.fn(), status() { return this; },
+        json(value: typeof payload) { payload = value; return this; }, end: vi.fn(),
+      };
+      await handler(req as never, res as never);
+      return payload?.metadata?.correction;
+    };
+    mock.queryResponse = answer(false);
+    expect((await ask())?.correctedQuery).toBe("chae");
+    mock.queryResponse = answer(true);
+    expect(await ask()).toBeNull();
+    mock.queryResponse = null;
+  });
+
   it("keeps correctionOnly with low-signal text read-only and metadata-only", async () => {
     let payload: { metadata?: { correctionOnly?: boolean; correction?: unknown } } | undefined;
     const req = { method: "GET", query: { q: "the and", correctionOnly: "1" }, headers: {}, socket: {} };

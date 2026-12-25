@@ -429,6 +429,26 @@ export async function fetchFuzzyCandidatePhrases({
   );
 }
 
+/** The given words that already appear, whole, in a stored firm name. They are spelt correctly. */
+export async function fetchStoredFirmWords(terms: string[]) {
+  const words = [...new Set(terms.map((term) => term.toLowerCase()))].filter((term) => term.length >= 4);
+  if (words.length === 0) return [];
+  const rows = await queryRows<{ stored_word: string }>(
+    `
+      SELECT word AS stored_word
+      FROM unnest($1::text[]) AS word
+      WHERE EXISTS (
+        SELECT 1
+        FROM public.all_regulatory_fines_trusted
+        WHERE position(word IN LOWER(firm_individual)) > 0
+          AND word = ANY(regexp_split_to_array(LOWER(firm_individual), '[^[:alnum:]]+'))
+      )
+    `,
+    [words],
+  );
+  return rows.map((row) => row.stored_word).filter(Boolean);
+}
+
 export async function fetchStrongFirmCandidateSignal({
   regulator,
   countryCode,

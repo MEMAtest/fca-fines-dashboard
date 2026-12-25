@@ -32,6 +32,7 @@ import {
   determineSearchQueryMode,
   recordSearchAnalytics,
   fetchFuzzyCandidatePhrases,
+  fetchStoredFirmWords,
   fetchStrongFirmCandidateSignal,
   buildEmptySearchResponse,
 } from '../server/services/searchSupport.js';
@@ -250,8 +251,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // normalising every stored firm name (about 7 seconds per typo).
       firmCandidateSignal = { strong: false, candidateCount: 0, bestTier: 0 };
       fuzzySuppressedByFirmCandidate = false;
+      // Words already in a firm name stay as typed ("Chase" in "JPMorgan Chase").
       fuzzyCandidatePhrases = hasFuzzyEligibleTerms
-        ? await fetchFuzzyCandidatePhrases(fuzzyFetchArgs)
+        ? (await Promise.all([
+            fetchFuzzyCandidatePhrases(fuzzyFetchArgs),
+            fetchStoredFirmWords(prepared.meaningfulTerms),
+          ])).flat()
         : [];
     } else if (!prepared.isShortFirmLikeQuery && hasFuzzyEligibleTerms) {
       const [firmSignal, fuzzyPhrases] = await Promise.all([
