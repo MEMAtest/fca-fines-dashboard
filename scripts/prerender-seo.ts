@@ -3947,13 +3947,13 @@ async function buildPageMetas(): Promise<PageMeta[]> {
 
     categories.slice(0, 30).forEach((cat: any) => {
       const indexable = cat.fineCount >= MIN_ENTITY_ACTIONS_FOR_INDEX;
-      const title = `${humanize(cat.name)} Enforcement Actions | ${cat.fineCount} actions totalling ${gbp.format(cat.totalAmount)}`;
-      const description = `Explore regulatory enforcement actions tagged ${humanize(cat.name)}. ${cat.fineCount} actions totalling ${gbp.format(cat.totalAmount)} across 2013-2026.`;
+      const title = `${breachLabel(cat.name)} Enforcement Actions | ${cat.fineCount} actions totalling ${gbp.format(cat.totalAmount)}`;
+      const description = `Explore regulatory enforcement actions tagged ${breachLabel(cat.name)}. ${cat.fineCount} actions totalling ${gbp.format(cat.totalAmount)} across 2013-2026.`;
       pages.push({
         path: `/breaches/${cat.slug}`,
         title,
         description,
-        keywords: `${humanize(cat.name)} regulatory fines, ${humanize(cat.name)} enforcement, fines by breach`,
+        keywords: `${breachLabel(cat.name)} regulatory fines, ${breachLabel(cat.name)} enforcement, fines by breach`,
         ogType: "website",
         noindex: !indexable,
         includeInSitemap: indexable,
@@ -3961,7 +3961,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
           title,
           description,
           [
-            { label: "Breach category", value: humanize(cat.name) },
+            { label: "Breach category", value: breachLabel(cat.name) },
             { label: "Tracked actions", value: String(cat.fineCount) },
             { label: "Total amount", value: gbp.format(cat.totalAmount) },
           ],

@@ -5,6 +5,7 @@ import { useSEO } from "../hooks/useSEO.js";
 import type { SectorDetails } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { EvidenceTrigger } from "../components/EvidenceTrigger.js";
+import { formatBreachCategory } from "../utils/labelConversion.js";
 
 const currency = new Intl.NumberFormat("en-GB", {
   style: "currency",
@@ -144,7 +145,7 @@ export function SectorHub() {
                           className="hub-link"
                           to={`/dashboard?year=0&firms=${encodeURIComponent(sector.name)}&breaches=${encodeURIComponent(b.name)}`}
                         >
-                          {b.name}
+                          {formatBreachCategory(b.name)}
                         </Link>
                       </td>
                       <td>{b.fineCount}</td>

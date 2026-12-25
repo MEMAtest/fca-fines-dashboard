@@ -5,17 +5,13 @@ import { useSEO } from "../hooks/useSEO.js";
 import type { BreachDetails } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { EvidenceTrigger } from "../components/EvidenceTrigger.js";
+import { formatBreachCategory } from "../utils/labelConversion.js";
 
 const currency = new Intl.NumberFormat("en-GB", {
   style: "currency",
   currency: "GBP",
   maximumFractionDigits: 0,
 });
-
-function humanize(label: string) {
-  const withSpaces = label.replace(/_/g, " ").toLowerCase();
-  return withSpaces.replace(/\b[a-z]/g, (c) => c.toUpperCase());
-}
 
 export function BreachHub() {
   const { slug } = useParams<{ slug: string }>();
@@ -26,13 +22,13 @@ export function BreachHub() {
 
   useSEO({
     title: category
-      ? `${humanize(category.name)} Enforcement Actions | Cases, Totals and Largest Penalties (2013-2026)`
+      ? `${formatBreachCategory(category.name)} Enforcement Actions | Cases, Totals and Largest Penalties (2013-2026)`
       : "Enforcement Actions by Breach Category",
     description: category
-      ? `Explore regulatory enforcement actions tagged ${humanize(category.name)}. See totals, top firms and the largest penalties, and jump into the dashboard filters.`
+      ? `Explore regulatory enforcement actions tagged ${formatBreachCategory(category.name)}. See totals, top firms and the largest penalties, and jump into the dashboard filters.`
       : "Explore regulatory fines by breach category. Jump into the dashboard with filters applied.",
     keywords: category
-      ? `${humanize(category.name)} regulatory fines, ${humanize(category.name)} enforcement, breach category fines`
+      ? `${formatBreachCategory(category.name)} regulatory fines, ${formatBreachCategory(category.name)} enforcement, breach category fines`
       : "regulatory fines breach category, market abuse fines, AML fines",
     canonicalPath: slug ? `/breaches/${slug}` : "/breaches",
     ogType: "website",
@@ -89,10 +85,10 @@ export function BreachHub() {
     <div className="hub-page">
       <div className="hub-container">
         <header className="hub-hero">
-          <h1>{category ? humanize(category.name) : "Breach Category"}</h1>
+          <h1>{category ? formatBreachCategory(category.name) : "Breach Category"}</h1>
           <p>
             {category
-              ? `A breakdown of regulatory enforcement actions tagged ${humanize(category.name)} across 2013-2026.`
+              ? `A breakdown of regulatory enforcement actions tagged ${formatBreachCategory(category.name)} across 2013-2026.`
               : "Loading breach category..."}
           </p>
           <div className="hub-hero__actions">
@@ -130,7 +126,7 @@ export function BreachHub() {
               <h3>At A Glance</h3>
               <p>
                 Use the dashboard filter to explore timelines, compare years,
-                and export results for {humanize(category.name)} cases.
+                and export results for {formatBreachCategory(category.name)} cases.
               </p>
             </div>
 
