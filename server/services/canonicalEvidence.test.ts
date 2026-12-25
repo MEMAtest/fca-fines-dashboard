@@ -69,7 +69,7 @@ describe("canonical regulatory evidence layer", () => {
 
   it("routes every public analytics query through the canonical view", () => {
     const applicationFiles = [
-      "api/search.ts",
+      "server/services/searchSupport.ts",
       "api/unified/overview.ts",
       "api/unified/search.ts",
       "api/unified/compare.ts",
@@ -181,7 +181,9 @@ describe("canonical regulatory evidence layer", () => {
   });
 
   it("serves the stable public alias as the case ID from public search", () => {
-    const search = fs.readFileSync(path.join(root, "api/search.ts"), "utf8");
+    const search = ["api/search.ts", "server/services/searchSupport.ts"]
+      .map((file) => fs.readFileSync(path.join(root, file), "utf8")).join("\n");
+    expect(search).not.toMatch(/all_regulatory_fines(?!_(?:canonical|trusted))/);
     expect(search).toContain("public_case_id AS canonical_case_id");
     expect(search).not.toMatch(/\n\s*canonical_case_id,\s*\n\s*duplicate_count/);
     const endpointTest = fs.readFileSync(path.join(root, "api/search.test.ts"), "utf8");

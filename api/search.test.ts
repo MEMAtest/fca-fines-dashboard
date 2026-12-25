@@ -147,6 +147,8 @@ describe("enforcement search SQL", () => {
     expect(queries.some(({ sql }) => sql.includes("COUNT(*) OVER() AS total_count"))).toBe(false);
     expect(queries.some(({ sql }) => sql.includes("INSERT INTO public.search_query_analytics"))).toBe(false);
     expect(queries.some(({ sql }) => sql.includes("AS prefix_specificity"))).toBe(true);
+    // The slow exact-firm check must not run: the exact search already found nothing.
+    expect(queries.some(({ sql }) => sql.includes("candidate_tier"))).toBe(false);
   });
 
   it("keeps correctionOnly with low-signal text read-only and metadata-only", async () => {
