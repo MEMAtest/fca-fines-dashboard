@@ -302,9 +302,9 @@ describe('BlogPost Schema - Article Structure', () => {
   let blogPostContent: string;
 
   beforeAll(async () => {
-    const blogPostPath = path.resolve(__dirname, '../../src/pages/BlogPost.tsx');
+    const files = ['BlogPost.tsx', 'articleParts.tsx'].map((file) => path.resolve(__dirname, '../../src/pages', file));
     try {
-      blogPostContent = await fs.readFile(blogPostPath, 'utf-8');
+      blogPostContent = (await Promise.all(files.map((file) => fs.readFile(file, 'utf-8')))).join('\n');
     } catch (e) {
       blogPostContent = '';
     }

@@ -396,7 +396,7 @@ export function buildFcaFineCasePageMeta(
 }
 
 // ---------------------------------------------------------------------------
-// Markdown → HTML renderer (pure regex, mirrors BlogPost.tsx renderMarkdownContent)
+// Markdown → HTML renderer (pure regex, mirrors src/utils/articleMarkdown.tsx renderMarkdownContent)
 // ---------------------------------------------------------------------------
 
 function renderMarkdownToHtml(content: string): string {
@@ -422,6 +422,7 @@ function renderMarkdownToHtml(content: string): string {
       return html;
     })
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/^#### (.+)$/gm, "<h4>$1</h4>")
     .replace(/^## (.+)$/gm, "<h2>$1</h2>")
     .replace(/^### (.+)$/gm, "<h3>$1</h3>")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -433,7 +434,7 @@ function renderMarkdownToHtml(content: string): string {
     .map((block) => block.trim())
     .filter(Boolean)
     .map((block) => {
-      if (/^<(h2|h3|table|ul|ol|div|section)\b/i.test(block)) return block;
+      if (/^<(h2|h3|h4|table|ul|ol|div|section)\b/i.test(block)) return block;
       return `<p>${block.replace(/\n/g, "<br />")}</p>`;
     })
     .join("");

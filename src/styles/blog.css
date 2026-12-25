@@ -1589,6 +1589,10 @@
   border-top: none;
 }
 
+/* Guides quote long web addresses, which must not push the page wider than a phone. */
+.blog-article-content :is(p, li) { overflow-wrap: break-word; }
+.blog-article-content h4 { margin: 1.5rem 0 0.5rem; font-size: 1.05rem; line-height: 1.4; }
+
 .blog-article-content h3 {
   font-size: 1.25rem;
   font-weight: 600;
