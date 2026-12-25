@@ -147,7 +147,23 @@ describe("enforcement search SQL", () => {
     expect(queries.some(({ sql }) => sql.includes("COUNT(*) OVER() AS total_count"))).toBe(false);
     expect(queries.some(({ sql }) => sql.includes("INSERT INTO public.search_query_analytics"))).toBe(false);
     expect(queries.some(({ sql }) => sql.includes("AS prefix_specificity"))).toBe(true);
-    // The slow exact-firm check must not run: the exact search already found nothing.
+  });
+
+  it("skips the slow exact-firm check when a one-word name is mistyped", async () => {
+    queries.length = 0;
+    mock.queryResponse = (sql) => sql.includes("AS prefix_specificity")
+      ? [{ firm_individual: "Barclays Bank plc", regulator: "FCA", regulator_full_name: "Financial Conduct Authority", country_name: "United Kingdom" }]
+      : [];
+    let payload: { metadata?: { correction?: { correctedQuery?: string } } } | undefined;
+    const req = { method: "GET", query: { q: "Barclys", correctionOnly: "1" }, headers: {}, socket: {} };
+    const res = {
+      setHeader: vi.fn(), status() { return this; },
+      json(value: typeof payload) { payload = value; return this; }, end: vi.fn(),
+    };
+
+    await handler(req as never, res as never);
+
+    expect(payload?.metadata?.correction?.correctedQuery).toBe("barclays");
     expect(queries.some(({ sql }) => sql.includes("candidate_tier"))).toBe(false);
   });
 
