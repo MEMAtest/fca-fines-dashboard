@@ -1,3 +1,4 @@
+import { plainText } from "../utils/plainText.js";
 // FAQ data for SEO — consumed by React components and prerender script.
 // NO React/JSX imports here. Each answer is 40-60 words for Google PAA extraction.
 import { REGULATOR_COUNT } from "../constants/site.js";
@@ -459,7 +460,7 @@ export function generateFaqSchema(items: FAQItem[]) {
       name: item.question,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: item.answer,
+        text: plainText(item.answer),
       },
     })),
   };

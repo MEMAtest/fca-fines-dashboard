@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { BlogPost, formatRevisionDate } from "./BlogPost.js";
+import { BlogPost } from "./BlogPost.js";
+import { formatRevisionDate } from "./articleParts.js";
 
 vi.mock("../hooks/useSEO.js", () => ({
   useSEO: vi.fn(),

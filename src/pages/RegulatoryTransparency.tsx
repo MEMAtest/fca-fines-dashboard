@@ -58,7 +58,7 @@ export function RegulatoryTransparency() {
       </section>
       <section className="about-section">
         <h2>Official directory sources</h2>
-        <ul>{REGULATORY_SIGNAL_SOURCE_DIRECTORY_URLS.map((url) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{url} <ExternalLink size={11} /></a></li>)}</ul>
+        <ul>{REGULATORY_SIGNAL_SOURCE_DIRECTORY_URLS.map((url) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: "anywhere" }}>{url} <ExternalLink size={11} /></a></li>)}</ul>
         <p>Research snapshot generated {REGULATORY_SIGNAL_GENERATED_AT.slice(0, 10)}. Download per-country evidence from each country page or the read-only API.</p>
       </section>
     </div>
