@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { Developers } from "./Developers.js";
@@ -18,5 +18,13 @@ describe("Developers", () => {
     expect(screen.queryByText(/no registration/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Veravant/i)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /start with the api/i })).toHaveAttribute("href", "#quickstart");
+    expect(screen.getByRole("link", { name: /discuss a data licence/i })).toHaveAttribute("href", "#access");
+    const audience = screen.getByLabelText("Who will see the data?");
+    expect(audience).toBeRequired();
+    fireEvent.change(audience, { target: { value: "Our customers or partners" } });
+    expect(screen.getByText(/what customers will see/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /email the regactions team/i })).toHaveAttribute("href", expect.stringContaining("mailto:contact@memaconsultants.com"));
+    fireEvent.change(audience, { target: { value: "Our internal team only" } });
+    expect(screen.queryByText(/what customers will see/i)).not.toBeInTheDocument();
   });
 });
