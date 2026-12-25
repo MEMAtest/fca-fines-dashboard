@@ -47,7 +47,7 @@ test("monthly totals fit their cards after fonts load", async ({ page }) => {
   for (const width of [320, 375, 390, 768, 1440]) {
     await page.setViewportSize({width, height: 844});
     expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   }
 });
 

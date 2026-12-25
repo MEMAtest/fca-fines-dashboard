@@ -160,6 +160,7 @@ import type {
   FcaFirmHubDetails,
   FcaEnforcementReport,
 } from "../server/services/hubs.js";
+import { formatBreachCategory } from "../src/utils/labelConversion.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -325,13 +326,20 @@ function fcaCaseLookupKey(
   return `${firm.trim().toLowerCase()}|${String(dateIssued || "").slice(0, 10)}|${Number(amount).toFixed(2)}`;
 }
 
+/** The record stores breach themes as codes ("MARKET_ABUSE"); pages show the words. */
+function breachLabel(raw: string | null | undefined, missing = "Not categorised"): string {
+  const value = raw?.trim();
+  if (!value) return missing;
+  return /^not (classified|categorised)$/i.test(value) ? value : formatBreachCategory(value);
+}
+
 function renderFcaFineCaseBody(
   record: FcaMonetaryCaseSeoRecord,
   indexability = evaluateFcaFineCaseIndexability(record),
 ): string {
   const amount = formatMoney(record.amount, "GBP");
   const date = formatDate(record.dateIssued);
-  const breach = record.breach?.trim() || "Not classified";
+  const breach = breachLabel(record.breach, "Not classified");
   const summary = record.summary?.replace(/\s+/g, " ").trim() || "No additional case summary is recorded.";
   const source = isOfficialFcaUrl(record.sourceUrl)
     ? `<a href="${escapeHtml(record.sourceUrl!)}" rel="noopener">Open the official FCA source</a>`
@@ -368,7 +376,7 @@ export function buildFcaFineCasePageMeta(
       { "@type": "PropertyValue", name: "Regulator", value: "Financial Conduct Authority" },
       { "@type": "PropertyValue", name: "Penalty amount", value: record.amount, unitText: "GBP" },
       { "@type": "PropertyValue", name: "Decision date", value: record.dateIssued },
-      ...(record.breach ? [{ "@type": "PropertyValue", name: "RegActions breach classification", value: record.breach }] : []),
+      ...(record.breach ? [{ "@type": "PropertyValue", name: "RegActions breach classification", value: breachLabel(record.breach) }] : []),
     ],
   }] : [];
 
@@ -580,7 +588,7 @@ function renderRegulatorFinesTable(
       const amount = escapeHtml(
         f.amount > 0 ? formatMoney(f.amount, f.currency || currency) : "—",
       );
-      const breach = escapeHtml(f.breach || "Not categorised");
+      const breach = escapeHtml(breachLabel(f.breach));
       const source =
         f.sourceUrl && /^https?:\/\//i.test(f.sourceUrl)
           ? `<a href="${escapeHtml(f.sourceUrl)}" rel="noopener">Notice</a>`
@@ -804,7 +812,7 @@ function renderFcaYearReport(
         : `<a href="${officialUrl}" rel="noopener">FCA fines page</a>`;
       const casePath = casePaths.get(fcaCaseLookupKey(fine.firm, fine.dateIssued, fine.amount));
       const entity = casePath ? `<a href="${escapeHtml(casePath)}">${escapeHtml(fine.firm)}</a>` : escapeHtml(fine.firm);
-      return `<tr><td>${entity}</td><td>${escapeHtml(fine.dateIssued ? formatDate(fine.dateIssued) : "Date not recorded")}</td><td>${escapeHtml(formatMoney(fine.amount, "GBP"))}</td><td>${escapeHtml(fine.breach || "Not categorised")}</td><td>${source}</td></tr>`;
+      return `<tr><td>${entity}</td><td>${escapeHtml(fine.dateIssued ? formatDate(fine.dateIssued) : "Date not recorded")}</td><td>${escapeHtml(formatMoney(fine.amount, "GBP"))}</td><td>${escapeHtml(breachLabel(fine.breach))}</td><td>${source}</td></tr>`;
     })
     .join("") ?? "";
   const monthlyTable = monthlyRows
@@ -931,7 +939,7 @@ function renderLargestFcaFinesPageBody(
       const casePath = casePaths.get(fcaCaseLookupKey(fine.firm, fine.dateIssued, fine.amount));
       const firmHubPath = `/fca-fines/firms/${normaliseFcaFineFirmSlug(fine.firm)}`;
       const entity = `<a href="${escapeHtml(firmHubPath)}">${escapeHtml(fine.firm)}</a>${casePath ? ` (<a href="${escapeHtml(casePath)}">case</a>)` : ""}`;
-      return `<tr><td>${index + 1}</td><td>${entity}</td><td>${escapeHtml(formatMoney(fine.amount, "GBP"))}</td><td>${year ? escapeHtml(year) : "Not recorded"}</td><td>${escapeHtml(fine.breach || "Not categorised")}</td><td>${source}</td></tr>`;
+      return `<tr><td>${index + 1}</td><td>${entity}</td><td>${escapeHtml(formatMoney(fine.amount, "GBP"))}</td><td>${year ? escapeHtml(year) : "Not recorded"}</td><td>${escapeHtml(breachLabel(fine.breach))}</td><td>${source}</td></tr>`;
     })
     .join("");
   const table = rows
@@ -942,9 +950,9 @@ function renderLargestFcaFinesPageBody(
     .map((fine, index) => {
       const dateText = fine.dateIssued ? formatDate(fine.dateIssued) : null;
       const yearText = fine.dateIssued ? fine.dateIssued.slice(0, 4) : null;
-      const breachText = fine.breach ? ` for ${fine.breach.toLowerCase()}` : "";
+      const breachText = fine.breach ? ` Breach theme: ${breachLabel(fine.breach)}.` : "";
       const when = dateText ? ` on ${dateText}` : yearText ? ` in ${yearText}` : "";
-      return `<h3>${index + 1}. ${escapeHtml(fine.firm)} — ${escapeHtml(formatMoney(fine.amount, "GBP"))}</h3><p>${escapeHtml(`The FCA fined ${fine.firm} ${formatMoney(fine.amount, "GBP")}${when}${breachText}.`)}</p>`;
+      return `<h3>${index + 1}. ${escapeHtml(fine.firm)} — ${escapeHtml(formatMoney(fine.amount, "GBP"))}</h3><p>${escapeHtml(`The FCA fined ${fine.firm} ${formatMoney(fine.amount, "GBP")}${when}.${breachText}`)}</p>`;
     })
     .join("");
   const mostFinedHtml = mostFinedFirm && mostFinedFirm.totalAmount > 0
@@ -1034,7 +1042,7 @@ function renderStateOfFcaEnforcementBody(
   const breachRows = report.breachBreakdown
     .map(
       (row) =>
-        `<tr><td>${escapeHtml(row.name)}</td><td>${row.count.toLocaleString("en-GB")}</td><td>${escapeHtml(formatMoney(row.totalAmount, "GBP"))}</td><td>${escapeHtml(formatMoney(row.averageAmount, "GBP"))}</td><td>${(row.shareOfTotal * 100).toFixed(1)}%</td></tr>`,
+        `<tr><td>${escapeHtml(breachLabel(row.name))}</td><td>${row.count.toLocaleString("en-GB")}</td><td>${escapeHtml(formatMoney(row.totalAmount, "GBP"))}</td><td>${escapeHtml(formatMoney(row.averageAmount, "GBP"))}</td><td>${(row.shareOfTotal * 100).toFixed(1)}%</td></tr>`,
     )
     .join("");
   const breachTable = breachRows
@@ -1069,7 +1077,7 @@ function renderStateOfFcaEnforcementBody(
   }
   if (report.breachBreakdown[0]) {
     narrativeParts.push(
-      `<p>${escapeHtml(`By disclosed value, ${report.breachBreakdown[0].name.toLowerCase()} is the largest breach theme in the FCA's enforcement record, accounting for ${formatMoney(report.breachBreakdown[0].totalAmount, "GBP")} across ${report.breachBreakdown[0].count.toLocaleString("en-GB")} penalties.`)}</p>`,
+      `<p>${escapeHtml(`By disclosed value, ${breachLabel(report.breachBreakdown[0].name)} is the largest breach theme in the FCA's enforcement record, accounting for ${formatMoney(report.breachBreakdown[0].totalAmount, "GBP")} across ${report.breachBreakdown[0].count.toLocaleString("en-GB")} penalties.`)}</p>`,
     );
   }
   if (report.averageFine > 0) {
@@ -1143,13 +1151,13 @@ function renderFcaFirmHubBody(firm: FcaFirmHubDetails, currentYear: number): str
       const reviewNote = fine.qualifiesForTotal
         ? ""
         : ' <span class="hub-fines-review-note">(amount under review — excluded from totals)</span>';
-      return `<tr><td><a href="${escapeHtml(fine.casePath)}">${escapeHtml(formatDate(fine.dateIssued ?? ""))}</a></td><td>${escapeHtml(formatMoney(fine.amount, "GBP"))}${reviewNote}</td><td>${escapeHtml(fine.breach || "Not classified")}</td><td>${source}</td></tr>`;
+      return `<tr><td><a href="${escapeHtml(fine.casePath)}">${escapeHtml(formatDate(fine.dateIssued ?? ""))}</a></td><td>${escapeHtml(formatMoney(fine.amount, "GBP"))}${reviewNote}</td><td>${escapeHtml(breachLabel(fine.breach, "Not classified"))}</td><td>${source}</td></tr>`;
     })
     .join("");
   const finesTable = `<h2>All FCA fines for ${name}</h2><table class="hub-fines-table"><thead><tr><th>Date</th><th>Amount</th><th>Breach category</th><th>Source</th></tr></thead><tbody>${fineRows}</tbody></table><p>Amounts are normalised to GBP. Penalties still being checked are listed but excluded from the totals above.</p>`;
 
   const breachRows = firm.breachBreakdown
-    .map((b) => `<tr><td>${escapeHtml(b.name)}</td><td>${b.count.toLocaleString("en-GB")}</td><td>${escapeHtml(formatMoney(b.totalAmount, "GBP"))}</td></tr>`)
+    .map((b) => `<tr><td>${escapeHtml(breachLabel(b.name))}</td><td>${b.count.toLocaleString("en-GB")}</td><td>${escapeHtml(formatMoney(b.totalAmount, "GBP"))}</td></tr>`)
     .join("");
   const breachTable = breachRows
     ? `<h2>Breach breakdown</h2><table><thead><tr><th>Breach category</th><th>Penalties</th><th>Total</th></tr></thead><tbody>${breachRows}</tbody></table>`

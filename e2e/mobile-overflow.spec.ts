@@ -40,6 +40,10 @@ const ROUTES = [
   ["board pack", "/board-pack"],
   ["topics", "/topics"],
   ["about", "/about"],
+  ["firms", "/firms"],
+  ["firm page", "/firms/monzo-bank-limited"],
+  ["year", "/years/2024"],
+  ["breach", "/breaches/principles"],
 ] as const;
 
 /** 320 = iPhone SE, 375 = iPhone mini, 390 = iPhone 14/15, 768 = tablet. */
