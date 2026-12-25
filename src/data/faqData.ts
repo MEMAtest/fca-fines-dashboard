@@ -119,7 +119,7 @@ export const faqItems: FAQItem[] = [
   // ── Americas Regulators ────────────────────────────────────────────────────
   {
     question: 'How does the SEC\'s enforcement approach differ from the FCA?',
-    answer: 'The SEC (US) brings civil cases only and refers criminal matters to the Department of Justice. Its largest penalties run to hundreds of millions of dollars. The FCA (UK) can bring civil, regulatory and criminal cases itself, and gives a 30% discount to firms that settle early. SEC cases more often go through the courts, while most FCA cases settle.',
+    answer: 'The SEC (US) brings civil cases only and refers criminal matters to the Department of Justice. Its largest penalties have passed US$1 billion. The FCA (UK) can bring civil, regulatory and criminal cases itself, and gives a 30% discount to firms that settle early. SEC cases more often go through the courts, while most FCA cases settle.',
     category: 'Americas Regulators',
     slug: 'sec-vs-fca-enforcement',
   },
@@ -163,7 +163,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'Can the FCA fine individuals?',
-    answer: 'Yes. Individual fines range from a few thousand pounds to £76 million, the amount imposed on Stewart Ford in 2019 over Keydata. Most are far smaller, and half of those since 2016 are £100,000 or less. Under the Senior Managers and Certification Regime, senior managers can be held personally accountable, and the FCA can also ban people from financial services.',
+    answer: 'Yes. Individual fines range from a few hundred pounds, usually set by a court, to £76 million, the amount imposed on Stewart Ford in 2019 over Keydata. Most are far smaller, and half of those since 2016 are £100,000 or less. Under the Senior Managers and Certification Regime, senior managers can be held personally accountable, and the FCA can also ban people from financial services.',
     category: 'How FCA Works',
     slug: 'can-fca-fine-individuals',
     relatedArticle: 'fca-fines-individuals-personal-accountability',

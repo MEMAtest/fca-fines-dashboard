@@ -163,7 +163,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Find shared firms (firms fined by multiple selected regulators)
     const sharedFirmsQuery = await sql.unsafe(`
       SELECT
-        firm_individual,
+        MAX(firm_individual) AS firm_individual,
         ARRAY_AGG(DISTINCT regulator ORDER BY regulator) as regulators,
         COUNT(DISTINCT regulator) as regulator_count,
         COUNT(*) as total_fines,
@@ -171,7 +171,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       FROM public.all_regulatory_fines_trusted
       WHERE regulator = ANY($1) ${yearFilter}
         AND firm_category IS DISTINCT FROM 'Unnamed party'
-      GROUP BY firm_individual
+      GROUP BY lower(trim(firm_individual))
       HAVING COUNT(DISTINCT regulator) > 1
       ORDER BY total_amount DESC
       LIMIT 10

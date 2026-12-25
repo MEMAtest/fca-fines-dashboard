@@ -364,7 +364,7 @@ Use search for deeper case analysis, digest subscriptions for recurring monitori
     content: `
 ## FCA Fines Database Guide
 
-**The FCA fines database contains all Financial Conduct Authority penalties issued since 2013 — over 350 enforcement actions totalling £4.9 billion.** Users can search by firm name, filter by year, breach category, or penalty amount, and export data for compliance reporting. This guide explains how compliance professionals and risk managers can search and analyse FCA enforcement data effectively.
+**The FCA fines database contains all Financial Conduct Authority penalties issued since 2013 — more than 330 fines totalling £4.9 billion.** Users can search by firm name, filter by year, breach category, or penalty amount, and export data for compliance reporting. This guide explains how compliance professionals and risk managers can search and analyse FCA enforcement data effectively.
 
 ## What is the FCA Fines Database?
 

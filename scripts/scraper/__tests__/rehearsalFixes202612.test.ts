@@ -5,6 +5,11 @@ import { breachCategoriesFor } from "../scrapeFcaFines.js";
 import { looksLikeCmvmParty } from "../scrapeCmvm.js";
 import { parseFtnoDetailHtml, parseFtnoListingHtml } from "../scrapeFtno.js";
 import { extractAmounts } from "../../lib/articleQuality.js";
+import { deriveAssessmentDecision, hashSourceContent } from "../../check-regulatory-source-evidence.js";
+import { BLOG_ARTICLE_INDEX as blogArticleIndex } from "../../../src/data/blogArticleIndex.js";
+import { topicClusters } from "../../../src/data/topicClusters.js";
+import { yearlyArticleData } from "../../../src/data/yearlyArticleData.js";
+import { fcaChartData } from "../../../src/data/fcaChartData.js";
 import { dropRepeatedSentences } from "../../lib/editorialSections.js";
 
 const row = (id: string, firm: string, amount: number, date: string) => ({ id, firm, amount, date });
@@ -36,7 +41,8 @@ describe("FCA fines published in two places", () => {
   });
 
   it("leaves copies the view already merges, so their page address does not change", () => {
-    expect(planFcaDuplicateNotices([row("n", "TSB Bank plc", 10_910_500, "2024-10-09")], table)).toEqual([]);
+    const page = (id: string) => ({ ...row(id, "TSB Bank plc", 10_910_500, "2024-10-09"), url: "https://www.fca.org.uk/tsb" });
+    expect(planFcaDuplicateNotices([page("n")], [page("t")])).toEqual([]);
   });
 
   it("leaves an unclear match alone", () => {
@@ -60,6 +66,23 @@ describe("FCA themes", () => {
     const source = readFileSync("scripts/scraper/scrapeFcaFines.ts", "utf8");
     expect(source).toContain("sql.json(record.breachCategories)");
     expect(source).not.toContain("JSON.stringify(record.breachCategories)");
+  });
+});
+
+describe("source page changes", () => {
+  const page = (nonce: string, words: string) =>
+    hashSourceContent(Buffer.from(`<html><head><script type="${nonce}">x</script></head><body><main><p>${words}</p><script>${nonce}</script></main></body></html>`), "text/html; charset=UTF-8")!;
+  const candidate = (hash: string) => ({ last_successful_content_hash: hash, last_verified_at: null, consecutive_failures: 0, first_failure_at: null, review_status: "clear" as const });
+  const result = (contentHash: string) => ({ status: "verified_detail" as const, resolvedUrl: "https://www.fca.org.uk/x", httpStatus: 200, officialDomainMatch: true, contentHash, errorMessage: null });
+
+  it("ignores page code that changes on every load, and still notices new words", () => {
+    expect(page("aaa", "Fined £1m")).toBe(page("bbb", "Fined £1m"));
+    expect(deriveAssessmentDecision(candidate(page("a", "Fined £1m")), result(page("b", "Fined £1m"))).reviewStatus).toBe("clear");
+    expect(deriveAssessmentDecision(candidate(page("a", "Fined £1m")), result(page("b", "Fined £2m"))).reviewStatus).toBe("needs_review");
+  });
+
+  it("does not compare a new fingerprint with an old raw one", () => {
+    expect(deriveAssessmentDecision(candidate("a".repeat(64)), result(page("b", "Fined £1m"))).reviewStatus).toBe("clear");
   });
 });
 
@@ -99,5 +122,59 @@ describe("article checks", () => {
     expect(result.split(stock)).toHaveLength(2);
     expect(result).toContain("| a | b |\n| a | b |");
     expect(result).toContain("## Two\n\nSecond point.");
+  });
+});
+
+describe("review findings", () => {
+  const row = (over: Partial<Parameters<typeof planFcaDuplicateNotices>[0][number]>) => ({ id: "n", firm: "Acme Ltd", amount: 100, date: "2024-01-01", url: "https://www.fca.org.uk/a", ...over });
+
+  it("drops a copy with identical details when it sits on a different page", () => {
+    expect(planFcaDuplicateNotices([row({ url: "https://www.fca.org.uk/b" })], [row({ id: "t" })])).toHaveLength(1);
+    expect(planFcaDuplicateNotices([row({ url: "http://fca.org.uk/a/" })], [row({ id: "t" })])).toHaveLength(0);
+  });
+
+  it("keeps Bank of Scotland apart from The Royal Bank of Scotland", () => {
+    expect(sameParty("Bank of Scotland plc", "The Royal Bank of Scotland plc")).toBe(false);
+    expect(sameParty("TSB", "TSB Bank plc")).toBe(true);
+    expect(sameParty("Neil Dwane", "Neil Sedgwick Dwane")).toBe(true);
+  });
+
+  it("only links topic pages and the insights page to published articles", () => {
+    const published = new Set(blogArticleIndex.map((article) => article.slug));
+    const linked = topicClusters.flatMap((cluster) => [
+      ...cluster.primaryArticles.map((article) => article.slug),
+      ...[...cluster.supportingLinks, ...cluster.nextActions].flatMap((link) => link.href.match(/^\/blog\/([a-z0-9-]+)/)?.[1] ?? []),
+    ]);
+    linked.push(...[...readFileSync("src/pages/Blog.tsx", "utf8").matchAll(/"\/blog\/([a-z0-9-]+)"/g)].map((match) => match[1]));
+    expect(linked.length).toBeGreaterThan(20);
+    expect(linked.filter((slug) => !published.has(slug))).toEqual([]);
+  });
+});
+
+describe("article charts", () => {
+  const near = (left: number, right: number) => Math.abs(left - right) / right < 0.006;
+
+  it("agree with the yearly reviews beside them", () => {
+    for (const article of yearlyArticleData) {
+      const facts = fcaChartData.yearly[String(article.year) as keyof typeof fcaChartData.yearly];
+      const text = `${article.excerpt} ${article.executiveSummary}`;
+      const amounts = [...text.matchAll(/£([\d.]+)\s?(bn|billion|m|million)/g)].map((match) => Number(match[1]) * (match[2].startsWith("b") ? 1e9 : 1e6));
+      if (article.year !== 2016) expect(amounts.some((amount) => near(amount, facts.totalAmount)), `${article.year} total`).toBe(true);
+      const count = text.match(/across (?:just )?(\d+) fines/)?.[1] ?? text.match(/(\d+) fines totalling/)?.[1];
+      if (count) expect(Number(count), `${article.year} count`).toBe(facts.totalFines);
+    }
+  });
+
+  it("rank the cases the old hand-typed charts missed", () => {
+    expect(fcaChartData.largest).toHaveLength(20);
+    expect(fcaChartData.largest.some((row) => row.firm.startsWith("National Westminster"))).toBe(true);
+    expect(fcaChartData.peopleLargest[0]).toMatchObject({ firm: "Stewart Owen Ford", amount: 76_000_000 });
+  });
+
+  it("add up month by month", () => {
+    for (const facts of Object.values(fcaChartData.yearly)) {
+      expect(facts.monthlyData.reduce((sum, row) => sum + row.count, 0)).toBe(facts.totalFines);
+      expect(facts.breachData.reduce((sum, row) => sum + row.count, 0)).toBe(facts.totalFines);
+    }
   });
 });

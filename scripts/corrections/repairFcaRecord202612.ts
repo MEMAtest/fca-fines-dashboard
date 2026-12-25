@@ -6,6 +6,9 @@
  *  2. Fines counted twice are suppressed: matching pairs automatically, and four that only a person can
  *     match (a group press release, a shortened name, an anonymous warning notice).
  *
+ *  3. Web pages marked "content changed" are cleared. The checker compared raw page code, which changes on
+ *     every load, so the mark meant nothing and kept sound cases out of search. PDF marks are left alone.
+ *
  *   npx tsx scripts/corrections/repairFcaRecord202612.ts [--apply]
  */
 import postgres from 'postgres';
@@ -60,11 +63,22 @@ async function main() {
           VALUES (${item.id}, 'FCA', ${item.reason}, ${keeper.id}) ON CONFLICT (source_row_id) DO NOTHING`;
       }
     }
+    const falseChanges = await sql`
+      SELECT regulator, count(*)::int AS pages FROM regulatory_source_assessments
+      WHERE review_status = 'needs_review' AND source_status = 'verified_detail'
+        AND review_reason = 'Official source content changed since the last successful verification'
+      GROUP BY regulator ORDER BY pages DESC`;
+    if (apply) {
+      await sql`
+        UPDATE regulatory_source_assessments SET review_status = 'clear', review_reason = NULL, updated_at = now()
+        WHERE review_status = 'needs_review' AND source_status = 'verified_detail'
+          AND review_reason = 'Official source content changed since the last successful verification'`;
+    }
     if (apply) {
       await refreshAllFinesSerialised(sql);
       await sql`SELECT refresh_fca_fine_trends()`;
     }
-    console.log(JSON.stringify({ mode: apply ? 'apply' : 'dry-run', rows: rows.length, relisted, retagged, automatic, reviewed }, null, 1));
+    console.log(JSON.stringify({ mode: apply ? 'apply' : 'dry-run', rows: rows.length, relisted, retagged, automatic, reviewed, falseChanges }, null, 1));
   } finally {
     await sql.end();
   }

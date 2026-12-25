@@ -216,24 +216,14 @@ export const topicClusters: TopicCluster[] = [
     ],
     primaryArticles: [
       {
-        title: "Global AML Enforcement Comparison 2026",
-        slug: "global-aml-enforcement-comparison-2026",
-        role: "Cross-regulator benchmark",
+        title: "FCA Fines on Banks",
+        slug: "fca-fines-banks-complete-list",
+        role: "Bank fines in one list",
       },
       {
         title: "FCA AML Fines: Anti-Money Laundering Enforcement Guide",
         slug: "fca-aml-fines-anti-money-laundering",
         role: "UK financial-crime guide",
-      },
-      {
-        title: "Board Guide: What Global AML Enforcement Data Tells You About Your Controls",
-        slug: "board-guide-aml-controls-global-enforcement",
-        role: "Board control lens",
-      },
-      {
-        title: "FCA Payments Enforcement: Why It's Permissions, Not Fines",
-        slug: "payments-firms-fca-aml-enforcement",
-        role: "Payments and AML perimeter",
       },
     ],
     supportingLinks: [
@@ -366,16 +356,6 @@ export const topicClusters: TopicCluster[] = [
     ],
     primaryArticles: [
       {
-        title: "Market Abuse Enforcement: Global Regulator Comparison",
-        slug: "market-abuse-enforcement-global-comparison",
-        role: "Core comparison",
-      },
-      {
-        title: "FCA vs SEC Enforcement: 5 Differences That Actually Matter",
-        slug: "fca-vs-sec-enforcement-differences",
-        role: "UK-US regulator comparison",
-      },
-      {
         title: "FCA Fines March 2026: Market Disclosure and Controls",
         slug: "fca-fines-march-2026",
         role: "Recent market disclosure case study",
@@ -440,16 +420,6 @@ export const topicClusters: TopicCluster[] = [
       "Which issue would need external advisory support if a regulator asked for evidence tomorrow?",
     ],
     primaryArticles: [
-      {
-        title: "Board Guide: Senior Manager Accountability Across 10 Regulators",
-        slug: "board-guide-governance-accountability-enforcement",
-        role: "Governance anchor",
-      },
-      {
-        title: "Board Guide: What Global AML Enforcement Data Tells You About Your Controls",
-        slug: "board-guide-aml-controls-global-enforcement",
-        role: "Control-evidence example",
-      },
       {
         title: "FCA Fines for Individuals: Personal Accountability",
         slug: "fca-fines-individuals-personal-accountability",

@@ -119,7 +119,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Cross-border analysis (firms fined by multiple public regulators)
     const crossBorderFirms = await sql.unsafe(`
       SELECT
-        firm_individual,
+        MAX(firm_individual) AS firm_individual,
         ARRAY_AGG(DISTINCT regulator) as regulators,
         COUNT(DISTINCT regulator) as regulator_count,
         COUNT(*) as total_fines,
@@ -128,7 +128,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       WHERE regulator IN (${PUBLIC_REGULATOR_CODES.map(r => `'${r}'`).join(', ')})
       AND firm_category IS DISTINCT FROM 'Unnamed party'
       ${year ? `AND year_issued = ${parseInt(year)}` : ''}
-      GROUP BY firm_individual
+      GROUP BY lower(trim(firm_individual))
       HAVING COUNT(DISTINCT regulator) > 1
       ORDER BY total_amount DESC
       LIMIT 10
