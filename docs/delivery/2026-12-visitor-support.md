@@ -149,3 +149,24 @@ Older duplicate rows are now kept in line with the corrected record, so the site
 - **Database firewall.** The script that refreshes GitHub's addresses had lost its quotes, and could not find `ipset` when run by cron. It is rewritten: 5,790 ranges are live, from 4,737. It replaces the live list only with a complete new one. The next full regulator run had no database timeouts.
 - **Weekly Search Console report.** The key was replaced and the report ran.
 - **CVM (Brazil, #516).** Each step of a case was stored as another sanction. A case is now updated in place, and 75 rows left from earlier steps were moved to the archive table `eu_fines_retired_entity_names`.
+
+## Full live rehearsal, 25 December 2026 (#518, #519, #520)
+
+Every sitemap address, 54 pages at desktop and phone size, the visitor journeys, and a real sign-up from form to unsubscribe were run on the live site.
+
+| Found | Fixed |
+| --- | --- |
+| 12 FCA cases were stored twice; nine added about £78.7m to the total | Duplicates hidden, old addresses forward. The FCA record is 331 fines, £4,917,569,145.40, and matches the FCA's yearly totals. |
+| Yearly reviews 2013 to 2025 and article charts carried wrong hand-typed figures | Corrected; charts are generated from the record |
+| Theme filters missed FCA cases because themes were saved as text | All rows and the scraper now store lists |
+| 152 sound FCA case pages were hidden from search engines | Page check compares readable text, so they are listed again (804 to 914 sitemap addresses) |
+| Norway and Portugal feeds failing | Both ran on 25 December: Norway 42 read and 5 new; Portugal 6 read. 12 Portuguese pages that were not sanctions are hidden. |
+| A mistyped search took about 10 seconds | Under 3 seconds; the suggestion itself takes about half a second |
+| 154 pages were wider than a phone | Tables fit; the live acceptance run now measures them |
+| Codes such as MARKET_ABUSE were shown on 153 saved pages | Words are shown |
+
+**One mistake during the work.** A bundled repair script set off the FCA scraper's own start code, so an intended dry run re-saved 45 FCA fines. A comparison with the backup taken just before found no row or amount changed; planned theme corrections arrived early. Run repair scripts from source, never bundled.
+
+**Still failing on 25 December.** Refusing or challenging automated visits: ICO, TWFSC, AUSTRAC, OJK, FMANZ. Timing out: SPK. Not run since September because their sites challenge automated visits: FINRA, MFSA.
+
+Backup of the changed fields: `/root/regactions-repair-20261225/before.json` on the database server. Hidden rows are listed in `regulatory_case_suppressions` and can be restored by deleting the entry.
