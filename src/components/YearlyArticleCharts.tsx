@@ -6,37 +6,13 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
-  PieChart,
-  Pie,
-  Cell,
   Legend,
   ComposedChart,
   Line,
   Area,
 } from "recharts";
 import { fcaChartData } from "../data/fcaChartData.js";
-import { formatCurrency } from "./chartKit.js";
-
-// Color palette for charts
-const COLORS = [
-  "#0FA77D",
-  "#6366F1",
-  "#F59E0B",
-  "#EC4899",
-  "#8B5CF6",
-  "#10B981",
-  "#F97316",
-  "#06B6D4",
-];
-
-function renderCategoryPercentLabel(props: {
-  payload?: { category?: string };
-  percent?: number;
-}) {
-  const category = props.payload?.category ?? "Other";
-  const percent = props.percent ?? 0;
-  return `${category.split("/")[0].trim()} (${(percent * 100).toFixed(0)}%)`;
-}
+import { AmountBars, formatCurrency } from "./chartKit.js";
 
 /** One year of FCA fines, taken from the generated record file. */
 export interface YearlyData {
@@ -116,7 +92,7 @@ export function MonthlyFinesChart({ data, year }: MonthlyChartProps) {
   );
 }
 
-// Breach Category Pie Chart
+// Amount fined under each main theme
 interface BreachChartProps {
   data: Array<{ category: string; amount: number; count: number }>;
   year: number;
@@ -124,58 +100,15 @@ interface BreachChartProps {
 
 export function BreachCategoryChart({ data, year }: BreachChartProps) {
   const total = data.reduce((sum, item) => sum + item.amount, 0);
-
+  const count = data.reduce((sum, item) => sum + item.count, 0);
   return (
-    <div className="yearly-chart">
-      <h4 className="yearly-chart-title">Fines by Main Theme - {year}</h4>
-      <ResponsiveContainer width="100%" height={280}>
-        <PieChart>
-          <Pie
-            data={data}
-            dataKey="amount"
-            nameKey="category"
-            cx="50%"
-            cy="50%"
-            outerRadius={90}
-            innerRadius={50}
-            label={renderCategoryPercentLabel}
-            labelLine={{ stroke: "#94a3b8", strokeWidth: 1 }}
-          >
-            {data.map((_, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={COLORS[index % COLORS.length]}
-              />
-            ))}
-          </Pie>
-          <Tooltip
-            contentStyle={{
-              background: "#1F2937",
-              border: "none",
-              borderRadius: "8px",
-              color: "#fff",
-            }}
-            formatter={(value: number) => [
-              formatCurrency(value),
-              "Total Fines",
-            ]}
-          />
-          <Legend
-            verticalAlign="bottom"
-            height={36}
-            formatter={(value) => (
-              <span style={{ color: "#6B7280", fontSize: "12px" }}>
-                {value}
-              </span>
-            )}
-          />
-        </PieChart>
-      </ResponsiveContainer>
-      <p className="yearly-chart-caption">
-        Total: {formatCurrency(total)} across{" "}
-        {data.reduce((sum, item) => sum + item.count, 0)} fines. Each fine is counted under its main theme.
-      </p>
-    </div>
+    <AmountBars
+      title={`Fines by Main Theme - ${year}`}
+      wide={false}
+      color="#0FA77D"
+      rows={data.map((item) => ({ label: item.category, amount: item.amount, note: `${item.count} ${item.count === 1 ? "fine" : "fines"}` }))}
+      caption={`Total: ${formatCurrency(total)} across ${count} fines. Each fine is counted under its main theme.`}
+    />
   );
 }
 

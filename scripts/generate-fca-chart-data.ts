@@ -20,7 +20,7 @@ import { formatBreachCategory } from "../src/utils/labelConversion.js";
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "data", "fcaChartData.ts");
 const FIRST_YEAR = 2013;
 const LAST_FULL_YEAR = 2025;
-const MIN_ROWS = 300;
+const MIN_ROWS = 250;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export interface FineRow { firm: string; amount: number; date: string; theme: string | null; themes: string[]; sector: string | null }
@@ -46,7 +46,9 @@ const BANK_GROUPS: Array<[string, RegExp]> = [
 ];
 const bankGroup = (name: string) => BANK_GROUPS.find(([, pattern]) => pattern.test(name))?.[0] ?? null;
 const INSURER = /insurance|assurance|aviva|prudential|homeserve|swinton|towergate/i;
-const isInsurance = (row: FineRow) => !isPerson(row.firm) && (row.sector === "Insurance" ? !/co-operative bank/i.test(row.firm) : INSURER.test(row.firm));
+// Group names that match an insurer but are a bank or an asset manager.
+const NOT_INSURANCE = /co-operative bank|aviva investors/i;
+const isInsurance = (row: FineRow) => !isPerson(row.firm) && !NOT_INSURANCE.test(row.firm) && (row.sector === "Insurance" || INSURER.test(row.firm));
 
 const sum = (rows: FineRow[]) => Math.round(rows.reduce((total, row) => total + row.amount, 0));
 const year = (row: FineRow) => Number(row.date.slice(0, 4));

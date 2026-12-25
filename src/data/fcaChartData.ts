@@ -2490,12 +2490,6 @@ export const fcaChartData = {
    "breach": "Conduct"
   },
   {
-   "firm": "Aviva Investors Global Services Limited",
-   "amount": 17607000,
-   "year": 2015,
-   "breach": "Principles"
-  },
-  {
    "firm": "The Prudential Assurance Company Limited",
    "amount": 16000000,
    "year": 2013,
@@ -2518,6 +2512,12 @@ export const fcaChartData = {
    "amount": 8246800,
    "year": 2016,
    "breach": "Systems & Controls"
+  },
+  {
+   "firm": "JLT Specialty Limited",
+   "amount": 7881700,
+   "year": 2022,
+   "breach": "AML"
   }
  ],
  "insuranceByYear": [
@@ -2533,8 +2533,8 @@ export const fcaChartData = {
   },
   {
    "year": "2015",
-   "amount": 17607000,
-   "count": 1
+   "amount": 0,
+   "count": 0
   },
   {
    "year": "2016",

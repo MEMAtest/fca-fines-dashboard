@@ -11,9 +11,9 @@ export const yearlyArticleData: YearlyArticleSource[] = [
     seoTitle: "FCA Fines 2025 | Complete Annual Enforcement Analysis",
     excerpt:
       "FCA fines in 2025: £124.2m across 23 fines, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m for financial crime control failings.",
-    executiveSummary: `The Financial Conduct Authority imposed 23 fines totalling £124.2 million in 2025, down from £176 million in 2024. Financial crime controls accounted for most of that value.
+    executiveSummary: `The Financial Conduct Authority imposed 23 fines totalling £124.2 million in 2025, down from £176 million in 2024. The three largest, £104.5 million together, all concerned financial crime controls.
 
-The largest fine was Nationwide Building Society's £44.1 million in December, followed by Barclays Bank's £39.3 million and Monzo Bank's £21.1 million, both in July. All three concerned weaknesses in financial crime controls. The London Metal Exchange was fined £9.2 million in March.`,
+The largest fine was Nationwide Building Society's £44.1 million in December, followed by Barclays Bank's £39.3 million and Monzo Bank's £21.1 million, both in July. The London Metal Exchange was fined £9.2 million in March.`,
     regulatoryContext: `The Consumer Duty had applied to open products since July 2023 and to closed products since July 2024, so 2025 was the first full calendar year in which it covered both.
 
 The transition period for the UK operational resilience rules ended in March 2025. From then, firms in scope were expected to remain within the impact tolerances they had set for their important business services.
@@ -384,7 +384,7 @@ The transaction reporting theme would evolve as MiFID II approached, with new re
     title: "FCA Fines 2016: Annual Enforcement Review & Analysis",
     seoTitle: "FCA Fines 2016 | Complete Annual Enforcement Analysis",
     excerpt:
-      "Quietest enforcement year: £22m total fines. Post-FX scandal consolidation. Consumer protection focus emerges.",
+      "Quietest enforcement year: £22m on the FCA's own total. Post-FX scandal consolidation. Consumer protection focus emerges.",
     executiveSummary: `2016 was the quietest enforcement year since the FCA's establishment, with fines of approximately £22 million on the FCA's own published total. The figures on this page come to £35.3 million because they also count a further £13.1 million penalty on Shay Reches. This dramatic reduction from the £905 million of 2015 reflected the conclusion of the major FX and benchmark manipulation cases rather than reduced regulatory intensity.
 
 The year marked a transitional period as the FCA recalibrated its enforcement approach, with increased emphasis on proactive supervision and early intervention alongside traditional enforcement activity.`,
@@ -426,7 +426,7 @@ The SM&CR bedding-in period would eventually produce individual accountability c
     title: "FCA Fines 2015: Annual Enforcement Review & Analysis",
     seoTitle: "FCA Fines 2015 | Complete Annual Enforcement Analysis",
     excerpt:
-      "Record year: £905m total fines. Barclays £284m FX manipulation fine - largest ever. PPI enforcement intensifies.",
+      "Second-highest year on record: £905m total fines. Barclays £284m FX manipulation fine - largest ever. PPI enforcement intensifies.",
     executiveSummary: `2015 delivered the second-highest annual fine total in FCA history (approximately £905 million across 40 fines), driven by the continuation and conclusion of FX manipulation cases. In May, Barclays Bank received the largest fine the FCA had ever imposed, £284.4 million for failing to control its foreign exchange business.
 
 Alongside wholesale market enforcement, 2015 saw significant retail conduct cases, including Lloyds Banking Group's £117.4 million fine for PPI complaint handling failures - demonstrating the FCA's breadth across both institutional and consumer-facing misconduct.`,

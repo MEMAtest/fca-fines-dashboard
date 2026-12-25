@@ -13,6 +13,8 @@ import {
 export const CHECKER_VERSION = "source-check-v3";
 // FCA pages carry over 120 KB of code before their first word.
 const MAX_HASH_BYTES = 512 * 1024;
+// PDFs keep the original window, so their stored fingerprints still compare like with like.
+const FILE_HASH_BYTES = 64 * 1024;
 const REQUEST_TIMEOUT_MS = 10_000;
 
 export interface SourceCandidate {
@@ -187,7 +189,7 @@ const isTextHash = (hash: string) => hash.startsWith(TEXT_HASH_PREFIX);
  */
 export function hashSourceContent(content: Buffer, contentType: string) {
   const digest = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
-  if (!/html/i.test(contentType)) return digest(content);
+  if (!/html/i.test(contentType)) return digest(content.subarray(0, FILE_HASH_BYTES));
   const $ = cheerio.load(content.toString("utf8"));
   $("script, style, noscript, template, nav, header, footer, form, iframe").remove();
   const root = $("main").length > 0 ? $("main") : $("body");

@@ -6,7 +6,7 @@ import { BreachCategoryChart, MonthlyFinesChart, yearlyFCAData } from "./YearlyA
 
 const SOURCE = "Source: RegActions record of FCA fines";
 type Fine = { firm: string; amount: number; year: number; breach: string };
-const bars = (rows: Fine[]): AmountBar[] => rows.map((row) => ({ label: row.firm, amount: row.amount, note: `${row.breach}, ${row.year}` }));
+const bars = (rows: Fine[]): AmountBar[] => rows.map((row) => ({ label: row.firm.match(/\(([A-Z][a-z]+bank)\)/)?.[1] ?? row.firm, amount: row.amount, note: `${row.breach}, ${row.year}` }));
 const total = (rows: Array<{ amount: number }>) => rows.reduce((sum, row) => sum + row.amount, 0);
 const peak = <T extends { amount: number }>(rows: T[]) => rows.reduce((best, row) => (row.amount > best.amount ? row : best));
 const allYears = Object.values(yearlyFCAData).map((row) => ({ year: String(row.year), amount: row.totalAmount, count: row.totalFines }));

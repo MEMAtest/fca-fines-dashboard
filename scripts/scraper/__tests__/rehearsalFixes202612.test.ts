@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { planFcaDuplicateNotices, sameParty } from "../lib/fcaDuplicateNotices.js";
@@ -79,6 +80,11 @@ describe("source page changes", () => {
     expect(page("aaa", "Fined £1m")).toBe(page("bbb", "Fined £1m"));
     expect(deriveAssessmentDecision(candidate(page("a", "Fined £1m")), result(page("b", "Fined £1m"))).reviewStatus).toBe("clear");
     expect(deriveAssessmentDecision(candidate(page("a", "Fined £1m")), result(page("b", "Fined £2m"))).reviewStatus).toBe("needs_review");
+  });
+
+  it("keeps the original fingerprint for large PDFs", () => {
+    const pdf = Buffer.alloc(200 * 1024, 7);
+    expect(hashSourceContent(pdf, "application/pdf")).toBe(createHash("sha256").update(pdf.subarray(0, 64 * 1024)).digest("hex"));
   });
 
   it("does not compare a new fingerprint with an old raw one", () => {
