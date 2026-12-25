@@ -22,12 +22,14 @@ export function RegulatoryTransparency() {
   return (
     <div className="about-page">
       <section className="about-hero">
-        <h1>Regulatory ecosystem and enforcement visibility</h1>
-        <p>
-          Find each country’s financial regulators, what they oversee and where they publish their decisions.
-          This directory does not measure regulator effectiveness or change country risk scores.
-        </p>
-        <p><strong>Transparency Index:</strong> not scored.</p>
+        <div className="about-hero__grid"><div className="about-hero__content">
+          <h1>Regulatory ecosystem and enforcement visibility</h1>
+          <p>
+            Find each country’s financial regulators, what they oversee and where they publish their decisions.
+            This directory does not measure regulator effectiveness or change country risk scores.
+          </p>
+          <p><strong>Transparency Index:</strong> not scored.</p>
+        </div></div>
       </section>
       <section className="about-section">
         <h2>What is included</h2>

@@ -128,6 +128,8 @@ export function looksLikeCmvmParty(title: string): boolean {
   // in prod because they carried no verb from the marker list below.
   if (/^CMVM\b/i.test(value)) return false;
   if (CMVM_SENTENCE_MARKER.test(value)) return false;
+  // Register and disclosure page titles, some of which end in a real issuer's name.
+  if (/^(perdas? de qualidade|informa[çc][ãa]o privilegiada|tabela comparativa|composi[çc][ãa]o discriminada|indicadores (mensais|trimestrais|anuais))\b/i.test(value)) return false;
   if (CMVM_ENTITY_SUFFIX.test(value)) return true;
 
   // Otherwise require title-case shape: at least two capitalised words and no
@@ -617,6 +619,9 @@ export async function main() {
     // The browser worker has its own bounded retry and process timeout. An
     // additional runner retry only repeats a multi-minute browser hang.
     retryOnTransientFailure: false,
+    // Most CMVM decisions are published without a party and are dropped on purpose, so a healthy run
+    // now yields about six named cases (119 before that rule). Judge it as a small, additive feed.
+    qualityContract: { minimumPreparedRecords: 4, preparedBatchScope: 'incremental' },
   });
 }
 

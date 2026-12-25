@@ -38,7 +38,12 @@
     },
     {
       "source": "/blog/payments-firm-fca-aml-enforcement",
-      "destination": "/blog/payments-firms-fca-aml-enforcement",
+      "destination": "/blog/fca-aml-fines-anti-money-laundering",
+      "permanent": false
+    },
+    {
+      "source": "/board-intelligence",
+      "destination": "/board-pack",
       "permanent": true
     },
     {

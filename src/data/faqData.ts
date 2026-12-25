@@ -27,7 +27,7 @@ export const faqItems: FAQItem[] = [
   // ── Global Enforcement ─────────────────────────────────────────────────────
   {
     question: 'Which financial regulator issues the largest fines globally?',
-    answer: 'The US SEC and CFTC have historically issued the largest individual fines, with penalties exceeding $1 billion in some cases. In Europe, the FCA leads with fines reaching hundreds of millions of pounds, while BaFin and other EU regulators impose significant but typically smaller penalties. ASIC in Australia and MAS in Singapore are also major enforcers.',
+    answer: 'US authorities issue the largest penalties. FinCEN imposed US$3.4 billion on Binance in 2023 and US$1.3 billion on TD Bank in 2024, and the SEC and CFTC have also passed US$1 billion in single cases. In Europe the FCA has issued fines of hundreds of millions of pounds. ASIC in Australia and MAS in Singapore are also major enforcers.',
     category: 'Global Enforcement',
     slug: 'largest-fines-globally',
   },
@@ -119,7 +119,7 @@ export const faqItems: FAQItem[] = [
   // ── Americas Regulators ────────────────────────────────────────────────────
   {
     question: 'How does the SEC\'s enforcement approach differ from the FCA?',
-    answer: 'The SEC (US) and FCA (UK) differ significantly. The SEC can pursue both civil and criminal enforcement with penalties often exceeding $100 million. The FCA relies on civil penalties with a 30% early settlement discount. The SEC\'s enforcement tends to be more litigation-driven, while the FCA favours negotiated settlements.',
+    answer: 'The SEC (US) brings civil cases only and refers criminal matters to the Department of Justice. Its largest penalties run to hundreds of millions of dollars. The FCA (UK) can bring civil, regulatory and criminal cases itself, and gives a 30% discount to firms that settle early. SEC cases more often go through the courts, while most FCA cases settle.',
     category: 'Americas Regulators',
     slug: 'sec-vs-fca-enforcement',
   },
@@ -133,14 +133,14 @@ export const faqItems: FAQItem[] = [
   // ── Biggest Fines ──────────────────────────────────────────────────────────
   {
     question: 'What is the biggest FCA fine ever issued?',
-    answer: 'The largest FCA fine was £284,432,000 against Barclays Bank in November 2015 for failing to control business practices in its foreign exchange trading operations. This single penalty accounts for a significant proportion of all FCA fines issued since the regulator was established in 2013.',
+    answer: 'The largest FCA fine is £284,432,000, imposed on Barclays Bank in May 2015 for failing to control business practices in its foreign exchange business. The second largest is the £264,772,620 penalty on National Westminster Bank in December 2021, set by a court after the bank was convicted of money laundering offences.',
     category: 'Biggest Fines',
     slug: 'biggest-fca-fine-ever',
     relatedArticle: '20-biggest-fca-fines-of-all-time',
   },
   {
     question: 'Which banks have been fined the most by the FCA?',
-    answer: 'Barclays has received the largest total FCA fines, including the record £284 million penalty in 2015. Other heavily fined banks include Deutsche Bank (£227 million for AML failures), UBS (£234 million), Citibank (£226 million), and JP Morgan (£222 million). Major banks account for the majority of total FCA fine values since 2013.',
+    answer: 'NatWest Group, including RBS, has the highest total at about £631 million, which includes a £264.8 million court fine in 2021. Barclays follows at about £530 million, then Lloyds Banking Group at £455 million, Deutsche Bank at £395 million and JPMorgan at £360 million. Large banks account for about three quarters of all FCA fines by value.',
     category: 'Biggest Fines',
     slug: 'banks-fined-most-by-fca',
     relatedArticle: 'fca-fines-banks-complete-list',
@@ -156,21 +156,21 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'What happens when the FCA fines a company?',
-    answer: 'When the FCA fines a company, it issues a Final Notice published on the FCA Register. The firm must pay the penalty within a set period. The fine is disclosed publicly, which can affect the firm\'s reputation, share price, and client relationships. Fines fund the FCA\'s enforcement operations.',
+    answer: 'The FCA publishes a Final Notice on its website setting out what went wrong and the penalty. The firm must pay by a set date. The fine is public, so it can affect the firm\'s reputation, share price and client relationships. The FCA keeps enough of the money to cover its enforcement costs and passes the rest to HM Treasury.',
     category: 'How FCA Works',
     slug: 'what-happens-when-fca-fines-company',
     relatedArticle: 'fca-final-notices-explained',
   },
   {
     question: 'Can the FCA fine individuals?',
-    answer: 'Yes, the FCA can and does fine individuals. Under the Senior Managers and Certification Regime (SM&CR), senior managers can be held personally accountable for regulatory failures. Individual fines have ranged from a few thousand pounds to over £600,000, and the FCA can also ban individuals from working in financial services.',
+    answer: 'Yes. Individual fines range from a few thousand pounds to £76 million, the amount imposed on Stewart Ford in 2019 over Keydata. Most are far smaller, and half of those since 2016 are £100,000 or less. Under the Senior Managers and Certification Regime, senior managers can be held personally accountable, and the FCA can also ban people from financial services.',
     category: 'How FCA Works',
     slug: 'can-fca-fine-individuals',
     relatedArticle: 'fca-fines-individuals-personal-accountability',
   },
   {
     question: 'What is a Final Notice from the FCA?',
-    answer: 'A Final Notice is the formal document the FCA publishes when it has concluded enforcement action against a firm or individual. It sets out the rule breaches, the investigation findings, the penalty amount, and any conditions imposed. Final Notices are permanently published on the FCA Register and serve as public enforcement records.',
+    answer: 'A Final Notice is the formal document the FCA publishes when it has concluded enforcement action against a firm or individual. It sets out the rule breaches, the investigation findings, the penalty amount, and any conditions imposed. Final Notices are published on the FCA website and serve as public enforcement records.',
     category: 'How FCA Works',
     slug: 'what-is-fca-final-notice',
     relatedArticle: 'fca-final-notices-explained',
@@ -186,21 +186,21 @@ export const faqItems: FAQItem[] = [
   // ── By Year ────────────────────────────────────────────────────────────────
   {
     question: 'What is the FCA biggest fine in 2025?',
-    answer: 'The FCA\'s enforcement activity in 2025 included significant penalties targeting financial crime controls and consumer protection failures. Notable actions were taken against banks and financial institutions for inadequate AML systems, with individual fines reaching tens of millions of pounds for the most serious compliance failures.',
+    answer: 'The biggest FCA fine in 2025 was £44,078,500, imposed on Nationwide Building Society in December for inadequate financial crime controls. Barclays Bank was fined £39,314,700 and Monzo Bank £21,091,300 in July, also over financial crime controls. The London Metal Exchange was fined £9,245,900 in March.',
     category: 'By Year',
     slug: 'biggest-fca-fine-2025',
     relatedArticle: 'fca-fines-2025-complete-list',
   },
   {
     question: 'How many FCA fines were issued in 2025?',
-    answer: 'The FCA issued multiple enforcement actions resulting in financial penalties during 2025, covering firms and individuals across banking, insurance, and investment sectors. Fine values reflected the FCA\'s continued focus on financial crime controls, consumer protection, and market integrity throughout the year.',
+    answer: 'The FCA record shows 23 financial penalties in 2025, worth £124.2 million in total. Three fines, on Nationwide, Barclays and Monzo, made up £104.5 million of that. More than half of the penalties were on individuals, mostly for market abuse, pension transfer advice and integrity failings.',
     category: 'By Year',
     slug: 'how-many-fca-fines-2025',
     relatedArticle: 'fca-fines-2025-complete-list',
   },
   {
     question: 'What are the biggest FCA fines in 2026?',
-    answer: 'FCA enforcement activity in early 2026 has continued at pace, with fines targeting AML compliance failures, consumer duty breaches, and market misconduct. The FCA has signalled that enforcement intensity will remain high throughout 2026, with particular focus on digital banking controls and Consumer Duty implementation.',
+    answer: 'The biggest FCA fine in 2026, as of late December, is £12,993,700 on John Wood Group in March. The next largest are on individuals: Darren Reynolds (£2,037,892, January) and Crispin Odey (£1,529,374, September). Equifax was fined £781,000 in December. The year\'s total is about £20.6 million across 22 penalties.',
     category: 'By Year',
     slug: 'biggest-fca-fines-2026',
     relatedArticle: 'fca-fines-january-2026',
@@ -209,13 +209,13 @@ export const faqItems: FAQItem[] = [
   // ── Specific Cases ─────────────────────────────────────────────────────────
   {
     question: 'Why was Nationwide fined 44 million pounds?',
-    answer: 'Nationwide Building Society was fined £30,642,400 (reduced from approximately £44 million after a 30% early settlement discount) by the FCA for systemic failures in its financial crime controls. The society failed to adequately screen transactions and customers, allowing potential financial crime to go undetected across a large number of accounts.',
+    answer: 'The FCA fined Nationwide Building Society £44,078,500 in December 2025 for inadequate financial crime systems and controls between October 2016 and July 2021. The fine would have been £62,969,297, but Nationwide settled early and received a 30% discount. The FCA said the society knew about weaknesses in its controls and did not fix them quickly enough.',
     category: 'Specific Cases',
     slug: 'why-nationwide-fined',
   },
   {
     question: 'Why was Barclays fined by the FCA?',
-    answer: 'Barclays has been fined multiple times by the FCA. The largest penalty was £284 million in 2015 for foreign exchange manipulation. Barclays has also faced fines for failing to disclose arrangements with Qatari investors, inadequate transaction reporting, and insufficient AML controls, totalling over £400 million in FCA penalties.',
+    answer: 'Barclays has been fined several times, for about £530 million in total. The largest was £284.4 million in May 2015 for foreign exchange failings. Others include £72.1 million in 2015 and £42.4 million in 2025 over financial crime risks, £40 million in 2024 for not disclosing arrangements with Qatari investors, and £37.7 million in 2014 over client assets.',
     category: 'Specific Cases',
     slug: 'why-barclays-fined-by-fca',
     relatedArticle: '20-biggest-fca-fines-of-all-time',
@@ -224,13 +224,13 @@ export const faqItems: FAQItem[] = [
   // ── Financial Crime ────────────────────────────────────────────────────────
   {
     question: 'What are the 7 types of financial crime?',
-    answer: 'The seven principal types of financial crime monitored by UK regulators are: money laundering, terrorist financing, fraud and dishonesty, bribery and corruption, market abuse and insider dealing, sanctions evasion, and tax evasion facilitation. The FCA has enforcement powers across all seven areas and regularly fines firms for control failures.',
+    answer: 'The seven types usually listed are money laundering, terrorist financing, fraud, bribery and corruption, market abuse and insider dealing, sanctions evasion, and tax evasion facilitation. The FCA enforces market abuse rules and the controls firms must have against financial crime. Other bodies, including the National Crime Agency, Serious Fraud Office, HMRC and OFSI, lead on the rest.',
     category: 'Financial Crime',
     slug: 'seven-types-financial-crime',
   },
   {
     question: 'What is the FCA penalty for money laundering?',
-    answer: 'FCA penalties for anti-money laundering failures have ranged from under £100,000 for small firms to £227 million for Deutsche Bank in 2017. The severity depends on the scale of the failure, the firm\'s size, how long controls were inadequate, and whether the firm cooperated with the investigation and settled early.',
+    answer: 'FCA penalties for money laundering control failings range from £17,900 for one individual to £163,076,224 for Deutsche Bank in 2017, the largest regulatory fine. NatWest was fined £264.8 million by a court in 2021 after a criminal conviction. The amount depends on the seriousness and length of the failings, the firm\'s revenue, its cooperation and early settlement.',
     category: 'Financial Crime',
     slug: 'fca-penalty-money-laundering',
     relatedArticle: 'fca-aml-fines-anti-money-laundering',
@@ -248,64 +248,64 @@ export const faqItems: FAQItem[] = [
   // ── Regulator Profiles ───────────────────────────────────────────────────
   {
     question: 'How does the SEC enforce securities law in the United States?',
-    answer: 'The SEC enforces US securities law through civil and administrative proceedings, with penalties regularly exceeding $100 million for major cases. It pursues insider trading, fraud, market manipulation, and registration violations across 1,700+ tracked enforcement actions. The SEC can also refer criminal matters to the Department of Justice for prosecution.',
+    answer: 'The SEC enforces US securities law through civil and administrative proceedings, with penalties regularly exceeding $100 million for major cases. It pursues insider trading, fraud, market manipulation, and registration violations, with more than 1,800 enforcement actions tracked here. The SEC can also refer criminal matters to the Department of Justice for prosecution.',
     category: 'Regulator Profiles',
     slug: 'sec-enforcement-overview',
     relatedArticle: 'sec-enforcement-guide-fines-data',
   },
   {
     question: 'What is the OCC and why does it have thousands of enforcement actions?',
-    answer: 'The OCC (Office of the Comptroller of the Currency) supervises US national banks and federal savings associations. With over 5,500 tracked enforcement actions dating back to 1987, the OCC has one of the deepest public enforcement records globally. Actions range from cease-and-desist orders to multi-billion-dollar civil money penalties for AML and governance failures.',
+    answer: 'The OCC (Office of the Comptroller of the Currency) supervises US national banks and federal savings associations. With over 9,000 tracked enforcement actions dating back to 1987, the OCC has one of the deepest public enforcement records globally. Actions range from cease-and-desist orders to multi-billion-dollar civil money penalties for AML and governance failures.',
     category: 'Regulator Profiles',
     slug: 'occ-enforcement-overview',
     relatedArticle: 'occ-enforcement-actions-complete-guide',
   },
   {
     question: 'How does the Central Bank of Ireland enforce financial regulation?',
-    answer: 'The Central Bank of Ireland (CBI) uses an Administrative Sanctions Procedure to impose fines for regulatory breaches across banking, insurance, and investment sectors. Post-Brexit, the CBI has gained strategic importance as firms relocate EU operations to Dublin. With 119 tracked enforcement actions, the CBI increasingly focuses on AML, conduct, and governance failures.',
+    answer: 'The Central Bank of Ireland (CBI) uses an Administrative Sanctions Procedure to impose fines for regulatory breaches across banking, insurance, and investment sectors. Post-Brexit, the CBI has gained strategic importance as firms relocate EU operations to Dublin. With more than 120 tracked enforcement actions, the CBI increasingly focuses on AML, conduct, and governance failures.',
     category: 'Regulator Profiles',
     slug: 'cbi-enforcement-overview',
     relatedArticle: 'cbi-ireland-enforcement-guide',
   },
   {
     question: 'What enforcement powers does the AMF have in France?',
-    answer: 'The AMF (Autorité des marchés financiers) regulates French financial markets and enforces through its Sanctions Commission. With 112 tracked enforcement actions, the AMF pursues market abuse, insider trading, and disclosure failures. The AMF can impose fines up to €100 million or ten times the profit made, and publishes decisions that serve as influential EU precedents.',
+    answer: 'The AMF (Autorité des marchés financiers) regulates French financial markets and enforces through its Sanctions Commission. With more than 130 tracked enforcement actions, the AMF pursues market abuse, insider trading, and disclosure failures. The AMF can impose fines up to €100 million or ten times the profit made, and publishes decisions that serve as influential EU precedents.',
     category: 'Regulator Profiles',
     slug: 'amf-enforcement-overview',
   },
   {
     question: 'How does CNMV regulate and enforce in Spain?',
-    answer: 'CNMV (Comisión Nacional del Mercado de Valores) supervises Spanish securities markets and investment services. With 94 tracked enforcement actions, the CNMV focuses on market abuse, MiFID II compliance, and investor protection. Spain\'s financial penalty framework was significantly reformed in 2015, aligning CNMV\'s enforcement powers more closely with EU standards.',
+    answer: 'CNMV (Comisión Nacional del Mercado de Valores) supervises Spanish securities markets and investment services. With more than 100 tracked enforcement actions, the CNMV focuses on market abuse, MiFID II compliance, and investor protection. Spain\'s financial penalty framework was significantly reformed in 2015, aligning CNMV\'s enforcement powers more closely with EU standards.',
     category: 'Regulator Profiles',
     slug: 'cnmv-enforcement-overview',
   },
   {
     question: 'How does FINMA enforce financial regulation in Switzerland?',
-    answer: 'FINMA (Swiss Financial Market Supervisory Authority) regulates banks, insurers, exchanges, and asset managers in Switzerland. With 23 tracked enforcement actions, FINMA emphasises supervisory tools over monetary penalties but can order disgorgement of profits, impose industry bans, and revoke licences. Its enforcement is particularly relevant to cross-border wealth management.',
+    answer: 'FINMA (Swiss Financial Market Supervisory Authority) regulates banks, insurers, exchanges, and asset managers in Switzerland. FINMA cannot fine firms. Instead it can order disgorgement of profits, impose industry bans, and revoke licences. Its enforcement is particularly relevant to cross-border wealth management.',
     category: 'Regulator Profiles',
     slug: 'finma-enforcement-overview',
   },
   {
     question: 'What is MAS and how does it enforce financial regulation in Singapore?',
-    answer: 'MAS (Monetary Authority of Singapore) serves as both central bank and financial regulator for Singapore. With 21 tracked enforcement actions, MAS intensified AML enforcement after the 1MDB scandal and pursues market abuse, conduct failures, and technology risk breaches. MAS also uses prohibition orders and licence revocations as enforcement tools.',
+    answer: 'MAS (Monetary Authority of Singapore) serves as both central bank and financial regulator for Singapore. MAS intensified AML enforcement after the 1MDB scandal and pursues market abuse, conduct failures, and technology risk breaches. MAS also uses prohibition orders and licence revocations as enforcement tools.',
     category: 'Regulator Profiles',
     slug: 'mas-enforcement-overview',
   },
   {
     question: 'How does SEBI enforce securities regulation in India?',
-    answer: 'SEBI (Securities and Exchange Board of India) regulates Indian securities markets with broad enforcement powers. With 408 tracked enforcement actions, SEBI aggressively pursues insider trading, market manipulation, and corporate governance failures. SEBI can impose monetary penalties, issue debarment orders, and direct disgorgement of unlawful gains.',
+    answer: 'SEBI (Securities and Exchange Board of India) regulates Indian securities markets with broad enforcement powers. With more than 500 tracked enforcement actions, SEBI aggressively pursues insider trading, market manipulation, and corporate governance failures. SEBI can impose monetary penalties, issue debarment orders, and direct disgorgement of unlawful gains.',
     category: 'Regulator Profiles',
     slug: 'sebi-enforcement-overview',
   },
   {
     question: 'What is the CVM and how does it enforce in Brazil?',
-    answer: 'The CVM (Comissão de Valores Mobiliários) is Brazil\'s securities regulator, overseeing Latin America\'s largest capital market. With 557 tracked enforcement actions, the CVM pursues insider trading, market manipulation, and corporate governance failures. CVM penalties can include fines, suspensions, and bans from the securities market.',
+    answer: 'The CVM (Comissão de Valores Mobiliários) is Brazil\'s securities regulator, overseeing Latin America\'s largest capital market. With more than 600 tracked enforcement actions, the CVM pursues insider trading, market manipulation, and corporate governance failures. CVM penalties can include fines, suspensions, and bans from the securities market.',
     category: 'Regulator Profiles',
     slug: 'cvm-enforcement-overview',
   },
   {
     question: 'What is CIRO and how does it regulate investment dealers in Canada?',
-    answer: 'CIRO (Canadian Investment Regulatory Organization) is Canada\'s self-regulatory organisation overseeing investment dealers and mutual fund dealers. Formed in 2023 from the merger of IIROC and MFDA, CIRO has 279 tracked enforcement actions. It pursues unsuitable recommendations, supervisory failures, and conduct breaches through disciplinary hearings and settlement agreements.',
+    answer: 'CIRO (Canadian Investment Regulatory Organization) is Canada\'s self-regulatory organisation overseeing investment dealers and mutual fund dealers. Formed in 2023 from the merger of IIROC and MFDA, CIRO has more than 300 tracked enforcement actions. It pursues unsuitable recommendations, supervisory failures, and conduct breaches through disciplinary hearings and settlement agreements.',
     category: 'Regulator Profiles',
     slug: 'ciro-enforcement-overview',
   },
@@ -325,7 +325,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'Which regulators issue the most fines by volume versus by total value?',
-    answer: 'By volume, the OCC leads globally with over 5,500 enforcement actions, followed by the SEC (1,700+), CVM (557+), and SEBI (408+). By total penalty value, the SEC and CFTC dominate with individual fines exceeding $1 billion, followed by the FCA (£4.9 billion since 2013). High-volume regulators like the OCC issue many non-monetary actions, while high-value regulators concentrate on fewer, larger penalties.',
+    answer: 'By volume, FINRA has the most records here, with over 21,000, followed by Brazil\'s central bank (15,000), Mexico\'s CNBV (12,000), the FDIC (11,000) and the OCC (9,000). Many of those are small or non-monetary actions. By value, US authorities lead, with single penalties above US$1 billion. The FCA has imposed about £4.9 billion since 2013.',
     category: 'Global Enforcement',
     slug: 'enforcement-volume-vs-penalty-size',
   },
@@ -359,7 +359,7 @@ export const faqItems: FAQItem[] = [
   // ── APAC Regulators (new additions) ──────────────────────────────────────
   {
     question: 'What is AUSTRAC and why are its AML fines so large?',
-    answer: 'AUSTRAC (Australian Transaction Reports and Analysis Centre) is Australia\'s AML/CTF regulator with power to impose massive penalties. AUSTRAC issued a $1.3 billion penalty against Westpac in 2020 for 23 million breaches of AML reporting requirements — one of the largest AML fines globally. AUSTRAC\'s civil penalty regime calculates fines per-breach, creating exponential penalty exposure for systemic failures in transaction reporting.',
+    answer: 'AUSTRAC (Australian Transaction Reports and Analysis Centre) is Australia\'s anti-money laundering regulator. Westpac agreed to pay A$1.3 billion in 2020 over more than 23 million breaches, mostly late or missing reports of international transfers. Penalties can be very large because the law sets a maximum for each breach, so a failure repeated across millions of transactions adds up quickly.',
     category: 'APAC Regulators',
     slug: 'austrac-aml-enforcement-australia',
   },
@@ -393,14 +393,14 @@ export const faqItems: FAQItem[] = [
   // ── Financial Crime (new additions) ──────────────────────────────────────
   {
     question: 'Which regulators impose the largest AML fines globally?',
-    answer: 'AUSTRAC (Australia) imposed the largest single AML fine at $1.3 billion against Westpac in 2020. FinCEN (US) and the OCC have issued penalties exceeding $500 million against individual banks. The FCA\'s largest AML fine was £264.8 million against NatWest in 2021 — notably a criminal prosecution. BaFin, MAS, and the DNB are increasingly active AML enforcers in their respective regions.',
+    answer: 'The US imposes the largest. FinCEN\'s US$3.4 billion penalty on Binance in 2023 is its largest ever, and its US$1.3 billion penalty on TD Bank in 2024 is the largest on a bank. In Australia, Westpac paid A$1.3 billion in 2020. In the UK, NatWest was fined £264.8 million in 2021 after a criminal conviction brought by the FCA.',
     category: 'Financial Crime',
     slug: 'aml-fines-comparison-global',
     relatedArticle: 'global-aml-enforcement-comparison-2026',
   },
   {
     question: 'Which regulators are most active in sanctions evasion enforcement?',
-    answer: 'The US leads sanctions enforcement through OFAC (Treasury), FinCEN, and the SEC, with penalties regularly exceeding $100 million. The FCA enforces UK sanctions compliance and has increased scrutiny since the Russia-Ukraine conflict. EU regulators coordinate through ESMA and national authorities. Singapore\'s MAS and Hong Kong\'s HKMA have intensified sanctions screening requirements following geopolitical developments.',
+    answer: 'The US leads through OFAC, part of the Treasury, together with FinCEN and the Department of Justice, with penalties sometimes above US$100 million. In the UK, OFSI enforces sanctions law while the FCA checks firms\' sanctions controls, and fined Starling Bank £29 million in 2024 over its screening. In the EU, national authorities enforce sanctions in each member state.',
     category: 'Financial Crime',
     slug: 'sanctions-evasion-enforcement',
   },
@@ -408,7 +408,7 @@ export const faqItems: FAQItem[] = [
   // ── By Sector (new additions — revives dead category) ────────────────────
   {
     question: 'Which regulators fine banks the most?',
-    answer: 'The OCC leads by volume with thousands of banking enforcement actions. The SEC and CFTC impose the largest individual bank penalties, often exceeding $500 million. The FCA\'s bank enforcement has totalled over £3 billion since 2013, driven by FX manipulation and AML cases. AUSTRAC\'s per-breach penalty model produced the $1.3 billion Westpac fine. BaFin, CBI, and MAS also actively enforce against banks.',
+    answer: 'By number of actions, the FDIC and the OCC lead, each with thousands of banking enforcement actions. The largest single bank penalties come from US authorities, such as FinCEN\'s US$1.3 billion penalty on TD Bank in 2024. In the UK, large banks account for about £3.6 billion of FCA fines since 2013. Australia\'s Westpac paid A$1.3 billion in 2020.',
     category: 'By Sector',
     slug: 'banking-sector-enforcement-global',
   },
@@ -420,7 +420,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'Which regulators are fining crypto and fintech firms?',
-    answer: 'The SEC leads crypto enforcement by volume, pursuing unregistered securities offerings and exchange operations. The FCA has refused registration to over 80% of crypto firm applicants and issued consumer warnings. MAS and ASIC regulate crypto under existing securities frameworks. BaFin, AMF, and the CSSF enforce EU crypto rules under MiCA. FinCEN pursues AML failures at crypto exchanges and money service businesses.',
+    answer: 'The SEC brought the most crypto cases up to 2024 and has since dropped or settled many of them. FinCEN imposed US$3.4 billion on Binance in 2023. The FCA has turned away most crypto firms that applied for registration and publishes consumer warnings. MAS and ASIC use existing financial rules, while EU regulators such as BaFin and AMF apply MiCA.',
     category: 'By Sector',
     slug: 'crypto-fintech-enforcement-global',
   },

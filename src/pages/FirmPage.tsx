@@ -38,10 +38,10 @@ export function FirmPage() {
 
   useSEO({
     title: firm
-      ? `${firm.name} Enforcement History | Total Penalties and Largest Fine`
+      ? `${firm.name} FCA Fines | Total Penalties and Largest Fine`
       : "Firm Enforcement History | Regulatory Penalties",
     description: firm
-      ? `Explore regulatory enforcement actions for ${firm.name}. View total penalties, number of actions, largest fine, and recent notices.`
+      ? `FCA fines for ${firm.name}: total penalties, number of fines, largest fine and links to the notices.`
       : "Explore regulatory enforcement actions by firm or individual. View totals, largest penalties, and history.",
     keywords: firm
       ? `${firm.name} regulatory fines, enforcement actions ${firm.name}, penalties ${firm.name}, regulatory enforcement ${firm.name}`
@@ -123,7 +123,7 @@ export function FirmPage() {
           <h1>{firm?.name || "Firm / Individual"}</h1>
           <p>
             {firm
-              ? `Totals and enforcement history for ${firm.name} across 2013-2026.`
+              ? `Fines imposed on ${firm.name} by the UK’s Financial Conduct Authority, 2013-2026.`
               : "Loading enforcement history..."}
           </p>
           <div className="hub-hero__actions">

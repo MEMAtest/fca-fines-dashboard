@@ -729,7 +729,7 @@ export function Blog() {
         </div>
       </section>
 
-      <main className="insights-shell">
+      <div className="insights-shell">
         <aside className="insights-sidebar" aria-label="Insights filters">
           <div className="insights-sidebar__inner">
           <div className="insights-panel insights-panel--filters">
@@ -1051,7 +1051,7 @@ export function Blog() {
             />
           </div>
         </aside>
-      </main>
+      </div>
 
       <section className="yearly-analysis-section" aria-labelledby="yearly-heading">
         <div className="blog-section-header">

@@ -1244,7 +1244,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             <section className="workspace-card workspace-card--full">
               <div className="workspace-card__heading"><h2>{metricCount.toLocaleString("en-GB")} enforcement {metricCount === 1 ? "action" : "actions"}</h2><span>{serverRecordTotal.toLocaleString("en-GB")} matching records · {filtered.length ? `${(displayedPage * pageSize + 1).toLocaleString("en-GB")}–${(displayedPage * pageSize + filtered.length).toLocaleString("en-GB")}` : "0"} shown</span></div>
               <label>Sort actions <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
-                <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="largest">Largest fine first</option><option value="name">Entity A–Z</option>
+                <option value="newest">Newest first</option><option value="oldest">Oldest first</option>{!countOnly && <option value="largest">Largest fine first</option>}<option value="name">Entity A–Z</option>
               </select></label>
               <EnforcementTable records={filtered} limit={100} themeCounts={themeCounts} onCompare={handleThemeClick} />
               <nav className="workspace-pagination" aria-label="Enforcement result pages">

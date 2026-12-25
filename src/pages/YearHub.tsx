@@ -28,14 +28,14 @@ export function YearHub() {
 
   useSEO({
     title: Number.isFinite(year)
-      ? `Enforcement Actions ${year} | Complete List, Largest Penalties and Trends`
-      : "Enforcement Actions by Year",
+      ? `FCA Fines ${year} | Complete List, Largest Penalties and Totals`
+      : "FCA Fines by Year",
     description: Number.isFinite(year)
-      ? `Explore regulatory fines issued in ${year}. View totals, the largest penalties, and jump into the dashboard with ${year} selected.`
-      : "Explore regulatory fines by year.",
+      ? `Every FCA fine issued in ${year}, with the total, the largest penalties and the firms and individuals fined.`
+      : "FCA fines by year since 2013.",
     keywords: Number.isFinite(year)
-      ? `regulatory fines ${year}, regulatory enforcement ${year}, regulatory penalties ${year}`
-      : "regulatory fines by year",
+      ? `FCA fines ${year}, FCA penalties ${year}, UK regulatory fines ${year}`
+      : "FCA fines by year",
     canonicalPath: Number.isFinite(year) ? `/years/${year}` : "/years",
     ogType: "website",
   });
@@ -116,14 +116,15 @@ export function YearHub() {
     <div className="hub-page">
       <div className="hub-container">
         <header className="hub-hero">
-          <h1>Enforcement Actions {year}</h1>
+          <h1>FCA fines {year}</h1>
           <p>
-            Totals and highlights for enforcement actions issued in {year}. Use
-            the dashboard for deep filtering and exports.
+            Totals and the largest penalties for fines the UK’s Financial
+            Conduct Authority issued in {year}. For other regulators, use the
+            full fines search.
           </p>
           <div className="hub-hero__actions">
             <Link
-              to={`/dashboard?year=${encodeURIComponent(String(year))}`}
+              to={`/fines?regulator=FCA&year=${encodeURIComponent(String(year))}`}
               className="btn btn-primary"
             >
               View {year} in Dashboard

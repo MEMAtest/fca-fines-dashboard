@@ -210,7 +210,7 @@ export function Features() {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="board-pack-cta"
           >
-            <Link to="/board-intelligence" className="btn btn--primary">
+            <Link to="/board-pack" className="btn btn--primary">
               Explore Board Intelligence
             </Link>
           </motion.div>

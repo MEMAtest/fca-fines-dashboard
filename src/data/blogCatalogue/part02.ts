@@ -145,7 +145,7 @@ Compliance teams should note that the FCA's enforcement division operates on qua
 
 ### Week 2 (8–14 February)
 
-The second week of February historically sees increased enforcement activity as the FCA completes its early-year case reviews. Any actions delayed by the holiday period are typically published during this window.
+No separate FCA fine is recorded for this week.
 
 ### Week 3 (15–21 February)
 
@@ -166,7 +166,7 @@ End-of-month publications often include cases where settlement discounts apply, 
 
 ## Context: How February Compares
 
-February has historically been a moderate month for FCA enforcement. Over the past five years, February has produced an average of 3-5 enforcement actions. The largest February fine in recent history was the £116 million penalty issued to Citi in February 2015 for FX trading failures.
+February is usually a quiet month. The FCA imposed no more than two fines in any February from 2021 to 2025. The largest total in that period was £18.8 million in 2022, from two fines. In February 2026 the record shows one fine, £237,700 on Richard Howson, the former chief executive of Carillion.
 
 ## Key Themes to Watch
 
@@ -337,11 +337,11 @@ For anyone working in UK financial services, understanding the FCA's approach to
     content: `
 ## FCA Fines March 2026: Complete Monthly Tracker
 
-**March 2026 FCA enforcement is being tracked live — as the final month of Q1, March is historically one of the FCA's busiest enforcement periods, with an average of 4-7 actions and fines frequently exceeding £50 million.** This page is updated as new penalties are announced, providing a comprehensive record of enforcement activity this month.
+**The FCA imposed two fines in March 2026, worth £13.3 million. Almost all of that was the £12,993,700 penalty on John Wood Group.** It is the largest FCA fine of 2026 so far.
 
 ## March 2026 at a Glance
 
-March marks the end of Q1 2026 — historically one of the FCA's most active enforcement periods. The regulator typically aims to conclude a significant volume of cases before the financial year end, and the pipeline of investigations from 2024-2025 is now producing public outcomes. After January's focus on individual accountability (five personal actions totalling £2.52 million) and February's expected broadening of enforcement scope, March is anticipated to bring a mix of both firm-level and individual penalties.
+March closed the first quarter of 2026. January brought five fines on individuals totalling £2.52 million, and February one more. March was the first month of the year with a large fine on a company.
 
 ## Confirmed Enforcement Actions — March 2026
 
@@ -361,7 +361,7 @@ Mid-month enforcement activity in March tends to include cases with broader mark
 
 ### Week 4 (22–31 March)
 
-The final week of March is historically the busiest period for FCA enforcement publications in Q1. Cases settled at the last moment, combined with the regulator's desire to demonstrate enforcement activity before the quarter close, can produce a surge in Final Notices and Decision Notices.
+See the FCA record on RegActions for the date and notice behind each March case.
 
 ## Monthly Running Total
 
@@ -374,9 +374,9 @@ The final week of March is historically the busiest period for FCA enforcement p
 
 ## Context: How March Compares
 
-March has been one of the FCA's most significant months for enforcement historically. Notable March enforcement actions include the £284 million fine imposed on Deutsche Bank in 2017 for AML failures, and Barclays' £72 million penalty in 2015 for financial crime failings. The month's position at the end of Q1 consistently drives elevated enforcement output.
+March is not usually a busy month for FCA fines. The highest March total since 2017 was £91 million in 2019, which included £34.3 million for Goldman Sachs International and £27.6 million for UBS, both for transaction reporting failings.
 
-Over the past five years, March has averaged 4-7 enforcement actions per month, with combined penalties frequently exceeding £50 million. The concentration of year-end case closures makes March one of the three most active enforcement months alongside June and December.
+From 2021 to 2025 the FCA imposed no more than two fines in any March, and the totals ranged from nothing in 2023 to £9.3 million in 2022.
 
 ## Key Themes to Watch
 

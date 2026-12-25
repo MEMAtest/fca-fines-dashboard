@@ -131,74 +131,48 @@ Explore the data yourself through the [free registered RegActions API](https://r
     seoTitle:
       "20 Biggest FCA Fines of All Time | Largest Financial Conduct Authority Penalties",
     excerpt:
-      "Complete list of the 20 largest FCA fines ever issued, from Barclays' record £284 million penalty to Deutsche Bank's £227 million fine. Updated for 2025.",
+      "Complete list of the 20 largest FCA fines ever issued, from Barclays' record £284 million penalty in 2015 to the £265 million NatWest money laundering conviction. Updated December 2026.",
     content: `
 ## The 20 Largest FCA Fines in History
 
-**The largest FCA fine ever issued was £284,432,000 against Barclays Bank in November 2015** for foreign exchange trading failures. Since 2013, the FCA has imposed over £4.9 billion across hundreds of enforcement actions, with AML and market abuse representing the largest categories by fine value. This analysis examines the 20 biggest FCA fines of all time, exploring the circumstances behind each penalty and drawing out practical lessons for compliance professionals and risk managers.
+**The largest FCA fine is £284,432,000, imposed on Barclays Bank in May 2015** for failings in its foreign exchange business. Since April 2013 the FCA has imposed about £4.9 billion across more than 330 fines. This list ranks the 20 largest single penalties in the RegActions record as it stood in December 2026.
 
 ## Top 20 FCA Fines - Complete List
 
-### 1. Barclays Bank Plc - £284,432,000 (November 2015)
-
-This remains the largest FCA fine ever issued. Barclays was penalised for failing to control business practices in its foreign exchange (FX) operations, where traders participated in improper G10 spot FX trading. The FCA found that the bank failed to manage conflicts of interest effectively, while systems and controls over FX trading proved wholly inadequate. Traders improperly shared confidential client information through electronic chat rooms and attempted to manipulate FX benchmark rates, causing significant harm to market integrity.
-
-### 2. UBS AG - £233,814,000 (November 2014)
-
-UBS received the second-largest FCA fine for significant failings in its FX business. The regulator identified a systematic failure to properly manage conflicts of interest in treasury operations, with traders engaging in collusive behaviour that undermined fair market practices.
-
-### 3. Deutsche Bank AG - £227,000,000 (January 2017)
-
-Deutsche Bank was fined for serious anti-money laundering control failures related to a $10 billion Russian money laundering scheme conducted through so-called 'mirror trades'. The FCA found inadequate transaction monitoring that failed to detect suspicious patterns, weak correspondent banking controls, and poor oversight of high-risk business lines. This case demonstrated how AML failures can facilitate large-scale financial crime when controls are insufficient.
-
-### 4. Citibank N.A. - £225,575,000 (November 2014)
-
-As part of the wider FX manipulation scandal, Citibank was fined for failures in its G10 spot FX trading business. The bank's traders participated in collusive practices that the FCA determined caused serious harm to financial markets.
-
-### 5. JP Morgan Chase Bank N.A. - £222,166,000 (November 2014)
-
-JP Morgan received this substantial fine as part of the coordinated FX manipulation enforcement action, reflecting the scale of misconduct across major financial institutions in the foreign exchange markets.
-
-### 6. HSBC Bank Plc - £176,000,000 (December 2021)
-
-HSBC was fined for significant failings in its anti-money laundering transaction monitoring systems. The deficiencies affected millions of customers over an eight-year period, highlighting how technology failures in AML systems can lead to substantial regulatory penalties.
-
-### 7. Royal Bank of Scotland Plc - £217,000,000 (November 2014)
-
-RBS was fined for FX trading failures and inadequate controls over its foreign exchange business, forming part of the industry-wide enforcement action against FX manipulation.
-
-### 8. Credit Suisse - £147,190,200 (2023)
-
-Credit Suisse received multiple fines for various compliance failures including significant AML deficiencies, reflecting ongoing concerns about the bank's control environment.
-
-### 9. Lloyds Banking Group - £117,000,000 (2015)
-
-Lloyds was penalised for failures in handling PPI complaints fairly and treating customers appropriately, demonstrating the FCA's focus on consumer protection.
-
-### 10. Standard Chartered Bank - £102,163,200 (April 2019)
-
-Standard Chartered was fined for AML control failures in its correspondent banking business, where inadequate oversight of high-risk relationships enabled potential financial crime.
-
-### 11-20: Other Major FCA Fines
-
-| Rank | Firm | Amount | Year | Reason |
+| Rank | Firm or person | Amount | Date | Reason |
 |------|------|--------|------|--------|
-| 11 | Coutts & Co | £8,750,000 | 2023 | AML failures |
-| 12 | Santander UK | £107,793,300 | 2022 | AML systems failures |
-| 13 | HSBC Bank | £63,946,800 | 2017 | AML failures |
-| 14 | Bank of Scotland | £45,500,000 | 2019 | HBOS fraud failures |
-| 15 | Barclays Bank | £72,069,400 | 2015 | Poor handling of financial crime |
-| 16 | Nationwide | £44,000,000 | 2025 | Financial crime controls |
-| 17 | Barclays | £39,300,000 | 2025 | AML - Stunt & Co |
-| 18 | Goldman Sachs | £34,344,700 | 2020 | 1MDB failures |
-| 19 | Aviva | £30,600,000 | 2016 | Non-advised sales |
-| 20 | Merrill Lynch | £34,524,000 | 2017 | Reporting failures |
+| 1 | Barclays Bank | £284,432,000 | May 2015 | Foreign exchange trading controls |
+| 2 | National Westminster Bank | £264,772,620 | December 2021 | Money laundering offences (criminal conviction) |
+| 3 | UBS | £233,814,000 | November 2014 | Foreign exchange trading controls |
+| 4 | Deutsche Bank | £226,800,000 | April 2015 | LIBOR and EURIBOR misconduct |
+| 5 | Citibank | £225,575,000 | November 2014 | Foreign exchange trading controls |
+| 6 | JPMorgan Chase Bank | £222,166,000 | November 2014 | Foreign exchange trading controls |
+| 7 | The Royal Bank of Scotland | £217,000,000 | November 2014 | Foreign exchange trading controls |
+| 8 | HSBC Bank | £216,363,000 | November 2014 | Foreign exchange trading controls |
+| 9 | Deutsche Bank | £163,076,224 | January 2017 | Anti-money laundering controls |
+| 10 | Credit Suisse | £147,190,200 | October 2021 | Financial crime due diligence failings, Mozambique loans |
+| 11 | JPMorgan Chase Bank | £137,610,000 | September 2013 | "London Whale" trading losses |
+| 12 | The Bank of New York Mellon | £126,000,000 | April 2015 | Safe custody asset rules |
+| 13 | Lloyds Banking Group | £117,430,600 | June 2015 | PPI complaint handling |
+| 14 | Santander UK | £107,793,300 | December 2022 | Anti-money laundering controls |
+| 15= | Rabobank | £105,000,000 | October 2013 | LIBOR misconduct |
+| 15= | Lloyds Bank and Bank of Scotland | £105,000,000 | July 2014 | Repo rate and LIBOR misconduct |
+| 17 | Standard Chartered Bank | £102,163,200 | April 2019 | Anti-money laundering controls |
+| 18 | Lloyds Bank General Insurance and others | £90,688,400 | July 2021 | Home insurance renewal communications |
+| 19 | The Royal Bank of Scotland | £87,500,000 | February 2013 | LIBOR misconduct (fined by the FSA, the FCA's predecessor) |
+| 20 | Stewart Owen Ford | £76,000,000 | January 2019 | Keydata, the largest fine on an individual |
+
+### What stands out
+
+Six of the eight largest fines came from foreign exchange failings, and five of those were announced on a single day in November 2014. The National Westminster Bank penalty is different in kind: a court imposed it after the bank was convicted of money laundering offences the FCA had prosecuted.
+
+Deutsche Bank appears twice for separate cases. The £226.8 million fine in 2015 was for benchmark manipulation. The £163.1 million fine in 2017 was for the "mirror trades" anti-money laundering failings.
 
 ## Key Lessons from the Biggest FCA Fines
 
 ### Anti-Money Laundering Remains the Primary Risk
 
-AML failures account for six of the top 20 FCA fines, representing the single largest category of serious breaches. For a deep dive into anti-money laundering enforcement, see our [complete guide to FCA AML fines](/blog/fca-aml-fines-anti-money-laundering). Firms must recognise that robust transaction monitoring systems are not optional but essential infrastructure. Adequate KYC and customer due diligence processes need continuous investment and refinement, while suspicious activity reporting must be embedded as a core business function rather than a compliance afterthought. Regular, meaningful AML training for all relevant staff helps build the human element of defence against financial crime.
+Financial crime failings account for five of the top 20 FCA fines, second only to foreign exchange and benchmark misconduct. For a deep dive into anti-money laundering enforcement, see our [complete guide to FCA AML fines](/blog/fca-aml-fines-anti-money-laundering). Firms must recognise that robust transaction monitoring systems are not optional but essential infrastructure. Adequate KYC and customer due diligence processes need continuous investment and refinement, while suspicious activity reporting must be embedded as a core business function rather than a compliance afterthought. Regular, meaningful AML training for all relevant staff helps build the human element of defence against financial crime.
 
 ### Market Conduct and Trading Controls
 
@@ -210,7 +184,7 @@ Most large fines cite inadequate systems and controls as a root cause of regulat
 
 ## FCA Fines in Context
 
-Since 2013, the FCA has issued over £4.9 billion in total fines, with the average penalty among the top 20 cases reaching £156 million. Anti-money laundering failures represent the most common breach category leading to significant fines, while the largest single penalty of £284 million against Barclays demonstrates the regulator's willingness to impose substantial sanctions for serious misconduct. These figures underscore the material financial risk that compliance failures pose to regulated firms. For year-by-year analysis, see our [FCA enforcement trends overview](/blog/fca-enforcement-trends-2013-2025).
+Since 2013, the FCA has issued about £4.9 billion in total fines. The 20 largest add up to about £3.3 billion, or 66% of the total, with an average of £163 million each. These figures underscore the material financial risk that compliance failures pose to regulated firms. For year-by-year analysis, see our [FCA enforcement trends overview](/blog/fca-enforcement-trends-2013-2025).
 
 ## Further Reading
 
@@ -237,41 +211,71 @@ For a comprehensive overview of how FCA enforcement works — from investigation
     seoTitle:
       "FCA Fines 2025 | Complete List of Financial Conduct Authority Penalties",
     excerpt:
-      "Track all FCA fines issued in 2025. Updated list includes Nationwide £44m, Barclays £39m, and all enforcement actions. See total fines and trends.",
+      "Every FCA fine issued in 2025, with dates, amounts and reasons: £124.2 million across 23 penalties, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m.",
     content: `
 ## FCA Fines 2025 - Complete List
 
-**The FCA has issued over £179 million in fines in 2025 across more than twelve enforcement actions**, with the largest single penalty being Nationwide Building Society's £44 million fine for financial crime control failures. AML compliance and broader financial crime controls dominate the enforcement agenda. This page tracks all FCA fines issued in 2025, providing compliance professionals with a comprehensive record of regulatory enforcement activity, updated as new actions are announced.
+**The FCA imposed £124.2 million in fines in 2025 across 23 penalties.** The largest was £44,078,500 for Nationwide Building Society in December, followed by £39,314,700 for Barclays Bank and £21,091,300 for Monzo Bank, both in July. All three were for financial crime controls.
 
 ## 2025 FCA Fines Summary
 
-The FCA has imposed total fines of approximately £179-186 million to date in 2025, across more than twelve enforcement actions. The largest single penalty stands at £44 million, issued to Nationwide Building Society. The regulator's primary focus areas continue to be anti-money laundering compliance and broader financial crime controls.
+Financial crime controls made up most of the year's total by value: Nationwide, Barclays and Monzo alone account for £104.5 million. The rest is spread across market infrastructure, transaction reporting, pension transfer advice and market abuse, with more than half of all penalties falling on individuals.
 
 ## Complete List of FCA Fines 2025
 
-### Q1 2025 FCA Fines
+| Date | Firm or person | Amount | Reason |
+|------|------|--------|--------|
+| Dec 2025 | Nationwide Building Society | £44,078,500 | Financial crime controls |
+| Jul 2025 | Barclays Bank plc | £39,314,700 | Money laundering risk, Stunt & Co |
+| Jul 2025 | Monzo Bank Limited | £21,091,300 | Financial crime controls and high-risk customers |
+| Mar 2025 | The London Metal Exchange | £9,245,900 | Nickel market volatility controls |
+| Jul 2025 | Barclays Bank UK plc | £3,093,600 | Financial crime checks when opening an account |
+| Feb 2025 | Mako Financial Markets Partnership LLP | £1,662,700 | Financial crime controls |
+| Jul 2025 | James Edward Staley | £1,107,307 | Integrity (Upper Tribunal decision) |
+| Jul 2025 | Sigma Broking Limited | £1,087,300 | Transaction reporting |
+| Jul 2025 | Jean-Noel Alba | £1,049,500 | Integrity |
+| May 2025 | Toni Fox | £567,584 | Pension transfer advice |
+| May 2025 | David Brian Price | £465,415 | Pension transfer advice |
+| Dec 2025 | Russel Gerrity | £309,843 | Market abuse |
+| Jan 2025 | Arian Financial LLP | £288,963 | Financial crime controls |
+| Aug 2025 | Diego Urra | £223,400 | Market abuse |
+| Jul 2025 | Craig Donaldson | £167,325 | Listing Rules, Metro Bank |
+| Jul 2025 | David Arden | £100,950 | Listing Rules, Metro Bank |
+| Oct 2025 | Neil Dwane | £100,281 | Market abuse |
+| Aug 2025 | Jorge Lopez Gonzalez | £100,000 | Market abuse |
+| Jan 2025 | Infinox Capital Limited | £99,200 | Transaction reporting |
+| Aug 2025 | Poojan Sheth | £57,600 | Market abuse |
+| Jul 2025 | Markos Theodosi Markou | £10,000 | Mortgage adviser conduct |
+| Oct 2025 | Luke Coleman | £922 | Data protection offence (criminal court) |
+| Sep 2025 | Nicholas Harper | £130 | Data protection offence (criminal court) |
 
-#### Nationwide Building Society - £44,000,000 (January 2025)
+### The largest cases
 
-The FCA fined Nationwide £44 million for significant failings in its financial crime controls between October 2016 and July 2021. The regulator found that the building society's transaction monitoring arrangements were inadequate, suspicious activity reporting processes were insufficient, and customer due diligence procedures fell below required standards. This case highlights the FCA's continued focus on financial crime prevention across all types of financial institutions.
+#### Nationwide Building Society - £44,078,500 (December 2025)
 
-#### Barclays Bank PLC - £39,300,000 (January 2025)
+The FCA fined Nationwide for inadequate financial crime systems and controls between October 2016 and July 2021. Nationwide settled early and received a 30% discount. Without it the fine would have been £62,969,297.
 
-Barclays received a £39.3 million fine for serious failures in managing money laundering risks associated with a high-risk client relationship. The FCA determined that the bank failed to conduct adequate enhanced due diligence, did not monitor transactions with appropriate rigour, and failed to respond to clear red flags that should have prompted further investigation.
+#### Barclays Bank plc - £39,314,700 (July 2025)
+
+Barclays was fined for failing to manage money laundering risks in its relationship with Stunt & Co, a high-risk client. A separate £3,093,600 fine on Barclays Bank UK plc covered checks it did not make before opening an account.
+
+#### Monzo Bank - £21,091,300 (July 2025)
+
+Monzo was fined for weak financial crime controls and for opening accounts for high-risk customers after the FCA had told it to stop.
 
 ### Ongoing Investigations in 2025
 
-The FCA has signalled increased enforcement activity for 2025, with current investigations spanning several priority areas. Consumer Duty compliance represents a major focus as the regulation beds in, while crypto asset firms face heightened scrutiny given sector-wide concerns. Payment services providers and insurance intermediaries also feature prominently in the regulator's enforcement pipeline.
+The FCA's published priorities for the year covered several areas. Consumer Duty compliance represents a major focus as the regulation beds in, while crypto asset firms face heightened scrutiny given sector-wide concerns. Payment services providers and insurance intermediaries also feature prominently in the regulator's enforcement pipeline.
 
 ## FCA Fines 2025 vs Previous Years
 
 | Year | Total Fines | Number of Actions |
 |------|-------------|-------------------|
-| 2025 (YTD) | £179m+ | 12+ |
-| 2024 | £176m | 27 |
-| 2023 | £53m | 19 |
-| 2022 | £215m | 24 |
-| 2021 | £568m | 31 |
+| 2025 | £124.2m | 23 |
+| 2024 | £176.0m | 27 |
+| 2023 | £53.4m | 12 |
+| 2022 | £215.4m | 26 |
+| 2021 | £567.8m | 10 |
 
 ## 2025 Enforcement Trends
 
@@ -390,22 +394,22 @@ Search for fines within specific ranges to understand the distribution of penalt
 
 | Year | Total Amount | Number of Fines |
 |------|-------------|-----------------|
-| 2014 | £1.47 billion | 45 |
-| 2015 | £905 million | 40 |
-| 2016 | £22 million | 15 |
-| 2017 | £229 million | 25 |
-| 2018 | £60 million | 18 |
-| 2019 | £392 million | 28 |
-| 2020 | £189 million | 22 |
-| 2021 | £568 million | 31 |
-| 2022 | £215 million | 24 |
-| 2023 | £53 million | 19 |
-| 2024 | £176 million | 27 |
-| 2025 | £179m+ | 12+ |
+| 2014 | £1.47 billion | 40 |
+| 2015 | £905.2 million | 40 |
+| 2016 | £35.3 million | 23 |
+| 2017 | £229.5 million | 13 |
+| 2018 | £60.5 million | 15 |
+| 2019 | £392.3 million | 21 |
+| 2020 | £192.6 million | 13 |
+| 2021 | £567.8 million | 10 |
+| 2022 | £215.4 million | 26 |
+| 2023 | £53.4 million | 12 |
+| 2024 | £176.0 million | 27 |
+| 2025 | £124.2 million | 23 |
 
 ### FCA Fines by Breach Category
 
-The distribution of FCA fines by breach category reveals clear regulatory priorities. AML failures account for approximately 25% of total fine value, reflecting the FCA's strong focus on financial crime prevention. Market abuse cases represent around 20% of fines by value, while systems and controls failures contribute 18%. Client money breaches account for 12% of total penalties, with conduct issues making up the remaining 25%.
+Financial crime and anti-money laundering cases account for about £1.1 billion, or 22% of total fine value. Foreign exchange and LIBOR cases from 2013 to 2015 are the other large block. Most fines carry more than one breach category, so the categories overlap and do not add up to 100%. Use the breach filter in search to see the current figures for each one.
 
 ## Using the RegActions Dashboard
 
@@ -469,11 +473,11 @@ The FCA publishes enforcement information through several official channels. Fin
     title: "FCA AML Fines: Complete Guide to Anti-Money Laundering Penalties",
     seoTitle: "FCA AML Fines | Anti-Money Laundering Penalties & Enforcement",
     excerpt:
-      "Comprehensive analysis of FCA AML fines totalling over £1.2 billion. Understand why anti-money laundering failures attract the largest FCA penalties.",
+      "Analysis of about £1.1 billion in FCA anti-money laundering and financial crime fines. Understand why anti-money laundering failures attract the largest FCA penalties.",
     content: `
 ## FCA AML Fines Overview
 
-**AML failures account for approximately 25% of total FCA fine value — over £1.2 billion since 2013 — making anti-money laundering the single largest enforcement category.** The five largest AML fines range from Nationwide's £44 million (2025) to Deutsche Bank's £227 million (2017), underscoring the regulator's view that effective AML controls are fundamental to maintaining the integrity of the UK financial system.
+**Anti-money laundering and financial crime failings account for about £1.1 billion of FCA fines since 2013, around 22% of the total by value.** The largest is the £264.8 million National Westminster Bank penalty in 2021, which followed a criminal conviction. The largest regulatory fine is Deutsche Bank's £163.1 million in 2017.
 
 ## Why AML Failures Attract Large FCA Fines
 
@@ -491,31 +495,44 @@ Money laundering poses systemic risks that the FCA takes seriously in its enforc
 
 ## Largest FCA AML Fines
 
-### 1. Deutsche Bank - £227,000,000 (2017)
-Deutsche Bank failed to maintain adequate AML controls regarding so-called 'mirror trades' that facilitated Russian money laundering on a significant scale.
+### 1. National Westminster Bank - £264,772,620 (2021)
+A court imposed this fine after the bank was convicted of three offences under the Money Laundering Regulations 2007. It was the first prosecution of its kind brought by the FCA.
 
-### 2. HSBC - £176,000,000 (2021)
-HSBC was fined for significant failings in transaction monitoring systems that affected millions of customers over an extended period.
+### 2. Deutsche Bank - £163,076,224 (2017)
+Deutsche Bank failed to maintain adequate AML controls while so-called "mirror trades" moved money out of Russia. The fine would have been £229,076,224 without a 30% early settlement discount.
 
-### 3. Standard Chartered - £102,163,200 (2019)
-The bank faced enforcement for AML control failures in its correspondent banking business, where high-risk relationships lacked adequate oversight.
+### 3. Credit Suisse - £147,190,200 (2021)
+Credit Suisse was fined for serious failings in financial crime due diligence on loans connected to Mozambique.
 
 ### 4. Santander UK - £107,793,300 (2022)
-Santander received this substantial fine for serious and persistent gaps in its AML controls that the FCA considered unacceptable for a firm of its size.
+Santander was fined for serious and persistent gaps in its AML controls for business banking customers.
 
-### 5. Nationwide - £44,000,000 (2025)
-The building society was penalised for inadequate anti-financial crime systems and controls that persisted over several years.
+### 5. Standard Chartered - £102,163,200 (2019)
+The bank was fined for AML failings in its correspondent banking business and its branches in the United Arab Emirates.
+
+### 6. Barclays Bank - £72,069,400 (2015)
+Barclays was fined for poor handling of financial crime risks on a transaction for a group of politically exposed customers.
+
+### 7. HSBC Bank - £63,946,800 (2021)
+HSBC was fined for failings in its automated transaction monitoring over eight years.
+
+### 8. Nationwide Building Society - £44,078,500 (2025)
+Nationwide was fined for inadequate financial crime systems and controls between October 2016 and July 2021.
 
 ## Total FCA AML Fines by Year
 
+These figures count fines recorded under the anti-money laundering category, so a case described only as a general controls failing is not included.
+
 | Year | AML Fines Total | % of All Fines |
 |------|-----------------|----------------|
-| 2017 | £290m | 90% |
-| 2019 | £120m | 31% |
-| 2021 | £264m | 46% |
-| 2022 | £108m | 50% |
-| 2023 | £8.7m | 16% |
-| 2025 | £83m+ | 46%+ |
+| 2017 | £163.1m | 71% |
+| 2019 | £102.2m | 26% |
+| 2020 | £37.8m | 20% |
+| 2021 | £476.7m | 84% |
+| 2022 | £126.0m | 58% |
+| 2023 | £20.6m | 39% |
+| 2024 | £45.6m | 26% |
+| 2025 | £106.4m | 86% |
 
 ## Common AML Failures Leading to FCA Fines
 
@@ -561,65 +578,121 @@ For the full picture of FCA enforcement — including how fines are calculated a
     title: "FCA Fines to Banks: Complete List of Banking Sector Penalties",
     seoTitle: "FCA Fines Banks | Complete List of Banking Sector Penalties",
     excerpt:
-      "Complete list of FCA fines issued to banks including Barclays, HSBC, Lloyds, NatWest, and more. Banking sector accounts for 65% of all FCA penalties.",
+      "Complete list of FCA fines issued to banks including Barclays, HSBC, Lloyds, NatWest, and more. Twelve banking groups account for 74% of FCA fines by value.",
     content: `
 ## FCA Fines to Banks
 
-**Banks have received approximately £3.2 billion in FCA fines since 2013, accounting for roughly 65% of all penalties by value.** NatWest/RBS tops the list at £481 million across two actions, followed by Barclays at £396 million. FX manipulation and AML failures are the two largest breach categories driving banking sector enforcement. This guide covers all major FCA fines to banks.
+**The 12 banking groups on this page account for about £3.6 billion of FCA fines since 2013, or 74% of the total by value.** NatWest Group, including RBS, has the highest total at £631 million, followed by Barclays at £530 million and Lloyds Banking Group at £455 million. Foreign exchange failings, benchmark misconduct and financial crime controls are the main causes.
 
 ## FCA Fines by Bank - Major Institutions
 
-### Barclays Bank FCA Fines
+### NatWest Group, including RBS FCA Fines
 | Date | Amount | Reason |
 |------|--------|--------|
-| Nov 2015 | £284,432,000 | FX manipulation |
-| Nov 2015 | £72,069,400 | Financial crime |
-| Jan 2025 | £39,300,000 | AML - Stunt & Co |
-| **Total** | **£395,801,400** | |
+| Dec 2021 | £264,772,620 | Money laundering offences (criminal conviction) |
+| Nov 2014 | £217,000,000 | Foreign exchange trading controls |
+| Feb 2013 | £87,500,000 | LIBOR misconduct (fined by the FSA) |
+| Nov 2014 | £42,000,000 | 2012 IT failure |
+| Aug 2014 | £14,474,600 | Mortgage advice |
+| Jul 2013 | £5,620,300 | Transaction reporting |
+| **Total** | **£631,367,520** | |
 
-### HSBC Bank FCA Fines
+### Barclays FCA Fines
 | Date | Amount | Reason |
 |------|--------|--------|
-| Dec 2021 | £176,000,000 | AML failures |
-| Sep 2017 | £63,946,800 | AML failures |
-| Nov 2014 | £FX fine | FX manipulation |
-| **Total** | **£240m+** | |
+| May 2015 | £284,432,000 | Foreign exchange trading controls |
+| Nov 2015 | £72,069,400 | Financial crime risk |
+| Jul 2025 | £39,314,700 | Money laundering risk, Stunt & Co |
+| Sep 2014 | £37,745,000 | Client asset protection |
+| Nov 2024 | £30,000,000 | Disclosure of 2008 capital raising |
+| Dec 2020 | £26,056,400 | Treatment of customers in arrears |
+| May 2014 | £26,033,500 | Gold price benchmark conflicts |
+| Nov 2024 | £10,000,000 | Disclosure of 2008 capital raising |
+| Jul 2025 | £3,093,600 | Account opening checks |
+| Feb 2022 | £783,800 | Financial crime, corporate banking |
+| **Total** | **£529,528,400** | |
 
 ### Lloyds Banking Group FCA Fines
 | Date | Amount | Reason |
 |------|--------|--------|
-| Jun 2015 | £117,000,000 | PPI complaints |
-| Jun 2019 | £45,500,000 | HBOS fraud |
-| Dec 2013 | £28,000,000 | Insurance sales |
-| **Total** | **£190,500,000** | |
+| Jun 2015 | £117,430,600 | PPI complaint handling |
+| Jul 2014 | £105,000,000 | Repo rate and LIBOR misconduct |
+| Jul 2021 | £90,688,400 | Home insurance renewals |
+| Jun 2020 | £64,046,800 | Mortgage customers in arrears |
+| Jun 2019 | £45,500,000 | HBOS Reading fraud disclosure |
+| Dec 2013 | £28,038,800 | Sales incentives |
+| Feb 2013 | £4,315,000 | Late PPI redress payments |
+| **Total** | **£455,019,600** | |
 
-### NatWest/RBS FCA Fines
+### Deutsche Bank FCA Fines
 | Date | Amount | Reason |
 |------|--------|--------|
-| Nov 2014 | £217,000,000 | FX manipulation |
-| Dec 2021 | £264,772,619 | AML failures |
-| **Total** | **£481,772,619** | |
+| Apr 2015 | £226,800,000 | LIBOR and EURIBOR misconduct |
+| Jan 2017 | £163,076,224 | Anti-money laundering controls |
+| Aug 2014 | £4,718,800 | Transaction reporting |
+| **Total** | **£394,595,024** | |
 
-### Standard Chartered FCA Fines
+### JPMorgan FCA Fines
 | Date | Amount | Reason |
 |------|--------|--------|
-| Apr 2019 | £102,163,200 | AML failures |
+| Nov 2014 | £222,166,000 | Foreign exchange trading controls |
+| Sep 2013 | £137,610,000 | "London Whale" trades |
+| **Total** | **£359,776,000** | |
+
+### HSBC FCA Fines
+| Date | Amount | Reason |
+|------|--------|--------|
+| Nov 2014 | £216,363,000 | Foreign exchange trading controls |
+| Dec 2021 | £63,946,800 | Money laundering transaction monitoring |
+| May 2024 | £6,280,100 | Treatment of customers in arrears |
+| **Total** | **£286,589,900** | |
+
+### UBS FCA Fines
+| Date | Amount | Reason |
+|------|--------|--------|
+| Nov 2014 | £233,814,000 | Foreign exchange trading controls |
+| Mar 2019 | £27,599,400 | Transaction reporting |
+| Feb 2013 | £9,450,000 | Sale of an AIG fund |
+| **Total** | **£270,863,400** | |
+
+### Citigroup FCA Fines
+| Date | Amount | Reason |
+|------|--------|--------|
+| Nov 2014 | £225,575,000 | Foreign exchange trading controls |
+| May 2024 | £27,766,200 | Trading controls |
+| Aug 2022 | £12,553,800 | Market abuse surveillance |
+| **Total** | **£265,895,000** | |
 
 ### Santander UK FCA Fines
 | Date | Amount | Reason |
 |------|--------|--------|
-| Dec 2022 | £107,793,300 | AML failures |
+| Dec 2022 | £107,793,300 | Anti-money laundering controls |
+| Dec 2018 | £32,817,800 | Probate process |
+| Mar 2014 | £12,377,800 | Investment advice |
+| **Total** | **£152,988,900** | |
+
+### Credit Suisse FCA Fines
+| Date | Amount | Reason |
+|------|--------|--------|
+| Oct 2021 | £147,190,200 | Financial crime due diligence, Mozambique |
+| Jun 2014 | £2,398,100 | Financial promotions |
+| **Total** | **£149,588,300** | |
+
+### Standard Chartered FCA Fines
+| Date | Amount | Reason |
+|------|--------|--------|
+| Apr 2019 | £102,163,200 | Anti-money laundering controls |
 
 ### Nationwide FCA Fines
 | Date | Amount | Reason |
 |------|--------|--------|
-| Jan 2025 | £44,000,000 | Financial crime |
+| Dec 2025 | £44,078,500 | Financial crime controls |
 
 ## Banking Sector Fine Breakdown
 
-When analysing fines by sub-sector, investment banking accounts for approximately 45% of all bank fines, reflecting the concentration of market conduct and trading-related enforcement in wholesale activities. Retail banking contributes around 35% of penalties, primarily driven by consumer protection and AML failings, while private banking represents the remaining 20%, often linked to enhanced due diligence failures for high-net-worth clients.
+Foreign exchange trading failings account for about £1.4 billion: five fines in November 2014 and the Barclays fine in May 2015. LIBOR and other benchmark cases between 2013 and 2015 add more than £500 million.
 
-The distribution by breach type reveals that FX and market abuse cases account for approximately £1.1 billion in fines, heavily concentrated in the 2014-2015 period. AML failures represent around £800 million, spanning the entire period but accelerating from 2019 onwards. Consumer protection issues total approximately £300 million, while systems and controls failings account for £200 million across the banking sector.
+Financial crime and anti-money laundering fines are spread across the whole period and have been the main cause of large bank fines since 2017. Fines for poor treatment of customers, including PPI complaints and mortgage arrears, are fewer but appear for most of the large retail banks.
 
 ## Why Banks Face Large FCA Fines
 
@@ -656,7 +729,7 @@ Culture ultimately determines whether compliance programmes succeed or fail. Thi
     content: `
 ## FCA Enforcement Trends 2013-2025
 
-**FCA fines peaked at £1.47 billion in 2014 driven by the coordinated FX manipulation enforcement, then fell to just £22 million in 2016 before rebuilding to £568 million in 2021.** Since taking over from the FSA in 2013, the FCA has issued over £4.9 billion across more than 350 enforcement actions, with clear cyclical patterns that compliance professionals can use to anticipate regulatory focus. This analysis examines enforcement trends and patterns.
+**FCA fines peaked at £1.47 billion in 2014, driven by the coordinated foreign exchange cases, fell to about £35 million in 2016, then rose again to £568 million in 2021.** Since taking over from the FSA in 2013, the FCA has issued about £4.9 billion across more than 330 fines. This analysis examines enforcement trends and patterns.
 
 ## Annual FCA Fines Summary
 
@@ -664,18 +737,20 @@ Culture ultimately determines whether compliance programmes succeed or fail. Thi
 
 | Year | Total Fines | Actions | Avg Fine |
 |------|-------------|---------|----------|
-| 2014 | £1.47bn | 45 | £32.7m |
-| 2015 | £905m | 40 | £22.6m |
-| 2016 | £22m | 15 | £1.5m |
-| 2017 | £229m | 25 | £9.2m |
-| 2018 | £60m | 18 | £3.3m |
-| 2019 | £392m | 28 | £14m |
-| 2020 | £189m | 22 | £8.6m |
-| 2021 | £568m | 31 | £18.3m |
-| 2022 | £215m | 24 | £9m |
-| 2023 | £53m | 19 | £2.8m |
-| 2024 | £176m | 27 | £6.5m |
-| 2025 | £179m+ | 12+ | £15m |
+| 2014 | £1.47bn | 40 | £36.8m |
+| 2015 | £905.2m | 40 | £22.6m |
+| 2016 | £35.3m | 23 | £1.5m |
+| 2017 | £229.5m | 13 | £17.7m |
+| 2018 | £60.5m | 15 | £4.0m |
+| 2019 | £392.3m | 21 | £18.7m |
+| 2020 | £192.6m | 13 | £14.8m |
+| 2021 | £567.8m | 10 | £56.8m |
+| 2022 | £215.4m | 26 | £8.3m |
+| 2023 | £53.4m | 12 | £4.4m |
+| 2024 | £176.0m | 27 | £6.5m |
+| 2025 | £124.2m | 23 | £5.4m |
+
+The 2016 figure includes a £13.1 million additional penalty on Shay Reches, which the FCA leaves out of its own headline total for that year.
 
 ## Key Trend Analysis
 
@@ -685,11 +760,11 @@ FCA enforcement follows recognisable patterns that compliance professionals can 
 
 ### Average Fine Trends
 
-Average fine amounts have fluctuated significantly over the FCA's history. The peak average of £32.7 million in 2014 reflected the extraordinary FX scandal fines. The lowest average of £1.5 million occurred in 2016 during the post-scandal quiet period. Recent years have seen averages stabilise around £10-15 million, though the trend has begun increasing again from 2023 as the regulator signals a more aggressive stance.
+A few very large cases drive the average. It was £36.8 million in 2014 because of the foreign exchange fines, and £56.8 million in 2021, when only ten fines were issued and one of them was the National Westminster Bank penalty. The lowest was £1.5 million in 2016. Since 2022 the yearly average has stayed between about £4 million and £9 million.
 
 ### Sector Shifts
 
-The distribution of fines across sectors has evolved considerably. During 2013-2017, banking dominated enforcement outcomes, accounting for approximately 75% of total fines. The period from 2018-2021 saw insurance sector fines increase to around 35% of the total as the FCA addressed PPI legacy issues and strengthened insurance supervision. From 2022-2025, enforcement shows broader distribution across sectors including payment services, asset management, and crypto.
+Large banks account for most of the total by value in most years. Fines on individuals are far more common than their share of the total suggests, and made up more than half of all fines in 2025.
 
 ### Breach Category Trends
 
@@ -797,9 +872,9 @@ Key features of the regime include Statements of Responsibilities that document 
 
 ## Individual FCA Fines Under SM&CR
 
-Since full implementation in 2016, the FCA has fined over 45 individuals under SM&CR and related regimes, with total individual fines exceeding £18 million. The average individual fine stands at approximately £400,000, though amounts vary significantly based on seniority and breach severity. The FCA has issued over 120 prohibition orders preventing individuals from working in regulated roles.
+Since full implementation in 2016, the FCA has imposed about 96 fines on individuals, worth about £106 million. One case, Stewart Ford's £76 million fine in 2019, makes up most of that. The typical fine is far smaller: half are £100,000 or less. Many of these cases were decided under the older Approved Persons rules, because the conduct happened before the regime began. The FCA has issued over 120 prohibition orders preventing individuals from working in regulated roles.
 
-Notable individual cases illustrate the regime's application. A Chief Compliance Officer received a £76,000 fine for failing to ensure adequate AML systems, demonstrating that CCOs bear personal responsibility for control effectiveness. A Chief Executive received a £642,000 fine for failure to act with integrity and misleading the FCA, emphasising that the duty of candour to the regulator is paramount. A Head of Trading received a £1.4 million fine plus prohibition for market manipulation, showing that conduct rules apply regardless of commercial pressure to generate profits.
+Notable individual cases illustrate the regime's application. Barclays chief executive Jes Staley was fined £321,200 by the FCA in 2018, matched by the Prudential Regulation Authority, for trying to identify a whistleblower. Sonali Bank's former chief executive, Mohammad Prodhan, was fined £76,400 in 2022 over anti-money laundering failings. Pension adviser Paul Steel was fined £3,694,400 in 2023 for unsuitable pension transfer advice.
 
 ## The Duty of Responsibility
 

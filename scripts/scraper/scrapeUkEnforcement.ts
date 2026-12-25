@@ -28,6 +28,7 @@ import { unreadFcaNotices } from "./lib/fcaFeeds.js";
 import { adoptStoredFcaIdentities } from "./lib/fcaStoredIdentity.js";
 import { assertExpectedDbTarget, resolveConnectionString } from '../lib/dbTarget.js';
 import { refreshAllFinesSerialised } from './lib/refreshViews.js';
+import { suppressFcaDuplicateNotices } from './lib/fcaDuplicateNotices.js';
 import { scraperDbMaxConnections } from './lib/euFineHelpers.js';
 
 interface DbUKEnforcementRecord extends UKEnforcementSeedRecord {
@@ -531,6 +532,11 @@ export async function main() {
     );
     console.log(`Inserted: ${result.inserted}`);
     console.log(`Updated: ${result.updated}`);
+
+    const duplicates = await suppressFcaDuplicateNotices(sql);
+    if (duplicates.length > 0) {
+      console.log(`Suppressed ${duplicates.length} notice(s) already held in the FCA fines table: ${duplicates.map((item) => item.firm).join(", ")}`);
+    }
 
     console.log("Refreshing unified regulatory fines view...");
     await refreshAllFinesSerialised(sql);

@@ -24,11 +24,11 @@ function formatDate(value: string | null) {
 export function Firms() {
   useSEO({
     title:
-      "Top Penalty Recipients | Firms and Individuals With the Largest Penalties (2013-2026)",
+      "Biggest FCA Fines by Firm and Individual | 2013-2026",
     description:
-      "Browse the biggest regulatory penalty recipients across 2013-2026. Open an entity page to see totals, largest penalties, and full enforcement history.",
+      "The firms and individuals with the largest FCA fines since 2013. Open a name to see its total, its largest penalty and every fine.",
     keywords:
-      "top regulatory fines firms, biggest enforcement penalty recipients, fines by firm, fines by individual, largest regulatory penalties",
+      "biggest FCA fines by firm, largest FCA fines, FCA fines individuals, FCA penalties by firm",
     canonicalPath: "/firms",
     ogType: "website",
   });
@@ -71,10 +71,10 @@ export function Firms() {
     <div className="hub-page">
       <div className="hub-container">
         <header className="hub-hero">
-          <h1>Top Firms and Individuals</h1>
+          <h1>Biggest FCA fines by firm and individual</h1>
           <p>
-            A ranked list of the biggest penalty recipients across the dataset.
-            Open an entity page for totals, largest penalties, and history.
+            Everyone fined by the UK’s Financial Conduct Authority since 2013,
+            ranked by total. For other regulators, use the full fines search.
           </p>
           <div className="hub-hero__actions">
             <Link to="/fines?year=0" className="btn btn-primary">

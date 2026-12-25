@@ -327,7 +327,7 @@ export async function listTopFirms(limit = 100): Promise<FirmSummary[]> {
   const clamped = Math.max(1, Math.min(limit, 1000));
   const rows = (await sql(`
     SELECT
-      firm_individual,
+      (ARRAY_AGG(firm_individual ORDER BY date_issued DESC))[1] AS firm_individual,
       COUNT(*)::int AS fine_count,
       COALESCE(SUM(trusted_amount_gbp), 0)::float8 AS total_amount,
       MAX(date_issued)::text AS latest_date,
@@ -338,8 +338,8 @@ export async function listTopFirms(limit = 100): Promise<FirmSummary[]> {
     FROM public.all_regulatory_fines_trusted
     WHERE ${FCA_TRUSTED_FINE_FILTER}
       AND firm_category IS DISTINCT FROM 'Unnamed party'
-    GROUP BY firm_individual
-    ORDER BY total_amount DESC, fine_count DESC, firm_individual ASC
+    GROUP BY lower(trim(firm_individual))
+    ORDER BY total_amount DESC, fine_count DESC, lower(trim(firm_individual)) ASC
     LIMIT $1
   `, [clamped])) as any[];
 
@@ -528,12 +528,12 @@ export async function getRegulatorFirmTotals(
   const fetchLimit = Math.min(clamped * 3, 100);
   const rows = (await sql(
     `
-      SELECT firm_individual,
+      SELECT (ARRAY_AGG(firm_individual ORDER BY date_issued DESC))[1] AS firm_individual,
              SUM(amount_gbp)::float8 AS total_amount,
              COUNT(*)::int AS fine_count
       FROM all_regulatory_fines_canonical
       WHERE regulator = $1 AND amount_gbp IS NOT NULL AND requires_amount_review IS NOT TRUE
-      GROUP BY firm_individual
+      GROUP BY lower(trim(firm_individual))
       ORDER BY total_amount DESC
       LIMIT $2
     `,
@@ -956,6 +956,7 @@ export async function getFirmDetailsBySlug(
       COALESCE(MAX(trusted_amount_gbp), 0)::float8 AS max_fine,
       MIN(date_issued)::text AS earliest_date,
       MAX(date_issued)::text AS latest_date,
+      (ARRAY_AGG(firm_individual ORDER BY date_issued DESC))[1] AS latest_name,
       (ARRAY_AGG(
         COALESCE(NULLIF(notice_url, ''), NULLIF(source_resolved_url, ''))
         ORDER BY date_issued DESC
@@ -963,11 +964,11 @@ export async function getFirmDetailsBySlug(
     FROM public.all_regulatory_fines_trusted
     WHERE upper(regulator) = 'FCA'
       AND trusted_amount_gbp > 0
-      AND firm_individual = ${firmName}
+      AND lower(trim(firm_individual)) = lower(trim(${firmName}))
   `) as any[];
   const summary = summaryRows[0];
   const displayName = normaliseFcaFineEntityName(
-    firmName,
+    summary?.latest_name ? String(summary.latest_name) : firmName,
     summary?.case_source_url ? String(summary.case_source_url) : null,
   );
 
@@ -990,7 +991,7 @@ export async function getFirmDetailsBySlug(
       FROM public.all_regulatory_fines_trusted
       WHERE upper(regulator) = 'FCA'
         AND trusted_amount_gbp > 0
-        AND firm_individual = $1
+        AND lower(trim(firm_individual)) = lower(trim($1))
       ORDER BY date_issued DESC, trusted_amount_gbp DESC
       LIMIT $2
     `,
@@ -1060,7 +1061,7 @@ export async function getBreachDetailsBySlug(
   const firmsLimit = Math.max(1, Math.min(limitFirms, 50));
   const topFirmRows = (await sql(
     `SELECT
-      firm_individual,
+      (ARRAY_AGG(firm_individual ORDER BY date_issued DESC))[1] AS firm_individual,
       COUNT(*)::int AS fine_count,
       COALESCE(SUM(trusted_amount_gbp), 0)::float8 AS total_amount,
       MAX(date_issued)::text AS latest_date,
@@ -1072,8 +1073,8 @@ export async function getBreachDetailsBySlug(
     WHERE ${regulatorWhere}
       1 = 1 ${amountWhere}
       AND ${categoryWhere}
-    GROUP BY firm_individual
-    ORDER BY total_amount DESC, fine_count DESC, firm_individual ASC
+    GROUP BY lower(trim(firm_individual))
+    ORDER BY total_amount DESC, fine_count DESC, lower(trim(firm_individual)) ASC
     LIMIT $${limitParameter}`,
     [...categoryParams, firmsLimit],
   )) as any[];

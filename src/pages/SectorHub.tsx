@@ -21,11 +21,11 @@ export function SectorHub() {
 
   useSEO({
     title: sector
-      ? `Regulatory Fines for ${sector.name} | Largest Penalties and Trends (2013-2026)`
-      : "Regulatory Fines by Sector",
+      ? `FCA Fines for ${sector.name} | Largest Penalties 2013-2026`
+      : "FCA Fines by Sector",
     description: sector
-      ? `Explore regulatory enforcement actions for ${sector.name}. See totals, top breach categories, and the largest penalties.`
-      : "Explore regulatory fines by sector.",
+      ? `FCA fines in the ${sector.name} sector: totals, most common breaches and the largest penalties.`
+      : "FCA fines by sector since 2013.",
     keywords: sector
       ? `regulatory fines ${sector.name}, regulatory penalties ${sector.name}`
       : "regulatory fines by sector",
@@ -86,7 +86,7 @@ export function SectorHub() {
           <h1>{sector ? sector.name : "Sector"}</h1>
           <p>
             {sector
-              ? `Regulatory enforcement actions for ${sector.name} across 2013-2026.`
+              ? `Fines imposed by the UK’s Financial Conduct Authority in this sector, 2013-2026.`
               : "Loading sector..."}
           </p>
           <div className="hub-hero__actions">

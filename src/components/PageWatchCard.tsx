@@ -27,7 +27,7 @@ export function PageWatchButton({ path }: { path: string }) {
       className={`cx-btn${state === "on" ? " cx-btn--on" : ""}`}
       onClick={() => {
         const card = document.getElementById("email-me");
-        card?.scrollIntoView({ behavior: "smooth", block: "center" });
+        card?.scrollIntoView?.({ behavior: "smooth", block: "center" });
         card?.querySelector<HTMLElement>("input, button, a")?.focus({ preventScroll: true });
       }}
     >
