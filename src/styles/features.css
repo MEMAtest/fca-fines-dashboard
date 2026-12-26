@@ -227,29 +227,27 @@
 @media (max-width: 1024px) {
   .features-hero,
   .features-grid-section,
-  .board-pack-section,
-
+  .board-pack-section {
+    padding: 4rem 1.5rem;
+  }
 }
 
 @media (max-width: 768px) {
   .features-hero__title,
-  .board-pack-section__header h2,
+  .board-pack-section__header h2 {
+    font-size: 2rem;
+  }
 
   .features-grid {
     grid-template-columns: 1fr;
   }
 
-  .board-pack-features,
-
-  .code-block__content {
-    font-size: 0.75rem;
+  .board-pack-features {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
 
-  .features-cta__buttons {
-    flex-direction: column;
-  }
-
-  .btn {
+  .features-page .btn {
     width: 100%;
     justify-content: center;
   }
@@ -258,7 +256,9 @@
 @media (max-width: 480px) {
   .features-hero,
   .features-grid-section,
-  .board-pack-section,
+  .board-pack-section {
+    padding: 3rem 1rem;
+  }
 
   .feature-card,
   .board-pack-feature {
