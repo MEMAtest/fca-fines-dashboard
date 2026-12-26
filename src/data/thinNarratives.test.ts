@@ -135,6 +135,14 @@ describe("thin-page narratives (SEO audit L3 fill)", () => {
     expect(missing).toEqual([]);
   });
 
+  it("never types an enforcement count into the text (the page shows live totals)", () => {
+    const typed = /\b\d[\d,]* (?:[A-Za-z]+ ){0,2}(?:actions|fines|penalties)\b/;
+    const offenders = Object.entries(NARRATIVES)
+      .filter(([, narrative]) => typed.test(JSON.stringify(narrative)))
+      .map(([iso2]) => iso2);
+    expect(offenders).toEqual([]);
+  });
+
   it("adds a narrative for each of the 22 previously thin pages", () => {
     for (const iso of FILLED) {
       expect(getNarrative(iso), iso).toBeTruthy();
