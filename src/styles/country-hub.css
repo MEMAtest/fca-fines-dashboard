@@ -2026,6 +2026,7 @@ button.cx-kpi:hover {
 }
 
 .cx-export {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;

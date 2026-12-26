@@ -6,7 +6,8 @@ import { countryRiskV3BandLabel, countryRiskV3ResultKindLabel } from "../data/co
 import { csvCell, csvFooterRow } from "./csvFile.js";
 
 /**
- * CSV export for the countries overview / ratings table.
+ * Country score file for licensed customers. Not offered on the public site:
+ * the scores are free to read there, but the file is sold under licence.
  *
  * Separate from `utils/export.ts`, whose `exportData` is typed to
  * `FineRecord[]`; country rows are a different shape and forcing them through
