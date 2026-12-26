@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { Fragment, useState, useEffect, useMemo } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import {
@@ -26,6 +26,7 @@ import {
 import { injectStructuredData, useSEO } from "../hooks/useSEO.js";
 import { useUnifiedData } from "../hooks/useUnifiedData.js";
 import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
+import { hasFineAmount } from "../utils/regulatorFigures.js";
 import type { FineRecord } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { getFcaFineCasePath } from "../utils/fcaFineCasePath.js";
@@ -51,7 +52,7 @@ function formatReportDate(value: string) {
 
 function monetaryFines(records: FineRecord[]) {
   return records
-    .filter((record) => !record.requires_amount_review && record.amount > 0 && !isFcaCourtOutcome(record))
+    .filter((record) => hasFineAmount(record) && !isFcaCourtOutcome(record))
     .slice()
     .sort((left, right) => right.date_issued.localeCompare(left.date_issued));
 }
@@ -63,9 +64,27 @@ function FcaFinesYearReport({ year }: { year: number }) {
   const { openEvidence } = useEvidenceModal();
   const fines = useMemo(() => monetaryFines(current.fines), [current.fines]);
   const [monthKey, setMonthKey] = useState("");
+  const [chart, setChart] = useState<"count" | "amount">("count");
+  const [expanded, setExpanded] = useState(false);
+  const [sort, setSort] = useState<{ key: "date" | "firm" | "amount"; ascending: boolean }>({ key: "date", ascending: false });
   const month = monthKey.startsWith(year + "-") ? monthKey.slice(5) : "";
-  const visibleFines = month ? fines.filter(record => Number(record.month_issued) === Number(month)) : fines;
+  const visibleFines = useMemo(() => fines
+    .filter(record => !month || Number(record.month_issued) === Number(month))
+    .sort((a, b) => {
+      const order = sort.key === "date" ? a.date_issued.localeCompare(b.date_issued)
+        : sort.key === "firm" ? a.firm_individual.localeCompare(b.firm_individual)
+        : a.amount - b.amount;
+      return sort.ascending ? order : -order;
+    }), [month, fines, sort]);
+  const sortHeading = (key: typeof sort.key, label: string) => (
+    <th scope="col" aria-sort={sort.key === key ? sort.ascending ? "ascending" : "descending" : undefined}>
+      <button type="button" aria-label={`Sort by ${label}`} onClick={() => setSort({ key, ascending: sort.key === key ? !sort.ascending : key === "firm" })}>
+        {label} {sort.key === key ? sort.ascending ? "↑" : "↓" : "↕"}
+      </button>
+    </th>
+  );
   function showMonth(n?: number) {
+    setExpanded(false);
     setMonthKey(n ? year + "-" + String(n).padStart(2,"0") : "");
     requestAnimationFrame(() => document.getElementById("fca-fines-list-heading")?.focus());
   }
@@ -86,7 +105,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
   );
   const courtMonths = useMemo(() =>
     buildMonthlyTrend(current.fines.filter(record =>
-      isFcaCourtOutcome(record) && !record.requires_amount_review && record.amount > 0)),
+      isFcaCourtOutcome(record) && hasFineAmount(record))),
     [current.fines],
   );
   const largest = useMemo(
@@ -95,7 +114,8 @@ function FcaFinesYearReport({ year }: { year: number }) {
   );
   const movement = previousTotal > 0 ? ((total - previousTotal) / previousTotal) * 100 : null;
   const loading = current.loading;
-  const error = current.error;
+  const error = current.error || current.total > current.fines.length;
+  const incompletePrevious = previous.error || previous.total > previous.fines.length;
 
   return (
     <>
@@ -106,6 +126,8 @@ function FcaFinesYearReport({ year }: { year: number }) {
             <p>Loading FCA fines…</p>
           ) : error ? (
             <p>The live total is temporarily unavailable. The official FCA annual fines page remains available below.</p>
+          ) : !fines.length ? (
+            <p>No FCA-issued fines with a published amount are recorded here for {year}.</p>
           ) : (
             <p>
               <strong>{fines.length.toLocaleString("en-GB")} {fines.length === 1 ? "fine" : "fines"}</strong>
@@ -114,7 +136,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
             </p>
           )}
           <p className="fca-report-answer__scope">
-            Counts FCA-issued fines with a published amount in RegActions. Court fines, bans, cancellations and amounts still being checked are not included.
+            FCA-issued fines with published amounts only. Excludes court fines, bans and cancellations.
           </p>
         </div>
         <div className="fca-report-answer__links">
@@ -122,22 +144,11 @@ function FcaFinesYearReport({ year }: { year: number }) {
           <a href="#fca-fines-list-heading">List of fines</a>
           <a href={officialUrl} target="_blank" rel="noreferrer">FCA {year} fines page <ExternalLink size={14} /></a>
           <Link to="/regulators/fca">Complete FCA fines database</Link>
-          <Link to={`/fines/actions?year=${year}&regulator=FCA`}>Open all {year} FCA actions</Link>
         </div>
       </section>
 
       {!loading && !error && (
         <>
-          <section className="fca-report-metrics" aria-label={`FCA fines ${year} key figures`}>
-            <article><span>Total disclosed fines</span><strong>{formatWorkspaceAmount(total)}</strong><small>{year} monetary outcomes</small></article>
-            <article><span>Monetary penalties</span><strong>{fines.length.toLocaleString("en-GB")}</strong><small>Published amounts only</small></article>
-            <article><span>Largest fine</span><strong>{largest ? formatWorkspaceAmount(largest.amount) : "—"}</strong><small>{largest && total > 0 ? `${largest.firm_individual} · ${(largest.amount / total * 100).toFixed(1)}% of the total` : "No monetary fine recorded"}</small></article>
-            <article><span>{isCurrentYear ? "Same period in" : "Versus"} {year - 1}</span>
-              <strong>{previous.loading ? "Loading…" : previous.error || movement === null ? "Not available" : `${movement >= 0 ? "+" : ""}${movement.toFixed(1)}%`}</strong>
-              {!previous.loading && !previous.error && <small>{formatWorkspaceAmount(previousTotal)}{isCurrentYear ? " by this date" : ` in ${year - 1}`}</small>}
-            </article>
-          </section>
-
           <section className="hub-section" aria-labelledby="fca-monthly-heading">
             <div className="fca-report-section-heading">
               <div>
@@ -151,19 +162,28 @@ function FcaFinesYearReport({ year }: { year: number }) {
                   </p>
                 ))}
               </div>
-              <Link to={`/fines/actions?year=${year}&regulator=FCA`}>Open interactive view</Link>
+              <Link to={`/regulators/fca/actions?year=${year}`}>All {year} FCA actions</Link>
+            </div>
+            <div className="fca-report-toggle" role="group" aria-label="Monthly chart">
+              <button type="button" aria-pressed={chart === "count"} onClick={() => setChart("count")}>Number of fines</button>
+              <button type="button" aria-pressed={chart === "amount"} onClick={() => setChart("amount")}>Value of fines</button>
             </div>
             <div className="fca-report-charts" aria-hidden="true">
               {([
                 { title: "Number of fines", key: "count", colour: "#0B8463" },
                 { title: "Value of fines", key: "amount", colour: "#2265AE" },
               ] as const).map(({ title, key, colour }) => (
-                <div className="fca-report-chart" key={key}>
+                <div className="fca-report-chart" key={key} data-current={chart === key}>
                   <h3>{title}</h3>
-                  <ResponsiveContainer width="100%" height={220} minWidth={0} initialDimension={{ width: 360, height: 220 }}>
+                  <ResponsiveContainer width="100%" height={185} minWidth={0} initialDimension={{ width: 360, height: 185 }}>
                     <BarChart margin={{ top: 10, left: 6, right: 8, bottom: 0 }} data={monthly.map((point) => ({ ...point, monthLabel: point.label.split(" ")[0] }))}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="monthLabel" interval="preserveStartEnd" minTickGap={6} />
+                      <XAxis dataKey="monthLabel" interval={0} height={40}
+                        tick={({ x, y, payload, index }) => (
+                          <text x={x} y={y + 11} textAnchor="middle" className={`fca-month-tick${index % 2 ? " fca-month-tick--alternate" : ""}`}>
+                            {String(payload.value).slice(0, 3)}
+                          </text>
+                        )} />
                       <YAxis width="auto" allowDecimals={false} tickFormatter={(value) => key === "amount" ? formatWorkspaceAmount(Number(value)) : String(value)} />
                       <Tooltip formatter={(value) => [key === "amount" ? formatWorkspaceAmount(Number(value)) : Number(value), title]} />
                       <Bar cursor="pointer" onClick={(_, index) => showMonth(monthly[index]?.month)} dataKey={key} fill={colour} isAnimationActive={false} />
@@ -172,13 +192,20 @@ function FcaFinesYearReport({ year }: { year: number }) {
                 </div>
               ))}
             </div>
+            <section className="fca-report-metrics" aria-label={`FCA fines ${year} key figures`}>
+              <article><span>Largest fine</span><strong>{largest ? formatWorkspaceAmount(largest.amount) : "—"}</strong><small>{largest && total > 0 ? `${largest.firm_individual} · ${(largest.amount / total * 100).toFixed(1)}% of the total` : "No monetary fine recorded"}</small></article>
+              <article><span>{isCurrentYear ? "Same period in" : "Versus"} {year - 1}</span>
+                <strong>{previous.loading ? "Loading…" : incompletePrevious || movement === null || !fines.length ? "Not available" : `${movement >= 0 ? "+" : ""}${movement.toFixed(1)}%`}</strong>
+                {!previous.loading && !incompletePrevious && previousTotal > 0 && <small>{formatWorkspaceAmount(previousTotal)}{isCurrentYear ? " by this date" : ` in ${year - 1}`}</small>}
+              </article>
+            </section>
             <h3>Monthly figures</h3>
             <div className="fca-report-months">
               {monthly.map((item) => (
                 <article key={item.key} className={item.count ? "" : "fca-report-months__empty"}>
                   <button type="button" aria-pressed={monthKey === item.key} onClick={() => showMonth(item.month)}>
                     <span>{item.label}{isCurrentYear && item.month === currentMonth + 1 ? " · So far" : ""}</span>
-                  <strong>£{item.amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</strong>
+                  <strong>{item.count ? `£${item.amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}` : "—"}</strong>
                   <small>{item.count ? item.count + (item.count === 1 ? " fine" : " fines") : "No fines recorded"}</small>
                   </button>
                 </article>
@@ -191,8 +218,8 @@ function FcaFinesYearReport({ year }: { year: number }) {
               <div><h2 id="fca-fines-list-heading" tabIndex={-1}>FCA fines issued in {month && new Date(year, Number(month)-1, 1).toLocaleString("en-GB",{month:"long"}) + " "}{year}</h2>{month && <button className="workspace-button" onClick={()=>showMonth()}>Show all {year} fines</button>}<p>Open a case to see what happened and read the official notice.</p></div>
             </div>
             <div className="fca-report-table-wrap">
-              <table className="hub-table">
-                <thead><tr><th>Date</th><th>Firm or individual</th><th>Amount</th><th>Breach</th><th>Evidence</th></tr></thead>
+              <table id="fca-annual-list" className="hub-table" data-expanded={expanded || !!month}>
+                <thead><tr>{sortHeading("date","Date")}{sortHeading("firm","Firm or individual")}{sortHeading("amount","Amount")}<th>Breach</th><th>Evidence</th></tr></thead>
                 <tbody>
                   {!visibleFines.length && <tr><td colSpan={5}>No fines recorded for this period in this report.</td></tr>}
                   {visibleFines.map((record) => {
@@ -212,9 +239,14 @@ function FcaFinesYearReport({ year }: { year: number }) {
                 </tbody>
               </table>
             </div>
+            {!month && visibleFines.length > 5 &&
+              <button type="button" aria-expanded={expanded} aria-controls="fca-annual-list" className="fca-report-expand"
+                onClick={() => setExpanded(!expanded)}>{expanded ? "Show fewer fines" : `Show all ${visibleFines.length} fines`}</button>}
           </section>
 
-          <section className="topic-cluster-layout" aria-label="FCA fines methodology and review">
+          <details className="fca-report-details">
+            <summary>How we calculate the total and check sources</summary>
+            <section className="topic-cluster-layout" aria-label="FCA fines methodology and review">
             <article className="hub-card">
               <h2>How this total is calculated</h2>
               <p>Each disclosed FCA fine is counted once. Court outcomes remain available in enforcement search, but are not included in this total.</p>
@@ -225,7 +257,8 @@ function FcaFinesYearReport({ year }: { year: number }) {
               <p>Every listed case retains its FCA source pathway. RegActions is maintained by MEMA Consultants and separates calculated intelligence from the regulator's official annual total.</p>
               <p><Link className="hub-link" to="/about">About RegActions and MEMA Consultants</Link></p>
             </article>
-          </section>
+            </section>
+          </details>
         </>
       )}
     </>
@@ -770,7 +803,7 @@ export function TopicCluster() {
             </div>}
           </header>
 
-          {yearFromSlug !== null && <FcaFinesYearReport year={yearFromSlug} />}
+          {yearFromSlug !== null && <FcaFinesYearReport key={yearFromSlug} year={yearFromSlug} />}
           {isLeaderboard && <LargestFcaFinesLeaderboard />}
           {isStateOfEnforcement && <StateOfFcaEnforcementReport />}
 
@@ -804,6 +837,7 @@ export function TopicCluster() {
     return <Navigate to="/topics" replace />;
   }
 
+  const Guide = yearFromSlug !== null ? "details" : Fragment;
   return (
     <div className="hub-page topic-cluster-page">
       <div className="hub-container">
@@ -821,13 +855,15 @@ export function TopicCluster() {
           </div>}
         </header>
 
-        {yearFromSlug !== null && <FcaFinesYearReport year={yearFromSlug} />}
+        {yearFromSlug !== null && <FcaFinesYearReport key={yearFromSlug} year={yearFromSlug} />}
         {yearFromSlug !== null && (
           <section className="topic-cluster-layout" aria-label="More FCA fines reports">
             <FcaFinesYearCrossLinks year={yearFromSlug} />
           </section>
         )}
 
+        <Guide>
+        {yearFromSlug !== null && <summary>Related analysis, board questions and further reading</summary>}
         <section className="topic-cluster-layout" aria-label={`${cluster.title} topic guide`}>
           <article className="hub-card topic-cluster-summary">
             <div className="hub-card__meta">
@@ -916,6 +952,7 @@ export function TopicCluster() {
             ))}
           </div>
         </section>
+        </Guide>
       </div>
     </div>
   );

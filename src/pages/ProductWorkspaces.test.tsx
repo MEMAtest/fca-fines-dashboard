@@ -199,6 +199,19 @@ describe("product workspaces", () => {
     expect(screen.getAllByLabelText("Disclosed fine: £4m")[0]).toHaveClass("workspace-fine--disclosed");
   });
 
+  it("keeps the trend ahead of commentary, with a keyboard route to the selected period and its actions", async () => {
+    render(<MemoryRouter initialEntries={["/regulators/fca"]}><EvidenceModalProvider><Routes><Route path="/regulators/:regulatorCode" element={<RegulatorWorkspace view="overview" />} /></Routes></EvidenceModalProvider></MemoryRouter>);
+    const chart = screen.getByRole("group", { name: "Chart series" });
+    const commentary = screen.getByRole("heading", { name: "What matters now" });
+    expect(chart.compareDocumentPosition(commentary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(chart.compareDocumentPosition(screen.getByLabelText("Email address")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(within(chart).getByRole("button", { name: "Actions" }));
+    expect(screen.getByRole("heading", { name: "FCA actions over time" })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: /Explore actions/ }), { target: { value: "1" } });
+    expect(fetchWorkspaceRecords).toHaveBeenCalledWith(expect.objectContaining({ regulator: "FCA", year: 2025 }));
+    expect(await screen.findByRole("dialog", { name: "2025 FCA actions" })).toBeInTheDocument();
+  });
+
   it("renders a regulator-scoped comparison deep link with its canonical path", () => {
     render(<MemoryRouter initialEntries={["/regulators/fca/compare"]}><EvidenceModalProvider><Routes><Route path="/regulators/:regulatorCode/compare" element={<RegulatorWorkspace view="compare" />} /></Routes></EvidenceModalProvider></MemoryRouter>);
 
