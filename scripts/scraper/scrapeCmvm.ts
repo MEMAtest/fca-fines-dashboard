@@ -11,6 +11,11 @@ import {
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
 import { assessEntityName, cleanEntityName } from "./lib/entityName.js";
+import {
+  CMVM_REGISTER_URL,
+  CMVM_REVIEWED_DECISIONS,
+  type CmvmReviewedDecision,
+} from "./data/cmvmReviewedDecisions.js";
 
 const CMVM_PORTAL_URL = "https://www.cmvm.pt/PInstitucional/PortalInstitucional";
 const CMVM_CONTENT_URL = "https://www.cmvm.pt/PInstitucional/Content?Input=";
@@ -611,17 +616,69 @@ export async function loadCmvmLiveRecords() {
   });
 }
 
+const CMVM_DUTIES: Record<CmvmReviewedDecision["duties"], { breach: string; text: string; categories: string[] }> = {
+  aml: {
+    breach: "Anti-money laundering duties",
+    text: "breaching duties to prevent money laundering and terrorist financing",
+    categories: ["AML"],
+  },
+  "aml-audit": {
+    breach: "Anti-money laundering and auditor duties",
+    text: "breaching auditor duties and duties to prevent money laundering and terrorist financing",
+    categories: ["AML", "GOVERNANCE"],
+  },
+  intermediary: {
+    breach: "Financial intermediary duties",
+    text: "breaching the duties of a financial intermediary",
+    categories: ["MARKETS_SUPERVISION"],
+  },
+};
+
+/** Approved register decisions, as records. No network: the list is checked in. */
+export function buildCmvmReviewedRecords() {
+  return CMVM_REVIEWED_DECISIONS.map((decision) => {
+    const duties = CMVM_DUTIES[decision.duties];
+    const action = decision.amountEur === null
+      ? `The CMVM reprimanded ${decision.party}`
+      : `The CMVM fined ${decision.party} €${decision.amountEur.toLocaleString("en-GB")}`;
+    return buildEuFineRecord({
+      regulator: "CMVM",
+      regulatorFullName: "Comissão do Mercado de Valores Mobiliários",
+      countryCode: "PT",
+      countryName: "Portugal",
+      firmIndividual: decision.party,
+      firmCategory: "Financial Entity",
+      amount: decision.amountEur,
+      currency: "EUR",
+      dateIssued: decision.decisionDate,
+      breachType: duties.breach,
+      breachCategories: duties.categories,
+      summary: `${action} for ${duties.text} (case ${decision.proceeding}).`,
+      finalNoticeUrl: decision.decisionUrl,
+      sourceUrl: CMVM_REGISTER_URL,
+      dedupeKey: `cmvm-register:${decision.proceeding}`,
+      rawPayload: { ...decision, register: "CMVM decisions register", reviewedAt: "2026-12-26" },
+    });
+  });
+}
+
+async function loadCmvmRecords() {
+  return [...(await loadCmvmLiveRecords()), ...buildCmvmReviewedRecords()];
+}
+
 export async function main() {
   await runScraper({
     name: "🇵🇹 CMVM Sanctions Search Scraper",
-    liveLoader: loadCmvmLiveRecords,
-    testLoader: loadCmvmLiveRecords,
+    liveLoader: loadCmvmRecords,
+    testLoader: loadCmvmRecords,
     // The browser worker has its own bounded retry and process timeout. An
     // additional runner retry only repeats a multi-minute browser hang.
     retryOnTransientFailure: false,
     // Most CMVM decisions are published without a party and are dropped on purpose, so a healthy run
     // now yields about six named cases (119 before that rule). Judge it as a small, additive feed.
-    qualityContract: { minimumPreparedRecords: 4, preparedBatchScope: 'incremental' },
+    // The checked-in register decisions are always present, so they must not count towards the minimum:
+    // four live cases are still required.
+    qualityContract: { minimumPreparedRecords: 4 + CMVM_REVIEWED_DECISIONS.length, preparedBatchScope: 'incremental' },
   });
 }
 
