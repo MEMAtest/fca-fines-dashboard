@@ -1,5 +1,5 @@
 import { formatBreachCategory } from "../utils/labelConversion.js";
-import type { Answer, Plan } from "../data/ask.js";
+import type { Answer, Bucket, Plan } from "../data/ask.js";
 import { relationship } from "../data/askRelationships.js";
 import { currentNoticeUrl } from "../utils/sourceLinks.js";
 const money = (v: number) =>
@@ -11,6 +11,34 @@ const money = (v: number) =>
   });
 const count = (n: number) =>
   n.toLocaleString("en-GB") + " record" + (n === 1 ? "" : "s");
+
+function leaders(rows: Bucket[], metric: "n" | "total") {
+  const max = Math.max(...rows.map(row=>row[metric]));
+  const tied = rows.filter(row => row[metric] === max);
+  const names = tied.length > 3 ? tied.length + " regulators" : tied.map(row=>row.label).join(", ");
+  return names + (tied.length > 1 ? " tied at " : " · ") + (metric === "n" ? count(max) : money(max));
+}
+
+export function RegulatorComparison({a}: {a: Answer}) {
+  const priced = a.regulators.filter(row => row.total > 0);
+  return <div id="ask-comparison" tabIndex={-1}>
+    {a.regulators.length < 2 ? <p>Only one regulator has matches. Add another regulator or broaden the search to compare.</p> : <>
+      <p><strong>Most records:</strong> {leaders(a.regulators,"n")} among {a.regulators.length} regulators with matches.</p>
+      <p>{priced.length > 1 ? <><strong>Highest disclosed total:</strong> {leaders(priced,"total")} among {priced.length} regulators with amounts.</> :
+        "There aren’t enough regulators with disclosed amounts to compare values."} Different reporting practices can affect both figures.</p>
+    </>}
+  </div>;
+}
+
+export function WithoutLargest({a}: {a: Answer}) {
+  const top = a.largest;
+  return <p id="ask-without-largest" tabIndex={-1}>
+    {!top || !a.priced ? "No confirmed amounts are available for this calculation."
+      : a.priced === 1 ? "Only one record has a disclosed amount. Removing it leaves no amounts to compare."
+      : <>Without the largest amount, the remaining {count(a.priced - 1)} with disclosed amounts total <strong>{money(a.total - top.amount)}</strong>.</>}
+    {a.priced < a.n && <> {count(a.n - a.priced)} without a confirmed amount {a.n-a.priced === 1 ? "is" : "are"} excluded from these sums.</>}
+  </p>;
+}
 export function Ownership({ firm, scope }: { firm: string; scope: string }) {
   const profile = relationship(firm);
   if (!profile)

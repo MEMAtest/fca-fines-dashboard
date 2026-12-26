@@ -1,0 +1,30 @@
+name: Weekly regulator comparison rehearsal
+
+on:
+  schedule:
+    - cron: "30 9 * * 1" # Monday, UTC. The previous Monday to Sunday is complete.
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      # Public repository: no article content, source ledger, files or uploads.
+      - name: Check dates, regulator coverage and evidence
+        env:
+          REGACTIONS_DATABASE_URL: ${{ secrets.REGACTIONS_DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
+          REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
+        run: node --import tsx/esm scripts/weekly-regulator-comparison.ts
