@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { Developers } from "./Developers.js";
@@ -26,5 +26,17 @@ describe("Developers", () => {
     expect(screen.getByRole("link", { name: /email the regactions team/i })).toHaveAttribute("href", expect.stringContaining("mailto:contact@memaconsultants.com"));
     fireEvent.change(audience, { target: { value: "Our internal team only" } });
     expect(screen.queryByText(/what customers will see/i)).not.toBeInTheDocument();
+  });
+
+  it("goes to the section named in the link, such as the licence form", async () => {
+    const seen: string[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this.id); };
+    try {
+      render(<MemoryRouter initialEntries={["/developers#access"]}><Developers /></MemoryRouter>);
+      await waitFor(() => expect(seen).toEqual(["access"]));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 });

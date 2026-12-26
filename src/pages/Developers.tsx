@@ -11,8 +11,8 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useSEO } from "../hooks/useSEO.js";
 import "../styles/developers.css";
 import { REGULATOR_COUNT } from "../constants/site.js";
@@ -49,6 +49,14 @@ export function Developers() {
     canonicalPath: "/developers",
     ogType: "website",
   });
+
+  // The page loads after the browser has looked for the #section, so go there once it exists.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const timer = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }), 60);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
 
   async function submitApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
