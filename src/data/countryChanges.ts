@@ -150,8 +150,8 @@ function sanctionsEvents(): ChangeEvent[] {
       date: effectiveAt,
       scope: "global",
       kind: "sanctions",
-      title: `Sanctions evidence snapshot promoted (${SANCTIONS_APPROVED_SNAPSHOT.countryCount} jurisdictions)`,
-      detail: `RegActions promoted a new deterministic sanctions-evidence snapshot covering ${SANCTIONS_APPROVED_SNAPSHOT.countryCount} jurisdictions and ${SANCTIONS_APPROVED_SNAPSHOT.approvedCount} approved programmes, sourced from OFAC, UK, EU and UN catalogues.`,
+      title: `Sanctions information updated (${SANCTIONS_APPROVED_SNAPSHOT.countryCount} countries)`,
+      detail: `We rechecked country sanctions against the official US (OFAC), UK, EU and UN lists. They cover ${SANCTIONS_APPROVED_SNAPSHOT.countryCount} countries and ${SANCTIONS_APPROVED_SNAPSHOT.approvedCount} programmes.`,
       href: "/countries/methodology/v3",
     },
   ];

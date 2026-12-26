@@ -549,24 +549,24 @@ export function Intelligence() {
           </div>
         ) : null}
 
-        {!result && !loading ? (
-          <section className="intelligence-empty">
-            <FileText size={24} aria-hidden="true" />
-            <p>Select filters and generate a briefing.</p>
-          </section>
-        ) : null}
-
         <div className="intelligence-section-heading">
           <span className="intelligence-section-heading__n">02</span>
           <h2>Your briefing</h2>
         </div>
+
+        {!result && !loading ? (
+          <section className="intelligence-empty">
+            <FileText size={24} aria-hidden="true" />
+            <p>Your briefing appears here once you choose the evidence above and select Generate briefing.</p>
+          </section>
+        ) : null}
 
         {result ? (
           <section className="intelligence-output" aria-live="polite">
             <div className="intelligence-output__toolbar">
               <div>
                 <p className="intelligence-output__eyebrow">
-                  {result.fallbackUsed ? "Deterministic evidence briefing" : "Evidence-generated briefing"}
+                  {result.fallbackUsed ? "Briefing from our records" : "Evidence-generated briefing"}
                   {result.cached ? " - cached" : ""}
                 </p>
                 <h2>Briefing generated {formatDate(result.generatedAt)}</h2>
@@ -867,7 +867,7 @@ export function Intelligence() {
               <input value={profileName} onChange={(event) => setProfileName(event.target.value)} />
             </label>
             <label>
-              <span>Agent profile</span>
+              <span>Type of firm</span>
               <select
                 value={workbenchPersonaId}
                 onChange={(event) => setWorkbenchPersonaId(event.target.value)}

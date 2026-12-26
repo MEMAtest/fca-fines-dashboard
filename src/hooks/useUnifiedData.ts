@@ -10,7 +10,7 @@ import { fetchUnifiedSearch, type UnifiedSearchResponse } from "../api.js";
 import { parseBreachCategories } from "../utils/breachCategories.js";
 import type { FineRecord, StatsResponse } from "../types.js";
 import { getRecordSourceStatus } from "../utils/sourceLinks.js";
-import { cleanDisplayText } from "../utils/firmName.js";
+import { cleanDisplayText, displayPartyName } from "../utils/firmName.js";
 import { classifyEnforcementOutcome } from "../data/enforcementOutcomes.js";
 
 interface UseUnifiedDataParams {
@@ -89,7 +89,7 @@ export function transformUnifiedRecord(
     canonical_case_id: record.canonical_case_id || record.id,
     canonical_case_path: record.canonical_case_path || undefined,
     fine_reference: record.canonical_case_id || record.id,
-    firm_individual: record.firm_individual,
+    firm_individual: displayPartyName(record.firm_individual, record.firm_category, record.breach_type).name,
     firm_category: record.firm_category || "",
     amount: currency === "EUR" ? safeAmountEur : safeAmountGbp,
     date_issued: record.date_issued,

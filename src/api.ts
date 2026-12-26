@@ -541,6 +541,7 @@ export interface UKEnforcementAction {
   amount_gbp: number | null;
   amount_eur: number | null;
   display_amount: number | null;
+  requires_amount_review: boolean;
   date_issued: string;
   year_issued: number;
   month_issued: number;

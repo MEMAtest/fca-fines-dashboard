@@ -47,7 +47,7 @@ export function getBoardPackCountryEvidence(asOf = new Date()) {
     },
   ].map((entry) => ({
     ...entry,
-    statusLabel: entry.state === "current" ? "Within snapshot freshness window" : "Not current for reliance",
-    dates: `Evidence effective: ${entry.effective} | Retained snapshot checked or generated: ${entry.retained}`,
+    statusLabel: entry.state === "current" ? "Up to date" : "Out of date: check before relying on it",
+    dates: `Evidence effective: ${entry.effective} | Last checked: ${entry.retained}`,
   }));
 }

@@ -39,6 +39,7 @@ import { fcaSeo, regulatorSeo } from "../data/pageSeo.js";
 import { publicRegulatorScope } from "../data/publicRegulatorScope.js";
 import { useDebounce } from "../hooks/useDebounce.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { formatRecordDate } from "../utils/recordDate.js";
 import { fineLabel, hasFineAmount, regulatorFigures, rankedBreakdown } from "../utils/regulatorFigures.js";
 import { transformUnifiedRecord, useUnifiedData } from "../hooks/useUnifiedData.js";
 import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
@@ -67,10 +68,6 @@ interface DrawerState { title: string; description?: string; records: FineRecord
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
-}
-
 type TableSort = { key: "date" | "firm" | "fine"; direction: "asc" | "desc" };
 const defaultSort: TableSort = { key: "date", direction: "desc" };
 const largestFirst: TableSort = { key: "fine", direction: "desc" };
@@ -86,10 +83,10 @@ function RegulatorTable({ records, onOpen, limit = 8, initialSort = defaultSort,
     return direction * (a.amount - b.amount);
   }), [records, sort, serverSort, limit]);
   const heading = (label: string, key?: "date" | "firm" | "fine") => <th aria-sort={sort.key === key ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}>{key ? <button type="button" className="workspace-table__sort" onClick={() => setSort({ key, direction: sort.key === key ? (sort.direction === "asc" ? "desc" : "asc") : key === "fine" ? "desc" : "asc" })} aria-label={`Sort by ${label}`}>{label}{sort.key === key ? (sort.direction === "asc" ? " ↑" : " ↓") : " ↕"}</button> : label}</th>;
-  return <table className="workspace-table"><thead><tr>{heading("Date", "date")}{heading("Firm / individual", "firm")}{heading("Theme")}{heading("Breach type")}{heading("Fine", "fine")}</tr></thead><tbody>{sorted.slice(0, limit).map((record) => {
+  return <div className="workspace-table-scroll"><table className="workspace-table workspace-table--regulator"><thead><tr>{heading("Date", "date")}{heading("Firm / individual", "firm")}{heading("Theme")}{heading("Breach type")}{heading("Fine", "fine")}</tr></thead><tbody>{sorted.slice(0, limit).map((record) => {
     const casePath = getFcaFineCasePath(record);
-  return <tr key={`${record.id ?? record.fine_reference}-${record.date_issued}`} onClick={() => onOpen(record)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") onOpen(record); }}><td>{formatDate(record.date_issued)}</td><td><strong>{record.firm_individual}</strong>{casePath ? <> <Link to={casePath} onClick={(event) => event.stopPropagation()} aria-label={`Open ${record.firm_individual} FCA fine case`}>Case page</Link></> : null}</td><td><span className="workspace-tag">{formatBreachCategory(getRecordThemes(record)[0] ?? "")}</span></td><td>{record.breach_type ? formatBreachCategory(record.breach_type) : "Not classified"}</td><td><FineAmount record={record} /></td></tr>;
-  })}</tbody></table>;
+  return <tr key={`${record.id ?? record.fine_reference}-${record.date_issued}`} onClick={() => onOpen(record)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") onOpen(record); }}><td>{formatRecordDate(record.date_issued)}</td><td><strong>{record.firm_individual}</strong>{casePath ? <> <Link to={casePath} onClick={(event) => event.stopPropagation()} aria-label={`Open ${record.firm_individual} FCA fine case`} className="workspace-table__case">Case page</Link></> : null}</td><td><span className="workspace-tag">{formatBreachCategory(getRecordThemes(record)[0] ?? "")}</span></td><td>{record.breach_type ? formatBreachCategory(record.breach_type) : "Not classified"}</td><td><FineAmount record={record} /></td></tr>;
+  })}</tbody></table></div>;
 }
 
 export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
@@ -291,7 +288,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
           </div>
           <div className="regulator-workspace__context">
             <div className="regulator-workspace__country"><span>{coverage.flag}</span><div><small>You are viewing data for</small><strong>{code} · {coverage.country}</strong></div></div>
-            <div className="regulator-workspace__scope"><ShieldCheck size={18}/><div><small>Latest action on record</small><strong>{overview?.metrics.latestDate ? formatDate(overview.metrics.latestDate) : recent[0] ? formatDate(recent[0].date_issued) : "—"}</strong></div></div>
+            <div className="regulator-workspace__scope"><ShieldCheck size={18}/><div><small>Latest action on record</small><strong>{overview?.metrics.latestDate ? formatRecordDate(overview.metrics.latestDate) : recent[0] ? formatRecordDate(recent[0].date_issued) : "—"}</strong></div></div>
             <div className="regulator-workspace__tools">
               <PrintButton className="workspace-button" />
               {view === "overview" && <PageWatchButton path={`/regulators/${regulatorCode}`} />}

@@ -68,89 +68,45 @@ function buildSearchPatterns(input: string) {
   );
 }
 
-const UK_ACTIONS_CTE = `
+/**
+ * UK rows come from the same checked record as every other page. Reading the
+ * raw source tables here once showed a £655m "fine" for a firm that was only
+ * censured, and counted press releases, superseded decision notices and other
+ * second copies as separate actions. The raw table now only supplies details
+ * the checked record does not carry.
+ */
+export const UK_ACTIONS_CTE = `
   WITH uk_actions AS (
     SELECT
-      id,
-      regulator,
-      regulator_full_name,
-      'financial_conduct'::text AS source_domain,
-      country_code,
-      country_name,
-      firm_individual,
-      firm_category,
-      amount_original,
-      currency,
-      amount_gbp,
-      amount_eur,
-      date_issued,
-      year_issued,
-      month_issued,
-      breach_type,
-      breach_categories,
-      summary,
-      notice_url,
-      source_url,
-      NULL::text AS source_window_note,
-      ARRAY[]::text[] AS aliases,
-      created_at,
-      updated_at,
-      'fca_unified'::text AS source_layer
-    FROM (
-      SELECT
-        id::text AS id,
-        'FCA'::text AS regulator,
-        'Financial Conduct Authority'::text AS regulator_full_name,
-        'GB'::text AS country_code,
-        'United Kingdom'::text AS country_name,
-        firm_individual,
-        firm_category,
-        amount AS amount_original,
-        currency,
-        amount AS amount_gbp,
-        ROUND(amount * 1.18, 2) AS amount_eur,
-        date_issued,
-        year_issued,
-        month_issued,
-        breach_type,
-        breach_categories,
-        summary,
-        final_notice_url AS notice_url,
-        final_notice_url AS source_url,
-        created_at,
-        updated_at
-      FROM fca_fines
-    ) AS fca_fines_feed
-
-    UNION ALL
-
-    SELECT
-      id,
-      regulator,
-      regulator_full_name,
-      source_domain,
-      country_code,
-      country_name,
-      firm_individual,
-      firm_category,
-      amount_original,
-      currency,
-      amount_gbp,
-      amount_eur,
-      date_issued,
-      year_issued,
-      month_issued,
-      breach_type,
-      breach_categories,
-      summary,
-      notice_url,
-      source_url,
-      source_window_note,
-      aliases,
-      created_at,
-      updated_at,
-      'uk_enforcement_actions'::text AS source_layer
-    FROM uk_enforcement_actions
+      record.id,
+      record.regulator,
+      record.regulator_full_name,
+      COALESCE(source_row.source_domain, 'financial_conduct') AS source_domain,
+      record.country_code,
+      record.country_name,
+      record.firm_individual,
+      record.firm_category,
+      CASE WHEN record.requires_amount_review THEN NULL ELSE record.amount_original END AS amount_original,
+      record.currency,
+      record.trusted_amount_gbp AS amount_gbp,
+      record.trusted_amount_eur AS amount_eur,
+      record.requires_amount_review,
+      record.date_issued,
+      record.year_issued,
+      record.month_issued,
+      record.breach_type,
+      record.breach_categories,
+      record.summary,
+      record.notice_url,
+      record.source_url,
+      source_row.source_window_note,
+      COALESCE(source_row.aliases, ARRAY[]::text[]) AS aliases,
+      record.created_at,
+      COALESCE(source_row.updated_at, record.created_at) AS updated_at,
+      CASE WHEN source_row.id IS NULL THEN 'fca_unified' ELSE 'uk_enforcement_actions' END AS source_layer
+    FROM public.all_regulatory_fines_trusted AS record
+    LEFT JOIN uk_enforcement_actions AS source_row ON source_row.id::text = record.id
+    WHERE record.regulator IN (${UK_ENFORCEMENT_REGULATOR_CODES.map((code) => `'${code}'`).join(", ")})
   )
 `;
 

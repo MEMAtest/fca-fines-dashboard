@@ -42,6 +42,9 @@ describe("unified Fines overview", () => {
       expect(params).toEqual(["FCA", "UK", 2025, "Banking", "%Example%", ["AML"]]);
     }
     expect(unsafe.mock.calls[0][0]).toContain("COUNT(DISTINCT regulator)::int AS regulators_in_view");
+    // The busiest regulators often have small totals, so the list must not stop at the largest 20 by value.
+    const byRegulator = unsafe.mock.calls.map(([query]) => String(query)).find((query) => query.startsWith("SELECT regulator AS label"));
+    expect(byRegulator).toMatch(/GROUP BY regulator ORDER BY amount DESC$/);
     expect(unsafe.mock.calls[0][0]).toContain("MAX(source_checked_at) AS latest_source_check_at");
     expect(unsafe.mock.calls[7][0]).toContain("jsonb_build_array(COALESCE(facet_rows.breach_type, 'Other / not classified')))) AS category(value)");
     expect(unsafe.mock.calls[7][1]).toEqual([["FCA"], "UK"]);

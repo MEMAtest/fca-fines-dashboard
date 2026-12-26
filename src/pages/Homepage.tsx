@@ -34,6 +34,8 @@ import { Toast } from '../components/Toast.js';
 import { DigestSubscribeForm } from '../components/DigestSubscribeForm.js';
 import { RegulatorMark } from '../components/RegulatorMark.js';
 import { MonthlyFinesMap } from '../components/MonthlyFinesMap.js';
+import { EnforcementTicker, WeeklyEnforcementSection } from '../components/HomeRecentEnforcement.js';
+import { Figure, compactCount, formatShortDate, gbpCompact } from '../components/homeFormat.js';
 import { trackOwnedEvent } from '../utils/ownedAnalytics.js';
 import { getHomepageFaqs, generateFaqSchema } from '../data/faqData.js';
 import { BLOG_ARTICLE_INDEX, BLOG_ARTICLE_COUNT } from '../data/blogArticleIndex.js';
@@ -57,10 +59,8 @@ const REGION_COUNT = new Set(PUBLIC_REGULATOR_NAV_ITEMS.map((r) => r.region)).si
 const LATEST_ARTICLES = BLOG_ARTICLE_INDEX.slice(0, 3);
 const TOTAL_ARTICLE_COUNT = BLOG_ARTICLE_COUNT;
 const COVERAGE_RAIL_ITEMS = [...PUBLIC_REGULATOR_NAV_ITEMS].sort((a, b) => a.code.localeCompare(b.code));
-const RECENT_ACTIONS_LIMIT = 24;
 const MONTHLY_TOP_FINES_LIMIT = 5;
 const MONTHLY_TOP_FINES_FETCH_LIMIT = 12;
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Lazy load globe components (unchanged — GlobeHero.tsx is out of scope for this stage)
 const GlobeHero = lazy(() => import('../components/GlobeHero.js').then(m => ({ default: m.GlobeHero })));
@@ -68,52 +68,6 @@ const CountryModal = lazy(() => import('../components/CountryModal.js').then(m =
 
 type ToastState = { message: string; type: 'success' | 'error' } | null;
 type SearchResult = UnifiedSearchResponse['results'][number];
-
-/**
- * Render a formatted figure with a tightened decimal point.
- *
- * The display figures are IBM Plex Mono, where the period occupies a full
- * character advance. At 4rem with -0.045em tracking the digits sit tight
- * together and the separator does not, so "£55.53bn" reads on the page as
- * "£55 . 53bn" — it looks like a spacing bug rather than a decimal.
- *
- * Only the two display sizes need this. At ticker and table sizes the mono
- * advance is not noticeable, and evenly-spaced figures are the point of using
- * a mono face there.
- */
-function Figure({ value }: { value: string }) {
-  const at = value.indexOf('.');
-  if (at < 0) return <>{value}</>;
-  return (
-    <>
-      {value.slice(0, at)}
-      <span className="figure-decimal">.</span>
-      {value.slice(at + 1)}
-    </>
-  );
-}
-
-const gbpCompact = (amount: number): string => {
-  if (amount >= 1_000_000_000) return `£${(amount / 1_000_000_000).toFixed(2)}bn`;
-  if (amount >= 1_000_000) return `£${(amount / 1_000_000).toFixed(1)}m`;
-  if (amount >= 1_000) return `£${(amount / 1_000).toFixed(0)}k`;
-  return `£${amount.toFixed(0)}`;
-};
-
-const gbpFull = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
-const compactCount = new Intl.NumberFormat('en-GB');
-
-function formatShortDate(value: string | null): string {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date);
-}
 
 export function Homepage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -694,211 +648,6 @@ function StatTile({
 }
 
 /* ============================================================================
- * Ticker — scrolling rail of the most recent enforcement actions
- * ==========================================================================*/
-
-function useRecentActions(limit: number) {
-  const [results, setResults] = useState<SearchResult[] | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetchUnifiedSearch({ sortBy: 'date_issued', order: 'desc', limit })
-      .then((response) => {
-        // Apply the same firm-name sanity check the hub tables use. Without it
-        // the homepage advertised scraped junk as enforcement actions:
-        // "duurzaam financieel welzijn in Nederland. &copy", "Former
-        // Executives", "Boiler Room Operator and Three Entities".
-        if (active) {
-          setResults(
-            response.results.filter(
-              (r) => !isGarbageFirmName(String(r.firm_individual ?? '')),
-            ),
-          );
-        }
-      })
-      .catch(() => {
-        if (active) setError(true);
-      });
-    return () => { active = false; };
-  }, [limit]);
-
-  return { results, error };
-}
-
-function EnforcementTicker() {
-  const { results, error } = useRecentActions(RECENT_ACTIONS_LIMIT);
-  if (error || !results || results.length === 0) return null;
-
-  const items = results.map((r) => (
-    <span className="ra-ticker__item" key={r.id}>
-      <span className="ra-ticker__reg">{r.regulator}</span>
-      <span className="ra-ticker__firm">{r.firm_individual}</span>
-      {typeof r.amount_gbp === 'number' && r.amount_gbp > 0 && (
-        <span className="ra-ticker__amount">{gbpCompact(r.amount_gbp)}</span>
-      )}
-      <span className="ra-ticker__date">{formatShortDate(r.date_issued)}</span>
-    </span>
-  ));
-
-  return (
-    <section className="ra-ticker" aria-label="Recent enforcement actions">
-      <div className="ra-ticker__track">
-        {items}
-        {items}
-      </div>
-    </section>
-  );
-}
-
-/* ============================================================================
- * "This week in enforcement" + "the record so far"
- * ==========================================================================*/
-
-function WeeklyEnforcementSection() {
-  const { data, loading, error } = useWorkspaceOverview({ includeSourceCheck: false });
-  const { results: recent, error: recentError } = useRecentActions(RECENT_ACTIONS_LIMIT);
-
-  const weekly = useMemo(() => {
-    if (!recent) return null;
-    const cutoff = Date.now() - WEEK_MS;
-    const withinWeek = recent.filter((r) => {
-      const t = new Date(r.date_issued).getTime();
-      return Number.isFinite(t) && t >= cutoff;
-    });
-    const usable = withinWeek.length >= 3 ? withinWeek : recent;
-    const isThisWeek = withinWeek.length >= 3;
-    const regulatorCount = new Set(usable.map((r) => r.regulator)).size;
-    return { rows: usable.slice(0, 6), isThisWeek, actionCount: usable.length, regulatorCount };
-  }, [recent]);
-
-  const topThemes = useMemo(() => {
-    if (!data?.themes) return [];
-    const sorted = [...data.themes].sort((a, b) => b.amount - a.amount);
-    const max = sorted[0]?.amount ?? 0;
-    return sorted.slice(0, 6).map((t) => ({ ...t, pct: max ? Math.round((t.amount / max) * 100) : 0 }));
-  }, [data?.themes]);
-
-  const largestSharePct = data && data.metrics.total > 0
-    ? Math.round((data.metrics.largest / data.metrics.total) * 100)
-    : null;
-
-  return (
-    <section className="ra-week">
-      <div className="ra-week__inner">
-        <div className="ra-week__feed">
-          <div className="ra-week__feed-head">
-            <span className="ra-eyebrow ra-eyebrow--dot">This week in enforcement</span>
-          </div>
-          {weekly && (
-            <h2 className="ra-week__feed-title">
-              {weekly.isThisWeek
-                ? `${weekly.actionCount} actions, ${weekly.regulatorCount} regulators`
-                : 'Latest enforcement actions'}
-            </h2>
-          )}
-          <p className="ra-week__feed-body">
-            {weekly?.isThisWeek
-              ? 'The most recently published enforcement actions across every tracked regulator.'
-              : 'No new actions have been published in the last 7 days — here is the most recent activity.'}
-          </p>
-
-          {recentError && <p className="ra-week__empty">Recent actions are temporarily unavailable.</p>}
-
-          {weekly && weekly.rows.length > 0 && (
-            <div className="ra-week__list">
-              {weekly.rows.map((row) => (
-                <Link key={row.id} to="/search" className="ra-week__row">
-                  <span className="ra-week__row-reg">{row.regulator}</span>
-                  <span className="ra-week__row-mid">
-                    <span className="ra-week__row-firm">{row.firm_individual}</span>
-                    <span className="ra-week__row-theme">
-                      {formatBreachCategory(row.breach_categories?.[0] || row.breach_type || 'Not classified')} · {formatShortDate(row.date_issued)}
-                    </span>
-                  </span>
-                  <span className="ra-week__row-amount">
-                    {typeof row.amount_gbp === 'number' && row.amount_gbp > 0 ? (
-                      <span className="ra-week__row-amount-value">{gbpCompact(row.amount_gbp)}</span>
-                    ) : (
-                      <span className="ra-week__row-amount-value ra-week__row-amount-value--muted">{row.requires_amount_review ? 'Under review' : 'Not disclosed'}</span>
-                    )}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-
-          <p className="ra-week__footnote">
-            Amounts shown in GBP, converted at the exchange rate on the date of the notice.
-          </p>
-          <Link to="/search" className="ra-week__cta">
-            Open the full enforcement record in Enforcement Explorer →
-          </Link>
-        </div>
-
-        <div className="ra-week__record">
-          <span className="ra-eyebrow">The record so far</span>
-          {error && <p className="ra-week__empty">Exact totals are temporarily unavailable.</p>}
-          {!error && (
-            <>
-              <div className={`ra-week__total${loading || !data ? ' ra-week__total--loading' : ''}`}>
-                {loading || !data ? '—' : <Figure value={gbpCompact(data.metrics.total)} />}
-              </div>
-              <div className="ra-week__total-sub">
-                {loading || !data
-                  ? 'loading the current total…'
-                  : `in penalties across ${compactCount.format(data.metrics.count)} actions, every one with a source link`}
-              </div>
-
-              {data && (
-                <div className="ra-week__metrics">
-                  <div className="ra-week__metric">
-                    <div className="ra-week__metric-value">{gbpCompact(data.metrics.median)}</div>
-                    <div className="ra-week__metric-label">median fine, the mass of enforcement is small</div>
-                  </div>
-                  <div className="ra-week__metric">
-                    <div className="ra-week__metric-value">{gbpCompact(data.metrics.largest)}</div>
-                    <div className="ra-week__metric-label">
-                      largest recorded fine{data.metrics.largestFirm ? `, ${data.metrics.largestFirm}` : ''}
-                    </div>
-                  </div>
-                  <div className="ra-week__metric">
-                    <div className="ra-week__metric-value">{largestSharePct !== null ? `${largestSharePct}%` : '—'}</div>
-                    <div className="ra-week__metric-label">of the total sat in that one action</div>
-                  </div>
-                </div>
-              )}
-
-              {topThemes.length > 0 && (
-                <>
-                  <div className="ra-week__themes-head">
-                    <span>Top themes by fine value</span>
-                  </div>
-                  <div className="ra-week__themes">
-                    {topThemes.map((t) => (
-                      <div className="ra-week__theme" key={t.label}>
-                        <span className="ra-week__theme-name">{formatBreachCategory(t.label)}</span>
-                        <span className="ra-week__theme-bar">
-                          <span className="ra-week__theme-bar-fill" style={{ width: `${t.pct}%` }} />
-                        </span>
-                        <span className="ra-week__theme-value">{gbpCompact(t.amount)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-              <Link to="/fines" className="ra-week__cta">
-                Break these down in the Fines Command Centre →
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ============================================================================
  * "Four ways in" — static navigation, no factual claims
  * ==========================================================================*/
 
@@ -914,7 +663,7 @@ const PRODUCT_TOUR_ITEMS = [
     tag: 'FINES',
     title: 'How much, by whom',
     body: 'Totals, medians and the largest fines, broken down by regulator, sector and breach theme.',
-    cta: 'Open the Fines Command Centre',
+    cta: 'Open the fines database',
     to: '/fines',
   },
   {

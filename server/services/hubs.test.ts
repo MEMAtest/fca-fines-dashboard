@@ -11,8 +11,9 @@
  * Examples drawn directly from the 2026-07-18 canonical sweep of all 52 live
  * regulators (520 top-10 rows).
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildCyberControlHubCaseSource, CYBER_CONTROL_CODE, CYBER_CONTROL_PARAMS, isGarbageFirmName } from "./hubs.js";
+import { buildCyberControlHubCaseSource, CYBER_CONTROL_CODE, CYBER_CONTROL_PARAMS, FCA_SECTOR_SQL, isGarbageFirmName } from "./hubs.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { CONTROL_DISCOVERY_REGULATOR_CODES } from "../../src/data/controlDiscoveryScope.js";
 import { displayFirmName } from "../../src/utils/firmName.js";
@@ -855,5 +856,14 @@ describe("displayFirmName", () => {
   it("handles null and undefined", () => {
     expect(displayFirmName(null)).toBe("");
     expect(displayFirmName(undefined)).toBe("");
+  });
+});
+
+describe("merged breach and sector labels", () => {
+  it("groups a sector's breaches the same way as the breach list, under one AML label", () => {
+    const source = readFileSync("server/services/hubs.ts", "utf8");
+    expect(source.match(/GROUP BY \$\{CANONICAL_CATEGORY_SQL\("cat\.category"\)\}/g)).toHaveLength(2);
+    expect(source).toContain("= 'aml' THEN 'AML'");
+    expect(FCA_SECTOR_SQL).toContain("= 'bank' THEN 'Banking'");
   });
 });

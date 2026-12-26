@@ -3,420 +3,56 @@ import { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Activity,
-  AlertTriangle,
   BookOpen,
   Bookmark,
-  Building2,
   Calendar,
   ChevronRight,
   Clock,
   ExternalLink,
   Filter,
   Grid2X2,
-  Landmark,
   List,
   Mail,
-  PoundSterling,
-  Scale,
   Search,
-  Shield,
   TrendingUp,
-  Users,
   X,
 } from "lucide-react";
 import { DigestSubscribeForm } from "../components/DigestSubscribeForm.js";
 import { yearlyFCAData } from "../components/YearlyArticleCharts.js";
-import {
-  getPublicBlogArticles,
-  getPublicYearlyArticles,
-} from "../data/blogArticles.js";
-import type { BlogArticleMeta } from "../data/blogArticles.js";
-import { LIVE_REGULATOR_NAV_ITEMS } from "../data/regulatorCoverage.js";
 import { searchResearchArticles } from "../data/researchSearch.js";
 import { injectStructuredData, useSEO } from "../hooks/useSEO.js";
 import { REGULATOR_COUNT } from "../constants/site.js";
+import {
+  ALL_VALUE,
+  ITEMS_PER_PAGE,
+  LIVE_REGULATOR_COUNT,
+  QUICK_FILTERS,
+  RECENT_MONTHS,
+  TOPIC_PATHWAYS,
+  articleCorpus,
+  blogArticles,
+  byNewestArticle,
+  byOldestArticle,
+  countMatches,
+  detectRegulators,
+  formatYearlyCurrency,
+  getCategoryOptions,
+  getRegulatorOptions,
+  getTopicCounts,
+  getTypeOptions,
+  getYearOptions,
+  inferContentType,
+  yearlyArticlesMeta,
+  type BlogArticle,
+  type FilterOption,
+  type SortMode,
+  type ViewMode,
+  blogArticlesMeta,
+  byNewestMeta,
+} from "./blogListing.js";
 import "../styles/blog.css";
 
-interface BlogArticle extends BlogArticleMeta {
-  icon: React.ReactNode;
-}
-
-type SortMode = "latest" | "oldest";
-type ViewMode = "grid" | "list";
-
-interface TopicPathwayLink {
-  label: string;
-  description: string;
-  to?: string;
-  href?: string;
-}
-
-interface TopicPathway {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  links: TopicPathwayLink[];
-}
-
-interface FilterOption {
-  label: string;
-  value: string;
-  count: number;
-}
-
 const MotionLink = motion.create(Link);
-const LIVE_REGULATOR_COUNT = LIVE_REGULATOR_NAV_ITEMS.length;
-const blogArticlesMeta = getPublicBlogArticles();
-const yearlyArticlesMeta = getPublicYearlyArticles();
-
-const iconMap: Record<string, React.ReactNode> = {
-  "largest-fca-fines-history": <Scale className="blog-card-icon" />,
-  "fca-fines-2025": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-database-guide": <BookOpen className="blog-card-icon" />,
-  "fca-aml-fines": <AlertTriangle className="blog-card-icon" />,
-  "fca-fines-banks": <Building2 className="blog-card-icon" />,
-  "fca-enforcement-trends": <TrendingUp className="blog-card-icon" />,
-  "fca-final-notices": <Landmark className="blog-card-icon" />,
-  "senior-managers-regime-fines": <Users className="blog-card-icon" />,
-  "fca-fines-january-2026": <Scale className="blog-card-icon" />,
-  "fca-enforcement-outlook-february-2026": (
-    <TrendingUp className="blog-card-icon" />
-  ),
-  "fca-fines-february-2026": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-individuals": <Users className="blog-card-icon" />,
-  "fca-fines-march-2026": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-april-2026": <Scale className="blog-card-icon" />,
-  "dora-enforcement-18-months": <Shield className="blog-card-icon" />,
-  "payments-firms-fca-aml-enforcement": <Building2 className="blog-card-icon" />,
-  "fca-vs-sec-enforcement-differences": <Scale className="blog-card-icon" />,
-  "fca-fines-may-2026": <PoundSterling className="blog-card-icon" />,
-  "consumer-duty-three-years-enforcement": <Users className="blog-card-icon" />,
-  "wealth-managers-consumer-duty-enforcement": (
-    <Landmark className="blog-card-icon" />
-  ),
-  "sanctions-enforcement-ofsi-ofac-eu": (
-    <AlertTriangle className="blog-card-icon" />
-  ),
-  "crypto-firms-global-enforcement-mica-fca-mas": (
-    <Scale className="blog-card-icon" />
-  ),
-  "bafin-vs-fca-uk-german-firms": <Scale className="blog-card-icon" />,
-  "biggest-fine-h1-2026-forensic": <Scale className="blog-card-icon" />,
-  "h1-2026-enforcement-halftime": <TrendingUp className="blog-card-icon" />,
-  "fca-fines-june-2026": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-july-2026": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-august-2026": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-september-2026": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-november-2026": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-october-2026": <PoundSterling className="blog-card-icon" />,
-  "fca-fines-insurance": <Shield className="blog-card-icon" />,
-  "fca-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "bafin-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "amf-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "cnmv-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "cbi-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "sfc-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "afm-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "dnb-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "esma-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "cvm-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "fdic-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "frb-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "cnbv-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "cmf-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "finma-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "sesc-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "twfsc-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "hkma-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "asic-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "mas-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "occ-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "fsca-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "fmanz-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "csrc-enforcement-guide": <Landmark className="blog-card-icon" />,
-  "cmasa-enforcement-guide": <Landmark className="blog-card-icon" />,
-};
-
-const blogArticles: BlogArticle[] = blogArticlesMeta.map((article) => ({
-  ...article,
-  icon: iconMap[article.id] || <Scale className="blog-card-icon" />,
-}));
-
-const REGULATOR_FILTERS = [
-  "FCA",
-  "SEC",
-  "BaFin",
-  "AMF",
-  "SFC",
-  "FinCEN",
-  "OFSI",
-  "OFAC",
-  "ESMA",
-  "MAS",
-  "PRA",
-  "Bank of England",
-];
-
-const QUICK_FILTERS: Array<{
-  label: string;
-  updates: Record<string, string | null>;
-}> = [
-  { label: "All", updates: { q: null, month: null, category: null } },
-  { label: "June 2026", updates: { month: "2026-06", q: null } },
-  { label: "July 2026", updates: { month: "2026-07", q: null } },
-  {
-    label: "FCA Fines 2026",
-    updates: { category: "FCA Fines 2026", q: null },
-  },
-  { label: "Consumer Duty", updates: { q: "consumer duty", month: null } },
-  { label: "Payments/AML", updates: { q: "payments aml", month: null } },
-  { label: "Cross-regulator", updates: { q: "vs enforcement", month: null } },
-];
-
-const TRENDING_TOPICS = [
-  { label: "Individual Accountability", terms: ["individual", "smcr", "senior manager"] },
-  { label: "Consumer Duty", terms: ["consumer duty", "fair value"] },
-  { label: "Payments & AML", terms: ["payments", "aml", "anti-money"] },
-  { label: "Market Abuse", terms: ["market abuse", "insider", "manipulation"] },
-  { label: "Governance & Culture", terms: ["governance", "culture", "board"] },
-];
-
-const TOPIC_PATHWAYS: TopicPathway[] = [
-  {
-    title: "FCA fines and enforcement",
-    description:
-      "Move from monthly FCA commentary into the live regulator hub and source-backed enforcement records.",
-    icon: <Scale className="insights-pathway-icon" />,
-    links: [
-      {
-        label: "FCA fines 2026 cluster",
-        description: "Follow the monthly FCA enforcement pathway.",
-        to: "/topics/fca-fines-2026",
-      },
-      {
-        label: "FCA regulator hub",
-        description: "Open the live FCA data workspace.",
-        to: "/regulators/fca",
-      },
-      {
-        label: "FCA fines November 2026",
-        description: "Read the latest monthly FCA fines analysis.",
-        to: "/blog/fca-fines-november-2026",
-      },
-    ],
-  },
-  {
-    title: "AML and financial crime controls",
-    description:
-      "Connect payments, sanctions, and money-laundering analysis into practical control review material.",
-    icon: <AlertTriangle className="insights-pathway-icon" />,
-    links: [
-      {
-        label: "AML enforcement cluster",
-        description: "Start with the complete AML pathway.",
-        to: "/topics/aml-enforcement",
-      },
-      {
-        label: "FCA fines on banks",
-        description: "See every FCA fine on a bank in one list.",
-        to: "/blog/fca-fines-banks-complete-list",
-      },
-      {
-        label: "FCA AML fines",
-        description: "Review the FCA-specific AML enforcement record.",
-        to: "/blog/fca-aml-fines-anti-money-laundering",
-      },
-    ],
-  },
-  {
-    title: "Consumer Duty and accountability",
-    description:
-      "Use individual-accountability and Consumer Duty insight to spot governance and conduct-risk signals.",
-    icon: <Users className="insights-pathway-icon" />,
-    links: [
-      {
-        label: "Consumer Duty cluster",
-        description: "Open the customer-outcomes pathway.",
-        to: "/topics/consumer-duty-enforcement",
-      },
-      {
-        label: "Consumer Duty three years in",
-        description: "Track how the regime is becoming enforceable.",
-        to: "/blog/consumer-duty-three-years-enforcement",
-      },
-      {
-        label: "Wealth managers and Consumer Duty",
-        description: "See where advice and suitability risk is emerging.",
-        to: "/blog/wealth-managers-consumer-duty-enforcement",
-      },
-      {
-        label: "Individual accountability",
-        description: "Review personal fines, bans, and SM&CR themes.",
-        to: "/blog/fca-fines-individuals-personal-accountability",
-      },
-    ],
-  },
-  {
-    title: "Market abuse and disclosure",
-    description:
-      "Connect insider dealing, disclosure, surveillance, and market integrity analysis across regulators.",
-    icon: <TrendingUp className="insights-pathway-icon" />,
-    links: [
-      {
-        label: "Market abuse cluster",
-        description: "Open the market integrity pathway.",
-        to: "/topics/market-abuse-enforcement",
-      },
-      {
-        label: "FCA fines March 2026",
-        description: "Market disclosure and controls, led by John Wood Group.",
-        to: "/blog/fca-fines-march-2026",
-      },
-      {
-        label: "Search market abuse",
-        description: "Find insider trading and manipulation records.",
-        to: "/search?q=market%20abuse",
-      },
-    ],
-  },
-  {
-    title: "Board and advisory workflows",
-    description:
-      "Turn enforcement themes into board packs, governance reviews, and advisory support for regulated firms.",
-    icon: <BookOpen className="insights-pathway-icon" />,
-    links: [
-      {
-        label: "Governance topic cluster",
-        description: "Open the board reporting pathway.",
-        to: "/topics/board-reporting-governance",
-      },
-      {
-        label: "Create board pack",
-        description: "Generate a board-ready enforcement pack.",
-        to: "/board-pack",
-      },
-      {
-        label: "Senior managers and FCA fines",
-        description: "Read how the Senior Managers Regime features in fines.",
-        to: "/blog/senior-managers-regime-fca-fines",
-      },
-      {
-        label: "MEMA compliance support",
-        description: "Get implementation support for regulated firms.",
-        href: "https://memaconsultants.com",
-      },
-    ],
-  },
-];
-
-const ITEMS_PER_PAGE = 9;
-const ALL_VALUE = "all";
-
-const byNewestArticle = (left: BlogArticle, right: BlogArticle): number =>
-  right.dateISO.localeCompare(left.dateISO) || left.title.localeCompare(right.title);
-
-const byOldestArticle = (left: BlogArticle, right: BlogArticle): number =>
-  left.dateISO.localeCompare(right.dateISO) || left.title.localeCompare(right.title);
-
-const byNewestMeta = (left: BlogArticleMeta, right: BlogArticleMeta): number =>
-  right.dateISO.localeCompare(left.dateISO) || left.title.localeCompare(right.title);
-
-const normalize = (value: string): string => value.toLowerCase().trim();
-
-const articleCorpus = (article: BlogArticleMeta): string =>
-  normalize(
-    [
-      article.title,
-      article.excerpt,
-      article.category,
-      article.slug,
-      article.keywords.join(" "),
-    ].join(" "),
-  );
-
-function inferContentType(article: BlogArticleMeta): string {
-  const corpus = articleCorpus(article);
-  if (article.articleType === "regulator" || corpus.includes("guide")) return "Guides";
-  if (article.category === "Case Study" || corpus.includes("case")) return "Briefings";
-  if (article.category.includes("Analysis") || article.category.includes("Benchmark")) {
-    return "Articles";
-  }
-  return "Articles";
-}
-
-function detectRegulators(article: BlogArticleMeta): string[] {
-  const corpus = articleCorpus(article);
-  return REGULATOR_FILTERS.filter((regulator) =>
-    corpus.includes(normalize(regulator)),
-  );
-}
-
-function countMatches(
-  articles: BlogArticle[],
-  predicate: (article: BlogArticle) => boolean,
-): number {
-  return articles.filter(predicate).length;
-}
-
-function getCategoryOptions(articles: BlogArticle[]): FilterOption[] {
-  return Array.from(new Set(articles.map((article) => article.category)))
-    .map((category) => ({
-      label: category,
-      value: category,
-      count: countMatches(articles, (article) => article.category === category),
-    }))
-    .sort((left, right) => right.count - left.count || left.label.localeCompare(right.label))
-    .slice(0, 8);
-}
-
-function getYearOptions(articles: BlogArticle[]): FilterOption[] {
-  return Array.from(new Set(articles.map((article) => article.dateISO.slice(0, 4))))
-    .map((year) => ({
-      label: year,
-      value: year,
-      count: countMatches(articles, (article) => article.dateISO.startsWith(year)),
-    }))
-    .sort((left, right) => right.value.localeCompare(left.value));
-}
-
-function getRegulatorOptions(articles: BlogArticle[]): FilterOption[] {
-  return REGULATOR_FILTERS.map((regulator) => ({
-    label: regulator,
-    value: regulator,
-    count: countMatches(articles, (article) =>
-      detectRegulators(article).includes(regulator),
-    ),
-  }))
-    .filter((option) => option.count > 0)
-    .sort((left, right) => right.count - left.count || left.label.localeCompare(right.label));
-}
-
-function getTypeOptions(articles: BlogArticle[]): FilterOption[] {
-  const types = Array.from(new Set(articles.map(inferContentType)));
-  return types
-    .map((type) => ({
-      label: type,
-      value: type,
-      count: countMatches(articles, (article) => inferContentType(article) === type),
-    }))
-    .sort((left, right) => right.count - left.count || left.label.localeCompare(right.label));
-}
-
-function getTopicCounts(articles: BlogArticle[]) {
-  return TRENDING_TOPICS.map((topic) => ({
-    ...topic,
-    count: countMatches(articles, (article) =>
-      topic.terms.some((term) => articleCorpus(article).includes(normalize(term))),
-    ),
-  }));
-}
-
-function formatYearlyCurrency(amount: number): string {
-  if (amount >= 1_000_000_000) return `£${(amount / 1_000_000_000).toFixed(2)}bn`;
-  if (amount >= 1_000_000) return `£${(amount / 1_000_000).toFixed(0)}m`;
-  return `£${(amount / 1_000).toFixed(0)}k`;
-}
-
 function generateItemListSchema() {
   const allArticles = [
     ...[...blogArticlesMeta].sort(byNewestMeta),
@@ -550,8 +186,6 @@ export function Blog() {
   const yearOptions = useMemo(() => getYearOptions(blogArticles), []);
   const typeOptions = useMemo(() => getTypeOptions(blogArticles), []);
   const topicCounts = useMemo(() => getTopicCounts(blogArticles), []);
-  const julyCount = countMatches(blogArticles, (article) => article.dateISO.startsWith("2026-07"));
-  const juneCount = countMatches(blogArticles, (article) => article.dateISO.startsWith("2026-06"));
   const featuredCount = countMatches(blogArticles, (article) => Boolean(article.featured));
 
   const filteredArticles = useMemo(() => {
@@ -685,7 +319,7 @@ export function Blog() {
         <div className="insights-header__metrics" aria-label="Insights coverage">
           <span>{blogArticles.length} insights</span>
           <span>{LIVE_REGULATOR_COUNT} live regulators</span>
-          <span>{juneCount + julyCount} June/July reads</span>
+          <span>{RECENT_MONTHS[0].count} in {RECENT_MONTHS[0].label}</span>
         </div>
       </section>
 
@@ -1000,21 +634,19 @@ export function Blog() {
               Regulatory pulse
             </h2>
             <div className="insights-pulse-list">
-              <div>
-                <strong>{julyCount}</strong>
-                <span>July insights live</span>
-              </div>
-              <div>
-                <strong>{juneCount}</strong>
-                <span>June insights live</span>
-              </div>
+              {RECENT_MONTHS.map((month) => (
+                <div key={month.value}>
+                  <strong>{month.count}</strong>
+                  <span>published in {month.label}</span>
+                </div>
+              ))}
               <div>
                 <strong>{featuredCount}</strong>
                 <span>Featured analyses</span>
               </div>
             </div>
             <Link className="insights-panel-link" to="/regulators">
-              View intelligence dashboard
+              See all regulators
               <ExternalLink size={14} />
             </Link>
           </div>

@@ -466,8 +466,8 @@ export function BoardIntelligence() {
         <div>
           <span className="board-quick__eyebrow"><Sparkles size={15}/> Quick Board Pack</span>
           <h1>Create a committee-ready enforcement brief</h1>
-          <p>Choose the organisation profile and risk lens, review external enforcement pressure, then download a structured PDF. No account is required. Firm control readiness remains unassessed unless evidence is supplied.</p>
-          <div className="board-quick__assurance"><span><CheckCircle2 size={14}/> Public enforcement evidence</span><span><CheckCircle2 size={14}/> Controls fail closed as unassessed</span><span><CheckCircle2 size={14}/> Direct PDF download</span></div>
+          <p>Choose the organisation profile and risk lens, review external enforcement pressure, then download a structured PDF. No account is required. </p>
+          <div className="board-quick__assurance"><span><CheckCircle2 size={14}/> Public enforcement evidence</span><span><CheckCircle2 size={14}/> Your controls are not scored unless you add evidence</span><span><CheckCircle2 size={14}/> Direct PDF download</span></div>
         </div>
         <div className="board-quick__hero-actions">
           <button type="button" className="board-quick__download" onClick={downloadPack} disabled={loading || Boolean(error) || !serverPack || unresolvedSelectedCases.length > 0 || downloading}>{downloading?<LoaderCircle className="spin" size={18}/>:<Download size={18}/>} {downloading?"Creating PDF...":"Download PDF"}</button>
@@ -496,7 +496,7 @@ export function BoardIntelligence() {
         </aside>
 
         <div className="board-quick__preview">
-          <div className="board-quick__preview-heading"><div><span>Live preview</span><h2>{safeProfile.firmName}</h2></div><span>{totalConsidered.toLocaleString("en-GB")} actions considered{methodologyVersion ? ` · ${methodologyVersion}` : ""}</span></div>
+          <div className="board-quick__preview-heading"><div><span>Live preview</span><h2>{safeProfile.firmName}</h2></div><span>{totalConsidered.toLocaleString("en-GB")} actions considered</span></div>
           {error ? <div className="board-quick__empty">The live evidence could not be loaded. Please refresh before creating a pack.</div> : loading || !serverPack ? <div className="board-quick__empty"><LoaderCircle className="spin"/> Building the evidence view...</div> : <><BoardPackDashboard pack={pack} profileSummary={`${archetype.label} under a ${boardFocus.label.toLowerCase()} lens.`} archetypeLabel={archetype.label} boardFocusLabel={boardFocus.label} generatedLabel={generatedLabel} confidentialityLabel="Board / Risk Committee Use" clientLabel="" analystNote="" workingMode={assuranceMode} lowerConfidenceCodes={lowerConfidenceCodes} controlSummary={controlSummary} controlChecklist={controls} controlStatuses={effectiveControlStatuses} onControlStatusChange={(controlId,nextStatus)=>setControlStatuses({...controlStatuses,[controlId]:nextStatus})}/>
             <section className="board-pack-dashboard__card board-pack-dashboard__card--wide">
               <div className="board-pack-dashboard__card-heading"><ListChecks size={19}/><h2>Committee actions and decision record</h2></div>

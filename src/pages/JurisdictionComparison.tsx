@@ -20,7 +20,7 @@ function readYears(value: string | null) {
   return (value ?? "").split(",").map(Number).filter((year) => Number.isInteger(year) && year >= 1900 && year <= 2200).sort((a,b) => a-b);
 }
 function money(value: number) {
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(value);
 }
 
 export default function JurisdictionComparison() {

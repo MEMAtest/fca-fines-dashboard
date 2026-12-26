@@ -2271,6 +2271,7 @@ button.cx-kpi:hover {
 .cx-kpi2--rated { border-left-color: var(--ra-accent-text); }
 .cx-kpi2--black { border-left-color: #dc2626; }
 .cx-kpi2--grey { border-left-color: #ea580c; }
+.cx-kpi2--very-high { border-left-color: #b91c1c; }
 .cx-kpi2--high { border-left-color: #ea580c; }
 .cx-kpi2--moderate { border-left-color: #f59e0b; }
 .cx-kpi2--low { border-left-color: #10b981; }
@@ -4423,7 +4424,7 @@ button.cx-dist__seg:hover { opacity: 0.85; }
   display: inline-flex; align-items: center; gap: 0.3rem;
   font-size: 0.8rem; color: #475569; text-decoration: none;
 }
-.cx-chg__back:hover { color: #1d4ed8; text-decoration: underline; }
+.cx-chg__back:hover { color: var(--ra-accent-text); text-decoration: underline; }
 .cx-chg__title { font-size: 1.7rem; line-height: 1.2; margin: 0 0 0.5rem; color: #0f172a; }
 .cx-chg__lead { font-size: 0.92rem; line-height: 1.6; color: #475569; margin: 0 0 0.9rem; max-width: 62ch; }
 .cx-chg__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
@@ -4445,7 +4446,7 @@ button.cx-dist__seg:hover { opacity: 0.85; }
 }
 .cx-chg-chip b { font-weight: 700; color: #0f172a; }
 .cx-chg-chip:hover { background: #e2e8f0; }
-.cx-chg-chip--on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.cx-chg-chip--on { background: var(--ra-accent-text); border-color: var(--ra-accent-text); color: #fff; }
 .cx-chg-chip--on b { color: #fff; }
 
 .cx-chg__timeline { list-style: none; margin: 0; padding: 0; }
@@ -4466,7 +4467,7 @@ button.cx-dist__seg:hover { opacity: 0.85; }
   font-size: 0.9rem; font-weight: 600; color: #1e293b; text-decoration: none;
   display: inline-flex; align-items: center; gap: 0.25rem;
 }
-.cx-chg-row__title:hover { color: #1d4ed8; text-decoration: underline; }
+.cx-chg-row__title:hover { color: var(--ra-accent-text); text-decoration: underline; }
 .cx-chg-row__detail { font-size: 0.82rem; line-height: 1.5; color: #64748b; margin: 0; }
 
 .cx-chg-tag {
@@ -4476,7 +4477,7 @@ button.cx-dist__seg:hover { opacity: 0.85; }
 .cx-chg-tag--fatf { background: #fee2e2; color: #b91c1c; }
 .cx-chg-tag--sanctions { background: #ffedd5; color: #c2410c; }
 .cx-chg-tag--eutax { background: #ede9fe; color: #6d28d9; }
-.cx-chg-tag--score { background: #dbeafe; color: #1d4ed8; }
+.cx-chg-tag--score { background: #dbeafe; color: var(--ra-accent-text); }
 .cx-chg-tag--fiu { background: #dcfce7; color: #15803d; }
 .cx-chg-tag--bo { background: #e0f2fe; color: #0369a1; }
 
@@ -4485,7 +4486,7 @@ button.cx-dist__seg:hover { opacity: 0.85; }
   padding: 0.9rem 1rem; margin: 0 0 1.6rem;
 }
 .cx-chg-sub__intro { display: flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; color: #334155; margin-bottom: 0.55rem; }
-.cx-chg-sub__intro svg { color: #1d4ed8; flex-shrink: 0; }
+.cx-chg-sub__intro svg { color: var(--ra-accent-text); flex-shrink: 0; }
 .cx-chg-sub__row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .cx-chg-sub__row input {
   flex: 1 1 12rem; min-width: 0; padding: 0.5rem 0.7rem;
@@ -4493,9 +4494,9 @@ button.cx-dist__seg:hover { opacity: 0.85; }
 }
 .cx-chg-sub__row button {
   padding: 0.5rem 1.1rem; border: none; border-radius: 8px;
-  background: #1d4ed8; color: #fff; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+  background: var(--ra-accent-text); color: #fff; font-weight: 600; font-size: 0.86rem; cursor: pointer;
 }
-.cx-chg-sub__row button:hover { background: #1e40af; }
+.cx-chg-sub__row button:hover { background: #064a3c; }
 .cx-chg-sub__row button:disabled { opacity: 0.6; cursor: default; }
 .cx-chg-sub__err { display: flex; align-items: center; gap: 0.3rem; font-size: 0.76rem; color: #b91c1c; margin: 0.5rem 0 0; }
 .cx-chg-sub__note { font-size: 0.7rem; color: #94a3b8; margin: 0.5rem 0 0; }
@@ -4510,7 +4511,7 @@ button.cx-dist__seg:hover { opacity: 0.85; }
   font-size: 0.74rem; color: #94a3b8;
 }
 .cx-chg__footer a { color: #64748b; display: inline-flex; align-items: center; gap: 0.25rem; }
-.cx-chg__footer a:hover { color: #1d4ed8; }
+.cx-chg__footer a:hover { color: var(--ra-accent-text); }
 
 /* Per-country "Recent developments" card in the CountryHub rail. */
 .cx-chg-card__list { list-style: none; margin: 0.35rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }

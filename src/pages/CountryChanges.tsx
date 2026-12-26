@@ -153,11 +153,8 @@ export function CountryChanges() {
         </div>
         <h1 className="cx-chg__title">What changed in country risk</h1>
         <p className="cx-chg__lead">
-          A dated record of every change RegActions already tracks: FATF plenary
-          additions and removals, sanctions-evidence snapshot promotions, EU tax
-          list updates, framework-data reviews, and composite score moves once a
-          trend accrues. Every entry is derived from a cited source; nothing is
-          fabricated.
+          A dated list of changes to FATF lists, sanctions, the EU tax list and our
+          country ratings. Every entry comes from an official source.
         </p>
         <div className="cx-chg__meta">
           {latestDate && (

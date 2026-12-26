@@ -267,10 +267,15 @@
 }
 
 .reg-grid__card-count {
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  color: #526071;
+  line-height: 1.2;
+}
+
+.reg-grid__card-count b {
   color: #0B1F2A;
-  line-height: 1;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .reg-grid__card-country {
@@ -309,7 +314,7 @@
   justify-content: center;
   padding: 0.7rem 1.2rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, #14b8a6, #2563eb);
+  background: #0b8463;
   color: #ffffff;
   text-decoration: none;
   font-weight: 700;
@@ -333,7 +338,11 @@
 
 .reg-grid__regional-coverage > h2 { margin: 0 0 0.35rem; }
 .reg-grid__regional-coverage > p { margin: 0 0 1rem; color: #526173; }
-.reg-grid__regional-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.reg-grid__regional-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: .75rem; }
+.reg-grid__regional-links { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+.reg-grid__regional-links a { font-weight: 650; text-decoration: none; }
+.reg-grid__regional-links a:hover { text-decoration: underline; }
+.reg-grid__regional-coverage > .reg-grid__uncovered-note { margin: .9rem 0 0; font-size: .9rem; }
 .reg-grid__regional-card { padding: 1rem; border: 1px solid #dbe4ee; border-radius: 10px; background: #fff; }
 .reg-grid__regional-card h3 { margin: 0 0 0.65rem; }
 .reg-grid__regional-card p { color: #526173; font-size: 0.9rem; }
@@ -345,7 +354,9 @@
 .reg-grid__uncovered-list strong { color: #1f2d3d; }
 
 @media (max-width: 640px) {
-  .reg-grid__regional-grid { grid-template-columns: 1fr; }
+  .reg-grid__regional-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reg-grid__regional-card { padding: .8rem; }
+  .reg-grid__regional-card h3 { font-size: 1rem; }
 }
 
 @media (max-width: 1280px) {

@@ -1,41 +1,8 @@
-import { REGULATOR_NAV_ITEMS, type RegulatorCoverage } from "./regulatorCoverage.js";
-
-export interface RegionalCoverageSummary {
-  region: RegulatorCoverage["region"];
-  live: number;
-  pipeline: number;
-  internal: number;
-  researched: number;
-  tracked: number;
-  gaps: string[];
-  roadmap: string;
-}
-
-const REGIONAL_GAPS: Partial<Record<RegulatorCoverage["region"], string[]>> = {
-  Europe: ["CONSOB", "Banco de Portugal", "ESMA (internal)"],
-  "Latin America": ["Colombia", "Peru"],
-};
-
-const REGIONAL_ROADMAP: Partial<Record<RegulatorCoverage["region"], string>> = {
-  Europe: "Prioritised later roadmap: CONSOB and Banco de Portugal ingestion, then ESMA internal promotion evidence.",
-  "Latin America": "Mexico (CNBV), Brazil (CVM and BCB), Argentina (CNV) and Chile (CMF sanctions and UAF anti-money-laundering sanctions) are live. Colombia, Peru and other Latin American jurisdictions are not yet tracked and are not represented as covered.",
-};
-
-export function getRegionalCoverageSummary(region: RegulatorCoverage["region"]): RegionalCoverageSummary {
-  const entries = REGULATOR_NAV_ITEMS.filter((item) => item.region === region);
-  return {
-    region,
-    live: entries.filter((item) => item.stage === "live").length,
-    pipeline: entries.filter((item) => item.stage === "pipeline").length,
-    internal: entries.filter((item) => item.stage === "internal").length,
-    researched: entries.length,
-    tracked: entries.length,
-    gaps: REGIONAL_GAPS[region] ?? [],
-    roadmap: REGIONAL_ROADMAP[region] ?? "Additional regional regulators remain outside the current tracked set and are not represented as covered.",
-  };
-}
-
-export const HONEST_REGIONAL_COVERAGE = (["Europe", "Latin America"] as const).map(getRegionalCoverageSummary);
+import {
+  PIPELINE_REGULATOR_NAV_ITEMS,
+  REGULATOR_NAV_ITEMS,
+  type RegulatorCoverage,
+} from "./regulatorCoverage.js";
 
 export interface UpcomingCoverageItem {
   regulator: string;
@@ -43,32 +10,49 @@ export interface UpcomingCoverageItem {
 }
 
 /**
- * Public launch queue. Mexico and Indonesia are coverage extensions, not new
- * countries. Source access notes belong in docs/coverage, not the public list.
+ * Regulators we plan to add. The first group is already set up in the coverage
+ * list, so it is read from there: a hand-kept copy once left out CONSOB and
+ * Banco de Portugal on the same page that named them as upcoming.
  */
 export const UPCOMING_COVERAGE: readonly UpcomingCoverageItem[] = [
-  {
-    regulator: "FSC Mauritius",
-    country: "Mauritius",
-  },
-  {
-    regulator: "CMA Saudi Arabia",
-    country: "Saudi Arabia",
-  },
-  {
-    regulator: "SEC Philippines",
-    country: "Philippines",
-  },
-  {
-    regulator: "SEC Thailand",
-    country: "Thailand",
-  },
-  {
-    regulator: "CNBV — additional enforcement notices",
-    country: "Mexico",
-  },
-  {
-    regulator: "OJK — banking, insurance and fintech",
-    country: "Indonesia",
-  },
+  ...PIPELINE_REGULATOR_NAV_ITEMS.map((item) => ({ regulator: item.fullName, country: item.country })),
+  { regulator: "Financial Services Commission", country: "Mauritius" },
+  { regulator: "Securities and Exchange Commission", country: "Philippines" },
+  { regulator: "Securities and Exchange Commission", country: "Thailand" },
+].sort((a, b) => a.country.localeCompare(b.country));
+
+/** Regulators already covered where further records are planned. */
+export const COVERAGE_EXTENSIONS: readonly UpcomingCoverageItem[] = [
+  { regulator: "CNBV", country: "Mexico" },
+  { regulator: "OJK", country: "Indonesia" },
 ];
+
+export interface RegionalCoverageSummary {
+  region: string;
+  live: number;
+  countries: number;
+}
+
+const REGION_NAMES: Partial<Record<RegulatorCoverage["region"], string>> = {
+  APAC: "Asia-Pacific",
+  MENA: "Middle East and North Africa",
+  Offshore: "Offshore centres",
+};
+
+/** The UK sits with Europe, as it does in the filter on the Regulators page. */
+const regionGroup = (region: RegulatorCoverage["region"]) => region === "UK" ? "Europe" : region;
+
+/** Every region with at least one live regulator, largest first. */
+export const REGIONAL_COVERAGE: readonly RegionalCoverageSummary[] = [
+  ...new Set(REGULATOR_NAV_ITEMS.map((item) => regionGroup(item.region))),
+]
+  .map((region) => {
+    const live = REGULATOR_NAV_ITEMS.filter((item) => regionGroup(item.region) === region && item.stage === "live");
+    return {
+      region: REGION_NAMES[region] ?? region,
+      live: live.length,
+      countries: new Set(live.map((item) => item.countryCode)).size,
+    };
+  })
+  .filter((summary) => summary.live > 0)
+  .sort((a, b) => b.live - a.live);

@@ -1,56 +1,17 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
+import { LIVE_REGULATOR_NAV_ITEMS } from "../data/regulatorCoverage.js";
 import { Roadmap } from "./Roadmap.js";
 
-vi.mock("../hooks/useSEO.js", () => ({
-  useSEO: vi.fn(),
-}));
+vi.mock("../hooks/useSEO.js", () => ({ useSEO: vi.fn() }));
 
-function renderPage() {
-  return render(
-    <MemoryRouter>
-      <Roadmap />
-    </MemoryRouter>,
-  );
-}
-
-describe("Roadmap", () => {
-  it("renders the coverage roadmap by default with the Italy-first phase visible", () => {
-    renderPage();
-
-    expect(
-      screen.getByRole("heading", { name: /Platform Roadmap/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("coverage-live-strip")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("coverage-card-consob"),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("coverage-card-bdi")).toBeInTheDocument();
-    expect(screen.getByTestId("coverage-card-finma")).toBeInTheDocument();
-  });
-
-  it("switches to the product roadmap filter", () => {
-    renderPage();
-
-    fireEvent.click(screen.getByRole("button", { name: /^Features$/i }));
-
-    expect(screen.getByTestId("product-card-feat-board-pack")).toBeInTheDocument();
-    expect(screen.getByTestId("product-card-feat-api")).toBeInTheDocument();
-    expect(
-      screen.queryByTestId("coverage-card-consob"),
-    ).not.toBeInTheDocument();
-  });
-
-  it("filters the coverage rail by quarter", () => {
-    renderPage();
-
-    fireEvent.click(screen.getByRole("button", { name: /^Q2 2026$/i }));
-
-    expect(screen.getByTestId("coverage-card-consob")).toBeInTheDocument();
-    expect(screen.getByTestId("coverage-card-bdi")).toBeInTheDocument();
-    expect(
-      screen.queryByTestId("coverage-card-cnbcz"),
-    ).not.toBeInTheDocument();
-  });
+it("shows every live regulator as live and none of them as planned", () => {
+  render(<MemoryRouter><Roadmap /></MemoryRouter>);
+  const live = within(screen.getByTestId("roadmap-live"));
+  const upcoming = screen.getByTestId("roadmap-upcoming");
+  expect(live.getAllByRole("link")).toHaveLength(LIVE_REGULATOR_NAV_ITEMS.length);
+  expect(live.getByRole("link", { name: /Banca d'Italia|Bank of Italy/i })).toHaveAttribute("href", "/regulators/bdi");
+  expect(upcoming).toHaveTextContent("Italy");
+  for (const item of LIVE_REGULATOR_NAV_ITEMS) expect(upcoming).not.toHaveTextContent(item.fullName);
 });

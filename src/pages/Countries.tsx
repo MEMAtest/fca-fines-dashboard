@@ -592,8 +592,8 @@ function GlobalIndex() {
     { label: "Some information missing", value: provisionalCount, cls: "insufficient", pressed: statusFilter === "provisional", onClick: () => setStatusFilter(statusFilter === "provisional" ? "All" : "provisional") },
     { label: "Black list", value: fatfCounts.black, cls: "black", pressed: fatfFilter === "black", onClick: () => setFatfFilter(fatfFilter === "black" ? "All" : "black") },
     { label: "Grey list", value: fatfCounts.grey, cls: "grey", pressed: fatfFilter === "grey", onClick: () => setFatfFilter(fatfFilter === "grey" ? "All" : "grey") },
-    { label: "High risk", value: counts.high + counts["very-high"], cls: "high", pressed: band === "high", onClick: () => setBand(band === "high" ? "All" : "high") },
-    { label: "Moderate", value: counts.moderate, cls: "moderate", pressed: band === "moderate", onClick: () => setBand(band === "moderate" ? "All" : "moderate") },
+    { label: "Very high risk", value: counts["very-high"], cls: "very-high", pressed: band === "very-high", onClick: () => setBand(band === "very-high" ? "All" : "very-high") },
+    { label: "High risk", value: counts.high, cls: "high", pressed: band === "high", onClick: () => setBand(band === "high" ? "All" : "high") },
   ];
 
   const PREVIEW = 25;

@@ -824,7 +824,8 @@
 .workspace-largest strong { font-family: var(--ra-font-mono); font-variant-numeric: tabular-nums; }
 
 /* Rows that open in place. */
-.workspace-table--enforcement td:first-child { display: flex; align-items: center; gap: 0.4rem; }
+/* Not flex: a flex cell stops filling its row, so the row lines did not meet. */
+.workspace-table--enforcement td:first-child > .workspace-table__chevron { margin-right: 0.4rem; vertical-align: middle; }
 .workspace-table__chevron { color: #94a3b8; transition: transform 0.15s ease; flex: 0 0 auto; }
 .workspace-table__chevron--open { transform: rotate(90deg); }
 .workspace-table__row { cursor: pointer; }
@@ -859,3 +860,14 @@
 }
 .workspace-searching { align-self: center; font-size: 12px; color: var(--ra-text-secondary); }
 .workspace-years { grid-column: 1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:13px; }
+
+.workspace-table__case { white-space: nowrap; font-weight: 650; }
+.workspace-sort { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--ra-text-secondary); font-size: 12px; font-weight: 600; }
+.workspace-sort select { min-height: 34px; padding: 6px 9px; border: 1px solid var(--ra-border); border-radius: 7px; background: var(--ra-surface); color: var(--ra-ink); font: inherit; }
+/* Dates and words must not break part-way. Narrow screens scroll the table. */
+.workspace-table-scroll { max-width: 100%; overflow-x: auto; }
+.workspace-table--regulator { min-width: 560px; }
+.workspace-table--regulator :is(th, td) { overflow-wrap: normal; word-break: normal; }
+.workspace-table--regulator td:first-child { white-space: nowrap; }
+.workspace-table--regulator td:nth-child(2) { min-width: 120px; }
+.workspace-table--regulator td:nth-child(4) { min-width: 150px; }

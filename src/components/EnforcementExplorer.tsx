@@ -10,9 +10,11 @@ import { useEvidenceBasket } from "../hooks/useEvidenceBasket.js";
 import { transformUnifiedRecord } from "../hooks/useUnifiedData.js";
 import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
 import type { FineRecord } from "../types.js";
+import { formatRecordDate } from "../utils/recordDate.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { exportData } from "../utils/export.js";
-import { formatWorkspaceAmount, getRecordThemes } from "../utils/workspaceAnalytics.js";
+import { describeFineAmount } from "../utils/fineAmountLabel.js";
+import { getRecordThemes } from "../utils/workspaceAnalytics.js";
 import { useEvidenceModal } from "./EvidenceModalProvider.js";
 import RegulatorMark from "./RegulatorMark.js";
 import { WatchFirmButton } from "./WatchFirmButton.js";
@@ -57,21 +59,14 @@ export function shouldAdoptLocationSearchParams(
   return navigationType !== "REPLACE" || pendingParams.toString() === previousLocationSearch;
 }
 
-function formatDate(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "Date not recorded"
-    : new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(date);
-}
-
 export function describeResolvedScope(scope: NonNullable<Awaited<ReturnType<typeof fetchUnifiedSearch>>["resolvedScope"]>) {
   const countries = scope.countryCodes?.length
     ? scope.countryCodes.map((code) => getCountryByIso2(code)?.name ?? code).join(", ")
-    : "all served jurisdictions";
+    : "All countries";
   const regulators = scope.regulatorSource === "live_default"
-    ? "all served regulators"
+    ? "all regulators"
     : scope.regulatorCodes.length <= 3
-      ? scope.regulatorCodes.join(", ") || "no served regulators"
+      ? scope.regulatorCodes.join(", ") || "no regulators"
       : `${scope.regulatorCodes.length} selected regulators`;
   const countrySource = scope.countrySource === "query_hint" ? " (from search)" : "";
   return `${countries}${countrySource} · ${regulators}`;
@@ -313,7 +308,7 @@ export function EnforcementExplorer() {
       <div className="enforcement-explorer__query-help">
         <span>Try:</span>
         {["cash failures", "customer due diligence", "CASS client money"].map((example) => <button type="button" key={example} onClick={() => { setQueryDraft(example); update({ q: example, control: null, finesOnly: null }); }}>{example}</button>)}
-        <span className="enforcement-explorer__query-caveat">Control matches reflect indexed case text and currently approved source passages; no match does not establish that a control was absent.</span>
+        <span className="enforcement-explorer__query-caveat">We match your words against the case text we hold. No match does not mean the control was missing.</span>
       </div>
       {correctionNotice ? <p className="enforcement-explorer__correction" role="status" aria-live="polite">{correctionNotice}</p> : null}
       {correctionWarning ? <p className="enforcement-explorer__correction-warning" role="status" aria-live="polite">{correctionWarning}</p> : null}
@@ -325,7 +320,7 @@ export function EnforcementExplorer() {
 
       <section className="workspace-filterbar enforcement-explorer__filters" aria-label="Evidence filters">
         <label>Controls (match any)<select aria-label="Control evidence" multiple value={selectedControlCodes} onChange={changeControls}>{CONTROL_DEFINITIONS.map((item) => <option value={item.code} key={item.code}>{item.label}</option>)}</select></label>
-        <label className="enforcement-explorer__fines-only"><input type="checkbox" checked={finesOnly} onChange={(event) => changeFinesOnly(event.target.checked)}/> Identified fines/penalties (amount may be undisclosed)</label>
+        <label className="enforcement-explorer__fines-only"><input type="checkbox" checked={finesOnly} onChange={(event) => changeFinesOnly(event.target.checked)}/> Fines only</label>
         <label>Country<select aria-label="Country" value={countrySelectValue} onChange={(event) => update({ country: event.target.value || null, countryScope: event.target.value ? null : "worldwide" })}>
           {countrySelectValue === "__resolving__" ? <option value="__resolving__" disabled>Resolving scope…</option> : null}
           {countrySelectValue === "__unavailable__" ? <option value="__unavailable__" disabled>Scope unavailable</option> : null}
@@ -340,12 +335,12 @@ export function EnforcementExplorer() {
         <label>Sort<select value={`${sortBy}:${order}`} onChange={(event) => { const [nextSort, nextOrder] = event.target.value.split(":"); update({ sort: nextSort, order: nextOrder }); }}>{q.trim() || sortBy === "relevance" ? <option value="relevance:desc">Best match</option> : null}<option value="date_issued:desc">Newest first</option><option value="date_issued:asc">Oldest first</option><option value="amount_gbp:desc">Largest fine</option><option value="firm_individual:asc">Firm A-Z</option></select></label>
       </section>
 
-      <div className="enforcement-explorer__summary"><strong>{loading ? "Searching…" : error ? "Results unavailable" : `${total.toLocaleString("en-GB")} ${total === 1 ? "result" : "results"}`}</strong><span>{basket.items.length} selected for Board Pack</span><span>Review-required amounts are excluded from monetary analysis.</span>{hasActiveFilters ? <button type="button" className="enforcement-explorer__clear-filters" onClick={() => { setQueryDraft(""); update({ q: null, control: null, finesOnly: null, regulator: null, country: null, countryScope: null, year: null, theme: null, sector: null, minAmount: null, maxAmount: null, sort: null, order: null }); }}>Clear all filters</button> : null}</div>
+      <div className="enforcement-explorer__summary"><strong>{loading ? "Searching…" : error ? "Results unavailable" : `${total.toLocaleString("en-GB")} ${total === 1 ? "result" : "results"}`}</strong><span>{basket.items.length} selected for Board Pack</span><span>Totals leave out amounts we are still checking.</span>{hasActiveFilters ? <button type="button" className="enforcement-explorer__clear-filters" onClick={() => { setQueryDraft(""); update({ q: null, control: null, finesOnly: null, regulator: null, country: null, countryScope: null, year: null, theme: null, sector: null, minAmount: null, maxAmount: null, sort: null, order: null }); }}>Clear all filters</button> : null}</div>
       <div className="enforcement-explorer__scope" aria-live="polite" aria-atomic="true">
-        <span>Search scope</span><strong>{resolvedScope ? describeResolvedScope(resolvedScope) : loading ? "Updating…" : "Scope unavailable"}</strong>
-        <small>Showing observed matches in this scope; this is not an exhaustive coverage statement.</small>
+        <span>Searching</span><strong>{resolvedScope ? describeResolvedScope(resolvedScope) : loading ? "Updating…" : "Scope unavailable"}</strong>
+        <small>These are the records we hold. A regulator may have taken action we have not recorded.</small>
       </div>
-      {selectedControlCodes.length && controlIndexing?.coveragePending ? <p className="enforcement-explorer__indexing-note" role="status">This is a snapshot refreshed by scheduled reconciliation{controlIndexing.indexedAsOf ? ` (latest scan ${formatDate(controlIndexing.indexedAsOf)})` : ""}; newer or changed source records may not yet be included.</p> : null}
+      {selectedControlCodes.length && controlIndexing?.coveragePending ? <p className="enforcement-explorer__indexing-note" role="status">These matches are updated on a schedule{controlIndexing.indexedAsOf ? ` (last updated ${formatRecordDate(controlIndexing.indexedAsOf)})` : ""}; very recent cases may be missing.</p> : null}
 
       {error ? <div className="workspace-error">{error}</div> : loading ? <div className="workspace-loading">Loading enforcement evidence...</div> : records.length === 0 ? (
         <div className="enforcement-explorer__empty">
@@ -361,16 +356,12 @@ export function EnforcementExplorer() {
           {records.map((record) => {
             const evidence = buildFineRecordEvidence(record, "enforcement_search");
             const selected = basket.contains(evidence.id);
-            const amountLabel = record.requires_amount_review
-              ? "Amount under review"
-              : record.amount_disclosed === false
-                ? "Not disclosed"
-                : formatWorkspaceAmount(record.amount);
+            const { value: amountLabel, state: amountState } = describeFineAmount(record);
             const amountStatus = record.requires_amount_review
               ? "enforcement-explorer__case-amount--review"
-              : record.amount_disclosed === false
-                ? "enforcement-explorer__case-amount--unknown"
-                : "";
+              : amountState === "disclosed"
+                ? ""
+                : "enforcement-explorer__case-amount--unknown";
             return <article key={evidence.id} className={selected ? "is-selected" : ""}>
               <label className="enforcement-explorer__select"><input type="checkbox" checked={selected} onChange={() => selected ? basket.remove(evidence.id) : basket.add(evidence)}/><span className="sr-only">Select {displayFirmName(record.firm_individual)}</span></label>
               <RegulatorMark regulator={record.regulator} label={record.regulator_full_name ?? record.regulator} size="small" showCode />
@@ -379,7 +370,7 @@ export function EnforcementExplorer() {
                   <strong>{displayFirmName(record.firm_individual)}</strong>
                 </button>
                 <div className="enforcement-explorer__case-facts" aria-label="Case facts">
-                  <span className="enforcement-explorer__date">{formatDate(record.date_issued)}</span>
+                  <span className="enforcement-explorer__date">{formatRecordDate(record.date_issued)}</span>
                   <span className={`enforcement-explorer__case-amount ${amountStatus}`}>{amountLabel}</span>
                 </div>
                 <p className="enforcement-explorer__case-summary">{record.summary || (record.breach_type ? formatBreachCategory(record.breach_type) : "") || "No summary recorded"}</p>
@@ -403,8 +394,8 @@ export function EnforcementExplorer() {
                 </div> : null}
               </div>
               <span className="enforcement-explorer__meta-col">
-                <span className="enforcement-explorer__date">{formatDate(record.date_issued)}</span>
-                <span className="enforcement-explorer__amount">{amountLabel}</span>
+                <span className="enforcement-explorer__date">{formatRecordDate(record.date_issued)}</span>
+                <span className={`enforcement-explorer__amount${amountState === "disclosed" ? "" : " enforcement-explorer__amount--words"}`}>{amountLabel}</span>
               </span>
             </article>;
           })}

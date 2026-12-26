@@ -220,7 +220,7 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
     ] },
     { title: "Source dates and limitations", rows: evidence.sources.map((source) => ({
       label: source.name,
-      text: `${source.state === "current" ? "Within snapshot freshness window" : `Not current for reliance (${source.state})`}. Evidence effective: ${stamp(source.effectiveAt)}. Retained snapshot checked or generated: ${stamp(source.retrievedAt)}. ${source.limitation}${source.sha256 ? ` Snapshot SHA-256: ${source.sha256}.` : ""}`,
+      text: `${source.state === "current" ? "Up to date" : `Out of date (${source.state}): check before relying on it`}. Evidence effective: ${stamp(source.effectiveAt)}. Last checked: ${stamp(source.retrievedAt)}. ${source.limitation}${source.sha256 ? ` Snapshot SHA-256: ${source.sha256}.` : ""}`,
       // Sanctions provenance is listed catalogue-by-catalogue below.
       url: source.id === "sanctions-regimes" ? undefined : source.sourceUrl,
     })) },

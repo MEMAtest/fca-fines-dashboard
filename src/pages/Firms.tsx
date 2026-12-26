@@ -78,10 +78,10 @@ export function Firms() {
           </p>
           <div className="hub-hero__actions">
             <Link to="/fines?year=0" className="btn btn-primary">
-              Explore In Dashboard
+              See all fines
             </Link>
             <Link to="/topics" className="btn btn-ghost">
-              Back to Topics
+              Back to topics
             </Link>
           </div>
         </header>
@@ -121,7 +121,7 @@ export function Firms() {
               <thead>
                 <tr>
                   <th>Entity</th>
-                  <th>Actions</th>
+                  <th>Fines</th>
                   <th>Total</th>
                   <th>Latest</th>
                 </tr>
