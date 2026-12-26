@@ -1,4 +1,4 @@
-import { AskAnalysis, Ownership } from "./AskAnalysis.js";
+import { AskAnalysis, Ownership, RegulatorComparison, WithoutLargest } from "./AskAnalysis.js";
 import { nextQuestion } from "../data/askDialogue.js";
 import { relationship } from "../data/askRelationships.js";
 import { useEffect, useState } from "react";
@@ -94,6 +94,8 @@ export function AskRegActions() {
         );
         return;
       }
+      if (turn.focus === "ask-comparison" || turn.focus === "ask-without-largest")
+        target.closest("details")?.setAttribute("open", "");
       if (turn.focus === "ask-ownership")
         target.querySelector("details")?.setAttribute("open", "");
       if (turn.focus === "ask-records")
@@ -419,6 +421,12 @@ export function AskRegActions() {
           {a && a.n > 0 && (
             <>
               <AskAnalysis a={a} p={p} year={year} />
+              <details className="ask-comparison-details">
+                <summary>Compare regulators and see the total without the largest amount</summary>
+                <RegulatorComparison a={a} />
+                <WithoutLargest a={a} />
+                <a href="#ask-breakdown">Check the figures by regulator</a>
+              </details>
               <div className="ask-refine">
                 {[
                   "What stands out?",

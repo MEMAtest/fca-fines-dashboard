@@ -3,6 +3,14 @@ import { nextQuestion } from "../../src/data/askDialogue.js";
 import { parseAsk } from "../../src/data/ask.js";
 import { relationship } from "../../src/data/askRelationships.js";
 import { askQuery } from "./ask.js";
+it("keeps comparison and concentration follow-ups within the current answer", () => {
+  const params=new URLSearchParams({q:"FCA and BaFin fines 2025"});
+  expect(nextQuestion("Who fined the most?",params)).toEqual({focus:"ask-comparison"});
+  expect(nextQuestion("What about 2024?",params).next).toBeDefined();
+  expect(nextQuestion("What if we remove the largest fine?",params)).toEqual({focus:"ask-without-largest"});
+  expect(nextQuestion("How much without the largest fine?",params)).toEqual({focus:"ask-without-largest"});
+});
+
 function dialogue(...inputs: string[]) {
   let params = new URLSearchParams();
   for (const input of inputs) {

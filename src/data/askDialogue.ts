@@ -44,6 +44,10 @@ export function nextQuestion(
   const fresh =
     !old || !!prior.error || /^(?:new[: ]|start over[: ])/i.test(raw);
   if (!fresh) {
+    if (/^(?:(?:what|how much)(?: if we| would (?:that|it) be| is (?:left|the total))? )?(?:excluding|exclude|without|remove|take out) (?:the )?(?:biggest|largest|top) (?:fine|amount|penalty|case)$/i.test(raw))
+      return { focus: "ask-without-largest" };
+    if (/^(?:compare (?:the )?regulators|who (?:had|has|issued) the most (?:fines|actions)|which regulator (?:issued|has|had) the most (?:fines|actions)|who (?:fined the most|leads by value))$/i.test(raw))
+      return { focus: "ask-comparison" };
     if (
       /^(?:show (?:me )?)?(?:the )?(sources?|evidence|records|cases|notices)( for (this|these|that))?$/i.test(
         raw,
