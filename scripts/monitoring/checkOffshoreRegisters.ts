@@ -15,10 +15,20 @@ const readPage = async (url: string) => {
   if (!response.body || !response.headers.get("content-type")?.includes("text/html")) throw new Error("Expected HTML");
   let bytes = 0;
   const chunks: Uint8Array[] = [];
-  for await (const chunk of response.body) {
-    bytes += chunk.byteLength;
-    if (bytes > maxBytes) throw new Error("Response too large");
-    chunks.push(chunk);
+  const reader = response.body.getReader();
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel();
+        throw new Error("Response too large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
   }
   return Buffer.concat(chunks).toString("utf8");
 };
