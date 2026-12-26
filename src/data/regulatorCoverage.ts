@@ -2315,12 +2315,12 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     navOrder: 43,
     overviewPath: "/regulators/cmvm",
     years: "1999-2026",
-    // 26 named decisions live; 132 anonymous/aggregate listings were retired to
-    // eu_fines_retired_entity_names in Nov 2026 (#390/#395), so the old 133 overstated coverage.
+    // Historical reference count used to derive the coverage floor (13).
+    // Do not lower it after non-sanction exclusions or count unapproved archive candidates.
     count: 26,
     dataQuality: "Tested browser search loader",
     note:
-      "Live CMVM enforcement-search loader tested against the official portal search and official content pages. Public coverage mixes named decisions with anonymous or bulletin-style contraordenação publications where CMVM does not identify respondents in the headline.",
+      "We cover a selection of named CMVM decisions. For recent decisions, anonymous notices and court challenges, see the CMVM register.",
     earliestYear: 1999,
     latestYear: 2026,
     nativeCurrency: "EUR",
@@ -2330,10 +2330,10 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     dashboardEnabled: true,
     officialSources: [
       {
-        label: "CMVM sanctions and supervision",
-        url: "https://www.cmvm.pt/",
+        label: "CMVM decisions register",
+        url: "https://www.cmvm.pt/PInstitucional/Content?Input=ABB90A396BAAFACB9C9EA3835DE4D9130659439FE298840C839F93754F7C4C34",
         description:
-          "Official CMVM site where supervision, sanctions, and market-enforcement publications are published.",
+          "Serious and very serious administrative offences, decisions and court challenges (in Portuguese).",
       },
     ],
   },

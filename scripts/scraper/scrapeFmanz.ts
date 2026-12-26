@@ -368,13 +368,13 @@ async function enrichFmanzEntry(
   });
 }
 
-export async function loadFmanzLiveRecords() {
+export async function loadFmanzLiveRecords(requestHtml: FmanzHtmlLoader = requestFmanzHtml) {
   const flags = getCliFlags();
   const flareSolverr = { current: null as FlareSolverrClient | null };
 
   const loadOfficialHtml: FmanzHtmlLoader = async (url) => {
     try {
-      const directHtml = await requestFmanzHtml(url);
+      const directHtml = await requestHtml(url);
       if (!isFmanzChallengeHtml(directHtml)) {
         return directHtml;
       }
@@ -410,7 +410,9 @@ export async function loadFmanzLiveRecords() {
     // request.get calls can navigate that context over one another and pair one
     // case URL with another case's HTML. Keep both the direct probe and any
     // challenge fallback for each detail page in a deterministic sequence.
-    return enrichFmanzEntriesSequentially(entries, loadOfficialHtml);
+    // Keep this await inside try. Returning a pending promise tears down the
+    // session in finally while the detail pages are still being read.
+    return await enrichFmanzEntriesSequentially(entries, loadOfficialHtml);
   } finally {
     await flareSolverr.current?.destroy();
   }
