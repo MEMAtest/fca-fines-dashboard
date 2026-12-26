@@ -74,6 +74,15 @@ describe("FCA fines 2026 topic report", () => {
     expect(screen.getByRole("heading", { name: "How many fines did the FCA issue in 2026?" })).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "How many fines did the FCA issue in 2026?" })).getByText("1 fine", { exact: true })).toBeInTheDocument();
     expect(screen.queryByText("Example court defendant")).not.toBeInTheDocument();
+    const toggle = screen.getByRole("group", { name: "Monthly chart" });
+    expect(within(toggle).getByRole("button", { name: "Number of fines" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(toggle).getByRole("button", { name: "Value of fines" }));
+    expect(within(toggle).getByRole("button", { name: "Value of fines" })).toHaveAttribute("aria-pressed", "true");
+    const amountSort = screen.getByRole("button", { name: "Sort by Amount" });
+    fireEvent.click(amountSort);
+    expect(amountSort.closest("th")).toHaveAttribute("aria-sort", "descending");
+    fireEvent.click(amountSort);
+    expect(amountSort.closest("th")).toHaveAttribute("aria-sort", "ascending");
     fireEvent.click(screen.getByRole("button",{name:/Apr 26/i}));
     expect(screen.getByText(/No fines recorded for this period/)).toBeVisible();
     fireEvent.click(screen.getByRole("button",{name:/Mar 26/i}));
