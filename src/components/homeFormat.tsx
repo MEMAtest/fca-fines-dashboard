@@ -30,7 +30,6 @@ export const gbpCompact = (amount: number): string => {
   return `£${amount.toFixed(0)}`;
 };
 
-export const gbpFull = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
 export const compactCount = new Intl.NumberFormat('en-GB');
 
 export function formatShortDate(value: string | null): string {

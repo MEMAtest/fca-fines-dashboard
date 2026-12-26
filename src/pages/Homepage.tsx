@@ -35,7 +35,7 @@ import { DigestSubscribeForm } from '../components/DigestSubscribeForm.js';
 import { RegulatorMark } from '../components/RegulatorMark.js';
 import { MonthlyFinesMap } from '../components/MonthlyFinesMap.js';
 import { EnforcementTicker, WeeklyEnforcementSection } from '../components/HomeRecentEnforcement.js';
-import { Figure, compactCount, formatShortDate, gbpCompact, gbpFull } from '../components/homeFormat.js';
+import { Figure, compactCount, formatShortDate, gbpCompact } from '../components/homeFormat.js';
 import { trackOwnedEvent } from '../utils/ownedAnalytics.js';
 import { getHomepageFaqs, generateFaqSchema } from '../data/faqData.js';
 import { BLOG_ARTICLE_INDEX, BLOG_ARTICLE_COUNT } from '../data/blogArticleIndex.js';

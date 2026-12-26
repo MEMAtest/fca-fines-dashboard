@@ -23,7 +23,7 @@ const FEATURES = [
   {
     icon: Search,
     title: 'Search and filters',
-    description: `Search enforcement actions from ${REGULATOR_COUNT} regulators, then narrow by country, theme, sector, amount or year.`,
+    description: `Search enforcement actions from ${REGULATOR_COUNT} regulators across the Americas, APAC, EMEA and offshore centres, then narrow by country, theme, sector, amount or year.`,
     highlights: [
       'Search case text, firms and people',
       'Use quotes, OR and minus to refine',

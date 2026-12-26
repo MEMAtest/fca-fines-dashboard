@@ -6,7 +6,7 @@ import { formatRecordDate } from "../utils/recordDate.js";
 import { trackEvent } from "../utils/analytics.js";
 import { getFcaFineCasePath } from "../utils/fcaFineCasePath.js";
 import { displayFirmName } from "../utils/firmName.js";
-import { formatBreachCategory, isActionTypeCategory, splitBreachCategories } from "../utils/labelConversion.js";
+import { formatBreachCategory, splitBreachCategories } from "../utils/labelConversion.js";
 import { getRecordThemes } from "../utils/workspaceAnalytics.js";
 import { CaseSummary } from "./CaseSummary.js";
 import { FineAmount, actionLabel } from "./FineAmount.js";

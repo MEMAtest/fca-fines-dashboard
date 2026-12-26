@@ -41,9 +41,12 @@ const MAX_SHOWN = 250;
 const plainMoney = (value: number, currency: string) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
 
+const toRecord = (action: UKEnforcementAction, currency: string) =>
+  transformUnifiedRecord(action as unknown as UnifiedSearchResponse["results"][0], currency);
+
 /** What we say about a case's money, decided the same way as every other page. */
 function describeAmount(action: UKEnforcementAction, currency: string) {
-  const record = transformUnifiedRecord(action as unknown as UnifiedSearchResponse["results"][0], currency);
+  const record = toRecord(action, currency);
   const { state, value } = describeFineAmount(record, currency);
   return { state, value: state === "disclosed" ? plainMoney(record.amount, currency) : value };
 }
@@ -93,7 +96,10 @@ function getRegulatorFromSearch(searchParams: URLSearchParams) {
 }
 
 function buildUKActionEvidence(action: UKEnforcementAction, currency: string) {
+  const record = toRecord(action, currency);
   return buildEvidenceCase({
+    requiresAmountReview: record.requires_amount_review,
+    penaltyStatus: record.monetary_penalty_status,
     id: action.id,
     entity: action.firm_individual,
     regulator: action.regulator,

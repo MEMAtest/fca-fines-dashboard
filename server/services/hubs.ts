@@ -232,6 +232,9 @@ const NORMALISED_CATEGORY_SQL = (expr: string) =>
 // "Financial crime and AML" is the same breach as "AML".
 const CANONICAL_CATEGORY_SQL = (expr: string) =>
   `(CASE WHEN ${NORMALISED_CATEGORY_SQL(expr)} = 'financial crime and aml' THEN 'aml' ELSE ${NORMALISED_CATEGORY_SQL(expr)} END)`;
+/** One label per merged breach. AML is fixed because /breaches/financial-crime-and-aml redirects to /breaches/aml. */
+const CATEGORY_LABEL_SQL = `CASE WHEN MIN(${CANONICAL_CATEGORY_SQL("cat.category")}) = 'aml' THEN 'AML'
+      ELSE (ARRAY_AGG(cat.category ORDER BY (position('_' in cat.category) > 0) DESC, length(cat.category), cat.category))[1] END`;
 // A public censure is what the regulator did, not what the firm did wrong.
 const NOT_A_BREACH_SQL = "('public censure')";
 /** "Bank" and "Banking" are one sector. */
@@ -244,7 +247,7 @@ export async function listBreachCategories(): Promise<CategorySummary[]> {
     SELECT
       -- Prefer the enum spelling: formatBreachCategory() has an explicit
       -- label for "MARKET_ABUSE" but has to guess at "Market Abuse".
-      (ARRAY_AGG(cat.category ORDER BY (position('_' in cat.category) > 0) DESC, length(cat.category), cat.category))[1] AS category,
+      ${CATEGORY_LABEL_SQL} AS category,
       COUNT(*)::int AS fine_count,
       COALESCE(SUM(f.trusted_amount_gbp), 0)::float8 AS total_amount
     FROM public.all_regulatory_fines_trusted f
@@ -739,22 +742,24 @@ export async function getSectorDetailsBySlug(
   const clampedBreaches = Math.max(1, Math.min(limitBreaches, 50));
   const breachRows = (await sql(`
     SELECT
-      COALESCE(cat.category, 'Unclassified') AS category,
+      COALESCE(${CATEGORY_LABEL_SQL}, 'Unclassified') AS category,
       COUNT(*)::int AS fine_count,
       COALESCE(SUM(f.trusted_amount_gbp), 0)::float8 AS total_amount
     FROM public.all_regulatory_fines_trusted f
     LEFT JOIN LATERAL (
-      SELECT jsonb_array_elements_text(
+      SELECT DISTINCT ON (${CANONICAL_CATEGORY_SQL("labels.category")}) labels.category
+      FROM (SELECT jsonb_array_elements_text(
         CASE WHEN jsonb_typeof(f.breach_categories) = 'string'
              THEN (f.breach_categories #>> '{}')::jsonb
              ELSE f.breach_categories END
-      ) AS category
+      ) AS category) AS labels
+      ORDER BY ${CANONICAL_CATEGORY_SQL("labels.category")}, (position('_' in labels.category) > 0) DESC
     ) AS cat ON TRUE
     WHERE upper(f.regulator) = 'FCA'
       AND f.trusted_amount_gbp > 0
       AND ${FCA_SECTOR_SQL} = $1
       AND COALESCE(${NORMALISED_CATEGORY_SQL("cat.category")}, '') NOT IN ${NOT_A_BREACH_SQL}
-    GROUP BY category
+    GROUP BY ${CANONICAL_CATEGORY_SQL("cat.category")}
     ORDER BY total_amount DESC, fine_count DESC, category ASC
     LIMIT $2
   `, [sectorName, clampedBreaches])) as any[];

@@ -545,6 +545,8 @@ export async function main() {
       ? undefined
       : { preparedBatchScope: 'incremental', minimumPreparedRecords: 3 },
     testLoader: loadSecLiveRecords,
+    // The civil-penalty parser returns nothing when a release is ambiguous. That must not erase an amount already stored.
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
   });
 }
 

@@ -122,5 +122,7 @@ describe("UKEnforcement routing", () => {
     expect(screen.getByText("Fine amount under review")).toBeInTheDocument();
     expect(screen.queryByText("Non-monetary")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Show more \(1 of 1,299 shown\)/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Beta Advisers Limited" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Amount under review");
   });
 });

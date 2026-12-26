@@ -19,12 +19,6 @@ import {
 } from "lucide-react";
 import { DigestSubscribeForm } from "../components/DigestSubscribeForm.js";
 import { yearlyFCAData } from "../components/YearlyArticleCharts.js";
-import {
-  getPublicBlogArticles,
-  getPublicYearlyArticles,
-} from "../data/blogArticles.js";
-import type { BlogArticleMeta } from "../data/blogArticles.js";
-import { LIVE_REGULATOR_NAV_ITEMS } from "../data/regulatorCoverage.js";
 import { searchResearchArticles } from "../data/researchSearch.js";
 import { injectStructuredData, useSEO } from "../hooks/useSEO.js";
 import { REGULATOR_COUNT } from "../constants/site.js";
@@ -42,8 +36,6 @@ import {
   countMatches,
   detectRegulators,
   formatYearlyCurrency,
-  generateBlogListSchema,
-  generateItemListSchema,
   getCategoryOptions,
   getRegulatorOptions,
   getTopicCounts,
@@ -55,10 +47,54 @@ import {
   type FilterOption,
   type SortMode,
   type ViewMode,
+  blogArticlesMeta,
+  byNewestMeta,
 } from "./blogListing.js";
 import "../styles/blog.css";
 
 const MotionLink = motion.create(Link);
+function generateItemListSchema() {
+  const allArticles = [
+    ...[...blogArticlesMeta].sort(byNewestMeta),
+    ...[...yearlyArticlesMeta].sort(byNewestMeta),
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: allArticles.map((article, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `https://regactions.com/blog/${article.slug}`,
+    })),
+  };
+}
+
+function generateBlogListSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Regulatory Insights",
+    description:
+      "Expert analysis of global regulator enforcement trends, fines intelligence, and compliance guidance",
+    url: "https://regactions.com/blog",
+    publisher: {
+      "@type": "Organization",
+      name: "RegActions",
+    },
+    blogPost: [...blogArticles].sort(byNewestArticle).map((article) => ({
+      "@type": "BlogPosting",
+      headline: article.title,
+      description: article.excerpt,
+      datePublished: article.dateISO,
+      url: `https://regactions.com/blog/${article.slug}`,
+      author: {
+        "@type": "Organization",
+        name: "RegActions",
+      },
+    })),
+  };
+}
+
 function FilterButton({
   option,
   active,

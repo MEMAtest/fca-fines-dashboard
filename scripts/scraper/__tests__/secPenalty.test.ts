@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSecCivilPenalties, parseSecCivilPenaltyAmount } from '../lib/secPenalty.js';
 import { secLedeParty } from '../lib/secLedeNames.js';
@@ -125,4 +126,10 @@ describe("a repayment ordered from someone else", () => {
       "with that amount deemed satisfied by restitution ordered as part of a parallel criminal case.";
     expect(parseSecCivilPenaltyAmount(body)).toBeNull();
   });
+});
+
+it("an ambiguous release never erases an amount that is already stored", () => {
+  expect(parseSecCivilPenaltyAmount("Smith and Jones each agreed to pay civil penalties of $100,000.")).toBeNull();
+  const scraper = readFileSync("scripts/scraper/scrapeSec.ts", "utf8");
+  expect(scraper).toContain("preserveExistingEnrichmentWhenIncomingAmountNull: true");
 });

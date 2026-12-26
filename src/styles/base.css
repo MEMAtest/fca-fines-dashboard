@@ -117,3 +117,7 @@ body {
 /* Links nobody has styled get the brand colour, not the browser blue. Zero
    specificity, so any other rule still wins. */
 :where(a:any-link) { color: var(--ra-accent-text, #0a6b50); text-underline-offset: 3px; }
+
+/* Buttons are not underlined, and dates and totals stay on one line. */
+a.btn { text-decoration: none; }
+@media (min-width: 641px) { .hub-section > .hub-table td:last-child { white-space: nowrap; } }

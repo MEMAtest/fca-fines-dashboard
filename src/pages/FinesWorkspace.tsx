@@ -54,10 +54,6 @@ import { EnforcementTrendChart, type TrendPoint } from "../components/Enforcemen
 import { exportData } from "../utils/export.js";
 import { displayFirmName } from "../utils/firmName.js";
 import { trackEvent } from "../utils/analytics.js";
-import {
-  fetchUnifiedOverview,
-  type UnifiedOverviewParams,
-} from "../api.js";
 
 export type FinesWorkspaceView = "overview" | "actions" | "analytics" | "compare";
 
