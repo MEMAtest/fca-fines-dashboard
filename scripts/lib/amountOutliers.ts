@@ -2,10 +2,13 @@
  * Amount outlier rules over canonical enforcement rows. Pure functions; used by
  * scripts/monitoring/checkAmountOutliers.ts (monitor + quarantine) and tests.
  *
- * A candidate is NOT automatically wrong: it needs a human or source check, and a
- * confirmed-correct row is recorded in scripts/monitoring/data/reviewedAmountOutliers.json.
+ * A candidate is NOT automatically wrong: it needs a human or source check.
+ * Source-bound maximum checks require a matching human review; legacy decisions
+ * are recorded in scripts/monitoring/data/reviewedAmountOutliers.json.
  * Until then the monitor fails closed (quarantines the row from public amounts).
  */
+import { maximumReview } from "./amountOutlierEvidence.js";
+
 export interface OutlierRow {
   id: string;
   regulator: string;
@@ -19,9 +22,12 @@ export interface OutlierRow {
   amount_quality?: string | null;
   requires_amount_review?: boolean | null;
   notice_url?: string | null;
+  review_status?: string | null;
+  review_attributed?: boolean | null;
+  review_evidence_url?: string | null;
 }
 
-export type OutlierRule = "over-1bn" | "10x-regulator-max" | "10x-text-figure" | "fca-decision-notice";
+export type OutlierRule = "over-1bn" | "10x-regulator-max" | "10x-text-figure" | "fca-decision-notice" | "review-evidence-drift";
 export interface OutlierCandidate { row: OutlierRow; rule: OutlierRule; detail: string }
 
 export const OUTLIER_MIN_GBP = 5_000_000;
@@ -62,7 +68,13 @@ export function findAmountOutliers(rows: OutlierRow[], reviewedIds: ReadonlySet<
     const gbp = Number(r.amount_gbp ?? 0);
     const before = out.length;
     const verified = r.amount_quality === "verified_override";
-    const skip = reviewedIds.has(r.id) || verified || r.requires_amount_review === true;
+    const review = maximumReview(r);
+    if (review === "drift") {
+      // Do not overwrite an approval or let a changed value raise the baseline.
+      out.push({ row: r, rule: "review-evidence-drift", detail: "Approved review does not match the recorded party, notice, date, amount, conversion or review attribution" });
+      continue;
+    }
+    const skip = (review === "untracked" && reviewedIds.has(r.id)) || verified || r.requires_amount_review === true;
     let flagged = false;
     if (!skip && gbp > 0) {
       // A proposed (Decision Notice) or hardship-waived FCA figure must never reach rankings.
@@ -71,7 +83,7 @@ export function findAmountOutliers(rows: OutlierRow[], reviewedIds: ReadonlySet<
       }
       if (gbp >= 1e9) out.push({ row: r, rule: "over-1bn", detail: `GBP ${gbp.toLocaleString("en-GB")}` });
       const pm = prevMax.get(r.regulator);
-      if (pm && gbp >= OUTLIER_MIN_GBP && gbp >= 10 * pm) {
+      if (review !== "approved" && pm && gbp >= OUTLIER_MIN_GBP && gbp >= 10 * pm) {
         out.push({ row: r, rule: "10x-regulator-max", detail: `GBP ${gbp.toLocaleString("en-GB")} vs previous ${r.regulator} max ${pm.toLocaleString("en-GB")}` });
       }
       const orig = Number(r.amount_original ?? 0);
@@ -89,7 +101,7 @@ export function findAmountOutliers(rows: OutlierRow[], reviewedIds: ReadonlySet<
     // The baseline is built only from amounts that are not themselves suspect (flagged and
     // unreviewed rows never raise it), so one wrong value cannot make the next one look normal.
     flagged = out.length > before;
-    if (gbp > 0 && (!flagged || reviewedIds.has(r.id)) && !r.requires_amount_review) prevMax.set(r.regulator, Math.max(prevMax.get(r.regulator) ?? 0, gbp));
+    if (gbp > 0 && !flagged && !r.requires_amount_review) prevMax.set(r.regulator, Math.max(prevMax.get(r.regulator) ?? 0, gbp));
   }
   return out;
 }
