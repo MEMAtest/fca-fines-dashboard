@@ -1,6 +1,6 @@
 import { ENFORCEMENT_OUTCOME_LABELS } from "../data/enforcementOutcomes.js";
 import type { FineRecord } from "../types.js";
-import { formatWorkspaceAmount } from "../utils/workspaceAnalytics.js";
+import { describeFineAmount } from "../utils/fineAmountLabel.js";
 
 interface FineAmountProps {
   record: FineRecord;
@@ -17,30 +17,7 @@ export function actionLabel(record: FineRecord) {
   return "Regulatory action";
 }
 export function FineAmount({ record, currency = "GBP" }: FineAmountProps) {
-  const status = record.requires_amount_review ? "undisclosed" : record.monetary_penalty_status ??
-    (record.amount_disclosed === false ? "undisclosed" : "disclosed");
-  const state = status === "none"
-    ? "non-monetary"
-    : status === "unknown"
-      ? record.record_class === "proceeding"
-        ? "pending"
-        : record.record_class === "regulatory_alert"
-          ? "alert"
-          : "unknown"
-      : status;
-  const value = status === "disclosed"
-    ? formatWorkspaceAmount(record.amount, currency)
-    : status === "undisclosed"
-      ? record.requires_amount_review ? "Fine amount under review" : "Amount not disclosed"
-      : status === "none"
-        ? "Non-monetary"
-        : record.record_class === "proceeding"
-          ? "Outcome pending"
-          : record.record_class === "regulatory_alert"
-            ? "Alert only"
-            : record.record_class === "informational_notice"
-              ? "Notice only"
-              : "Fine details unavailable";
+  const { state, value } = describeFineAmount(record, currency);
 
   return (
     <strong

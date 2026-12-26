@@ -113,3 +113,7 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Links nobody has styled get the brand colour, not the browser blue. Zero
+   specificity, so any other rule still wins. */
+:where(a:any-link) { color: var(--ra-accent-text, #0a6b50); text-underline-offset: 3px; }

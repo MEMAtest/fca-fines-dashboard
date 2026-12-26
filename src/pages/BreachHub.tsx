@@ -1,3 +1,4 @@
+import { plural } from "../utils/plural.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchBreach } from "../api.js";
@@ -118,7 +119,7 @@ export function BreachHub() {
           <>
             <div className="hub-card" style={{ marginBottom: "1rem" }}>
               <div className="hub-card__meta">
-                <span className="hub-chip">{totals.count} actions</span>
+                <span className="hub-chip">{plural(totals.count, "case")}</span>
                 <span className="hub-chip hub-chip--neutral">
                   {currency.format(totals.amount)}
                 </span>

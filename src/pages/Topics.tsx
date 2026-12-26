@@ -1,40 +1,41 @@
 import { Link } from "react-router-dom";
+import { plural } from "../utils/plural.js";
 import { topicClusters } from "../data/topicClusters.js";
 import { useSEO } from "../hooks/useSEO.js";
 
 const DATA_HUBS = [
   {
     tag: "Breach types",
-    title: "Breach Categories",
-    body: "See which breach types drive the most enforcement activity and penalty totals.",
+    title: "Breach types",
+    body: "See which breaches lead to the most fines and the largest totals.",
     meta: "Market abuse, AML, principles",
     to: "/breaches",
   },
   {
     tag: "Cyber and resilience",
     title: "Cyber enforcement",
-    body: "Explore source-linked cyber, data-breach, ICT-risk and operational-resilience cases.",
-    meta: "Concept evidence hub",
+    body: "Cyber, data-breach, IT-risk and operational-resilience cases, each with its official source.",
+    meta: "Cases from all regulators",
     to: "/breaches/cyber-operational-resilience",
   },
   {
     tag: "Yearly view",
-    title: "Fines By Year",
-    body: "Compare enforcement volumes and totals across years with one click to the dashboard.",
+    title: "Fines by year",
+    body: "Compare the number and value of FCA fines across years.",
     meta: "2013–2026",
     to: "/years",
   },
   {
     tag: "Sectors",
-    title: "Fines By Sector",
-    body: "Explore penalty patterns by firm category and identify the most exposed areas of the market.",
+    title: "Fines by sector",
+    body: "See which types of firm the FCA fines most.",
     meta: "Banks, insurance, individuals",
     to: "/sectors",
   },
   {
     tag: "Firm pages",
-    title: "Top Firms & Individuals",
-    body: "Browse the biggest penalty recipients and drill into each entity’s enforcement history.",
+    title: "Top firms and individuals",
+    body: "See who has been fined the most, and what for.",
     meta: "Totals + history",
     to: "/firms",
   },
@@ -56,7 +57,7 @@ export function Topics() {
       <aside className="hub-rail">
         <div className="hub-rail__inner">
           <div className="hub-rail__label">Topics</div>
-          <nav className="hub-rail__nav" aria-label="Topic clusters">
+          <nav className="hub-rail__nav" aria-label="Topic guides">
             {topicClusters.map((cluster) => (
               <Link key={cluster.slug} to={`/topics/${cluster.slug}`} className="hub-rail__item">
                 {cluster.eyebrow}
@@ -66,10 +67,10 @@ export function Topics() {
           <div className="hub-rail__divider" />
           <div className="hub-rail__actions">
             <Link to="/regulators" className="hub-rail__action">
-              Open Dashboard
+              All regulators
             </Link>
             <Link to="/blog" className="hub-rail__action">
-              Read Research
+              Read research
             </Link>
           </div>
         </div>
@@ -78,13 +79,13 @@ export function Topics() {
       <div className="hub-main">
         <h1 className="hub-main__title">Explore enforcement topics</h1>
         <p className="hub-main__lede">
-          Fast entry points into the data: breach categories, yearly enforcement, firm sectors, and the
-          biggest firms and individuals. Every card lands in the dashboard with filters already applied.
+          Guides to the subjects regulators act on most, and lists of fines by breach, year, sector and
+          firm.
         </p>
 
         <div className="hub-section-head">
           <span className="hub-section-head__num">01</span>
-          <h2 id="topic-clusters-heading">Editorial Topic Clusters</h2>
+          <h2 id="topic-clusters-heading">Topic guides</h2>
           <span className="hub-section-head__rule" />
         </div>
         <div className="topic-cluster-cards" aria-labelledby="topic-clusters-heading">
@@ -93,19 +94,19 @@ export function Topics() {
               <div className="topic-cluster-card__top">
                 <span className="topic-cluster-card__eyebrow">{cluster.eyebrow}</span>
                 <span className="topic-cluster-card__meta">
-                  {cluster.primaryArticles.length} core reads
+                  {plural(cluster.primaryArticles.length, "article")}
                 </span>
               </div>
               <div className="topic-cluster-card__title">{cluster.title}</div>
               <p className="topic-cluster-card__body">{cluster.description}</p>
-              <span className="topic-cluster-card__cta">Open cluster &rarr;</span>
+              <span className="topic-cluster-card__cta">Open guide &rarr;</span>
             </Link>
           ))}
         </div>
 
         <div className="hub-section-head">
           <span className="hub-section-head__num">02</span>
-          <h2 id="data-hubs-heading">Data Hubs</h2>
+          <h2 id="data-hubs-heading">Browse the fines</h2>
           <span className="hub-section-head__rule" />
         </div>
         <div className="data-hub-row" aria-labelledby="data-hubs-heading">

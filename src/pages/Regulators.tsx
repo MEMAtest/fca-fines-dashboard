@@ -1,77 +1,64 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { fetchUnifiedStats } from "../api.js";
 import { RegulatorMark } from "../components/RegulatorMark.js";
 import {
   LIVE_REGULATOR_NAV_ITEMS,
-  PIPELINE_REGULATOR_NAV_ITEMS,
   REGULATOR_NAV_ITEMS,
   type RegulatorCoverage,
 } from "../data/regulatorCoverage.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { isFcaFinesYearSlug } from "../data/topicClusters.js";
 import { WorkspaceReturnLink } from "../components/WorkspaceReturnLink.js";
-import { HONEST_REGIONAL_COVERAGE, UPCOMING_COVERAGE } from "../data/regionalCoverage.js";
+import { COVERAGE_EXTENSIONS, REGIONAL_COVERAGE, UPCOMING_COVERAGE } from "../data/regionalCoverage.js";
 import "../styles/regulators-grid.css";
 import "../styles/workspace-return.css";
 
-type RegionFilter =
-  | "all"
-  | "europe"
-  | "americas"
-  | "apac"
-  | "mena_africa"
-  | "offshore";
-
+type RegionFilter = "all" | "europe" | "americas" | "apac" | "mena_africa" | "offshore";
 type SortMode = "actions_desc" | "actions_asc" | "name_asc";
 
-const REGION_TABS: Array<{ key: RegionFilter; label: string }> = [
-  { key: "all", label: "All" },
-  { key: "europe", label: "Europe" },
-  { key: "americas", label: "Americas" },
-  { key: "apac", label: "APAC" },
-  { key: "mena_africa", label: "MENA & Africa" },
-  { key: "offshore", label: "Offshore" },
+const REGION_TABS: Array<{ key: RegionFilter; label: string; regions: RegulatorCoverage["region"][] }> = [
+  { key: "all", label: "All", regions: [] },
+  { key: "europe", label: "Europe", regions: ["UK", "Europe"] },
+  { key: "americas", label: "Americas", regions: ["North America", "Latin America"] },
+  { key: "apac", label: "Asia-Pacific", regions: ["APAC"] },
+  { key: "mena_africa", label: "Middle East & Africa", regions: ["MENA", "Africa"] },
+  { key: "offshore", label: "Offshore", regions: ["Offshore"] },
 ];
 
-function matchesRegion(
-  coverage: RegulatorCoverage,
-  filter: RegionFilter,
-): boolean {
-  if (filter === "all") return true;
-  switch (filter) {
-    case "europe":
-      return coverage.region === "UK" || coverage.region === "Europe";
-    case "americas":
-      return (
-        coverage.region === "North America" ||
-        coverage.region === "Latin America"
-      );
-    case "apac":
-      return coverage.region === "APAC";
-    case "mena_africa":
-      return coverage.region === "MENA" || coverage.region === "Africa";
-    case "offshore":
-      return coverage.region === "Offshore";
-    default:
-      return true;
-  }
+type ActionCounts = Record<string, number>;
+
+/** Live totals for each regulator, or null while loading or if they cannot be read. */
+function useActionCounts(): ActionCounts | null {
+  const [counts, setCounts] = useState<ActionCounts | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetchUnifiedStats()
+      .then((response) => {
+        if (!active) return;
+        const next: ActionCounts = {};
+        // A regulator appears twice if it was ever saved under two full names.
+        for (const row of response.byRegulator) {
+          const code = row.regulator.toUpperCase();
+          next[code] = (next[code] ?? 0) + Number(row.count);
+        }
+        setCounts(next);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+  return counts;
 }
 
-function sortRegulators(
-  items: RegulatorCoverage[],
-  mode: SortMode,
-): RegulatorCoverage[] {
-  const sorted = [...items];
-  switch (mode) {
-    case "actions_desc":
-      return sorted.sort((a, b) => b.count - a.count);
-    case "actions_asc":
-      return sorted.sort((a, b) => a.count - b.count);
-    case "name_asc":
-      return sorted.sort((a, b) => a.code.localeCompare(b.code));
-    default:
-      return sorted;
-  }
+function sortRegulators(items: RegulatorCoverage[], mode: SortMode, counts: ActionCounts | null) {
+  const total = (item: RegulatorCoverage) =>
+    item.stage === "live" ? counts?.[item.code.toUpperCase()] ?? item.count : -1;
+  return [...items].sort((a, b) =>
+    mode === "name_asc"
+      ? a.code.localeCompare(b.code)
+      // Regulators that are not live yet always come last.
+      : Number(b.stage === "live") - Number(a.stage === "live")
+        || (mode === "actions_desc" ? total(b) - total(a) : total(a) - total(b)));
 }
 
 const countries = [...new Map(LIVE_REGULATOR_NAV_ITEMS.map(r => [r.countryCode, r.country])).entries()]
@@ -138,16 +125,15 @@ export function Regulators() {
   const [sortMode, setSortMode] = useState<SortMode>("actions_desc");
   const [showAll, setShowAll] = useState(false);
 
-  const allItems = REGULATOR_NAV_ITEMS;
+  const counts = useActionCounts();
 
   const filteredItems = useMemo(() => {
-    const base = showAll ? allItems : LIVE_REGULATOR_NAV_ITEMS;
-    const regionFiltered = base.filter((r) => matchesRegion(r, regionFilter));
-    return sortRegulators(regionFiltered, sortMode);
-  }, [allItems, showAll, regionFilter, sortMode]);
+    const base = showAll ? REGULATOR_NAV_ITEMS.filter((r) => r.stage !== "internal") : LIVE_REGULATOR_NAV_ITEMS;
+    const { regions } = REGION_TABS.find((tab) => tab.key === regionFilter)!;
+    return sortRegulators(base.filter((r) => !regions.length || regions.includes(r.region)), sortMode, counts);
+  }, [showAll, regionFilter, sortMode, counts]);
 
   const liveCount = LIVE_REGULATOR_NAV_ITEMS.length;
-  const pipelineCount = PIPELINE_REGULATOR_NAV_ITEMS.length;
 
   return (
     <div className="reg-grid-page">
@@ -158,7 +144,7 @@ export function Regulators() {
         </h1>
         <p className="reg-grid-page__subtitle">
           Explore published enforcement records from {liveCount} regulators.
-          {" "}{pipelineCount} more are listed as upcoming.
+          {" "}{UPCOMING_COVERAGE.length} more are planned.
         </p>
       </div>
 
@@ -170,38 +156,43 @@ export function Regulators() {
       <AnnualReportFinder />
       <section className="reg-grid__regional-coverage" aria-label="Coverage by region">
         <h2>Coverage by region</h2>
-        <Link to="/compare-jurisdictions">Compare jurisdictions →</Link>
-        <Link to="/countries">Browse by country →</Link>
+        <p className="reg-grid__regional-links">
+          <Link to="/compare-jurisdictions">Compare countries →</Link>
+          <Link to="/countries">Browse by country →</Link>
+        </p>
         <div className="reg-grid__regional-grid">
-          {HONEST_REGIONAL_COVERAGE.map((summary) => (
+          {REGIONAL_COVERAGE.map((summary) => (
             <article key={summary.region} className="reg-grid__regional-card">
               <h3>{summary.region}</h3>
               <div className="reg-grid__regional-counts">
-                <span><strong>{summary.live}</strong> live</span>
-                <span><strong>{summary.pipeline}</strong> upcoming</span>
+                <span><strong>{summary.live}</strong> {summary.live === 1 ? "regulator" : "regulators"}</span>
+                <span><strong>{summary.countries}</strong> {summary.countries === 1 ? "country" : "countries"}</span>
               </div>
-              <p>{summary.region === "Europe" ? "Upcoming: CONSOB and Banco de Portugal." : "Explore records from Mexico, Brazil, Argentina and Chile. Colombia and Peru are not yet covered."}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="reg-grid__regional-coverage" aria-label="Upcoming coverage">
-        <h2>Upcoming coverage</h2>
+      <section className="reg-grid__regional-coverage" aria-label="Coming next">
+        <h2>Coming next</h2>
         <ul className="reg-grid__uncovered-list">
           {UPCOMING_COVERAGE.map((source) => (
-            <li key={source.regulator}>
+            <li key={`${source.country}-${source.regulator}`}>
               <strong>{source.regulator}</strong> · {source.country}
             </li>
           ))}
         </ul>
+        <p className="reg-grid__uncovered-note">
+          We also plan to add further records from{" "}
+          {COVERAGE_EXTENSIONS.map((item) => `${item.regulator} (${item.country})`).join(" and ")}, which are already live.
+        </p>
       </section>
 
       <Link to="/uk-enforcement" className="reg-grid__uk-workspace">
         <span>
-          <strong>UK enforcement workspace</strong>
+          <strong>UK enforcement</strong>
           <small>
-            FCA, PRA, PSR, OFSI, ICO, CMA, FRC and TPR in one focused UK view.
+            Actions from the FCA, PRA, PSR, OFSI, ICO, CMA, FRC and TPR in one place.
           </small>
         </span>
         <span className="reg-grid__uk-workspace-cta">Open UK view →</span>
@@ -224,12 +215,13 @@ export function Regulators() {
 
         <select
           className="reg-grid__sort"
+          aria-label="Sort regulators"
           value={sortMode}
           onChange={(e) => setSortMode(e.target.value as SortMode)}
         >
-          <option value="actions_desc">Actions: High → Low</option>
-          <option value="actions_asc">Actions: Low → High</option>
-          <option value="name_asc">Name: A → Z</option>
+          <option value="actions_desc">Most actions first</option>
+          <option value="actions_asc">Fewest actions first</option>
+          <option value="name_asc">Name A to Z</option>
         </select>
 
         <button
@@ -237,7 +229,7 @@ export function Regulators() {
           onClick={() => setShowAll(!showAll)}
           aria-pressed={showAll}
         >
-          {showAll ? "Live and upcoming" : "Live only"}
+          {showAll ? "Hide planned regulators" : "Show planned regulators"}
         </button>
       </div>
 
@@ -246,18 +238,13 @@ export function Regulators() {
         <span>
           Showing <strong>{filteredItems.length}</strong> regulators
         </span>
-        <span>
-          <strong>{liveCount}</strong> live
-        </span>
-        <span>
-          Current action totals load in each live hub
-        </span>
       </div>
 
       {/* Grid */}
       <div className="reg-grid">
         {filteredItems.map((reg) => {
           const isLive = reg.stage === "live";
+          const count = counts?.[reg.code.toUpperCase()];
 
           const cardContent = (
             <>
@@ -269,15 +256,11 @@ export function Regulators() {
                   decorative
                 />
                 <span className="reg-grid__card-code">{reg.code}</span>
-                <span
-                  className={`reg-grid__card-badge ${isLive ? "reg-grid__card-badge--live" : "reg-grid__card-badge--pipeline"}`}
-                >
-                  {isLive ? "Live" : "Upcoming"}
-                </span>
+                {isLive ? null : <span className="reg-grid__card-badge reg-grid__card-badge--pipeline">Planned</span>}
               </div>
 
               <span className="reg-grid__card-count">
-                {isLive ? "View enforcement records" : "Official regulator website"}
+                {!isLive ? "Official website" : count == null ? "View records" : <><b>{count.toLocaleString("en-GB")}</b> {count === 1 ? "action" : "actions"}</>}
               </span>
 
               <span className="reg-grid__card-country">{reg.country}</span>

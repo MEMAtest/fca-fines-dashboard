@@ -1,3 +1,4 @@
+import { plural } from "../utils/plural.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchCategories } from "../api.js";
@@ -72,10 +73,10 @@ export function Breaches() {
           <div className="hub-rail__divider" />
           <div className="hub-rail__actions">
             <Link to="/fines?year=0" className="hub-rail__action">
-              Explore All Actions
+              See all fines
             </Link>
             <Link to="/topics" className="hub-rail__action">
-              Back to Topics
+              Back to topics
             </Link>
           </div>
         </div>
@@ -84,14 +85,14 @@ export function Breaches() {
       <main className="hub-main">
         <div className="hub-header-row">
           <div>
-            <h1 className="hub-main__title">Enforcement by breach category</h1>
+            <h1 className="hub-main__title">FCA fines by breach type</h1>
             <p className="hub-main__lede">
-              Which control failures actually attract enforcement, ranked by penalty value. Each row
-              opens the dashboard filtered to that category.
+              What firms and individuals were fined for, ranked by total value. One fine can fall
+              under several breach types.
             </p>
           </div>
           <Link to="/fines?year=0" className="btn btn-primary">
-            Explore all actions
+            See all fines
           </Link>
         </div>
 
@@ -105,7 +106,7 @@ export function Breaches() {
               <span>#</span>
               <span>Category</span>
               <span>Value</span>
-              <span>Actions</span>
+              <span>Fines</span>
               <span>Share of total value</span>
             </div>
             {ranked.map((cat, index) => {
@@ -116,7 +117,7 @@ export function Breaches() {
                   <span>
                     <span className="breach-row__name">{formatBreachCategory(cat.name)}</span>
                     <span className="breach-row__note">
-                      {cat.fineCount.toLocaleString("en-GB")} actions tagged {formatBreachCategory(cat.name)}
+                      {plural(cat.fineCount, cat.slug === "cyber-operational-resilience" ? "case" : "FCA fine")}
                     </span>
                   </span>
                   <span className="breach-row__value">{currency.format(cat.totalAmount)}</span>
@@ -128,9 +129,8 @@ export function Breaches() {
               );
             })}
             <div className="breach-table__note">
-              Ranked by total recorded penalty value. Value and volume leaders are not always the same
-              category — benchmarking on value alone can under-weight the theme most likely to appear in
-              your own supervisory correspondence.
+              The biggest total is not always the most common breach. Check the number of fines as well
+              as the value.
             </div>
           </div>
         )}

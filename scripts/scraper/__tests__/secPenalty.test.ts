@@ -115,3 +115,14 @@ describe('itemised relief, restated lede figures and boilerplate (2026-12 residu
     expect(parseSecCivilPenaltyAmount('Interactive Brokers will pay an $11.5 million penalty to settle charges. In parallel actions, FINRA and the CFTC announced penalties of $15 million and $11.5 million, respectively.')).toBe(11_500_000);
   });
 });
+
+describe("a repayment ordered from someone else", () => {
+  it("is never the penalty of the person newly charged", () => {
+    const body =
+      "The Securities and Exchange Commission today charged Person A for an alleged role in a fraudulent scheme. " +
+      "The complaint seeks permanent injunctive relief, disgorgement of ill-gotten gains with prejudgment interest, and civil penalties. " +
+      "The final consent judgment entered against Person B in September 2025 ordered him to pay more than $31 million in disgorgement, " +
+      "with that amount deemed satisfied by restitution ordered as part of a parallel criminal case.";
+    expect(parseSecCivilPenaltyAmount(body)).toBeNull();
+  });
+});

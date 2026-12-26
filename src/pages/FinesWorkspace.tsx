@@ -1,6 +1,4 @@
-import { CaseSummary } from "../components/CaseSummary.js";
 import { ScopePicker } from "../components/ScopePicker.js";
-import { actionLabel } from "../components/FineAmount.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { askPath,isQuestion } from "../data/ask.js";
@@ -19,24 +17,22 @@ import {
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronRight,
   Clipboard,
   Download,
-  ExternalLink,
   Info,
   Search,
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
 import { ActionDrawer } from "../components/ActionDrawer.js";
-import { FineAmount } from "../components/FineAmount.js";
-import { OutcomeBadge } from "../components/OutcomeBadge.js";
+import { EnforcementTable, RecordTable } from "../components/FinesTables.js";
 import { ProductWorkspaceShell } from "../components/ProductWorkspaceShell.js";
 import { LIVE_REGULATOR_NAV_ITEMS } from "../data/regulatorCoverage.js";
 import { useDebounce } from "../hooks/useDebounce.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { transformUnifiedRecord, useUnifiedData } from "../hooks/useUnifiedData.js";
 import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
+import { useFineComparison } from "../hooks/useFineComparison.js";
 import type { FineRecord } from "../types.js";
 import {
   buildBreakdown,
@@ -50,12 +46,12 @@ import {
   getWorkspaceMetrics,
   recordsForSelection,
 } from "../utils/workspaceAnalytics.js";
+import { describeLeadingThemes, describeMonthlyPeak, finesPageSeo } from "../utils/finesPageCopy.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
 import { formatBreachCategory, splitBreachCategories, isActionTypeCategory } from "../utils/labelConversion.js";
 import { fineLabel, hasFineAmount, regulatorFigures } from "../utils/regulatorFigures.js";
 import { EnforcementTrendChart, type TrendPoint } from "../components/EnforcementTrendChart.js";
 import { exportData } from "../utils/export.js";
-import { getFcaFineCasePath } from "../utils/fcaFineCasePath.js";
 import { displayFirmName } from "../utils/firmName.js";
 import { trackEvent } from "../utils/analytics.js";
 import {
@@ -76,32 +72,8 @@ interface DrawerState {
   apply?: () => void;
 }
 
-interface ComparisonSummary {
-  key: string;
-  dimension: string;
-  label: string;
-  selection: {
-    year?: number;
-    regulator?: string;
-    theme?: string;
-  };
-  records: FineRecord[];
-  metrics: {
-    count: number;
-    total: number;
-  };
-}
-
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: Math.max(1, CURRENT_YEAR - 2012) }, (_, index) => CURRENT_YEAR - index);
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(value));
-}
 
 function parseResultPage(value: string | null): number {
   const parsed = Number(value ?? 0);
@@ -115,155 +87,6 @@ function ZoneHeader({ index, title }: { index: string; title: string }) {
       <h2 className="workspace-zone-header__title">{title}</h2>
       <div className="workspace-zone-header__rule" />
     </div>
-  );
-}
-
-/**
- * The enforcement table, with rows that open in place.
- *
- * The plain five-column table was the weakest part of the most important page:
- * it showed what happened but never why it mattered, and the only way to see
- * more was a side drawer that covered the list you were reading. Expanding
- * inline keeps the row in context, which is what you want when you are working
- * down a list looking for the one that matters.
- *
- * Action and Theme come from splitBreachCategories, not from breach_type —
- * that field holds the raw notice headline and parsing it would be guesswork.
- * Either column shows an em dash when the record carries no value of that kind.
- */
-function EnforcementRow({
-  record,
-  peerCount,
-  expanded,
-  onToggle,
-  onCompare,
-}: {
-  record: FineRecord;
-  peerCount: number;
-  expanded: boolean;
-  onToggle: () => void;
-  onCompare: (theme: string) => void;
-}) {
-  const { action, theme } = splitBreachCategories(record.breach_categories);
-  const casePath = getFcaFineCasePath(record);
-  const sourceUrl = record.official_publication_url || record.final_notice_url || record.source_url || null;
-  return (
-    <>
-      <tr
-        className={`workspace-table__row${expanded ? " workspace-table__row--open" : ""}`}
-        onClick={onToggle}
-        tabIndex={0}
-        aria-expanded={expanded}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onToggle();
-          }
-        }}
-      >
-        <td>
-          <ChevronRight size={13} className={`workspace-table__chevron${expanded ? " workspace-table__chevron--open" : ""}`} aria-hidden="true" />
-          <strong>{displayFirmName(record.firm_individual)}</strong>
-        </td>
-        <td>{action ? formatBreachCategory(action) : "—"}</td>
-        <td><span className="workspace-tag">{record.regulator}</span></td>
-        <td>{theme ? formatBreachCategory(theme) : "—"}</td>
-        <td><div className="workspace-outcome"><OutcomeBadge record={record} /><FineAmount record={record} /></div></td>
-        <td className="workspace-table__date">{formatDate(record.date_issued)}</td>
-      </tr>
-      {expanded && (
-        <tr className="workspace-table__detail-row">
-          <td colSpan={6}>
-            <div className="workspace-detail">
-              <div className="workspace-detail__summary"><CaseSummary text={record.summary??""} regulator={record.regulator??""}/></div>
-              <div className="workspace-detail__chips">
-                {getRecordThemes(record).slice(0, 4).map((value) => (
-                  <span className="workspace-tag" key={value}>{formatBreachCategory(value)}</span>
-                ))}
-              </div>
-              {theme && peerCount > 0 && (
-                <p className="workspace-detail__peers">
-                  {peerCount.toLocaleString("en-GB")} other loaded {peerCount === 1 ? "action on this page shares" : "actions on this page share"} the {formatBreachCategory(theme)} theme.
-                </p>
-              )}
-              <div className="workspace-detail__actions">
-                {casePath && <Link to={casePath} onClick={(event) => event.stopPropagation()}>View action</Link>}
-                {sourceUrl && (
-                  <a href={sourceUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); trackEvent("official_source_opened", { surface: "fines_workspace", regulator: record.regulator, source_status: record.source_link_status ?? "official_unverified" }); }}>
-                    Official source <ExternalLink size={11} />
-                  </a>
-                )}
-                {theme && (
-                  <button type="button" onClick={(event) => { event.stopPropagation(); onCompare(theme); }}>
-                    Compare similar cases
-                  </button>
-                )}
-              </div>
-            </div>
-          </td>
-        </tr>
-      )}
-    </>
-  );
-}
-
-function EnforcementTable({
-  records,
-  limit = 100,
-  themeCounts,
-  onCompare,
-}: {
-  records: FineRecord[];
-  limit?: number;
-  themeCounts: Map<string, number>;
-  onCompare: (theme: string) => void;
-}) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  return (
-    <table className="workspace-table workspace-table--enforcement">
-      <thead>
-        <tr><th>Entity</th><th>Action</th><th>Regulator</th><th>Theme</th><th>Outcome</th><th>Date</th></tr>
-      </thead>
-      <tbody>
-        {records.slice(0, limit).map((record) => {
-          const rowId = `${record.id ?? record.fine_reference}-${record.date_issued}`;
-          const { theme } = splitBreachCategories(record.breach_categories);
-          // Peers exclude the record itself, and are only ever counted across
-          // what this view has loaded — never presented as a global figure.
-          const peerCount = theme ? Math.max(0, (themeCounts.get(theme) ?? 0) - 1) : 0;
-          return (
-            <EnforcementRow
-              key={rowId}
-              record={record}
-              peerCount={peerCount}
-              expanded={openId === rowId}
-              onToggle={() => setOpenId(openId === rowId ? null : rowId)}
-              onCompare={onCompare}
-            />
-          );
-        })}
-      </tbody>
-    </table>
-  );
-}
-
-function RecordTable({ records, onOpen, limit = 8 }: { records: FineRecord[]; onOpen: (record: FineRecord) => void; limit?: number }) {
-  return (
-    <table className="workspace-table">
-      <thead><tr><th>Date</th><th>Firm / individual</th><th>Regulator</th><th>Theme</th><th>Action</th><th>Fine</th></tr></thead>
-      <tbody>
-        {records.slice(0, limit).map((record) => (
-          <tr key={`${record.id ?? record.fine_reference}-${record.date_issued}`} onClick={() => onOpen(record)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") onOpen(record); }}>
-            <td>{formatDate(record.date_issued)}</td>
-            <td><strong>{displayFirmName(record.firm_individual)}</strong>{getFcaFineCasePath(record) ? <> <Link to={getFcaFineCasePath(record)!} onClick={(event) => event.stopPropagation()} aria-label={`Open ${record.firm_individual} FCA fine case`}>Case page</Link></> : null}</td>
-            <td><span className="workspace-tag">{record.regulator}</span></td>
-            <td>{formatBreachCategory(getRecordThemes(record)[0] ?? "")}</td>
-            <td>{actionLabel(record)}</td>
-            <td><FineAmount record={record} /></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
@@ -296,12 +119,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const [outcome, setOutcome] = useState(searchParams.get("outcome") ?? "All");
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [page, setPage] = useState(() => parseResultPage(searchParams.get("page")));
-  const [comparisonRecords, setComparisonRecords] = useState<FineRecord[]>([]);
-  const [comparisonTotal, setComparisonTotal] = useState(0);
-  const [comparisonTruncated, setComparisonTruncated] = useState(false);
-  const [comparisonLoading, setComparisonLoading] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [comparisonSummaries, setComparisonSummaries] = useState<ComparisonSummary[]>([]);
   const filterSnapshot = useRef<Record<string, string> | null>(null);
   const lastPopSearch = useRef<string | null>(null);
   const pendingPopScope = useRef<string | null>(null);
@@ -367,32 +185,8 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     }
   }, [country, outcome, query, regulator, sector, theme, year]);
 
-  const seo = view === "overview"
-    ? {
-        title: "Regulatory Fines Database | Global Enforcement Actions | RegActions",
-        description: "Search the RegActions regulatory fines database: compare financial penalties, enforcement actions, breach themes and official source evidence across global regulators.",
-        keywords: "regulatory fines, regulatory fines database, financial regulatory penalties, enforcement actions, fines tracker",
-      }
-    : view === "actions"
-      ? {
-          title: "Regulatory Enforcement Actions | Search Fines by Regulator | RegActions",
-          description: "Search source-linked regulatory enforcement actions by regulator, jurisdiction, year, firm and breach theme across the RegActions evidence base.",
-          keywords: "regulatory enforcement actions, enforcement fines, regulator penalties, financial enforcement database",
-        }
-      : view === "analytics"
-        ? {
-            title: "Regulatory Fines Analytics | Trends, Themes and Penalties | RegActions",
-            description: "Analyse regulatory fines by year, regulator, sector and breach theme, with transparent totals and source-linked enforcement evidence.",
-            keywords: "regulatory fines analytics, enforcement trends, regulatory penalty analysis, fines by regulator",
-          }
-        : {
-            title: "Compare Regulatory Fines | Enforcement Benchmarks | RegActions",
-            description: "Compare regulatory fines and enforcement activity across years, regulators and breach themes using the RegActions public evidence base.",
-            keywords: "compare regulatory fines, regulatory enforcement comparison, regulator benchmarks, penalty comparison",
-          };
-
   useSEO({
-    ...seo,
+    ...finesPageSeo(view),
     canonicalPath: `/fines${view === "overview" ? "" : `/${view}`}`,
     ogType: "website",
   });
@@ -545,7 +339,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     () => byActionVolume(allThemes.filter((item) => !isActionTypeCategory(item.label))),
     [allThemes],
   );
-  const topRegulators = useMemo(() => byActionVolume(regulators), [regulators]);
+  const topRegulators = useMemo(() => byActionVolume(overview.data?.regulators ?? regulators), [overview.data?.regulators, regulators]);
 
   const firms = useMemo(() => (overview.data?.firms ?? buildBreakdown(filtered, (record) => [record.firm_individual], 10)).slice(0, 10), [filtered, overview.data?.firms]);
 
@@ -672,181 +466,17 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       : null;
     return { latest, previous, change };
   }, [yearly]);
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    const hasSelection =
-      selectedYears.length > 0 ||
-      selectedRegulators.length > 0 ||
-      selectedThemes.length > 0;
-
-    if (!hasSelection) {
-      setComparisonRecords([]);
-      setComparisonTotal(0);
-      setComparisonTruncated(false);
-      setComparisonSummaries([]);
-      setComparisonLoading(false);
-      return () => {
-        active = false;
-      };
-    }
-
-    const years = selectedYears.length
-      ? selectedYears
-      : periodYears.length
-        ? periodYears
-        : undefined;
-    const regulatorsForComparison = selectedRegulators.length
-      ? selectedRegulators
-      : regulator !== "All"
-        ? regulator.split(",")
-        : undefined;
-    const themesForComparison = selectedThemes.length
-      ? selectedThemes
-      : theme !== "All"
-        ? theme.split(",")
-        : undefined;
-    const shared: Omit<UnifiedOverviewParams, "year" | "regulator" | "breachCategory"> = {
-      country: country !== "All" ? country : undefined,
-      sector: sector !== "All" ? sector : undefined,
-      q: query || undefined,
-      outcome: outcome !== "All" ? outcome : undefined,
-      currency: "GBP",
-      includeSourceCheck: false,
-    };
-    const descriptors: Array<Omit<ComparisonSummary, "metrics" | "records">> = [
-      ...selectedYears.map((selectedYear) => ({
-        key: `year-${selectedYear}`,
-        dimension: "Year",
-        label: String(selectedYear),
-        selection: { year: selectedYear },
-      })),
-      ...selectedRegulators.map((selectedRegulator) => ({
-        key: `regulator-${selectedRegulator}`,
-        dimension: "Regulator",
-        label: selectedRegulator,
-        selection: { regulator: selectedRegulator },
-      })),
-      ...selectedThemes.map((selectedTheme) => ({
-        key: `theme-${selectedTheme}`,
-        dimension: "Theme",
-        label: formatBreachCategory(selectedTheme),
-        selection: { theme: selectedTheme },
-      })),
-    ];
-
-    setComparisonLoading(true);
-    Promise.all([
-      fetchWorkspaceRecords({
-        regulator: regulatorsForComparison,
-        country: shared.country,
-        year: years,
-        breachCategory: themesForComparison,
-        sector: shared.sector,
-        q: shared.q,
-        outcome: shared.outcome,
-        sortBy: "date_issued",
-        order: "desc",
-      }, "GBP", 10000, { signal: controller.signal }),
-      Promise.all(
-        descriptors.map((descriptor) =>
-          fetchUnifiedOverview({
-            ...shared,
-            year: descriptor.selection.year ?? years,
-            regulator: descriptor.selection.regulator
-              ? [descriptor.selection.regulator]
-              : regulatorsForComparison,
-            breachCategory: descriptor.selection.theme
-              ? [descriptor.selection.theme]
-              : themesForComparison,
-          }),
-        ),
-      ),
-    ])
-      .then(([recordResult, summaryResults]) => {
-        if (!active) return;
-        setComparisonRecords(recordResult.records);
-        setComparisonTotal(recordResult.total);
-        setComparisonTruncated(recordResult.truncated);
-        setComparisonSummaries(
-          descriptors.map((descriptor, index) => ({
-            ...descriptor,
-            metrics: {
-              count: summaryResults[index]?.metrics.count ?? 0,
-              total: summaryResults[index]?.metrics.total ?? 0,
-            },
-            records: recordResult.records.filter((record) => {
-              if (
-                descriptor.selection.year &&
-                record.year_issued !== descriptor.selection.year
-              ) return false;
-              if (
-                descriptor.selection.regulator &&
-                record.regulator !== descriptor.selection.regulator
-              ) return false;
-              if (
-                descriptor.selection.theme &&
-                !getRecordThemes(record).includes(descriptor.selection.theme)
-              ) return false;
-              return true;
-            }),
-          })),
-        );
-      })
-      .catch(() => {
-        if (!active || controller.signal.aborted) return;
-        setComparisonRecords([]);
-        setComparisonTotal(0);
-        setComparisonTruncated(false);
-        setComparisonSummaries([]);
-      })
-      .finally(() => {
-        if (active) setComparisonLoading(false);
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [
-    country,
-    query,
-    outcome,
-    regulator,
-    sector,
-    selectedRegulators,
-    selectedThemes,
-    selectedYears,
-    theme,
-    periodYears,
-  ]);
+  const { comparisonRecords, comparisonTotal, comparisonTruncated, comparisonSummaries, comparisonLoading } = useFineComparison({
+    country, query, outcome, regulator, sector, theme, periodYears, selectedYears, selectedRegulators, selectedThemes,
+  });
   const decisionAnalytics = {
     concentration: overview.data?.metrics.topTenConcentration ?? 0,
     p75: overview.data?.metrics.p75 ?? 0,
     buckets: overview.data?.distribution ?? [],
   };
 
-  // "So what" callouts for the overview zone: derived from the loaded monthly
-  // trend and theme breakdown, not invented figures.
-  const monthlySoWhat = useMemo(() => {
-    if (monthly.length < 2) return null;
-    const windowTotal = monthly.reduce((sum, point) => sum + point.amount, 0);
-    if (windowTotal <= 0) return null;
-    const peak = monthly.slice().sort((left, right) => right.amount - left.amount)[0];
-    const share = (peak.amount / windowTotal) * 100;
-    if (share < 15) return null;
-    return `${peak.label} carries ${share.toFixed(0)}% of the ${monthly.length}-month total in this view. Read the trend on volume as well as value.`;
-  }, [monthly]);
-  const themeSoWhat = useMemo(() => {
-    if (themes.length < 2) return null;
-    const byValue = themes[0];
-    const byVolume = themes.slice().sort((left, right) => right.count - left.count)[0];
-    if (!byValue || !byVolume) return null;
-    if (byValue.label === byVolume.label) {
-      return `${formatBreachCategory(byValue.label)} leads both fine value and action count in this view — the most concentrated theme by either measure.`;
-    }
-    return `${formatBreachCategory(byValue.label)} leads by fine value; ${formatBreachCategory(byVolume.label)} leads by number of actions. Benchmarking on value alone under-weights ${formatBreachCategory(byVolume.label)}.`;
-  }, [themes]);
+  const monthlySoWhat = useMemo(() => describeMonthlyPeak(monthly), [monthly]);
+  const themeSoWhat = useMemo(() => describeLeadingThemes(themes), [themes]);
 
   const exact = overview.data?.metrics;
   const metricCount = exact?.count ?? sampleMetrics.count;
@@ -1083,7 +713,9 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
         )}
 
         {!noMatch && <div className="workspace-outcome-summary" aria-label="Outcome breakdown for the loaded evidence">
-          <span><strong>{filtered.length.toLocaleString("en-GB")}</strong> records in this sample:</span>
+          <span>{filtered.length < metricCount
+            ? <>The <strong>{filtered.length.toLocaleString("en-GB")}</strong> records loaded here, out of <strong>{metricCount.toLocaleString("en-GB")}</strong>:</>
+            : <>These <strong>{filtered.length.toLocaleString("en-GB")}</strong> records:</>}</span>
           <span><strong>{outcomeBreakdown.disclosed.toLocaleString("en-GB")}</strong> disclosed fines</span>
           <span><strong>{outcomeBreakdown.undisclosed.toLocaleString("en-GB")}</strong> fines with no published or confirmed amount</span>
           <span><strong>{outcomeBreakdown.nonMonetary.toLocaleString("en-GB")}</strong> non-monetary sanctions</span>
@@ -1131,9 +763,8 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             {annualMovement.change !== null && annualMovement.previous && (
               <p className="workspace-insight">
                 <Info size={14} aria-hidden="true" />
-                {metricCount.toLocaleString("en-GB")} actions are recorded, while aggregate penalties are{" "}
-                {Math.abs(annualMovement.change).toFixed(0)}%{" "}
-                {annualMovement.change < 0 ? "below" : "above"} the {annualMovement.previous.year} comparison period.
+                Fines in {annualMovement.latest?.year} are {Math.abs(annualMovement.change).toFixed(0)}%{" "}
+                {annualMovement.change < 0 ? "lower" : "higher"} than in {annualMovement.previous.year}.
               </p>
             )}
           </>
@@ -1243,7 +874,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             </>}
             <section className="workspace-card workspace-card--full">
               <div className="workspace-card__heading"><h2>{metricCount.toLocaleString("en-GB")} enforcement {metricCount === 1 ? "action" : "actions"}</h2><span>{serverRecordTotal.toLocaleString("en-GB")} matching records · {filtered.length ? `${(displayedPage * pageSize + 1).toLocaleString("en-GB")}–${(displayedPage * pageSize + filtered.length).toLocaleString("en-GB")}` : "0"} shown</span></div>
-              <label>Sort actions <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
+              <label className="workspace-sort">Sort by <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
                 <option value="newest">Newest first</option><option value="oldest">Oldest first</option>{!countOnly && <option value="largest">Largest fine first</option>}<option value="name">Entity A–Z</option>
               </select></label>
               <EnforcementTable records={filtered} limit={100} themeCounts={themeCounts} onCompare={handleThemeClick} />
@@ -1349,7 +980,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
               <section className="workspace-card"><div className="workspace-card__heading"><h2>Fine concentration</h2><span>Selected period</span></div><button type="button" className="workspace-decision-metric" onClick={() => setDrawer({ title: "Ten largest penalties", records: top, description: `Top disclosed actions from the exact ${metricCount.toLocaleString("en-GB")}-action aggregate scope.` })}><strong>{decisionAnalytics.concentration.toFixed(1)}%</strong><span>of disclosed value sits in the ten largest penalties</span></button></section>
               <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>Penalty-size distribution</h2><span>Exact counts · click to inspect</span></div><div className="workspace-distribution">{decisionAnalytics.buckets.map((bucket) => <button type="button" key={bucket.key} onClick={() => openSelection({ amountBand: bucket.key }, bucket.label)}><span>{bucket.label}</span><strong>{bucket.count.toLocaleString("en-GB")}</strong><i style={{height:`${Math.max(5,(bucket.count / Math.max(...decisionAnalytics.buckets.map((item) => item.count),1))*100)}%`}}/></button>)}</div></section>
               <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>Monthly enforcement heatmap</h2><span>Amount and action cadence</span></div><div className="workspace-heatmap">{monthly.slice(-24).map((item) => <button type="button" key={item.key} style={{"--heat":Math.max(.08,item.amount / Math.max(...monthly.map((point) => point.amount),1))} as CSSProperties} onClick={() => openSelection({year:item.year,month:item.month},`${item.label} actions`)}><span>{item.label}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Outlier cases</h2><span>At least 3× the exact 75th percentile</span></div><p className="workspace-empty-guidance">Current-view 75th percentile: {formatWorkspaceAmount(decisionAnalytics.p75)}.</p><button type="button" className="workspace-button" disabled={decisionAnalytics.p75 <= 0} onClick={() => void openSelection({ minAmount: decisionAnalytics.p75 * 3 }, "Outlier cases")}>Review matching cases <ArrowRight size={11}/></button></section>
+              <section className="workspace-card"><div className="workspace-card__heading"><h2>Outlier cases</h2><span>At least three times a typical large fine</span></div><p className="workspace-empty-guidance">Three quarters of these fines are {formatWorkspaceAmount(decisionAnalytics.p75)} or less.</p><button type="button" className="workspace-button" disabled={decisionAnalytics.p75 <= 0} onClick={() => void openSelection({ minAmount: decisionAnalytics.p75 * 3 }, "Outlier cases")}>Review matching cases <ArrowRight size={11}/></button></section>
               <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Regulators by fine value</h2><span>Click to drill down</span></div><div className="workspace-bars">{regulators.map((item) => <button className="workspace-bar" type="button" key={item.label} onClick={() => handleRegulatorClick(item.label)}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{fineLabel(item.amount, item.count)}</strong></button>)}</div></section>
               <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Top sectors</h2><span>By disclosed value</span></div><div className="workspace-treemap">{sectors.slice(0,6).map((item) => <button className="workspace-tile" type="button" key={item.label} onClick={() => openSelection({ sector: item.label }, item.label)}><span>{item.label}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
               <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Firms under pressure</h2><span>Top 10</span></div><div className="workspace-bars">{firms.map((item) => <button className="workspace-bar" type="button" key={item.label} onClick={() => openSelection({firm:item.label},item.label)}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{fineLabel(item.amount, item.count)}</strong></button>)}</div></section>

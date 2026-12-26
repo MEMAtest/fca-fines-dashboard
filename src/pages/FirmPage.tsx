@@ -1,3 +1,4 @@
+import { plural } from "../utils/plural.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -146,7 +147,7 @@ export function FirmPage() {
           <>
             <div className="hub-card" style={{ marginBottom: "1rem" }}>
               <div className="hub-card__meta">
-                <span className="hub-chip">{firm.fineCount} actions</span>
+                <span className="hub-chip">{plural(firm.fineCount, "fine")}</span>
                 <span className="hub-chip hub-chip--neutral">
                   {currency.format(firm.totalAmount)}
                 </span>

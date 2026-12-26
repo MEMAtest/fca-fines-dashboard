@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchYears } from "../api.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { plural } from "../utils/plural.js";
 import type { YearSummary } from "../types.js";
 
 const currency = new Intl.NumberFormat("en-GB", {
@@ -59,10 +60,10 @@ export function Years() {
           </p>
           <div className="hub-hero__actions">
             <Link to="/fines?year=0" className="btn btn-primary">
-              Explore All Years
+              See all fines
             </Link>
             <Link to="/topics" className="btn btn-ghost">
-              Back to Topics
+              Back to topics
             </Link>
           </div>
         </header>
@@ -80,7 +81,7 @@ export function Years() {
                 className="hub-card hover-lift"
               >
                 <div className="hub-card__meta">
-                  <span className="hub-chip">{y.fineCount} actions</span>
+                  <span className="hub-chip">{plural(y.fineCount, "fine")}</span>
                   <span className="hub-chip hub-chip--neutral">
                     {currency.format(y.totalAmount)}
                   </span>

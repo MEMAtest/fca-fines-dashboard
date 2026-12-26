@@ -1,3 +1,4 @@
+import { plural } from "../utils/plural.js";
 import { Fragment, useState, useEffect, useMemo } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
@@ -867,12 +868,12 @@ export function TopicCluster() {
         <section className="topic-cluster-layout" aria-label={`${cluster.title} topic guide`}>
           <article className="hub-card topic-cluster-summary">
             <div className="hub-card__meta">
-              <span className="hub-chip">Cluster guide</span>
+              <span className="hub-chip">Topic guide</span>
               <span className="hub-chip hub-chip--neutral">
-                {cluster.primaryArticles.length} core reads
+                {plural(cluster.primaryArticles.length, "article")}
               </span>
             </div>
-            <h2>How to use this cluster</h2>
+            <h2>How to use this guide</h2>
             <p>{cluster.summary}</p>
           </article>
 

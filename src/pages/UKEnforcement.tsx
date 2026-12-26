@@ -1,3 +1,4 @@
+import { plural } from "../utils/plural.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -7,7 +8,6 @@ import {
   FileSearch,
   Filter,
   Landmark,
-  Scale,
   Search,
   ShieldCheck,
 } from "lucide-react";
@@ -17,6 +17,7 @@ import {
   fetchUKEnforcementStats,
   type UKEnforcementAction,
   type UKEnforcementStatsResponse,
+  type UnifiedSearchResponse,
 } from "../api.js";
 import {
   UK_ENFORCEMENT_DOMAIN_OPTIONS,
@@ -25,24 +26,31 @@ import {
   getUKEnforcementRegulator,
 } from "../data/ukEnforcement.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { transformUnifiedRecord } from "../hooks/useUnifiedData.js";
+import { describeFineAmount } from "../utils/fineAmountLabel.js";
+import { cleanDisplayText } from "../utils/firmName.js";
 import { buildEvidenceCase } from "../utils/evidenceCase.js";
 import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
 import "../styles/uk-enforcement.css";
 
-const YEAR_OPTIONS = [0, 2026, 2025, 2024, 2023, 2022];
+const YEAR_OPTIONS = [0, ...Array.from({ length: new Date().getFullYear() - 2012 }, (_, index) => new Date().getFullYear() - index)];
 
-function formatAmount(value: number | null | undefined, currency: string) {
-  if (!value || value <= 0) return "Non-monetary";
-  return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value);
+const PAGE_SIZE = 50;
+/** The most the server returns in one go. */
+const MAX_SHOWN = 250;
+const plainMoney = (value: number, currency: string) =>
+  new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+
+/** What we say about a case's money, decided the same way as every other page. */
+function describeAmount(action: UKEnforcementAction, currency: string) {
+  const record = transformUnifiedRecord(action as unknown as UnifiedSearchResponse["results"][0], currency);
+  const { state, value } = describeFineAmount(record, currency);
+  return { state, value: state === "disclosed" ? plainMoney(record.amount, currency) : value };
 }
 
 function formatMetricAmount(value: number | null | undefined, currency: string) {
   const amount = Number(value ?? 0);
-  if (!Number.isFinite(amount) || amount <= 0) return "Non-monetary";
+  if (!Number.isFinite(amount) || amount <= 0) return "No fines";
   return new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency,
@@ -123,6 +131,8 @@ export function UKEnforcement() {
   const [year, setYear] = useState(0);
   const [currency, setCurrency] = useState("GBP");
   const [actions, setActions] = useState<UKEnforcementAction[]>([]);
+  const [total, setTotal] = useState(0);
+  const [shown, setShown] = useState(PAGE_SIZE);
   const [stats, setStats] = useState<UKEnforcementStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -135,12 +145,14 @@ export function UKEnforcement() {
       domain,
       year,
       currency,
-      limit: 100,
+      limit: shown,
       sortBy: "date_issued",
       order: "desc",
     }),
-    [query, regulator, domain, year, currency],
+    [query, regulator, domain, year, currency, shown],
   );
+
+  useEffect(() => setShown(PAGE_SIZE), [query, regulator, domain, year]);
 
   useEffect(() => {
     setRegulator(routeRegulator);
@@ -171,6 +183,7 @@ export function UKEnforcement() {
 
         if (!mounted) return;
         setActions(searchResponse.results);
+        setTotal(searchResponse.pagination?.total ?? searchResponse.results.length);
         setStats(statsResponse);
       } catch (err) {
         console.error("UK enforcement load failed:", err);
@@ -191,7 +204,6 @@ export function UKEnforcement() {
   }, [searchParams, year, domain, currency]);
 
   const regulatorCount = stats?.byRegulator.length ?? 0;
-  const resultCount = actions.length;
   const sourceCodes = UK_ENFORCEMENT_REGULATORS.map((item) => item.code);
 
   return (
@@ -200,13 +212,12 @@ export function UKEnforcement() {
         <div className="uk-enforcement__hero-copy">
           <p className="uk-enforcement__eyebrow">
             <ShieldCheck size={16} aria-hidden="true" />
-            UK official enforcement view
+            From official UK sources
           </p>
           <h1>UK Regulatory Actions</h1>
           <p className="uk-enforcement__intro">
             Search financial conduct, prudential, payments, sanctions, data,
-            competition, audit, and pensions enforcement in one dedicated UK
-            workspace.
+            competition, audit and pensions actions in one place.
           </p>
           <div className="uk-enforcement__source-rail" aria-label="UK enforcement sources">
             {sourceCodes.map((code) => {
@@ -251,7 +262,7 @@ export function UKEnforcement() {
             </div>
             <div className="uk-enforcement__metric">
               <BarChart3 size={18} aria-hidden="true" />
-              <span>Total penalties</span>
+              <span>Total fines</span>
               <strong>
                 {stats
                   ? formatMetricAmount(stats.summary.total, stats.summary.currency ?? currency)
@@ -260,7 +271,7 @@ export function UKEnforcement() {
             </div>
             <div className="uk-enforcement__metric">
               <Database size={18} aria-hidden="true" />
-              <span>Sources</span>
+              <span>Regulators</span>
               <strong>{regulatorCount || UK_ENFORCEMENT_REGULATORS.length}</strong>
             </div>
           </div>
@@ -293,7 +304,7 @@ export function UKEnforcement() {
         </label>
 
         <label>
-          <span>Domain</span>
+          <span>Area</span>
           <select value={domain} onChange={(event) => setDomain(event.target.value)}>
             <option value="all">All</option>
             {UK_ENFORCEMENT_DOMAIN_OPTIONS.map((option) => (
@@ -336,7 +347,7 @@ export function UKEnforcement() {
         </div>
       </section>
 
-      <section className="uk-enforcement__domains" aria-label="Domain summary">
+      <section className="uk-enforcement__domains" aria-label="Actions by area">
         {(stats?.byDomain ?? []).map((item) => (
           <button
             key={item.domain}
@@ -344,19 +355,19 @@ export function UKEnforcement() {
             className={`uk-enforcement__domain ${
               domain === item.domain ? "is-active" : ""
             }`}
+            aria-pressed={domain === item.domain}
             onClick={() => setDomain(domain === item.domain ? "all" : item.domain)}
           >
-            <Scale size={16} aria-hidden="true" />
             <span>{item.label}</span>
-            <strong>{item.count.toLocaleString("en-GB")}</strong>
-            <small>{formatMetricAmount(toNumber(item.total), stats?.summary.currency ?? currency)}</small>
+            <strong>{plural(item.count, "action")}</strong>
+            <small>{formatMetricAmount(toNumber(item.total), stats?.summary.currency ?? currency)}{toNumber(item.total) > 0 ? " in fines" : ""}</small>
           </button>
         ))}
       </section>
 
       <section className="uk-enforcement__results">
         <div className="uk-enforcement__results-head">
-          <h2>{loading ? "Loading" : `${resultCount} Results`}</h2>
+          <h2 aria-live="polite">{loading && !actions.length ? "Loading…" : error ? "Results" : plural(total, "action")}</h2>
           <span>
             <Filter size={15} aria-hidden="true" />
             {regulator === "All" ? "All sources" : regulator}
@@ -370,8 +381,9 @@ export function UKEnforcement() {
         ) : null}
 
         <div className="uk-enforcement__list">
-          {actions.map((action) => (
-            <article
+          {actions.map((action) => {
+            const amount = describeAmount(action, currency);
+            return <article
               key={action.id}
               className={`uk-enforcement__action ${domainClass(action.source_domain)}`}
             >
@@ -392,24 +404,26 @@ export function UKEnforcement() {
                   <span>{formatDate(action.date_issued)}</span>
                 </div>
                 <h3><button type="button" onClick={() => openEvidence(buildUKActionEvidence(action, currency))}>{action.firm_individual}</button></h3>
-                <p>{action.summary || formatBreachCategory(action.breach_type || "Not classified")}</p>
+                <p>{cleanDisplayText(action.summary) || formatBreachCategory(action.breach_type || "Not classified")}</p>
                 <small>{sourceLabel(action)}</small>
               </div>
               <div className="uk-enforcement__action-side">
-                <strong className={toNumber(action.display_amount) > 0 ? "" : "is-muted"}>
-                  {formatAmount(
-                    toNumber(action.display_amount),
-                    currency,
-                  )}
-                </strong>
+                <strong className={amount.state === "disclosed" ? "" : "is-muted"}>{amount.value}</strong>
                 <button type="button" className="uk-enforcement__view-evidence" onClick={() => openEvidence(buildUKActionEvidence(action, currency))}>
                   View evidence
                   <FileSearch size={14} aria-hidden="true" />
                 </button>
               </div>
-            </article>
-          ))}
+            </article>;
+          })}
         </div>
+        {actions.length > 0 && actions.length < total && shown < MAX_SHOWN ? (
+          <button type="button" className="uk-enforcement__more" disabled={loading} onClick={() => setShown((current) => Math.min(MAX_SHOWN, current + PAGE_SIZE))}>
+            {loading ? "Loading…" : `Show more (${actions.length.toLocaleString("en-GB")} of ${total.toLocaleString("en-GB")} shown)`}
+          </button>
+        ) : actions.length < total && !loading && !error ? (
+          <p className="uk-enforcement__limit">Showing the newest {actions.length.toLocaleString("en-GB")}. Choose a regulator, area or year to see older actions.</p>
+        ) : null}
       </section>
     </div>
   );

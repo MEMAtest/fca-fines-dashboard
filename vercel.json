@@ -4,6 +4,9 @@
   "regions": ["fra1"],
   "trailingSlash": false,
   "redirects": [
+    { "source": "/sectors/bank", "destination": "/sectors/banking", "permanent": true },
+    { "source": "/breaches/financial-crime-and-aml", "destination": "/breaches/aml", "permanent": true },
+    { "source": "/breaches/public-censure", "destination": "/breaches", "permanent": true },
     {
       "source": "/",
       "has": [

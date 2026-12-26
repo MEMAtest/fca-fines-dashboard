@@ -1853,7 +1853,7 @@ function renderChangesBody(events: ChangeEvent[]): string {
     })
     .join("");
   const intro = `<p>${escapeHtml(
-    "A dated record of every change RegActions already tracks across country risk: FATF plenary additions and removals, sanctions-evidence snapshot promotions, EU tax list updates, framework-data reviews, and composite score moves once a trend accrues. Every entry is derived from a cited source.",
+    "A dated record of every change RegActions already tracks across country risk: FATF plenary additions and removals, sanctions updates, EU tax list updates, framework-data reviews, and rating changes. Every entry links to its source.",
   )}</p><p><a href="/changes.xml" rel="noopener">Subscribe to the country-risk changes RSS feed</a>.</p>`;
   const outro = `<p><a href="/countries/fatf-grey-list">FATF grey &amp; black list</a> · <a href="/countries">All country risk reports</a> · <a href="/countries/methodology">Scoring methodology</a></p>`;
   return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">What changed in country risk</h1><div class="seo-doc__body">${intro}${groupsHtml}${outro}</div></article></div></div>`;
@@ -1902,7 +1902,7 @@ function renderTopicsLandingBody(): string {
         `<li><a href="/topics/${cluster.slug}">${escapeHtml(cluster.title)}</a> — ${escapeHtml(cluster.description)}</li>`,
     )
     .join("");
-  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Explore Enforcement Topics</h1><div class="seo-doc__body"><p>Browse RegActions editorial clusters for FCA fines, AML, Consumer Duty, market abuse, and board reporting, then move into breach, year, sector, and firm data hubs.</p><h2>Editorial Topic Clusters</h2><ul>${clusterLinks}</ul><h2>Data Hubs</h2><ul><li><a href="/breaches">Breach categories</a></li><li><a href="/years">Fines by year</a></li><li><a href="/sectors">Fines by sector</a></li><li><a href="/firms">Top firms and individuals</a></li></ul></div></article></div></div>`;
+  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Explore Enforcement Topics</h1><div class="seo-doc__body"><p>Browse RegActions guides to FCA fines, AML, Consumer Duty, market abuse, and board reporting, then move into breach, year, sector, and firm data hubs.</p><h2>Topic guides</h2><ul>${clusterLinks}</ul><h2>Data Hubs</h2><ul><li><a href="/breaches">Breach categories</a></li><li><a href="/years">Fines by year</a></li><li><a href="/sectors">Fines by sector</a></li><li><a href="/firms">Top firms and individuals</a></li></ul></div></article></div></div>`;
 }
 
 /** Crawlable body for the /developers API docs page — mirrors Developers.tsx. */
@@ -2519,21 +2519,21 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     path: "/features",
     title: "RegActions Features | Search, Alerts, Exports and Board Packs",
     description:
-      "Explore RegActions features for enforcement search, regulator monitoring, smart alerts, data export, and board-pack intelligence.",
+      "What you can do with RegActions: search enforcement actions, compare countries, get email updates, download records and build a board pack.",
     keywords:
       "RegActions features, enforcement alerts, regulatory fines export, board pack intelligence, compliance monitoring tools",
     ogType: "website",
     bodyContent: renderStaticPageBody(
       "RegActions Features",
-      "RegActions combines searchable enforcement data, regulator coverage, smart alerts, exports, and board-pack workflows for compliance users.",
+      "What you can do with RegActions: search enforcement actions, compare countries, get email updates, download records and build a board pack.",
       [
         {
           heading: "Search And Monitor",
-          body: "Search across global regulator records and use alerts or digest subscriptions to keep watch on new enforcement signals.",
+          body: "Search enforcement actions from regulators worldwide, and get an email when something new is recorded for a firm, regulator or country you watch.",
         },
         {
           heading: "Report And Escalate",
-          body: "Export data, create board packs, and use enforcement evidence to support governance and remediation conversations.",
+          body: "Download records as a spreadsheet and build a board pack as a PDF, with links to the official sources.",
         },
       ],
     ),
@@ -2543,13 +2543,13 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     path: "/roadmap",
     title: "RegActions Roadmap | Regulator Coverage and Product Direction",
     description:
-      "See the RegActions roadmap for regulator coverage expansion, alert precision, board-pack persistence, exports, API surfaces, and embedded intelligence.",
+      "See which financial regulators RegActions covers today, which ones are coming next and what we have finished recently.",
     keywords:
       "RegActions roadmap, regulator coverage roadmap, enforcement intelligence roadmap, compliance data product roadmap",
     ogType: "website",
     bodyContent: renderStaticPageBody(
       "RegActions Roadmap",
-      "The roadmap shows how RegActions is expanding regulator coverage and product workflows for enforcement monitoring, exports, and advisory use cases.",
+      "See which regulators are live, which ones are planned and what we have finished recently.",
       [
         {
           heading: "Coverage Expansion",
@@ -2557,7 +2557,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         },
         {
           heading: "Product Direction",
-          body: "Near-term work prioritises alert precision, board-pack persistence, branded export quality, and reusable API or embedded surfaces.",
+          body: "We are working on better search results and alerts. The data API, saved board packs and printable pages are finished.",
         },
       ],
     ),

@@ -75,10 +75,15 @@ function isRegulatorActive(overviewPath: string, pathname: string) {
   return pathname === overviewPath || pathname.startsWith(`${overviewPath}/`);
 }
 
-function humanizeSegment(segment: string) {
+const ACRONYMS = new Set([
+  "aml", "api", "bsps", "cass", "dora", "eu", "faq", "fatf", "fca", "ict", "psr", "sec", "smcr", "uk", "us",
+]);
+
+export function humanizeSegment(segment: string) {
   return segment
-    .replace(/[_-]+/g, " ")
-    .replace(/\b[a-z]/g, (c) => c.toUpperCase());
+    .split(/[_-]+/)
+    .map((word) => ACRONYMS.has(word) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 function getBreadcrumbs(pathname: string) {
@@ -421,7 +426,7 @@ export function SiteHeader() {
           >
             <button
               type="button"
-              className={`site-header__dropdown-trigger${
+              className={`site-header__link site-header__dropdown-trigger${
                 location.pathname.startsWith("/regulators") ||
                 location.pathname.startsWith("/uk-enforcement")
                   ? " site-header__link--active"

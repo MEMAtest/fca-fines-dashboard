@@ -202,7 +202,7 @@ export function ProductWorkspaceShell({
               <span className="product-workspace__live-dot" aria-hidden="true" />
               Data live
             </div>
-            <p>{TRACKED_REGULATOR_COUNT} regulators tracked across this workspace, updated continuously.</p>
+            <p>{TRACKED_REGULATOR_COUNT} regulators covered, checked daily.</p>
           </div>
         )}
 

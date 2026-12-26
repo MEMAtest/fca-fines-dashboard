@@ -72,7 +72,7 @@ test.describe('Topic Clusters', () => {
     await page.goto('/topics');
 
     await expect(
-      page.getByRole('heading', { name: 'Editorial Topic Clusters' }),
+      page.getByRole('heading', { name: 'Topic guides' }),
     ).toBeVisible();
     await expect(
       page.getByRole('link', { name: /FCA Fines 2026/i }),

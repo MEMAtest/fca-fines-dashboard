@@ -477,24 +477,18 @@
   position: relative;
 }
 
+/* Colour, size and active state come from .site-header__link. */
 .site-header__dropdown-trigger {
-  background: none;
-  border: none;
-  color: inherit;
-  font: inherit;
-  padding: 0.5rem 0.75rem;
+  border: 0;
+  font-family: inherit;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 6px;
-  transition: background-color 0.2s, color 0.2s;
-  font-size: 0.9375rem;
-  font-weight: 500;
 }
 
-.site-header__dropdown-trigger:hover {
-  background-color: rgba(0, 0, 0, 0.05);
+.site-header__dropdown-trigger:not(.site-header__link--active, :hover) {
+  background: none;
 }
 
 .site-header__dropdown-menu {

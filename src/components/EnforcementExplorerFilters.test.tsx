@@ -103,7 +103,7 @@ describe("EnforcementExplorer filter URL state", () => {
 
   it("lets the fines checkbox override natural-language fines intent without dropping its control", async () => {
     renderExplorer("/search?q=fines%20for%20cash%20failures");
-    const checkbox = screen.getByRole("checkbox", { name: /Identified fines\/penalties/ });
+    const checkbox = screen.getByRole("checkbox", { name: /Fines only/ });
     expect(checkbox).toBeChecked();
 
     fireEvent.click(checkbox);
@@ -118,20 +118,20 @@ describe("EnforcementExplorer filter URL state", () => {
         q: "",
       }));
     });
-    expect(screen.getByRole("checkbox", { name: /Identified fines\/penalties/ })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /Fines only/ })).not.toBeChecked();
   });
 
   it("offers control-oriented examples and clears every active filter together", async () => {
     renderExplorer("/search?q=fines%20for%20cash%20failures&control=CDD_KYC&year=2025");
     expect(screen.getByLabelText("Search enforcement evidence")).toHaveAttribute("placeholder", expect.stringContaining("specific control"));
-    expect(screen.getByText(/no match does not establish that a control was absent/i)).toBeInTheDocument();
+    expect(screen.getByText(/no match does not mean the control was missing/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Clear all filters" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
 
     await waitFor(() => {
       expect(currentSearchParams().toString()).toBe("");
-      expect(screen.getByRole("checkbox", { name: /Identified fines\/penalties/ })).not.toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Fines only/ })).not.toBeChecked();
       expect((screen.getByLabelText("Control evidence") as HTMLSelectElement).selectedOptions).toHaveLength(0);
     });
   });
@@ -179,7 +179,7 @@ describe("EnforcementExplorer filter URL state", () => {
 
     expect(await screen.findByText("Ireland · CBI")).toBeInTheDocument();
     expect(fetchUnifiedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ country: "IE", regulator: "CBI" }));
-    expect(screen.getAllByText("Amount under review")).toHaveLength(2);
+    expect(screen.getAllByText("Fine amount under review")).toHaveLength(2);
     const card = screen.getByText("Approved official passage").closest(".enforcement-explorer__control-match");
     const entityColumn = card?.closest(".enforcement-explorer__entity-col");
     const leadFacts = entityColumn?.querySelector(".enforcement-explorer__case-facts");
@@ -204,7 +204,7 @@ describe("EnforcementExplorer filter URL state", () => {
     })).toBe("United Kingdom (from search) · FCA");
     expect(describeResolvedScope({
       countryCodes: null, countrySource: "all", regulatorCodes: ["FCA", "CBI", "BAFIN", "ICO"], regulatorSource: "live_default", coverage: "observed_matches",
-    })).toBe("all served jurisdictions · all served regulators");
+    })).toBe("All countries · all regulators");
     expect(compactControlPassagePreview("An exact passage. ".repeat(30))).toHaveLength(221);
   });
 
@@ -233,7 +233,7 @@ describe("EnforcementExplorer filter URL state", () => {
   it("preserves worldwide scope when fines control intent is promoted to explicit URL filters", async () => {
     vi.mocked(fetchUnifiedSearch).mockResolvedValue({ results: [], pagination: { total: 0 } } as any);
     renderExplorer("/search?q=AML%20cash%20failures%20in%20UK&countryScope=worldwide&regulator=FCA&year=2025");
-    const checkbox = screen.getByRole("checkbox", { name: /Identified fines\/penalties/ });
+    const checkbox = screen.getByRole("checkbox", { name: /Fines only/ });
 
     fireEvent.click(checkbox);
 

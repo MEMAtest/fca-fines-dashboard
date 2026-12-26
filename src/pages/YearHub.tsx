@@ -1,3 +1,4 @@
+import { plural } from "../utils/plural.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchFines, fetchYears } from "../api.js";
@@ -154,7 +155,7 @@ export function YearHub() {
             <div className="hub-card" style={{ marginBottom: "1rem" }}>
               <div className="hub-card__meta">
                 <span className="hub-chip">
-                  {summary?.fineCount ?? totals.count} actions
+                  {plural(summary?.fineCount ?? totals.count, "fine")}
                 </span>
                 <span className="hub-chip hub-chip--neutral">
                   {currency.format(summary?.totalAmount ?? totals.amount)}

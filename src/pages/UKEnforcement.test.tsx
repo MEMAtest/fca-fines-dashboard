@@ -98,4 +98,29 @@ describe("UKEnforcement routing", () => {
       "https://www.fca.org.uk/news/news-stories/alpha-bank",
     );
   });
+
+  it("shows how many actions match, not how many are on screen, and never calls an unchecked amount non-monetary", async () => {
+    vi.mocked(fetchUKEnforcementSearch).mockResolvedValueOnce({
+      results: [{
+        id: "fca-beta", regulator: "FCA", regulator_full_name: "Financial Conduct Authority", source_domain: "financial_conduct",
+        country_code: "GB", country_name: "United Kingdom", firm_individual: "Beta Advisers Limited", firm_category: null,
+        amount_original: null, currency: "GBP", amount_gbp: null, amount_eur: null, display_amount: null, requires_amount_review: true,
+        date_issued: "2023-05-15", year_issued: 2023, month_issued: 5, breach_type: "Advice", breach_categories: ["Advice"],
+        summary: "Summary.", notice_url: null, source_url: null, source_window_note: null, aliases: [], source_layer: "official",
+        created_at: "2025-06-11T00:00:00.000Z", updated_at: "2025-06-11T00:00:00.000Z",
+      }],
+      pagination: { total: 1299 },
+    } as never);
+    render(
+      <MemoryRouter initialEntries={["/uk-enforcement"]}>
+        <EvidenceModalProvider>
+          <Routes><Route path="/uk-enforcement" element={<UKEnforcement />} /></Routes>
+        </EvidenceModalProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole("heading", { name: "1,299 actions" })).toBeInTheDocument();
+    expect(screen.getByText("Fine amount under review")).toBeInTheDocument();
+    expect(screen.queryByText("Non-monetary")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Show more \(1 of 1,299 shown\)/ })).toBeInTheDocument();
+  });
 });

@@ -395,10 +395,11 @@ async function enrichSecRelease(row: SecPressReleaseRow) {
     }
 
   // The amount is parsed from the FULL release body (the stored summary is cut at 500 characters). The legacy
-  // parser keeps its place in the content hash (identityAmount) so stored rows are updated, not duplicated; where
-  // it finds nothing, the civil-penalty parser supplies the amount.
+  // parser keeps its place in the content hash (identityAmount) so stored rows are updated, not duplicated.
+  // The amount itself comes only from the civil-penalty parser. The legacy one adds up any figure near "disgorgement"
+  // or "penalty", and in December 2026 gave a newly charged person the $31m another defendant had been ordered to repay.
   const legacyAmount = parseSecMonetaryRelief(detail.bodyText);
-  const amount = legacyAmount ?? parseSecCivilPenaltyAmount(detail.bodyText);
+  const amount = parseSecCivilPenaltyAmount(detail.bodyText);
   const summary = detail.subtitle
     ? `${detail.subtitle}. ${detail.bodyText.slice(0, 500)}`
     : detail.bodyText.slice(0, 500);

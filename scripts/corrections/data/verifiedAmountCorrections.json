@@ -428,6 +428,17 @@
       "quote": "Ultimately, the fine for ZCS was set at €72,500, the fine for ZM at €23,750 and the fines for ZT and ZCM at €9,500. (fresh scheduled DNB run https://github.com/MEMAtest/fca-fines-dashboard/actions/runs/43647402504)",
       "stableUrl": "https://www.dnb.nl/en/general-news/enforcement-measures-2024/zenco-fined-for-failing-to-commission-audits",
       "stableFirm": "zenco"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e27b5b14-a0cd-4a3d-94ce-56bb240bc1ac",
+      "expectedAmount": 31000000,
+      "newAmount": null,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/newsroom/press-releases/2026-124-sec-charges-recently-extradited-russian-national-40-million-fake-cd-investment-scheme",
+      "quote": "The final consent judgment ... against Giltman in September 2025 ordered him to pay more than $31 million in disgorgement (another defendant's repayment, not a penalty on the person charged in this release)",
+      "stableUrl": "https://www.sec.gov/newsroom/press-releases/2026-124-sec-charges-recently-extradited-russian-national-40-million-fake-cd-investment-scheme",
+      "stableFirm": "recentlyextraditedrussiannational"
     }
   ],
   "nameCorrections": [

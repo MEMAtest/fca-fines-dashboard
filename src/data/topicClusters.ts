@@ -36,7 +36,7 @@ export const topicClusters: TopicCluster[] = [
     keywords:
       "cyber enforcement, data breach enforcement, ransomware, ICT risk, information security, operational resilience, DORA",
     summary:
-      "This cluster connects published analysis to source-linked enforcement evidence. It treats cyber and operational resilience as one control theme while preserving each regulator's original category and official notice.",
+      "This guide connects published analysis to source-linked enforcement evidence. It treats cyber and operational resilience as one control theme while preserving each regulator's original category and official notice.",
     evidenceFocus: [
       "Cyber-incident and data-breach disclosure duties.",
       "Information security, technology risk and ICT third-party controls.",
@@ -197,7 +197,7 @@ export const topicClusters: TopicCluster[] = [
     eyebrow: "Financial crime controls",
     seoTitle: "AML Enforcement | FCA, FinCEN, AUSTRAC, MAS and Global Controls",
     description:
-      "Global AML enforcement cluster covering FCA AML fines, financial crime controls, transaction monitoring, customer due diligence, suspicious activity reporting and board governance.",
+      "AML enforcement worldwide, covering FCA AML fines, financial crime controls, transaction monitoring, customer due diligence, suspicious activity reporting and board governance.",
     keywords:
       "AML enforcement, FCA AML fines, anti-money laundering fines, financial crime controls, transaction monitoring enforcement",
     summary:
@@ -262,7 +262,7 @@ export const topicClusters: TopicCluster[] = [
     eyebrow: "Retail conduct and outcomes",
     seoTitle: "Consumer Duty Enforcement | FCA Outcomes, Advice and Wealth Managers",
     description:
-      "Consumer Duty enforcement cluster covering FCA outcomes, advice suitability, wealth management, fair value, customer understanding and board evidence.",
+      "Consumer Duty enforcement, covering FCA outcomes, advice suitability, wealth management, fair value, customer understanding and board evidence.",
     keywords:
       "Consumer Duty enforcement, FCA Consumer Duty fines, wealth management Consumer Duty, customer outcomes enforcement",
     summary:
@@ -337,11 +337,11 @@ export const topicClusters: TopicCluster[] = [
     eyebrow: "Market integrity",
     seoTitle: "Market Abuse Enforcement | FCA, SEC, AMF, SEBI and SFC Comparison",
     description:
-      "Market abuse enforcement cluster covering insider dealing, unlawful disclosure, manipulation, surveillance controls, information barriers and cross-border regulators.",
+      "Market abuse enforcement, covering insider dealing, unlawful disclosure, manipulation, surveillance controls, information barriers and cross-border regulators.",
     keywords:
       "market abuse enforcement, insider trading fines, market manipulation enforcement, FCA market abuse, SEC insider trading",
     summary:
-      "Market abuse is a strong cluster because the same control evidence matters across markets: surveillance scenarios, restricted lists, wall-crossing records, inside information decisions, personal account dealing and communications monitoring.",
+      "The same control evidence matters across markets: surveillance scenarios, restricted lists, wall-crossing records, inside information decisions, personal account dealing and communications monitoring.",
     evidenceFocus: [
       "Insider dealing, unlawful disclosure, manipulation and issuer disclosure controls.",
       "Trade and communications surveillance, escalation and alert closure quality.",
@@ -392,7 +392,7 @@ export const topicClusters: TopicCluster[] = [
       {
         label: "Search enforcement records",
         href: "/search",
-        description: "Move from the cluster into the database.",
+        description: "See the cases in the database.",
       },
     ],
   },
@@ -402,11 +402,11 @@ export const topicClusters: TopicCluster[] = [
     eyebrow: "Committee-ready intelligence",
     seoTitle: "Board Reporting and Governance | Enforcement Intelligence for Committees",
     description:
-      "Board reporting and governance cluster covering senior manager accountability, control evidence, committee packs, remediation tracking and advisory escalation.",
+      "Board reporting and governance, covering senior manager accountability, control evidence, committee packs, remediation tracking and advisory escalation.",
     keywords:
       "board reporting governance enforcement, compliance board pack, senior manager accountability, regulatory governance",
     summary:
-      "This cluster is the conversion layer. It turns blog readers into board-pack users by showing how enforcement intelligence becomes governance evidence, committee challenge, remediation tracking and advisory support.",
+      "This guide shows how enforcement cases become governance evidence, committee challenge, remediation tracking and advisory support.",
     evidenceFocus: [
       "Senior manager accountability, statements of responsibility and reasonable-steps evidence.",
       "Board packs that connect cases, controls, owners, assurance and decisions.",

@@ -1,29 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { getRegionalCoverageSummary, UPCOMING_COVERAGE } from "./regionalCoverage.js";
-import { publicRegulatorScope } from "./publicRegulatorScope.js";
+import { COVERAGE_EXTENSIONS, REGIONAL_COVERAGE, UPCOMING_COVERAGE } from "./regionalCoverage.js";
+import { LIVE_REGULATOR_NAV_ITEMS, PIPELINE_REGULATOR_NAV_ITEMS } from "./regulatorCoverage.js";
 
-describe("honest regional coverage", () => {
-  it("keeps Europe at 23 of 26 tracked live with named gaps", () => {
-    expect(getRegionalCoverageSummary("Europe")).toMatchObject({ live: 23, pipeline: 2, internal: 1, researched: 26 });
-    expect(getRegionalCoverageSummary("Europe").gaps).toEqual(["CONSOB", "Banco de Portugal", "ESMA (internal)"]);
+describe("regional coverage", () => {
+  it("accounts for every live regulator exactly once", () => {
+    expect(REGIONAL_COVERAGE.reduce((sum, item) => sum + item.live, 0)).toBe(LIVE_REGULATOR_NAV_ITEMS.length);
   });
 
-  it("publishes Mexico, Brazil (CVM, BCB), Argentina and both Chilean regulators as live, naming known gaps", () => {
-    expect(getRegionalCoverageSummary("Latin America")).toMatchObject({ live: 6, pipeline: 0, internal: 0, researched: 6 });
-    expect(getRegionalCoverageSummary("Latin America").gaps).toEqual(["Colombia", "Peru"]);
-  });
-});
-
-describe("upcoming coverage", () => {
-  it("names four new jurisdictions and two extensions without internal diagnostics", () => {
-    expect(UPCOMING_COVERAGE.map((item) => item.country)).toEqual(["Mauritius", "Saudi Arabia", "Philippines", "Thailand", "Mexico", "Indonesia"]);
-    expect(UPCOMING_COVERAGE.every((item) => Object.keys(item).sort().join(",") === "country,regulator")).toBe(true);
+  it("lists every planned regulator, and none that is already live", () => {
+    const names = UPCOMING_COVERAGE.map((item) => item.regulator);
+    for (const item of PIPELINE_REGULATOR_NAV_ITEMS) expect(names).toContain(item.fullName);
+    for (const item of LIVE_REGULATOR_NAV_ITEMS) {
+      expect(UPCOMING_COVERAGE).not.toContainEqual({ regulator: item.fullName, country: item.country });
+    }
   });
 
-  it("explains coverage limitations without passing along internal notes", () => {
-    const coverage = { code: "OJK", fullName: "Financial Services Authority", note: "Machine-readable ingestion failed" };
-    expect(publicRegulatorScope(coverage)).toContain("does not include banking, insurance or fintech");
-    expect(publicRegulatorScope({ ...coverage, code: "other" })).toContain("may not include every notice");
-    expect(publicRegulatorScope(coverage)).not.toMatch(/machine-readable|ingestion/);
+  it("only names live regulators as having further records planned", () => {
+    const live = LIVE_REGULATOR_NAV_ITEMS.map((item) => item.code);
+    for (const item of COVERAGE_EXTENSIONS) expect(live).toContain(item.regulator);
   });
 });
