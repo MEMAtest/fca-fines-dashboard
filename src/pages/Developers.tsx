@@ -36,6 +36,7 @@ const NAV_ITEMS = [
 ] as const;
 
 export function Developers() {
+  const [audience, setAudience] = useState("");
   const [applicationState, setApplicationState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [applicationMessage, setApplicationMessage] = useState("");
 
@@ -59,7 +60,7 @@ export function Developers() {
       organisationName: String(data.get("organisationName") ?? ""),
       contactName: String(data.get("contactName") ?? ""),
       contactEmail: String(data.get("contactEmail") ?? ""),
-      intendedUse: String(data.get("intendedUse") ?? ""),
+      intendedUse: [audience, String(data.get("intendedUse") ?? "").trim()].join("\n"),
       expectedDailyRequests: Number(data.get("expectedDailyRequests") || 100),
       requestedTermMonths: Number(data.get("requestedTermMonths") || 6),
       termsAccepted: data.get("termsAccepted") === "on",
@@ -74,6 +75,7 @@ export function Developers() {
       const result = await response.json() as { message?: string };
       if (!response.ok) throw new Error(result.message || "The application could not be submitted.");
       form.reset();
+      setAudience("");
       setApplicationState("success");
       setApplicationMessage(result.message || "Application registered for review.");
     } catch (error) {
@@ -106,7 +108,7 @@ export function Developers() {
       <div className="developers-docs__main">
         <section className="developers-hero" id="overview">
           <div className="developers-hero__copy">
-            <span className="developers-hero__eyebrow">Free registered access</span>
+            <span className="developers-hero__eyebrow">Registered access</span>
             <h1>RegActions Data API</h1>
             <p>
               Use explainable country-risk evidence and official-source
@@ -117,6 +119,7 @@ export function Developers() {
               <a href="#quickstart" className="developers-button developers-button--primary">
                 Start with the API <ArrowUpRight aria-hidden="true" />
               </a>
+              <a href="#access" className="developers-button">Discuss a data licence <ArrowUpRight aria-hidden="true" /></a>
               <Link to="/countries/methodology/v2" className="developers-button">
                 <BookOpen aria-hidden="true" /> Methodology
               </Link>
@@ -214,20 +217,33 @@ export function Developers() {
           <div className="developers-section__heading">
             <span>Register for access</span>
             <h2>Tell RegActions who will use the API</h2>
-            <p>Submitting this form creates a pending application for the free six-month tier. It does not automatically issue a key. RegActions reviews the intended use and appropriate limits first.</p>
+            <p>Approved organisations can use the standard API free for six months. If your customers will see our data, ask us about a commercial licence. Applying does not give you a key or permission to share data.</p>
           </div>
           <form className="developers-application" onSubmit={submitApplication}>
             <label><span>Organisation</span><input name="organisationName" required maxLength={200} autoComplete="organization" /></label>
             <label><span>Responsible contact</span><input name="contactName" required maxLength={120} autoComplete="name" /></label>
             <label><span>Work email</span><input name="contactEmail" type="email" required maxLength={254} autoComplete="email" /></label>
             <label><span>Expected requests per day</span><input name="expectedDailyRequests" type="number" min="1" max="10000000" defaultValue="100" required /></label>
-            <label><span>Access term</span><input value="6 months" readOnly aria-readonly="true" /><input name="requestedTermMonths" type="hidden" value="6" /></label>
-            <label className="developers-application__wide"><span>How will the data be used?</span><textarea name="intendedUse" required minLength={20} maxLength={2000} rows={5} placeholder="Describe the system, users, client-facing outputs and whether responses will be stored." /></label>
+            <label className="developers-application__wide"><span>Who will see the data?</span>
+              <select required value={audience} onChange={event => setAudience(event.target.value)}>
+                <option value="">Choose an audience</option>
+                <option>Our internal team only</option>
+                <option>Our customers or partners</option>
+                <option>We need help deciding</option>
+              </select>
+            </label>
+            <label className="developers-application__wide"><span>How will the data be used?</span>
+              <span>{audience === "Our customers or partners"
+                ? "Tell us what customers will see, how many you expect this year, how often you’ll update the data and whether you need scores, underlying factors or sources."
+                : "Tell us which data you need, how often you’ll refresh it and where you’ll use it."} Please leave out API keys and customer records.</span>
+              <textarea name="intendedUse" required minLength={20} maxLength={1950} rows={4} placeholder="Describe your use in at least 20 characters." />
+            </label>
             <label className="developers-application__honeypot" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
             <label className="developers-application__consent developers-application__wide"><input name="termsAccepted" type="checkbox" required /><span>I confirm that the information is accurate and understand that access is subject to RegActions’ written approval and API terms.</span></label>
             <div className="developers-application__action developers-application__wide">
               <button type="submit" disabled={applicationState === "submitting"}>{applicationState === "submitting" ? "Registering…" : "Submit application"}</button>
               {applicationMessage && <p className={`developers-application__message developers-application__message--${applicationState}`} role="status">{applicationMessage}</p>}
+              <a className="developers-text-link" href="mailto:contact@memaconsultants.com?subject=RegActions%20API%20licensing">Email the RegActions team <Mail aria-hidden="true" /></a>
             </div>
           </form>
         </section>
