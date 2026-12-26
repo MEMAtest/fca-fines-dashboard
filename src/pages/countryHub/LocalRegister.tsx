@@ -21,6 +21,11 @@ export function rangeFor(code:string) {
   return years[0]+"–"+years[years.length-1];
 }
 export function publicationCount(code:string){return rows[code].length}
+export function matchingEntries(code:string, term:string, year:string) {
+  const text=clean(term.trim());
+  return rows[code].filter(([date,name,type])=>
+    (!year || date.startsWith(year)) && clean(name+" "+type).includes(text));
+}
 const clean=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 export function LocalRegister({code}:{code:string}) {
   const all=rows[code];
