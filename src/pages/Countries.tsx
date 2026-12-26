@@ -5,7 +5,6 @@ import {
   useState,
 } from "react";
 import { OffshoreCentres } from "./countryHub/OffshoreCentres.js";
-import { downloadCsvFile } from "../utils/csvFile.js";
 import {
   Link,
   useLocation,
@@ -13,8 +12,8 @@ import {
 import {
   BookOpen,
   Briefcase,
-  Download,
   ExternalLink,
+  KeyRound,
   Minus,
   Plus,
   Search,
@@ -57,10 +56,6 @@ import {
 import {
   computeCountryRiskCurrent,
 } from "../data/countryRiskMethodology.js";
-import {
-  buildCountryCsv,
-  countryCsvFilename,
-} from "../utils/countryCsv.js";
 import {
   publicCountryRiskStatusLabel,
 } from "../data/countryRiskPresentation.js";
@@ -544,18 +539,6 @@ function GlobalIndex() {
         : 0,
     [index, ratedCount],
   );
-  /**
-   * Exports the CURRENTLY FILTERED rows, not the whole index — the filters are
-   * the point of the export. Uses the same `rows` the table renders, so the CSV
-   * always matches what the user is looking at.
-   */
-  const downloadCountryCsv = () => {
-    downloadCsvFile(
-      buildCountryCsv(rows, { rankOf }),
-      countryCsvFilename(new Date().toISOString().slice(0, 10)),
-    );
-  };
-
   const added = FATF_RECENT_CHANGES.filter((c) => c.change === "added");
   const removed = FATF_RECENT_CHANGES.filter((c) => c.change === "removed");
   const nameOf = (iso2: string) => getCountryByIso2(iso2)?.name ?? iso2;
@@ -873,14 +856,9 @@ function GlobalIndex() {
           />
           <div className="cx-index__toolbar">
             <p className="country-index__count">{rows.length} shown</p>
-            <button
-              type="button"
-              className="cx-export"
-              onClick={downloadCountryCsv}
-              disabled={rows.length === 0}
-            >
-              <Download size={14} aria-hidden="true" /> Export CSV
-            </button>
+            <a className="cx-export" href="/developers#access">
+              <KeyRound size={14} aria-hidden="true" /> License this data
+            </a>
           </div>
           <table className="country-ratings">
             <thead>

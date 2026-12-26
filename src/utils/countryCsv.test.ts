@@ -111,3 +111,12 @@ describe("countryCsvFilename", () => {
     );
   });
 });
+
+describe("the full score file is licensed, not a public download", () => {
+  it("is not offered by any public page or component", () => {
+    const sources = import.meta.glob("../{pages,components}/**/*.tsx", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+    expect(Object.keys(sources).length).toBeGreaterThan(50);
+    const offenders = Object.entries(sources).filter(([, code]) => /countryCsv(\.js)?["']/.test(code)).map(([path]) => path);
+    expect(offenders).toEqual([]);
+  });
+});
