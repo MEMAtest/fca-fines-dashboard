@@ -1,0 +1,33 @@
+// No database client, credentials, ingestion or write path. Scheduled and local
+// observations are labelled separately; never advance the published snapshot.
+import { setTimeout as delay } from "node:timers/promises";
+import { monitorRegister, sources, type Country } from "../lib/offshoreRegisters.js";
+
+const maxBytes = 4 * 1024 * 1024;
+const readPage = async (url: string) => {
+  await delay(600);
+  const response = await fetch(url, {
+    headers: { "user-agent": "RegActions-register-monitor/1.0 (+https://regactions.com)" },
+    redirect: "manual",
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  if (!response.body || !response.headers.get("content-type")?.includes("text/html")) throw new Error("Expected HTML");
+  let bytes = 0;
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of response.body) {
+    bytes += chunk.byteLength;
+    if (bytes > maxBytes) throw new Error("Response too large");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+};
+
+const reports = await Promise.all((Object.keys(sources) as Country[]).map(code => monitorRegister(code, readPage)));
+console.log(JSON.stringify({
+  observedAt: new Date().toISOString(),
+  scheduledRun: process.env.GITHUB_EVENT_NAME === "schedule" ? process.env.GITHUB_RUN_ID : null,
+  comparison: "Dated offshore register indexes only; never evidence of ingestion or promotion.",
+  reports,
+}, null, 2));
+if (reports.some(result => result.status !== "matched")) process.exitCode = 1;

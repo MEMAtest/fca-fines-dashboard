@@ -15,7 +15,16 @@
 .ofc dt {border-top:1px solid #e3edeb;color:#465d64;font-size:.85rem;padding-top:6px}
 .ofc dd {margin:0 0 6px;font-weight:650}
 .ofc footer {margin:auto 0 0;background:none;justify-content:space-between;font-size:.92rem}
+.ofc-search {background:#f1faf7;padding:14px 18px;border:1px solid #b4d1ca;border-radius:14px}
+.ofc-search summary {cursor:pointer;color:#005945;font-weight:700;padding:6px 0}
+.ofc-search label {display:grid;min-width:0;font-weight:600;gap:4px}
+.ofc-search input {font:inherit;color:#123044;border-radius:9px;max-width:100%;min-width:0;box-sizing:border-box;background:white;border:1px solid #b4d1ca;min-height:44px;padding:8px 12px}
+.ofc-search .ofc-tools {align-items:flex-end}
+.ofc-matches {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
+.ofc-matches>div {background:white;border:1px solid #cbdedb;border-radius:10px;padding:12px}
+.ofc-matches a {display:block;font-size:.9rem;padding:10px 0;border-top:1px solid #e3edeb}
 @media print {
+  .ofc-search:not([open]) {display:none}
   .ofc .ofc-tools,.ofc fieldset,.ofc footer,.ofc>a {display:none}
   .ofc header,.ofc header h1,.ofc header p {background:white;color:black;padding:0}
   .ofc-grid {display:block}

@@ -1,0 +1,28 @@
+name: Offshore register comparison
+
+on:
+  schedule:
+    - cron: "17 10 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offshore-register-monitor
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Check dated indexes against official registers (read only)
+        run: node_modules/.bin/tsx scripts/monitoring/checkOffshoreRegisters.ts
