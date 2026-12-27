@@ -39,7 +39,7 @@ import {
 } from "../utils/workspaceAnalytics.js";
 import { finesPageSeo } from "../utils/finesPageCopy.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
-import { formatBreachCategory, splitBreachCategories, isThemeCategory, THEME_NOT_RECORDED } from "../utils/labelConversion.js";
+import { formatBreachCategory, isThemeCategory, THEME_NOT_RECORDED } from "../utils/labelConversion.js";
 import { fineLabel, hasFineAmount, regulatorFigures } from "../utils/regulatorFigures.js";
 import { PageHead } from "../components/premium/Layout.js";
 import { WorkspaceSaveMenu } from "../components/WorkspaceSaveMenu.js";
@@ -268,8 +268,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const themeCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const record of filtered) {
-      const { theme } = splitBreachCategories(record.breach_categories);
-      if (theme) counts.set(theme, (counts.get(theme) ?? 0) + 1);
+      for (const item of new Set((record.breach_categories ?? []).filter(isThemeCategory))) counts.set(item, (counts.get(item) ?? 0) + 1);
     }
     return counts;
   }, [filtered]);
@@ -627,7 +626,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
               <label className="workspace-sort">Sort by <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
                 <option value="newest">Newest first</option><option value="oldest">Oldest first</option>{!countOnly && <option value="largest">Largest fine first</option>}<option value="name">Entity A–Z</option>
               </select></label>
-              <EnforcementTable records={filtered} limit={100} themeCounts={themeCounts} onCompare={handleThemeClick} />
+              <EnforcementTable records={filtered} limit={100} themeFilter={theme} themeCounts={themeCounts} onCompare={handleThemeClick} />
               <nav className="workspace-pagination" aria-label="Enforcement result pages">
                 <button type="button" className="workspace-button" disabled={page === 0 || loading} onClick={() => setPage((current) => Math.max(0, current - 1))}>Previous</button>
                 <span>Page {displayedPage + 1} of {pageCount}</span>

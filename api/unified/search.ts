@@ -576,7 +576,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         : sortColumn === 'amount_gbp' ? 'trusted_amount_gbp'
           : sortColumn === 'amount_eur' ? 'trusted_amount_eur'
             : sortColumn;
-      return `${column} ${sortColumn === 'relevance' ? 'DESC' : sortOrder} NULLS LAST, ${tieBreak}`;
+      // 1900-01-01 stands for "the register gives no date": last, whichever way dates run.
+      const direction = sortColumn === 'relevance' ? 'DESC' : sortOrder;
+      const undatedLast = column === 'date_issued' && direction === 'ASC' ? "(date_issued <= DATE '1900-12-31') ASC, " : '';
+      return `${undatedLast}${column} ${direction} NULLS LAST, ${tieBreak}`;
     };
 
     // The trusted view repairs evidence links row by row, so sorting the wide

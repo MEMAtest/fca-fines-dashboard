@@ -7,6 +7,10 @@ import {
 } from "./fatfAssessmentData.js";
 import type { CountryRiskContextFactor } from "./countryRiskContext.js";
 import { fatfSupplementFor } from "./fatfAssessmentSupplement.js";
+import { cafcReports, cafcSource } from "./cafcReports.js";
+import { fraudNotices } from "./fraudNotices.js";
+import { otherFraudAlerts } from "./otherFraudAlerts.js";
+import { getCountryByIso2 } from "./countries.js";
 
 type PoliceCounts = Partial<Record<"fraud"|"cyber"|"laundering"|"group", {current:number;previous:number|null}>>;
 export function policeReport(iso: string): {citation: Citation; includesFraudOrCyber: boolean} | null {
@@ -187,6 +191,28 @@ export function financialCrimeFacts(code: string): Partial<Record<CountryRiskCon
       limitation:
         "Expert opinion from 2021, not reported losses or a current crime rate. Only countries with five or more nominations are shown.",
     });
+  const notice = lookup(fraudNotices, iso) ?? lookup(otherFraudAlerts, iso);
+  if (notice) {
+    const [provider, date, url, finding] = notice;
+    fraud.push({
+      id:"fraud-notice", title:["CU","ER","MH","CK","MS","SS","NR","AI","VA","PW","MC","GW"].includes(iso)
+        ? "Fraud and cybercrime · historical example" : "Fraud and cybercrime · official publication",
+      provider, date, url, finding, checked:"2026-12-27", scored:false,
+      limitation:"This source describes a specific issue, not a national fraud rate or a finding about your customer.",
+    });
+  }
+  const tag = lookup<{ reports:number; lastYear:number }>(cafcReports,iso);
+  const country = tag && getCountryByIso2(iso);
+  if (tag && country) {
+    fraud.push({
+      id:"cafc", title:"Fraud reports · historical references in Canada",
+      provider:cafcSource.provider, date:cafcSource.period, url:cafcSource.url, checked:cafcSource.checked, scored:false,
+      finding:tag.reports === 1
+        ? "One report to the Canadian Anti-Fraud Centre named " + country.name + " in its country field, in " + tag.lastYear + "."
+        : country.name + " appeared in the country field of " + tag.reports + " reports to the Canadian Anti-Fraud Centre. The latest was in " + tag.lastYear + ".",
+      limitation:cafcSource.limitation + " " + cafcSource.licence,
+    });
+  }
   if (fraud.length) out["fraud-cybercrime"] = fraud;
   return out;
 }

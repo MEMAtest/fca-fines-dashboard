@@ -26,6 +26,10 @@ describe("Country onboarding summary", () => {
     const ng = summary("NG");
     expect(ng.context).toMatch(/24 Oct 2025.*warned.*CBEX/);
     expect(ng.context).not.toMatch(/fined/i);
+    expect(ng.context).toContain("CBEX (Crypto Bridge Exchange)");
+    expect(ng.checks).toContain("If it offers investments");
+    expect(ng.checks).not.toMatch(/for an investment firm/i);
+    expect(ng.sources.some(s => s.url.startsWith("https://sec.gov.ng/") && s.url.includes("cbex"))).toBe(true);
     expect(ng.restriction).toContain("separately");
     const ru = summary("RU");
     expect(ru.context).toMatch(/suspended.*29 Jan 2026.*Dec 2019/);

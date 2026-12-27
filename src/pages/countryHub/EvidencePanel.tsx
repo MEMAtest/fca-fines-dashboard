@@ -110,7 +110,7 @@ export function EvidencePanel({ m }: { m: HubModel }) {
       <EnforcementSources iso2={country.iso2} />
       <Frameworks m={m} />
       <Calculation m={m} />
-      <CrimeExposureSection iso2={country.iso2} name={country.name} />
+      <CrimeExposureSection iso2={country.iso2} name={country.name} context={m.countryRiskContext?.factors.find((item) => item.factor === "fraud-cybercrime")} />
       <ConflictSection iso2={country.iso2} name={country.name} />
       <section className="cp-section"><h2>How it compares nearby</h2><PeersCard m={m} /></section>
       <WhoRegulates m={m} />

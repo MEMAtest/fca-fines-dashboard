@@ -10,6 +10,7 @@
  */
 
 import { CONFLICT_LIMITS, CONFLICT_RULE, getConflictExposure, UCDP_CITATION, UCDP_SOURCE_URL } from "./conflictExposure.js";
+import { cafcSource } from "./cafcReports.js";
 import {
   CRIME_EXPOSURE_CHECKED_AT,
   CRIME_EXPOSURE_LIMITS,
@@ -273,7 +274,7 @@ export function buildCountryRiskContext(iso2: string): CountryRiskContextCountry
   const additional = facts["fraud-cybercrime"] ?? [];
   // A source can inform a reader without supporting an exposure rating.
   const primary = fraud.availability === "available" ? undefined :
-    usePolice ? police : additional.find(item => item.id === "ic3" || item.id === "findex");
+    usePolice ? police : additional.find(item => ["ic3","findex","fraud-notice","cafc"].includes(item.id));
   return {
     schemaVersion: COUNTRY_RISK_CONTEXT_SCHEMA_VERSION,
     asOf: COUNTRY_RISK_CONTEXT_AS_OF,
@@ -287,9 +288,9 @@ export function buildCountryRiskContext(iso2: string): CountryRiskContextCountry
         factor,label:item.title,availability:"available",scored:false,
         value:{kind:"categorical",label:item.finding,raw:item.finding,direction:"descriptive"},
         source:{provider:item.provider,url:item.url,effectiveAt:item.date,retrievedAt:item.checked,
-          licence:item.id==="singapore"?"Singapore Open Data Licence v1.0":item.id==="findex"?"CC BY 4.0":item.id==="panamaFraud"?"CC BY":item.id==="estat"?"Eurostat reuse policy · attribution required":item.id==="eoir"?"OECD data terms · attribution required":null},
+          licence:item.id==="cafc"?cafcSource.licence:item.id==="singapore"?"Singapore Open Data Licence v1.0":item.id==="findex"?"CC BY 4.0":item.id==="panamaFraud"?"CC BY":item.id==="estat"?"Eurostat reuse policy · attribution required":item.id==="eoir"?"OECD data terms · attribution required":null},
         sourceCandidates:[...SOURCE_CANDIDATES[factor].filter(c=>c.url!==item.url),
-          {provider:item.provider,url:item.url,licence:null,purpose:item.title,reviewStatus:"checked-in-snapshot"}],
+          {provider:item.provider,url:item.url,licence:item.id==="cafc"?cafcSource.licence:null,purpose:item.title,reviewStatus:"checked-in-snapshot"}],
         interpretation:item.title,limitation:item.limitation,
       };
     }),
