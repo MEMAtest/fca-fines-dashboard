@@ -8,15 +8,8 @@ import { PrintButton } from "../components/PrintBrand.js";
 import { PageWatchButton, PageWatchCard } from "../components/PageWatchCard.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { ColumnChart } from "../components/insight/ColumnChart.js";
+import "../styles/fines-premium.css";
 import {
   ArrowRight,
   CheckCircle2,
@@ -306,7 +299,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   if (showInitialLoader)
     return (
       <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode}>
-        <div className="workspace-page jurisdiction-report">
+        <div className="workspace-page px-page jurisdiction-report">
           {regulatorHero}
           <div className="workspace-loading">Loading {code} actions…</div>
         </div>
@@ -322,7 +315,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   if (primary.error)
     return (
       <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode}>
-        <div className="workspace-page jurisdiction-report">
+        <div className="workspace-page px-page jurisdiction-report">
           {regulatorHero}
           <div className="workspace-error" role="alert">
             <p>We couldn't load the enforcement records right now.</p>
@@ -378,7 +371,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
   return (
     <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode}>
-      <div className="workspace-page jurisdiction-report">
+      <div className="workspace-page px-page jurisdiction-report">
         {/* Breadcrumbs come from SiteHeader (which also emits the BreadcrumbList
             JSON-LD). This page used to render a second, near-identical trail. */}
 
@@ -471,27 +464,24 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
               {trend.length > 0 && <section className="workspace-card workspace-card--wide regulator-trend">
                 <div className="workspace-card__heading">
                   <h2>{code} {showFines ? "fines over time (GBP)" : "actions over time"}</h2>
-                  {money && <div className="trend-chart__controls" role="group" aria-label="Chart series">
+                  {money && <div className="px-segmented" role="group" aria-label="Chart series">
                     {(["Fines", "Actions"] as const).map(label => (
                       <button key={label} type="button" aria-pressed={series === label}
-                        className={`trend-chart__toggle${series === label ? " trend-chart__toggle--on" : ""}`}
                         onClick={() => setSeries(label)}>{label}</button>
                     ))}
                   </div>}
                 </div>
-              {trend.length === 1 ? <button type="button" className="workspace-card__action" onClick={()=>openPeriod(trend[0])}>{trend[0].label}: {showFines ? fineLabel(trend[0].amount, trend[0].count) : formatWorkspaceActionCount(trend[0].count)} →</button> : <div className="workspace-chart"><ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 520, height: 250 }}><AreaChart data={trend} margin={{top:10,right:18,left:6,bottom:0}}><defs><linearGradient id="regulatorArea" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0FA77D" stopOpacity={.28}/><stop offset="95%" stopColor="#0FA77D" stopOpacity={0}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="label" interval="preserveStartEnd"/><YAxis width="auto" allowDecimals={false} tickFormatter={(value)=>chartLabel(Number(value))}/><Tooltip formatter={(value)=>chartLabel(Number(value))}/><Area isAnimationActive={false} dataKey={showFines ? "fine" : "count"} name={showFines ? "Fines" : "Actions"} dot={{r:3}} type="monotone" stroke="#0B8463" strokeWidth={2.2} fill="url(#regulatorArea)" activeDot={{r:6,onClick:(_event:unknown,payload:any)=>openPeriod(payload.payload)}}/></AreaChart></ResponsiveContainer></div>}
-                {trend.length > 1 && <label className="regulator-period">
-                  Explore actions
-                  <select value="" onChange={event => openPeriod(trend[Number(event.target.value)])}>
-                    <option disabled value="">Choose a {year ? "month" : "year"}</option>
-                    {trend.map((point, index) => (
-                      <option key={point.key} value={index}>{point.label} · {formatWorkspaceActionCount(point.count)}{showFines && ` · ${fineLabel(point.amount, point.count)}`}</option>
-                    ))}
-                  </select>
-                </label>}
+              {trend.length === 1 ? <button type="button" className="workspace-card__action" onClick={()=>openPeriod(trend[0])}>{trend[0].label}: {showFines ? fineLabel(trend[0].amount, trend[0].count) : formatWorkspaceActionCount(trend[0].count)} →</button> : (
+                <ColumnChart
+                  caption={`${code} ${showFines ? "fines" : "actions"} by ${year ? "month" : "year"}. Select one to see its actions.`}
+                  format={chartLabel} height={225} labelEvery={trend.length > 16 ? 4 : trend.length > 9 ? 2 : 1}
+                  items={trend.map((point) => ({ key: point.key, label: point.label, value: showFines ? point.amount : point.count, detail: showFines ? formatWorkspaceActionCount(point.count) : money ? `${fineLabel(point.amount, point.count)} in fines` : undefined }))}
+                  onSelect={(key) => { const point = trend.find((item) => item.key === key); if (point) void openPeriod(point); }}
+                />
+              )}
               </section>}
 
-              {view === "overview" && <section className="workspace-card"><div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div><p style={{fontSize:12,lineHeight:1.55,color:"#53667a"}}>{countOnly ? `We found ${formatWorkspaceActionCount(metrics.count)} for ${code}, but no confirmed fine amounts. The charts show the number of actions, not the value of fines.` : buildScopeInsight(code, themes[0]?.label, metrics.count, metrics.total, scopeCtx)}</p><ul className="workspace-insights"><li><CheckCircle2 size={14}/><span>{countOnly && themes[0] ? `${formatBreachCategory(themes[0].label)}: ${formatWorkspaceActionCount(themes[0].count)}.` : buildLeadingThemeInsight(themes[0]?.label, themes[0]?.share, metrics.count, scopeCtx)}</span></li><li><CheckCircle2 size={14}/><span>{sectorLeader ? `${sectorLeader.label}: ${sizeLabel(sectorLeader)}.` : `These records name ${namedParties.toLocaleString("en-GB")} distinct firms or individuals.`}</span></li>{money && <li><TrendingUp size={14}/><span>{yearComparison.change === null ? "Two consecutive years with disclosed fines are needed to compare totals." : `Disclosed fines in ${yearComparison.latest?.year}${yearComparison.latest?.year === CURRENT_YEAR ? " so far" : ""} ${yearComparison.change === 0 ? "equal the total for" : `are ${Math.abs(yearComparison.change).toFixed(1)}% ${yearComparison.change > 0 ? "higher" : "lower"} than in`} all of ${yearComparison.previous?.year}.`}</span></li>}</ul></section>}
+              {view === "overview" && <section className="workspace-card"><div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div><p className="px-note">{countOnly ? `We found ${formatWorkspaceActionCount(metrics.count)} for ${code}, but no confirmed fine amounts. The charts show the number of actions, not the value of fines.` : buildScopeInsight(code, themes[0]?.label, metrics.count, metrics.total, scopeCtx)}</p><ul className="workspace-insights"><li><CheckCircle2 size={14}/><span>{countOnly && themes[0] ? `${formatBreachCategory(themes[0].label)}: ${formatWorkspaceActionCount(themes[0].count)}.` : buildLeadingThemeInsight(themes[0]?.label, themes[0]?.share, metrics.count, scopeCtx)}</span></li><li><CheckCircle2 size={14}/><span>{sectorLeader ? `${sectorLeader.label}: ${sizeLabel(sectorLeader)}.` : `These records name ${namedParties.toLocaleString("en-GB")} distinct firms or individuals.`}</span></li>{money && <li><TrendingUp size={14}/><span>{yearComparison.change === null ? "Two consecutive years with disclosed fines are needed to compare totals." : `Disclosed fines in ${yearComparison.latest?.year}${yearComparison.latest?.year === CURRENT_YEAR ? " so far" : ""} ${yearComparison.change === 0 ? "equal the total for" : `are ${Math.abs(yearComparison.change).toFixed(1)}% ${yearComparison.change > 0 ? "higher" : "lower"} than in`} all of ${yearComparison.previous?.year}.`}</span></li>}</ul></section>}
 
               <section className="workspace-card"><div className="workspace-card__heading"><h2>Top breach themes</h2><button type="button" className="workspace-card__action" onClick={()=>navigate(`/regulators/${regulatorCode}/actions?${searchParams.toString()}`)}>View actions <ArrowRight size={11}/></button></div><div className="workspace-bars">{themes.map((item)=><button type="button" className="workspace-bar" key={item.label} onClick={()=>openSelection({theme:item.label},item.label)}><span>{formatBreachCategory(item.label)}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>
             </div>
@@ -503,8 +493,6 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
               </div>}
               <section data-current={registerView === "recent" || !top.length} className={`workspace-card ${top.length ? "workspace-card--half" : "workspace-card--full"}`}><div className="workspace-card__heading"><h2>Recent {code} enforcement actions</h2><Link to={`/regulators/${regulatorCode}/actions?${searchParams.toString()}`} className="workspace-card__action">View all <ArrowRight size={11}/></Link></div><RegulatorTable limit={view === "overview" ? 4 : 8} records={recent} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>
               {top.length > 0 && <section data-current={registerView === "largest"} className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Top penalties ({code})</h2><Link className="workspace-card__action" to={`/regulators/${regulatorCode}/actions?${new URLSearchParams({...Object.fromEntries(searchParams),sort:"fine",order:"desc",offset:"0"})}`}>View all <ArrowRight size={11}/></Link></div><RegulatorTable limit={view === "overview" ? 4 : 8} records={top} initialSort={largestFirst} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>}
-
-              {money && yearly.length > 1 && <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>{code} enforcement timeline</h2><span>Actions on record, by year</span></div><div className="reg-hub-timeline">{yearly.map((point) => <button type="button" key={point.year} className="reg-hub-timeline__bar" aria-label={`${point.year}: ${formatWorkspaceActionCount(point.count)}`} onClick={() => openPeriod(point)}><div style={{ height: `${Math.max(6, (point.count / Math.max(1, ...yearly.map((entry) => entry.count))) * 100)}%` }} /><span>{point.year}</span><em>{point.count}</em></button>)}</div></section>}
             </div>
 
             <details className="regulator-details" open={view === "analytics"}>

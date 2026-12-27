@@ -75,3 +75,24 @@
 .px-page .workspace-table--enforcement :is(th, td):nth-child(5) { width: 22%; }
 .px-page .workspace-actions-layout .workspace-outcome-summary { margin: 0 0 14px; }
 .px-page .workspace-card__heading h2 { font-size: 1.25rem; }
+
+/* Compare: quiet tiles that fill with green once picked. */
+.px-page .workspace-tile, .px-page .workspace-tile:nth-child(n) { border: 1px solid var(--px-line); border-radius: 11px; background: var(--ra-surface); font-family: var(--ra-font-sans); }
+.px-page .workspace-tile:hover { border-color: #9fc4b7; background: var(--px-mint); box-shadow: none; }
+.px-page .workspace-tile.workspace-tile--selected { border-color: var(--ra-accent-fill); background: var(--px-tile); box-shadow: inset 0 0 0 1px var(--ra-accent-fill); }
+.px-page .workspace-tile strong { font: 700 1.2rem/1.2 var(--ra-font-serif); }
+.px-page .workspace-selection-tray { border-color: var(--px-line); background: var(--ra-surface); box-shadow: var(--px-shadow); }
+.px-page .workspace-selection-tray span { background: var(--px-tile); }
+
+/* One regulator: the six figures read as one strip. */
+.jurisdiction-report.px-page .workspace-card { border-color: var(--px-line); border-radius: 14px; background: var(--ra-surface); box-shadow: var(--px-shadow); }
+.jurisdiction-report.px-page .regulator-figures { gap: 0; overflow: hidden; border: 1px solid var(--px-line); border-radius: 14px; background: var(--ra-surface); box-shadow: var(--px-shadow); }
+.jurisdiction-report.px-page .regulator-figures .workspace-kpi { --tone: var(--ra-accent-text); padding: 16px 18px; border: 0; border-right: 1px solid var(--px-line); border-radius: 0; background: none; box-shadow: none; }
+.jurisdiction-report.px-page .regulator-figures .workspace-kpi:last-child { border-right: 0; }
+.jurisdiction-report.px-page .regulator-figures .workspace-kpi span { font-size: .84rem; font-weight: 600; }
+.jurisdiction-report.px-page .regulator-figures .workspace-kpi strong { font: 700 clamp(1.2rem, 1.7vw, 1.6rem)/1.15 var(--ra-font-serif); letter-spacing: -.01em; }
+.jurisdiction-report.px-page .regulator-figures .workspace-kpi small { font-size: .84rem; }
+.jurisdiction-report.px-page .workspace-card__heading h2 { font-size: 1.2rem; }
+.jurisdiction-report.px-page .regulator-controls > label, .jurisdiction-report.px-page .regulator-controls__more > label { font-size: .84rem; }
+.jurisdiction-report.px-page .scope-picker { align-self: end; }
+.jurisdiction-report.px-page .scope-picker > button { min-height: 38px; }

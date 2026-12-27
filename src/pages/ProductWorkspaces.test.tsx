@@ -221,7 +221,7 @@ describe("product workspaces", () => {
     expect(chart.compareDocumentPosition(screen.getByLabelText("Email address")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(within(chart).getByRole("button", { name: "Actions" }));
     expect(screen.getByRole("heading", { name: "FCA actions over time" })).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("combobox", { name: /Explore actions/ }), { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("button", { name: /^2025: / }));
     expect(fetchWorkspaceRecords).toHaveBeenCalledWith(expect.objectContaining({ regulator: "FCA", year: 2025 }));
     expect(await screen.findByRole("dialog", { name: "2025 FCA actions" })).toBeInTheDocument();
   });
