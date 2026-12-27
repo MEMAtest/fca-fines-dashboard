@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SqlClient } from "../db.js";
-import { isInternalEmail, issueDeveloperApiKey, revokeDeveloperApiKey } from "./developerApiAdmin.js";
+import { isInternalEmail, issueDeveloperApiKey, makeDeveloperApiKeyPaid, revokeDeveloperApiKey } from "./developerApiAdmin.js";
 import { hashDeveloperApiKey } from "./developerApiAccess.js";
 
 function fakeSql(app?: Record<string, unknown>) {
@@ -17,7 +17,7 @@ function fakeSql(app?: Record<string, unknown>) {
 }
 
 describe("developer key admin", () => {
-  it("takes term and quota from the application and stores only the hash", async () => {
+  it("gives one free month whatever term was asked for, takes quota from the application and stores only the hash", async () => {
     const { sql, calls } = fakeSql({ id: 9, status: "pending", organisation_name: "Acme", contact_name: "A", contact_email: "A@acme.io", requested_term_months: 12, expected_daily_requests: 500 });
     const out = await issueDeveloperApiKey(sql, { applicationId: 9 });
     expect(out.dailyLimit).toBe(500);
@@ -25,7 +25,23 @@ describe("developer key admin", () => {
     const insert = calls.find((c) => c.q.includes("WITH client"))!;
     expect(insert.p).toContain(hashDeveloperApiKey(out.apiKey));
     expect(insert.p).not.toContain(out.apiKey);
+    expect(insert.p[9]).toBe(1);
+    expect(insert.p[11]).toBe("non_commercial");
+  });
+  it("gives a paid key a year and the commercial label", async () => {
+    const { sql, calls } = fakeSql({ id: 9, status: "pending", organisation_name: "Acme", contact_name: "A", contact_email: "a@acme.io", requested_term_months: 6 });
+    await issueDeveloperApiKey(sql, { applicationId: 9, licence: "commercial" });
+    const insert = calls.find((c) => c.q.includes("WITH client"))!;
     expect(insert.p[9]).toBe(12);
+    expect(insert.p[11]).toBe("commercial");
+    await expect(issueDeveloperApiKey(sql, { applicationId: 9, licence: "free" as never })).rejects.toThrow(/Unknown licence/);
+  });
+  it("turns a free key into a paid one without a new key", async () => {
+    const { sql, calls } = fakeSql();
+    await makeDeveloperApiKeyPaid(sql, "ra_live_abcd");
+    const update = calls.find((c) => c.q.includes("UPDATE developer_api_keys"))!;
+    expect(update.q).toContain("licence_type = 'commercial'");
+    expect(update.p).toEqual([5, 12]);
   });
   it("refuses a keyless external organisation", async () => {
     const { sql } = fakeSql();

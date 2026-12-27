@@ -2025,6 +2025,15 @@ button.cx-kpi:hover {
   margin: 0;
 }
 
+.cx-licence {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+.cx-licence a {
+  color: var(--ra-accent-text);
+}
+
 .cx-export {
   text-decoration: none;
   display: inline-flex;

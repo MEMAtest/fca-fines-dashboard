@@ -119,7 +119,7 @@ export function developerApplicationEmail(input: {
     ...detailsTable([
       { label: 'Organisation', value: input.organisationName },
       { label: 'Contact', value: `${input.contactName} <${input.contactEmail}>` },
-      { label: 'Requested term', value: `${input.requestedTermMonths} months` },
+      { label: 'Requested term', value: `${input.requestedTermMonths} ${input.requestedTermMonths === 1 ? 'month' : 'months'}` },
       { label: 'Expected daily requests', value: input.expectedDailyRequests ?? 'not supplied' },
     ]),
     messageBox(input.intendedUse, 'Intended use'),

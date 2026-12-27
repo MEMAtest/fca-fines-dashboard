@@ -11,7 +11,7 @@ const applicationSchema = z.object({
   contactEmail: z.string().trim().email().max(254),
   intendedUse: z.string().trim().min(20).max(2_000),
   expectedDailyRequests: z.coerce.number().int().min(1).max(10_000_000).optional(),
-  requestedTermMonths: z.coerce.number().int().min(1).max(24).default(6),
+  requestedTermMonths: z.coerce.number().int().min(1).max(24).default(1),
   termsAccepted: z.literal(true),
   website: z.string().max(0).optional(),
 });

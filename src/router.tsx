@@ -325,6 +325,11 @@ const Developers = lazyPage(() =>
     default: module.Developers,
   })),
 );
+const Terms = lazyPage(() =>
+  import("./pages/Terms.js").then((module) => ({
+    default: module.Terms,
+  })),
+);
 const Privacy = lazyPage(() =>
   import("./pages/Privacy.js").then((module) => ({
     default: module.Privacy,
@@ -515,6 +520,10 @@ const router = createBrowserRouter([
             <About />
           </Suspense>
         ),
+      },
+      {
+        path: "/terms",
+        element: <Suspense fallback={<div style={{ minHeight: "60vh" }} />}><Terms /></Suspense>,
       },
       {
         path: "/privacy",

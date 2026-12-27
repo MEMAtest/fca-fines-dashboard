@@ -45,13 +45,10 @@ export const DEVELOPER_PROVENANCE_NOTE =
 export const DEVELOPERS_ATTRIBUTION_TEXT = "Data: RegActions — regactions.com";
 export const DEVELOPERS_ATTRIBUTION_HTML =
   '<a href="https://regactions.com">Data: RegActions — regactions.com</a>';
-export const DEVELOPERS_LICENCE_NAME = "CC BY-NC 4.0";
-export const DEVELOPERS_LICENCE_URL =
-  "https://creativecommons.org/licenses/by-nc/4.0/";
 
 // Embeddable country risk badge. The badge endpoint returns an SVG that can be
 // dropped into any page with a plain <img> tag; the attribution link next to it
-// satisfies the CC BY-NC credit requirement.
+// is the credit the terms of use ask for.
 export const BADGE_EMBED_HTML = `<a href="https://regactions.com/countries" title="AML country risk rating by RegActions">
   <img src="https://regactions.com/api/badge/GB.svg" alt="United Kingdom AML risk rating by RegActions" height="20" />
 </a>`;

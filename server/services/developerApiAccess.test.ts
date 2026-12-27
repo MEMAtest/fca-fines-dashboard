@@ -27,7 +27,7 @@ function response() {
   return { res, headers, state };
 }
 
-function sqlClient(minuteCount = 1, dayCount = 1): SqlClient {
+function sqlClient(minuteCount = 1, dayCount = 1, licenceType = "non_commercial"): SqlClient {
   const sql = vi.fn(async (query: string) => {
     if (query.includes("FROM developer_api_keys")) {
       return [{
@@ -35,6 +35,7 @@ function sqlClient(minuteCount = 1, dayCount = 1): SqlClient {
         client_id: 11,
         key_status: "active",
         client_status: "active",
+        licence_type: licenceType,
         minute_limit: 60,
         daily_limit: 10_000,
         expires_at: "2027-03-09T00:00:00.000Z",
@@ -214,6 +215,13 @@ describe("developer API headers and provenance", () => {
     res.status(200).json({ ok: true });
     expect(headers.get("X-RegActions-Attribution")).toMatch(/RegActions/);
     expect((state.body as { attribution: { licence: string } }).attribution.licence).toBe("CC BY-NC 4.0");
+  });
+  it("labels a paying customer's responses with the commercial licence", async () => {
+    const { res, headers, state } = response();
+    await authoriseDeveloperApiRequest(request({ "x-regactions-key": VALID_KEY }), res, "/api/x", { sql: sqlClient(1, 1, "commercial") });
+    res.status(200).json({ ok: true });
+    expect(state.body).toMatchObject({ attribution: { licence: "Commercial licence", licenceUrl: "https://regactions.com/terms#commercial" } });
+    expect(headers.get("Link")).toBe('<https://regactions.com/terms#commercial>; rel="license"');
   });
   it("returns 429 with Retry-After once the daily quota is exceeded", async () => {
     const { res, headers, state } = response();
