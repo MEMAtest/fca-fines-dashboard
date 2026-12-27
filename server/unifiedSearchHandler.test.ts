@@ -209,6 +209,13 @@ describe("unified search theme filtering", () => {
     expect(params).not.toContainEqual(expect.arrayContaining(["%data breach%", "%ransomware%"]));
   });
 
+  it.each([["asc", true], ["desc", false]])("keeps undated cases at the end when dates run %s", async (order, guarded) => {
+    unsafe.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "0" }]);
+    const req = { method: "GET", query: { sortBy: "date_issued", order }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any;
+    await handler(req, response());
+    expect(String(unsafe.mock.calls[0][0]).includes("(date_issued <= DATE '1900-12-31') ASC, date_issued ASC")).toBe(guarded);
+  });
+
   it("constrains monthly chart drill-downs to the selected year and month", async () => {
     unsafe.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "0" }]);
     const req = { method: "GET", query: { year: "2025", month: "8" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any;
