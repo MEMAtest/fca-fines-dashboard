@@ -25,6 +25,7 @@ import {
 } from "./countryRiskSources.js";
 import {
   EU_TAX_LIST_REVIEWED,
+  EU_TAX_COMMITMENTS,
   EU_TAX_LIST_RETRIEVED,
   EU_TAX_LIST_SOURCE_URL,
   isEuTaxListed,
@@ -175,7 +176,7 @@ function contextualSignalsFor(iso2: string): CountryRiskContextSignal[] {
       id: "eu-tax-list",
       label: "EU non-cooperative tax jurisdictions",
       state: euTaxListed ? "present" : "absent",
-      value: euTaxListed ? "Listed in Annex I" : "Not listed in Annex I",
+      value: euTaxListed ? "Listed in Annex I" : EU_TAX_COMMITMENTS.has(iso2.toUpperCase()) ? "Annex II commitments outstanding; not listed in Annex I" : "Not listed in Annex I",
       scored: false,
       effectiveAt: EU_TAX_LIST_REVIEWED,
       retrievedAt: EU_TAX_LIST_RETRIEVED,

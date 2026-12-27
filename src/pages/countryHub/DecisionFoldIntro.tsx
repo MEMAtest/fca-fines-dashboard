@@ -3,13 +3,12 @@ import { ExternalLink, Landmark } from "lucide-react";
 import { BO_REGISTERS_REVIEWED, BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
 import { CountryRiskV3Panel, countryRiskV3PanelPayload } from "../../components/CountryRiskV3Panel.js";
 import { AuthorityMark } from "../../components/AuthorityMark.js";
-import { CountryRiskContextPanel } from "../../components/CountryRiskContextPanel.js";
 import { roleLabel } from "../../data/regulatorySignal.js";
 import { authoritySiteStatus } from "./shared.js";
 import type { HubModel } from "./model.js";
 
 export function DecisionFoldIntro({ m }: { m: HubModel }) {
-  const { country, countryRiskContext, regulatorySignal, boReg, boRegisterAccess, riskV3 } = m;
+  const { country, regulatorySignal, boReg, boRegisterAccess, riskV3 } = m;
   return (
     <>
 
@@ -41,8 +40,6 @@ export function DecisionFoldIntro({ m }: { m: HubModel }) {
             })}
             showHeadline={false}
           />
-
-          {countryRiskContext && <CountryRiskContextPanel context={countryRiskContext} />}
 
           {regulatorySignal && (
             <section className="cx-card cx-regsignal" aria-labelledby="regulatory-signal-heading">

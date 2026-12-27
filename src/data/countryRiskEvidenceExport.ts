@@ -266,11 +266,20 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
     });
   }
 
+  for (const row of bundle.contextualEvidence.publications) {
+    rows.push({
+      section:"country-publication", key:row.id, status:"reference",scored:"false",
+      value:[row.title,row.id==="estat" ? null : row.date,row.finding,row.limitation,row.provider].filter(Boolean).join(" · "),
+      effectiveAt:row.id==="eu" ? row.date ?? "" : "",
+      retrievedAt:row.checked,sourceUrl:row.url,
+    });
+  }
+
   for (const item of bundle.contextualEvidence.factors) {
     rows.push({
       section: "country-context",
       key: item.factor,
-      value: item.value?.label ?? "Not available",
+      value: item.value ? [item.value.label,item.limitation,item.source?.provider].join(" · ") : "Not available",
       status: item.availability,
       scored: "false",
       effectiveAt: item.source?.effectiveAt ?? "",

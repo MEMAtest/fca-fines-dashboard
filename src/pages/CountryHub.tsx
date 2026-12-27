@@ -14,6 +14,7 @@ import { AttrCard, ImpactCard, PeersCard, SectCard } from "./countryHub/cards.js
 import { buildHubModel, type HubModel } from "./countryHub/model.js";
 import { HeaderSection } from "./countryHub/HeaderSection.js";
 import { DecisionFoldIntro } from "./countryHub/DecisionFoldIntro.js";
+import { CountryRiskContextPanel } from "../components/CountryRiskContextPanel.js";
 import { AnalysisFold } from "./countryHub/AnalysisFold.js";
 import { RailSection } from "./countryHub/RailSection.js";
 import { countrySeo } from "../data/pageSeo.js";
@@ -114,6 +115,7 @@ export function CountryHub() {
       <div className="cx-ws">
         <div className="cx-ws__main">
           <HeaderSection m={m} />
+          {m.countryRiskContext && <CountryRiskContextPanel context={m.countryRiskContext} />}
 
           <details className="cx-fold">
             <summary className="cx-fold__summary">Full analysis and evidence</summary>

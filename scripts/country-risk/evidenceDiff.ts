@@ -1,0 +1,51 @@
+import type { compile } from "./compileEvidence.js";
+import type { Origin } from "./evidenceOrigins.js";
+type Snapshot = ReturnType<typeof compile>;
+
+function fields(s: Snapshot) {
+  const m = new Map<string, unknown>();
+  for (const key of ["eu", "fin", "reviews", "wci", "wires", "complaints", "toc", "protocol"] as const) {
+    for (const [iso, value] of Object.entries(s[key])) m.set(key + ":" + iso, value);
+  }
+  for (const [key, codes] of Object.entries(s.regimes)) for (const iso of codes) m.set(key + ":" + iso, true);
+  m.set("pa:PA", s.reports);
+  m.set("panamaFraud:PA", s.panama);
+  for (const [iso, values] of Object.entries(s.offences)) m.set("estat:" + iso, values);
+  for (const id of ["vg", "ky", "bm", "bs", "gg", "je"] as const) {
+    m.set(id + ":" + id.toUpperCase(), s.meta[id].fingerprint);
+  }
+  return m;
+}
+export function compareEvidence(before: Snapshot, after: Snapshot) {
+  const a = fields(before),
+    b = fields(after);
+  const changes = [...new Set([...a.keys(), ...b.keys()])].sort().flatMap((key) => {
+    const prior = a.get(key) ?? null,
+      next = b.get(key) ?? null;
+    if (JSON.stringify(prior) === JSON.stringify(next)) return [];
+    const [type, iso] = key.split(":");
+    const id = ({ reviews: "csv", complaints: "ic3", wires: "ic3" } as Record<string, string>)[type] ?? type;
+    const source = after.meta[id as Origin];
+    return [
+      {
+        type,
+        iso,
+        prior,
+        next,
+        url: source.url,
+        observed: source.at,
+        scoreChangedByMonitor: false,
+        review:
+          next === null
+            ? "Confirm removal or incomplete capture before changing any controls."
+            : type === "eu" || type === "fin" || ["ch", "jp", "au", "ca"].includes(type)
+              ? "Check the legal instrument, exceptions and start date for customers with relevant links."
+              : "Review new evidence against the previous assessment. No automatic customer decision.",
+      },
+    ];
+  });
+  const sources = (Object.keys(after.meta) as Origin[]).filter(
+    (id) => before.meta[id].fingerprint !== after.meta[id].fingerprint,
+  );
+  return { reviewRequired: sources.length > 0 || changes.length > 0, sources, changes };
+}

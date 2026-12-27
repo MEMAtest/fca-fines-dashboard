@@ -10,9 +10,11 @@ import {
   type ChangeKind,
 } from "../data/countryChanges.js";
 import { formatDate } from "../data/countryView.js";
+import { getCountryByIso2 } from "../data/countries.js";
 import "../styles/country-hub.css";
 
 const KIND_CLASS: Record<ChangeKind, string> = {
+  "eu-aml": "cx-chg-tag--eutax",
   fatf: "cx-chg-tag--fatf",
   evaluation: "cx-chg-tag--fatf",
   sanctions: "cx-chg-tag--sanctions",
@@ -128,18 +130,19 @@ export function CountryChanges() {
   const kinds = useMemo(() => changeKindsPresent(events), [events]);
   const [kindFilter, setKindFilter] = useState<"all" | ChangeKind>("all");
 
-  const filtered = useMemo(
-    () => (kindFilter === "all" ? events : events.filter((e) => e.kind === kindFilter)),
-    [events, kindFilter],
-  );
+  const [country, setCountry] = useState("");
+  const countries = useMemo(() => Array.from(new Set(events.flatMap(e => e.iso2 ? [e.iso2] : [])))
+    .map(id => ({id, name:getCountryByIso2(id)?.name ?? id})).sort((a,b) => a.name.localeCompare(b.name)), [events]);
+  const scoped = useMemo(() => country ? events.filter(e => e.iso2 === country) : events, [country, events]);
+  const filtered = useMemo(() => kindFilter === "all" ? scoped : scoped.filter(e => e.kind === kindFilter), [scoped, kindFilter]);
   const groups = useMemo(() => changesByDate(filtered), [filtered]);
   const latestDate = events[0]?.date;
 
   const counts = useMemo(() => {
     const c: Partial<Record<ChangeKind, number>> = {};
-    for (const e of events) c[e.kind] = (c[e.kind] ?? 0) + 1;
+    for (const e of scoped) c[e.kind] = (c[e.kind] ?? 0) + 1;
     return c;
-  }, [events]);
+  }, [scoped]);
 
   return (
     <div className="cx-chg">
@@ -154,8 +157,7 @@ export function CountryChanges() {
         </div>
         <h1 className="cx-chg__title">What changed in country risk</h1>
         <p className="cx-chg__lead">
-          A dated list of changes to FATF lists, sanctions, the EU tax list and our
-          country ratings. Every entry comes from an official source, or says when it is a change to our own scoring.
+          Track FATF, sanctions, EU tax and anti-money laundering updates alongside changes to our scoring. Announcement dates can differ from legal start dates.
         </p>
         <div className="cx-chg__meta">
           {latestDate && (
@@ -175,13 +177,18 @@ export function CountryChanges() {
       </header>
 
       <div className="cx-chg__filters" role="group" aria-label="Filter changes by kind">
+        <select className="cx-chg-chip" aria-label="Filter changes by jurisdiction" value={country}
+          style={{maxWidth:"100%"}} onChange={e => {setCountry(e.target.value);setKindFilter("all")}}>
+          <option value="">All jurisdictions</option>
+          {countries.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
         <button
           type="button"
           aria-pressed={kindFilter === "all"}
           className={`cx-chg-chip${kindFilter === "all" ? " cx-chg-chip--on" : ""}`}
           onClick={() => setKindFilter("all")}
         >
-          All <b>{events.length}</b>
+          All <b>{scoped.length}</b>
         </button>
         {kinds.map((kind) => (
           <button

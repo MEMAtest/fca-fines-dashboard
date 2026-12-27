@@ -1,0 +1,38 @@
+name: Country evidence watch
+on:
+  schedule:
+    - cron: "22 7 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: country-evidence-read-only
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          if ! command -v pdftotext; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Capture into a fresh directory; stop on incomplete collection
+        run: node --import tsx/esm scripts/country-risk/capture-evidence.ts "$RUNNER_TEMP/country-${{ github.run_attempt }}"
+      - name: Compare with reviewed evidence without changing scores
+        run: node --import tsx/esm scripts/country-risk/review-evidence.ts "$RUNNER_TEMP/country-${{ github.run_attempt }}" "$RUNNER_TEMP/evidence-report.json"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: country-evidence-review
+          path: ${{ runner.temp }}/evidence-report.json
+          if-no-files-found: ignore
+          retention-days: 14
