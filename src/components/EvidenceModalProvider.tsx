@@ -16,14 +16,14 @@ import {
   CheckCircle2,
   Clipboard,
   ExternalLink,
-  FileWarning,
+  Info,
   Landmark,
   Scale,
   ShoppingBasket,
   X,
 } from "lucide-react";
 import type { EvidenceCase } from "../utils/evidenceCase.js";
-import { compactControlPassagePreview } from "../utils/controlEvidencePresentation.js";
+import { ControlMatches } from "./ControlMatches.js";
 import { useEvidenceBasket } from "../hooks/useEvidenceBasket.js";
 import { trackEvent } from "../utils/analytics.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
@@ -105,34 +105,34 @@ function sourceStatusCopy(evidence: EvidenceCase) {
   if (evidence.sourceStatus === "verified_publication") {
     return {
       label: "Official publication",
-      detail: "The evidence link points to an official regulator document or publication.",
+      detail: "The link below opens the regulator’s own document for this case.",
       tone: "verified",
     } as const;
   }
   if (evidence.sourceStatus === "verified_detail") {
     return {
       label: "Official regulator notice",
-      detail: "Read the regulator’s notice for this case.",
+      detail: "The link below opens the regulator’s own notice for this case.",
       tone: "verified",
     } as const;
   }
   if (evidence.sourceStatus === "official_unverified") {
     return {
-      label: "Official source link",
-      detail: "This regulator page may not be the exact case notice. Check the name and date before relying on it.",
+      label: "Regulator’s website",
+      detail: "The link opens the regulator’s page, but we have not confirmed it is this exact notice. Match the firm name and date before you quote it.",
       tone: "listing",
     } as const;
   }
   if (evidence.sourceStatus === "listing_only") {
     return {
-      label: "Regulator source list",
-      detail: "Search the regulator’s archive by name and date.",
+      label: "Regulator’s list of notices",
+      detail: "The regulator does not give this case its own page. Open the list and look for the firm name and date above.",
       tone: "listing",
     } as const;
   }
   return {
-    label: "Official notice not available here",
-    detail: "The original notice is unavailable here.",
+    label: "No official link yet",
+    detail: "We do not hold a link to the original notice. Check with the regulator before you quote this case.",
     tone: "missing",
   } as const;
 }
@@ -314,31 +314,22 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
 
           {evidence.controlMatches?.length ? (
             <section className="evidence-modal__section" aria-label="Control evidence matches">
-              <h3>Control discovery evidence</h3>
-              {evidence.controlMatches.map((match, index) => <div className="evidence-modal__control-match" key={`${match.code}-${match.basis}-${index}`}>
-                <strong>{match.label}</strong>
-                <small>{match.basis === "stored_summary" ? "Stored summary match" : "Approved official passage"}</small>
-                <p className="evidence-modal__control-match-preview">{compactControlPassagePreview(match.passage)}</p>
-                <details>
-                  <summary>Full match evidence</summary>
-                  <p className="evidence-modal__control-match-full">{match.passage}</p>
-                  {match.matchedConcept || match.matchReasons?.length ? <small>{[match.matchedConcept ? `Matched concept: ${match.matchedConcept}` : null, ...(match.matchReasons ?? [])].filter(Boolean).join(" · ")}</small> : null}
-                  {match.respondent || match.locator ? <small>{[match.respondent ? `Respondent: ${match.respondent}` : null, match.locator ? `Location in source: ${match.locator}` : null].filter(Boolean).join(" · ")}</small> : null}
-                  {match.sourceUrl ? <a href={match.sourceUrl} target="_blank" rel="noreferrer">Open source document <ExternalLink size={12}/></a> : null}
-                </details>
-              </div>)}
+              <h3>Your search</h3>
+              <ControlMatches matches={evidence.controlMatches} />
             </section>
           ) : null}
 
-          <section className={`evidence-modal__source evidence-modal__source--${sourceCopy.tone}`}>
-            {sourceCopy.tone !== "verified" ? <FileWarning size={19} /> : <CheckCircle2 size={19} />}
-            <div>
+          <section className="evidence-modal__section evidence-modal__source">
+            <h3>Where this comes from</h3>
+            <p className="evidence-modal__source-line">
+              {sourceCopy.tone === "verified" ? <CheckCircle2 size={17} aria-hidden="true" /> : <Info size={17} aria-hidden="true" />}
               <strong>{sourceCopy.label}</strong>
-              <p>{evidence.sourceWindowNote || sourceCopy.detail}</p>
-              {host ? <small>{host}</small> : null}
-              <details><summary>Case reference</summary><small>{evidence.id}</small></details>
-            </div>
+              {host ? <span>{host}</span> : null}
+            </p>
+            <p>{evidence.sourceWindowNote || sourceCopy.detail}</p>
           </section>
+
+          <p className="evidence-modal__reference">Case reference: {evidence.id}</p>
 
           {copyStatus ? <p className="evidence-modal__status" role="status">{copyStatus}</p> : null}
         </div>

@@ -231,17 +231,17 @@ describe("product workspaces", () => {
     // three carry the return trail that powers their "Back to …" link. Board
     // Pack used to be the only one, leaving the other two as dead ends.
     const trail = "from=%2Ffines%2Fanalytics%3Fyear%3D2025&fromLabel=Fines+workspace";
-    expect(screen.getByRole("link", { name: "Regulator directory" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "All regulators" })).toHaveAttribute(
       "href",
       `/regulators?${trail}`,
     );
-    expect(screen.getByRole("link", { name: "Methodology" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "How we count" })).toHaveAttribute(
       "href",
       `/methodology/enforcement?${trail}`,
     );
-    expect(screen.getByRole("link", { name: "Board Pack" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Create board pack" })).toHaveAttribute(
       "href",
-      `/board-pack?${trail}`,
+      "/board-pack?from=%2Ffines%3Fyear%3D2025&fromLabel=Fines%20workspace",
     );
   });
 

@@ -439,6 +439,8 @@ export interface UnifiedOverviewParams {
   regulator?: string | string[];
   country?: string;
   year?: number | number[];
+  /** 1 to 12. Only useful together with a year. */
+  month?: number;
   breachCategory?: string | string[];
   sector?: string;
   q?: string;
@@ -496,6 +498,7 @@ export function fetchUnifiedOverview(params: UnifiedOverviewParams = {}) {
       Array.isArray(params.year) ? params.year.join(",") : String(params.year),
     );
   }
+  if (params.month) query.set("month", String(params.month));
   if (params.breachCategory && params.breachCategory !== "All") {
     query.set(
       "breachCategory",

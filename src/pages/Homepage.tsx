@@ -43,6 +43,7 @@ import { PUBLIC_REGULATOR_NAV_ITEMS, PUBLIC_REGULATOR_CODES } from '../data/regu
 import '../styles/homepage.css';
 import '../styles/contact.css';
 import { formatBreachCategory } from '../utils/labelConversion.js';
+import { explorerPath } from '../utils/periodInsight.js';
 import { isGarbageFirmName } from '../utils/firmName.js';
 import {
   buildMonthlyFineInsights,
@@ -65,6 +66,8 @@ const MONTHLY_TOP_FINES_FETCH_LIMIT = 12;
 // Lazy load globe components (unchanged — GlobeHero.tsx is out of scope for this stage)
 const GlobeHero = lazy(() => import('../components/GlobeHero.js').then(m => ({ default: m.GlobeHero })));
 const CountryModal = lazy(() => import('../components/CountryModal.js').then(m => ({ default: m.CountryModal })));
+
+const PeriodInsightDialog = lazy(() => import('../components/insight/PeriodInsightDialog.js').then(m => ({ default: m.PeriodInsightDialog })));
 
 type ToastState = { message: string; type: 'success' | 'error' } | null;
 type SearchResult = UnifiedSearchResponse['results'][number];
@@ -278,7 +281,8 @@ function monthlyFineSource(record: SearchResult): string | null {
 }
 
 function MonthlyTopFinesSection() {
-  const { results, error, year, now } = useMonthlyTopFines();
+  const { results, error, month, year, now } = useMonthlyTopFines();
+  const [showMonth, setShowMonth] = useState(false);
   const insights = useMemo(
     () => (results ? buildMonthlyFineInsights(results) : null),
     [results],
@@ -295,7 +299,7 @@ function MonthlyTopFinesSection() {
   }).format(now);
   const resultCount = results?.length ?? 0;
   const countWord = resultCount === 5 ? 'five' : String(resultCount);
-  const explorerPath = `/search?year=${year}&minAmount=1&sort=amount_gbp&order=desc`;
+  const monthFinesPath = explorerPath({ year, month, finesOnly: true });
 
   return (
     <section className="ra-monthly" aria-labelledby="ra-monthly-title">
@@ -309,8 +313,8 @@ function MonthlyTopFinesSection() {
               Amounts show financial penalties only.
             </p>
           </div>
-          <Link className="ra-monthly__view-all" to={explorerPath}>
-            View all actions <ArrowRight size={14} aria-hidden="true" />
+          <Link className="ra-monthly__view-all" to={monthFinesPath}>
+            All fines this month <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </header>
 
@@ -410,13 +414,18 @@ function MonthlyTopFinesSection() {
                   credited parallel payments use the recorded non-duplicative amount.
                 </small>
               </span>
-              <Link className="ra-monthly__analysis-link" to={explorerPath} aria-label="Explore the full fines record">
-                <ArrowRight size={22} aria-hidden="true" />
-              </Link>
+              <button type="button" className="ra-monthly__analysis-link" onClick={() => setShowMonth(true)}>
+                See the whole month <ArrowRight size={16} aria-hidden="true" />
+              </button>
             </aside>
           </div>
         )}
       </div>
+      {showMonth && (
+        <Suspense fallback={null}>
+          <PeriodInsightDialog year={year} month={month} onClose={() => setShowMonth(false)} />
+        </Suspense>
+      )}
     </section>
   );
 }
@@ -449,6 +458,9 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
   const hasQuery = query.trim().length > 0;
   const noResults = hasQuery && regulatorMatches.length === 0 && themeMatches.length === 0;
 
+  const [showYear, setShowYear] = useState(false);
+  const thisYear = new Date().getUTCFullYear();
+
   const chips = useMemo(() => {
     // The API returns raw enum values (BOOKS_AND_RECORDS, FRAUD). Render the
     // human label but keep querying on the raw value.
@@ -457,10 +469,10 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
       onClick: () => navigate(`/search?theme=${encodeURIComponent(t.label)}`),
     }));
     return [
-      { label: 'FCA fines this year', onClick: () => navigate(`/topics/fca-fines-${new Date().getUTCFullYear()}`) },
+      { label: `Fines in ${thisYear}`, onClick: () => setShowYear(true) },
       ...themeChips,
     ].slice(0, 4);
-  }, [data?.themes, navigate]);
+  }, [data?.themes, navigate, thisYear]);
 
   function goExplorer(overrideQuery?: string) {
     const value = (overrideQuery ?? query).trim();
@@ -621,6 +633,11 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
           </Suspense>
         </div>
       </div>
+      {showYear && (
+        <Suspense fallback={null}>
+          <PeriodInsightDialog year={thisYear} onClose={() => setShowYear(false)} />
+        </Suspense>
+      )}
     </section>
   );
 }

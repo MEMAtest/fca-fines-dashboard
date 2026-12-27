@@ -1,0 +1,30 @@
+/* One series of columns. Marks are thin, rounded at the data end and sit on a hairline baseline. */
+.column-chart { margin: 0; min-width: 0; --bar: var(--ra-accent-fill); --quiet: #b7dccf; --axis: var(--ra-text-secondary); --rule: var(--ra-border); }
+.column-chart--dark { --bar: #35c79c; --quiet: rgba(95, 227, 188, .28); --axis: rgba(226, 232, 240, .72); --rule: rgba(255, 255, 255, .2); }
+.column-chart__plot { display: flex; align-items: stretch; gap: clamp(2px, .6%, 8px); padding-top: 24px; box-sizing: content-box; }
+.column-chart__col {
+  position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
+  border: 0; padding: 0; background: none; color: inherit; font: inherit;
+}
+button.column-chart__col { cursor: pointer; }
+button.column-chart__col:focus-visible { outline: 2px solid var(--ra-accent); outline-offset: 2px; border-radius: 6px; }
+.column-chart__track { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--rule); }
+.column-chart__bar { width: min(100%, 34px); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--bar); transition: background-color .15s; }
+.column-chart__bar.is-quiet { background: var(--quiet); }
+.column-chart__col:hover .column-chart__bar { background: var(--ra-accent-text); }
+.column-chart--dark .column-chart__col:hover .column-chart__bar { background: #7cebc9; }
+.column-chart__label { height: 1.5rem; padding-top: .4rem; overflow: visible; white-space: nowrap; display: flex; justify-content: center; color: var(--axis); font-size: .72rem; line-height: 1.1; }
+.column-chart__value { position: absolute; left: 50%; transform: translate(-50%, -5px); white-space: nowrap; font-size: .76rem; font-weight: 600; color: var(--ra-ink); }
+.column-chart--dark .column-chart__value { color: #fff; }
+.column-chart__tip {
+  position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%);
+  display: none; flex-direction: column; gap: 2px; padding: .5rem .65rem; border-radius: 8px;
+  background: var(--ra-ink); color: #fff; font-size: .76rem; line-height: 1.35; text-align: left; white-space: nowrap;
+  pointer-events: none; box-shadow: 0 8px 20px rgba(11, 31, 42, .2);
+}
+.column-chart__tip.is-start { left: 0; transform: none; }
+.column-chart__tip.is-end { left: auto; right: 0; transform: none; }
+.column-chart__value.is-start { left: 0; transform: translateY(-5px); }
+.column-chart__value.is-end { left: auto; right: 0; transform: translateY(-5px); }
+.column-chart__col:hover .column-chart__tip,
+.column-chart__col:focus-visible .column-chart__tip { display: flex; }

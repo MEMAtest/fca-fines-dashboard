@@ -564,7 +564,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
 
   if (showInitialLoader)
     return (
-      <ProductWorkspaceShell scope="fines" title="Fines">
+      <ProductWorkspaceShell scope="fines">
         <div className="workspace-page">
           {pageHeading}
           <div className="workspace-loading">Loading the enforcement workspace...</div>
@@ -573,7 +573,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     );
   if (error)
     return (
-      <ProductWorkspaceShell scope="fines" title="Fines">
+      <ProductWorkspaceShell scope="fines">
         <div className="workspace-page">
           {pageHeading}
           <div className="workspace-error">{error} <button type="button" className="workspace-card__action" onClick={() => window.location.reload()}>Retry</button></div>
@@ -582,7 +582,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     );
   if (overview.error)
     return (
-      <ProductWorkspaceShell scope="fines" title="Fines">
+      <ProductWorkspaceShell scope="fines">
         <div className="workspace-page">
           {pageHeading}
           <div className="workspace-error">We couldn’t load the full totals. Please try again. <button type="button" className="workspace-card__action" onClick={() => window.location.reload()}>Retry</button></div>
@@ -654,7 +654,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   );
 
   return (
-    <ProductWorkspaceShell scope="fines" title="Fines">
+    <ProductWorkspaceShell scope="fines">
       <div className="workspace-page">
         {/* Breadcrumbs come from SiteHeader (which also emits the BreadcrumbList
             JSON-LD). This page used to render a second, near-identical trail. */}

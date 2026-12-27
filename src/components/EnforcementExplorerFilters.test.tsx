@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, NavigationType, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { describeResolvedScope, EnforcementExplorer, rememberCorrection, shouldAdoptLocationSearchParams } from "./EnforcementExplorer.js";
-import { compactControlPassagePreview } from "../utils/controlEvidencePresentation.js";
 import { fetchSearchCorrection, fetchUnifiedSearch } from "../api.js";
 
 vi.mock("../api.js", () => ({
@@ -149,13 +148,12 @@ describe("EnforcementExplorer filter URL state", () => {
     } as any);
     renderExplorer("/search?control=AML_CASH_CONTROLS");
 
-    expect(await screen.findByText("Stored summary match")).toBeInTheDocument();
-    expect(screen.getByText("Approved official passage")).toBeInTheDocument();
-    expect(screen.getAllByText("Cash transaction monitoring was inadequate.")).toHaveLength(2);
-    const details = screen.getAllByText("Full match evidence");
-    expect(details[0].closest("details")).not.toHaveAttribute("open");
-    expect(details[1].closest("details")).not.toHaveAttribute("open");
-    fireEvent.click(details[1]);
+    const why = (await screen.findByText("Why this matched:")).closest("details")!;
+    expect(why.querySelector("summary")).toHaveTextContent("AML cash controls, in our case summary and in the official notice");
+    expect(screen.getByText("AML cash controls, in our case summary")).toBeInTheDocument();
+    expect(screen.getByText("AML cash controls, in the official notice")).toBeInTheDocument();
+    expect(why).not.toHaveAttribute("open");
+    fireEvent.click(screen.getByText("Why this matched:"));
     expect(screen.getByRole("link", { name: "Open source document" })).toHaveAttribute("href", "https://www.fca.org.uk/example");
   });
 
@@ -180,17 +178,15 @@ describe("EnforcementExplorer filter URL state", () => {
     expect(await screen.findByText("Ireland · CBI")).toBeInTheDocument();
     expect(fetchUnifiedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ country: "IE", regulator: "CBI" }));
     expect(screen.getAllByText("Fine amount under review")).toHaveLength(2);
-    const card = screen.getByText("Approved official passage").closest(".enforcement-explorer__control-match");
+    const card = screen.getByText("Why this matched:").closest("details");
     const entityColumn = card?.closest(".enforcement-explorer__entity-col");
     const leadFacts = entityColumn?.querySelector(".enforcement-explorer__case-facts");
     const caseSummary = entityColumn?.querySelector(".enforcement-explorer__case-summary");
-    const matchCards = entityColumn?.querySelector(".enforcement-explorer__control-matches");
+    const matchCards = entityColumn?.querySelector(".control-why");
     expect(leadFacts!.compareDocumentPosition(caseSummary!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(caseSummary!.compareDocumentPosition(matchCards!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(card?.querySelector(".enforcement-explorer__control-match-preview")?.textContent?.length).toBeLessThanOrEqual(221);
-    expect(card?.querySelector(".enforcement-explorer__control-match-preview")?.textContent).toContain("The regulator found");
-    expect(card?.querySelector("details")).not.toHaveAttribute("open");
-    fireEvent.click(screen.getByText("Full match evidence"));
+    expect(card).not.toHaveAttribute("open");
+    fireEvent.click(screen.getByText("Why this matched:"));
     expect(screen.getByRole("link", { name: "Open source document" })).toHaveAttribute("href", "https://regulator.example/notice");
     expect(card).toHaveTextContent("Respondent: Example Bank");
     expect(card).toHaveTextContent("Location in source: paragraph 18");
@@ -205,7 +201,6 @@ describe("EnforcementExplorer filter URL state", () => {
     expect(describeResolvedScope({
       countryCodes: null, countrySource: "all", regulatorCodes: ["FCA", "CBI", "BAFIN", "ICO"], regulatorSource: "live_default", coverage: "observed_matches",
     })).toBe("All countries · all regulators");
-    expect(compactControlPassagePreview("An exact passage. ".repeat(30))).toHaveLength(221);
   });
 
   it("lets All countries override a query hint without clearing non-geographic filters", async () => {

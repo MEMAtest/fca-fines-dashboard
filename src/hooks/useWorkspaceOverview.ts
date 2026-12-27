@@ -10,6 +10,7 @@ export function useWorkspaceOverview(params: UnifiedOverviewParams, enabled = tr
     params.regulator,
     params.country,
     params.year,
+    params.month,
     params.breachCategory,
     params.sector,
     params.q,

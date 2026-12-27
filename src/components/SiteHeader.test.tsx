@@ -1,20 +1,20 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { SiteHeader } from "./SiteHeader.js";
 
 describe("SiteHeader research navigation", () => {
-  it("folds topics into Research and provides a Research breadcrumb", () => {
+  it("folds topics into Analysis and provides an Analysis breadcrumb", () => {
     render(<MemoryRouter initialEntries={["/topics"]}><SiteHeader /></MemoryRouter>);
 
     const mainNavigation = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(mainNavigation).queryByRole("link", { name: "Insights" })).not.toBeInTheDocument();
-    expect(within(mainNavigation).getByRole("link", { name: "Research" })).toHaveClass("site-header__link--active");
+    expect(within(mainNavigation).getByRole("link", { name: "Analysis" })).toHaveClass("site-header__link--active");
 
-    const breadcrumbResearch = screen
-      .getAllByRole("link", { name: "Research" })
+    const breadcrumbAnalysis = screen
+      .getAllByRole("link", { name: "Analysis" })
       .find((link) => link.closest(".site-header__breadcrumbs"));
-    expect(breadcrumbResearch).toHaveAttribute("href", "/blog");
+    expect(breadcrumbAnalysis).toHaveAttribute("href", "/blog");
     expect(screen.getByText("Topics", { selector: ".site-header__crumb-current" })).toBeInTheDocument();
   });
 
@@ -50,5 +50,17 @@ describe("SiteHeader research navigation", () => {
     expect(screen.getByText("Snapshot", { selector: ".site-header__crumb-current" }))
       .toBeInTheDocument();
     expect(screen.queryByText(shareToken)).not.toBeInTheDocument();
+  });
+
+  it("groups the More menu in plain words and lights up one row at a time", () => {
+    render(<MemoryRouter initialEntries={["/topics/cyber-operational-resilience"]}><SiteHeader /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+
+    const browse = screen.getByRole("group", { name: "Browse" });
+    expect(within(browse).getByRole("link", { name: /^Topics/ })).toHaveAttribute("aria-current", "page");
+    const menu = browse.parentElement!;
+    expect(menu.querySelectorAll("[aria-current]")).toHaveLength(1);
+    expect(within(menu).getByRole("link", { name: /^Contact/ })).toHaveAttribute("href", "/contact");
+    expect(menu).not.toHaveTextContent(/\b(TOOL|HUB|INFO|TOPIC)\b|Ops/);
   });
 });

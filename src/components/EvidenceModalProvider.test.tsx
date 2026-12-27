@@ -81,7 +81,7 @@ describe("EvidenceModalProvider", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open Alpha evidence" }));
 
-    expect(screen.getByText("Official notice not available here")).toBeInTheDocument();
+    expect(screen.getByText("No official link yet")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Open official source/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Copy source link/i })).not.toBeInTheDocument();
   });
@@ -96,7 +96,7 @@ describe("EvidenceModalProvider", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open Alpha evidence" }));
 
-    expect(screen.getByText("Regulator source list")).toBeInTheDocument();
+    expect(screen.getByText("Regulator’s list of notices")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open regulator source list/i })).toHaveAttribute(
       "href",
       "https://www.fca.org.uk/news/search-results?category=news%20stories",
@@ -136,9 +136,9 @@ describe("EvidenceModalProvider", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Open Alpha evidence" }));
 
-    expect(screen.getByText("Approved official passage")).toBeInTheDocument();
-    expect(screen.getAllByText(passage)).toHaveLength(2);
-    const disclosure = screen.getByText("Full match evidence");
+    expect(screen.getAllByText(/AML cash controls, in the official notice/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(passage)).toHaveLength(1);
+    const disclosure = screen.getByText("Why this matched:");
     expect(disclosure.closest("details")).not.toHaveAttribute("open");
     fireEvent.click(disclosure);
     expect(screen.getByRole("link", { name: /Open source document/i })).toHaveAttribute("href", "https://www.fca.org.uk/example/notice");

@@ -29,7 +29,7 @@ export function Search() {
 
   if (ask) return <AskRegActions />;
   return (
-    <ProductWorkspaceShell scope="search" title="Enforcement">
+    <ProductWorkspaceShell scope="search">
       <Link className="ask-example" to="/search?ask=1">
         Ask RegActions →
       </Link>

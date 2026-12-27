@@ -25,7 +25,8 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: "http://localhost:4000",
+        // Point local screens at another API when no local one is running.
+        target: process.env.API_PROXY_TARGET || "http://localhost:4000",
         changeOrigin: true,
       },
     },

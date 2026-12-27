@@ -21,7 +21,8 @@ import { WatchFirmButton } from "./WatchFirmButton.js";
 import "../styles/enforcement-explorer.css";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { displayFirmName } from "../utils/firmName.js";
-import { compactControlPassagePreview } from "../utils/controlEvidencePresentation.js";
+import { monthName } from "../utils/periodInsight.js";
+import { ControlMatches } from "./ControlMatches.js";
 
 const PAGE_SIZE = 50;
 const CORRECTION_CACHE_LIMIT = 32;
@@ -99,10 +100,13 @@ export function EnforcementExplorer() {
     ...(searchParams.get("control") || "").split(",").filter(Boolean),
     ...(parsedControlIntent?.controls ?? []),
   ])];
-  const hasActiveFilters = ["q", "control", "finesOnly", "regulator", "country", "year", "theme", "sector", "minAmount", "maxAmount"]
+  const hasActiveFilters = ["q", "control", "finesOnly", "regulator", "country", "year", "month", "theme", "sector", "minAmount", "maxAmount"]
     .some((key) => Boolean(searchParams.get(key))) || countryScope === "worldwide";
   const finesOnly = searchParams.get("finesOnly") === "1" || Boolean(parsedControlIntent?.finesOnly);
   const year = numberParam(searchParams.get("year"));
+  // A month only means something inside one year.
+  const monthParam = numberParam(searchParams.get("month"));
+  const month = year && monthParam && monthParam <= 12 ? Math.trunc(monthParam) : undefined;
   const breachCategory = searchParams.get("theme") || "";
   const sector = searchParams.get("sector") || "";
   const minAmount = numberParam(searchParams.get("minAmount"));
@@ -180,6 +184,7 @@ export function EnforcementExplorer() {
       country: country || undefined,
       countryScope: countryScope === "worldwide" ? "worldwide" as const : undefined,
       year,
+      month,
       breachCategory: breachCategory || undefined,
       sector: sector || undefined,
       minAmount,
@@ -193,7 +198,7 @@ export function EnforcementExplorer() {
       offset: (page - 1) * PAGE_SIZE,
     };
     const correctionScope = JSON.stringify([
-      q.trim(), selectedControlCodes, finesOnly, regulator, country, countryScope, year, breachCategory, sector, minAmount, maxAmount, sortBy, order,
+      q.trim(), selectedControlCodes, finesOnly, regulator, country, countryScope, year, month, breachCategory, sector, minAmount, maxAmount, sortBy, order,
     ]);
     const cachedCorrection = q.trim() ? correctionCacheRef.current.get(correctionScope) : undefined;
     setCorrectionNotice(null);
@@ -243,7 +248,7 @@ export function EnforcementExplorer() {
       active = false;
       controller.abort();
     };
-  }, [breachCategory, country, countryScope, finesOnly, maxAmount, minAmount, order, page, q, regulator, sector, selectedControlCodes.join(","), sortBy, year]);
+  }, [breachCategory, country, countryScope, finesOnly, maxAmount, minAmount, month, order, page, q, regulator, sector, selectedControlCodes.join(","), sortBy, year]);
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const themeOptions = overview.data?.themes.map((item) => item.label) ?? [];
@@ -327,7 +332,8 @@ export function EnforcementExplorer() {
           {countrySelectValue === "__query_scope__" ? <option value="__query_scope__" disabled>Multiple countries from search</option> : null}
           <option value="">All countries</option>{COUNTRIES.map((item) => <option key={item.iso2} value={item.iso2}>{item.name}</option>)}
         </select></label>
-        <label>Year<input type="number" min="2000" max="2100" value={year ?? ""} onChange={(event) => update({ year: event.target.value })} placeholder="All years"/></label>
+        <label>Year<input type="number" min="2000" max="2100" value={year ?? ""} onChange={(event) => update({ year: event.target.value, month: event.target.value ? month : null })} placeholder="All years"/></label>
+        <label>Month<select value={month ?? ""} disabled={!year} title={year ? undefined : "Choose a year first"} onChange={(event) => update({ month: event.target.value })}><option value="">{year ? "All months" : "Choose a year first"}</option>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>{monthName(index + 1)}</option>)}</select></label>
         <label>Theme<select value={breachCategory} onChange={(event) => update({ theme: event.target.value })}><option value="">All themes</option>{themeOptions.map((item) => <option value={item} key={item}>{formatBreachCategory(item)}</option>)}</select></label>
         <label>Sector<select value={sector} onChange={(event) => update({ sector: event.target.value })}><option value="">All sectors</option>{sectorOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
         <label>Minimum GBP<input type="number" min="0" value={minAmount ?? ""} onChange={(event) => update({ minAmount: event.target.value })} placeholder="No minimum"/></label>
@@ -335,7 +341,7 @@ export function EnforcementExplorer() {
         <label>Sort<select value={`${sortBy}:${order}`} onChange={(event) => { const [nextSort, nextOrder] = event.target.value.split(":"); update({ sort: nextSort, order: nextOrder }); }}>{q.trim() || sortBy === "relevance" ? <option value="relevance:desc">Best match</option> : null}<option value="date_issued:desc">Newest first</option><option value="date_issued:asc">Oldest first</option><option value="amount_gbp:desc">Largest fine</option><option value="firm_individual:asc">Firm A-Z</option></select></label>
       </section>
 
-      <div className="enforcement-explorer__summary"><strong>{loading ? "Searching…" : error ? "Results unavailable" : `${total.toLocaleString("en-GB")} ${total === 1 ? "result" : "results"}`}</strong><span>{basket.items.length} selected for Board Pack</span><span>Totals leave out amounts we are still checking.</span>{hasActiveFilters ? <button type="button" className="enforcement-explorer__clear-filters" onClick={() => { setQueryDraft(""); update({ q: null, control: null, finesOnly: null, regulator: null, country: null, countryScope: null, year: null, theme: null, sector: null, minAmount: null, maxAmount: null, sort: null, order: null }); }}>Clear all filters</button> : null}</div>
+      <div className="enforcement-explorer__summary"><strong>{loading ? "Searching…" : error ? "Results unavailable" : `${total.toLocaleString("en-GB")} ${total === 1 ? "result" : "results"}`}</strong><span>{basket.items.length} selected for Board Pack</span><span>Totals leave out amounts we are still checking.</span>{hasActiveFilters ? <button type="button" className="enforcement-explorer__clear-filters" onClick={() => { setQueryDraft(""); update({ q: null, control: null, finesOnly: null, regulator: null, country: null, countryScope: null, year: null, month: null, theme: null, sector: null, minAmount: null, maxAmount: null, sort: null, order: null }); }}>Clear all filters</button> : null}</div>
       <div className="enforcement-explorer__scope" aria-live="polite" aria-atomic="true">
         <span>Searching</span><strong>{resolvedScope ? describeResolvedScope(resolvedScope) : loading ? "Updating…" : "Scope unavailable"}</strong>
         <small>These are the records we hold. A regulator may have taken action we have not recorded.</small>
@@ -379,19 +385,7 @@ export function EnforcementExplorer() {
                   <button type="button" className="enforcement-explorer__evidence-link" onClick={() => openEvidence(evidence)}><FileSearch size={12}/> Evidence</button>
                   <WatchFirmButton firmName={displayFirmName(record.firm_individual)} variant="text" source="search_result"/>
                 </div>
-                {record.control_matches?.length ? <div className="enforcement-explorer__control-matches" aria-label="Why this control matched">
-                  {record.control_matches.map((match, index) => <div className="enforcement-explorer__control-match" key={`${match.code}-${match.basis}-${index}`}>
-                    <div className="enforcement-explorer__control-match-heading"><strong>{match.label}</strong><span>{match.basis === "official_passage" ? "Approved official passage" : "Stored summary match"}</span></div>
-                    <p className="enforcement-explorer__control-match-preview">{compactControlPassagePreview(match.passage)}</p>
-                    <details>
-                      <summary>Full match evidence</summary>
-                      <blockquote>{match.passage}</blockquote>
-                      {match.matchedConcept || match.matchReasons?.length ? <small>{[match.matchedConcept ? `Matched concept: ${match.matchedConcept}` : null, ...(match.matchReasons ?? [])].filter(Boolean).join(" · ")}</small> : null}
-                      {match.respondent || match.locator ? <small>{[match.respondent ? `Respondent: ${match.respondent}` : null, match.locator ? `Location in source: ${match.locator}` : null].filter(Boolean).join(" · ")}</small> : null}
-                      {match.sourceUrl ? <a href={match.sourceUrl} target="_blank" rel="noreferrer">Open source document</a> : null}
-                    </details>
-                  </div>)}
-                </div> : null}
+                {record.control_matches?.length ? <ControlMatches matches={record.control_matches}/> : null}
               </div>
               <span className="enforcement-explorer__meta-col">
                 <span className="enforcement-explorer__date">{formatRecordDate(record.date_issued)}</span>

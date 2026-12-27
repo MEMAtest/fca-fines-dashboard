@@ -26,7 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
 
   try {
-    const { regulator, country, year, breachCategory, sector, q, outcome, currency = "GBP" } = req.query as Record<string, string>;
+    const { regulator, country, year, month, breachCategory, sector, q, outcome, currency = "GBP" } = req.query as Record<string, string>;
     const includeSourceCheck = (req.query as Record<string, string>).includeSourceCheck !== "false";
     const amountColumn = currency === "EUR" ? "amount_eur" : "amount_gbp";
     const trustedAmount = `CASE WHEN requires_amount_review THEN NULL ELSE ${amountColumn} END`;
@@ -53,6 +53,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (years.length > 1) add((position) => `year_issued = ANY($${position})`, years);
       else if (years.length === 1) add((position) => `year_issued = $${position}`, years[0]);
     }
+    const monthNumber = Number(month);
+    if (Number.isInteger(monthNumber) && monthNumber >= 1 && monthNumber <= 12) add((position) => `month_issued = $${position}`, monthNumber);
     if (sector?.includes(",")) add(position => `${sectorSql} = ANY($${position}::text[])`, sector.split(",").map(label => sectorGroup(label)));
     else if (sector) add((position) => `${sectorSql} = $${position}`, sectorGroup(sector));
     if (q?.trim()) {
@@ -94,7 +96,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       sql.unsafe(`SELECT year_issued AS year, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} GROUP BY year_issued ORDER BY year_issued`, params),
       sql.unsafe(`SELECT year_issued AS year, month_issued AS month, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} GROUP BY year_issued, month_issued ORDER BY year_issued, month_issued`, params),
       sql.unsafe(`SELECT regulator AS label, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} GROUP BY regulator ORDER BY amount DESC`, params),
-      sql.unsafe(`SELECT category.value AS label, COUNT(DISTINCT fines.id)::int AS count, COALESCE(SUM(${trustedFineAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted fines CROSS JOIN LATERAL jsonb_array_elements_text(${categoryExpression}) category(value) ${where.replaceAll(/\bregulator\b/g, "fines.regulator").replaceAll("country_code", "fines.country_code").replaceAll("year_issued", "fines.year_issued").replaceAll("firm_category", "fines.firm_category").replaceAll("firm_individual", "fines.firm_individual").replaceAll("summary", "fines.summary").replaceAll("breach_type", "fines.breach_type").replaceAll("breach_categories", "fines.breach_categories")} GROUP BY category.value ${themeOrder} LIMIT 30`, themeParams),
+      sql.unsafe(`SELECT category.value AS label, COUNT(DISTINCT fines.id)::int AS count, COALESCE(SUM(${trustedFineAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted fines CROSS JOIN LATERAL jsonb_array_elements_text(${categoryExpression}) category(value) ${where.replaceAll(/\bregulator\b/g, "fines.regulator").replaceAll("country_code", "fines.country_code").replaceAll("year_issued", "fines.year_issued").replaceAll("month_issued", "fines.month_issued").replaceAll("firm_category", "fines.firm_category").replaceAll("firm_individual", "fines.firm_individual").replaceAll("summary", "fines.summary").replaceAll("breach_type", "fines.breach_type").replaceAll("breach_categories", "fines.breach_categories")} GROUP BY category.value ${themeOrder} LIMIT 30`, themeParams),
       sql.unsafe(`SELECT ${sectorSql} AS label, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} GROUP BY 1 ORDER BY amount DESC`, params),
       sql.unsafe(`SELECT MAX(firm_individual) AS label, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} AND firm_category IS DISTINCT FROM 'Unnamed party' GROUP BY lower(trim(firm_individual)) ORDER BY amount DESC LIMIT 20`, params),
       sql.unsafe(`SELECT ARRAY(SELECT DISTINCT category.value FROM public.all_regulatory_fines_trusted AS facet_rows CROSS JOIN LATERAL jsonb_array_elements_text(COALESCE(CASE WHEN jsonb_typeof(facet_rows.breach_categories) = 'string' THEN (facet_rows.breach_categories #>> '{}')::jsonb ELSE facet_rows.breach_categories END, jsonb_build_array(COALESCE(facet_rows.breach_type, 'Other / not classified')))) AS category(value) WHERE ${facetWhere} ORDER BY category.value) AS themes, ARRAY(SELECT DISTINCT ${sectorSql} FROM public.all_regulatory_fines_trusted AS facet_rows WHERE ${facetWhere} ORDER BY 1) AS sectors`, facetParams),

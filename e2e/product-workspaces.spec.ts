@@ -381,7 +381,7 @@ test.describe("Fines Command Centre", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fines");
     await expect(page.getByRole("heading", { level: 1, name: "Regulatory Fines Database" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open workspace navigation" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Workspace navigation" })).toBeVisible();
     await expect(page.getByRole("button", { name: "AML £13.9m", exact: true })).toBeVisible();
     const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     expect(hasHorizontalOverflow).toBe(false);

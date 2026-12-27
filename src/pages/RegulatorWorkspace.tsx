@@ -305,7 +305,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
     || (needsComparison && comparisonOverview.loading);
   if (showInitialLoader)
     return (
-      <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode} title={code}>
+      <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode}>
         <div className="workspace-page jurisdiction-report">
           {regulatorHero}
           <div className="workspace-loading">Loading {code} actions…</div>
@@ -321,7 +321,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   // paint whether or not the actions arrive.
   if (primary.error)
     return (
-      <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode} title={code}>
+      <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode}>
         <div className="workspace-page jurisdiction-report">
           {regulatorHero}
           <div className="workspace-error" role="alert">
@@ -377,7 +377,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const chartLabel = (value: number) => showFines ? formatWorkspaceAmount(value) : value.toLocaleString("en-GB");
 
   return (
-    <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode} title={code}>
+    <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode}>
       <div className="workspace-page jurisdiction-report">
         {/* Breadcrumbs come from SiteHeader (which also emits the BreadcrumbList
             JSON-LD). This page used to render a second, near-identical trail. */}

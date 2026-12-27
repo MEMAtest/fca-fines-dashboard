@@ -1,0 +1,5 @@
+.country-flag { flex: none; display: inline-block; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px rgba(11, 31, 42, .12); vertical-align: middle; }
+.country-flag--sm { width: 22px; height: 15px; border-radius: 3px; }
+.country-flag--md { width: 30px; height: 20px; }
+.country-flag--lg { width: 48px; height: 32px; border-radius: 6px; }
+.country-flag--xl { width: 108px; height: 72px; border-radius: 10px; }
