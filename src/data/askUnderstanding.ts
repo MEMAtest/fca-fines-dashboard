@@ -167,6 +167,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const lower = question.toLowerCase().replace(/[’`]/g, "'");
   const LEAVE_OUT = "I can’t leave things out of an answer yet. Ask for the regulators, places or years you do want.";
   if (/\b(?:not (?:about|for|from|in|by|related to|involving)|excluding|excl|exclude|except|apart from|other than|not including|not counting|aside from|ignoring|outside(?: of)?)\b|\bex\. |\b(?:everyone|everybody|anyone|everything|all) but\b/.test(lower)) return { error: LEAVE_OUT };
+  if (/\bnothing to do with\b|(?:\bnot|n't) (?:be )?(?:included|counted)\b|\b(?:taken|left|stripped|filtered) out\b|\b(?:excluded|omitted)$|(?<!\b(?:set|put|setting|putting) )\baside\b|\bnon[- ]?bank(?:s|ing)?\b/.test(lower)) return { error: LEAVE_OUT };
+  if (/(?<!\bat )\bleast\b(?! £?\d)|\b(?:smallest|lowest|fewest|tiniest)\b/.test(lower)) return { error: "I can’t rank from the smallest up yet. Try “biggest FCA fines” or “latest FCA fines”." };
+  if (/\b(?:earliest|oldest|first ever|very first|first)\b (?:ever |recorded |known )?(?:(?:fca|sec|bafin|uk|us|aml) )?(?:fines?|penalt(?:y|ies)|cases?|actions?)\b/.test(lower)) return { error: "I can’t sort from the oldest yet. Add a year or a range, such as “FCA fines before 2005”." };
 
   if (/\b(?:not|without|minus|never|skip|skipping|omit|omitting|bar|besides|leave out)\s+(?:(?:in|since|before|after|from|during|for|until)\s+)?(?:(?:the\s+)?(?:last|this|past)\s+(?:year|month|decade|\d)|(?:19|20)\d\d)/.test(lower)) return { error: LEAVE_OUT };
   if (/(?:\b(?:never|not|no)\b|n't\b)/.test(lower) && /\b(?:which|what|any|list|show|who)\b.*\b(?:firms?|compan(?:y|ies)|banks?|insurers?|brokers?|who)\b.*\b(?:never|not|haven't|hasn't|no) (?:ever )?(?:been )?(?:fined|penalised|sanctioned|fines?)\b/.test(lower)) return { error: "I only hold records of firms that were penalised, so I can’t say which were not." };
@@ -188,6 +191,10 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   if (sums.error || dates.error) return { error: sums.error || dates.error };
   text = dates.text.replace(/([\p{L}\p{N}]+)'s(?![\p{L}\p{N}])/gu, (whole, word) => (names.keepsPossessive(word + "s") ? word + "s" : /^(?:what|who|when|where|why|how|it|that|there|let)$/.test(word) ? whole : word));
   if (/\b(?:average|mean|median|typical|percent(?:age)?|proportion)\b/.test(text.replace(/\bi mean\b/g, ""))) notes.push("I can’t work out averages or percentages yet. This shows the number of records and the total.");
+
+  if (/\b(?:by|per|each|every) (?:month|quarter|week)\b|\b(?:monthly|quarterly|weekly)\b/.test(text)) notes.push("I can break this down by year but not by month, quarter or week.");
+  if (/\b(?:on|against|only|just|to) (?:the )?(?:individuals?|people|persons|firms?|companies)\b|\b(?:individuals?|people|firms?|companies) only\b/.test(text)) notes.push("I can’t separate people from firms yet, so this covers both.");
+  if (/\b(?:ceo|cfo|chief executive|directors?|boss(?:es)?|chairman|employees?|staff|executives?|traders?)\b/.test(text)) notes.push("I can’t tell which records involve a firm’s directors or staff. If you know the person’s name, try that.");
 
   // Whether to look at one company, its documented group, or similar names.
   const wide = /\b(?:wider group|whole group|verified group|full group|group|subsidiar(?:y|ies)|parent and subsidiaries)\b/.test(text);
@@ -252,7 +259,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     const left = tokens[to];
     if (!left) continue;
     if (left.meaning && FILTERS.includes(left.meaning.kind)) {
-      if (word === "non" && left.meaning.kind === "topic") continue;
+      if (word === "non" && /^(?:disclos|report|complian|payment|cooperat|financial)/.test(left.text)) continue;
       return { error: LEAVE_OUT };
     }
     // "Barclays, not HSBC": leave the second name out.
@@ -396,6 +403,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
       }
     }
     if (!p.firm) next = "company";
+    if (!p.firm && !p.industries.length && /\b(?:law firms?|solicitors|lawyers|accountants|accounting firms|auditors|audit firms|casinos|bookmakers|estate agents|charities)\b/.test(lower)) said = [...said, "I can’t pick out that type of firm yet, so this covers every type."];
     // Say which words played no part, unless a note has already mentioned them.
     const idle = runs.flatMap((tokens, run) => tokens.filter((token, at) => ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !said.some((note) => note.toLowerCase().includes(token.text))).map((token) => typedAs(token.text)));
     if (idle.length) said = [...said, `I didn’t use ${[...new Set(idle)].slice(0, 4).map((word) => `“${word}”`).join(", ")}${new Set(idle).size > 4 ? " and some other words" : ""}.`];
@@ -498,6 +506,12 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
       ({ scope } = match);
       const missed = loose.filter((span) => !(chosen && span.run === chosen.run && span.from < chosen.to && span.to > chosen.from) && span.unknown);
       if (missed.length) notes.push(`I didn’t use ${missed.map((span) => `“${typedAs(span.phrase)}”`).join(" or ")}.`);
+      // "Virgin Money" when the only one on record is its Australian company: say which it is.
+      if (match.scope === "company" && !names.isWholeName(phrase)) {
+        const typed = nameTokens(phrase);
+        const extra = nameTokens(match.label).slice(typed.length).filter((word) => !LEGAL_ENDINGS.has(word) && !["generic", "filler"].includes(VOCABULARY.get(word)?.kind ?? "") && !nameTokens(text).includes(word));
+        if (extra.length && (typed.every(isEveryday) || extra.some((word) => VOCABULARY.get(word)?.kind === "country"))) notes.push(`The only match on our records is ${match.label}. It may not be the company you mean.`);
+      }
       return answerFor({ ...match, scope: scope as NameOption["scope"] });
     }
     return unmatched(phrase, match);

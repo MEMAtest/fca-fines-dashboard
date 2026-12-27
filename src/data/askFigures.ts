@@ -28,6 +28,10 @@ export function readDates(input: string, now: number, notes: string[], month = 1
   const each = (pattern: string, read: (...groups: string[]) => string) => {
     text = text.replace(new RegExp("\\b" + pattern + "(?!\\w)", "g"), (_, ...rest) => read(...rest.slice(0, -2)));
   };
+  const pair = (year: string) => String((+year <= now % 100 ? 2000 : 1900) + +year);
+  // "Since 08", "19/20".
+  text = text.replace(/\b(since|from|before|after|in|until|during) (\d\d)(?=$|[,?¦]| ?¦| (?:to|until|but|onwards?|for|by)\b)/g, (_, word, year) => `${word} ${pair(year)}`)
+    .replace(/(?<![\d/£$€.])(\d\d)\/(\d\d)(?![\d/])/g, (all, from, to) => ((+from + 1) % 100 === +to ? `${pair(from)} to ${pair(to)}` : all));
   // Follow-ups such as "the year before" count from the years already on screen.
   if (before.length) {
     const [first, last] = [before[0], before[before.length - 1]];
@@ -35,6 +39,8 @@ export function readDates(input: string, now: number, notes: string[], month = 1
       if (from > now) error = `There is nothing after ${now} yet.`;
       return range(from, to);
     };
+    each(`(?:the |a )?${COUNT} (?:of )?years (?:before|earlier|prior|previously)(?: (?:that|then))?(?! \\d)`, (n) => upTo(first - count(n), first - 1));
+    each(`(?:the |a )?${COUNT} (?:of )?years (?:after|later|following)(?: (?:that|then))?(?! \\d)`, (n) => upTo(last + 1, last + count(n)));
     each("(?:the )?(?:previous year|prior year|year before(?! last)|preceding year)", () => upTo(first - 1, first - 1));
     each("(?:the )?(?:following year|next year|year after)", () => upTo(last + 1, last + 1));
     each("(?:before (?:that|then)|earlier than that|earlier years|any earlier|earlier ones)", () => upTo(FIRST_YEAR, first - 1));
@@ -57,6 +63,7 @@ export function readDates(input: string, now: number, notes: string[], month = 1
   const part = `(?:(?:the )?(?:q[1-4]|h[12]|(?:first|second|third|fourth|last) (?:quarter|half))(?: of)?|(?:start|end|middle|beginning) of|(?:\\d{1,2}(?:st|nd|rd|th)? (?:of )?)?(?:${MONTHS})(?: \\d{1,2}(?:st|nd|rd|th)?,?)?)`;
   text = text.replace(new RegExp(`\\b(?:(before|until|till|up to|prior to|by) |(after) )?(?:between )?${part}(?: (?:and|to|or|-) ${part})?,? (?=${YEAR})`, "g"), (_, until, after) => (whole("month or quarter"), until ? "until " : after ? "since " : ""));
   each(`(?:in|during|since|last|this|before|after) (?:${MONTHS})`, () => (whole("month"), CUT));
+  each(`(since|from|after) ${YEAR},? (?:and |but |or )?(?:only )?(before|until|till|up to|prior to) ${YEAR}`, (start, from, end, to) => both(String(+from + +(start === "after")), String(+to - +/before|prior/.test(end))));
   each(`(?:between|from) ${YEAR} (?:and|to|until|through|-) ${YEAR}`, both);
   each(`${YEAR}[-–/](\\d\\d?)`, (from, to) => both(from, from.slice(0, 4 - to.length) + to));
   each(`${YEAR} ?(?:-|–|—|to|through|until) ?${YEAR}`, both);
@@ -81,7 +88,7 @@ export function readDates(input: string, now: number, notes: string[], month = 1
     if (+year > now) error = "Choose a year up to " + now + ".";
     return range(+year, +year);
   });
-  if (/\b(?:last|past|previous) (?:\S+ ){0,2}(?:years?|months?|decades?|weeks?|days?)\b|\bago\b|\bcentury\b|\b(?:last|this|past) (?:summer|winter|spring|autumn|christmas)\b|\byesterday\b/.test(text)) notes.push("I couldn’t work out the dates, so they are not part of this answer.");
+  if (/\b(?:last|past|previous) (?:\S+ ){0,2}(?:years?|months?|decades?|weeks?|days?)\b|\bago\b|\bcentury\b|\b(?:last|this|past) (?:summer|winter|spring|autumn|christmas)\b|\byesterday\b|\bthe other (?:year|month|week|day)\b|\byears (?:before|earlier|later|after)\b/.test(text)) notes.push("I couldn’t work out the dates, so they are not part of this answer.");
   return { text, years: [...years].sort((a, b) => a - b), error };
 }
 
@@ -94,7 +101,12 @@ export const spokenYears = (text: string) => text
   .replace(new RegExp(`\\btwenty (${Object.keys(TENS).join("|")})(?:[ -](${Object.keys(UNITS).join("|")}))?\\b(?! (?:thousand|million|billion))`, "g"), (_, ten, unit) => String(2000 + TENS[ten] + (unit ? UNITS[unit] : 0)))
   .replace(new RegExp(`\\btwo thousand(?: and)?(?: (${[...Object.keys(TENS), ...Object.keys(UNITS)].join("|")}))?\\b(?! (?:pounds|quid))`, "g"), (_, rest) => String(2000 + (rest ? (TENS[rest] ?? UNITS[rest]) : 0)));
 
-export function readAmounts(typed: string, notes: string[] = []) {
+export function readAmounts(sentence: string, notes: string[] = []) {
+  const typed = sentence.replace(/\b(?:a |one )?quarter of a (million|billion)\b/g, (_, scale) => (scale === "million" ? "£250,000" : "£250m")).replace(/\bthree[- ]quarters of a (million|billion)\b/g, (_, scale) => (scale === "million" ? "£750,000" : "£750m"))
+    .replace(/\b(over |above |at least |more than )?(?:in |into )?(?:the )?(five|six|seven|eight|nine)[- ]figures?\b/g, (_, over, digits) => {
+      const from = 10 ** ({ five: 5, six: 6, seven: 7, eight: 8, nine: 9 }[digits as "six"] - 1);
+      return over ? `at least £${from}` : `between £${from} and £${from * 10 - 1}`;
+    });
   const input = typed.replace(new RegExp(`\\b(${Object.keys(SPOKEN).join("|")}) (?=(?:thousand|million|billion|mil|bn|grand|k)\\b|and [a-z0-9]+ (?:thousand|million|billion))`, "g"), (_, word) => SPOKEN[word] + " ");
   let minimum = 0, maximum = 0, atLeast = false, error = "";
   const scales: Record<string, number> = { k: 1e3, grand: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, mil: 1e6, million: 1e6, bn: 1e9, b: 1e9, billion: 1e9 };
