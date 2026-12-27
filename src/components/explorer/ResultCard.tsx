@@ -9,7 +9,7 @@ import { ControlMatches } from "../ControlMatches.js";
 import { CountryFlag } from "../CountryFlag.js";
 import { IconTile } from "../premium/Layout.js";
 import { WatchFirmButton } from "../WatchFirmButton.js";
-import { cardTags, iconOf } from "./caseFacts.js";
+import { cardTags, iconOf, tidySummary } from "./caseFacts.js";
 
 interface Props {
   record: FineRecord;
@@ -54,7 +54,7 @@ export function ResultCard({ record, evidence, inPack, onTogglePack, current, on
         <div className="enforcement-explorer__case-facts" aria-label="Case facts">
           <span className={`explorer-card__amount is-${tone}`}>{amount}</span>
         </div>
-        <p className="enforcement-explorer__case-summary">{record.summary || "No summary recorded"}</p>
+        <p className="enforcement-explorer__case-summary">{tidySummary(record.summary) || "No summary recorded"}</p>
         {tags.length > 0 ? <ul className="explorer-card__tags">{tags.map((tag) => <li key={tag} className="px-tag">{tag}</li>)}</ul> : null}
         {record.control_matches?.length ? <ControlMatches matches={record.control_matches} /> : null}
       </div>

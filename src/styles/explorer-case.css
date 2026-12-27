@@ -24,3 +24,4 @@
 .case-overview__checks { padding: 14px; border: 1px solid var(--px-line); border-radius: 12px; background: var(--px-mint); }
 .case-overview__record p { margin-top: 10px; }
 .case-overview__more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--px-line); font-size: .87rem; }
+.explorer-subjects__bar p { margin: 8px 0 0; color: var(--ra-text-secondary); font-size: .84rem; line-height: 1.4; }

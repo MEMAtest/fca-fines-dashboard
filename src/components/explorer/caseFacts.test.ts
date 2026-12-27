@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FineRecord } from "../../types.js";
-import { amountConfidence, cardTags, controlChecks, splitSummary } from "./caseFacts.js";
+import { amountConfidence, cardTags, controlChecks, splitSummary, tidySummary } from "./caseFacts.js";
 
 const record = (changes: Partial<FineRecord> = {}) => ({
   firm_individual: "Example Bank", regulator: "FCA", summary: "", breach_type: null, breach_categories: [],
@@ -39,5 +39,17 @@ describe("case facts", () => {
     const review = amountConfidence(record({ requires_amount_review: true }));
     expect(review.disclosed).toBe(false);
     expect(review.note).toMatch(/still checking/);
+  });
+});
+
+describe("tidySummary", () => {
+  it("drops the page furniture and keeps the regulator's words", () => {
+    expect(tidySummary("Japanese version (Provisional Translation: published July 8, 2026) June 29, 2026 Securities and Exchange Surveillance Commission The Securities and Exchange Surveillance Commission today filed a complaint."))
+      .toBe("The Securities and Exchange Surveillance Commission today filed a complaint.");
+    expect(tidySummary("<Summary> As a result of an inspection")).toBe("As a result of an inspection");
+  });
+  it("leaves ordinary text alone", () => {
+    expect(tidySummary("The firm failed to check customers.")).toBe("The firm failed to check customers.");
+    expect(tidySummary(null)).toBe("");
   });
 });

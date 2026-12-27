@@ -4,6 +4,7 @@ import type { FineRecord } from "../../types.js";
 import { CountryFlag } from "../../components/CountryFlag.js";
 import { useEvidenceModal } from "../../components/EvidenceModalProvider.js";
 import { Panel } from "../../components/premium/Layout.js";
+import { tidySummary } from "../../components/explorer/caseFacts.js";
 import { buildFineRecordEvidence } from "../../utils/evidenceCase.js";
 import { displayFirmName } from "../../utils/firmName.js";
 import { formatBreachCategory, splitBreachCategories } from "../../utils/labelConversion.js";
@@ -44,7 +45,7 @@ export function LargestActions({ records, className }: { records: FineRecord[]; 
       </ul>
       <div className="fines-largest__body">
         <p className="fines-largest__amount"><span>Amount</span><b>{formatWorkspaceAmount(record.amount)}</b></p>
-        <p className="fines-largest__summary">{record.summary || "The regulator’s notice has the details."}</p>
+        <p className="fines-largest__summary">{tidySummary(record.summary) || "The regulator’s notice has the details."}</p>
       </div>
       <button type="button" className="px-button px-button--primary" onClick={() => openEvidence(buildFineRecordEvidence(record, "fines_drilldown"))}>Open case <ArrowRight size={17} aria-hidden="true" /></button>
       {records.length > 1 && (

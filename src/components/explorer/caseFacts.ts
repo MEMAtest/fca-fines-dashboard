@@ -44,9 +44,16 @@ export function cardTags(record: FineRecord): string[] {
 
 const ABBREVIATION = /(?:\b(?:Mr|Mrs|Ms|Dr|Ltd|Inc|Co|Corp|No|St|v|vs|art|Art|para|approx|Sr|Jr|S\.p\.A|S\.A)|\b[A-Z])\.$/;
 
+/** Drops page furniture that some regulator sites put before the first real sentence. The wording itself is untouched. */
+export function tidySummary(summary: string | null | undefined): string {
+  return (summary ?? "").replace(/\s+/g, " ").trim()
+    .replace(/^Japanese version\s*(?:\([^)]*\)\s*)?(?:[A-Z][a-z]+ \d{1,2}, \d{4}\s*)?(?:Securities and Exchange Surveillance Commission\s+)?/, "")
+    .replace(/^<\s*Summary\s*>\s*/i, "");
+}
+
 /** The first sentence, when it is a sensible length to headline the case, and what follows it. */
 export function splitSummary(summary: string): { headline: string | null; rest: string } {
-  const text = summary.trim();
+  const text = tidySummary(summary);
   const parts = text.split(/(?<=[.!?])\s+(?=["“]?[A-Z0-9])/);
   let headline = "";
   let used = 0;
