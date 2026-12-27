@@ -1,10 +1,8 @@
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, ChevronRight, ChevronDown, Flag, Layers, Repeat, Search, ShieldCheck, Users, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, ChartColumn, ChevronRight, ChevronDown, Flag, Layers, Repeat, Search, ShieldCheck, Users, Zap } from "lucide-react";
 import { InfoTip } from "../../components/premium/Layout.js";
-import { RiskGauge } from "../../components/risk/RiskGauge.js";
-import { RiskPill } from "../../components/risk/RiskPill.js";
-import { RiskSpectrum } from "../../components/risk/RiskSpectrum.js";
+import { RiskDial } from "../../components/risk/RiskDial.js";
 import { BAND_COLOUR, BANDS_ASCENDING, RISK_BANDS } from "../../components/risk/riskBands.js";
 import { bandFor } from "../../data/countryRiskScore.js";
 import { countryRiskV3BandLabel } from "../../data/countryRiskV3Presentation.js";
@@ -14,6 +12,7 @@ import { OnboardingBrief } from "./OnboardingBrief.js";
 import { RecentDevCard } from "./cards.js";
 import { ordinal } from "./shared.js";
 import type { HubModel } from "./model.js";
+import "../../styles/country-hero.css";
 
 // Loaded on demand so first paint does not wait for the map code.
 const CountryRegionalMap = lazy(() =>
@@ -34,30 +33,37 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
   return (
     <>
       <div className="cp-top">
-        <section className="cp-answer" aria-label="Key answer">
-          <div className="cp-card cp-score">
-            <div className="cp-title"><h2>Risk score</h2><InfoTip label="How to read the score">0 is lower risk and 10 is very high risk. The score covers financial crime and country risk, not individual customers.</InfoTip></div>
-            <div className="cp-score__row">
-              {publishedScore === null
-                ? <b className="cp-score__none">Not scored</b>
-                : <p><b>{publishedScore.toFixed(1)}</b> / 10</p>}
-              <RiskPill band={publishedBand} missing={missing} size="lg" />
-            </div>
-            <RiskSpectrum variant="slim" score={publishedScore} band={publishedBand} name={country.name} missing={missing} />
-            {publishedScore === null && <p className="cp-warn">No score is published. This does not mean the risk is low.</p>}
-            {riskV3.status === "provisional" && <p className="cp-warn">Some information is missing. Do not read this as low risk.</p>}
-            {publicExplanation.minimumNote && <p className="cp-note" data-testid="minimum-score-note">{publicExplanation.minimumNote}</p>}
+        <section className="cp-card cp-hero" aria-label="Key answer">
+          <div className="cp-title"><h2>Country risk score</h2><InfoTip label="How the score is made">0 is lower risk and 10 is very high risk. Three parts make the score: how well money laundering controls work, how closely the rules are followed, and how strong the country’s institutions are. It does not score individual customers.</InfoTip></div>
+          <div className="cp-hero__dial">
+            <RiskDial score={publishedScore} band={publishedBand} missing={missing} />
+            <ul className="cp-legend" aria-label="Risk bands">
+              {BANDS_ASCENDING.map((band) => (
+                <li key={band} className={band === publishedBand ? `is-current cp-legend--${band}` : undefined} aria-current={band === publishedBand ? "true" : undefined}>
+                  <i className={`cp-dot cp-dot--${band}`} aria-hidden="true" />
+                  <span><b>{RISK_BANDS[band].label} risk</b>{RISK_BANDS[band].range}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="cp-card cp-card--tint cp-context">
-            <h2><Layers size={20} aria-hidden="true" /> Rating context</h2>
+          <p className="cp-note cp-rank">
+            {rank.rank === null ? "Not ranked" : <><b>{ordinal(rank.rank)}</b> highest of {rank.total} ranked</>}
+            {" · "}Global average {globalAverage.toFixed(1)}
+          </p>
+          {publishedScore === null && <p className="cp-warn">No score is published. This does not mean the risk is low.</p>}
+          {riskV3.status === "provisional" && <p className="cp-warn">Some information is missing. Do not read this as low risk.</p>}
+          {publicExplanation.minimumNote && <p className="cp-note" data-testid="minimum-score-note">{publicExplanation.minimumNote}</p>}
+
+          <div className="cp-hero__row">
+            <h3><Layers size={24} aria-hidden="true" /> Rating context</h3>
             <dl>
               <div>
                 <dt>FATF listing</dt>
-                <dd><strong>{statusHeading}</strong> <span>As of the {formatDate(view.lastPlenary)} plenary.</span></dd>
+                <dd><strong>{statusHeading}</strong><span>As of the {formatDate(view.lastPlenary)} plenary.</span></dd>
               </div>
               <div>
                 <dt>Recommended treatment</dt>
-                <dd><strong>{decision.treatmentHeadline}</strong> <span>{decision.treatment}</span></dd>
+                <dd><strong>{decision.treatmentHeadline}</strong><span>{decision.treatment}</span></dd>
               </div>
               <div>
                 <dt>Sanctions</dt>
@@ -69,36 +75,15 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
               </div>
             </dl>
           </div>
+          <div className="cp-hero__row">
+            <h3><ShieldCheck size={24} aria-hidden="true" /> Evidence status</h3>
+            <p><b>{publicExplanation.statusLabel}</b> · {publicExplanation.confidenceLabel}. {nextPlenaryLabel}.</p>
+          </div>
+          <div className="cp-hero__links">
+            <button type="button" className="px-link" onClick={() => go("methodology")}><BookOpen size={17} aria-hidden="true" /> View evidence sources</button>
+            <button type="button" className="px-link" onClick={() => go("cx-sec-score")}><ChartColumn size={17} aria-hidden="true" /> View risk drivers</button>
+          </div>
         </section>
-
-        <div className="cp-middle">
-          <div className="cp-card">
-            <div className="cp-title"><h2>Country risk score</h2><InfoTip label="How the score is made">Three parts make the score: how well money laundering controls work, how closely the rules are followed, and how strong the country’s institutions are.</InfoTip></div>
-            <div className="cp-gaugerow">
-              <RiskGauge score={publishedScore} band={publishedBand} missing={missing} />
-              <ul className="cp-legend" aria-label="Risk bands">
-                {BANDS_ASCENDING.map((band) => (
-                  <li key={band} className={band === publishedBand ? `is-current cp-legend--${band}` : undefined} aria-current={band === publishedBand ? "true" : undefined}>
-                    <i className={`cp-dot cp-dot--${band}`} aria-hidden="true" />
-                    <span><b>{RISK_BANDS[band].label} risk</b>{RISK_BANDS[band].range}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <p className="cp-note cp-rank">
-              {rank.rank === null ? "Not ranked" : <><b>{ordinal(rank.rank)}</b> highest of {rank.total} ranked</>}
-              {" · "}Global average {globalAverage.toFixed(1)}
-            </p>
-          </div>
-          <div className="cp-card cp-card--tint cp-quality">
-            <ShieldCheck size={24} aria-hidden="true" />
-            <div>
-              <div className="cp-title"><h2>Evidence quality</h2><InfoTip label="What evidence quality means">This says how complete and recent our sources are. It does not change the score.</InfoTip></div>
-              <p><b>{publicExplanation.statusLabel}</b> · {publicExplanation.confidenceLabel}</p>
-              <p>{nextPlenaryLabel}.</p>
-            </div>
-          </div>
-        </div>
 
         <section className="cp-card cp-firm" aria-labelledby="cp-firm-title">
           <h2 id="cp-firm-title"><Zap size={20} aria-hidden="true" /> What this means for your firm</h2>

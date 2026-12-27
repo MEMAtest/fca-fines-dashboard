@@ -41,13 +41,3 @@
 .risk-spectrum--full .risk-spectrum__marker { top: -1px; }
 .risk-spectrum__axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--ra-text-secondary); font-size: .8125rem; }
 
-.risk-gauge { position: relative; width: 100%; max-width: 220px; aspect-ratio: 1; margin: 0 auto; }
-.risk-gauge svg { width: 100%; height: 100%; }
-.risk-gauge__rail { fill: none; stroke: #e6eeec; stroke-width: 17; }
-.risk-gauge__rail--none { stroke: #cbd5e1; stroke-dasharray: 6 8; }
-.risk-gauge__arc { fill: none; stroke-width: 17; stroke-linecap: round; }
-.risk-gauge__centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
-.risk-gauge__centre b { font: 700 3.2rem/1 var(--ra-font-serif); }
-.risk-gauge__centre b.risk-gauge__none { font-size: 1.45rem; }
-.risk-gauge__centre > span:not(.risk-pill) { color: var(--ra-text-secondary); font-size: 1rem; }
-.risk-gauge__centre .risk-pill { max-width: 76%; justify-content: center; }

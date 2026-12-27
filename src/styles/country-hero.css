@@ -1,0 +1,27 @@
+/* The first card on a country profile: the dial, then what stands behind it. */
+.cp-top { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1280px) { .cp-top { grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); } }
+.cp-hero { --dial-ground: #fdfcf8; background: #fdfcf8 url("/coastlines.svg") top center / 100% auto no-repeat; }
+.cp-hero__dial { display: grid; align-items: center; gap: 12px 30px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .cp-hero__dial { grid-template-columns: minmax(0, 1fr) 210px; } }
+.cp-hero__row { display: grid; gap: 8px 22px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--px-line); }
+@media (min-width: 1024px) { .cp-hero__row { grid-template-columns: 170px minmax(0, 1fr); align-items: start; } .cp-hero__row > :last-child { padding-left: 22px; border-left: 1px solid var(--px-line); } }
+.cp-page .cp-hero__row h3 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 1.05rem/1.25 var(--ra-font-serif); }
+.cp-hero__row h3 svg { flex: none; color: var(--ra-accent-text); }
+.cp-hero__row p { margin: 0; font-size: .9rem; color: var(--ra-text-secondary); line-height: 1.5; }
+.cp-hero__row p b { color: var(--ra-ink); }
+.cp-hero dl { display: grid; gap: 14px 24px; margin: 0; }
+@media (min-width: 768px) { .cp-hero dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cp-hero dt { color: var(--ra-text-secondary); font-size: .8125rem; }
+.cp-hero dd { margin: 2px 0 0; }
+.cp-hero dd strong { display: block; font-size: .94rem; line-height: 1.35; }
+.cp-hero dd span { display: block; margin-top: 2px; color: var(--ra-text-secondary); font-size: .8125rem; line-height: 1.45; }
+.cp-hero__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 34px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--px-line); }
+.cp-hero__links .px-link { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; }
+.cp-firm { align-self: stretch; }
+@media (max-width: 640px) {
+  .cp-hero { background-size: 180% auto; }
+  .cp-hero .risk-dial { max-width: 300px; }
+  .cp-hero__links { justify-content: flex-start; }
+  .cp-hero__links .px-link { min-height: 44px; }
+}
