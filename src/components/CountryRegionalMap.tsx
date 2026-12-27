@@ -1,16 +1,21 @@
 /**
- * Dark regional risk map for a country report.
+ * Regional risk map for a country report.
  *
  * Zooms a d3-geo map to the focus country's nearest neighbours (a distance-based
  * neighbourhood, so it stays readable regardless of how large the taxonomy region
  * is), highlighting the focus country and colouring its neighbours by risk band.
  * Hover for a quick score; click a neighbour to open its report. Reuses the shared
  * vendored topology + risk meta.
+ *
+ * Places too small to have a shape (Anguilla, Monaco, Singapore) are marked with a
+ * dot, and the map is centred on that dot instead.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { geoMercator, geoPath, geoCentroid, geoDistance, geoArea } from "d3-geo";
 import { getCountryByIso2, resolveCountry, countrySlug } from "../data/countries.js";
+import { SMALL_PLACE_COORDS } from "../data/smallPlaceCoords.js";
+import { computeCountryRiskCurrent } from "../data/countryRiskMethodology.js";
 import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
 import {
   BAND_COLOUR,
@@ -28,6 +33,9 @@ const NEIGHBOURHOOD = 14;
 const LABEL_MIN_AREA = 45;
 /** Hard cap on rendered labels — the focus country plus a handful of anchors. */
 const LABEL_MAX = 7;
+
+/** How far from the focus country land is still drawn, in radians (about 6,400 km). */
+const NEARBY = 1;
 
 interface Props {
   iso2: string;
@@ -64,10 +72,15 @@ export function CountryRegionalMap({ iso2, region }: Props) {
     [world, meta, iso2],
   );
 
+  /** Set only when the country has no shape of its own. */
+  const focusPoint = focusFeature ? null : SMALL_PLACE_COORDS[iso2] ?? null;
+
   // Neighbourhood = the focus country's nearest neighbours by great-circle
   // distance between centroids. Consistent regardless of taxonomy region size.
   const areaFeatures = useMemo(() => {
     if (world.length === 0) return [];
+    // Centred on a point, the view can take in any land around it.
+    if (focusPoint) return world;
     if (!focusFeature) {
       // Fallback (unresolved focus polygon): the taxonomy region so we still render.
       return world.filter((f) => {
@@ -89,14 +102,24 @@ export function CountryRegionalMap({ iso2, region }: Props) {
     return ranked.includes(focusFeature)
       ? ranked
       : [focusFeature, ...ranked.slice(0, NEIGHBOURHOOD - 1)];
-  }, [world, meta, focusFeature, region]);
+  }, [world, meta, focusFeature, focusPoint, region]);
 
   // Wider-than-tall aspect keeps the regional map compact in the country-hub
   // row without cropping the focus country (the projection re-fits to this box).
   const height = Math.round(width * 0.62);
 
-  const pathGen = useMemo(() => {
+  const projection = useMemo(() => {
     if (!width || areaFeatures.length === 0) return null;
+    if (focusPoint) {
+      const here: [number, number] = [focusPoint.lng, focusPoint.lat];
+      // Zoom out until a few recognisable neighbours are in view.
+      const distances = areaFeatures.map((f) => geoDistance(here, geoCentroid(f))).filter((d) => !Number.isNaN(d)).sort((a, b) => a - b);
+      const reach = Math.min(0.6, Math.max(0.1, (distances[3] ?? 0.3) * 1.1));
+      // Turning the globe first keeps Pacific islands clear of the map's edge.
+      return geoMercator().rotate([-focusPoint.lng, 0]).center([0, focusPoint.lat])
+        .scale((height / 2 / reach) * Math.cos((focusPoint.lat * Math.PI) / 180))
+        .translate([width / 2, height / 2]);
+    }
     // Fit the projection to the neighbourhood with far-flung small island
     // fragments trimmed out (e.g. the Azores/Canaries), which otherwise drag
     // the extent and shrink the mainland into a corner. Rendering still draws
@@ -123,15 +146,41 @@ export function CountryRegionalMap({ iso2, region }: Props) {
       (f) => f === focusFeature || geoDistance(fc, geoCentroid(f)) <= 0.35,
     );
     if (fitFeatures.length < 4) fitFeatures = areaFeatures;
-    const projection = geoMercator().fitExtent(
+    // Facing the focus country keeps Fiji and Russia, which cross the date line, in one piece.
+    return geoMercator().rotate([Number.isNaN(fc[0]) ? 0 : -fc[0], 0]).fitExtent(
       [
         [16, 16],
         [width - 16, height - 16],
       ],
       { type: "FeatureCollection", features: fitFeatures.map(trimForFit) } as any,
     );
-    return geoPath(projection);
-  }, [width, height, areaFeatures, focusFeature]);
+  }, [width, height, areaFeatures, focusFeature, focusPoint]);
+  const pathGen = useMemo(() => (projection ? geoPath(projection) : null), [projection]);
+
+  // Draw all the land around the focus, not only the countries used to set the zoom,
+  // so no neighbour is left as a hole. The far side of the globe is never drawn.
+  const centre = useMemo<[number, number] | null>(() => {
+    if (focusPoint) return [focusPoint.lng, focusPoint.lat];
+    return focusFeature ? geoCentroid(focusFeature) : null;
+  }, [focusFeature, focusPoint]);
+  const drawnFeatures = useMemo(() => {
+    if (!centre) return areaFeatures;
+    return world.filter((f) => (!focusPoint && areaFeatures.includes(f)) || geoDistance(centre, geoCentroid(f)) <= NEARBY);
+  }, [world, areaFeatures, centre, focusPoint]);
+
+  /** Every small place in view, with the focus country last so it sits on top. */
+  const dots = useMemo(() => {
+    if (!projection) return [];
+    return Object.entries(SMALL_PLACE_COORDS).flatMap(([code, at]) => {
+      if (centre && geoDistance(centre, [at.lng, at.lat]) > NEARBY) return [];
+      const point = projection([at.lng, at.lat]);
+      const country = getCountryByIso2(code);
+      if (!point || !country || point[0] < 6 || point[1] < 6 || point[0] > width - 6 || point[1] > height - 6) return [];
+      const { band, score } = computeCountryRiskCurrent(code);
+      const fm: FeatureMeta = { iso2: code, band, score, name: country.name };
+      return [{ fm, isFocus: code === iso2, c: point as [number, number] }];
+    }).sort((a, b) => Number(a.isFocus) - Number(b.isFocus));
+  }, [projection, width, height, iso2, centre]);
 
   const go = (target: string) => {
     const c = resolveCountry(target);
@@ -161,7 +210,7 @@ export function CountryRegionalMap({ iso2, region }: Props) {
           role="img"
           aria-label={`Regional risk map centred on ${focusName}, in ${region}`}
         >
-          {areaFeatures.map((f, i) => {
+          {drawnFeatures.map((f, i) => {
             const fm = meta.get(f)!;
             const d = pathGen(f) ?? undefined;
             const isFocus = fm.iso2 === iso2;
@@ -186,10 +235,27 @@ export function CountryRegionalMap({ iso2, region }: Props) {
               </path>
             );
           })}
+          {dots.map(({ fm, isFocus, c }) => (
+            <circle
+              key={`d-${fm.iso2}`}
+              cx={c[0]}
+              cy={c[1]}
+              r={isFocus ? 7 : 4}
+              fill={fm.band ? BAND_COLOUR[fm.band] : NO_DATA}
+              stroke={isFocus ? "#0b1f2a" : "#ffffff"}
+              strokeWidth={isFocus ? 2 : 1}
+              className={isFocus ? undefined : "cx-rmap__country--live"}
+              onMouseEnter={(e) => onEnterMove(e, fm)}
+              onMouseLeave={() => setHover(null)}
+              onClick={() => fm.iso2 && !isFocus && go(fm.iso2)}
+            >
+              {fm.band && <title>{`${fm.name}: ${fm.score?.toFixed(1)}/10 (${countryRiskV3BandLabel(fm.band)})`}</title>}
+            </circle>
+          ))}
           {(() => {
             // Declutter: focus label always wins; neighbours by projected size,
             // greedily placed only when clear of already-placed labels, capped.
-            const candidates = areaFeatures
+            const candidates = drawnFeatures
               .map((f, i) => {
                 const fm = meta.get(f)!;
                 if (!fm.name) return null;
@@ -198,6 +264,12 @@ export function CountryRegionalMap({ iso2, region }: Props) {
                 if (!isFocus && area < LABEL_MIN_AREA) return null;
                 const c = pathGen.centroid(f);
                 if (!c || Number.isNaN(c[0])) return null;
+                // A country split by the map's edge has its middle somewhere else entirely.
+                const middle = projection?.(geoCentroid(f));
+                if (!isFocus && (!middle || Math.hypot(middle[0] - c[0], middle[1] - c[1]) > width * 0.15)) return null;
+                // A label must fit inside the map, not run off its edge.
+                const half = fm.name.length * 3.6;
+                if (!isFocus && (c[0] < half + 4 || c[0] > width - half - 4 || c[1] < 16 || c[1] > height - 8)) return null;
                 return { fm, i, isFocus, area, c };
               })
               .filter((x): x is NonNullable<typeof x> => x !== null)
@@ -206,9 +278,15 @@ export function CountryRegionalMap({ iso2, region }: Props) {
               );
             const placed: { c: [number, number]; w: number }[] = [];
             const labels: typeof candidates = [];
+            const focusDot = dots.find((dot) => dot.isFocus);
+            if (focusDot) {
+              const c: [number, number] = [focusDot.c[0], focusDot.c[1] - 13];
+              placed.push({ c, w: focusDot.fm.name.length * 7 }, { c: focusDot.c, w: 14 });
+              labels.push({ fm: focusDot.fm, i: -1, isFocus: true, area: 0, c });
+            }
             for (const cand of candidates) {
               if (labels.length >= LABEL_MAX) break;
-              const w = cand.fm.name.length * 4.6; // approx label px width
+              const w = cand.fm.name.length * 7; // approx label px width
               const clear = placed.every(
                 (p) =>
                   Math.abs(cand.c[1] - p.c[1]) > 12 ||
