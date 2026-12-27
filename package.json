@@ -49,6 +49,7 @@
     "country-risk:migrate": "node --import tsx/esm scripts/run-country-risk-migration.ts",
     "country-risk:ingest-fatf": "node --import tsx/esm scripts/country-risk/ingest-fatf-assessments.ts",
     "country-risk:ingest-conflict": "node --import tsx/esm scripts/country-risk/ingest-ucdp-conflict.ts",
+    "country-risk:check-regional-reports": "node --import tsx/esm scripts/country-risk/check-regional-reports.ts",
     "country-risk:ingest-cpi": "node --import tsx/esm scripts/ingest-cpi.ts",
     "country-risk:verify-fatf": "node --import tsx/esm scripts/verify-fatf-status.ts",
     "country-risk:persist-fatf-attempt": "node --import tsx/esm scripts/country-risk/persist-fatf-list-attempt.ts",

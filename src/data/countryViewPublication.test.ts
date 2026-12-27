@@ -40,7 +40,7 @@ describe("country score publication safeguards", () => {
     expect(entry?.score).not.toBeNull();
     expect(entry?.status).toBe("provisional");
     expect(entry?.band).not.toBe("low");
-    if (["BI", "SO", "SD", "LY", "AF", "PS", "XK", "VI", "AS", "GU"].includes(iso2)) {
+    if (["SO", "SD", "LY", "AF", "PS", "XK", "VI", "AS", "GU"].includes(iso2)) {
       expect(globalRank(iso2).rank).toBeNull();
     } else {
       expect(globalRank(iso2).rank).not.toBeNull();
@@ -51,7 +51,7 @@ describe("country score publication safeguards", () => {
     const rated = buildCountryIndex().filter((entry) => entry.score !== null);
     expect(rated).toHaveLength(214);
     // Governance-only proxies remain visible but are excluded from exact rank.
-    expect(globalRank("GB").total).toBe(204);
+    expect(globalRank("GB").total).toBe(205);
     expect(regionalAverages().reduce((sum, region) => sum + region.count, 0)).toBe(214);
   });
 
@@ -59,7 +59,7 @@ describe("country score publication safeguards", () => {
     const proxy = buildCountryIndex().find((entry) => entry.resultKind === "indicative-governance-proxy");
     expect(proxy).toBeDefined();
     expect(proxy?.score).not.toBeNull();
-    expect(globalRank(proxy!.country.iso2)).toMatchObject({ rank: null, total: 204 });
+    expect(globalRank(proxy!.country.iso2)).toMatchObject({ rank: null, total: 205 });
   });
 
   it("exposes only the complete promoted sanctions snapshot", () => {

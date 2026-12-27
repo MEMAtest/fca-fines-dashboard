@@ -34,7 +34,7 @@ export function assessCountryRiskReadiness(
     indicativeGovernanceProxy: results.filter((result) => result.resultKind === "indicative-governance-proxy").length,
     insufficientData: results.filter((result) => result.status === "insufficient-data").length,
   };
-  const unhealthy = sources.filter((source) => source.scored && source.state !== "current");
+  const unhealthy = sources.filter((source) => source.scored && source.state !== "current" && !source.partlyCurrent);
   const reasons: string[] = [];
   if (unhealthy.length) reasons.push(`Scored sources not current: ${unhealthy.map((source) => source.id).join(", ")}`);
   if (coverage.insufficientData) reasons.push(`${coverage.insufficientData} jurisdictions have fewer than two available pillars`);

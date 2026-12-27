@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getCountryByIso2 } from "../../src/data/countries.js";
-import { fatfSupplementFor } from "../../src/data/fatfAssessmentSupplement.js";
+import { fatfReratingFor, fatfSupplementFor } from "../../src/data/fatfAssessmentSupplement.js";
 import { getFatfAssessment, FATF_ASSESSMENT_EFFECTIVE_AT, FATF_ASSESSMENT_RETRIEVED_AT, FATF_ASSESSMENT_SHA256, FATF_ASSESSMENT_SOURCE } from "../../src/data/fatfAssessmentData.js";
 import { getFatfStatus, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT } from "../../src/data/fatfStatus.js";
 import { getGovernanceDimensions, GOVERNANCE_LICENCE, GOVERNANCE_RETRIEVED_AT, GOVERNANCE_SHA256, GOVERNANCE_SOURCE, GOVERNANCE_VINTAGE } from "../../src/data/governanceData.js";
@@ -80,6 +80,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const previousScore = previous.hasGovernance ? previous.score : null;
   const assessment = getFatfAssessment(iso2);
   const assessmentReport = fatfSupplementFor(assessment);
+  const rerating = fatfReratingFor(assessment);
   const fatf = getFatfStatus(iso2);
   const governance = getGovernanceDimensions(iso2);
   const sanctions = getApprovedSanctions(iso2);
@@ -179,6 +180,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           retrievedAt: assessmentReport?.addedAt ?? FATF_ASSESSMENT_RETRIEVED_AT,
           sha256: assessmentReport?.sha256 ?? FATF_ASSESSMENT_SHA256,
         },
+        // Recommendations raised by a follow-up report newer than the workbook; ratingsDate is that report's.
+        followUp: rerating ? {
+          url: rerating.sourceUrl,
+          publishedAt: rerating.publishedAt,
+          retrievedAt: rerating.addedAt,
+          sha256: rerating.sha256,
+          changedRatings: rerating.reratings,
+        } : null,
         listingSource: {
           url: FATF_SOURCE_URL,
           verifiedAt: FATF_VERIFIED_AT,

@@ -328,6 +328,22 @@ jobs:
         id: fatf_assessments
         continue-on-error: true
         run: xvfb-run -a npm run country-risk:ingest-fatf
+      - name: Check the regional bodies for new evaluation reports
+        # FATF's site refuses automated reading. These bodies publish the same reports openly.
+        id: regional_reports
+        continue-on-error: true
+        run: npm run country-risk:check-regional-reports -- --write
+      - name: Open an issue when a new report needs adding or a listing could not be read
+        if: steps.regional_reports.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '[Country Risk] New FATF evaluation or follow-up report to add';
+            const { data: issues } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'country-risk', per_page: 100 });
+            const body = `The weekly check found a new report on a regional body's site, or could not read a listing. See workflow run ${context.runId}. Add the ratings to src/data/fatfAssessmentSupplement.ts and src/data/fatfAssessmentData.ts, then run npm run country-risk:check-regional-reports -- --accept with the report names printed in the run. Ratings for that body's countries show as out of date after 45 days without a clear check.`;
+            const existing = issues.find((issue) => !issue.pull_request && issue.title === title);
+            if (existing) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
+            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['country-risk'] });
       - name: Retain current FATF assessment evidence as a watch
         if: steps.fatf_assessments.outcome == 'failure'
         run: node --import tsx/esm scripts/country-risk/check-fatf-assessment-watch.ts

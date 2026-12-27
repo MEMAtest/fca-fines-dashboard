@@ -8,7 +8,7 @@ const source = countryRiskSourceStatus("fatf-assessments", checkedAt);
 const recordCount = Object.keys(FATF_ASSESSMENT_RECORDS).length;
 
 if (
-  source.state !== "current" ||
+  (source.state !== "current" && !source.partlyCurrent) ||
   !source.retrievedAt ||
   !source.effectiveAt ||
   !source.sha256 ||
@@ -30,7 +30,9 @@ const report = {
   sha256: source.sha256,
   recordCount,
   message:
-    "FATF's protected consolidated-rating workbooks were unavailable; the last schema-validated evidence remains inside its 45-day freshness threshold.",
+    source.partlyCurrent
+      ? "FATF's consolidated-rating workbooks were unavailable and are past the 45-day threshold. Countries covered by the regional checks remain current; the rest are labelled out of date."
+      : "FATF's protected consolidated-rating workbooks were unavailable; the last schema-validated evidence remains inside its 45-day freshness threshold.",
 };
 
 writeFileSync(

@@ -7,13 +7,13 @@ describe("country-risk calibration report", () => {
     expect(report.methodologyVersion).toBe("3.2.0");
     expect(report.allCountries).toMatchObject({
       total: 214,
-      rankedEligible: 204,
-      completeRanked: 190,
+      rankedEligible: 205,
+      completeRanked: 191,
       provisionalCompositeRanked: 14,
-      indicativeProxyUnranked: 10,
+      indicativeProxyUnranked: 9,
     });
     expect(report.allCountries.sensitivity).toMatchObject({
-      onePillarRangeNotApplicable: 10,
+      onePillarRangeNotApplicable: 9,
       bandCrossingCount: 46,
       maxSpan: 0.7,
     });
@@ -22,7 +22,7 @@ describe("country-risk calibration report", () => {
       // One country crossed into each of the 0.2 and 0.3 bands when #221
       // refreshed the FATF ratings, and again at the Oct 2026 plenary delistings (BG, CD, CI, MC); the shape of the distribution is unchanged.
       // Scores set by a minimum (RU, MC) sit on a threshold by rule and are left out.
-      within0_1: 42,
+      within0_1: 43,
       within0_2: 67,
       within0_3: 94,
     });
