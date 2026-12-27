@@ -108,7 +108,8 @@ export function GuidanceSection({ m }: { m: HubModel }) {
               </Link>
             </div>
 
-          <CrimeExposureSection iso2={country.iso2} name={country.name} />
+          <CrimeExposureSection iso2={country.iso2} name={country.name}
+            context={m.countryRiskContext?.factors.find(item=>item.factor==="fraud-cybercrime")} />
 
           <ConflictSection iso2={country.iso2} name={country.name} />
 

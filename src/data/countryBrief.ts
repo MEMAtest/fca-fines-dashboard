@@ -77,8 +77,8 @@ export function countryBrief(view: CountryView, asOf = new Date()) {
       context += " The EU removed Nigeria from its high-risk list on 29 Jan 2026.";
       sources.push({ label: "EU decision", url: "https://eur-lex.europa.eu/eli/reg_del/2026/83/oj/eng" });
     }
-    context += " In June 2025, Nigeria’s securities regulator warned that CBEX was offering investment services without authorisation.";
-    checks = "For an investment firm, verify its permissions and identify who controls it. If an individual moves money for someone else, ask whose funds they are and why that account is being used.";
+    context += " In June 2025, Nigeria’s Securities and Exchange Commission warned that CBEX (Crypto Bridge Exchange) was not authorised to offer investment services.";
+    checks = "Identify who controls the business. If it offers investments, check its registration with Nigeria’s securities regulator. If a person is moving money for someone else, ask who owns the funds and why.";
     sources.push(
       { label: "FATF decision", url: "https://www.fatf-gafi.org/en/publications/Fatfgeneral/outcomes-FATF-plenary-october-2025.html" },
       { label: "SEC Nigeria warning", url: "https://sec.gov.ng/for-investors/keep-track-of-circulars/illegal-operator-alert-cbex-crypto-bridge-exchange-super-technology-st-technologies-international-ltd/" },
