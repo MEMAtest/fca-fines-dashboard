@@ -1,7 +1,7 @@
 /* RegActions Research: an ivory page, forest ink, italic serif headlines and hairline rules.
    Scoped to .rj so no other page changes. */
 .rj {
-  --rj-paper: #f8f5ee;
+  --rj-paper: var(--ra-canvas);
   --rj-ink: #16301f;
   --rj-text: #49555a;
   --rj-rule: #d6d3c6;
@@ -15,7 +15,7 @@
   font-size: 15px;
   line-height: 1.55;
 }
-.rj-wrap { max-width: 1480px; margin: 0 auto; padding: 28px 32px 72px; box-sizing: border-box; }
+.rj-wrap { max-width: 1480px; margin: 0 auto; padding: 44px 32px 72px; box-sizing: border-box; }
 .rj h1, .rj h2, .rj h3, .rj h4 { margin: 0; font-family: var(--rj-serif); font-style: italic; font-weight: 500; color: var(--rj-ink); letter-spacing: -.005em; }
 .rj h2 { font-size: 2rem; line-height: 1.15; }
 .rj a { color: var(--rj-ink); }
@@ -39,7 +39,7 @@
 .rj-section__head::after { content: ""; order: 1; flex: 1 1 60px; align-self: center; height: 1px; background: var(--rj-rule); }
 .rj-section__head p { order: 2; margin: 0; font-size: .875rem; color: var(--rj-text); }
 @media (max-width: 640px) {
-  .rj-wrap { padding: 20px 16px 48px; }
+  .rj-wrap { padding: 28px 16px 48px; }
   .rj h2 { font-size: 1.6rem; }
   .rj-section { margin-top: 40px; }
   .rj-section__head::after { display: none; }

@@ -4,7 +4,7 @@
   --rj-text: #49555a;
   --rj-rule: #d6d3c6;
   --rj-euc: #3f6b58;
-  --blog-bg: #f8f5ee;
+  --blog-bg: var(--ra-canvas);
   --blog-card-bg: #fdfbf6;
   --blog-text-primary: #24312a;
   --blog-text-secondary: #49555a;
@@ -12,7 +12,7 @@
   --blog-accent: #3f6b58;
   --blog-accent-dark: #16301f;
   --blog-accent-light: #e6eade;
-  background: #f8f5ee;
+  background: var(--ra-canvas);
 }
 .rj-article .blog-post-container { max-width: 808px; }
 .rj-article .blog-post-title { font: italic 500 clamp(2.1rem, 4.6vw, 3.25rem)/1.08 'Newsreader', 'IBM Plex Serif', Georgia, serif; letter-spacing: -.015em; color: var(--rj-ink); }

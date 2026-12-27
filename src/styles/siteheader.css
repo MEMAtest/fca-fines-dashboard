@@ -430,10 +430,16 @@
     display: none;
   }
 
+  /* With the nav row hidden nothing pushes these to the right edge. */
+  .site-header__actions { margin-left: auto; }
+
   .site-header__hamburger {
     display: flex;
     align-items: center;
     justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: -10px;
   }
 
   .site-header__mobile-overlay {
