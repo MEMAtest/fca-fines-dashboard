@@ -48,7 +48,7 @@ const COUNTRY_RISK_SOURCE_BASE: CountryRiskSourceStatus[] = [
     effectiveAt: FATF_LAST_PLENARY,
     retrievedAt: FATF_VERIFIED_AT,
     sha256: FATF_LIST_SHA256,
-    note: `The FATF black and grey lists were checked on ${FATF_VERIFIED_AT} against FinCEN's public post-plenary release (${FATF_VERIFIED_SOURCE_URL}); detected status changes fail closed until the versioned evidence snapshot is regenerated.`,
+    note: `The FATF black and grey lists are checked against FinCEN's public post-plenary release (${FATF_VERIFIED_SOURCE_URL}); detected status changes fail closed until the versioned evidence snapshot is regenerated.`,
   },
   {
     id: "fatf-assessments",

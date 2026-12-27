@@ -7,11 +7,11 @@ import type { NameIndex } from "../../src/data/askNames.js";
 import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { sectorSql } from "./sectorSql.js";
-import { enforcementFinesOnlyPredicate } from "./enforcementOutcomeSql.js";
+import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
 
 // Read-only, bounded answers. Never count a mention of the company in a summary.
 // Use the same public IDs for every breakdown and every evidence page.
-export function askQuery(query: Record<string, string>, index?: NameIndex) {
+export function askQuery(query: Record<string, string>, index?: NameIndex, fineIndex = false) {
   const p = parseAsk(query.ask);
   if (p.error) return null;
   const params: (string | string[] | number | number[])[] = [];
@@ -40,6 +40,8 @@ export function askQuery(query: Record<string, string>, index?: NameIndex) {
     );
   if (p.industries.length)
     rules.push(sectorSql + " = ANY(" + bind(p.industries) + "::text[])");
+  // TSB Bank of Lomira, Wisconsin is not the British TSB.
+  if (/^tsb\b/i.test(p.firm) && !p.codes.length && !p.countries.length) rules.push("regulator <> 'FDIC'");
   if (p.topics.length)
     rules.push("breach_categories ?| " + bind(p.topics.flatMap(topicLabels)) + "::text[]");
   let named = "";
@@ -76,15 +78,17 @@ export function askQuery(query: Record<string, string>, index?: NameIndex) {
   }
   const actions = query.askKind ? query.askKind === "actions" : p.allActions;
   if (!actions) {
+    // One firm has few records, so reading their wording beats fetching every answer.
+    const wording = fineIndex && !p.firm && !p.controlCodes.length ? FINE_WORDING_IDS_SQL : FINE_WORDING_SQL;
     // Match the annual FCA report, not related news or court sentences.
     const excluded = bind([...FCA_COURT_OUTCOME_SOURCE_PATHS]);
     rules.push(`(CASE WHEN regulator='FCA' THEN trusted_amount_gbp>0 AND requires_amount_review IS NOT TRUE
  AND rtrim(split_part(split_part(lower(coalesce(source_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  AND rtrim(split_part(split_part(lower(coalesce(notice_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  ELSE breach_categories ? 'MONETARY_PENALTY'
+ OR (regulator='SEC' AND trusted_amount_gbp>0 AND amount_quality='verified_override')
  OR (trusted_amount_gbp>0 AND summary ~* '(pays|paid|agreed to pay) (a )?[$£€][0-9.,]+ (million |billion |thousand )?penalty')
- OR (regulator='BaFin' AND summary ~* 'Geldbuß(en|e).{0,120}(Euro|EUR)')
- OR (concat_ws(' ',breach_type,breach_categories::text,summary) ~* 'fine|penalt|monetary.sanction|penalis|penaliz' AND coalesce(summary,'') !~* 'any fine (is|are) not|fine (is|was) not confirmed' AND ${enforcementFinesOnlyPredicate()}) END)`);
+ OR ${wording} END)`);
   }
   // Pick out the firm first: the wording checks for fines are slow over every record.
   let source = named ? `(SELECT * FROM public.all_regulatory_fines_trusted WHERE ${named} OFFSET 0) firm_records` : "public.all_regulatory_fines_trusted";
@@ -127,7 +131,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex) {
  ), cases AS MATERIALIZED (SELECT * FROM base WHERE NOT held ${p.minimum ? (p.atLeast ? "AND amount>=" : "AND amount>") + bind(p.minimum) : ""} ${p.maximum ? "AND amount<=" + bind(p.maximum) : ""})
  SELECT json_build_object('n',count(*),'priced',count(amount),'total',coalesce(sum(amount),0),
  'companyCount',${profile && scope === "verified" ? "(SELECT count(*) FROM cases WHERE lower(trim(firm))=ANY(" + bind(profile.company) + "::text[]))" : "NULL::int"},
- 'largest',(SELECT row_to_json(l) FROM (SELECT day,regulator,firm,amount,url FROM cases WHERE amount IS NOT NULL ORDER BY amount DESC,day DESC NULLS LAST,regulator,id LIMIT 1) l),
+ 'largest',(SELECT row_to_json(l) FROM (SELECT day,regulator,firm,amount,url FROM cases WHERE amount IS NOT NULL ORDER BY (firm ~* '^unnamed'),amount DESC,day DESC NULLS LAST,regulator,id LIMIT 1) l),
  'held',(SELECT count(*) FROM base WHERE held),
  'regulators',${buckets("regulator", 65)},'years',${buckets("year_issued::text", 100, "label DESC")},
  'names',${p.firm || query.askWant === "firms" ? buckets("max(firm)", p.firm ? 60 : 12, undefined, "lower(trim(firm))") : "'[]'::json"},

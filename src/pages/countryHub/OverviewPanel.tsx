@@ -10,6 +10,7 @@ import { bandFor } from "../../data/countryRiskScore.js";
 import { countryRiskV3BandLabel } from "../../data/countryRiskV3Presentation.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
+import { OnboardingBrief } from "./OnboardingBrief.js";
 import { RecentDevCard } from "./cards.js";
 import { ordinal } from "./shared.js";
 import type { HubModel } from "./model.js";
@@ -28,12 +29,14 @@ const ACTIVITIES = [
 export const activityAnchor = (activity: string) => `activity-${activity.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
 export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => void }) {
-  const { country, view, rank, publicExplanation, publishedScore, publishedBand, sourcesLastUpdated, nextPlenaryLabel, globalAverage, decision, sanctionsStatement, statusHeading, watchpointsAll, sources, riskV3 } = m;
+  const { country, view, rank, publicExplanation, publishedScore, publishedBand, nextPlenaryLabel, globalAverage, decision, sanctionsStatement, statusHeading, watchpointsAll, sources, riskV3 } = m;
   const missing = unscoredStatusLabel(country.iso2);
   return (
     <>
+      <OnboardingBrief view={view} />
+
       <div className="cp-top">
-        <section className="cp-answer" aria-label="Key answer">
+        <section className="cp-answer" aria-label="Risk score and context">
           <div className="cp-card cp-score">
             <div className="cp-title"><h2>Risk score</h2><InfoTip label="How to read the score">0 is lower risk and 10 is very high risk. The score covers financial crime and country risk, not individual customers.</InfoTip></div>
             <div className="cp-score__row">
@@ -94,7 +97,7 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
             <div>
               <div className="cp-title"><h2>Evidence quality</h2><InfoTip label="What evidence quality means">This says how complete and recent our sources are. It does not change the score.</InfoTip></div>
               <p><b>{publicExplanation.statusLabel}</b> · {publicExplanation.confidenceLabel}</p>
-              <p>Sources last updated {formatDate(sourcesLastUpdated)}. {nextPlenaryLabel}.</p>
+              <p>{nextPlenaryLabel}.</p>
             </div>
           </div>
         </div>

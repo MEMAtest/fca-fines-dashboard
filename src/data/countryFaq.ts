@@ -12,7 +12,7 @@
  */
 
 import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
-import { buildSanctionsStatement, sanctionsCheckedDate } from "./countrySanctionsStatement.js";
+import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
 import type { CountryView } from "./countryView.js";
 import { countryRiskV3BandLabel } from "./countryRiskV3Presentation.js";
 import { sanctionsTierLabel } from "./sanctionsStatus.js";
@@ -86,7 +86,6 @@ function sanctionsAnswer(view: CountryView): string {
     iso2: view.country.iso2,
     sanctions: view.sanctions,
     coverageComplete: view.sanctionsCoverageComplete,
-    checkedDate: sanctionsCheckedDate(),
   });
   const lead = stmt.state === "none" ? "No. " : stmt.state === "incomplete" ? "" : stmt.state === "comprehensive" ? "Yes. " : "Partly. ";
   return [lead + stmt.headline, stmt.domestic, stmt.screening].filter(Boolean).join(" ");

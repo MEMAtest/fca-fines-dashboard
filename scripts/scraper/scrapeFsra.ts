@@ -6,9 +6,9 @@ import {
   extractPdfTextFromUrl,
   fetchText,
   normalizeWhitespace,
-  parseLargestAmountFromText,
   legacyParseLargestAmountFromText,
   parseMonthNameDate,
+  parseScaledAmount,
 } from './lib/euFineHelpers.js';
 import { runScraper } from './lib/runScraper.js';
 
@@ -55,9 +55,22 @@ export function parseFsraHtml(html: string): FsraRow[] {
   return rows;
 }
 
-async function enrichFsraAmount(row: FsraRow) {
+/**
+ * The penalty the notice decides on. Notices also state client losses, figures
+ * before the settlement discount and earlier decisions, so the largest number
+ * in the text is usually not the penalty.
+ */
+export function parseFsraPenalty(text: string): { amount: number | null; currency: 'USD' | 'AED' } {
+  const match = normalizeWhitespace(text).match(
+    /(?:decided to|determined that it is proportionate and appropriate to)\b.{0,300}?penalty of (USD|US\$|\$|AED)\s?(\d[\d,]*(?:\.\d+)?)(?:\s*(million)\b)?/i,
+  );
+  if (!match) return { amount: null, currency: 'USD' };
+  return { amount: parseScaledAmount(match[2], match[3]), currency: match[1].toUpperCase() === 'AED' ? 'AED' : 'USD' };
+}
+
+async function enrichFsraAmount(row: FsraRow): Promise<{ amount: number | null; currency: 'USD' | 'AED'; legacy: number | null }> {
   if (!row.noticeUrl || !/penalty/i.test(row.title)) {
-    return { amount: null, legacy: null };
+    return { amount: null, currency: 'USD', legacy: null };
   }
 
   try {
@@ -68,11 +81,11 @@ async function enrichFsraAmount(row: FsraRow) {
       keywords: ['financial penalty', 'penalty', 'fine'],
     };
     return {
-      amount: parseLargestAmountFromText(pdfText, options),
+      ...parseFsraPenalty(pdfText),
       legacy: legacyParseLargestAmountFromText(pdfText, options),
     };
   } catch {
-    return { amount: null, legacy: null };
+    return { amount: null, currency: 'USD', legacy: null };
   }
 }
 
@@ -80,7 +93,7 @@ export async function buildFsraRecords(rows: FsraRow[]) {
   const records = [];
 
   for (const row of rows) {
-    const { amount, legacy } = await enrichFsraAmount(row);
+    const { amount, currency, legacy } = await enrichFsraAmount(row);
 
     records.push(
       buildEuFineRecord({
@@ -92,7 +105,8 @@ export async function buildFsraRecords(rows: FsraRow[]) {
         firmCategory: row.category || 'Firm or Individual',
         amount,
         legacyAmountIdentity: legacy,
-        currency: 'USD',
+        currency,
+        identityCurrency: 'USD',
         dateIssued: row.dateIssued,
         breachType: row.title,
         breachCategories: categorizeFsraTitle(row.title),

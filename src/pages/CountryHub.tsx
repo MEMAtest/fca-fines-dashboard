@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { countrySlug, getCountryBySlug } from "../data/countries.js";
 import { FATF_SOURCE_URL } from "../data/fatfStatus.js";
-import { buildCountryView, formatDate } from "../data/countryView.js";
+import { buildCountryHubView, formatDate } from "../data/countryView.js";
 
 import "../styles/premium.css";
 import "../styles/country-hub.css";
@@ -26,7 +26,7 @@ export function CountryHub() {
   const { slug } = useParams<{ slug: string }>();
   const country = slug ? getCountryBySlug(slug) : undefined;
   const view = useMemo(
-    () => (country ? buildCountryView(country) : undefined),
+    () => (country ? buildCountryHubView(country) : undefined),
     [country],
   );
   useSEO(country && view

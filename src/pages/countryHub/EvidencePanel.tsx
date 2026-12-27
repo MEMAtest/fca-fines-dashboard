@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { freshnessDates } from "../../data/countryRiskSurface.js";
 import { formatDate } from "../../data/countryView.js";
+import { getFatfAssessment } from "../../data/fatfAssessmentData.js";
 import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
-import { CalculationFoot } from "./CalculationFoot.js";
+import { CalculationTable } from "./CalculationFoot.js";
 import { PeersCard } from "./cards.js";
 import { ConflictSection } from "./ConflictSection.js";
 import { CrimeExposureSection } from "./CrimeExposureSection.js";
@@ -12,7 +13,8 @@ import { ordinal } from "./shared.js";
 import type { HubModel } from "./model.js";
 
 function Calculation({ m }: { m: HubModel }) {
-  const { view, publicExplanation } = m;
+  const { view, publicExplanation, country } = m;
+  const assessment = getFatfAssessment(country.iso2);
   return (
     <section className="cp-section" id="methodology">
       <h2>How this score was calculated</h2>
@@ -24,22 +26,20 @@ function Calculation({ m }: { m: HubModel }) {
           {publicExplanation.minimumNote && ` ${publicExplanation.minimumNote}`}
         </p>
         {publicExplanation.calculation ? (
-          <table className="cp-table">
-            <thead><tr><th scope="col">Pillar</th><th scope="col">Score</th><th scope="col">Weight</th><th scope="col">Adds</th></tr></thead>
-            <tbody>
-              {publicExplanation.calculation.rows.map((row) => (
-                <tr key={row.key}>
-                  <th scope="row">{row.label}</th>
-                  <td>{row.score.toFixed(1)}</td>
-                  <td>{row.weightPct}%</td>
-                  <td>{row.contribution.toFixed(1)}</td>
-                </tr>
-              ))}
-            </tbody>
-            <CalculationFoot calculation={publicExplanation.calculation} />
-          </table>
+          <CalculationTable className="cp-table" calculation={publicExplanation.calculation} pillars={view.riskV3.pillars} />
         ) : <p className="cp-warn">No headline score is published for this jurisdiction, so there is no calculation to show.</p>}
+        {view.riskV3.status !== "complete" && <p className="cp-warn">{publicExplanation.resultKindExplanation}</p>}
         {publicExplanation.missingInformation.map((message) => <p key={message} className="cp-warn">{message}</p>)}
+        <p>
+          The total is rounded to one decimal place. A technical update does not replace a review of how controls work
+          in practice. The rating is not a decision about a customer. Always check applicable restrictions separately.
+        </p>
+        {(assessment?.assessmentDate || assessment?.ratingsDate) && (
+          <p className="cp-note">
+            {assessment.assessmentDate && <>FATF effectiveness: {formatDate(assessment.assessmentDate)}. </>}
+            {assessment.ratingsDate && <>FATF ratings: {formatDate(assessment.ratingsDate)}.</>}
+          </p>
+        )}
         <p className="cp-note">
           World Bank {GOVERNANCE_VINTAGE} · FATF {formatDate(view.lastPlenary)}. Enforcement activity and the Corruption
           Perceptions Index are context only.
@@ -68,7 +68,7 @@ function PublicEvidence({ m }: { m: HubModel }) {
             {publicSurface.freshness.map((item) => (
               <li key={item.id}>
                 <b>{item.label}: </b>
-                {item.sourceState === "current" ? "Current" : item.sourceState === "stale" ? "Out of date" : item.underlyingDataEffectiveAt ? `Checked ${formatDate(item.underlyingDataEffectiveAt)}` : "Checked"}
+                {item.sourceState === "current" ? "Current" : item.sourceState === "stale" ? "Out of date" : item.sourceState === "review-required" ? "Under review" : "Not available"}
                 <span className="cp-note"> {freshnessDates(item).join(" · ")}</span>
               </li>
             ))}

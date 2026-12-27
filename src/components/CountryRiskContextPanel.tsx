@@ -30,7 +30,6 @@ function ContextCard({ item }: { item: CountryRiskContextEvidence }) {
         {item.source && (
           <a href={item.source.url} target="_blank" rel="noopener noreferrer">
             {item.source.provider} · {item.source.effectiveAt}
-            {item.source.retrievedAt && " · Accessed " + item.source.retrievedAt.slice(0, 10)}
           </a>
         )}
         <CountryRiskEvidencePopover
@@ -44,7 +43,6 @@ function ContextCard({ item }: { item: CountryRiskContextEvidence }) {
                   name: item.source.provider,
                   url: item.source.url,
                   effectiveAt: item.source.effectiveAt,
-                  checkedAt: item.source.retrievedAt,
                   note: item.limitation,
                 }
               : null
@@ -99,7 +97,7 @@ export function CountryRiskContextPanel({ context }: { context: CountryRiskConte
               </a>
               <p>
                 {row.provider}
-                {row.date && " · " + row.date} · Accessed {row.checked}. {row.limitation}
+                {row.date && " · " + row.date}. {row.limitation}
               </p>
             </div>
           ))}

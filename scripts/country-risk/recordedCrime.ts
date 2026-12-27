@@ -1,7 +1,8 @@
 // Eurostat permits commercial re-use with attribution only for certain
-// territories. Keep this extraction to EU and EFTA national series. No UK
-// regional figures, candidate-country assumptions or aggregate rows.
-const allowed = new Set("BE BG CZ DK DE EE IE EL ES FR HR IT CY LV LT LU HU MT NL AT PL PT RO SI SK FI SE IS LI NO CH".split(" "));
+// territories. EU, EFTA and five confirmed EU candidates with national data,
+// 27 Dec 2026. See https://ec.europa.eu/eurostat/help/copyright-notice .
+// Do not infer eligibility from a row's presence (e.g. Kosovo or UK regions).
+const allowed = new Set("BE BG CZ DK DE EE IE EL ES FR HR IT CY LV LT LU HU MT NL AT PL PT RO SI SK FI SE IS LI NO CH AL BA ME MK RS".split(" "));
 const categories = {
   fraud: ["ICCS0701", "Fraud"],
   laundering: ["ICCS07041", "Money laundering"],

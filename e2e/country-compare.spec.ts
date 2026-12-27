@@ -66,13 +66,14 @@ test.describe('Country page item-14 signals + height', () => {
     await page.screenshot({ path: '/tmp/d2_country_signals.png', fullPage: true });
   });
 
-  test('answers come first, and the guidance is open without clicking', async ({ page }) => {
+  test('onboarding comes first, and the guidance is open without an accordion', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const slug of ['united-states', 'lebanon']) {
       await page.goto(`/countries/${slug}`);
       const answers = page.getByRole('region', { name: 'Key answer' });
       await expect(answers).toBeInViewport({ ratio: 1 });
-      await expect(answers).toContainText('Recommended treatment');
+      await expect(answers).toContainText('What to check');
+      await expect(answers).not.toContainText('/ 10');
       await expect(page.locator('.cx-srcs')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Watch', exact: true })).toBeVisible();
       // One tab click away, then open: no accordion hides the guidance.

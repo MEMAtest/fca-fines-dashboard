@@ -140,6 +140,13 @@ export function AskRegActions() {
     for (const key of ["period", "kind", "scope", "p"]) if (params.has(key)) next.set(key, params.get(key)!);
     return next.toString();
   }
+  const warmed = useRef(false);
+  /** The first question after a quiet spell waits for the server to start, so start it early. */
+  function warmUp() {
+    if (warmed.current || q) return;
+    warmed.current = true;
+    void fetchJSON("/api/site/unified/search?askWarm=1").catch(() => undefined);
+  }
   async function submit(text: string, replace = false) {
     const asked = text.trim();
     if (/^(start over|reset|new question|clear all)[.!]?$/i.test(asked)) return reset();
@@ -267,6 +274,7 @@ export function AskRegActions() {
             aria-label="Ask RegActions"
             onFocus={(e) => {
               if (q === draft) e.currentTarget.select();
+              warmUp();
             }}
             placeholder={
               q ? "What about 2024?" : "Ask about a firm or regulator…"

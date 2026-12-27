@@ -218,3 +218,28 @@
 .cp-title { display: flex; align-items: center; }
 .cp-card--tint { background: var(--px-mint); }
 .cp-context h2 svg { flex: none; color: var(--ra-accent-text); }
+
+/* Onboarding brief, first on the overview */
+.cp-brief { display: grid; gap: 10px 24px; margin-bottom: 16px; }
+@media (min-width: 1024px) { .cp-brief { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.cp-page .cp-brief h2 { margin: 0 0 6px; }
+.cp-page .cp-brief p { margin: 0 0 8px; line-height: 1.5; }
+.cp-brief__side { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.cp-brief__check { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--px-mint); }
+.cp-brief__check svg { flex: none; margin-top: 3px; }
+.cp-brief__check--priority { background: #fbefd3; color: #5c3f04; }
+.cp-page .cp-brief__check p { margin: 0; font-size: .9rem; }
+.cp-brief__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: .84rem; }
+.cp-brief__links a { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; color: var(--ra-accent-text); }
+.cp-page .cp-brief .cp-note { margin: 0; }
+@media (max-width: 640px) {
+  .cp-page .cp-brief { padding: 12px 14px; gap: 6px; margin-bottom: 8px; }
+  .cp-page .cp-brief p { font-size: .9rem; line-height: 1.4; margin-bottom: 4px; }
+  .cp-brief__check { padding: 8px 10px; }
+  .cp-brief__links a { min-height: 44px; }
+}
+
+@media (max-width: 640px) {
+  .cp-page .cp-tabs { gap: 0; justify-content: space-between; }
+  .cp-page .cp-tabs button { padding-inline: 6px; }
+}

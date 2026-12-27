@@ -81,7 +81,7 @@ import {
 import { ENFORCEMENT_COVERED_ISO2 } from "../src/data/countryEnforcement.js";
 import { enforcementMethodologyCopy } from "../src/data/enforcementMethodologyCopy.js";
 import {
-  buildCountryView,
+  buildCountryHubView,
   buildCountryIndex,
   pageCountries,
   formatDate,
@@ -91,7 +91,8 @@ import {
 } from "../src/data/countryView.js";
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
 import { countrySeo, fatfListSeo, fcaSeo, regulatorSeo } from "../src/data/pageSeo.js";
-import { buildSanctionsStatement, sanctionsCheckedDate } from "../src/data/countrySanctionsStatement.js";
+import { countryBrief } from "../src/data/countryBrief.js";
+import { buildSanctionsStatement } from "../src/data/countrySanctionsStatement.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";
 import { isEuTaxListed } from "../src/data/euTaxList.js";
 import { getEgmontMember } from "../src/data/egmontMembership.js";
@@ -1352,9 +1353,10 @@ function renderCountryFatfBody(
   const { country, statusHeading, statusDetail, history, enforcement, sanctions, riskV3, publicSurface, breakdown, globalAverage, cpi, decision, enforcementAssessed, regulatory, regionalPeers, attribution } = view;
   const sanctionsOverlay = riskV3.overlays.sanctions;
   const sanctionsTier = sanctionsOverlay.highestTier;
-  const sanctionsCoverageComplete = sanctionsOverlay.coverageComplete;
+  const sanctionsCoverageComplete = view.sanctionsCoverageComplete;
   const scoreAvailable = riskV3.score !== null && riskV3.band !== null;
   const publicExplanation = buildCountryRiskV3PublicExplanation(riskV3);
+  const brief = countryBrief(view);
   const title = `${country.name} — Country Risk Report`;
   const pillarLis = publicExplanation.pillars
     .map((pillar) => `<li>${escapeHtml(`${pillar.label}: ${pillar.score === null ? "information unavailable" : `${pillar.score.toFixed(1)}/10`} — ${Math.round(pillar.appliedWeight * 100)}% of this score`)}</li>`)
@@ -1374,7 +1376,6 @@ function renderCountryFatfBody(
     iso2: country.iso2,
     sanctions,
     coverageComplete: sanctionsCoverageComplete,
-    checkedDate: sanctionsCheckedDate(),
   });
   const sanctionsGlance = [sanctionsStatement.headline, sanctionsStatement.domestic, sanctionsStatement.screening]
     .filter(Boolean)
@@ -1411,7 +1412,7 @@ function renderCountryFatfBody(
   const sanctionsAttributionHtml = sanctionsCoverageComplete
     ? `<ul>${attribution.sanctions.imposers
         .map((r) => `<li>${escapeHtml(`${r.imposer}: ${r.active ? `Yes (${r.tierLabel})` : "No"}`)}</li>`)
-        .join("")}</ul><p>No means ${escapeHtml(country.name)} is not under that body&#39;s country sanctions (checked ${escapeHtml(sanctionsStatement.checked)}).</p>`
+        .join("")}</ul><p>No means ${escapeHtml(country.name)} is not under that body&#39;s country sanctions.</p>`
     : `<p>International sanctions information is incomplete. Missing information is not treated as zero.</p>`;
   const attrHtml = `<h2>Source details</h2><h3>International sanctions by issuing body</h3>${sanctionsAttributionHtml}<h3>Government effectiveness and rule of law (World Bank ${escapeHtml(
     attribution.governance.vintage,
@@ -1617,11 +1618,11 @@ function renderCountryFatfBody(
   const faqHtml = renderCountryFaqBlock([...buildCountryFaqs(view), ...financeFaqItems]);
   return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">${escapeHtml(
     title,
-  )}</h1><div class="seo-doc__body">${introHtml}${treatmentHtml}${glanceHtml}${scoreHtml}${decisionHtml}<h2>FATF status: ${escapeHtml(
+  )}</h1><div class="seo-doc__body"><h2>What matters for onboarding</h2><p>${escapeHtml(brief.context)}</p><p><strong>What to check. </strong>${escapeHtml(brief.checks)}</p><p>${brief.verify ? "Verify sanctions" : "Sanctions"}: ${escapeHtml(brief.restriction)}</p><p>${brief.sources.map(s => `<a href="${escapeHtml(s.url)}">${escapeHtml(s.label)}</a>`).join(" · ")}</p><details><summary>View risk rating</summary>${scoreHtml}</details><details><summary>Full analysis and evidence</summary>${introHtml}${treatmentHtml}${glanceHtml}${decisionHtml}<h2>FATF status: ${escapeHtml(
     statusHeading,
   )}</h2><p>${escapeHtml(
     statusDetail,
-  )}</p>${sanctionsHtml}${attrHtml}${historyHtml}${enforcementHtml}${regulatoryHtml}${regulatorySignalHtml}${sectorHtml}${analysisHtml}${whatChangedHtml}${publicEvidenceHtml}${contextHtml}${peersHtml}${faqHtml}${sourcesHtml}</div></article></div></div>`;
+  )}</p>${sanctionsHtml}${attrHtml}${historyHtml}${enforcementHtml}${regulatoryHtml}${regulatorySignalHtml}${sectorHtml}${analysisHtml}${whatChangedHtml}${publicEvidenceHtml}${contextHtml}${peersHtml}${faqHtml}${sourcesHtml}</details></div></article></div></div>`;
 }
 
 /**
@@ -3560,7 +3561,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   for (const iso2 of countryPageIso2) {
     const country = getCountryByIso2(iso2);
     if (!country) continue;
-    const view = buildCountryView(country);
+    const view = buildCountryHubView(country);
     // Present + non-empty only — a missing/zero-action entry means NO fines
     // FAQ for this country, never a "largest fine: —" placeholder.
     const finesSummary = countryFinesSummaries.get(country.iso2.toUpperCase());
@@ -3578,7 +3579,6 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       iso2: country.iso2,
       sanctions: view.sanctions,
       coverageComplete: view.sanctionsCoverageComplete,
-      checkedDate: sanctionsCheckedDate(),
     });
     const { title, description } = countrySeo(view);
     const keywords = status

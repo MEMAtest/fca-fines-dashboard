@@ -1,5 +1,5 @@
 import { Info, Scale } from "lucide-react";
-import { BO_REGISTERS_REVIEWED, BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
+import { BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
 import { COUNTRY_RISK_V3_PILLAR_PLAIN } from "../../data/countryRiskV3Presentation.js";
 import { scoreRuleChangeFor } from "../../data/countryRiskMethodology.js";
 import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
@@ -100,7 +100,6 @@ export function DriversPanel({ m, go }: { m: HubModel; go: (anchor: string) => v
                             name: "World Bank Worldwide Governance Indicators (WGI)",
                             url: row.source,
                             effectiveAt: row.vintage,
-                            checkedAt: row.checkedAt,
                             confidence: riskV3.confidence,
                             note: `Published percentile ${row.percentile}/100; higher percentile means stronger governance.`,
                           }}
@@ -124,7 +123,6 @@ export function DriversPanel({ m, go }: { m: HubModel; go: (anchor: string) => v
               source: {
                 name: "Open Ownership register map",
                 url: BO_REGISTERS_SOURCE_URL,
-                checkedAt: BO_REGISTERS_REVIEWED,
                 note: "Register availability is context only and does not establish the accuracy or completeness of ownership information.",
               },
             })}

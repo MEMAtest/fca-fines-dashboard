@@ -122,7 +122,7 @@ export function AttrCard({ m }: { m: HubModel }) {
               </ul>
               <p className="cx-attr__note">
                 {view.sanctionsCoverageComplete
-                  ? `No means ${m.country.name} is not under that body's country sanctions (checked ${m.sanctionsStatement.checked}).`
+                  ? `No means ${m.country.name} is not under that body's country sanctions.`
                   : "International sanctions information is incomplete. Missing information is not treated as zero."}
               </p>
             </div>

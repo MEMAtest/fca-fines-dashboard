@@ -33,6 +33,9 @@ export function useProfileTabs(iso2: string | undefined) {
     if (!target) return;
     const panel = target.closest<HTMLElement>("[data-panel]")?.dataset.panel as ProfileTab | undefined;
     if (panel) openTab(panel);
+    for (let node: HTMLElement | null = target; node; node = node.parentElement) {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    }
     // Wait for the tab to show before scrolling to something inside it.
     window.setTimeout(() => target.scrollIntoView?.({ block: "start" }), 80);
   }, [openTab]);

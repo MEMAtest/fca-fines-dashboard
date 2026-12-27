@@ -223,13 +223,13 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
     ] },
     { title: "Source dates and limitations", rows: evidence.sources.map((source) => ({
       label: source.name,
-      text: `${source.state === "current" ? "Up to date" : `Out of date (${source.state}): check before relying on it`}. Evidence effective: ${stamp(source.effectiveAt)}. Last checked: ${stamp(source.retrievedAt)}. ${source.limitation}${source.sha256 ? ` Snapshot SHA-256: ${source.sha256}.` : ""}`,
+      text: `${source.state === "current" ? "Up to date" : `Out of date (${source.state}): check before relying on it`}. Evidence effective: ${stamp(source.effectiveAt)}. ${source.limitation}${source.sha256 ? ` Snapshot SHA-256: ${source.sha256}.` : ""}`,
       // Sanctions provenance is listed catalogue-by-catalogue below.
       url: source.id === "sanctions-regimes" ? undefined : source.sourceUrl,
     })) },
     { title: "Official sanctions catalogues", rows: evidence.catalogues.map((source) => ({
       label: source.label,
-      text: `Retained retrieval: ${source.retrievedAt}. Raw capture SHA-256: ${source.sha256}.`,
+      text: `Raw capture SHA-256: ${source.sha256}.`,
       url: source.url,
     })) },
     ...(evidence.programmes.length ? [{ title: "Retained legal instrument references", rows: evidence.programmes.map((programme) => ({
