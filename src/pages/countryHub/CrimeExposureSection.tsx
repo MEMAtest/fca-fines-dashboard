@@ -1,4 +1,5 @@
 import { ExternalLink, Info } from "lucide-react";
+import type { CountryRiskContextEvidence } from "../../data/countryRiskContext.js";
 import {
   CRIME_EXPOSURE_LIMITS,
   CRIME_EXPOSURE_RULE,
@@ -11,14 +12,14 @@ import {
 import "./crimeExposure.css";
 
 /** A separate rating, shown beside the country-risk score and never part of it. */
-export function CrimeExposureSection({ iso2, name }: { iso2: string; name: string }) {
+export function CrimeExposureSection({ iso2, name, context }: { iso2: string; name: string; context?: CountryRiskContextEvidence }) {
   const exposure = getCrimeExposure(iso2);
   return (
     <section className="cx-open" id="cx-sec-crime" aria-labelledby="crime-exposure-heading">
       <h2 className="cx-open__title" id="crime-exposure-heading">Crime exposure</h2>
       <div className="cx-card cx-crime">
         <div className="cx-crime__rating">
-          <span className={`cx-crime__pill cx-crime__pill--${exposure.level}`}>{exposure.label}</span>
+            <span className={`cx-crime__pill cx-crime__pill--${exposure.level}`}>{exposure.level==="not-rated" ? "No comparable rating" : exposure.label}</span>
           <p>{exposure.basis}</p>
         </div>
         <div className="cx-crime__facts">
@@ -26,9 +27,16 @@ export function CrimeExposureSection({ iso2, name }: { iso2: string; name: strin
             <ul aria-label={`Crime exposure facts for ${name}`}>
               {exposure.facts.map((fact) => <li key={fact}>{fact}</li>)}
             </ul>
-          ) : (
-            <p>It is also outside the FBI&rsquo;s top ten destinations for fraudulent wire payments.</p>
-          )}
+          ) : context?.source && context.value ? (
+            <>
+              <strong>{context.label}</strong>
+              <p>{context.value.label}</p>
+              <p><a href={context.source.url} target="_blank" rel="noopener noreferrer">
+                {context.source.provider} · {context.source.effectiveAt}
+              </a></p>
+              <p>{context.limitation}</p>
+            </>
+          ) : <p>There is no comparable fraud figure for {name} in these sources.</p>}
         </div>
         <p className="cx-crime__note">
           <Info size={12} aria-hidden="true" /> This is separate from the risk score and does not change it.

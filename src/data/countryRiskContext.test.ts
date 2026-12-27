@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { cafcReports, cafcSource } from "./cafcReports.js";
+import { fraudNotices } from "./fraudNotices.js";
+import { otherFraudAlerts } from "./otherFraudAlerts.js";
+import { getCrimeExposure } from "./crimeExposure.js";
 import { fatfSupplementFor } from "./fatfAssessmentSupplement.js";
 import { getFatfAssessment, FATF_ASSESSMENT_SOURCE } from "./fatfAssessmentData.js";
 import { buildCountryRiskEvidenceBundle, countryRiskEvidenceRows } from "./countryRiskEvidenceExport.js";
@@ -92,12 +96,37 @@ describe("country-risk contextual evidence", () => {
   it("carries the crime exposure rating, and never calls an unrated country low", () => {
     const factor = (iso2: string) => buildCountryRiskContext(iso2)!.factors.find((item) => item.factor === "fraud-cybercrime")!;
     expect(factor("GB")).toMatchObject({ availability: "available", scored: false, value: { raw: "high" } });
-    expect(factor("VA")).toMatchObject({ availability: "unavailable", value: null });
+    expect(factor("VA")).toMatchObject({ scored:false, value:{kind:"categorical",direction:"descriptive"} });
+    expect(factor("VA").value?.label).toContain("potential");
+    expect(factor("VA").source?.effectiveAt).toBe("2021-04");
     expect(factor("GU").value?.label).toContain("171 complaints");
     expect(factor("HK").value?.label).toContain("1,858 reported fraudulent wires");
     expect(factor("SZ").value?.label).toContain("26.6%");
     expect(factor("SZ").source?.licence).toBe("CC BY 4.0");
     expect(factor("SZ").limitation).toContain("not confirmed fraud");
+  });
+
+  it("keeps all 82 supplemental sources distinct from national ratings and carries them into country exports", () => {
+    const ids = [...Object.keys(cafcReports), ...Object.keys(fraudNotices), ...Object.keys(otherFraudAlerts)];
+    expect(ids).toHaveLength(82);
+    expect(new Set(ids).size).toBe(82);
+    for (const code of ids) {
+      const item = buildCountryRiskContext(code)!.factors.find(f=>f.factor==="fraud-cybercrime")!;
+      expect(item).toMatchObject({availability:"available",scored:false,value:{kind:"categorical",direction:"descriptive"}});
+      expect(item.source?.url).toMatch(/^https:\/\//);
+      expect(item.source?.effectiveAt).toBeTruthy();
+      expect(getCrimeExposure(code).level).toBe("not-rated");
+      if(cafcReports[code]) {
+        expect(item.source?.licence).toBe(cafcSource.licence);
+        expect(item.limitation).toContain("does not establish");
+      } else {
+        expect(item.source?.provider).toBe((fraudNotices[code]??otherFraudAlerts[code])[0]);
+        expect(item.limitation).toContain("not a national fraud rate");
+      }
+      const exported = countryRiskEvidenceRows(buildCountryRiskEvidenceBundle(code)!)
+        .find(row=>row.key==="fraud-cybercrime" && row.section==="country-context");
+      expect(exported).toMatchObject({sourceUrl:item.source!.url, scored:"false"});
+    }
   });
 
   it("returns null for unknown jurisdictions", () => {
