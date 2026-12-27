@@ -40,6 +40,8 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
     );
   if (p.industries.length)
     rules.push(sectorSql + " = ANY(" + bind(p.industries) + "::text[])");
+  // TSB Bank of Lomira, Wisconsin is not the British TSB.
+  if (/^tsb\b/i.test(p.firm) && !p.codes.length && !p.countries.length) rules.push("regulator <> 'FDIC'");
   if (p.topics.length)
     rules.push("breach_categories ?| " + bind(p.topics.flatMap(topicLabels)) + "::text[]");
   let named = "";
@@ -84,6 +86,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  AND rtrim(split_part(split_part(lower(coalesce(source_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  AND rtrim(split_part(split_part(lower(coalesce(notice_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  ELSE breach_categories ? 'MONETARY_PENALTY'
+ OR (regulator='SEC' AND trusted_amount_gbp>0 AND amount_quality='verified_override')
  OR (trusted_amount_gbp>0 AND summary ~* '(pays|paid|agreed to pay) (a )?[$£€][0-9.,]+ (million |billion |thousand )?penalty')
  OR ${wording} END)`);
   }
@@ -128,7 +131,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  ), cases AS MATERIALIZED (SELECT * FROM base WHERE NOT held ${p.minimum ? (p.atLeast ? "AND amount>=" : "AND amount>") + bind(p.minimum) : ""} ${p.maximum ? "AND amount<=" + bind(p.maximum) : ""})
  SELECT json_build_object('n',count(*),'priced',count(amount),'total',coalesce(sum(amount),0),
  'companyCount',${profile && scope === "verified" ? "(SELECT count(*) FROM cases WHERE lower(trim(firm))=ANY(" + bind(profile.company) + "::text[]))" : "NULL::int"},
- 'largest',(SELECT row_to_json(l) FROM (SELECT day,regulator,firm,amount,url FROM cases WHERE amount IS NOT NULL ORDER BY amount DESC,day DESC NULLS LAST,regulator,id LIMIT 1) l),
+ 'largest',(SELECT row_to_json(l) FROM (SELECT day,regulator,firm,amount,url FROM cases WHERE amount IS NOT NULL ORDER BY (firm ~* '^unnamed'),amount DESC,day DESC NULLS LAST,regulator,id LIMIT 1) l),
  'held',(SELECT count(*) FROM base WHERE held),
  'regulators',${buckets("regulator", 65)},'years',${buckets("year_issued::text", 100, "label DESC")},
  'names',${p.firm || query.askWant === "firms" ? buckets("max(firm)", p.firm ? 60 : 12, undefined, "lower(trim(firm))") : "'[]'::json"},

@@ -8,7 +8,11 @@ const branches = Object.entries(aliases).map(([group, labels]) =>
     "WHEN " + quote(label) + " THEN " + quote(group)
   ).join(" ")
 ).join(" ");
-export const sectorSql = `CASE LOWER(TRIM(COALESCE(CASE WHEN regulator = 'BDI' AND firm_category = 'Credit Institution' THEN 'Unclassified' ELSE firm_category END, '')))
+// Many large banks were recorded without a sector. A name that says it is a bank
+// settles it, unless the same name says it is a broker, insurer or individual.
+// No question marks here: saved alerts replace the first one with a parameter.
+const namedBank = `COALESCE(TRIM(firm_category),'') = '' AND firm_individual ~* '\\y(bank|bancorp|banco|banque|banca|building society|ubs ag)\\y' AND firm_individual !~* '\\y(securities|investment|investments|insurance|employee|director)\\y'`;
+export const sectorSql = `CASE WHEN ${namedBank} THEN 'Banking' ELSE CASE LOWER(TRIM(COALESCE(CASE WHEN regulator = 'BDI' AND firm_category = 'Credit Institution' THEN 'Unclassified' ELSE firm_category END, '')))
   WHEN '' THEN '${UNKNOWN_SECTOR}' WHEN 'n/a' THEN '${UNKNOWN_SECTOR}'
   WHEN 'sector not recorded' THEN '${UNKNOWN_SECTOR}'
-  ${branches} ELSE '${UNCLASSIFIED}' END`;
+  ${branches} ELSE '${UNCLASSIFIED}' END END`;
