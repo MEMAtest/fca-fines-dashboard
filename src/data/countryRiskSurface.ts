@@ -1,4 +1,6 @@
-import { fatfSupplementFor } from "./fatfAssessmentSupplement.js";
+import { regionalCheckFor } from "./fatfRegionalChecks.js";
+import { fatfAssessmentStateFor } from "./countryRiskSources.js";
+import { fatfReratingFor, fatfSupplementFor } from "./fatfAssessmentSupplement.js";
 import {
   FATF_ASSESSMENT_EFFECTIVE_AT,
   FATF_ASSESSMENT_RETRIEVED_AT,
@@ -238,7 +240,7 @@ function freshnessFor(iso2: string, asOf: Date): CountryRiskFreshnessItem[] {
   const source = (id: "fatf-lists" | "fatf-assessments" | "world-bank-wgi" | "sanctions-regimes") =>
     sources.find((item) => item.id === id)!;
   const assessment = getFatfAssessment(iso2);
-  const report = fatfSupplementFor(assessment);
+  const report = fatfReratingFor(assessment) ?? fatfSupplementFor(assessment);
   const fatfLists = source("fatf-lists");
   const fatfAssessments = source("fatf-assessments");
   const governance = source("world-bank-wgi");
@@ -262,8 +264,8 @@ function freshnessFor(iso2: string, asOf: Date): CountryRiskFreshnessItem[] {
       assessmentDate: assessment?.assessmentDate ?? null,
       ratingsDate: assessment?.ratingsDate ?? null,
       retrievedAt: report?.addedAt ?? FATF_ASSESSMENT_RETRIEVED_AT,
-      verifiedAt: report?.addedAt ?? fatfAssessments.retrievedAt,
-      sourceState: fatfAssessments.state,
+      verifiedAt: regionalCheckFor(iso2, asOf) ?? report?.addedAt ?? fatfAssessments.retrievedAt,
+      sourceState: fatfAssessmentStateFor(iso2, asOf),
       sourceUrl: report?.sourceUrl ?? FATF_ASSESSMENT_SOURCE,
     },
     {

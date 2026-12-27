@@ -144,9 +144,11 @@ export function assessCountryRiskSourceHealth(input: {
     if (source.state !== "current") {
       issues.push({
         sourceId: source.id,
-        severity: "critical",
+        severity: source.partlyCurrent ? "warning" : "critical",
         code: "declared-source-unhealthy",
-        message: `${source.name} is ${source.state}; scored sources must be current.`,
+        message: source.partlyCurrent
+          ? `${source.name} is ${source.state}; only countries covered by the weekly regional checks are current.`
+          : `${source.name} is ${source.state}; scored sources must be current.`,
       });
     }
   }
@@ -196,7 +198,7 @@ export function assessCountryRiskSourceHealth(input: {
     } else if ((asOfTime - retrievedAt) / 86_400_000 > rule.maximumAgeDays) {
       issues.push({
         sourceId: rule.id,
-        severity: "critical",
+        severity: input.declaredSources.some((source) => source.id === rule.id && source.partlyCurrent) ? "warning" : "critical",
         code: "operational-run-stale",
         message: `${rule.id} is older than its ${rule.maximumAgeDays}-day operational threshold.`,
       });

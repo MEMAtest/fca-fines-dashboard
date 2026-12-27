@@ -394,20 +394,20 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "BI": {
-    "summary": "Burundi is underpinned by the highest corruption risk in this set and severe accountability deficits, with no FATF listing or sanctions applied.",
+    "summary": "Burundi has very weak governance and scored low on every effectiveness outcome in its 2026 anti-money-laundering evaluation, with no FATF listing.",
     "whyItMatters": [
-      "Governance is severely weak across all four domains, and no FATF or sanctions overlay applies to the profile.",
-      "Corruption (WGI) is the most severe domain at a severe level, carrying a 35% weighting and representing a critical financial crime vulnerability.",
-      "Voice and accountability and rule of law compound the governance weakness picture.",
-      "The CPI reading places Burundi among the least transparent jurisdictions globally."
+      "The 2026 evaluation by ESAAMLG rated Burundi low on all eleven effectiveness outcomes.",
+      "It was rated non-compliant or partially compliant on most of the FATF Recommendations, including customer due diligence and asset confiscation.",
+      "Corruption and accountability are severely weak in the World Bank indicators.",
+      "The Corruption Perceptions Index places Burundi among the least transparent countries in the world."
     ],
-    "analysis": "Burundi's profile reflects a severely weak governance environment across all four domains, with no FATF or sanctions overlay. The most critical domain is corruption at a severe level (35% weight), which is among the highest readings in this batch. Rule of law and institutions (40% weight) represents the primary structural driver. Voice and accountability and political stability add further risk. The CPI reading is exceptionally low and signals very high corruption risk in the real economy.",
-    "outlook": "Burundi's risk trajectory is concerning. The combination of very low CPI performance and high governance risk scores across all domains suggests limited institutional capacity to address financial crime vulnerabilities. The absence of a FATF listing does not diminish the inherent AML/CFT risk indicated by the governance and transparency data. Medium-term improvement would require fundamental institutional reform.",
+    "analysis": "Burundi's profile combines severely weak governance with the results of its 2026 evaluation. Assessors found one money laundering case in the period, no terrorist financing investigations, limited supervision of banks and very early supervision of non-financial businesses. Company ownership information is incomplete. Asset recovery is at an early stage. Burundi is not on a FATF list.",
+    "outlook": "Burundi has been placed in enhanced follow-up, so it must report progress to ESAAMLG. Improvement depends on the supervision, investigation and ownership gaps in the evaluation being closed, and on wider institutional reform.",
     "keyWatchpoints": [
-      "Corruption control, given the CPI reading and a WGI corruption severe risk rating.",
-      "Any FATF engagement or listing decision, given the severity of underlying governance weaknesses.",
-      "Rule-of-law developments, which at an elevated level and 40% weighting are the primary governance driver.",
-      "Political stability trends at an elevated level, which could deteriorate further and impair institutional function."
+      "Progress in ESAAMLG follow-up reports against the 2026 evaluation.",
+      "Any FATF review or listing decision, given the evaluation results.",
+      "Whether a supervisor is appointed for virtual asset businesses.",
+      "Corruption control and political stability."
     ]
   },
   "BJ": {

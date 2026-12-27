@@ -153,7 +153,7 @@ export function RailSection({ m }: { m: HubModel }) {
                 {publicSurface.freshness.map((item) => (
                   <li key={item.id}>
                     <span>{item.label}</span>
-                    <strong>{item.sourceState === "current" ? "Current" : item.underlyingDataEffectiveAt ? `Checked ${formatDate(item.underlyingDataEffectiveAt)}` : "Checked"}</strong>
+                    <strong>{item.sourceState === "current" ? "Current" : item.sourceState === "stale" ? "Out of date" : item.underlyingDataEffectiveAt ? `Checked ${formatDate(item.underlyingDataEffectiveAt)}` : "Checked"}</strong>
                     <small>
                       {freshnessDates(item).join(" · ")}
                     </small>

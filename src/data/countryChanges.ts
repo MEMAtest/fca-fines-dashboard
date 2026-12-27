@@ -11,7 +11,7 @@
  * `/countries/changes` page and the `changes.xml` RSS feed render.
  */
 
-import { FATF_ASSESSMENT_SUPPLEMENT } from "./fatfAssessmentSupplement.js";
+import { FATF_ASSESSMENT_SUPPLEMENT, FATF_RERATINGS } from "./fatfAssessmentSupplement.js";
 import {
   getCountryByIso2,
   countrySlug,
@@ -129,8 +129,23 @@ function fatfEvents(): ChangeEvent[] {
   });
 }
 
+const monthName = (date: string) => new Date(`${date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
 /** New FATF evaluations we picked up from the report before FATF updated its workbook. */
 function evaluationEvents(): ChangeEvent[] {
+  const reratings = FATF_RERATINGS.map((entry): ChangeEvent => {
+    const name = countryName(entry.iso2);
+    const recommendations = Object.keys(entry.reratings).map((key) => key.slice(1));
+    return {
+      date: entry.addedAt,
+      iso2: entry.iso2,
+      scope: "country",
+      kind: "evaluation",
+      title: `${name}: improved FATF ratings now used in our score`,
+      detail: `A follow-up report published in ${monthName(entry.publishedAt)} raised its ratings on Recommendations ${new Intl.ListFormat("en-GB").format(recommendations)}.`,
+      href: countryHref(entry.iso2),
+    };
+  });
   return FATF_ASSESSMENT_SUPPLEMENT.map(({ record, publishedAt, addedAt }): ChangeEvent => {
     const name = countryName(record.iso2);
     const published = new Date(`${publishedAt}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -144,10 +159,10 @@ function evaluationEvents(): ChangeEvent[] {
       scope: "country",
       kind: "evaluation",
       title: `${name}: new FATF evaluation now used in our score`,
-      detail: `In the report published on ${published}, FATF rated ${good} of 11 effectiveness outcomes high or substantial and ${low} low.`,
+      detail: `In the report published on ${published}, assessors rated ${good} of 11 effectiveness outcomes high or substantial and ${low} low.`,
       href: countryHref(record.iso2),
     };
-  });
+  }).concat(reratings);
 }
 
 // ── Sanctions snapshot promotion ─────────────────────────────────────────────

@@ -11,7 +11,7 @@ import {
   type ApprovedSanctionsCoverageCell,
 } from "./sanctionsApprovedData.js";
 import type { CountrySanctions, SanctionsTier } from "./sanctionsStatus.js";
-import { countryRiskSourceStatus, type CountryRiskSourceState } from "./countryRiskSources.js";
+import { countryRiskSourceStatus, fatfAssessmentStateFor, type CountryRiskSourceState } from "./countryRiskSources.js";
 import { bandFor, type RiskBand } from "./countryRiskScore.js";
 
 /**
@@ -447,7 +447,7 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   const assessment = supplied.assessment ?? getFatfAssessment(code);
   const governance = supplied.governance ?? getGovernanceDimensions(code);
   const sanctions = supplied.sanctions ?? getApprovedSanctions(code);
-  const assessmentState = supplied.sourceStates?.aml ?? countryRiskSourceStatus("fatf-assessments", asOf).state;
+  const assessmentState = supplied.sourceStates?.aml ?? fatfAssessmentStateFor(code, asOf);
   const fatfListState = supplied.sourceStates?.fatfLists ?? countryRiskSourceStatus("fatf-lists", asOf).state;
   const governanceState = supplied.sourceStates?.governance ?? countryRiskSourceStatus("world-bank-wgi", asOf).state;
   const sanctionsState = supplied.sourceStates?.sanctions ?? countryRiskSourceStatus("sanctions-regimes", asOf).state;

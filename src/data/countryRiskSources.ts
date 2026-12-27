@@ -1,4 +1,5 @@
-import { FATF_ASSESSMENT_SUPPLEMENT } from "./fatfAssessmentSupplement.js";
+import { FATF_RATINGS_MAXIMUM_AGE_DAYS, regionalCheckFor, regionalChecksRunning } from "./fatfRegionalChecks.js";
+import { FATF_ASSESSMENT_SUPPLEMENT, FATF_RERATINGS } from "./fatfAssessmentSupplement.js";
 import { CPI_SOURCE, CPI_YEAR } from "./cpiData.js";
 import { FATF_LAST_PLENARY, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT, FATF_VERIFIED_SOURCE_URL, FATF_NEXT_PLENARY_START } from "./fatfStatus.js";
 import {
@@ -17,7 +18,11 @@ import {
 
 export type CountryRiskSourceState = "current" | "stale" | "review-required" | "unavailable";
 
+const listNames = (names: string[]) => new Intl.ListFormat("en-GB").format(names);
+
 export interface CountryRiskSourceStatus {
+  /** Out of date as a whole, but still checked weekly for some countries. */
+  partlyCurrent?: boolean;
   id: "fatf-lists" | "fatf-assessments" | "world-bank-wgi" | "sanctions-regimes" | "transparency-cpi";
   name: string;
   sourceUrl: string;
@@ -56,7 +61,7 @@ const COUNTRY_RISK_SOURCE_BASE: CountryRiskSourceStatus[] = [
     retrievedAt: FATF_ASSESSMENT_RETRIEVED_AT,
     sha256: FATF_ASSESSMENT_SHA256,
     note: FATF_ASSESSMENT_RETRIEVED_AT
-      ? `Official 2013 and 2022 methodology workbooks passed schema and coverage validation. Newer evaluations of ${FATF_ASSESSMENT_SUPPLEMENT.map(({ record }) => record.country).join(" and ")} are taken from the published reports until the workbooks include them.`
+      ? `Official 2013 and 2022 methodology workbooks passed schema and coverage validation. Newer evaluations of ${listNames(FATF_ASSESSMENT_SUPPLEMENT.map(({ record }) => record.country))}, and upgraded ratings for ${listNames(FATF_RERATINGS.map(({ country }) => country))}, are taken from the published reports until the workbooks include them.`
       : "Official binary download is challenge-protected; an approved workbook must be supplied to the fail-closed importer.",
   },
   {
@@ -103,7 +108,7 @@ const COUNTRY_RISK_SOURCE_BASE: CountryRiskSourceStatus[] = [
 
 const MAX_AGE_DAYS: Partial<Record<CountryRiskSourceStatus["id"], number>> = {
   "fatf-lists": 14,
-  "fatf-assessments": 45,
+  "fatf-assessments": FATF_RATINGS_MAXIMUM_AGE_DAYS,
   "world-bank-wgi": 400,
   // Structural discovery runs daily, while a content-addressed score snapshot
   // is regenerated weekly when the four catalogues remain stable.
@@ -138,6 +143,7 @@ export function countryRiskSourcesAsOf(asOf: Date): CountryRiskSourceStatus[] {
       return {
         ...source,
         state: "stale" as const,
+        ...(source.id === "fatf-assessments" && regionalChecksRunning(asOf) ? { partlyCurrent: true } : {}),
         note: `${source.note} Freshness warning: last retrieval is outside the ${maximumAge}-day operational threshold.`,
       };
     }
@@ -183,4 +189,14 @@ export function countryRiskSourceStatus(id: CountryRiskSourceStatus["id"], asOf 
   const source = countryRiskSourcesAsOf(asOf).find((item) => item.id === id);
   if (!source) throw new Error(`Unknown country-risk source: ${id}`);
   return source;
+}
+
+/**
+ * FATF ratings state for one country. When the workbook is out of date, a
+ * country stays current only if every body that publishes its reports was
+ * checked recently and had nothing new.
+ */
+export function fatfAssessmentStateFor(iso2: string, asOf = new Date()): CountryRiskSourceState {
+  const { state } = countryRiskSourceStatus("fatf-assessments", asOf);
+  return state === "stale" && regionalCheckFor(iso2, asOf) ? "current" : state;
 }

@@ -1,19 +1,31 @@
 import type { FatfAssessmentRecord } from "./fatfAssessmentData.js";
 
 /**
- * Evaluations published after FATF last updated its ratings workbook, copied
- * from the ratings table in the report itself. The ingest uses an entry only
- * until the workbook carries an evaluation at least as recent, so entries here
- * retire themselves.
+ * Evaluations and follow-up reports published after FATF last updated its
+ * ratings workbook, copied from the reports themselves. FATF's own site refuses
+ * automated reading, so these come from the regional bodies that publish the
+ * same reports openly. The ingest uses an entry only until the workbook carries
+ * ratings at least as recent, so entries here retire themselves.
  */
-export interface FatfAssessmentSupplementEntry {
-  record: FatfAssessmentRecord;
+interface SupplementSource {
   sourceUrl: string;
   sourcePage: number;
   publishedAt: string;
   /** When our scores started using it. */
   addedAt: string;
   sha256: string;
+}
+
+export interface FatfAssessmentSupplementEntry extends SupplementSource {
+  record: FatfAssessmentRecord;
+}
+
+/** A follow-up report. Only the ratings the report itself changed are listed. */
+export interface FatfReratingEntry extends SupplementSource {
+  iso2: string;
+  country: string;
+  ratingsDate: string;
+  reratings: FatfAssessmentRecord["technicalCompliance"];
 }
 
 export const FATF_ASSESSMENT_SUPPLEMENT: readonly FatfAssessmentSupplementEntry[] = [
@@ -55,9 +67,73 @@ export const FATF_ASSESSMENT_SUPPLEMENT: readonly FatfAssessmentSupplementEntry[
       assessmentDate: "2026-12",
     },
   },
+  {
+    // ESAAMLG Mutual Evaluation Report of Burundi, adopted 2026. Recommendation 25 is not applicable.
+    sourceUrl: "https://www.esaamlg.org/reports/MER%20of%20Burundi-%20September%202026.pdf",
+    sourcePage: 6,
+    publishedAt: "2026-12-11",
+    addedAt: "2026-12-27",
+    sha256: "14f45d88de0b522c49b9d28da9113ba1cbd31d9c44f0bce810051e97c9d63680",
+    record: {
+      iso2: "BI", country: "Burundi", methodology: "2022", ratingsDate: "2026-09",
+      effectiveness: { IO1: "LE", IO2: "LE", IO3: "LE", IO4: "LE", IO5: "LE", IO6: "LE", IO7: "LE", IO8: "LE", IO9: "LE", IO10: "LE", IO11: "LE" },
+      technicalCompliance: {
+        R1: "PC", R2: "PC", R3: "C", R4: "NC", R5: "PC", R6: "PC", R7: "PC", R8: "NC", R9: "C", R10: "NC",
+        R11: "LC", R12: "PC", R13: "PC", R14: "PC", R15: "NC", R16: "NC", R17: "PC", R18: "PC", R19: "PC", R20: "PC",
+        R21: "C", R22: "PC", R23: "PC", R24: "PC", R26: "PC", R27: "PC", R28: "PC", R29: "LC", R30: "LC",
+        R31: "PC", R32: "NC", R33: "NC", R34: "PC", R35: "PC", R36: "PC", R37: "PC", R38: "NC", R39: "PC", R40: "NC",
+      },
+      technicalNotApplicable: ["R25"],
+      assessmentDate: "2026-09",
+    },
+  },
 ];
 
-/** The report a published record came from, or undefined when it came from the workbook. */
+export const FATF_RERATINGS: readonly FatfReratingEntry[] = [
+  {
+    iso2: "AI", country: "Anguilla", ratingsDate: "2026-11",
+    reratings: { R22: "C", R23: "C", R28: "C" },
+    sourceUrl: "https://cfatf-gafic.org/anguilla-2nd-enhanced-follow-up-report-technical-compliance-re-rating/",
+    sourcePage: 7, publishedAt: "2026-11-11", addedAt: "2026-12-27",
+    sha256: "a6ccdcf92f3cd58eb554201b1df85915ac39cb0b507097e6c2db01c040962a2a",
+  },
+  {
+    iso2: "SZ", country: "Eswatini", ratingsDate: "2026-09",
+    reratings: { R5: "LC", R28: "LC", R37: "LC", R39: "LC" },
+    sourceUrl: "https://www.esaamlg.org/reports/Eswatini%20FUR-September%202026.pdf",
+    sourcePage: 17, publishedAt: "2026-12-11", addedAt: "2026-12-27",
+    sha256: "0d532fdafab846e4805512e84de52f4f983e8ce20b8054c74ea0393096b0bd83",
+  },
+  {
+    iso2: "KN", country: "St Kitts and Nevis", ratingsDate: "2026-11",
+    reratings: { R7: "LC", R15: "LC", R28: "C" },
+    sourceUrl: "https://cfatf-gafic.org/download/st-kitts-nevis-5th-enhanced-follow-up-report-technical-compliance-re-rating/",
+    sourcePage: 17, publishedAt: "2026-11-18", addedAt: "2026-12-27",
+    sha256: "91ee46eee52ac14fd971244230ddd3da45afaa821c1742a7d3604fb5ac8a37b8",
+  },
+  {
+    iso2: "SL", country: "Sierra Leone", ratingsDate: "2026-05",
+    reratings: { R19: "LC", R34: "LC" },
+    sourceUrl: "https://www.giaba.org/mutualevaluation/3758__sierra-leone-(2026):-6th-enhanced-follow-up-report.html",
+    sourcePage: 12, publishedAt: "2026-12", addedAt: "2026-12-27",
+    sha256: "0737d23b5bac04c0eb7f5dce69accfc75fb02b605146c0e06e1ae8e116e1b116",
+  },
+  {
+    // Its summary table prints R16 as LC, but the 2023 follow-up report raised R16 to C, as FATF records.
+    iso2: "ZM", country: "Zambia", ratingsDate: "2026-09",
+    reratings: { R24: "LC", R26: "C", R28: "LC" },
+    sourceUrl: "https://www.esaamlg.org/reports/Zambia%20FUR-%20September%202026.pdf",
+    sourcePage: 22, publishedAt: "2026-12-11", addedAt: "2026-12-27",
+    sha256: "0b9630ed816d4cf7a4d7d27d293e784f5f2d3db0c70f36fba8c76f0897729c7f",
+  },
+];
+
+/** The follow-up report behind a record's latest re-ratings. It holds no effectiveness grades. */
+export function fatfReratingFor(published: FatfAssessmentRecord | undefined): FatfReratingEntry | undefined {
+  return FATF_RERATINGS.find((entry) => entry.iso2 === published?.iso2 && entry.ratingsDate === published.ratingsDate);
+}
+
+/** The evaluation report a whole record came from, or undefined when it came from the workbook. */
 export function fatfSupplementFor(published: FatfAssessmentRecord | undefined): FatfAssessmentSupplementEntry | undefined {
   return FATF_ASSESSMENT_SUPPLEMENT.find(({ record }) => record.iso2 === published?.iso2
     && record.methodology === published.methodology
@@ -65,7 +141,7 @@ export function fatfSupplementFor(published: FatfAssessmentRecord | undefined): 
     && record.ratingsDate === published.ratingsDate);
 }
 
-/** Replace a workbook record only when the supplement's evaluation is newer. */
+/** Replace or update a workbook record only when the supplement is newer. */
 export function applyFatfSupplement(records: Map<string, FatfAssessmentRecord>): Map<string, FatfAssessmentRecord> {
   const merged = new Map(records);
   for (const { record } of FATF_ASSESSMENT_SUPPLEMENT) {
@@ -73,6 +149,11 @@ export function applyFatfSupplement(records: Map<string, FatfAssessmentRecord>):
     const isNewer = !current || current.methodology < record.methodology
       || (current.methodology === record.methodology && (current.assessmentDate ?? "") < (record.assessmentDate ?? ""));
     if (isNewer) merged.set(record.iso2, record);
+  }
+  for (const { iso2, ratingsDate, reratings } of FATF_RERATINGS) {
+    const current = merged.get(iso2);
+    if (!current || (current.ratingsDate ?? "") >= ratingsDate) continue;
+    merged.set(iso2, { ...current, ratingsDate, technicalCompliance: { ...current.technicalCompliance, ...reratings } });
   }
   return merged;
 }

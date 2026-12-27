@@ -1601,7 +1601,7 @@ function renderCountryFatfBody(
   )}</strong>. ${escapeHtml(publicSurface.fatfAction.explanation)}</p><h3>Contextual signals (not scored)</h3><ul>${publicSurface.contextualSignals
     .map((signal) => `<li>${escapeHtml(`${signal.label}: ${signal.value} (${signal.state}, as of ${signal.effectiveAt ?? "not available"})`)}</li>`)
     .join("")}</ul><h3>Evidence freshness</h3><ul>${publicSurface.freshness
-    .map((item) => `<li>${escapeHtml(`${item.label}: ${item.sourceState === "current" ? "current" : "checked"}; ${freshnessDates(item).join("; ")}`)}</li>`)
+    .map((item) => `<li>${escapeHtml(`${item.label}: ${item.sourceState === "current" ? "current" : item.sourceState === "stale" ? "out of date" : "checked"}; ${freshnessDates(item).join("; ")}`)}</li>`)
     .join("")}</ul><p>${escapeHtml(publicSurface.note)}</p><p><a href="/developers#access">Register for country-risk evidence exports</a></p>`;
   const context = buildCountryRiskContext(country.iso2);
   const contextHtml = context

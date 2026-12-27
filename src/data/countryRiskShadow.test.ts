@@ -61,7 +61,7 @@ describe("offline country-risk shadow", () => {
     }));
     const report = buildCountryRiskShadowReport({ asOf, countries });
     expect(report.summary.countries).toBe(214);
-    expect(report.summary).toMatchObject({ complete: 190, provisional: 14, governanceProxies: 10, headlineChanges: 0 });
+    expect(report.summary).toMatchObject({ complete: 191, provisional: 14, governanceProxies: 9, headlineChanges: 0 });
     expect(report.methodology).toMatchObject({ baseline: "Country Risk v3.2.0", headlineWeightsChanged: false, headlineScoresChanged: false, sensitivitySource: "existing v3.2 sensitivity metadata; not recomputed" });
     expect(report.rows.every((row) => row.headline === countries.find((item) => item.iso2 === row.iso2)?.result.score)).toBe(true);
     expect(report.rows.every((row) => JSON.stringify(row.headlineWeights) === JSON.stringify({
@@ -70,7 +70,7 @@ describe("offline country-risk shadow", () => {
       governance: countries.find((item) => item.iso2 === row.iso2)?.result.pillars.governance.appliedWeight,
     }))).toBe(true);
     expect(report.rows.every((row) => row.sensitivity.nearThreshold === countries.find((item) => item.iso2 === row.iso2)?.result.sensitivity.nearThreshold)).toBe(true);
-    expect(report.summary.nearThreshold).toBe(42);
+    expect(report.summary.nearThreshold).toBe(43);
     expect(report.summary.unknownRegister).toBe(126);
     expect(report.summary.boBecameUnavailable).toBe(17);
     expect(report.summary.boContextChanged).toBe(82);
