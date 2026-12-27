@@ -148,7 +148,12 @@ export function AskRegActions() {
       );
       if (turn !== turnNumber.current) return;
       if (read.focus) show(read.focus);
-      else if (read.next) go(read.next, asked, read.notes, replace);
+      else if (read.next) {
+        const next = new URLSearchParams(read.next);
+        // A link may also carry a year, scope, type or page.
+        if (replace) for (const key of ["period", "kind", "scope", "p"]) if (params.has(key)) next.set(key, params.get(key)!);
+        go(next.toString(), asked, read.notes, replace);
+      }
       else {
         write(asked);
         say(read.error || "I couldn’t read that question. Try naming a firm, regulator or year.");
@@ -163,6 +168,13 @@ export function AskRegActions() {
       if (turn === turnNumber.current) setReading(false);
     }
   }
+  // Going back, or choosing something else, makes a question still being read out of date.
+  useEffect(() => {
+    turnNumber.current++;
+    setReading(false);
+    offer([]);
+    say("");
+  }, [params]);
   useEffect(() => {
     if (asTyped) void submit(q, true);
   }, [q, asTyped]);
@@ -226,7 +238,8 @@ export function AskRegActions() {
   ].filter(Boolean);
   const lead = a?.regulators[0];
   const known = scope === "group" ? (profile?.family.brand ?? p.firm) : p.firm;
-  const direct = a ? directAnswer(want, a, { firm: known, fines: kind === "fines", byValue: p.byValue, theme: formatBreachCategory }) : "";
+  // Later pages hold older records, so only the first can say which is the most recent.
+  const direct = a && (page === 1 || !["latest", "when"].includes(want)) ? directAnswer(want, a, { firm: known, fines: kind === "fines", byValue: p.byValue, theme: formatBreachCategory }) : "";
   return (
     <div className="ask">
       <header className={q && !asTyped ? "ask-compact" : ""}>
@@ -278,7 +291,7 @@ export function AskRegActions() {
           {choices.length > 0 && (
             <div className="ask-refine">
               {choices.map((choice) => (
-                <button key={choice.next} onClick={() => go(choice.next, new URLSearchParams(choice.next).get("q") || choice.label)}>
+                <button key={choice.next} onClick={() => go(choice.next, new URLSearchParams(choice.next).get("q") || choice.label, choice.notes)}>
                   {choice.label} · {choice.n.toLocaleString("en-GB")} {choice.n === 1 ? "record" : "records"}
                 </button>
               ))}

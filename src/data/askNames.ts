@@ -1,5 +1,5 @@
 import { relationship } from "./askRelationships.js";
-import { isGarbageFirmName } from "../utils/firmName.js";
+import { isGarbageFirmName as isGarbage } from "../utils/firmName.js";
 
 /**
  * Finds the names on our records that a person means when they type a company.
@@ -37,6 +37,7 @@ const COMMON_NAMES: Record<string, string[]> = {
   rbs: ["rbs", "royal bank of scotland"],
   wise: ["wise payments", "wise us", "wise assets", "wise nuqud", "wise plc", "transferwise"],
   jpm: ["jpmorgan"],
+  jpmorgan: ["jpmorgan"],
   citi: ["citi", "citigroup", "citibank", "citicorp"],
   bofa: ["bank of america", "bofa"],
   amex: ["american express", "amex"],
@@ -56,10 +57,17 @@ const COMMON_NAMES: Record<string, string[]> = {
   ing: ["ing bank", "ing groep", "ing group", "ing direct", "ing financial", "ing luxembourg", "ing belgium", "ing belgie", "ing belgique", "ing nv", "ing nederland", "ing diba", "ing bsk"],
 };
 const COMMON_LABELS: Record<string, string> = {
-  natwest: "NatWest", rbs: "RBS", wise: "Wise", jpm: "JPM", citi: "Citi", bofa: "BofA", amex: "Amex", stanchart: "StanChart", socgen: "SocGen",
+  natwest: "NatWest", rbs: "RBS", wise: "Wise", jpm: "JPM", jpmorgan: "JPMorgan", citi: "Citi", bofa: "BofA", amex: "Amex", stanchart: "StanChart", socgen: "SocGen",
   pwc: "PwC", ey: "EY", schwab: "Schwab", anz: "ANZ", cba: "CBA", lloyds: "Lloyds", gs: "GS", goldman: "Goldman", natwestgroup: "NatWest Group", hl: "HL", ing: "ING",
 };
 const GENERIC = new Set("bank trust capital group finance financial insurance securities holdings partners investments".split(" "));
+/** Words that describe a part of one business rather than name a different one. */
+const PART_OF = new Set(`${[...GENERIC].join(" ")} banking markets management services service wealth asset assets global international private fund funds life assurance payments payment pay direct online digital trading clearing
+ advisors advisers advisory broker brokers brokerage crypto exchange custody credit lending mortgage mortgages leasing pensions retail commercial corporate investor investment technologies technology solutions systems card cards money
+ uk us usa europe european eu ireland france germany deutschland spain espana italy italia netherlands nederland belgium luxembourg switzerland austria sweden danmark denmark norway poland polska malta cyprus asia pacific singapore
+ hong australia japan china india canada mexico brasil brazil chile america american americas north south east west latin africa middle dubai london new york and de del of plc s a do`.split(/\s+/));
+/** Some records hold a headline or note where the name should be. */
+const isGarbageFirmName = (name: string) => isGarbage(name) || /^\S+(?: [a-z][\p{Ll}-]*){3,}$/u.test(name);
 const isBusiness = (name: string) => nameTokens(name).some((word) => GENERIC.has(word) || LEGAL_ENDINGS.has(word));
 /** Drop a closing aside such as (f/k/a ...) or ("the Firm"), but keep a place such as (UK) or (China). */
 const withoutAside = (value: string) =>
@@ -281,6 +289,48 @@ export class NameIndex {
     return joined.length > 4 && this.prefixIds(joined).some((id) => nameTokens(this.entries[id].name)[0] === joined) ? joined : undefined;
   }
 
+  /**
+   * Whether a short name stands for one business. "Santander" does; "Morgan"
+   * begins Morgan Stanley and Morgan Keegan, which must not be added together.
+   */
+  oneBusiness = (phrase: string) => this.shareInOne(phrase) >= 0.9;
+  private shareInOne(phrase: string): number {
+    const tokens = coreTokens(phrase);
+    if (relationship(phrase) || compactKey(phrase) === "deutsche" || compactKey(phrase) in COMMON_NAMES || (tokens.length > 1 && tokens.some((token) => token.length > 2 && !PART_OF.has(token)))) return 1;
+    let same = 0, all = 0;
+    for (const id of this.prefixIds(phrase)) {
+      const { name, n } = this.entries[id];
+      const words = nameTokens(name);
+      const at = words.findIndex((_, i) => tokens.every((token, j) => words[i + j] === token));
+      const next = at < 0 ? undefined : words[at + tokens.length];
+      all += n;
+      if (at >= 0 && (!next || PART_OF.has(next) || LEGAL_ENDINGS.has(next))) same += n;
+    }
+    return all ? same / all : 1;
+  }
+
+  /** The different businesses that begin with a short name, such as "Morgan Stanley" for "Morgan". */
+  businesses(phrase: string, limit = 8): NameOption[] {
+    const tokens = coreTokens(phrase);
+    const starts = new Map<string, number>();
+    for (const id of this.prefixIds(phrase)) {
+      const words = nameTokens(this.entries[id].name);
+      const at = words.findIndex((_, i) => tokens.every((token, j) => words[i + j] === token));
+      if (at < 0) continue;
+      const start = words.slice(at, at + tokens.length + (["and", "of", "de"].includes(words[at + tokens.length]) ? 2 : 1)).join(" ");
+      starts.set(start, (starts.get(start) ?? 0) + this.entries[id].n);
+    }
+    // Mostly one group, such as Aviva: offer it whole as well as in parts.
+    const whole = this.shareInOne(phrase) >= 0.5 && starts.size > 1 ? this.option(phrase) : undefined;
+    const seen = new Set<string>(whole ? [whole.label] : []);
+    return [...(whole ? [whole] : []), ...[...starts].sort((a, b) => b[1] - a[1]).flatMap(([start]) => {
+      const option = this.option(start);
+      if (!option || seen.has(option.label) || option.label.includes("..") || isGarbageFirmName(option.label)) return [];
+      seen.add(option.label);
+      return [option];
+    })].slice(0, limit);
+  }
+
   /** A match on one or two records of a person, which a close business name may outrank. */
   rareName = (phrase: string, match: NameOption) => match.n <= 3 && !this.prefixIds(phrase).some((id) => isBusiness(this.entries[id].name));
 
@@ -290,7 +340,7 @@ export class NameIndex {
   /** Close spellings of a phrase, best first. */
   suggest(phrase: string, limit = 4): NameOption[] {
     const typed = compactKey(phrase);
-    if (typed.length < 4) return [];
+    if (typed.length < 4 || nameTokens(phrase).every((token) => token.length < 3 || token === "and")) return [];
     const reach = typed.length <= 5 ? 1 : typed.length <= 11 ? 2 : 3;
     const found: { key: string; score: number }[] = [];
     const sound = outline(typed);
@@ -302,6 +352,7 @@ export class NameIndex {
       const alike = sound.length > 1 && heard === sound;
       if (!alike && d > reach) continue;
       const first = key[0] === typed[0] || (alike && "mn".includes(key[0]) && "mn".includes(typed[0]));
+      if (!first && !alike) continue;
       found.push({ key, score: d - (alike ? 1 : 0) + (first ? 0 : 0.6) });
     }
     if (!found.length) return [];
@@ -331,7 +382,8 @@ export class NameIndex {
     return lists[0].filter((id) => ` ${nameTokens(this.entries[id].name).join(" ")} `.includes(` ${wanted} `));
   }
 
-  resolve(phrase: string): NameMatch {
+  resolve(typed: string): NameMatch {
+    const phrase = compactKey(typed) === "deutsche" ? "Deutsche Bank" : typed;
     if (hasLegalEnding(phrase) && !this.isWholeName(phrase) && !relationship(phrase) && !(compactKey(phrase) in COMMON_NAMES)) {
       const near = this.listed(this.prefixIds(phrase), 6);
       if (near.length) return { kind: "choices", why: "related", options: near };

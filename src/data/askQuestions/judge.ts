@@ -60,7 +60,7 @@ function compare(want: Meant, read: Understanding, params: URLSearchParams, name
 export function judge(item: Item, names: NameIndex): string {
   let params = new URLSearchParams();
   for (const { q, want } of item.turns) {
-    const read = understand(q, params, names, 2026);
+    const read = understand(q, params, names, 2026, 12);
     if (read.next) params = new URLSearchParams(read.next);
     const wrong = compare(want, read, params, names);
     if (wrong) return `“${q}”: ${wrong}`;

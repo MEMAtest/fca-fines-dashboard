@@ -40,7 +40,7 @@ describe("ordinary questions", () => {
     for (const item of items) {
       let params = new URLSearchParams();
       for (const { q } of item.turns) {
-        const read = understand(q, params, names, 2026);
+        const read = understand(q, params, names, 2026, 12);
         for (const next of [read.next, ...(read.choices ?? []).map((choice) => choice.next)]) {
           if (!next) continue;
           const asked = new URLSearchParams(next).get("q")!;
@@ -56,6 +56,17 @@ describe("ordinary questions", () => {
       expect(read.next, typed).toBeUndefined();
       expect(read.choices?.some((choice) => choice.label.includes(meant)), typed + ": " + JSON.stringify(read)).toBe(true);
     }
+  });
+  it("never answers for a similar company, or for everyone, when the one named is not on record", () => {
+    for (const typed of ["Has Smith & Wesson been fined?", "has zebra fintel been fined", "why was Close Brothers fined", "how many times has Direct Line been fined"]) {
+      const read = understand(typed, new URLSearchParams(), names, 2026, 12);
+      expect(read.next, typed).toBeUndefined();
+      expect(read.error, typed).toMatch(/can’t find|start with|Did you mean/);
+    }
+  });
+  it("carries what was left out into the suggested answers", () => {
+    const read = understand("goldmn sachs fines in March 2020", new URLSearchParams(), names, 2026, 12);
+    expect(read.choices?.[0].notes?.join()).toContain("whole years");
   });
   it("reads any question quickly", () => {
     const start = performance.now();
