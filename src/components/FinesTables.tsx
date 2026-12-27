@@ -28,18 +28,20 @@ import { OutcomeBadge } from "./OutcomeBadge.js";
  */
 function EnforcementRow({
   record,
+  themeFilter,
   peerCount,
   expanded,
   onToggle,
   onCompare,
 }: {
   record: FineRecord;
+  themeFilter?: string;
   peerCount: number;
   expanded: boolean;
   onToggle: () => void;
   onCompare: (theme: string) => void;
 }) {
-  const { action, theme } = splitBreachCategories(record.breach_categories);
+  const { action, theme } = splitBreachCategories(record.breach_categories, themeFilter);
   const casePath = getFcaFineCasePath(record);
   const sourceUrl = record.official_publication_url || record.final_notice_url || record.source_url || null;
   return (
@@ -105,11 +107,13 @@ function EnforcementRow({
 export function EnforcementTable({
   records,
   limit = 100,
+  themeFilter,
   themeCounts,
   onCompare,
 }: {
   records: FineRecord[];
   limit?: number;
+  themeFilter?: string;
   themeCounts: Map<string, number>;
   onCompare: (theme: string) => void;
 }) {
@@ -122,7 +126,7 @@ export function EnforcementTable({
       <tbody>
         {records.slice(0, limit).map((record) => {
           const rowId = `${record.id ?? record.fine_reference}-${record.date_issued}`;
-          const { theme } = splitBreachCategories(record.breach_categories);
+          const { theme } = splitBreachCategories(record.breach_categories, themeFilter);
           // Peers exclude the record itself, and are only ever counted across
           // what this view has loaded — never presented as a global figure.
           const peerCount = theme ? Math.max(0, (themeCounts.get(theme) ?? 0) - 1) : 0;
@@ -130,6 +134,7 @@ export function EnforcementTable({
             <EnforcementRow
               key={rowId}
               record={record}
+              themeFilter={themeFilter}
               peerCount={peerCount}
               expanded={openId === rowId}
               onToggle={() => setOpenId(openId === rowId ? null : rowId)}

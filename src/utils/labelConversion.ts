@@ -33,6 +33,7 @@ const MINOR_WORDS = new Set(['and', 'or', 'of', 'the', 'to', 'in', 'for', 'a', '
 export function formatBreachCategory(raw: string): string {
   const mapped = LABELS[raw];
   if (mapped) return mapped;
+  if (raw === THEME_NOT_RECORDED) return raw;
 
   // The previous fallback was `raw.replace(/_/g, ' ').replace(/\b\w/g, upper)`,
   // which only ever upper-cased first letters. It left the rest of the string
@@ -178,13 +179,16 @@ export const THEME_NOT_RECORDED = "Not recorded";
 /**
  * Split a record's categories into the regulator's action and the subject
  * matter. Either may be null; the caller says so in words rather than guessing.
+ * A case can have several themes: one the reader filtered by (`wanted`, comma
+ * separated) is shown first, so an AML list does not read "Client Money".
  */
-export function splitBreachCategories(categories: readonly string[] | null | undefined): {
+export function splitBreachCategories(categories: readonly string[] | null | undefined, wanted = ""): {
   action: string | null;
   theme: string | null;
 } {
   const values = (categories ?? []).map((value) => String(value)).filter(Boolean);
   const action = values.find((value) => isActionTypeCategory(value)) ?? null;
-  const theme = values.find(isThemeCategory) ?? null;
+  const themes = values.filter(isThemeCategory);
+  const theme = themes.find((value) => wanted.split(",").includes(value)) ?? themes[0] ?? null;
   return { action, theme };
 }
