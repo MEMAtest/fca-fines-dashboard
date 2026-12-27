@@ -97,7 +97,7 @@ export function Monitor() {
         <section>
           <dl>
             <div><dt>Status</dt><dd>{STATUS_WORDS[monitor.status] ?? monitor.status}</dd></div>
-            <div><dt>Last checked</dt><dd>{monitor.last_run_at ? new Date(monitor.last_run_at).toLocaleString("en-GB") : "First check is tomorrow morning"}</dd></div>
+            <div><dt>Last run</dt><dd>{monitor.last_run_at ? new Date(monitor.last_run_at).toLocaleString("en-GB") : "First check is tomorrow morning"}</dd></div>
             {countryWatch ? null : <>
               <div><dt>Latest results</dt><dd>{monitor.last_result_count}</dd></div>
               <div><dt>New items</dt><dd>{monitor.new_item_count}</dd></div>

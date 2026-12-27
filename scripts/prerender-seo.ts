@@ -91,7 +91,7 @@ import {
 } from "../src/data/countryView.js";
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
 import { countrySeo, fatfListSeo, fcaSeo, regulatorSeo } from "../src/data/pageSeo.js";
-import { buildSanctionsStatement, sanctionsCheckedDate } from "../src/data/countrySanctionsStatement.js";
+import { buildSanctionsStatement } from "../src/data/countrySanctionsStatement.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";
 import { isEuTaxListed } from "../src/data/euTaxList.js";
 import { getEgmontMember } from "../src/data/egmontMembership.js";
@@ -1374,7 +1374,6 @@ function renderCountryFatfBody(
     iso2: country.iso2,
     sanctions,
     coverageComplete: sanctionsCoverageComplete,
-    checkedDate: sanctionsCheckedDate(),
   });
   const sanctionsGlance = [sanctionsStatement.headline, sanctionsStatement.domestic, sanctionsStatement.screening]
     .filter(Boolean)
@@ -1411,7 +1410,7 @@ function renderCountryFatfBody(
   const sanctionsAttributionHtml = sanctionsCoverageComplete
     ? `<ul>${attribution.sanctions.imposers
         .map((r) => `<li>${escapeHtml(`${r.imposer}: ${r.active ? `Yes (${r.tierLabel})` : "No"}`)}</li>`)
-        .join("")}</ul><p>No means ${escapeHtml(country.name)} is not under that body&#39;s country sanctions (checked ${escapeHtml(sanctionsStatement.checked)}).</p>`
+        .join("")}</ul><p>No means ${escapeHtml(country.name)} is not under that body&#39;s country sanctions.</p>`
     : `<p>International sanctions information is incomplete. Missing information is not treated as zero.</p>`;
   const attrHtml = `<h2>Source details</h2><h3>International sanctions by issuing body</h3>${sanctionsAttributionHtml}<h3>Government effectiveness and rule of law (World Bank ${escapeHtml(
     attribution.governance.vintage,
@@ -3578,7 +3577,6 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       iso2: country.iso2,
       sanctions: view.sanctions,
       coverageComplete: view.sanctionsCoverageComplete,
-      checkedDate: sanctionsCheckedDate(),
     });
     const { title, description } = countrySeo(view);
     const keywords = status

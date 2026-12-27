@@ -81,7 +81,7 @@ October produced no fine. Read [FCA Fines October 2026](/blog/fca-fines-october-
 
 ## About the Data
 
-Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), checked on 6 November 2026, and each penalty was matched to its Final Notice. The monthly total was calculated twice from independent queries, and both gave 1,875,883 pounds. Amounts proposed in Decision Notices, penalty components and revenue figures are quoted from the notices and are not fines.
+Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), and each penalty was matched to its Final Notice. The monthly total was calculated twice from independent queries, and both gave 1,875,883 pounds. Amounts proposed in Decision Notices, penalty components and revenue figures are quoted from the notices and are not fines.
   `,
   category: "FCA Fines 2026",
   readTime: "8 min read",

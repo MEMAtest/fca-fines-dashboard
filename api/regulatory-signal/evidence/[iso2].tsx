@@ -54,9 +54,8 @@ function EvidencePdf({ evidence }: { evidence: RegulatorySignalEvidence }) {
             {authority.enforcementCandidates.length > 0 && <Text style={styles.source}>Authority-owned qualified enforcement routes: {authority.enforcementCandidates.map((candidate) => candidate.url).join("; ")}</Text>}
             {authority.externalContextCandidates.length > 0 && <Text style={styles.source}>External official context only (not authority publication evidence): {authority.externalContextCandidates.map((candidate) => candidate.url).join("; ")}</Text>}
             <Text style={styles.source}>Directory source: {authority.directorySources.join(", ") || "not recorded"}</Text>
-            <Text style={styles.source}>Research/publication snapshot checked: {authority.researchPublicationSnapshotCheckedAt.slice(0, 10)}</Text>
             {authority.directoryEvidenceUrls.length > 0 && <Text style={styles.source}>Directory evidence: {authority.directoryEvidenceUrls.join("; ")}</Text>}
-            <Text style={styles.source}>Research effective: {authority.researchEffectiveAt.slice(0, 10)} · retrieved: {authority.retrievedAt.slice(0, 10)}</Text>
+            <Text style={styles.source}>Research effective: {authority.researchEffectiveAt.slice(0, 10)}</Text>
             <Text style={styles.source}>Provisional first-page scan signal: {authority.activity.signal} · observed month count: {authority.activity.observedMonthCount} · scan contract: {authority.activity.scanContract.startMonth} to {authority.activity.scanContract.endMonth}, as of {authority.activity.scanContract.asOf}, month precision · latest observed month: {authority.activity.latestObservedMonth ?? "not observed"}</Text>
           </View>
         ))}

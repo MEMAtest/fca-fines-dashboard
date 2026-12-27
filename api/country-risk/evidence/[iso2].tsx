@@ -118,7 +118,7 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
                 {section === "country-context" && <Text style={{fontWeight:700}}>{bundle.contextualEvidence.factors.find(f=>f.factor===row.key)?.label}</Text>}
                 <Text>{row.value}</Text>
                 {row.sourceUrl && <Link src={row.sourceUrl} style={styles.source}>
-                  Open source{row.effectiveAt ? " · " + row.effectiveAt : ""}{row.retrievedAt ? " · Accessed " + shortDate(row.retrievedAt) : ""}
+                  Open source{row.effectiveAt ? " · " + row.effectiveAt : ""}
                 </Link>}
               </View> :
               <View key={`${row.key}-${index}`} style={styles.row} wrap={false}>

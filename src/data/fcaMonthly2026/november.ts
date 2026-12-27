@@ -108,7 +108,7 @@ The December tracker will cover the Equifax fine and the December cancellations.
 
 ## About the Data
 
-Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), last updated on 18 December 2026 and checked on 23 December 2026. Its total of £20,613,006, which leaves out court fines, matches RegActions' stored records. Each of the 11 Final Notices was checked at source. Dates are those stated in each notice, and a November notice published later could still be added.
+Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), last updated on 18 December 2026. Its total of £20,613,006, which leaves out court fines, matches RegActions' stored records. Each of the 11 Final Notices was checked at source. Dates are those stated in each notice, and a November notice published later could still be added.
   `,
   category: "FCA Fines 2026",
   readTime: "6 min read",

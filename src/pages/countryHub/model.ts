@@ -19,7 +19,7 @@ import { buildCountryRiskContext } from "../../data/countryRiskContext.js";
 import { buildCountryRiskGovernanceEvidenceRows } from "../../data/countryRiskGovernancePresentation.js";
 import { getRegulatorySignalCountry } from "../../data/regulatorySignal.js";
 import { buildCountryView, formatDate, globalRank } from "../../data/countryView.js";
-import { buildSanctionsStatement, sanctionsCheckedDate } from "../../data/countrySanctionsStatement.js";
+import { buildSanctionsStatement } from "../../data/countrySanctionsStatement.js";
 import { controlTiles, LEVEL_RANK } from "./shared.js";
 
 export function buildHubModel(
@@ -108,13 +108,12 @@ export function buildHubModel(
     iso2: country.iso2,
     sanctions: view.sanctions,
     coverageComplete: view.sanctionsCoverageComplete,
-    checkedDate: sanctionsCheckedDate(),
   });
   const sources = [
     `World Bank — Worldwide Governance Indicators (${GOVERNANCE_VINTAGE})`,
     `Transparency International — CPI ${CPI_YEAR}`,
     `FATF — consolidated ratings (plenary ${formatDate(view.lastPlenary)})`,
-    `UN, UK, EU and US country sanctions (checked ${sanctionsStatement.checked})`,
+    `UN, UK, EU and US country sanctions`,
   ];
 
   // ── Regulators & legal framework module ──────────────────────────────────

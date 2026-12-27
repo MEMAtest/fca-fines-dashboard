@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ExternalLink, Landmark } from "lucide-react";
-import { BO_REGISTERS_REVIEWED, BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
+import { BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
 import { CountryRiskV3Panel, countryRiskV3PanelPayload } from "../../components/CountryRiskV3Panel.js";
 import { AuthorityMark } from "../../components/AuthorityMark.js";
 import { roleLabel } from "../../data/regulatorySignal.js";
@@ -34,7 +34,6 @@ export function DecisionFoldIntro({ m }: { m: HubModel }) {
               source: {
                 name: "Open Ownership register map",
                 url: BO_REGISTERS_SOURCE_URL,
-                checkedAt: BO_REGISTERS_REVIEWED,
                 note: "Register availability is context only and does not establish the accuracy or completeness of ownership information.",
               },
             })}

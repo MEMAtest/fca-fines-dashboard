@@ -68,7 +68,6 @@ export function AnalysisFold({ m }: { m: HubModel }) {
                               name: "World Bank Worldwide Governance Indicators (WGI)",
                               url: row.source,
                               effectiveAt: row.vintage,
-                              checkedAt: row.checkedAt,
                               confidence: riskV3.confidence,
                               note: `Published percentile ${row.percentile}/100; higher percentile means stronger governance.`,
                             }}

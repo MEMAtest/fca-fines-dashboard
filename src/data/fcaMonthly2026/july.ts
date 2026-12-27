@@ -91,7 +91,7 @@ August brought five fines in a single month. Read [FCA Fines August 2026](/blog/
 
 ## About the Data
 
-Figures come from the FCA's published Final Notices and its [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), checked on 6 November 2026. The penalty and disgorgement figures for Equity for Growth are quoted from the Final Notice and are not fines. Fine counts and values for January to May are RegActions' stored totals, each matched to the FCA's fines page. Notice dates are those stated in each notice; where a notice carries no date, the publication date is used.
+Figures come from the FCA's published Final Notices and its [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines). The penalty and disgorgement figures for Equity for Growth are quoted from the Final Notice and are not fines. Fine counts and values for January to May are RegActions' stored totals, each matched to the FCA's fines page. Notice dates are those stated in each notice; where a notice carries no date, the publication date is used.
   `,
   category: "FCA Fines 2026",
   readTime: "7 min read",

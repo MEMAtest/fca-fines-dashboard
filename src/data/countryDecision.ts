@@ -391,7 +391,6 @@ function statementFor(input: DecisionInput) {
     iso2: input.iso2,
     sanctions: input.sanctions,
     coverageComplete: input.sanctionsCoverageComplete,
-    checkedDate: sanctionsCheckedDate(),
   });
 }
 
