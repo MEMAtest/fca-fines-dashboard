@@ -28,7 +28,7 @@ export const FINE_WORDING_IDS_SQL = `id IN (SELECT id FROM ${RECORDS} WHERE ${wa
 // refreshing the records would leave old answers in the index.
 export const CREATE_FINE_WORDING_FUNCTION = `CREATE FUNCTION public.${FINE_WORDING_FUNCTION}(regulator text, breach_type text, breach_categories jsonb, summary text)
 RETURNS boolean LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE COST 5000 AS $fine_wording$${body}$fine_wording$`;
-export const CREATE_FINE_WORDING_INDEX = `CREATE INDEX CONCURRENTLY ${FINE_WORDING_INDEX} ON ${RECORDS} (id) WHERE ${wanted}`;
+export const CREATE_FINE_WORDING_INDEX = `CREATE INDEX ${FINE_WORDING_INDEX} ON ${RECORDS} (id) WHERE ${wanted}`;
 
 const READY_SQL = `SELECT count(*)::int n FROM pg_index i
  JOIN pg_class c ON c.oid = i.indexrelid JOIN pg_namespace s ON s.oid = c.relnamespace AND s.nspname = 'public'
