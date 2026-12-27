@@ -60,6 +60,15 @@ it("reads a question that arrives in a link once, whatever order it is written i
   await act(() => new Promise((done) => setTimeout(done, 50)));
   expect(reads).toHaveLength(1);
 });
+it("starts the server once when someone is about to ask, and not when an answer is already open", async () => {
+  open("?ask=1");
+  const box = screen.getByRole(ROLE);
+  fireEvent.focus(box);
+  fireEvent.blur(box);
+  fireEvent.focus(box);
+  const warming = () => fetchJSON.mock.calls.filter(([url]) => String(url).includes("askWarm=1")).length;
+  expect(warming()).toBe(1);
+});
 it("says so when the question could not be checked", async () => {
   fetchJSON.mockRejectedValue(Error("offline"));
   open("?ask=1");

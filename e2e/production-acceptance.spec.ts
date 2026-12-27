@@ -105,6 +105,36 @@ test("JFSC API evidence is exactly the six verified notices and official links a
   await writeArtifact("jfsc-notice-link-checks.json", checks);
 });
 
+test("Ask answers broad and company questions quickly", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => fetch("/api/site/token", { credentials: "same-origin", cache: "no-store" }).then(() => undefined));
+  const timings: Record<string, { status: number; records: number; best: number; all: number[] }> = {};
+  for (const [name, ask] of [["warm-up", "FCA fines"], ["everywhere", "fines by value"], ["company", "\"Monzo Bank Limited\" fines"]]) {
+    timings[name] = await page.evaluate(async (question) => {
+      const all: number[] = [];
+      let status = 0, records = 0;
+      // The best of three, so one slow start or a busy network does not fail a release.
+      for (let turn = 0; turn < 3; turn++) {
+        const started = performance.now();
+        const result = await fetch("/api/site/unified/search?" + new URLSearchParams({ ask: question, askKind: "fines" }), { credentials: "same-origin", cache: "no-store" });
+        const body = await result.json().catch(() => ({}));
+        all.push(Math.round(performance.now() - started));
+        status = result.status;
+        records = body.n ?? 0;
+      }
+      return { status, records, best: Math.min(...all), all };
+    }, ask);
+  }
+  await writeArtifact("ask-timings.json", timings);
+  for (const [name, timing] of Object.entries(timings)) {
+    expect(timing.status, name).toBe(200);
+    expect(timing.records, name).toBeGreaterThan(0);
+  }
+  // Slower than this usually means the fine-wording index is missing: see scripts/run-ask-fine-index-migration.ts.
+  expect(timings.everywhere.best, "a question about every regulator").toBeLessThan(2500);
+  expect(timings.company.best, "a question about one company").toBeLessThan(1500);
+});
+
 test("production reads the reconciled South Africa, Nigeria and Mexico datastore", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const evidence: Record<string, { status: number; total: number | null }> = {};
