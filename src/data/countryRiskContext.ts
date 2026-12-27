@@ -281,7 +281,7 @@ export function buildCountryRiskContext(iso2: string): CountryRiskContextCountry
         factor,label:item.title,availability:"available",scored:false,
         value:{kind:"categorical",label:item.finding,raw:item.finding,direction:"descriptive"},
         source:{provider:item.provider,url:item.url,effectiveAt:item.date,retrievedAt:item.checked,
-          licence:item.id==="estat"?"Eurostat reuse policy · attribution required":item.id==="eoir"?"OECD data terms · attribution required":null},
+          licence:item.id==="panamaFraud"?"CC BY":item.id==="estat"?"Eurostat reuse policy · attribution required":item.id==="eoir"?"OECD data terms · attribution required":null},
         sourceCandidates:[...SOURCE_CANDIDATES[factor].filter(c=>c.url!==item.url),
           {provider:item.provider,url:item.url,licence:null,purpose:item.title,reviewStatus:"checked-in-snapshot"}],
         interpretation:item.title,limitation:item.limitation,

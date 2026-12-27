@@ -62,7 +62,9 @@ describe("country-risk contextual evidence", () => {
     expect(find("financial-secrecy-offshore").value?.label).toContain("Partially Compliant");
     expect(find("trafficking").source?.effectiveAt).toEqual("2004-08-18");
     expect(find("terrorism-proliferation").source?.effectiveAt).toEqual("2018-01");
-    expect(find("fraud-cybercrime").value).toBeNull();
+    expect(find("fraud-cybercrime").value?.label).toContain("3,395 fraud reports");
+    expect(find("fraud-cybercrime").value?.label).toContain("including 149");
+    expect(find("fraud-cybercrime").source?.licence).toBe("CC BY");
   });
   it("retains independent fraud sources and never sums wire destinations and complaints", () => {
     const uk = buildCountryRiskContext("GB")!;
@@ -74,7 +76,7 @@ describe("country-risk contextual evidence", () => {
   it("carries the crime exposure rating, and never calls an unrated country low", () => {
     const factor = (iso2: string) => buildCountryRiskContext(iso2)!.factors.find((item) => item.factor === "fraud-cybercrime")!;
     expect(factor("GB")).toMatchObject({ availability: "available", scored: false, value: { raw: "high" } });
-    expect(factor("PA")).toMatchObject({ availability: "unavailable", value: null });
+    expect(factor("GU")).toMatchObject({ availability: "unavailable", value: null });
     expect(factor("HK").limitation).toContain("The most common overseas destination");
   });
 

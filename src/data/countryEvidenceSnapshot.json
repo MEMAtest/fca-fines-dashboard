@@ -1,4 +1,5 @@
 {
+  "panama": {"reports":3395,"software":149},
   "offences": {
     "BE": {
       "fraud": {
@@ -480,6 +481,18 @@
     }
   },
   "meta": {
+    "panamaLicence": {
+      "url": "https://www.datosabiertos.gob.pa/api/3/action/package_show?id=pgn-informe-estadistico-de-delitos-de-estafas-y-otros-fraudes-de-enero-a-junio-2026",
+      "hash": "ed66f578c9243d604a782a5f8b6a51dd5ebf33411cffdbbdc7578f04dbafd4b9",
+      "at": "2026-12-27T02:49:21.161Z",
+      "fingerprint": "49907335919d473cd841bb6a657cc2af1a7b529038b5ee3cd51f98c4d89c808a"
+    },
+    "panamaFraud": {
+      "url": "https://www.datosabiertos.gob.pa/dataset/e1c36a93-0f51-4373-8e59-941e49a461e2/resource/b559c81b-cbe3-4af2-80ed-c0775bb1987e/download/informe-estadistico-de-delitos-de-estafas-y-otros-fraudes-enero-a-junio-2026-csv.csv",
+      "hash": "ef7edaf8595bc13f9416cc198eabadf2aed18226641e3a5c2c785a8eeabd1461",
+      "at": "2026-12-27T02:49:23.765Z",
+      "fingerprint": "ef7edaf8595bc13f9416cc198eabadf2aed18226641e3a5c2c785a8eeabd1461"
+    },
     "vg": {
       "url": "https://www.bvifsc.vg/sites/default/files/virgin_islands_2022_ml_risk_assessmentam.pdf",
       "hash": "35b3b99d470288ce33ddc7ec5e42052c44deb25184793ee34862c3b2ce63f0fe",

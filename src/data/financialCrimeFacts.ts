@@ -9,6 +9,16 @@ import type { CountryRiskContextFactor } from "./countryRiskContext.js";
 
 type PoliceCounts = Partial<Record<"fraud"|"cyber"|"laundering"|"group", {current:number;previous:number|null}>>;
 export function policeReport(iso: string): {citation: Citation; includesFraudOrCyber: boolean} | null {
+  if (iso === "PA") {
+    const {reports, software} = snapshot.panama;
+    return { includesFraudOrCyber:true, citation:{
+      id: "panamaFraud", title: "Fraud reports", provider: "Panama · Ministerio Público, Centro de Estadísticas · CC BY",
+      url: "https://www.datosabiertos.gob.pa/dataset/pgn-informe-estadistico-de-delitos-de-estafas-y-otros-fraudes-de-enero-a-junio-2026",
+      date: "Jan–Jun 2026", checked:snapshot.meta.panamaFraud.at.slice(0,10), scored:false,
+      finding: reports.toLocaleString("en-GB") + " fraud reports in the first half of 2026, including " + software + " involving changes to or manipulation of software.",
+      limitation:"RegActions counted reports in the national dataset. These are allegations, not convictions, losses or an annual crime rate.",
+    }};
+  }
   const counts = lookup<PoliceCounts>(snapshot.offences, iso);
   if (!counts) return null;
   const labels = {

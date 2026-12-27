@@ -245,6 +245,27 @@ export function fincen(s: string) {
   );
 }
 
+export function panamaReports(licence: string, data: Buffer) {
+  const {result} = JSON.parse(licence);
+  ensure(result.id === "e1c36a93-0f51-4373-8e59-941e49a461e2" && result.license_id === "cc-by"
+    && result.resources.some((r:{url:string;format:string}) => r.url === origins.panamaFraud && r.format === "CSV"),
+    "Check Panama reuse licence and CSV source");
+  const [header, ...rows]: string[][] = parse(data.toString("latin1"), {delimiter:";",skip_empty_lines:true});
+  ensure(header.join(";") === "DENUNCIA;AÑO;Mes;ÁREA GEOGRÁFICA;DELITO GENÉRICO;DELITO ESPECÍFICO", "Check Panama columns");
+  const months = ["enero","febrero","marzo","abril","mayo","junio"];
+  const counts = months.map(()=>0);
+  let software = 0;
+  for (const [type,year,month,,,offence] of rows) {
+    const index = months.indexOf(month);
+    ensure(type === "Denuncia" && year === "2026" && index >= 0 && /^Art\. 22[0-6] - /.test(offence), "Unknown Panama record");
+    counts[index]++;
+    if (offence.startsWith("Art. 226 - ")) software++;
+  }
+  // Independently reconciled with the PGN November 2026 bulletin, table 1.
+  ensure(counts.join() === "575,523,615,566,555,561" && software === 149, "Review revised Panama figures");
+  return { reports:rows.length, software };
+}
+
 export function compile(dir: string) {
   const files = readdirSync(dir);
   const meta = {} as Record<Origin, { url: string; hash: string; at: string; fingerprint: string }>;
@@ -278,6 +299,9 @@ export function compile(dir: string) {
     mark(id, [content, $("a[href]").toArray().map(a => $(a).attr("href")).filter(h => /NRA|assessment|\.pdf/i.test(h!))]);
   }
   const offences = recordedCrime(raw("estat"));
+  const panama = panamaReports(raw("panamaLicence"),data.panamaFraud);
+  const pkg = JSON.parse(raw("panamaLicence")).result;
+  mark("panamaLicence",[pkg.id,pkg.license_id,pkg.metadata_modified]);
   mark("estat", offences);
   const eu = euTable(raw("eu"));
   mark("eu", eu);
@@ -387,5 +411,5 @@ export function compile(dir: string) {
     TR: 944,
     IT: 918,
   };
-  return { meta, eu, fin, regimes, reviews, reports, toc, protocol, wci, wires, complaints, offences };
+  return { meta, eu, fin, regimes, reviews, reports, toc, protocol, wci, wires, complaints, offences, panama };
 }
