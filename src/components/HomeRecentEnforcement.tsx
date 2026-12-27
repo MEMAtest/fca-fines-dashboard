@@ -6,7 +6,7 @@ import { useWorkspaceOverview } from '../hooks/useWorkspaceOverview.js';
 import type { FineRecord } from '../types.js';
 import { describeFineAmount } from '../utils/fineAmountLabel.js';
 import { isGarbageFirmName } from '../utils/firmName.js';
-import { formatBreachCategory } from '../utils/labelConversion.js';
+import { formatBreachCategory, isThemeCategory } from '../utils/labelConversion.js';
 import { getRecordThemes } from '../utils/workspaceAnalytics.js';
 import { Figure, compactCount, formatShortDate, gbpCompact } from './homeFormat.js';
 
@@ -104,7 +104,7 @@ export function WeeklyEnforcementSection() {
 
   const topThemes = useMemo(() => {
     if (!data?.themes) return [];
-    const sorted = [...data.themes].sort((a, b) => b.amount - a.amount);
+    const sorted = data.themes.filter((t) => isThemeCategory(t.label)).sort((a, b) => b.amount - a.amount);
     const max = sorted[0]?.amount ?? 0;
     return sorted.slice(0, 6).map((t) => ({ ...t, pct: max ? Math.round((t.amount / max) * 100) : 0 }));
   }, [data?.themes]);

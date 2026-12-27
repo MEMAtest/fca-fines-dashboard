@@ -43,12 +43,13 @@ import {
   formatWorkspaceAmount,
   NO_ACTIONS_MATCH_COPY,
   getRecordThemes,
+  hasCategory,
   getWorkspaceMetrics,
   recordsForSelection,
 } from "../utils/workspaceAnalytics.js";
 import { describeLeadingThemes, describeMonthlyPeak, finesPageSeo } from "../utils/finesPageCopy.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
-import { formatBreachCategory, splitBreachCategories, isActionTypeCategory } from "../utils/labelConversion.js";
+import { formatBreachCategory, splitBreachCategories, isThemeCategory, THEME_NOT_RECORDED } from "../utils/labelConversion.js";
 import { fineLabel, hasFineAmount, regulatorFigures } from "../utils/regulatorFigures.js";
 import { EnforcementTrendChart, type TrendPoint } from "../components/EnforcementTrendChart.js";
 import { exportData } from "../utils/export.js";
@@ -219,13 +220,13 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   if (!loading && !overview.loading) loadedOnce.current = true;
   const showInitialLoader = !loadedOnce.current && (loading || overview.loading);
   const searching = (loading || overview.loading) && loadedOnce.current;
-  const availableThemes = overview.data?.availableThemes ?? [];
+  const availableThemes = (overview.data?.availableThemes ?? []).filter(isThemeCategory);
   const availableSectors = overview.data?.availableSectors ?? [];
 
   const countries = useMemo(() => Array.from(new Set(LIVE_REGULATOR_NAV_ITEMS.map((item) => item.countryCode))).sort(), []);
   const countryName = (code: string) => LIVE_REGULATOR_NAV_ITEMS.find(item=>item.countryCode===code)?.country ?? code;
   const filtered = useMemo(() => fines.filter((record) => {
-    if (theme !== "All" && !theme.split(",").some(t=>getRecordThemes(record).includes(t))) return false;
+    if (theme !== "All" && !theme.split(",").some(t=>hasCategory(record, t))) return false;
     if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
     if (outcome === "Monetary" && !["disclosed", "undisclosed"].includes(record.monetary_penalty_status ?? "unknown")) return false;
     if (outcome === "Non-monetary" && record.monetary_penalty_status !== "none") return false;
@@ -301,10 +302,10 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   }, [filtered]);
 
   const allThemes = useMemo(
-    () => overview.data?.themes ?? buildBreakdown(filtered, getRecordThemes, 40),
+    () => (overview.data?.themes ?? buildBreakdown(filtered, getRecordThemes, 40)).filter((item) => item.label !== THEME_NOT_RECORDED && isThemeCategory(item.label)),
     [filtered, overview.data?.themes],
   );
-  const themes = useMemo(() => (overview.data?.themes ?? buildBreakdown(filtered, getRecordThemes, 9)).slice(0, 9), [filtered, overview.data?.themes]);
+  const themes = useMemo(() => allThemes.slice(0, 9), [allThemes]);
   const regulators = useMemo(() => (overview.data?.regulators ?? buildBreakdown(filtered, (record) => [record.regulator], 9)).slice(0, 9), [filtered, overview.data?.regulators]);
   const sectors = useMemo(() => (overview.data?.sectors ?? buildBreakdown(filtered, (record) => [sectorGroup(record.firm_category, record.regulator)], 8)).slice(0, 8), [filtered, overview.data?.sectors]);
 
@@ -332,7 +333,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   // And the field mixes action types with subject matter, so "Top themes" led
   // with "Monetary Sanction", which is not a theme. Action types are excluded.
   const topThemes = useMemo(
-    () => byActionVolume(allThemes.filter((item) => !isActionTypeCategory(item.label))),
+    () => byActionVolume(allThemes),
     [allThemes],
   );
   const topRegulators = useMemo(() => byActionVolume(overview.data?.regulators ?? regulators), [overview.data?.regulators, regulators]);
@@ -486,7 +487,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const metricAffectedFirms = exact?.affectedFirms ?? sampleMetrics.affectedFirms;
   const topValue = (items: typeof regulators) => items.filter(item=>item.amount>0).sort((a,b)=>b.amount-a.amount)[0];
   const leadingRegulator = topValue(overview.data?.regulators ?? []);
-  const leadingTheme = topValue((overview.data?.themes ?? []).filter(t=>!/^other|not classified/i.test(t.label)));
+  const leadingTheme = topValue(allThemes.filter(t=>!/^other|not classified/i.test(t.label)));
   const scopePeriod = periodYears.length ? periodYears.join(" and ") : "All years";
   const actionsQuery = new URLSearchParams(searchParams);
   actionsQuery.delete("page");
@@ -639,7 +640,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           </div>
         </details>
       </section>}
-      {countBreakdown("Themes", allThemes.filter(item => !isActionTypeCategory(item.label)), handleThemeClick, formatBreachCategory)}
+      {countBreakdown("Themes", allThemes, handleThemeClick, formatBreachCategory)}
       {countBreakdown("Regulators", overview.data?.regulators ?? regulators, handleRegulatorClick)}
       {countBreakdown("Sectors", overview.data?.sectors ?? sectors, label => void openSelection({ sector: label }, label))}
       {view === "analytics" && countBreakdown("Firms and individuals", overview.data?.firms ?? firms, label => void openSelection({ firm: label }, label))}

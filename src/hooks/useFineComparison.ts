@@ -3,7 +3,7 @@ import { fetchUnifiedOverview, type UnifiedOverviewParams } from "../api.js";
 import type { FineRecord } from "../types.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
-import { getRecordThemes } from "../utils/workspaceAnalytics.js";
+import { hasCategory } from "../utils/workspaceAnalytics.js";
 
 export interface ComparisonSummary {
   key: string;
@@ -158,7 +158,7 @@ export function useFineComparison({
               ) return false;
               if (
                 descriptor.selection.theme &&
-                !getRecordThemes(record).includes(descriptor.selection.theme)
+                !hasCategory(record, descriptor.selection.theme)
               ) return false;
               return true;
             }),

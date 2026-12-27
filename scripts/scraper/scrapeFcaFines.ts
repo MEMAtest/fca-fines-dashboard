@@ -1,3 +1,4 @@
+import { fillSubjects } from './lib/fillSubjects.js';
 import 'dotenv/config';
 import { protectVerifiedAmounts } from "./lib/protectVerifiedAmounts.js";
 import axios from 'axios';
@@ -361,6 +362,8 @@ async function upsertRecords(records: FcaFineRecord[]) {
     let fcaSuccess = 0;
 
     await protectVerifiedAmounts(sql, 'fca_fines', records, (r) => r.contentHash, (r, s) => { r.amount = s.amount as number; }, undefined, (r) => ({ url: r.finalNoticeUrl || null, firm: r.firm }));
+    await fillSubjects(sql, 'fca_fines', records, (r) => r.contentHash,
+      (r) => ({ regulator: 'FCA', firm: r.firm, breachType: r.breachType, summary: r.summary }));
 
     for (const record of records) {
       // Write to fcafines.fca_fines (source of truth)
