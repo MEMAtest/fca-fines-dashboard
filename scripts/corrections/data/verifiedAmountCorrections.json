@@ -1259,41 +1259,6 @@
       "sourceRowId": "a3eeba03-c60a-4979-a440-2ae18c092275",
       "evidenceUrl": "https://www.fma.govt.nz/enforcement/",
       "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
-    },
-    {
-      "sourceRowId": "e63669ee-2af2-4eda-a65a-19f3ccbb62a3",
-      "evidenceUrl": "https://www.sec.gov/files/rules/other/2024/33-11270.pdf",
-      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"The Huntington Investment Company self-reported and was ordered to pay lower civil penalty than other firms. The Securities and Exchange Commission today announced charges against five broker-dealers, seven dually registered broker-dealers and investment advis...\""
-    },
-    {
-      "sourceRowId": "f8dd5958-d587-49bf-a082-d0340e28d07c",
-      "evidenceUrl": "https://www.sec.gov/litigation/admin/2022/34-95919.pdf",
-      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"Firms admit to wrongdoing and agree to pay penalties totaling more than $1.1 billion. The Securities and Exchange Commission today announced charges against 15 broker-dealers and one affiliated investment adviser for widespread and longstanding failures by the...\""
-    },
-    {
-      "sourceRowId": "dbfb3586-9b5d-4ba4-8094-bb17ef387203",
-      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2025/ia-6812.pdf",
-      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"One firm received credit for self-reporting and will pay a reduced civil penalty. The Securities and Exchange Commission today announced charges against nine investment advisers and three broker-dealers for failures by the firms and their personnel to maintain...\""
-    },
-    {
-      "sourceRowId": "02f1df73-bb38-4daf-a49c-2d6b19243d60",
-      "evidenceUrl": "https://www.sec.gov/files/rules/other/2024/33-11298.pdf",
-      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"Three firms received credit for self-reporting and will pay reduced civil penalties. The Securities and Exchange Commission today announced charges against 26 broker-dealers, investment advisers, and dually-registered broker-dealers and investment advisers for...\""
-    },
-    {
-      "sourceRowId": "2e117ecf-5e4e-444b-ba3e-7a5c4e28051b",
-      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/34-98074.pdf",
-      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"Firms admit to wrongdoing and agree to pay penalties totaling $289 million. The Securities and Exchange Commission today announced charges against 10 firms in their capacity as broker-dealers and one dually registered broker-dealer and investment adviser for w...\""
-    },
-    {
-      "sourceRowId": "ab101a3f-4b14-4862-b077-464f79365045",
-      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2024/34-101144.pdf",
-      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"One additional firm will not pay a penalty because it self-reported, self-policed, and demonstrated substantial efforts at compliance. The Securities and Exchange Commission today announced charges against 12 firms, comprising broker-dealers, investment advise...\""
-    },
-    {
-      "sourceRowId": "2b6a025c-5b4b-41ed-b17b-6d69baa2294d",
-      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/34-98633.pdf",
-      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"The Securities and Exchange Commission today announced charges against five broker-dealers, three dually registered broker-dealers and investment advisers, and two affiliated investment advisers for widespread and longstanding failures to maintain and preserve...\""
     }
   ],
   "reviewReleases": [
