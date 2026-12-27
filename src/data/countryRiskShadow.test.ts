@@ -73,7 +73,7 @@ describe("offline country-risk shadow", () => {
     expect(report.summary.nearThreshold).toBe(42);
     expect(report.summary.unknownRegister).toBe(126);
     expect(report.summary.boBecameUnavailable).toBe(17);
-    expect(report.summary.boContextChanged).toBe(83);
+    expect(report.summary.boContextChanged).toBe(82);
   });
 
   it("requires explicit licence and rights metadata for bounded manual benchmark input", () => {

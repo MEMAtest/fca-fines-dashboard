@@ -1,3 +1,4 @@
+import { fatfSupplementFor } from "./fatfAssessmentSupplement.js";
 import {
   FATF_ASSESSMENT_EFFECTIVE_AT,
   FATF_ASSESSMENT_RETRIEVED_AT,
@@ -223,11 +224,20 @@ function contextualSignalsFor(iso2: string): CountryRiskContextSignal[] {
   ];
 }
 
+/** The dates behind one source. A first evaluation is not also called a follow-up. */
+export function freshnessDates(item: CountryRiskFreshnessItem): string[] {
+  const dates = [`Data ${item.underlyingDataEffectiveAt ?? "not available"}`];
+  if (item.ratingsDate && item.ratingsDate !== item.assessmentDate) dates.push(`follow-up ${item.ratingsDate}`);
+  if (item.assessmentDate) dates.push(`evaluation ${item.assessmentDate}`);
+  return dates;
+}
+
 function freshnessFor(iso2: string, asOf: Date): CountryRiskFreshnessItem[] {
   const sources = countryRiskSourcesAsOf(asOf);
   const source = (id: "fatf-lists" | "fatf-assessments" | "world-bank-wgi" | "sanctions-regimes") =>
     sources.find((item) => item.id === id)!;
   const assessment = getFatfAssessment(iso2);
+  const report = fatfSupplementFor(assessment);
   const fatfLists = source("fatf-lists");
   const fatfAssessments = source("fatf-assessments");
   const governance = source("world-bank-wgi");
@@ -247,13 +257,13 @@ function freshnessFor(iso2: string, asOf: Date): CountryRiskFreshnessItem[] {
     {
       id: "fatf-assessment",
       label: "FATF mutual evaluation and follow-up ratings",
-      underlyingDataEffectiveAt: FATF_ASSESSMENT_EFFECTIVE_AT,
+      underlyingDataEffectiveAt: report?.publishedAt ?? FATF_ASSESSMENT_EFFECTIVE_AT,
       assessmentDate: assessment?.assessmentDate ?? null,
       ratingsDate: assessment?.ratingsDate ?? null,
-      retrievedAt: FATF_ASSESSMENT_RETRIEVED_AT,
-      verifiedAt: fatfAssessments.retrievedAt,
+      retrievedAt: report?.addedAt ?? FATF_ASSESSMENT_RETRIEVED_AT,
+      verifiedAt: report?.addedAt ?? fatfAssessments.retrievedAt,
       sourceState: fatfAssessments.state,
-      sourceUrl: FATF_ASSESSMENT_SOURCE,
+      sourceUrl: report?.sourceUrl ?? FATF_ASSESSMENT_SOURCE,
     },
     {
       id: "governance",

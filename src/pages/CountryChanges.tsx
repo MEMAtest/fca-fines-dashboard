@@ -14,6 +14,7 @@ import "../styles/country-hub.css";
 
 const KIND_CLASS: Record<ChangeKind, string> = {
   fatf: "cx-chg-tag--fatf",
+  evaluation: "cx-chg-tag--fatf",
   sanctions: "cx-chg-tag--sanctions",
   "eu-tax-list": "cx-chg-tag--eutax",
   score: "cx-chg-tag--score",

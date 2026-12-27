@@ -11,6 +11,7 @@
  * `/countries/changes` page and the `changes.xml` RSS feed render.
  */
 
+import { FATF_ASSESSMENT_SUPPLEMENT } from "./fatfAssessmentSupplement.js";
 import {
   getCountryByIso2,
   countrySlug,
@@ -49,6 +50,7 @@ import scoreSnapshotsRaw from "./scoreSnapshots.json" with { type: "json" };
 /** The kinds of change event this surface tracks (all derived, none invented). */
 export type ChangeKind =
   | "fatf"
+  | "evaluation"
   | "sanctions"
   | "eu-tax-list"
   | "score"
@@ -83,6 +85,7 @@ interface ScoreSnapshot {
 /** Human label for a change kind (filter chips + RSS categories). */
 export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
   fatf: "FATF listing",
+  evaluation: "FATF evaluation",
   sanctions: "Sanctions",
   "eu-tax-list": "EU tax list",
   score: "Risk score",
@@ -119,6 +122,27 @@ function fatfEvents(): ChangeEvent[] {
           ? `${name} was placed on the FATF ${list} at the plenary of ${change.date}.`
           : `${name} was removed from the FATF ${list} at the plenary of ${change.date}, having addressed its action plan.`,
       href: countryHref(change.iso2),
+    };
+  });
+}
+
+/** New FATF evaluations we picked up from the report before FATF updated its workbook. */
+function evaluationEvents(): ChangeEvent[] {
+  return FATF_ASSESSMENT_SUPPLEMENT.map(({ record, publishedAt, addedAt }): ChangeEvent => {
+    const name = countryName(record.iso2);
+    const published = new Date(`${publishedAt}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const ratings = Object.values(record.effectiveness);
+    const good = ratings.filter((rating) => rating === "HE" || rating === "SE").length;
+    const low = ratings.filter((rating) => rating === "LE").length;
+    return {
+      // When our scores changed, so the weekly email does not skip it as old news.
+      date: addedAt,
+      iso2: record.iso2,
+      scope: "country",
+      kind: "evaluation",
+      title: `${name}: new FATF evaluation now used in our score`,
+      detail: `In the report published on ${published}, FATF rated ${good} of 11 effectiveness outcomes high or substantial and ${low} low.`,
+      href: countryHref(record.iso2),
     };
   });
 }
@@ -341,6 +365,7 @@ function reviewedEvents(): ChangeEvent[] {
 export function buildCountryChanges(): ChangeEvent[] {
   const all = [
     ...fatfEvents(),
+    ...evaluationEvents(),
     ...sanctionsEvents(),
     ...euTaxListEvents(),
     ...scoreDeltaEvents(),

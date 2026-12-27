@@ -8,6 +8,7 @@ import { PageWatchButton } from "../../components/PageWatchCard.js";
 import { unscoredStatusLabel, hasLegalStatus } from "../../data/unscoredStatus.js";
 import { PILLAR_ICON, CONSIDER_ICON, ordinal } from "./shared.js";
 import { CalculationFoot } from "./CalculationFoot.js";
+import { ConflictSection } from "./ConflictSection.js";
 import { CrimeExposureSection } from "./CrimeExposureSection.js";
 import type { HubModel } from "./model.js";
 
@@ -139,6 +140,8 @@ export function HeaderSection({ m }: { m: HubModel }) {
 
 
           <CrimeExposureSection iso2={country.iso2} name={country.name} />
+
+          <ConflictSection iso2={country.iso2} name={country.name} />
 
           {/* ── What firms should consider ── */}
           <section className="cx-open" id="cx-sec-consider">
