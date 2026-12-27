@@ -42,6 +42,7 @@ button.px-stack__col { cursor: pointer; }
 
 .px-treemap__tiles { position: relative; margin: -2px; }
 .px-treemap button { position: absolute; display: flex; flex-direction: column; gap: 1px; align-items: flex-start; padding: 13px; overflow: hidden; box-sizing: border-box; border: 2px solid var(--ra-surface); border-radius: 11px; background-clip: padding-box !important; font: inherit; text-align: left; cursor: pointer; }
+.px-treemap button.is-small { padding: 0; }
 .px-treemap button:hover { filter: brightness(1.05) saturate(1.08); }
 .px-treemap button:focus-visible { outline: 3px solid var(--ra-ink); outline-offset: -3px; }
 .px-treemap button span { font-weight: 600; font-size: .92rem; line-height: 1.2; }

@@ -86,6 +86,17 @@ async function checkWidths(page: Page, chartSelector: string) {
       const charts = document.querySelectorAll(selector);
       if (charts.length !== (monthly ? 2 : 1)) problems.push("missing chart");
       for (const chart of charts) {
+        if (!monthly) {
+          // Plain HTML columns: first and last year in the data table, columns drawn, no label cut off.
+          const years = Array.from(chart.querySelectorAll("table tbody th"), cell => cell.textContent);
+          if (!["2013", "2026"].every(year => years.includes(year))) problems.push(`missing dates: ${years.join(", ")}`);
+          const bars = Array.from(chart.querySelectorAll(".column-chart__bar"));
+          if (!bars.some(bar => bar.getBoundingClientRect().height > 20)) problems.push("missing values or series");
+          const labels = Array.from(chart.querySelectorAll(".column-chart__label")).filter(label => label.textContent);
+          if (labels.length < 4) problems.push("too few labels");
+          for (const label of labels) if (label.getBoundingClientRect().right > document.documentElement.clientWidth) problems.push(`clipped label: ${label.textContent}`);
+          continue;
+        }
         const svg = chart.querySelector("svg.recharts-surface");
         const ticks = chart.querySelectorAll("svg.recharts-surface text");
         if (!svg || !ticks.length) {
@@ -93,9 +104,9 @@ async function checkWidths(page: Page, chartSelector: string) {
           continue;
         }
         const labels = Array.from(ticks, tick => tick.textContent);
-        if (!(monthly ? ["Jan", "Dec"] : ["2013", "2026"]).every(label => labels.includes(label)))
+        if (!["Jan", "Dec"].every(label => labels.includes(label)))
           problems.push(`missing dates: ${labels.join(", ")}`);
-        if (ticks.length < 4 || !svg.querySelector(monthly ? ".recharts-bar-rectangle path" : ".recharts-area-curve"))
+        if (ticks.length < 4 || !svg.querySelector(".recharts-bar-rectangle path"))
           problems.push("missing values or series");
         const bounds = svg.getBoundingClientRect();
         for (const tick of ticks) {
@@ -182,7 +193,7 @@ for (const regulator of ["FCA", "BDI"] as const) {
     await page.goto(`/regulators/${regulator.toLowerCase()}`);
     await expect(page.locator(".jurisdiction-art")).toHaveAttribute("data-country", regulator === "FCA" ? "GB" : "IT");
     await expect(page.locator(".jurisdiction-outline")).toBeVisible();
-    await expect(page.locator(".workspace-chart svg.recharts-surface").first()).toBeVisible();
+    await expect(page.locator(".column-chart").first()).toBeVisible();
     await expect(page.locator("body")).not.toContainText(internalCopy);
     if (regulator === "BDI") {
       await expect(page.getByRole("heading", { name: "BDI actions over time" })).toBeVisible();

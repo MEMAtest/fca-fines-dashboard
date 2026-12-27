@@ -70,7 +70,7 @@
  .px-page .workspace-filterbar label.workspace-filterbar__search { flex-basis: 100%; }
 }
 .px-page .workspace-table--enforcement .workspace-outcome { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
-.workspace-frame__bar .px-tabs a:first-child { margin-left: -16px; }
+@media (min-width: 1024px) { .workspace-frame__bar .px-tabs a:first-child { margin-left: -16px; } }
 .px-page .workspace-table--enforcement :is(th, td):first-child { width: 32%; }
 .px-page .workspace-table--enforcement :is(th, td):nth-child(5) { width: 22%; }
 .px-page .workspace-actions-layout .workspace-outcome-summary { margin: 0 0 14px; }

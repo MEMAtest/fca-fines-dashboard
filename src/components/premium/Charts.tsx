@@ -174,6 +174,7 @@ export function Treemap({ items, onSelect, height = 250, label }: {
             <button
               key={item.key}
               type="button"
+              className={fits(index) ? undefined : "is-small"}
               disabled={!onSelect}
               onClick={() => onSelect?.(item.key)}
               aria-label={`${item.label}: ${share(item)}, ${item.detail}`}
