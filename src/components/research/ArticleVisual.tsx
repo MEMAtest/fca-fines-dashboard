@@ -84,7 +84,7 @@ export function ArticleVisual({ article, size = "card" }: { article: ArticleRef 
         {visual.form === "ranked" && <Ranked visual={visual} size={size} />}
         {(visual.form === "columns" || visual.form === "stacked") && <Columns visual={visual} size={size} />}
       </div>
-      {size === "card" && visual.form !== "ranked" && (
+      {((size === "card" && visual.form !== "ranked") || (size === "feature" && visual.form === "area")) && (
         <p className="an-axis" aria-hidden="true">
           <span>{visual.labels[0]}</span>
           {single === null && <b>Peak {formatValue(Math.max(...visual.series.flatMap((item) => item.values)), visual.unit)}</b>}
