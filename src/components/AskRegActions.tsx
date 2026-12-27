@@ -1,11 +1,12 @@
 import { AskAnalysis, Ownership, RegulatorComparison, WithoutLargest } from "./AskAnalysis.js";
-import { nextQuestion } from "../data/askDialogue.js";
+import { describe, nextQuestion } from "../data/askDialogue.js";
 import { relationship } from "../data/askRelationships.js";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import {
   askPath,
+  firmSuggestion,
   examples,
   parseAsk,
   type Answer,
@@ -160,6 +161,7 @@ export function AskRegActions() {
     return () => controller.abort();
   }, [key, q, p.error, retry]);
   const a = response?.key === key ? response.answer : undefined;
+  const suggestion = !a?.n && scope === "company" ? firmSuggestion(p.firm) : undefined;
   function refine(field: string, value: string) {
     const next = new URLSearchParams(params);
     next.delete("p");
@@ -279,7 +281,7 @@ export function AskRegActions() {
           ))}
         </section>
       )}
-      {q && !p.error && (
+      {q && !p.error && !message && (
         <>
           <section>
             <h2 style={{ fontSize: "1.15rem" }}>
@@ -387,8 +389,12 @@ export function AskRegActions() {
                   )}
                 {!a.n && (
                   <p>
-                    No matching records here. Try a broader name or another
-                    year. This does not mean no fines were issued.
+                    No matching records{p.firm ? " for “" + p.firm + "”" : ""} in this view.{" "}
+                    {suggestion && <button type="button" onClick={() => {
+                      submit("New: " + describe({...p, firm:suggestion,
+                        years:year ? [Number(year)] : p.years, allActions:kind==="actions"}));
+                    }}>Did you mean {suggestion}?</button>}{" "}
+                    Try a different name or year. This does not mean no fines were issued.
                   </p>
                 )}
                 {!!a.held && (

@@ -10,6 +10,17 @@ import { fatfSupplementFor } from "./fatfAssessmentSupplement.js";
 
 type PoliceCounts = Partial<Record<"fraud"|"cyber"|"laundering"|"group", {current:number;previous:number|null}>>;
 export function policeReport(iso: string): {citation: Citation; includesFraudOrCyber: boolean} | null {
+  if (iso === "SG") {
+    const {combined,scams}=snapshot.singapore;
+    return {includesFraudOrCyber:true,citation:{
+      id:"singapore",title:"Scams and cybercrime",provider:"SingStat · Singapore Police Force · Crime Cases Recorded, Annual",
+      date:"2025",url:snapshot.meta.singapore.url,checked:snapshot.meta.singapore.at.slice(0,10),scored:false,
+      finding:"Police recorded "+combined.current.toLocaleString("en-GB")+" scam and cybercrime cases in 2025, including "+
+        scams.current.toLocaleString("en-GB")+" scams. In 2024, the figures were "+combined.previous.toLocaleString("en-GB")+
+        " cases, including "+scams.previous.toLocaleString("en-GB")+" scams.",
+      limitation:"Recorded cases, not convictions. Scams are included in the total. Singapore Open Data Licence v1.0: https://data.gov.sg/open-data-licence",
+    }};
+  }
   if (iso === "PA") {
     const {reports, software} = snapshot.panama;
     return { includesFraudOrCyber:true, citation:{
@@ -118,6 +129,30 @@ export function financialCrimeFacts(code: string): Partial<Record<CountryRiskCon
     ];
   }
   const fraud: Citation[] = [];
+  const surveyRow = lookup<{request:number|null;sent:number|null;pin:number|null}>(snapshot.findex,iso);
+  if (surveyRow) {
+    const pct = (v:number) => v > 0 && v < .0005 ? "Under 0.1%" : (v*100).toFixed(1)+"%";
+    const { request, sent, pin } = surveyRow;
+    fraud.push({
+      id:"findex", title:"Requests for money and account details",
+      provider:"World Bank · Global Findex 2025 · CC BY 4.0",
+      url:"https://www.worldbank.org/en/publication/globalfindex/download-data",
+      date:"2024", checked:meta.findex.at.slice(0,10), scored:false,
+      finding:[
+        request !== null && pct(request)+" of people aged 15+ reported a call or message from a stranger asking for money in the previous year.",
+        sent !== null && pct(sent)+" of all people aged 15+ reported sending money.",
+        pin !== null && pct(pin)+" of people aged 15+ reported a stranger asking for their mobile money PIN or password.",
+      ].filter(Boolean).join(" "),
+      limitation:"Survey responses, not confirmed fraud or losses. RegActions rounded the percentages. The groups may overlap.",
+    });
+  }
+  const territory = lookup<number>(snapshot.territories,iso);
+  if (territory !== undefined) fraud.push({
+    id:"ic3", title:"Internet crime complaints", provider:"FBI IC3 · Internet Crime Report, p. 28",
+    url:meta.ic3.url, date:"2025", checked:meta.ic3.at.slice(0,10), scored:false,
+    finding:territory+" complaints from this territory to the FBI’s Internet Crime Complaint Center.",
+    limitation:"Complainant location, not offender location. These reports are not confirmed offences or a measure of all local crime.",
+  });
   const reports = lookup<number>(snapshot.complaints, iso);
   const wires = lookup<number>(snapshot.wires, iso);
   if (reports || wires)

@@ -10,7 +10,10 @@ function fields(s: Snapshot) {
   for (const [key, codes] of Object.entries(s.regimes)) for (const iso of codes) m.set(key + ":" + iso, true);
   m.set("pa:PA", s.reports);
   m.set("panamaFraud:PA", s.panama);
+  m.set("singapore:SG", s.singapore);
   for (const [iso, values] of Object.entries(s.offences)) m.set("estat:" + iso, values);
+  for (const [iso, values] of Object.entries(s.findex)) m.set("findex:" + iso, values);
+  for (const [iso, value] of Object.entries(s.territories)) m.set("ic3:" + iso, value);
   for (const id of ["vg", "ky", "bm", "bs", "gg", "je"] as const) {
     m.set(id + ":" + id.toUpperCase(), s.meta[id].fingerprint);
   }
