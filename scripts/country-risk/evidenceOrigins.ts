@@ -1,6 +1,9 @@
 // Public, fixed resources only. No user-controlled requests. EOIR is the OECD's
 // embedded Global Forum dataset; check the publisher's version pointer too.
 export const origins = {
+  singapore: "https://data.gov.sg/datasets/d_ca0b908cf06a267ca06acbd5feb4465c/view",
+  findex: "https://thedocs.worldbank.org/en/doc/be6615202d1f08a25855c8ac2d615122-0050012025/related/GlobalFindexDatabase2025.csv",
+  glossary: "https://thedocs.worldbank.org/en/doc/be6615202d1f08a25855c8ac2d615122-0050012025/related/GlobalFindex2025-glossary.xlsx",
   panamaLicence: "https://www.datosabiertos.gob.pa/api/3/action/package_show?id=pgn-informe-estadistico-de-delitos-de-estafas-y-otros-fraudes-de-enero-a-junio-2026",
   panamaFraud: "https://www.datosabiertos.gob.pa/dataset/e1c36a93-0f51-4373-8e59-941e49a461e2/resource/b559c81b-cbe3-4af2-80ed-c0775bb1987e/download/informe-estadistico-de-delitos-de-estafas-y-otros-fraudes-enero-a-junio-2026-csv.csv",
   vg: "https://www.bvifsc.vg/sites/default/files/virgin_islands_2022_ml_risk_assessmentam.pdf",

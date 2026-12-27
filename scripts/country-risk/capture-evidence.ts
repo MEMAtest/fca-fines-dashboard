@@ -16,7 +16,26 @@ async function worker() {
       // The full UN SDG table took 176s to first byte and sometimes exceeded
       // three minutes. Keep the full table and its completeness checks.
       const signal = AbortSignal.timeout(id === "traffic" ? 300000 : 90000);
-      let res = await fetch(url, { signal, redirect: "manual" });
+      // Retry a transient DFAT connection failure only. Never bypass an HTTP
+      // refusal, certificate error or a challenge, or reuse yesterday's data.
+      const request = () => fetch(url, { signal, redirect: "manual" });
+      let res = await request().catch(async (error) => {
+        const code = error?.cause?.code;
+        if (id !== "au" || signal.aborted ||
+            !["ECONNRESET","ETIMEDOUT","EAI_AGAIN","UND_ERR_CONNECT_TIMEOUT","UND_ERR_SOCKET"].includes(code))
+          throw error;
+        console.warn("au transient connection error", code, "retrying once");
+        await new Promise(resolve => setTimeout(resolve, 2500));
+        return request();
+      });
+      // Jersey occasionally responds 503. Retry once only when no waiting
+      // period was specified; keep refusals and repeated outages visible.
+      if (id === "je" && res.status === 503 && !res.headers.has("retry-after")) {
+        await res.body?.cancel();
+        console.warn("je unavailable (503), retrying once");
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        res = await request();
+      }
       if (id === "wci" && res.status >= 300 && res.status < 400) {
         const dest = new URL(res.headers.get("location") || "");
         if (
@@ -52,7 +71,7 @@ async function worker() {
       });
       console.log(id, size, hash.slice(0, 10));
     } catch (e) {
-      console.error(id, (e as Error).message);
+      console.error(id, (e as Error).message, (e as {cause?:{code?:string}}).cause?.code ?? "");
       process.exitCode = 1;
     }
   }

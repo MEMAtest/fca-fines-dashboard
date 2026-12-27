@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { resolveCountry, getCountryByIso2 } from "../../src/data/countries.js";
 import { origins, type Origin } from "./evidenceOrigins.js";
 import { recordedCrime } from "./recordedCrime.js";
+import { surveyRows } from "./findex.js";
 
 const digest = (input: string | Buffer) => createHash("sha256").update(input).digest("hex");
 const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -303,6 +304,24 @@ export function compile(dir: string) {
   const pkg = JSON.parse(raw("panamaLicence")).result;
   mark("panamaLicence",[pkg.id,pkg.license_id,pkg.metadata_modified]);
   mark("estat", offences);
+  ensure(meta.glossary.hash === "8eb99754e6e18d6831c133cc743d8207cc657baedc3447588a574fd3d935f923", "Review Findex question definitions");
+  const findex = surveyRows(raw("findex"));
+  ensure(Object.keys(findex).length >= 75, "Incomplete Findex data");
+  mark("findex", findex);
+  const sg = load(raw("singapore"));
+  const tableRows = sg("table tr").toArray().map(row => sg(row).find("th,td").toArray().map(cell => sg(cell).text().trim()));
+  ensure(tableRows[0]?.[1] === "2025Numeric" && tableRows[0][2] === "2024Numeric"
+    && sg("body").text().includes("Open Data Licence"), "Review Singapore years or licence");
+  function series(name:string) {
+    const matches = tableRows.filter(row => row[0] === name);
+    ensure(matches.length === 1 && matches[0].length >= 3 && matches[0].slice(1,3).every(n=>/^\d+$/.test(n)),
+      "Review Singapore series " + name);
+    return {current:Number(matches[0][1]), previous:Number(matches[0][2])};
+  }
+  const singapore = { combined:series("Scams & Cybercrimes Cases Recorded"), scams:series("Scams") };
+  ensure(singapore.scams.current <= singapore.combined.current && singapore.scams.previous <= singapore.combined.previous,
+    "Review Singapore counts");
+  mark("singapore", singapore);
   const eu = euTable(raw("eu"));
   mark("eu", eu);
   const notice = tidy(load(raw("notice"))("main").text());
@@ -411,5 +430,7 @@ export function compile(dir: string) {
     TR: 944,
     IT: 918,
   };
-  return { meta, eu, fin, regimes, reviews, reports, toc, protocol, wci, wires, complaints, offences, panama };
+  // IC3 2025 p.28, same pinned PDF as p.24. Locations of complainants.
+  const territories = { AS:188, GU:171, VI:125 };
+  return { meta, eu, fin, regimes, reviews, reports, toc, protocol, wci, wires, complaints, offences, panama, findex, territories, singapore };
 }

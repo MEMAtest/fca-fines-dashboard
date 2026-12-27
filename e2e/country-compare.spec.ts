@@ -46,6 +46,7 @@ test.describe('Country compare pages', () => {
     // The peer list "Compare ->" links are revealed on hover via CSS. Hover the
     // owning row to reveal, then click. A curated Compare link always exists in
     // the peer card.
+    await page.getByText('Sources, changes and comparisons', { exact: true }).click();
     const firstPeerRow = page.locator('.cx-peerc__list > li').filter({ has: page.locator('.cx-peer__compare') }).first();
     await firstPeerRow.scrollIntoViewIfNeeded();
     await firstPeerRow.hover();
@@ -61,21 +62,31 @@ test.describe('Country compare pages', () => {
 test.describe('Country page item-14 signals + height', () => {
   test('shows the FATF mutual-evaluation line and BO-register line', async ({ page }) => {
     await page.goto('/countries/malta');
+    await page.getByText('Full analysis and evidence', { exact: true }).click();
     await expect(page.locator('.cx-regf')).toContainText(/Last mutual evaluation: \d{4}/);
     await expect(page.locator('.cx-regf')).toContainText(/BO register/);
     await page.screenshot({ path: '/tmp/d2_country_signals.png', fullPage: true });
   });
 
-  test('answers come first, and the guidance is open without clicking', async ({ page }) => {
+  test('onboarding comes first and the rating and detailed guidance open on request', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const slug of ['united-states', 'lebanon']) {
       await page.goto(`/countries/${slug}`);
       const answers = page.getByRole('region', { name: 'Key answer' });
       await expect(answers).toBeInViewport({ ratio: 1 });
-      await expect(answers).toContainText('Recommended treatment');
-      for (const id of ['cx-sec-consider', 'cx-sec-treatment', 'cx-sec-score']) {
+      await expect(answers).toContainText('What to check');
+      await expect(answers).not.toContainText('/ 10');
+      const rating = page.getByRole('button', { name: 'View risk rating' });
+      await expect(page.locator('#cx-sec-score')).toBeHidden();
+      await rating.click();
+      await expect(page.getByRole('dialog')).toContainText('How the score is calculated');
+      await page.keyboard.press('Escape');
+      await expect(rating).toBeFocused();
+      await page.getByText('Onboarding checks and crime risks', { exact: true }).click();
+      for (const id of ['cx-sec-consider', 'cx-sec-treatment']) {
         await expect(page.locator(`#${id} .cx-card`).first()).toBeVisible();
       }
+      await page.getByText('Sources, changes and comparisons', { exact: true }).click();
       await expect(page.locator('.cx-srcs')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Watch', exact: true })).toBeVisible();
     }

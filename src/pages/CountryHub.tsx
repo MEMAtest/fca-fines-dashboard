@@ -4,15 +4,15 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ClipboardCheck, Download, X } from "lucide-react";
 import { countrySlug, getCountryBySlug } from "../data/countries.js";
 import { FATF_SOURCE_URL } from "../data/fatfStatus.js";
-import { buildCountryView, formatDate } from "../data/countryView.js";
+import { buildCountryHubView, formatDate } from "../data/countryView.js";
 
 import "../styles/country-hub.css";
 import "./countryHub/answers.css";
-import { PageWatchButton } from "../components/PageWatchCard.js";
+import { PageWatchButton, PageWatchCard } from "../components/PageWatchCard.js";
 import { PrintButton } from "../components/PrintBrand.js";
 import { AttrCard, ImpactCard, PeersCard, SectCard } from "./countryHub/cards.js";
 import { buildHubModel, type HubModel } from "./countryHub/model.js";
-import { HeaderSection } from "./countryHub/HeaderSection.js";
+import { HeaderSection, GuidanceSection } from "./countryHub/HeaderSection.js";
 import { DecisionFoldIntro } from "./countryHub/DecisionFoldIntro.js";
 import { CountryRiskContextPanel } from "../components/CountryRiskContextPanel.js";
 import { AnalysisFold } from "./countryHub/AnalysisFold.js";
@@ -25,7 +25,7 @@ export function CountryHub() {
   const { slug } = useParams<{ slug: string }>();
   const country = slug ? getCountryBySlug(slug) : undefined;
   const view = useMemo(
-    () => (country ? buildCountryView(country) : undefined),
+    () => (country ? buildCountryHubView(country) : undefined),
     [country],
   );
   useSEO(country && view
@@ -68,6 +68,24 @@ export function CountryHub() {
     return () => window.removeEventListener("keydown", onKey);
   }, [zoomed]);
 
+  useEffect(() => {
+    function reveal() {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (!target?.closest(".cx-ws-wrap")) return;
+      if (target instanceof HTMLDialogElement) {
+        if (!target.open) target.showModal();
+        return;
+      }
+      for (let node = target.parentElement; node; node = node.parentElement) {
+        if (node instanceof HTMLDetailsElement) node.open = true;
+      }
+      target.scrollIntoView({ block: "start" });
+    }
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, [slug]);
+
   if (!country || !view) {
     return (
       <div className="country-hub">
@@ -88,7 +106,7 @@ export function CountryHub() {
   const { statusHeading } = m;
 
   return (
-    <div className="cx-ws-wrap">
+    <div className="cx-ws-wrap cb-page" key={country.iso2}>
       {/* Actions only. The breadcrumb comes from SiteHeader, which renders one
           on every route and owns the BreadcrumbList JSON-LD; this page used to
           render a second, identical trail directly beneath it. On mobile that
@@ -115,7 +133,13 @@ export function CountryHub() {
       <div className="cx-ws">
         <div className="cx-ws__main">
           <HeaderSection m={m} />
-          {m.countryRiskContext && <CountryRiskContextPanel context={m.countryRiskContext} />}
+          <details className="cx-fold">
+            <summary className="cx-fold__summary">Onboarding checks and crime risks</summary>
+            <div className="cx-fold__body">
+              <GuidanceSection m={m} />
+              {m.countryRiskContext && <CountryRiskContextPanel context={m.countryRiskContext} />}
+            </div>
+          </details>
 
           <details className="cx-fold">
             <summary className="cx-fold__summary">Full analysis and evidence</summary>
@@ -129,11 +153,20 @@ export function CountryHub() {
 
         {/* ── Right rail: methodology | peers | sources ── */}
         <aside className="cx-ws__rail">
-          <RailSection m={m} />
+          <PageWatchCard path={`/countries/${countrySlug(country)}`} />
+          <details className="cx-fold">
+            <summary className="cx-fold__summary">Sources, changes and comparisons</summary>
+            <div className="cx-fold__body"><RailSection m={m} /></div>
+          </details>
         </aside>
       </div>
 
-      <EnforcementSources iso2={country.iso2} />
+      {sources.has(country.iso2) && (
+        <details className="cx-fold cb-register">
+          <summary className="cx-fold__summary">Local enforcement records</summary>
+          <EnforcementSources iso2={country.iso2} />
+        </details>
+      )}
       <div className="cx-ws__footer">
         <span data-print-asof={formatDate(view.lastPlenary)}>
           FATF status as of {formatDate(view.lastPlenary)} plenary:{" "}

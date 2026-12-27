@@ -47,6 +47,7 @@ export { FATF_ASSESSMENT_SOURCE };
  * directly (it already matches FATF's English page name).
  */
 const FATF_NAME_OVERRIDES: Record<string, string> = {
+  RU: "Russian Federation",
   KR: "Korea", // RegActions "South Korea" -> FATF "Korea"
   TR: "Turkey", // FATF URL slug uses "Turkey" (page title shows "Türkiye")
   CZ: "Czech Republic", // RegActions "Czechia"

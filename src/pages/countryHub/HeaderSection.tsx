@@ -1,130 +1,101 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Briefcase, CheckCircle2, Clock, CalendarDays, Globe2, Info, Scale, ShieldCheck } from "lucide-react";
-import { countryRiskV3BandLabel, COUNTRY_RISK_V3_PILLAR_PLAIN } from "../../data/countryRiskV3Presentation.js";
+import { Briefcase, CheckCircle2, Globe2, Scale, ShieldCheck, X, ArrowUpRight, TriangleAlert, Shield } from "lucide-react";
+import { countryRiskV3BandLabel } from "../../data/countryRiskV3Presentation.js";
 import { countrySlug } from "../../data/countries.js";
 import { formatDate } from "../../data/countryView.js";
+import { countryBrief } from "../../data/countryBrief.js";
+import { getFatfAssessment } from "../../data/fatfAssessmentData.js";
+import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
 import { PageWatchButton } from "../../components/PageWatchCard.js";
-import { unscoredStatusLabel, hasLegalStatus } from "../../data/unscoredStatus.js";
-import { PILLAR_ICON, CONSIDER_ICON, ordinal } from "./shared.js";
-import { CalculationFoot } from "./CalculationFoot.js";
+import { CONSIDER_ICON } from "./shared.js";
+import { CalculationTable } from "./CalculationFoot.js";
 import { ConflictSection } from "./ConflictSection.js";
 import { CrimeExposureSection } from "./CrimeExposureSection.js";
 import type { HubModel } from "./model.js";
 
-
-// Dark regional map — lazy so first paint isn't blocked on d3-geo.
-const CountryRegionalMap = lazy(() =>
-  import("../../components/CountryRegionalMap.js").then((m) => ({
-    default: m.CountryRegionalMap,
-  })),
-);
+const CountryRegionalMap = lazy(() => import("../../components/CountryRegionalMap.js")
+  .then((m) => ({ default: m.CountryRegionalMap })));
 
 export function HeaderSection({ m }: { m: HubModel }) {
-  const { country, view, rank, publicExplanation, publishedScore, publishedBand, markerPct, sourcesLastUpdated, nextPlenaryLabel, globalAverage, decision, sanctionsStatement, statusHeading } = m;
+  const { country, view, publicExplanation, publishedScore, publishedBand } = m;
+  const brief = countryBrief(view);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const assessment = getFatfAssessment(country.iso2);
+  const priority = brief.broad || brief.verify || brief.action || brief.route === "targeted-programme-review";
+  const Icon = priority ? TriangleAlert : Shield;
   return (
     <>
-          {/* ── Who this report is about, then the answers, then the score ── */}
-          <header className="cx-title">
-            <span className={`cx-ident__flag cx-ident__flag--${publishedBand ?? "insufficient"}`} aria-hidden="true">
-              {view.flag}
-            </span>
-            <div>
-              <h1 className="cx-ident__name">{country.name}</h1>
-              <p className="cx-ident__sub">
-                {country.region} · {country.subregion}
-                {!country.unMember && country.parent ? " · dependent territory" : ""}
-              </p>
-            </div>
-            <span className="cx-title__watch"><PageWatchButton path={`/countries/${countrySlug(country)}`} /></span>
-          </header>
-
-          {/* ── Key answer: everything a reader needs, in the first screen ── */}
-          <section className="cx-card cx-keyans cx-keyans--first" aria-label="Key answer">
-            <div className="cx-keyans__col">
-              <span className="cx-card__eyebrow">FATF status</span>
-              <p className="cx-keyans__big">{statusHeading}</p>
-              <p className="cx-keyans__sub">As of the {formatDate(view.lastPlenary)} plenary.</p>
-            </div>
-            <div className="cx-keyans__col cx-keyans__col--wide">
-              <span className="cx-card__eyebrow">Sanctions</span>
-              <p className="cx-keyans__big">{sanctionsStatement.headline}</p>
-              {sanctionsStatement.domestic && (
-                <p className="cx-keyans__sub" data-testid="domestic-sanctions">{sanctionsStatement.domestic}</p>
-              )}
-              <p className="cx-keyans__sub">{sanctionsStatement.screening}</p>
-            </div>
-            <div className="cx-keyans__col cx-keyans__col--wide">
-              <span className="cx-card__eyebrow">Recommended treatment</span>
-              <p className="cx-keyans__big">{decision.treatmentHeadline}</p>
-              <p className="cx-keyans__sub">{decision.treatment}</p>
-            </div>
-          </section>
-
-          <div className="cx-ws__head">
-            <div className="cx-card cx-hero cx-hero--score">
-            <div className="cx-osc">
-              <span className="cx-card__eyebrow">
-                Overall risk score <Info size={12} className="cx-osc__info" />
-              </span>
-              <div className="cx-osc__grid">
-                <div className="cx-osc__main">
-                  <div className="cx-score__row">
-                    <span className={`cx-score__value${publishedScore === null ? " cx-score__value--withheld" : ""}`}>
-                      {publishedScore === null ? "Not scored" : publishedScore.toFixed(1)}
-                    </span>
-                    {publishedScore !== null && <span className="cx-score__of">/ 10</span>}
-                  </div>
-                  <div className="cx-gauge" aria-hidden="true">
-                    <div className={`country-score__bar country-score--${publishedBand ?? "insufficient"}`}>
-                      {Array.from({ length: 10 }).map((_, i) => (
-                        <span
-                          key={i}
-                          className={`country-score__seg${
-                            publishedScore !== null && i < Math.round(publishedScore)
-                              ? " country-score__seg--on"
-                              : ""
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="cx-gauge__marker" style={{ left: `${markerPct}%` }} />
-                  </div>
-                  <p className="cx-osc__band-txt">
-                    {publishedBand ? `${countryRiskV3BandLabel(publishedBand)} risk` : unscoredStatusLabel(country.iso2)}
-                  </p>
-                  <p className="cx-osc__avg">Global average {globalAverage.toFixed(1)} · {publicExplanation.statusLabel}</p>
-                  {publicExplanation.minimumNote && <p className="cx-osc__minimum" data-testid="minimum-score-note">{publicExplanation.minimumNote}</p>}
-                </div>
-                <div className="cx-osc__cell">
-                  <span className="cx-osc__k">Risk band <Info size={11} className="cx-osc__info" /></span>
-                  <span
-                    className={`cx-band-pill cx-band-pill--${
-                      publishedBand ?? (hasLegalStatus(country.iso2) ? "legal" : "insufficient")
-                    }`}
-                  >
-                    {publishedBand ? countryRiskV3BandLabel(publishedBand) : unscoredStatusLabel(country.iso2)}
-                  </span>
-                </div>
-                <div className="cx-osc__cell">
-                  <span className="cx-osc__k">Risk rank <Info size={11} className="cx-osc__info" /></span>
-                  <span className="cx-osc__big">{rank.rank === null ? "—" : ordinal(rank.rank)}</span>
-                  <span className="cx-osc__sub">of {rank.total} by risk</span>
-                </div>
-                <div className="cx-osc__cell cx-osc__cell--verdict">
-                  <span className="cx-osc__k">
-                    One-line verdict <Info size={11} className="cx-osc__info" />
-                  </span>
-                  <p className="cx-osc__verdict">{decision.verdictHeadline}.</p>
-                </div>
+      <header className="cx-title">
+        <span className="cx-ident__flag" aria-hidden="true">{view.flag}</span>
+        <div>
+          <h1 className="cx-ident__name">{country.name}</h1>
+          <p className="cx-ident__sub">{country.subregion} · {country.region}</p>
+        </div>
+        <span className="cx-title__watch"><PageWatchButton path={`/countries/${countrySlug(country)}`} /></span>
+      </header>
+      <section className="cx-card cb-brief" aria-label="Key answer">
+        <h2>What matters for onboarding</h2>
+        <p>{brief.context}</p>
+        <p><strong>What to check. </strong>{brief.checks}</p>
+        <div className="cb-check" data-priority={priority}>
+          <Icon size={18} aria-hidden="true" />
+          <div>
+            <strong>{brief.verify ? "Verify sanctions" : "Sanctions"}</strong>
+            <div>{brief.restriction}</div>
+          </div>
+        </div>
+        <div className="cb-links">
+          <button type="button" className="cx-btn" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+            <Scale size={16} aria-hidden="true" /> View risk rating
+          </button>
+          <span>FATF lists · {formatDate(view.lastPlenary)}</span>
+        </div>
+      </section>
+      <nav className="cb-sources" aria-label="Sources for this summary">
+        {brief.sources.map(({label, url}) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}
+      </nav>
+      {view.enforcement?.regulators.length ? (
+        <nav className="cb-sources" aria-label="Enforcement records">
+          <strong>Enforcement records</strong>
+          {view.enforcement.regulators.map(reg => <Link key={reg.code} to={reg.overviewPath} title={reg.fullName}>{reg.code} →</Link>)}
+        </nav>
+      ) : null}
+      <dialog ref={dialog} className="cb-rating" aria-labelledby="cb-title" id="cx-sec-score">
+        <div className="cb-heading">
+          <h2 id="cb-title">{country.name} · Risk rating</h2>
+          <button className="cx-btn" type="button" aria-label="Close risk rating" onClick={() => dialog.current?.close()}><X size={18} /></button>
+        </div>
+        <div className="cb-body">
+          <strong className="cb-number">{publishedScore === null ? "Not scored" : publishedScore.toFixed(1) + " / 10"}</strong>
+          {publishedBand && <strong> · {countryRiskV3BandLabel(publishedBand)} risk</strong>}
+          {view.riskV3.status !== "complete" && <p>{publicExplanation.resultKindExplanation}</p>}
+          {publicExplanation.minimumNote && <p data-testid="minimum-score-note">{publicExplanation.minimumNote}</p>}
+          {publicExplanation.missingInformation.map(message => <p key={message}>{message}</p>)}
+          <p>The rating is not a decision about a customer. Always check applicable restrictions separately.</p>
+          <p>{assessment?.assessmentDate && <>Effectiveness: {formatDate(assessment.assessmentDate)}. </>}
+            {assessment?.ratingsDate && <>Ratings: {formatDate(assessment.ratingsDate)}. </>}
+            {view.riskV3.pillars.governance.score !== null && <>Governance: {GOVERNANCE_VINTAGE}.</>}
+          </p>
+          <h3 className="cx-open__title">How the score is calculated</h3>
+            {publicExplanation.calculation && (
+              <div className="cx-howscore__calc">
+                <CalculationTable calculation={publicExplanation.calculation} pillars={view.riskV3.pillars} />
               </div>
-            </div>
-            <div className="cx-hero__foot">
-              <span><Clock size={12} /> Sources last updated {formatDate(sourcesLastUpdated)}</span>
-              <span aria-hidden="true" className="cx-hero__foot-sep" />
-              <span><CalendarDays size={12} /> {nextPlenaryLabel}</span>
-            </div>
-            </div>
+            )}
+          <p>The total is rounded to one decimal place. A technical update does not replace a review of how controls work in practice.</p>
+          <Link className="cx-card__link" to="/countries/methodology">Read the methodology →</Link>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+export function GuidanceSection({ m }: { m: HubModel }) {
+  const { country, decision, publishedBand, sanctionsStatement } = m;
+  return (
+    <>
+      {sanctionsStatement.domestic && <p data-testid="domestic-sanctions">{sanctionsStatement.domestic}</p>}
             <div className="cx-card cx-mapw">
               <span className="cx-card__eyebrow">
                 <Globe2 size={12} /> Country map
@@ -136,8 +107,6 @@ export function HeaderSection({ m }: { m: HubModel }) {
                 View full map →
               </Link>
             </div>
-          </div>
-
 
           <CrimeExposureSection iso2={country.iso2} name={country.name} />
 
@@ -221,58 +190,6 @@ export function HeaderSection({ m }: { m: HubModel }) {
           </div>
           </section>
 
-          {/* ── How the score is calculated ── */}
-          <section className="cx-open" id="cx-sec-score">
-          <h2 className="cx-open__title">How the score is calculated</h2>
-          <div className="cx-card cx-howscore">
-            <ul className="cx-howscore__grid">
-              {publicExplanation.pillars.map((pillar) => {
-                const PillarIcon = PILLAR_ICON[pillar.key] ?? Scale;
-                return (
-                  <li key={pillar.key} className={`cx-howscore__item${pillar.score === null ? " cx-howscore__item--none" : ""}`}>
-                    <PillarIcon size={20} className="cx-howscore__ico" aria-hidden="true" />
-                    <div>
-                      <span className="cx-howscore__label">{pillar.label}</span>
-                      <span className="cx-howscore__weight">
-                        {pillar.score === null ? "Not available — remaining weights rebalanced" : `${Math.round(pillar.appliedWeight * 100)}% of the score`}
-                      </span>
-                      <p className="cx-howscore__plain">{COUNTRY_RISK_V3_PILLAR_PLAIN[pillar.key]}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="cx-howscore__note">
-              <Info size={12} aria-hidden="true" /> This score combines published external
-              assessments with RegActions analysis. Missing information is never treated as low
-              risk. Sanctions and FATF status are shown separately. They count in two cases only: a
-              country on the EU high-risk list has a minimum score, which is higher if it is also
-              under broad US, UK and EU sanctions; and the FATF listing is used where FATF has
-              never evaluated the country.
-            </p>
-            {publicExplanation.calculation && (
-              <details className="cx-meth__details cx-howscore__calc">
-                <summary>Show the exact calculation</summary>
-                <table className="cx-meth__calc">
-                  <thead>
-                    <tr><th scope="col">Pillar</th><th scope="col">Score</th><th scope="col">Weight</th><th scope="col">Adds</th></tr>
-                  </thead>
-                  <tbody>
-                    {publicExplanation.calculation.rows.map((row) => (
-                      <tr key={row.key}>
-                        <th scope="row">{row.label}</th>
-                        <td>{row.score.toFixed(1)}</td>
-                        <td>{row.weightPct}%</td>
-                        <td>{row.contribution.toFixed(1)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <CalculationFoot calculation={publicExplanation.calculation} />
-                </table>
-              </details>
-            )}
-          </div>
-          </section>
 
     </>
   );
