@@ -39,8 +39,8 @@ export const EU_SANCTIONS_REGIME_SNAPSHOT = {
   "sourceUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
   "sourceFingerprint": "b8d9a1cc730aebd8da55ca02495a26402cb857c4af4631d1f130bf6658b12a3d",
   "sourceRawSha256": "87ca74ba28e235491fd505abbbddc64f6688d8b583685051a52f22b659ddd883",
-  "sourceReportSha256": "7997067d415dc96bb1cf2b3a729a022a86a021b8649c151a81217fc52f2bda59",
-  "retrievedAt": "2026-12-24T00:14:10.371Z",
+  "sourceReportSha256": "80be12f03e829e14ddd573a6730855c7babe63f0570a3f7bef6a96f027698bf2",
+  "retrievedAt": "2026-12-27T06:40:36.043Z",
   "dataSha256": "b7b5b09cdd4c6fa3ce00880fd546646e567d430d7f463f2281315a645e15f267",
   "recordCount": 49
 } as const;
