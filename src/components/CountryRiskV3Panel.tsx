@@ -1,4 +1,5 @@
 import { ShieldCheck } from "lucide-react";
+import { countryRiskV3ConfidenceLabel, countryRiskV3OverlayLabel, countryRiskV3StatusLabel } from "../data/countryRiskV3Presentation.js";
 import { minimumScoreSentence } from "../data/countryRiskMinimumScore.js";
 import {
   CountryRiskEvidencePopover,
@@ -131,14 +132,14 @@ export function countryRiskV3PanelPayload(
       {
         key: "fatf",
         label: "FATF treatment",
-        value: result.overlays.fatf.treatment.replaceAll("-", " "),
+        value: result.overlays.fatf.treatment === "none" ? "No FATF action" : capitalised(result.overlays.fatf.treatment),
         explanation: "FATF listing status is a regulatory treatment overlay, not an additional score input.",
         source: { name: "FATF monitored-jurisdiction list", url: "https://www.fatf-gafi.org/en/publications/High-risk-and-other-monitored-jurisdictions.html", checkedAt: result.overlays.fatf.lastReviewed },
       },
       {
         key: "sanctions",
         label: "Sanctions treatment",
-        value: result.overlays.sanctions.treatment.replaceAll("-", " "),
+        value: countryRiskV3OverlayLabel(result.overlays.sanctions.treatment),
         explanation: "Sanctions affect transaction screening and legal treatment; they do not change the underlying country-risk score. Broad US, UK and EU sanctions do raise the minimum score of a country that is also on the EU high-risk list.",
         source: { name: "UN / UK / EU / US sanctions catalogues", checkedAt: result.overlays.sanctions.reviewedAt, confidence: result.overlays.sanctions.externalValidation ?? "not independently validated" },
       },
@@ -147,30 +148,30 @@ export function countryRiskV3PanelPayload(
   };
 }
 
+const capitalised = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).replaceAll("-", " ");
 const percent = (weight: number) => `${Math.round(weight * 100)}%`;
 const number = (value: number | null | undefined) => value === null || value === undefined ? "Not available" : value.toFixed(1);
 
 /** Human-readable v3 calculation card used by the current CountryHub. */
-export function CountryRiskV3Panel({ payload, showHeadline = true }: { payload: CountryRiskV3Payload; showHeadline?: boolean }) {
+export function CountryRiskV3Panel({ payload, showHeadline = true, showPillars = true }: { payload: CountryRiskV3Payload; showHeadline?: boolean; showPillars?: boolean }) {
   return (
     <section className="cx-v3" aria-labelledby="country-risk-v3-heading">
       <div className="cx-v3__head">
         <div>
-          <span className="cx-v3__eyebrow">Country risk model</span>
-          <h2 id="country-risk-v3-heading">How the underlying risk is calculated</h2>
+          <h2 id="country-risk-v3-heading">{showPillars ? "How the underlying risk is calculated" : "Beneficial ownership and legal overlays"}</h2>
         </div>
         <div className="cx-v3__badges" aria-label="Score status">
-          <span className={`cx-v3__badge cx-v3__badge--${payload.status}`}>{payload.status}</span>
-          <span className={`cx-v3__badge cx-v3__badge--${payload.confidence}`}>{payload.confidence} confidence</span>
-          <span className="cx-v3__badge">{payload.methodologyVersion}</span>
+          <span className={`cx-v3__badge cx-v3__badge--${payload.status}`}>{countryRiskV3StatusLabel(payload.status as CountryRiskV3Result["status"])}</span>
+          <span className={`cx-v3__badge cx-v3__badge--${payload.confidence}`}>{countryRiskV3ConfidenceLabel(payload.confidence as CountryRiskV3Result["confidence"])}</span>
+          <span className="cx-v3__badge">Method {payload.methodologyVersion}</span>
         </div>
       </div>
-      <div className="cx-v3__summary">
+      {(showHeadline || showPillars) && <div className="cx-v3__summary">
         {showHeadline && <div className="cx-v3__result">
           <strong>{number(payload.score)}{payload.score === null ? "" : " / 10"}</strong>
           <span>{payload.band ? `${payload.band} underlying risk` : "Headline score withheld"}</span>
         </div>}
-        <div className="cx-v3__pillars">
+        {showPillars && <div className="cx-v3__pillars">
           {payload.pillars.map((pillar) => {
             const calculationWithheld = payload.status === "insufficient-data" || payload.score === null;
             const contribution = pillar.contribution ?? (
@@ -207,8 +208,8 @@ export function CountryRiskV3Panel({ payload, showHeadline = true }: { payload: 
               </div>
             );
           })}
-        </div>
-      </div>
+        </div>}
+      </div>}
       {payload.domains && payload.domains.length > 0 && (
         <ul className="cx-v3__domains" aria-label="Risk domains">
           {payload.domains.map((domain) => (

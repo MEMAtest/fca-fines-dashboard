@@ -18,7 +18,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { Minus, Plus, RotateCcw } from "lucide-react";
-import { resolveCountry, countrySlug, flagEmoji } from "../data/countries.js";
+import { CountryFlag } from "./CountryFlag.js";
+import { resolveCountry, countrySlug } from "../data/countries.js";
 import { type RiskBand, type RiskDomains } from "../data/countryRiskScore.js";
 import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
 import {
@@ -379,9 +380,7 @@ export function CountryRiskMap({
           role="tooltip"
         >
           <div className="cx-map__pop-head">
-            <span className="cx-map__pop-flag" aria-hidden="true">
-              {flagEmoji(hover.meta.iso2!)}
-            </span>
+            <CountryFlag iso2={hover.meta.iso2!} size="sm" />
             <span className="cx-map__pop-name">{hover.meta.name}</span>
             <span
               className={`cx-map__pop-score cx-map__pop-score--${hover.meta.band ?? "insufficient"}`}

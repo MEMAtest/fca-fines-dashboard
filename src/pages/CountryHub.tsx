@@ -1,25 +1,26 @@
 import { siteFetch } from "../utils/siteFetch.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ClipboardCheck, Download, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { countrySlug, getCountryBySlug } from "../data/countries.js";
 import { FATF_SOURCE_URL } from "../data/fatfStatus.js";
 import { buildCountryView, formatDate } from "../data/countryView.js";
 
+import "../styles/premium.css";
 import "../styles/country-hub.css";
 import "./countryHub/answers.css";
-import { PageWatchButton } from "../components/PageWatchCard.js";
-import { PrintButton } from "../components/PrintBrand.js";
-import { AttrCard, ImpactCard, PeersCard, SectCard } from "./countryHub/cards.js";
+import "../styles/country-profile.css";
+import "../styles/country-profile-cards.css";
+import { PageWatchCard } from "../components/PageWatchCard.js";
 import { buildHubModel, type HubModel } from "./countryHub/model.js";
-import { HeaderSection } from "./countryHub/HeaderSection.js";
-import { DecisionFoldIntro } from "./countryHub/DecisionFoldIntro.js";
-import { CountryRiskContextPanel } from "../components/CountryRiskContextPanel.js";
-import { AnalysisFold } from "./countryHub/AnalysisFold.js";
-import { RailSection } from "./countryHub/RailSection.js";
+import { HubHeader, HubLinks } from "./countryHub/HubHeader.js";
+import { OverviewPanel } from "./countryHub/OverviewPanel.js";
+import { DriversPanel } from "./countryHub/DriversPanel.js";
+import { TreatmentPanel } from "./countryHub/TreatmentPanel.js";
+import { EvidencePanel } from "./countryHub/EvidencePanel.js";
 import { countrySeo } from "../data/pageSeo.js";
 import { useSEO } from "../hooks/useSEO.js";
-import { EnforcementSources, sources } from "./countryHub/EnforcementSources.js";
+import { useProfileTabs, PROFILE_TABS } from "./countryHub/useProfileTabs.js";
 
 export function CountryHub() {
   const { slug } = useParams<{ slug: string }>();
@@ -31,7 +32,6 @@ export function CountryHub() {
   useSEO(country && view
     ? { ...countrySeo(view), canonicalPath: `/countries/${countrySlug(country)}`, ogType: "website" }
     : { title: "Country not found | RegActions", description: "We do not have a risk report for that country yet.", robots: "noindex, follow" });
-  const [zoomed, setZoomed] = useState<null | "attr" | "impact" | "sect" | "peers">(null);
   const [persistedScoreHistory, setPersistedScoreHistory] = useState<Array<{
     date: string;
     score: number;
@@ -61,12 +61,7 @@ export function CountryHub() {
       });
     return () => controller.abort();
   }, [country]);
-  useEffect(() => {
-    if (!zoomed) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setZoomed(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [zoomed]);
+  const { tab, openTab, go, onTabKey } = useProfileTabs(country?.iso2);
 
   if (!country || !view) {
     return (
@@ -81,85 +76,60 @@ export function CountryHub() {
       </div>
     );
   }
-  const m: HubModel = {
-    ...buildHubModel(country, view, slug, persistedScoreHistory),
-    country, view, slug, zoomed, setZoomed,
+  const m: HubModel = { ...buildHubModel(country, view, slug, persistedScoreHistory), country, view, slug };
+  const panels = {
+    overview: <OverviewPanel m={m} go={go} />,
+    drivers: <DriversPanel m={m} go={go} />,
+    treatment: <TreatmentPanel m={m} />,
+    evidence: <EvidencePanel m={m} />,
   };
-  const { statusHeading } = m;
 
   return (
-    <div className="cx-ws-wrap">
-      {/* Actions only. The breadcrumb comes from SiteHeader, which renders one
-          on every route and owns the BreadcrumbList JSON-LD; this page used to
-          render a second, identical trail directly beneath it. On mobile that
-          cost 34px of vertical space before the title for no information.
+    <div className="px-page cp-page" key={country.iso2}>
+      <HubHeader m={m} />
 
-          The export row sat in a flex row BESIDE that trail and did not wrap,
-          which pushed the page 85px past a 390px viewport and made the whole
-          country report render zoomed out. It now owns the full width and
-          wraps. */}
-      <div className="cx-ws__topbar">
-        <div className="cx-ws__actions">
-          {sources.has(country.iso2) && <a className="cx-btn" href="#local-enforcement">View enforcement records ↓</a>}
-          <Link className="cx-btn" to={`/countries/${countrySlug(country)}/decision-pack`}>
-            <ClipboardCheck size={14} aria-hidden="true" /> Build decision pack
-          </Link>
-          <Link className="cx-btn" to="/developers#access">
-            <Download size={14} /> API evidence exports
-          </Link>
-          <PrintButton />
-          <span className="cx-topbar__watch"><PageWatchButton path={`/countries/${countrySlug(country)}`} /></span>
-        </div>
+      <div className="px-tabs cp-tabs" role="tablist" aria-label="Report sections" onKeyDown={onTabKey}>
+        {PROFILE_TABS.map((item) => (
+          <button
+            key={item.id}
+            id={`cp-tab-${item.id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            aria-controls={`cp-panel-${item.id}`}
+            tabIndex={tab === item.id ? 0 : -1}
+            onClick={() => openTab(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
-      <div className="cx-ws">
-        <div className="cx-ws__main">
-          <HeaderSection m={m} />
-          {m.countryRiskContext && <CountryRiskContextPanel context={m.countryRiskContext} />}
+      <HubLinks m={m} />
 
-          <details className="cx-fold">
-            <summary className="cx-fold__summary">Full analysis and evidence</summary>
-            <div className="cx-fold__body">
-          <DecisionFoldIntro m={m} />
-          <AnalysisFold m={m} />
-            </div>
-          </details>
-
+      {/* Every section stays in the page, so search engines, in-page search and print keep it. */}
+      {PROFILE_TABS.map((item) => (
+        <div
+          key={item.id}
+          id={`cp-panel-${item.id}`}
+          role="tabpanel"
+          aria-labelledby={`cp-tab-${item.id}`}
+          className="cp-panel"
+          data-panel={item.id}
+          hidden={tab !== item.id}
+        >
+          {panels[item.id]}
         </div>
+      ))}
 
-        {/* ── Right rail: methodology | peers | sources ── */}
-        <aside className="cx-ws__rail">
-          <RailSection m={m} />
-        </aside>
-      </div>
+      <PageWatchCard path={`/countries/${countrySlug(country)}`} />
 
-      <EnforcementSources iso2={country.iso2} />
-      <div className="cx-ws__footer">
+      <div className="cp-foot">
         <span data-print-asof={formatDate(view.lastPlenary)}>
-          FATF status as of {formatDate(view.lastPlenary)} plenary:{" "}
-          <strong>{statusHeading}</strong>
+          FATF status as of {formatDate(view.lastPlenary)} plenary: <strong>{m.statusHeading}</strong>
         </span>
         <a href={FATF_SOURCE_URL} target="_blank" rel="noopener noreferrer">FATF sources</a>
       </div>
-
-      {zoomed && (
-        <div className="cx-zoom" role="dialog" aria-modal="true" onClick={() => setZoomed(null)}>
-          <div className="cx-zoom__panel" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="cx-zoom__close"
-              aria-label="Close expanded view"
-              onClick={() => setZoomed(null)}
-            >
-              <X size={16} />
-            </button>
-            {zoomed === "attr" && <AttrCard m={m} />}
-            {zoomed === "impact" && <ImpactCard m={m} />}
-            {zoomed === "sect" && <SectCard m={m} />}
-            {zoomed === "peers" && <PeersCard m={m} />}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
