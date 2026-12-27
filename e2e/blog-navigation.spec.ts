@@ -1,31 +1,31 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Blog Navigation', () => {
-  test.describe('Analysis Listing Page', () => {
-    test('should render the analysis page with its filters', async ({ page }) => {
+  test.describe('Research Listing Page', () => {
+    test('should render the research page with its topics and filters', async ({ page }) => {
       await page.goto('/blog');
 
-      await expect(page.locator('h1')).toContainText('Regulatory enforcement analysis');
-      for (const name of ['Topic', 'Regulator', 'Type']) {
+      await expect(page.locator('h1')).toContainText('Research');
+      await expect(page.getByRole('navigation', { name: 'Research topics' }).getByRole('button')).toHaveCount(6);
+      for (const name of ['Regulator', 'Type']) {
         await expect(page.getByRole('combobox', { name: new RegExp(name) })).toBeVisible();
       }
       await expect(page.getByRole('searchbox')).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Moving now' })).toBeVisible();
-      await expect(page.getByRole('heading', { name: 'Explore by topic' })).toBeVisible();
     });
 
-    test('should show the latest article with its own chart, then cards with metadata', async ({ page }) => {
+    test('should show a lead story, five latest and the library', async ({ page }) => {
       await page.goto('/blog');
 
-      const featured = page.locator('.an-featured');
-      await expect(featured.locator('h2')).toBeVisible();
-      await expect(featured.getByRole('img')).toBeVisible();
-      await expect(page.locator('.an-next')).toHaveCount(3);
+      const lead = page.locator('.rj-lead');
+      await expect(lead.locator('h2')).not.toBeEmpty();
+      await expect(lead.locator('img')).toBeVisible();
+      await expect(page.locator('.rj-row .rj-card')).toHaveCount(5);
 
-      const cards = page.locator('.an-card');
+      const cards = page.locator('.rj-grid .rj-card');
       await expect(cards).toHaveCount(12);
       await expect(cards.first().locator('h3')).not.toBeEmpty();
-      await expect(cards.first().locator('.an-card__summary')).not.toBeEmpty();
+      await expect(cards.first().locator('.rj-card__summary')).not.toBeEmpty();
       await page.getByRole('button', { name: /Show more/ }).click();
       await expect(page).toHaveURL(/page=2/);
       await expect(cards).toHaveCount(24);
@@ -35,8 +35,8 @@ test.describe('Blog Navigation', () => {
       await page.goto('/blog?month=2026-07');
 
       await expect(page.getByRole('button', { name: 'Remove filter Jul 2026' })).toBeVisible();
-      await expect(page.locator('.an-featured')).toHaveCount(0);
-      await expect(page.locator('.an-card').first()).toBeVisible();
+      await expect(page.locator('.rj-lead')).toHaveCount(0);
+      await expect(page.locator('.rj-card').first()).toBeVisible();
     });
 
     test('should display yearly review cards', async ({ page }) => {
@@ -53,7 +53,7 @@ test.describe('Blog Navigation', () => {
 
       await Promise.all([
         page.waitForURL(/\/blog\/[^/]+$/),
-        page.getByRole('link', { name: 'Read the analysis' }).click(),
+        page.getByRole('link', { name: 'Read the research' }).click(),
       ]);
       await expect(page.locator('h1.blog-post-title')).toBeVisible();
     });
@@ -138,7 +138,7 @@ test.describe('Blog Navigation', () => {
     test('should expose topic pathways for retention and SEO journeys', async ({ page }) => {
       await page.goto('/blog');
 
-      const pathways = page.locator('.an-pathways');
+      const pathways = page.locator('.rj-pathways');
       await expect(pathways).toBeVisible();
       await expect(pathways.locator('h2')).toContainText(
         'Explore enforcement themes by use case',

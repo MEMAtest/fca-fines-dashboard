@@ -26,7 +26,7 @@ test.describe('Accessibility & Semantic HTML', () => {
       await expect(backLink).toHaveAttribute('href', '/blog');
 
       // Should have accessible text
-      await expect(backLink).toContainText('Back to Analysis');
+      await expect(backLink).toContainText('Back to Research');
     });
 
     test('should have semantic time elements', async ({ page }) => {
@@ -81,18 +81,18 @@ test.describe('Accessibility & Semantic HTML', () => {
       // Wait for blog listing to render
       await expect(page.locator('h1')).toBeVisible();
 
-      // Filters are a labelled group above the articles
-      await expect(page.locator('.an-filters')).toBeVisible();
+      // Topics are a labelled row above the articles
+      await expect(page.locator('.rj-topics')).toBeVisible();
 
       // Article results should be in the main insights area
-      await expect(page.locator('.an-library')).toBeVisible();
+      await expect(page.locator('.rj-library')).toBeVisible();
     });
 
     test('should have accessible article cards', async ({ page }) => {
       await page.goto('/blog');
 
       // Each card should be clickable and have proper role
-      const firstCard = page.locator('.an-card').first();
+      const firstCard = page.locator('.rj-card').first();
       await expect(firstCard).toBeVisible();
 
       // Card should have heading
@@ -100,7 +100,7 @@ test.describe('Accessibility & Semantic HTML', () => {
       await expect(cardHeading).toBeVisible();
 
       // Card should have excerpt
-      const cardExcerpt = firstCard.locator('.an-card__summary');
+      const cardExcerpt = firstCard.locator('.rj-card__summary');
       await expect(cardExcerpt).toBeVisible();
     });
 
@@ -214,7 +214,7 @@ test.describe('Accessibility & Semantic HTML', () => {
 
       // Should be on blog listing
       await expect(page).toHaveURL('/blog');
-      await expect(page.locator('h1')).toContainText('Regulatory enforcement analysis');
+      await expect(page.locator('h1')).toContainText('Research');
     });
 
     test('should have visible focus indicators', async ({ page }) => {

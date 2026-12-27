@@ -1,0 +1,30 @@
+/* Article pages in the research journal style: ivory paper, italic serif headline, comfortable measure. */
+.blog-page.rj-article {
+  --rj-ink: #16301f;
+  --rj-text: #49555a;
+  --rj-rule: #d6d3c6;
+  --rj-euc: #3f6b58;
+  --blog-bg: #f8f5ee;
+  --blog-card-bg: #fdfbf6;
+  --blog-text-primary: #24312a;
+  --blog-text-secondary: #49555a;
+  --blog-border: #d6d3c6;
+  --blog-accent: #3f6b58;
+  --blog-accent-dark: #16301f;
+  --blog-accent-light: #e6eade;
+  background: #f8f5ee;
+}
+.rj-article .blog-post-container { max-width: 808px; }
+.rj-article .blog-post-title { font: italic 500 clamp(2.1rem, 4.6vw, 3.25rem)/1.08 'Newsreader', 'IBM Plex Serif', Georgia, serif; letter-spacing: -.015em; color: var(--rj-ink); }
+.rj-article .blog-article-content { font-size: 1.0625rem; line-height: 1.75; }
+.rj-article .blog-article-content h2, .rj-article .blog-article-content h3, .rj-article .rj-record h2 { font-family: 'Newsreader', 'IBM Plex Serif', Georgia, serif; font-style: italic; font-weight: 500; color: var(--rj-ink); }
+.rj-article .blog-article-content h2 { font-size: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rj-rule); }
+.rj-article .blog-article-content h3 { font-size: 1.35rem; }
+.rj-article .blog-article-hero { margin: 0 0 2rem; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.rj-article .blog-article-hero img { display: block; width: 100%; height: auto; }
+.rj-record { margin: 2.5rem 0; padding: 1.5rem 0 0; border-top: 1px solid var(--rj-rule); }
+.rj-record h2 { margin: 0 0 1rem; font-size: 1.75rem; }
+.rj-record p { margin: .75rem 0 0; font-size: .875rem; color: var(--rj-text); }
+.rj-article .blog-article-modal-header { flex-wrap: wrap; gap: .75rem 1.5rem; }
+.rj-article .blog-article-modal-header .blog-card-category { margin: 0; }
+.rj-article .blog-article-hero img { mix-blend-mode: multiply; }

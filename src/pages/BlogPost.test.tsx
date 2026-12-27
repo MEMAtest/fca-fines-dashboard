@@ -78,7 +78,8 @@ describe("BlogPost", () => {
       "https://www.sec.gov/newsroom/press-releases/2024-101",
       "https://www.sec.gov/newsroom/press-releases/2024-63",
     ]);
-    expect(container.querySelector(".blog-article-hero")).not.toBeInTheDocument();
+    // The old cover had headline text baked in; only the wordless illustration may show.
+    expect(container.querySelector('.blog-article-hero img[src^="/blog/images/"]')).not.toBeInTheDocument();
     expect(screen.queryByTestId("mock-chart")).not.toBeInTheDocument();
     expect(screen.queryByTestId("monthly-fines-chart")).not.toBeInTheDocument();
   });

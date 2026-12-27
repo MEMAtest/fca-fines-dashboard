@@ -11,12 +11,12 @@ import { formatValue } from "./articleSeries.js";
 export function YearlyReviews() {
   const { fcaFines } = analysisSeries;
   return (
-    <section className="yearly-analysis-section" aria-labelledby="yearly-heading">
-      <div className="an-section-head">
+    <section className="rj-section yearly-analysis-section" aria-labelledby="yearly-heading">
+      <div className="rj-section__head">
         <h2 id="yearly-heading">FCA fines by year, 2013 to 2025</h2>
-        <p>One review for each year, with the fines month by month.</p>
+        <p>One review for each year. The small charts show the number of fines month by month.</p>
       </div>
-      <div className="an-years">
+      <div className="rj-years">
         {yearlyArticlesMeta.map((article) => {
           const index = fcaFines.years.indexOf(article.year);
           return (
@@ -38,12 +38,12 @@ export function YearlyReviews() {
 
 export function TopicPathways() {
   return (
-    <section className="insights-pathways an-pathways" aria-labelledby="topic-pathways-heading">
-      <div className="an-section-head">
+    <section className="rj-section insights-pathways rj-pathways" aria-labelledby="topic-pathways-heading">
+      <div className="rj-section__head">
         <h2 id="topic-pathways-heading">Explore enforcement themes by use case</h2>
-        <p>Start with the analysis, then move into the data, regulator pages or a board pack.</p>
+        <p>Start with the research, then move into the data, regulator pages or a board pack. <Link to="/topics">View all topics</Link></p>
       </div>
-      <div className="an-pathways__grid">
+      <div className="rj-pathways__grid">
         {TOPIC_PATHWAYS.map((pathway) => (
           <article className="insights-pathway-card" key={pathway.title}>
             <h3>{pathway.title}</h3>
@@ -66,20 +66,20 @@ export function TopicPathways() {
 
 export function NextSteps() {
   return (
-    <div className="px-grid an-nextsteps">
-      <section className="px-panel px-panel--mint px-6" aria-labelledby="an-data-title">
-        <h2 id="an-data-title">Check the record yourself</h2>
+    <div className="rj-section rj-next">
+      <section aria-labelledby="rj-data-title">
+        <h2 id="rj-data-title">Check the record yourself</h2>
         <p>
           Every chart here comes from our enforcement record of {REGULATOR_COUNT} regulators. Search the cases,
           filter by year, firm or subject, and export what you need.
         </p>
-        <p className="an-nextsteps__actions">
-          <Link className="px-button px-button--primary" to="/regulators">Explore all regulators</Link>
-          <Link className="px-button" to="/board-pack">Build a board pack</Link>
+        <p className="rj-next__actions">
+          <Link className="rj-button rj-button--solid" to="/regulators">Explore all regulators</Link>
+          <Link className="rj-button" to="/board-pack">Build a board pack</Link>
         </p>
       </section>
-      <section className="px-panel px-6" aria-labelledby="an-digest-title">
-        <h2 id="an-digest-title">Get new analysis by email</h2>
+      <section aria-labelledby="rj-digest-title">
+        <h2 id="rj-digest-title">Get new research by email</h2>
         <DigestSubscribeForm compact defaultFrequency="weekly" source="insights_page_right_rail" />
       </section>
     </div>

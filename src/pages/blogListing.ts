@@ -2,7 +2,7 @@
 import { getPublicBlogArticles, getPublicYearlyArticles, type BlogArticleMeta } from "../data/blogArticles.js";
 import { REGULATOR_COVERAGE } from "../data/regulatorCoverage.js";
 import { searchResearchArticles, type ResearchMatchKind } from "../data/researchSearch.js";
-import { coveredMonth, guideCode } from "../components/analysis/articleSeries.js";
+import { coveredMonth, guideCode } from "../components/research/articleSeries.js";
 
 export type BlogArticle = BlogArticleMeta;
 export type SortMode = "latest" | "oldest";
@@ -46,25 +46,29 @@ export function articleType(article: BlogArticle): ArticleTypeKey {
   return "analysis";
 }
 
-export type TopicKey = "fca" | "crime" | "conduct" | "markets" | "guides" | "roundups";
+export type TopicKey = "enforcement" | "crime" | "governance" | "penalties" | "country";
 export const TOPICS: ReadonlyArray<{ key: TopicKey; label: string }> = [
-  { key: "fca", label: "FCA fines" },
-  { key: "crime", label: "Financial crime" },
-  { key: "conduct", label: "Conduct and accountability" },
-  { key: "markets", label: "Markets and resilience" },
-  { key: "guides", label: "Regulator guides" },
-  { key: "roundups", label: "Global round-ups" },
+  { key: "enforcement", label: "Enforcement" },
+  { key: "crime", label: "AML and financial crime" },
+  { key: "governance", label: "Governance and controls" },
+  { key: "penalties", label: "Financial penalties" },
+  { key: "country", label: "Country risk" },
 ];
 
-/** Each article sits in one topic, so the counts add up. Read from its address and category. */
+/** Each article sits in one topic, so the counts add up. Read from its address. */
 export function topicOf(article: BlogArticle): TopicKey {
   const { slug } = article;
-  if (guideCode(slug)) return "guides";
-  if (/aml|money-laundering|sanctions|kyc/.test(slug)) return "crime";
-  if (/consumer|wealth|individuals|senior-managers|conduct/.test(slug)) return "conduct";
-  if (/market-abuse|crypto|cyber|dora/.test(slug)) return "markets";
-  if (/roundup|weekly|spotlight|global|-vs-|h1-2026/.test(slug)) return "roundups";
-  return "fca";
+  if (guideCode(slug) || /-vs-/.test(slug)) return "country";
+  if (/aml|money-laundering|sanctions|kyc|payments/.test(slug)) return "crime";
+  if (/board|consumer|wealth|individuals|senior-managers|conduct|cyber|dora/.test(slug)) return "governance";
+  if (/^fca-fines-|biggest|trends|database/.test(slug)) return "penalties";
+  return "enforcement";
+}
+
+/** The small label above a headline. */
+export function kickerFor(article: BlogArticle): string {
+  if (guideCode(article.slug)) return "Regulator guide";
+  return TOPICS.find((topic) => topic.key === topicOf(article))!.label;
 }
 
 export const REGULATOR_FILTERS = ["FCA", "SEC", "BaFin", "AMF", "SFC", "FinCEN", "OFSI", "OFAC", "ESMA", "MAS", "PRA", "Bank of England"];

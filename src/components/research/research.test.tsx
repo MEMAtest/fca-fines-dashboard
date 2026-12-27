@@ -5,13 +5,13 @@ import { buildAnalysisSeries } from "../../../scripts/generate-analysis-series.j
 import { analysisSeries } from "../../data/analysisSeries.js";
 import { fcaChartData } from "../../data/fcaChartData.js";
 import { Blog } from "../../pages/Blog.js";
-import { blogArticles, detectRegulators, filterArticles, typeOptions, yearlyArticlesMeta } from "../../pages/blogListing.js";
+import { blogArticles, detectRegulators, filterArticles, typeOptions, yearlyArticlesMeta, TOPICS } from "../../pages/blogListing.js";
 import { describeVisual, visualFor } from "./articleSeries.js";
 import { movers } from "./MovingNow.js";
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-describe("analysis series", () => {
+describe("record series", () => {
   it("agrees with the fine charts inside the articles", () => {
     const yearly = Object.values(fcaChartData.yearly);
     expect(analysisSeries.fcaFines.years).toEqual(yearly.map((row) => row.year));
@@ -69,7 +69,7 @@ describe("article pictures", () => {
   });
 });
 
-describe("analysis listing", () => {
+describe("research listing", () => {
   const none = { q: "", month: "all", year: "all", category: "all", regulator: "all", type: "all", topic: "all", sort: "latest" as const, saved: null };
 
   it("does not read the sector as the SEC", () => {
@@ -83,13 +83,22 @@ describe("analysis listing", () => {
     expect(filterArticles(blogArticles, { ...none, saved: ["fca-fines-november-2026"] }).list).toHaveLength(1);
   });
 
-  it("features the newest article and keeps it for later on this device", () => {
+  it("leads with the newest article and keeps it for later on this device", () => {
     render(<MemoryRouter><Blog /></MemoryRouter>);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Regulatory enforcement analysis");
-    const featured = screen.getByRole("article", { name: "FCA Fines November 2026: Two Court Fines and 11 Cancellations" });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Research");
+    const lead = screen.getByRole("article", { name: "FCA Fines November 2026: Two Court Fines and 11 Cancellations" });
     expect(screen.queryByRole("button", { name: /^Saved \(/ })).not.toBeInTheDocument();
-    fireEvent.click(within(featured).getByRole("button", { name: "Save for later" }));
+    fireEvent.click(within(lead).getByRole("button", { name: "Save for later" }));
     fireEvent.click(screen.getByRole("button", { name: "Saved (1)" }));
-    expect(screen.getByRole("heading", { name: "Matching analysis" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Matching research" })).toBeInTheDocument();
+  });
+
+  it("filters by the topic row and can reach every article", () => {
+    render(<MemoryRouter><Blog /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "Country risk" }));
+    expect(screen.getByRole("link", { name: "Countries" })).toHaveAttribute("href", "/countries");
+    const inTopics = TOPICS.map((topic) => filterArticles(blogArticles, { ...none, topic: topic.key }).list.length);
+    expect(inTopics.every((count) => count > 0)).toBe(true);
+    expect(sum(inTopics)).toBe(blogArticles.length);
   });
 });

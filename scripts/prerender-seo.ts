@@ -1970,7 +1970,7 @@ function renderHomepageBody(): string {
     )
     .join("");
 
-  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Global Regulatory Fines & Enforcement Intelligence</h1><div class="seo-doc__body"><p>RegActions tracks enforcement actions, penalties, breach categories, firms, and regulator activity across ${PUBLIC_REGULATOR_COUNT} configured live global financial regulators.</p><h2>What RegActions Covers</h2><ul><li><strong>Regulators:</strong> ${PUBLIC_REGULATOR_COUNT} configured live financial regulators across the UK, Europe, North America, APAC, the Middle East, Africa, and offshore markets.</li><li><strong>Dataset:</strong> searchable enforcement actions, monetary penalties, breach themes, dates, sectors, and source links.</li><li><strong>Use cases:</strong> compliance monitoring, board packs, regulator benchmarking, control reviews, and trend analysis.</li></ul><h2>Start With The Data</h2><p><a href="/regulators">Open the regulator data hub</a>, <a href="/search">search enforcement actions</a>, <a href="/board-pack">create a board pack</a>, or apply for the <a href="/developers">registered data API</a>.</p><h2>Latest analysis</h2><ul>${articleLinks}</ul><h2>Frequently Asked Questions</h2><p>RegActions combines official-source enforcement monitoring with practical analysis so compliance teams can understand what changed, why it matters, and what action to take next.</p></div></article></div></div>`;
+  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Global Regulatory Fines & Enforcement Intelligence</h1><div class="seo-doc__body"><p>RegActions tracks enforcement actions, penalties, breach categories, firms, and regulator activity across ${PUBLIC_REGULATOR_COUNT} configured live global financial regulators.</p><h2>What RegActions Covers</h2><ul><li><strong>Regulators:</strong> ${PUBLIC_REGULATOR_COUNT} configured live financial regulators across the UK, Europe, North America, APAC, the Middle East, Africa, and offshore markets.</li><li><strong>Dataset:</strong> searchable enforcement actions, monetary penalties, breach themes, dates, sectors, and source links.</li><li><strong>Use cases:</strong> compliance monitoring, board packs, regulator benchmarking, control reviews, and trend analysis.</li></ul><h2>Start With The Data</h2><p><a href="/regulators">Open the regulator data hub</a>, <a href="/search">search enforcement actions</a>, <a href="/board-pack">create a board pack</a>, or apply for the <a href="/developers">registered data API</a>.</p><h2>Latest research</h2><ul>${articleLinks}</ul><h2>Frequently Asked Questions</h2><p>RegActions combines official-source enforcement monitoring with practical analysis so compliance teams can understand what changed, why it matters, and what action to take next.</p></div></article></div></div>`;
 }
 
 function renderEnforcementMethodologyBody(): string {
@@ -2000,7 +2000,7 @@ function renderBlogListingBody(): string {
     .map(([label, href]) => `<li><a href="${href}">${label}</a></li>`)
     .join("");
 
-  return `<div class="seo-doc seo-doc--insights"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Regulatory enforcement analysis</h1><div class="seo-doc__body"><p>Analysis of FCA fines, AML fines and enforcement actions from global financial regulators, written from the enforcement record.</p><h2>Latest analysis</h2><p><a href="/blog/${lead.slug}">${escapeHtml(lead.title)}</a> — ${escapeHtml(lead.excerpt)}</p><h2>Browse Recent Analysis</h2>${articlesHtml}<h2>Explore Enforcement Themes</h2><p>Use these crawlable topic pathways to move from insight into regulator hubs, board workflows, and advisory support.</p><ul>${categoryLinks}</ul><h2>Use The Intelligence</h2><p>Move from analysis to evidence: <a href="/regulators">open regulator hubs</a>, <a href="/search">search enforcement records</a>, or <a href="/board-pack">build a board pack</a>.</p></div></article></div></div>`;
+  return `<div class="seo-doc seo-doc--insights"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Research</h1><div class="seo-doc__body"><p>Understanding regulatory action, financial crime and control failures. Analysis of FCA fines, AML fines and enforcement actions from global financial regulators.</p><h2>Latest research</h2><p><a href="/blog/${lead.slug}">${escapeHtml(lead.title)}</a> — ${escapeHtml(lead.excerpt)}</p><h2>Browse recent research</h2>${articlesHtml}<h2>Explore Enforcement Themes</h2><p>Use these crawlable topic pathways to move from insight into regulator hubs, board workflows, and advisory support.</p><ul>${categoryLinks}</ul><h2>Use The Intelligence</h2><p>Move from analysis to evidence: <a href="/regulators">open regulator hubs</a>, <a href="/search">search enforcement records</a>, or <a href="/board-pack">build a board pack</a>.</p></div></article></div></div>`;
 }
 
 // HowTo schema for database guide
@@ -2078,7 +2078,7 @@ function generateBreadcrumbItems(
     let name = seg;
     if (seg === "dashboard") name = "Data";
     else if (seg === "board-pack") name = "Board Pack";
-    else if (seg === "blog") name = "Analysis";
+    else if (seg === "blog") name = "Research";
     else if (seg === "topics") name = "Topics";
     else if (seg === "breaches") name = "Breach Categories";
     else if (seg === "years") name = "Years";
@@ -3701,7 +3701,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   ];
   pages.push({
     path: "/blog",
-    title: "Regulatory Fines Analysis: FCA, AML and Global Enforcement",
+    title: "Research: FCA Fines, AML and Enforcement Analysis",
     description:
       "Analysis of FCA fines, AML fines and enforcement actions from global financial regulators, with charts drawn from the official record.",
     keywords:
@@ -4444,7 +4444,7 @@ function generateRss(): string {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     "  <channel>",
-    `    <title>${escapeHtml(SITE_NAME)} Analysis</title>`,
+    `    <title>${escapeHtml(SITE_NAME)} Research</title>`,
     `    <link>${BASE_URL}/blog</link>`,
     `    <description>${escapeHtml("Expert analysis of FCA enforcement actions, fines, and compliance insights.")}</description>`,
     `    <language>en-gb</language>`,

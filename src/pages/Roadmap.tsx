@@ -46,7 +46,7 @@ const DELIVERED = [
     title: "Articles and case pages",
     body: "Read what happened in a case, with a link to the official source and a note when a figure is still being checked.",
     to: "/blog",
-    cta: "Read our analysis",
+    cta: "Read our research",
   },
 ];
 

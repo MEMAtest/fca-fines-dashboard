@@ -1,12 +1,11 @@
-import { Layers, MapPin, Search, FileText, X, Grid2X2, List, Bookmark } from "lucide-react";
+import { Bookmark, Grid2X2, List, Search, X } from "lucide-react";
 import { useEffect, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
-import { PageHead, Segmented, SelectField } from "../components/premium/Layout.js";
-import { ArticleCard, Featured, NextArticle } from "../components/analysis/ArticleCards.js";
-import { NextSteps, TopicPathways, YearlyReviews } from "../components/analysis/LibraryFooter.js";
-import { MovingNow } from "../components/analysis/MovingNow.js";
-import { TopicStrip } from "../components/analysis/TopicStrip.js";
-import { monthLabel } from "../components/analysis/articleSeries.js";
+import { Link, useSearchParams } from "react-router-dom";
+import { NextSteps, TopicPathways, YearlyReviews } from "../components/research/LibraryFooter.js";
+import { MovingNow } from "../components/research/MovingNow.js";
+import { LeadStory, StoryCard } from "../components/research/ResearchCards.js";
+import { monthLabel } from "../components/research/articleSeries.js";
+import { artForList } from "../data/researchArt.js";
 import { injectStructuredData, useSEO } from "../hooks/useSEO.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import {
@@ -22,8 +21,11 @@ import {
   type SortMode,
   type ViewMode,
 } from "./blogListing.js";
-import "../styles/premium.css";
-import "../styles/analysis.css";
+import "../styles/journal.css";
+import "../styles/research.css";
+import "../styles/research-charts.css";
+
+const LATEST = 5;
 
 const NEWEST = [...blogArticles].sort(byNewestArticle);
 
@@ -43,7 +45,7 @@ function generateBlogListSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Blog",
-    name: "Regulatory enforcement analysis",
+    name: "RegActions Research",
     description: "Analysis of regulatory fines and enforcement actions from the FCA and other financial regulators",
     url: "https://regactions.com/blog",
     publisher: { "@type": "Organization", name: "RegActions" },
@@ -91,14 +93,16 @@ export function Blog() {
 
   const browsing = !filtered && sort === "latest";
   const [lead, ...rest] = browsing ? list : [];
-  const next = rest.slice(0, 3);
-  const library = browsing ? rest.slice(3) : list;
+  const latest = rest.slice(0, LATEST);
+  const library = browsing ? rest.slice(LATEST) : list;
   const visible = library.slice(0, page * ITEMS_PER_PAGE);
   const totalPages = Math.max(1, Math.ceil(library.length / ITEMS_PER_PAGE));
+  // One run of pictures down the page, so neighbours never match.
+  const art = artForList([...latest, ...visible].map((article) => article.slug));
   const focused = list.filter((article) => kinds.get(article.id) === "focused").length;
 
   useSEO({
-    title: "Regulatory Fines Analysis: FCA, AML and Global Enforcement",
+    title: "Research: FCA Fines, AML and Enforcement Analysis",
     description: "Analysis of FCA fines, AML fines and enforcement actions from global financial regulators, with charts drawn from the official record.",
     keywords: "FCA fines 2026, AML fines, regulatory fines, enforcement actions, FCA enforcement, sanctions enforcement, regulatory enforcement analysis",
     canonicalPath: "/blog",
@@ -127,101 +131,121 @@ export function Blog() {
   const toggleSaved = (slug: string) => setSaved((current) => (current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]));
 
   return (
-    <div className="px-page an-page">
-      <PageHead
-        icon={Layers}
-        title="Regulatory enforcement analysis"
-        lead={`${blogArticles.length} articles and ${yearlyArticlesMeta.length} yearly FCA reviews, written from the enforcement record.`}
-      />
-
-      <div className="px-filters an-filters" role="group" aria-label="Filter the analysis">
-        <SelectField icon={Layers} label="Topic" value={topic} onChange={(next) => updateParams({ topic: next })}>
-          <option value={ALL_VALUE}>All</option>
-          {TOPICS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-        </SelectField>
-        <SelectField icon={MapPin} label="Regulator" value={regulator} onChange={(next) => updateParams({ regulator: next })}>
-          <option value={ALL_VALUE}>All</option>
-          {regulators.map((item) => <option key={item.value} value={item.value}>{item.label} ({item.count})</option>)}
-        </SelectField>
-        <SelectField icon={FileText} label="Type" value={type} onChange={(next) => updateParams({ type: next })}>
-          <option value={ALL_VALUE}>All</option>
-          {types.map((item) => <option key={item.value} value={item.value}>{item.label} ({item.count})</option>)}
-        </SelectField>
-        <div className="px-search an-search">
-          <Search size={18} aria-hidden="true" />
-          <input type="search" aria-label="Search the analysis" placeholder="Search fines, firms or topics" value={query} onChange={(event) => updateParams({ q: event.target.value })} />
-          {query && <button type="button" onClick={() => updateParams({ q: null })} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>}
-        </div>
-        {saved.length > 0 && (
-          <button type="button" className="px-button" aria-pressed={savedOnly} onClick={() => updateParams({ saved: savedOnly ? null : "1" })}>
-            <Bookmark size={16} aria-hidden="true" />Saved ({saved.length})
-          </button>
-        )}
-      </div>
-
-      {lead && (
-        <div className="an-top">
-          <Featured article={lead} saved={saved} onToggle={toggleSaved} />
-          <div className="an-top__next">{next.map((article) => <NextArticle key={article.id} article={article} />)}</div>
-        </div>
-      )}
-      {browsing && <MovingNow />}
-      {browsing && <TopicStrip articles={blogArticles} onPick={(key) => { updateParams({ topic: key }); document.getElementById("an-library")?.scrollIntoView?.(); }} />}
-
-      <section className="an-library" id="an-library" aria-labelledby="an-library-title">
-        <div className="an-library__head">
+    <div className="rj">
+      <div className="rj-wrap">
+        <header className="rj-masthead">
           <div>
-            <h2 id="an-library-title">{filtered ? "Matching analysis" : "More analysis"}</h2>
-            <p aria-live="polite" className="an-count">
-              <b>{list.length}</b> {list.length === 1 ? "article" : "articles"}{browsing ? " in total" : " found"}
+            <h1>Research</h1>
+            <p>Understanding regulatory action, financial crime and control failures.</p>
+          </div>
+          <div className="rj-search">
+            <Search size={20} aria-hidden="true" />
+            <input type="search" aria-label="Search research" placeholder="Search research" value={query} onChange={(event) => updateParams({ q: event.target.value })} />
+            {query && <button type="button" onClick={() => updateParams({ q: null })} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>}
+          </div>
+        </header>
+
+        <nav className="rj-topics" aria-label="Research topics">
+          <button type="button" aria-pressed={topic === ALL_VALUE} onClick={() => updateParams({ topic: null })}>All research</button>
+          {TOPICS.map((item) => (
+            <button key={item.key} type="button" aria-pressed={topic === item.key} onClick={() => updateParams({ topic: item.key })}>{item.label}</button>
+          ))}
+        </nav>
+
+        {topic === "country" && (
+          <p className="rj-note rj-topicnote">Regulator guides, country by country. For country risk ratings see <Link to="/countries">Countries</Link>.</p>
+        )}
+
+        {lead && <LeadStory article={lead} saved={saved} onToggle={toggleSaved} />}
+        {latest.length > 0 && (
+          <section className="rj-latest" aria-labelledby="rj-latest-title">
+            <div className="rj-section__head"><h2 id="rj-latest-title">Latest research</h2></div>
+            <div className="rj-row">
+              {latest.map((article, index) => <StoryCard key={article.id} article={article} art={art[index]} saved={saved} onToggle={toggleSaved} />)}
+            </div>
+          </section>
+        )}
+        {browsing && <MovingNow />}
+
+        <section className="rj-section rj-library" id="rj-library" aria-labelledby="rj-library-title">
+          <div className="rj-section__head">
+            <h2 id="rj-library-title">{filtered ? "Matching research" : "The library"}</h2>
+            <p aria-live="polite" className="rj-count">
+              <b>{list.length}</b> {list.length === 1 ? "article" : "articles"}{browsing ? " in total, with " : " found"}
+              {browsing ? `${yearlyArticlesMeta.length} yearly FCA reviews below` : ""}
               {query ? `. Focused analysis: ${focused}. Related mentions: ${list.length - focused}.` : ""}
             </p>
           </div>
-          <div className="an-library__controls">
+          <div className="rj-controls">
+            <label>
+              <span>Regulator</span>
+              <select value={regulator} onChange={(event) => updateParams({ regulator: event.target.value })}>
+                <option value={ALL_VALUE}>All</option>
+                {regulators.map((item) => <option key={item.value} value={item.value}>{item.label} ({item.count})</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Type</span>
+              <select value={type} onChange={(event) => updateParams({ type: event.target.value })}>
+                <option value={ALL_VALUE}>All</option>
+                {types.map((item) => <option key={item.value} value={item.value}>{item.label} ({item.count})</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Order</span>
+              <select value={sort} onChange={(event) => updateParams({ sort: event.target.value === "latest" ? null : event.target.value })}>
+                <option value="latest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </label>
+            {saved.length > 0 && (
+              <button type="button" className="rj-textbutton" aria-pressed={savedOnly} onClick={() => updateParams({ saved: savedOnly ? null : "1" })}>
+                <Bookmark size={16} aria-hidden="true" />Saved ({saved.length})
+              </button>
+            )}
             {chips.map((chip) => (
-              <button key={chip.key} type="button" className="px-tag an-chip" onClick={() => updateParams({ [chip.key]: null })} aria-label={`Remove filter ${chip.label}`}>
+              <button key={chip.key} type="button" className="rj-chip" onClick={() => updateParams({ [chip.key]: null })} aria-label={`Remove filter ${chip.label}`}>
                 {chip.label}<X size={14} aria-hidden="true" />
               </button>
             ))}
-            {filtered && <button type="button" className="px-link" onClick={clearFilters}>Clear all filters</button>}
-            <Segmented label="Sort by date" value={sort} onChange={(next) => updateParams({ sort: next === "latest" ? null : next })} options={[{ value: "latest", label: "Newest" }, { value: "oldest", label: "Oldest" }]} />
-            <div className="px-segmented an-view" role="group" aria-label="View">
+            {filtered && <button type="button" className="rj-textbutton" onClick={clearFilters}>Clear all filters</button>}
+            <div className="rj-view" role="group" aria-label="View">
               <button type="button" aria-pressed={view === "grid"} aria-label="Grid view" onClick={() => updateParams({ view: null }, true)}><Grid2X2 size={16} aria-hidden="true" /></button>
               <button type="button" aria-pressed={view === "list"} aria-label="List view" onClick={() => updateParams({ view: "list" }, true)}><List size={16} aria-hidden="true" /></button>
             </div>
           </div>
-        </div>
 
-        {visible.length === 0 ? (
-          <div className="px-empty">
-            <p>No analysis matches these choices.</p>
-            <button type="button" className="px-button" onClick={clearFilters}>Clear all filters</button>
-          </div>
-        ) : (
-          <div className={`an-grid an-grid--${view}`}>
-            {visible.map((article, index) => {
-              const kind = query ? kinds.get(article.id) : undefined;
-              const heading = kind && (index === 0 || kinds.get(visible[index - 1].id) !== kind);
-              return [
-                heading && <h3 key={`${kind}-heading`} className="an-grid__group">{kind === "focused" ? "Focused analysis" : "Related mentions"}</h3>,
-                <ArticleCard key={article.id} article={article} saved={saved} onToggle={toggleSaved} />,
-              ];
-            })}
-          </div>
-        )}
+          {visible.length === 0 ? (
+            <div className="rj-empty">
+              <p>No research matches these choices.</p>
+              <button type="button" className="rj-button" onClick={clearFilters}>Clear all filters</button>
+            </div>
+          ) : (
+            <div className={`rj-grid rj-grid--${view}`}>
+              {visible.map((article, index) => {
+                const kind = query ? kinds.get(article.id) : undefined;
+                const heading = kind && (index === 0 || kinds.get(visible[index - 1].id) !== kind);
+                return [
+                  heading && <h3 key={`${kind}-heading`} className="rj-grid__group">{kind === "focused" ? "Focused analysis" : "Related mentions"}</h3>,
+                  <StoryCard key={article.id} article={article} art={art[latest.length + index]} level={query ? "h4" : "h3"} saved={saved} onToggle={toggleSaved} summary />,
+                ];
+              })}
+            </div>
+          )}
 
-        {visible.length < library.length && (
-          <div className="an-more">
-            <button type="button" className="px-button" onClick={() => updateParams({ page: String(page + 1) }, true)}>
-              Show more ({library.length - visible.length} left)
-            </button>
-          </div>
-        )}
-      </section>
+          {visible.length < library.length && (
+            <div className="rj-more">
+              <button type="button" className="rj-button" onClick={() => updateParams({ page: String(page + 1) }, true)}>
+                Show more ({library.length - visible.length} left)
+              </button>
+            </div>
+          )}
+        </section>
 
-      <YearlyReviews />
-      <TopicPathways />
-      <NextSteps />
+        <YearlyReviews />
+        <TopicPathways />
+        <NextSteps />
+      </div>
     </div>
   );
 }

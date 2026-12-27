@@ -25,7 +25,7 @@ function Line({ values }: { values: number[] }) {
   const peak = Math.max(...values, 1);
   const points = values.map((value, index) => `${((index / (values.length - 1)) * 100).toFixed(1)},${(22 - (value / peak) * 20).toFixed(1)}`);
   return (
-    <svg className="an-spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="rj-spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
       <polyline points={points.join(" ")} vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -34,9 +34,9 @@ function Line({ values }: { values: number[] }) {
 export function MovingNow() {
   const { movement } = analysisSeries;
   return (
-    <section className="px-panel an-moving" aria-labelledby="an-moving-title">
-      <div className="an-section-head">
-        <h2 id="an-moving-title">Moving now</h2>
+    <section className="rj-section rj-moving" aria-labelledby="rj-moving-title">
+      <div className="rj-section__head">
+        <h2 id="rj-moving-title">Moving now</h2>
         <p>Actions recorded {range(movement.recent)}, compared with {range(movement.prior)}. All regulators we cover.</p>
       </div>
       <ul>
@@ -48,18 +48,18 @@ export function MovingNow() {
             <li key={item.code}>
               <Link to={`/search?theme=${item.code}`}>
                 <strong>{NAMES[item.code] ?? formatBreachCategory(item.code)}</strong>
-                <span className={`an-change an-change--${up ? "up" : "down"}`}>
+                <span className={`rj-change rj-change--${up ? "up" : "down"}`}>
                   <Icon size={17} aria-hidden="true" />
                   {up ? "Up" : "Down"}{percent === null ? "" : ` ${percent}%`}
                 </span>
-                <span className="an-numbers"><b>{item.recent}</b> now, {item.prior} before</span>
+                <span className="rj-numbers"><b>{item.recent}</b> now, {item.prior} before</span>
                 <Line values={item.months} />
               </Link>
             </li>
           );
         })}
       </ul>
-      <p className="px-note">Numbers can still rise as regulators publish late.</p>
+      <p className="rj-note">Numbers can still rise as regulators publish late.</p>
     </section>
   );
 }

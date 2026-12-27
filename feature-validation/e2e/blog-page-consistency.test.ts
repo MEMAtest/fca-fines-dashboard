@@ -20,7 +20,7 @@ test.describe('Blog Page - Global Messaging Consistency', () => {
     expect(pageTitle?.toLowerCase()).not.toContain('flagship fca');
   });
 
-  test('MUST have H1 heading: "Regulatory enforcement analysis"', async ({ page }) => {
+  test('MUST have H1 heading: "Research"', async ({ page }) => {
     // Wait for H1 with explicit timeout
     const h1 = page.locator('h1');
     await h1.first().waitFor({ timeout: 5000 });
@@ -30,14 +30,13 @@ test.describe('Blog Page - Global Messaging Consistency', () => {
 
     // Check for global positioning, not FCA-specific
     const lowerText = h1Text?.toLowerCase() || '';
-    expect(lowerText).toContain('regulatory');
-    expect(lowerText).toContain('analysis');
+    expect(lowerText).toContain('research');
     expect(lowerText).not.toContain('fca');
     expect(lowerText).not.toContain('flagship');
   });
 
   test('MUST NOT frame the blog page as the old FCA Fines Database product', async ({ page }) => {
-    const framingText = (await page.locator('.px-head, .an-section-head, footer').allTextContents()).join(' ');
+    const framingText = (await page.locator('.rj-masthead, .rj-section__head, footer').allTextContents()).join(' ');
     expect(framingText.toLowerCase()).not.toContain('fca fines database');
   });
 
@@ -281,9 +280,9 @@ test.describe('Blog Page - Global Messaging Consistency', () => {
 
   test('Blog page MUST include global enforcement sections beyond FCA archive topics', async ({ page }) => {
     // beforeEach fires on the prerendered HTML, so wait for the client-rendered section.
-    await page.locator('.an-moving').waitFor({ state: 'attached', timeout: 15000 });
+    await page.locator('.rj-moving').waitFor({ state: 'attached', timeout: 15000 });
 
-    const headings = (await page.locator('.an-page h2').allTextContents()).join(' ').toLowerCase();
+    const headings = (await page.locator('.rj h2').allTextContents()).join(' ').toLowerCase();
 
     expect(headings).toContain('moving now');
     expect(headings).not.toContain('featured fca');

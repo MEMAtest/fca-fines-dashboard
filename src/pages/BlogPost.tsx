@@ -42,7 +42,7 @@ import {
   TopIndividualFinesChart,
 } from "../components/MainArticleCharts.js";
 import { RichText, renderMarkdownContent } from "../utils/articleMarkdown.js";
-import { ArticleHero, ArticleActionPanel, clampToToday, formatRevisionDate, generateArticleSchema } from "./articleParts.js";
+import { ArticleHero, ArticleRecord, ArticleActionPanel, clampToToday, formatRevisionDate, generateArticleSchema } from "./articleParts.js";
 import { isStructuredRegulatorArticle, StructuredRegulatorArticlePage } from "./RegulatorGuidePage.js";
 import "../styles/blog.css";
 
@@ -423,6 +423,12 @@ function RelatedYearlyArticles({ currentYear }: { currentYear: number }) {
   );
 }
 
+/** Articles that already draw their own charts further down. */
+const CHARTED = new Set([
+  "largest-fca-fines-history", "fca-fines-2025", "fca-aml-fines", "fca-fines-banks", "fca-enforcement-trends",
+  "senior-managers-regime-fines", "fca-fines-individuals", "fca-fines-insurance",
+]);
+
 function BlogArticlePage({ article }: { article: BlogArticleMeta }) {
   const navigate = useNavigate();
   const articleFaqs = getFaqsForArticle(article.slug);
@@ -472,12 +478,12 @@ function BlogArticlePage({ article }: { article: BlogArticleMeta }) {
   }, [article.id]);
 
   return (
-    <div className="blog-page">
+    <div className="blog-page rj-article">
       <div className="blog-post-container">
         <nav className="blog-post-nav">
           <Link to="/blog" className="blog-post-back">
             <ChevronLeft size={18} />
-            Back to Analysis
+            Back to Research
           </Link>
         </nav>
 
@@ -527,6 +533,9 @@ function BlogArticlePage({ article }: { article: BlogArticleMeta }) {
               __html: renderMarkdownContent(article.content),
             }}
           />
+
+          {/* Guides and monthly notes have no chart of their own. */}
+          {!CHARTED.has(article.id) && !article.editorialManifest?.charts?.length && <ArticleRecord article={article} />}
 
           <GeneratedArticleCharts charts={article.revisionManifest ? [] : article.editorialManifest?.charts || []} />
           <EditorialInlineImages article={article} />
@@ -696,12 +705,12 @@ function YearlyArticlePage({ article }: { article: YearlyArticleMeta }) {
   }, [article.year]);
 
   return (
-    <div className="blog-page">
+    <div className="blog-page rj-article">
       <div className="blog-post-container">
         <nav className="blog-post-nav">
           <Link to="/blog" className="blog-post-back">
             <ChevronLeft size={18} />
-            Back to Analysis
+            Back to Research
           </Link>
         </nav>
 
@@ -885,12 +894,12 @@ function YearlyArticlePage({ article }: { article: YearlyArticleMeta }) {
 
 function NotFoundPage() {
   return (
-    <div className="blog-page">
+    <div className="blog-page rj-article">
       <div className="blog-post-container">
         <nav className="blog-post-nav">
           <Link to="/blog" className="blog-post-back">
             <ChevronLeft size={18} />
-            Back to Analysis
+            Back to Research
           </Link>
         </nav>
         <div style={{ textAlign: "center", padding: "4rem 1rem" }}>

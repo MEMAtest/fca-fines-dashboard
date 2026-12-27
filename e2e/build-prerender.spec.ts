@@ -83,7 +83,7 @@ test.describe('Build & Pre-rendering', () => {
       expect(existsSync(blogPath)).toBe(true);
 
       const html = readFileSync(blogPath, 'utf-8');
-      expect(html).toContain('Regulatory Fines Analysis');
+      expect(html).toContain('Research: FCA Fines');
     });
 
     test('should have pre-rendered blog article: 20-biggest-fca-fines-of-all-time', () => {
