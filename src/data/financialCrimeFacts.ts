@@ -6,6 +6,7 @@ import {
   getFatfAssessment,
 } from "./fatfAssessmentData.js";
 import type { CountryRiskContextFactor } from "./countryRiskContext.js";
+import { fatfSupplementFor } from "./fatfAssessmentSupplement.js";
 
 type PoliceCounts = Partial<Record<"fraud"|"cyber"|"laundering"|"group", {current:number;previous:number|null}>>;
 export function policeReport(iso: string): {citation: Citation; includesFraudOrCyber: boolean} | null {
@@ -70,6 +71,7 @@ export function financialCrimeFacts(code: string): Partial<Record<CountryRiskCon
   }
   const assessment = getFatfAssessment(iso);
   if (assessment?.assessmentDate) {
+    const report = fatfSupplementFor(assessment);
     const { IO9, IO10, IO11 } = assessment.effectiveness;
     const labels = { HE: "high", SE: "substantial", ME: "moderate", LE: "low" };
     if (IO9 && IO10 && IO11)
@@ -78,9 +80,9 @@ export function financialCrimeFacts(code: string): Partial<Record<CountryRiskCon
           id: "fatf-io",
           scored: false,
           date: assessment.assessmentDate,
-          checked: FATF_ASSESSMENT_RETRIEVED_AT.slice(0, 10),
-          provider: "FATF · Immediate Outcomes 9–11",
-          url: FATF_ASSESSMENT_SOURCE,
+          checked: report?.addedAt ?? FATF_ASSESSMENT_RETRIEVED_AT.slice(0, 10),
+          provider: "FATF · Immediate Outcomes 9–11" + (report ? " · report p. " + report.sourcePage : ""),
+          url: report?.sourceUrl ?? FATF_ASSESSMENT_SOURCE,
           title: "Effectiveness of financing controls",
           finding:
             "Terrorist financing investigations: " +

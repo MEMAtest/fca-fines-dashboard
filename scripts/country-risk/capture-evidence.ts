@@ -13,8 +13,9 @@ async function worker() {
   for (let id = queue.shift(); id; id = queue.shift()) {
     try {
       const url = origins[id];
-      // The 10 MB UN SDG table can take over 90 seconds to prepare.
-      const signal = AbortSignal.timeout(id === "traffic" ? 180000 : 90000);
+      // The full UN SDG table took 176s to first byte and sometimes exceeded
+      // three minutes. Keep the full table and its completeness checks.
+      const signal = AbortSignal.timeout(id === "traffic" ? 300000 : 90000);
       let res = await fetch(url, { signal, redirect: "manual" });
       if (id === "wci" && res.status >= 300 && res.status < 400) {
         const dest = new URL(res.headers.get("location") || "");
