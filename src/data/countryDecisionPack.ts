@@ -1,3 +1,4 @@
+import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
 import { recentChangesForCountry } from "./countryChanges.js";
 import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { computeCountryRiskCurrent } from "./countryRiskMethodology.js";
@@ -88,6 +89,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
       class: result.resultKind === "indicative-governance-proxy" ? "Indicative governance proxy"
         : result.resultKind === "provisional" ? "Provisional" : "Complete inputs",
       confidence: result.confidence,
+      minimumNote: minimumScoreSentence(result),
       weightSensitivity: result.sensitivity.scoreRange
         ? `${result.sensitivity.scoreRange.low.toFixed(1)} to ${result.sensitivity.scoreRange.high.toFixed(1)} / 10` : null,
       methodologyUrl: "https://regactions.com/countries/methodology",
@@ -212,6 +214,7 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
     ] }] : []),
     { title: "Published country baseline", rows: [
       { label: "Rating and methodology", text: `${baseline.rating} | version ${baseline.version} | ${baseline.class} | ${baseline.confidence} confidence`, url: baseline.methodologyUrl },
+      ...(baseline.minimumNote ? [{ label: "Minimum score", text: baseline.minimumNote }] : []),
       ...(baseline.weightSensitivity ? [{ label: "Weight sensitivity (not a confidence interval)", text: baseline.weightSensitivity }] : []),
       { label: "FATF treatment", text: evidence.fatfTreatment },
       { label: "Geographic sanctions treatment", text: evidence.sanctionsTreatment },

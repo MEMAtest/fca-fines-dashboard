@@ -101,7 +101,7 @@ function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidenceBundle 
         ))}
         <View style={styles.section}>
           <Text style={styles.heading}>ASSURANCE</Text>
-          <Text>Contextual signals and sanctions overlays do not change the underlying score. Missing evidence is not treated as zero risk.</Text>
+          <Text>Contextual signals and sanctions overlays do not change the underlying score; countries on the EU high-risk list have a minimum score. Missing evidence is not treated as zero risk.</Text>
           <Text>{bundle.assurance.disclaimer}</Text>
           <Text style={styles.source}>Sanctions external validation: {bundle.assurance.externalSanctionsValidation ?? "not recorded"}</Text>
         </View>

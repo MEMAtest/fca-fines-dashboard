@@ -7,6 +7,8 @@ import { formatDate } from "../../data/countryView.js";
 import { PageWatchButton } from "../../components/PageWatchCard.js";
 import { unscoredStatusLabel, hasLegalStatus } from "../../data/unscoredStatus.js";
 import { PILLAR_ICON, CONSIDER_ICON, ordinal } from "./shared.js";
+import { CalculationFoot } from "./CalculationFoot.js";
+import { CrimeExposureSection } from "./CrimeExposureSection.js";
 import type { HubModel } from "./model.js";
 
 
@@ -91,6 +93,7 @@ export function HeaderSection({ m }: { m: HubModel }) {
                     {publishedBand ? `${countryRiskV3BandLabel(publishedBand)} risk` : unscoredStatusLabel(country.iso2)}
                   </p>
                   <p className="cx-osc__avg">Global average {globalAverage.toFixed(1)} · {publicExplanation.statusLabel}</p>
+                  {publicExplanation.minimumNote && <p className="cx-osc__minimum" data-testid="minimum-score-note">{publicExplanation.minimumNote}</p>}
                 </div>
                 <div className="cx-osc__cell">
                   <span className="cx-osc__k">Risk band <Info size={11} className="cx-osc__info" /></span>
@@ -134,6 +137,8 @@ export function HeaderSection({ m }: { m: HubModel }) {
             </div>
           </div>
 
+
+          <CrimeExposureSection iso2={country.iso2} name={country.name} />
 
           {/* ── What firms should consider ── */}
           <section className="cx-open" id="cx-sec-consider">
@@ -237,8 +242,10 @@ export function HeaderSection({ m }: { m: HubModel }) {
             <p className="cx-howscore__note">
               <Info size={12} aria-hidden="true" /> This score combines published external
               assessments with RegActions analysis. Missing information is never treated as low
-              risk. Sanctions and FATF status are legal overlays shown separately, except the
-              labelled FATF determination used where no mutual evaluation exists.
+              risk. Sanctions and FATF status are shown separately. They count in two cases only: a
+              country on the EU high-risk list has a minimum score, which is higher if it is also
+              under broad US, UK and EU sanctions; and the FATF listing is used where FATF has
+              never evaluated the country.
             </p>
             {publicExplanation.calculation && (
               <details className="cx-meth__details cx-howscore__calc">
@@ -257,12 +264,7 @@ export function HeaderSection({ m }: { m: HubModel }) {
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot>
-                    <tr>
-                      <th scope="row">Underlying risk score</th>
-                      <td colSpan={3}>{publicExplanation.calculation.total.toFixed(1)} / 10</td>
-                    </tr>
-                  </tfoot>
+                  <CalculationFoot calculation={publicExplanation.calculation} />
                 </table>
               </details>
             )}

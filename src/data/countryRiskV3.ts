@@ -1,4 +1,5 @@
 import { getFatfAssessment, type FatfAssessmentRecord } from "./fatfAssessmentData.js";
+import { countryRiskMinimumScore, type CountryRiskMinimumScore } from "./countryRiskMinimumScore.js";
 import { beneficialOwnershipRegisterRisk, type BoRegisterEvidence } from "./beneficialOwnershipRegisters.js";
 import { getFatfStatus, type FatfStatus } from "./fatfStatus.js";
 import { getGovernanceDimensions, type WgiDimensions } from "./governanceData.js";
@@ -16,13 +17,14 @@ import { bandFor, type RiskBand } from "./countryRiskScore.js";
 /**
  * Country Risk v3 deliberately separates intrinsic country risk from legal
  * restrictions. Sanctions and FATF list status are overlays: they affect the
- * recommended treatment, but never add points to the country score. The one
- * explicit exception is a FATF public ICRG determination for a jurisdiction
+ * recommended treatment, but never add points to the country score. The two
+ * explicit exceptions are a FATF public ICRG determination for a jurisdiction
  * with no mutual evaluation, where it substitutes for the two missing FATF
- * pillars and is labelled as such in the result.
+ * pillars, and the minimum scores in countryRiskMinimumScore.ts. Both are
+ * labelled as such in the result.
  */
-/** v3.1 adds publication/result-kind and sensitivity metadata; headline weights remain unchanged. */
-export const COUNTRY_RISK_V3_METHODOLOGY_VERSION = "3.1.0" as const;
+/** v3.2 adds minimum scores (countryRiskMinimumScore.ts); pillar weights are unchanged since v3.0. */
+export const COUNTRY_RISK_V3_METHODOLOGY_VERSION = "3.2.0" as const;
 export const COUNTRY_RISK_V3_PILLAR_WEIGHTS = {
   effectiveness: 0.45,
   safeguards: 0.20,
@@ -121,6 +123,10 @@ export interface CountryRiskV3Result {
   iso2: string;
   asOf: string;
   score: number | null;
+  /** The weighted pillar score before any minimum. Equals `score` unless a minimum applied. */
+  underlyingScore: number | null;
+  /** The minimum this country is subject to, or null when none is. */
+  minimumScore: CountryRiskMinimumScore | null;
   band: RiskBand | null;
   status: CountryRiskPublicationStatus;
   /** Explicitly distinguishes a one-pillar governance proxy from a composite provisional score. */
@@ -161,6 +167,8 @@ export interface CountryRiskV3Inputs {
   sanctionsCoverageComplete?: boolean;
   sanctionsCoverage?: ApprovedSanctionsCoverageCell[];
   sourceStates?: Partial<Record<"fatfLists" | "aml" | "governance" | "sanctions", CountryRiskSourceState>>;
+  /** Override the EU high-risk listing (tests and what-if checks). */
+  euHighRiskListed?: boolean;
   asOf?: Date;
 }
 
@@ -399,6 +407,22 @@ function sensitivityFor(
   };
 }
 
+/** Reasonable changes to the weights cannot take a published score below its minimum. */
+function sensitivityWithMinimum(
+  sensitivity: CountryRiskV3Result["sensitivity"],
+  minimum: CountryRiskMinimumScore | null,
+): CountryRiskV3Result["sensitivity"] {
+  if (!minimum?.applied) return sensitivity;
+  const low = minimum.value;
+  const high = Math.max(minimum.value, sensitivity.scoreRange?.high ?? minimum.value);
+  return {
+    nearThreshold: false,
+    nearestThreshold: minimum.value,
+    scoreRange: high > low ? { low, high } : null,
+    maxWeightShift: round1(high - low),
+  };
+}
+
 function highestTier(sanctions: CountrySanctions | undefined): SanctionsTier | undefined {
   const rank: Record<SanctionsTier, number> = { targeted: 1, sectoral: 2, comprehensive: 3 };
   return sanctions?.programs.reduce<SanctionsTier | undefined>((top, program) =>
@@ -460,12 +484,16 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     const entry = available.find(([candidate]) => candidate === key);
     return entry && availableWeight ? round4(entry[2] / availableWeight) : 0;
   };
-  const score = status === "insufficient-data"
+  const underlyingScore = status === "insufficient-data"
     ? null
     : round1(available.reduce((sum, [key, value]) => sum + (value as number) * appliedWeight(key), 0));
+  // Presence of a programme is positive evidence, so an incomplete catalogue
+  // elsewhere must not switch the minimum off.
+  const minimumScore = countryRiskMinimumScore(code, underlyingScore, sanctions?.programs ?? [], supplied.euHighRiskListed);
+  const score = minimumScore?.applied ? minimumScore.value : underlyingScore;
   let band = score === null ? null : bandFor(score);
   if (status === "provisional" && band === "low") band = "moderate";
-  const sensitivity = sensitivityFor(score, values);
+  const sensitivity = sensitivityWithMinimum(sensitivityFor(underlyingScore, values), minimumScore);
 
   const fatf = getFatfStatus(code);
   const sanctionsTier = highestTier(sanctions);
@@ -524,6 +552,8 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     iso2: code,
     asOf: asOf.toISOString(),
     score,
+    underlyingScore,
+    minimumScore,
     band,
     status,
     resultKind,
@@ -553,6 +583,6 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     // here.
     arithmetic: score === null
       ? "Score withheld: no scored evidence is available for this jurisdiction."
-      : `${available.map(([key, value]) => `${COUNTRY_RISK_V3_PILLAR_LABELS[key]} ${value} × ${round1(appliedWeight(key) * 100)}%`).join(" + ")} = ${score}`,
+      : `${available.map(([key, value]) => `${COUNTRY_RISK_V3_PILLAR_LABELS[key]} ${value} × ${round1(appliedWeight(key) * 100)}%`).join(" + ")} = ${underlyingScore}${minimumScore?.applied ? `; raised to the ${minimumScore.value.toFixed(1)} minimum (${minimumScore.reason})` : ""}`,
   };
 }

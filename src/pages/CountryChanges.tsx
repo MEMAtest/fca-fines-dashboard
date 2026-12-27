@@ -154,7 +154,7 @@ export function CountryChanges() {
         <h1 className="cx-chg__title">What changed in country risk</h1>
         <p className="cx-chg__lead">
           A dated list of changes to FATF lists, sanctions, the EU tax list and our
-          country ratings. Every entry comes from an official source.
+          country ratings. Every entry comes from an official source, or says when it is a change to our own scoring.
         </p>
         <div className="cx-chg__meta">
           {latestDate && (

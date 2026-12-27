@@ -4,6 +4,7 @@ import { CountryRiskTrend } from "../../components/CountryRiskTrend.js";
 import { CountryRiskEvidencePopover } from "../../components/CountryRiskEvidencePopover.js";
 import { formatDate } from "../../data/countryView.js";
 import { SectCard } from "./cards.js";
+import { scoreRuleChangeFor } from "../../data/countryRiskMethodology.js";
 import type { HubModel } from "./model.js";
 
 export function AnalysisFold({ m }: { m: HubModel }) {
@@ -23,6 +24,7 @@ export function AnalysisFold({ m }: { m: HubModel }) {
               source={trendSource}
               publishedScore={publishedScore}
               statusExplanation={publicExplanation.statusExplanation}
+              ruleChange={scoreRuleChangeFor(m.country.iso2)}
             />
 
           </div>

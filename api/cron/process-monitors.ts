@@ -159,7 +159,7 @@ export function countryWatchResult(watch: PageWatch, baseline: Record<string, Co
     const today = countrySnapshot(country);
     const before = baseline?.[country.iso2];
     next[country.iso2] = before ? nextBaseline(before, today) : today;
-    return before ? snapshotChanges(country.name, before, today) : [];
+    return before ? snapshotChanges(country.name, before, today, country.iso2) : [];
   });
   return { changes, baseline: next, first: !baseline };
 }

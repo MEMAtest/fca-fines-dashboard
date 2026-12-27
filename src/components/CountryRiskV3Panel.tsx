@@ -1,4 +1,5 @@
 import { ShieldCheck } from "lucide-react";
+import { minimumScoreSentence } from "../data/countryRiskMinimumScore.js";
 import {
   CountryRiskEvidencePopover,
   type CountryRiskEvidenceSource,
@@ -97,6 +98,11 @@ export function countryRiskV3PanelPayload(
     explanation: ownership.note,
     source: fatfSource,
   });
+  const minimumNote = minimumScoreSentence(result);
+  const notes = [
+    minimumNote,
+    result.limitingReasons.length ? `Information to note: ${result.limitingReasons.join("; ")}.` : null,
+  ].filter(Boolean);
   return {
     methodologyVersion: result.methodologyVersion,
     score: result.score,
@@ -133,11 +139,11 @@ export function countryRiskV3PanelPayload(
         key: "sanctions",
         label: "Sanctions treatment",
         value: result.overlays.sanctions.treatment.replaceAll("-", " "),
-        explanation: "Sanctions affect transaction screening and legal treatment; they do not change the underlying country-risk score.",
+        explanation: "Sanctions affect transaction screening and legal treatment; they do not change the underlying country-risk score. Broad US, UK and EU sanctions do raise the minimum score of a country that is also on the EU high-risk list.",
         source: { name: "UN / UK / EU / US sanctions catalogues", checkedAt: result.overlays.sanctions.reviewedAt, confidence: result.overlays.sanctions.externalValidation ?? "not independently validated" },
       },
     ],
-    note: result.limitingReasons.length ? `Information to note: ${result.limitingReasons.join("; ")}.` : undefined,
+    note: notes.length ? notes.join(" ") : undefined,
   };
 }
 
@@ -235,7 +241,7 @@ export function CountryRiskV3Panel({ payload, showHeadline = true }: { payload: 
           ))}
         </div>
       )}
-      <p className="cx-v3__note"><ShieldCheck size={13} aria-hidden="true" /> Sanctions and FATF listing status are shown as treatment overlays. They do not silently increase or reduce the underlying country-risk score. Where shown, the labelled FATF listing status is the exception for jurisdictions without a mutual evaluation. {payload.note}</p>
+      <p className="cx-v3__note"><ShieldCheck size={13} aria-hidden="true" /> Sanctions and FATF listing status are shown as treatment overlays. They do not silently increase or reduce the underlying country-risk score. Where shown, the labelled FATF listing status is the exception for jurisdictions without a mutual evaluation. Countries on the EU high-risk list also have a minimum score. {payload.note}</p>
     </section>
   );
 }

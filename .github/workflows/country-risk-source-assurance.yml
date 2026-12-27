@@ -260,6 +260,31 @@ jobs:
               });
             }
 
+  eu-high-risk-weekly:
+    # The EU high-risk list sets minimum country scores, so a change must be seen.
+    if: (github.event_name == 'schedule' && github.event.schedule == '23 6 * * 0') || inputs.lane == 'weekly' || inputs.lane == 'all'
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest is now 26.04 which Playwright does not support; see server/workflowRunnerPin.test.ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compare our EU high-risk list with the Commission table
+        run: npm run country-risk:check-eu-high-risk
+      - name: Open an issue when the list changed or could not be read
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '[Country Risk] EU high-risk list needs updating';
+            const { data: issues } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'country-risk', per_page: 100 });
+            const body = `The weekly check found a change in the EU high-risk list, or could not read it. This list sets minimum country scores. See workflow run ${context.runId}, then update src/data/euHighRiskList.ts.`;
+            const existing = issues.find((issue) => !issue.pull_request && issue.title === title);
+            if (existing) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
+            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['country-risk'] });
+
   fatf-weekly-fragile:
     if: (github.event_name == 'schedule' && github.event.schedule == '23 6 * * 0') || inputs.lane == 'weekly' || inputs.lane == 'all'
     runs-on: ubuntu-24.04 # pinned: ubuntu-latest is now 26.04 which Playwright does not support; see server/workflowRunnerPin.test.ts

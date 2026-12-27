@@ -6,6 +6,9 @@ import {
   COUNTRY_RISK_V3_PILLAR_WEIGHTS,
 } from "../data/countryRiskV3.js";
 import { COUNTRY_RISK_V3_PILLAR_LABELS } from "../data/countryRiskV3Presentation.js";
+import { CRIME_EXPOSURE_LIMITS, CRIME_EXPOSURE_RULE, FBI_SOURCE_URL, FBI_YEAR, WCI_SOURCE_URL } from "../data/crimeExposure.js";
+import { EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM, EU_HIGH_RISK_MINIMUM } from "../data/countryRiskMinimumScore.js";
+import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL } from "../data/euHighRiskList.js";
 import { countryRiskSourcesForMethodology } from "../data/countryRiskSources.js";
 import "../styles/country-hub.css";
 
@@ -16,7 +19,7 @@ export function CountryMethodology() {
   useSEO({
     title: "Country Risk Score v3 Methodology | RegActions",
     description:
-      "How RegActions calculates country risk v3.1 using FATF effectiveness, legal safeguards and World Bank governance, with sanctions and FATF listings shown as overlays.",
+      "How RegActions calculates country risk from FATF evaluations and World Bank governance data, when a minimum score applies, and how crime exposure is rated separately.",
     keywords: "country risk methodology, AML country risk, FATF effectiveness, beneficial ownership, sanctions overlay",
     canonicalPath: "/countries/methodology",
     ogType: "article",
@@ -78,10 +81,41 @@ export function CountryMethodology() {
       <section className="cx-method__section">
         <h2 className="cx-method__h2">Regulatory overlays</h2>
         <div className="cx-callout">
-          <div className="cx-callout__item"><strong>Sanctions</strong><span>UN, UK, EU and US country-level programmes are shown as legal overlays that trigger screening and transaction review. They do not add points to the underlying score.</span></div>
+          <div className="cx-callout__item"><strong>Sanctions</strong><span>UN, UK, EU and US country-level programmes are shown as legal overlays that trigger screening and transaction review. They do not add points to the underlying score, but broad sanctions can raise a minimum (see below).</span></div>
           <div className="cx-callout__item"><strong>FATF listing</strong><span>Increased monitoring and call-for-action status are shown with the official required treatment. They do not add points where a mutual evaluation exists. For jurisdictions without a mutual evaluation, the FATF public determination is used as a clearly labelled substitute for the two FATF pillars.</span></div>
           <div className="cx-callout__item"><strong>Context</strong><span>CPI, enforcement volume, tax-list status, FIU membership and register availability help users interpret the result but are not silently double-counted.</span></div>
         </div>
+      </section>
+
+      <section className="cx-method__section" id="minimum-scores">
+        <h2 className="cx-method__h2">When the score has a minimum</h2>
+        <p className="cx-method__p">
+          The score measures a country&rsquo;s own controls and institutions, so on its own it can
+          miss a formal warning from abroad. A country on the{" "}
+          <a href={EU_HIGH_RISK_SOURCE_URL} target="_blank" rel="noopener noreferrer">EU high-risk list</a>{" "}
+          therefore scores at least {EU_HIGH_RISK_MINIMUM.toFixed(1)}. If the US, UK and EU have also
+          all put broad sanctions on it, covering whole sectors or the whole economy, it scores at
+          least {EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM.toFixed(1)}. A minimum only ever raises a
+          score, and the country page shows the score before and after.
+        </p>
+        <p className="cx-method__p">
+          EU list last checked {EU_HIGH_RISK_CHECKED_AT}. Changes the EU has proposed count only once
+          they are in force.
+        </p>
+      </section>
+
+      <section className="cx-method__section" id="crime-exposure">
+        <h2 className="cx-method__h2">Crime exposure</h2>
+        <p className="cx-method__p">
+          Crime exposure is a separate rating beside the score. It never changes the score.{" "}
+          {CRIME_EXPOSURE_RULE} {CRIME_EXPOSURE_LIMITS}
+        </p>
+        <p className="cx-method__p">
+          Sources: <a href={WCI_SOURCE_URL} target="_blank" rel="noopener noreferrer">World Cybercrime Index</a>{" "}
+          (Bruce and others, PLOS ONE 2024, CC BY 4.0) and the{" "}
+          <a href={FBI_SOURCE_URL} target="_blank" rel="noopener noreferrer">FBI Internet Crime Report {FBI_YEAR}</a>.
+          The High and Medium ratings are ours.
+        </p>
       </section>
 
       <section className="cx-method__section">
