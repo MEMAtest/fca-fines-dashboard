@@ -97,7 +97,7 @@ export function PrintSources() {
     <section className="print-brand print-brand__sources" aria-hidden="true">
       <h3>Sources cited on this page</h3>
       <ol data-print-sources />
-      <p>RegActions supports professional assessment; it is not legal advice. Data: RegActions - regactions.com (CC BY-NC 4.0).</p>
+      <p>RegActions supports professional assessment; it is not legal advice. Data: RegActions - regactions.com (terms: regactions.com/terms).</p>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSqlClient, type SqlClient } from "../db.js";
+import { COMMERCIAL_LICENCE_URL } from "../../src/data/termsOfUse.js";
 import { readSiteTokenCookie, verifySiteToken } from "./siteToken.js";
 import { siteRateAllowed } from "./siteRateLimit.js";
 import { developerOperatorEmail } from "./emailTemplates/internal.js";
@@ -159,7 +160,7 @@ export async function authoriseDeveloperApiRequest(
   const keyPrefix = apiKey.slice(0, 16);
   const rows = await sql(
     `SELECT k.id AS api_key_id, k.client_id, k.status AS key_status,
-            k.minute_limit, k.daily_limit, k.expires_at, k.last_used_at, k.label,
+            k.minute_limit, k.daily_limit, k.expires_at, k.last_used_at, k.label, k.licence_type,
             c.status AS client_status, c.organisation_name
        FROM developer_api_keys k
        JOIN developer_api_clients c ON c.id = k.client_id
@@ -303,21 +304,26 @@ export async function authoriseDeveloperApiRequest(
       apiKeyId, clientId, detail: { route, firstUsedAt: now.toISOString() },
     });
   }
-  applyDeveloperApiProvenance(res, route, now);
+  applyDeveloperApiProvenance(res, route, now, row.licence_type === "commercial" ? "commercial" : "non_commercial");
   return { mode: "registered", apiKeyId, clientId, minuteRemaining, dailyRemaining };
 }
 
 export const DEVELOPER_API_ATTRIBUTION = "Data: RegActions - regactions.com";
-export const DEVELOPER_API_LICENCE_URL = "https://creativecommons.org/licenses/by-nc/4.0/";
+export type DeveloperApiLicence = "non_commercial" | "commercial";
+export const DEVELOPER_API_LICENCES: Record<DeveloperApiLicence, { name: string; url: string }> = {
+  non_commercial: { name: "CC BY-NC 4.0", url: "https://creativecommons.org/licenses/by-nc/4.0/" },
+  commercial: { name: "Commercial licence", url: COMMERCIAL_LICENCE_URL },
+};
 
 /**
  * Every authenticated response carries source provenance and attribution:
  * headers for any body type, and an `attribution` block merged into JSON
  * object bodies (without overwriting a field the handler already set).
  */
-export function applyDeveloperApiProvenance(res: VercelResponse, route: string, now: Date = new Date()) {
+export function applyDeveloperApiProvenance(res: VercelResponse, route: string, now: Date = new Date(), licenceType: DeveloperApiLicence = "non_commercial") {
+  const licence = DEVELOPER_API_LICENCES[licenceType];
   res.setHeader("X-RegActions-Attribution", DEVELOPER_API_ATTRIBUTION);
-  res.setHeader("Link", `<${DEVELOPER_API_LICENCE_URL}>; rel="license"`);
+  res.setHeader("Link", `<${licence.url}>; rel="license"`);
   const original = res.json.bind(res);
   res.json = ((body: unknown) => {
     if (body && typeof body === "object" && !Array.isArray(body) && !("attribution" in (body as object))) {
@@ -326,8 +332,8 @@ export function applyDeveloperApiProvenance(res: VercelResponse, route: string, 
         attribution: {
           text: DEVELOPER_API_ATTRIBUTION,
           url: "https://regactions.com",
-          licence: "CC BY-NC 4.0",
-          licenceUrl: DEVELOPER_API_LICENCE_URL,
+          licence: licence.name,
+          licenceUrl: licence.url,
           route,
           generatedAt: now.toISOString(),
           provenance: "Records and scores cite their official sources in-line (sources[], source_url, evidence). Retain them with any assessment.",

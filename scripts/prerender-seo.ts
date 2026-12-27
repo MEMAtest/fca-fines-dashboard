@@ -126,6 +126,7 @@ import {
   GOVERNANCE_VINTAGE,
   GOVERNANCE_LICENCE,
 } from "../src/data/governanceData.js";
+import { TERMS_DESCRIPTION, TERMS_INTRO, TERMS_SECTIONS, TERMS_URL } from "../src/data/termsOfUse.js";
 import { CPI_SOURCE, CPI_LICENCE, CPI_YEAR, CPI_TOTAL } from "../src/data/cpiData.js";
 import {
   FATF_STATUS,
@@ -520,6 +521,7 @@ const FOOTER_COMPANY_LINKS: Array<[string, string]> = [
   ["About", "/about"],
   ["Roadmap", "/roadmap"],
   ["Features", "/features"],
+  ["Terms of use", "/terms"],
   ["Privacy", "/privacy"],
   ["Contact", "/contact"],
 ];
@@ -1907,7 +1909,7 @@ function renderTopicsLandingBody(): string {
 
 /** Crawlable body for the /developers API docs page — mirrors Developers.tsx. */
 function renderDevelopersBody(): string {
-  const termsHtml = `<h2>Registered access and terms</h2><ul><li><strong>Free six-month tier.</strong> The standard API tier is free for approved organisations for six months; no key is issued until RegActions approves the intended use.</li><li><strong>Server-side authentication.</strong> Every endpoint in the developer reference requires the issued key in the X-RegActions-Key header (X-API-Key or a Bearer token also work). Data on public pages is visible by design; the API is for programmatic and bulk access with quota, usage records and provenance on every response.</li><li><strong>Measured usage.</strong> Accepted requests are associated with the registered key and organisation. RegActions records endpoint, request time, outcome and a pseudonymised network fingerprint, not response contents.</li><li><strong>Standard limits.</strong> The standard allowance is 60 requests per minute and 10,000 requests per day per key; approved limits can vary by integration.</li></ul>`;
+  const termsHtml = `<h2>Registered access and terms</h2><ul><li><strong>One month free, then paid.</strong> Approved organisations get one month free to test inside their own organisation. Access after that is paid; no key is issued until RegActions approves the intended use. See the <a href="/terms">terms of use</a>.</li><li><strong>Server-side authentication.</strong> Every endpoint in the developer reference requires the issued key in the X-RegActions-Key header (X-API-Key or a Bearer token also work). Data on public pages is visible by design; the API is for programmatic and bulk access with quota, usage records and provenance on every response.</li><li><strong>Measured usage.</strong> Accepted requests are associated with the registered key and organisation. RegActions records endpoint, request time, outcome and a pseudonymised network fingerprint, not response contents.</li><li><strong>Standard limits.</strong> The standard allowance is 60 requests per minute and 10,000 requests per day per key; approved limits can vary by integration.</li></ul>`;
   const attributionHtml = `<h2>Required attribution</h2><p>Show this visible link wherever you display the data:</p><p><a href="https://regactions.com">${escapeHtml(
     DEVELOPERS_ATTRIBUTION_TEXT,
   )}</a></p><p>Copy-paste HTML:</p><pre><code>${escapeHtml(
@@ -1930,9 +1932,9 @@ function renderDevelopersBody(): string {
       endpoint.example,
     )}</code></pre><h3>Response fields</h3><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }).join("");
-  const intro = `<p>Use explainable country-risk evidence, regulatory ecosystem research, evidence exports and official-source enforcement data in internal compliance tools, research and audit workpapers. The standard six-month tier is free for approved organisations. External access is read-only, registered and authenticated with a RegActions-issued key.</p>`;
+  const intro = `<p>Use explainable country-risk evidence, regulatory ecosystem research, evidence exports and official-source enforcement data in internal compliance tools, research and audit workpapers. Approved organisations get one month free to test the API; access after that is paid. External access is read-only, registered and authenticated with a RegActions-issued key.</p>`;
   const quickstartHtml = `<h2>Quickstart</h2><ol><li>Register the organisation, responsible contact, intended use and expected request volume.</li><li>Wait for RegActions to approve the access term and issue the key.</li><li>Call the API from a server or protected internal application.</li></ol><pre><code>curl https://regactions.com/api/country-risk/list -H &quot;X-RegActions-Key: $REGACTIONS_API_KEY&quot;</code></pre><p>Retain response provenance with your own assessment rationale.</p>`;
-  const commercialUseHtml = `<h2>Register for access</h2><p>Submitting the application on this page creates a pending record for the free six-month tier; it does not automatically issue a key. Permitted use, attribution and limits are confirmed by RegActions for the registered organisation.</p><p>For an access question, email <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>.</p>`;
+  const commercialUseHtml = `<h2>Register for access</h2><p>Submitting the application on this page creates a pending record for the free month; it does not automatically issue a key. Permitted use, attribution and limits are confirmed by RegActions for the registered organisation.</p><p>For an access question, email <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>.</p>`;
   const badgeHtml = `<section><h2>Embed a country risk badge</h2><p>The badge endpoint returns a small SVG you can drop into any page with a plain &lt;img&gt; tag. It shows the jurisdiction's AML risk band and 0-10 score, coloured by band, and reads its number from the same scoring path as the country report. Withheld jurisdictions render an honest "Not rated" badge, and unknown codes return a 404 badge. Swap GB for any ISO 3166-1 alpha-2 code; the .svg suffix is optional.</p><h3>Live preview</h3><p><a href="https://regactions.com/countries" title="AML country risk rating by RegActions"><img src="/api/badge/GB.svg" alt="United Kingdom AML risk rating by RegActions" height="20" /></a> <a href="https://regactions.com/countries" title="AML country risk rating by RegActions"><img src="/api/badge/IR.svg" alt="Iran AML risk rating by RegActions" height="20" /></a></p><h3>Copy-paste embed</h3><p>Keep the surrounding link: it is the visible, clickable credit the licence requires.</p><pre><code>${escapeHtml(
     BADGE_EMBED_HTML,
   )}</code></pre></section>`;
@@ -2203,7 +2205,7 @@ function generatePageGraph(meta: PageMeta): object {
         { "@type": "Place", name: "Caribbean" },
         { "@type": "Place", name: "Africa" },
       ],
-      license: "https://creativecommons.org/licenses/by-nc/4.0/",
+      license: TERMS_URL,
       isAccessibleForFree: true,
       dateModified: today,
       variableMeasured: [
@@ -2432,6 +2434,19 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       })(),
     });
   }
+
+  pages.push({
+    path: "/terms",
+    title: "Terms of Use | RegActions",
+    description: TERMS_DESCRIPTION,
+    keywords: "RegActions terms of use, RegActions data licence",
+    ogType: "website",
+    bodyContent: renderStaticPageBody(
+      "Terms of use",
+      TERMS_INTRO,
+      TERMS_SECTIONS.map((section) => ({ heading: section.heading, body: section.body.join(" ") })),
+    ),
+  });
 
   pages.push({
     path: "/privacy",
@@ -3390,7 +3405,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         ],
         temporalCoverage: `2013/${COUNTRY_PAGE_DATE}`,
         spatialCoverage: { "@type": "Place", name: "Global" },
-        license: "https://creativecommons.org/licenses/by-nc/4.0/",
+        license: TERMS_URL,
         isAccessibleForFree: true,
         dateModified: COUNTRY_PAGE_DATE,
         distribution: [
@@ -3603,7 +3618,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
           temporalCoverage: `2013/${COUNTRY_PAGE_DATE}`,
           spatialCoverage: { "@type": "Place", name: country.name },
           creator: { "@id": `${BASE_URL}/#organization` },
-          license: "https://creativecommons.org/licenses/by-nc/4.0/",
+          license: TERMS_URL,
           isAccessibleForFree: true,
           variableMeasured: [
             { "@type": "PropertyValue", name: "FATF AML/CFT effectiveness pillar" },

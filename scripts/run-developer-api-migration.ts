@@ -22,6 +22,7 @@ try {
     "migrations/20260914_developer_api_operator_notifications.sql",
     "migrations/20261106_developer_api_admin.sql",
     "migrations/20261107_site_rate_and_usage_purge.sql",
+    "migrations/20261227_developer_api_licence_type.sql",
   ];
   for (const file of migrations) {
     await pool.query(await readFile(resolve(file), "utf8"));

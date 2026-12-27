@@ -30,6 +30,7 @@ const COMPANY_LINKS: Array<[string, string]> = [
   ["About", "/about"],
   ["Roadmap", "/roadmap"],
   ["Features", "/features"],
+  ["Terms of use", "/terms"],
   ["Privacy", "/privacy"],
   ["Contact", "/contact"],
 ];

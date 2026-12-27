@@ -34,6 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         months: body.months === undefined ? undefined : Number(body.months),
         minuteLimit: body.minuteLimit === undefined ? undefined : Number(body.minuteLimit),
         dailyLimit: body.dailyLimit === undefined ? undefined : Number(body.dailyLimit),
+        licence: body.licence as "commercial" | "non_commercial" | undefined,
         issuedBy: "admin-api",
       });
       return res.status(201).json({ ...issued, notice: "The key is shown once and only its hash is stored." });

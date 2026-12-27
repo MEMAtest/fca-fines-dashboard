@@ -68,7 +68,7 @@ const FEATURES = [
     icon: Code,
     title: 'Data API and country badge',
     description: 'Approved organisations can use the data in their own systems, or show a country risk badge on a page.',
-    highlights: ['Free for six months once approved', 'Source links in every response', 'Country risk badge to embed'],
+    highlights: ['One month free once approved', 'Source links in every response', 'Country risk badge to embed'],
     to: '/developers',
     cta: 'Read the API guide',
   },

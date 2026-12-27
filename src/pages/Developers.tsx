@@ -70,7 +70,7 @@ export function Developers() {
       contactEmail: String(data.get("contactEmail") ?? ""),
       intendedUse: [audience, String(data.get("intendedUse") ?? "").trim()].join("\n"),
       expectedDailyRequests: Number(data.get("expectedDailyRequests") || 100),
-      requestedTermMonths: Number(data.get("requestedTermMonths") || 6),
+      requestedTermMonths: Number(data.get("requestedTermMonths") || 1),
       termsAccepted: data.get("termsAccepted") === "on",
       website: String(data.get("website") ?? ""),
     };
@@ -149,7 +149,7 @@ export function Developers() {
           <div className="developers-section__heading">
             <span>Overview</span>
             <h2>Built for cited, explainable use</h2>
-            <p>The standard API tier is free for approved organisations for six months. Every endpoint in this developer reference requires a RegActions-issued key; responses remain read-only and retain source provenance.</p>
+            <p>Approved organisations get one month free to test the API. Access after that is paid. Every endpoint in this developer reference requires a RegActions-issued key; responses remain read-only and retain source provenance.</p>
           </div>
           <div className="developers-facts" aria-label="API characteristics">
             <article><Globe2 aria-hidden="true" /><strong>214 jurisdictions</strong><span>Country and territory coverage</span></article>
@@ -225,7 +225,7 @@ export function Developers() {
           <div className="developers-section__heading">
             <span>Register for access</span>
             <h2>Tell RegActions who will use the API</h2>
-            <p>Approved organisations can use the standard API free for six months. If your customers will see our data, ask us about a commercial licence. Applying does not give you a key or permission to share data.</p>
+            <p>Approved organisations get one month free to test inside their own organisation. Access after that is paid. If your customers will see our data, you need a commercial licence. Applying does not give you a key or permission to share data.</p>
           </div>
           <form className="developers-application" onSubmit={submitApplication}>
             <label><span>Organisation</span><input name="organisationName" required maxLength={200} autoComplete="organization" /></label>
@@ -247,7 +247,7 @@ export function Developers() {
               <textarea name="intendedUse" required minLength={20} maxLength={1950} rows={4} placeholder="Describe your use in at least 20 characters." />
             </label>
             <label className="developers-application__honeypot" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
-            <label className="developers-application__consent developers-application__wide"><input name="termsAccepted" type="checkbox" required /><span>I confirm that the information is accurate and understand that access is subject to RegActions’ written approval and API terms.</span></label>
+            <label className="developers-application__consent developers-application__wide"><input name="termsAccepted" type="checkbox" required /><span>I confirm that the information is accurate and understand that access is subject to RegActions’ written approval and the <Link to="/terms">terms of use</Link>.</span></label>
             <div className="developers-application__action developers-application__wide">
               <button type="submit" disabled={applicationState === "submitting"}>{applicationState === "submitting" ? "Registering…" : "Submit application"}</button>
               {applicationMessage && <p className={`developers-application__message developers-application__message--${applicationState}`} role="status">{applicationMessage}</p>}
@@ -266,7 +266,7 @@ export function Developers() {
           <div className="developers-attribution">
             <ShieldCheck aria-hidden="true" />
             <h3>Clear responses</h3>
-            <p>Limit headers are returned with authenticated requests. A request above the allowance receives <code>429</code> with <code>rate_limit_exceeded</code> and a <code>Retry-After</code> header in seconds. Keys are valid for the approved term (six months by default) and can be revoked at any time.</p>
+            <p>Limit headers are returned with authenticated requests. A request above the allowance receives <code>429</code> with <code>rate_limit_exceeded</code> and a <code>Retry-After</code> header in seconds. Keys are valid for the approved term (one month to start with) and can be revoked at any time.</p>
             <pre><code>{`RateLimit-Limit: 60
 RateLimit-Remaining: 59
 X-RateLimit-Daily-Limit: 10000`}</code></pre>
@@ -280,7 +280,7 @@ X-RateLimit-Daily-Limit: 10000`}</code></pre>
             <p>Data shown on public RegActions pages is visible by design and may be read there. The API is for programmatic and bulk access: it is not anonymous, and its value is the registered quota, per-key usage record and source provenance on every response, not secrecy of the underlying data. Website data calls use a short-lived signed token and a per-client rate limit; they are not a substitute for a key. Permitted use, term, attribution and any commercial conditions are confirmed by RegActions for the registered organisation.</p>
             <p>Keys are confidential and may not be shared outside the approved organisation. Data may not be resold or redistributed as a standalone service without written permission. RegActions may suspend a key for misuse, security risk or repeated limit avoidance.</p>
             <p>API results support professional assessment; they are not legal advice, a compliance determination or a substitute for reviewing the cited sources. Unless agreed separately, registered access does not include a service-level guarantee.</p>
-            <a className="developers-text-link" href="mailto:contact@memaconsultants.com">Ask about API terms <ArrowUpRight aria-hidden="true" /></a>
+            <Link className="developers-text-link" to="/terms">Read the terms of use <ArrowUpRight aria-hidden="true" /></Link>
           </div>
           <div className="developers-attribution">
             <FileCheck2 aria-hidden="true" />

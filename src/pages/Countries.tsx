@@ -5,6 +5,7 @@ import {
   useState,
 } from "react";
 import { OffshoreCentres } from "./countryHub/OffshoreCentres.js";
+import { COUNTRY_LICENCE_LINE } from "../data/termsOfUse.js";
 import {
   Link,
   useLocation,
@@ -639,6 +640,7 @@ function GlobalIndex() {
           </button>
         ))}
       </div>
+      <p className="cx-licence">{COUNTRY_LICENCE_LINE} <Link to="/terms">See the terms</Link></p>
 
       {tab === "overview" && (
         <OverviewTab
