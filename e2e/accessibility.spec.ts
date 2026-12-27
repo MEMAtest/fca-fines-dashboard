@@ -92,7 +92,7 @@ test.describe('Accessibility & Semantic HTML', () => {
       await page.goto('/blog');
 
       // Each card should be clickable and have proper role
-      const firstCard = page.locator('.rj-card').first();
+      const firstCard = page.locator('.rj-grid .rj-card').first();
       await expect(firstCard).toBeVisible();
 
       // Card should have heading

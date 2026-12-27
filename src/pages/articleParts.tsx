@@ -31,7 +31,8 @@ export function ArticleRecord({ article }: { article: BlogArticleMeta }) {
       <ArticleVisual article={ref} size="feature" />
       <p>
         Counted from our enforcement record on {formatRevisionDate(analysisSeries.updated)}. It can differ from figures
-        in the article, which were counted when it was written.
+        in the article, which were counted when it was written. Early
+        periods can look smaller where we hold less of the record.
       </p>
     </section>
   );
