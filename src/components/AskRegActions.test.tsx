@@ -1,0 +1,69 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { beforeEach, expect, it, vi } from "vitest";
+import type { Answer } from "../data/ask.js";
+import { NameIndex } from "../data/askNames.js";
+import { understand } from "../data/askUnderstanding.js";
+
+const fetchJSON = vi.hoisted(() => vi.fn());
+vi.mock("../api.js", () => ({ fetchJSON }));
+import { AskRegActions } from "./AskRegActions.js";
+
+const names = new NameIndex([{ raw: "monzo bank limited", name: "Monzo Bank Limited", n: 1 }, { raw: "starling bank limited", name: "Starling Bank Limited", n: 1 }]);
+const answer: Answer = {
+  n: 1, priced: 1, total: 21091300, held: 0, regulators: [{ label: "FCA", n: 1, total: 21091300 }], years: [{ label: "2025", n: 1, total: 21091300 }], themes: [], names: [],
+  largest: { day: "2025-07-08", firm: "Monzo Bank Limited", amount: 21091300, regulator: "FCA", url: null }, records: [],
+};
+const ROLE = "searchbox";
+let reads: string[] = [];
+beforeEach(() => {
+  reads = [];
+  fetchJSON.mockReset().mockImplementation(async (url: string) => {
+    const query = new URL(url, "https://example.com").searchParams;
+    if (!query.has("askRead")) return answer;
+    reads.push(query.get("ask")!);
+    return understand(query.get("ask")!, new URLSearchParams(query.get("askRead")!), names, 2026);
+  });
+});
+let address = "";
+const Where = () => ((address = decodeURIComponent(useLocation().search.replaceAll("+", " "))), null);
+const open = (search: string) => render(<MemoryRouter initialEntries={["/search" + search]}><AskRegActions /><Where /></MemoryRouter>);
+const type = (text: string) => {
+  fireEvent.change(screen.getByRole(ROLE), { target: { value: text } });
+  fireEvent.submit(screen.getByRole(ROLE).closest("form")!);
+};
+
+it("answers an ordinary question in one plain sentence", async () => {
+  open("?ask=1");
+  type("has monzo ever been fined");
+  expect(await screen.findByText("Yes. We hold 1 fine record for Monzo Bank Limited, with £21,091,300 disclosed.")).toBeTruthy();
+  expect(address).toContain('"Monzo Bank Limited" fines');
+});
+it("asks before correcting a company name, then keeps the rest of the question", async () => {
+  open("?ask=1");
+  type("how much was noanza fined by the fca in 2025");
+  const choice = await screen.findByRole("button", { name: /Monzo Bank Limited · 1 record/ });
+  expect(address).not.toContain("Monzo");
+  fireEvent.click(choice);
+  await waitFor(() => expect(address).toContain('"Monzo Bank Limited" FCA fines 2025'));
+});
+it("keeps the last answer on screen when a follow-up is not understood", async () => {
+  open("?" + new URLSearchParams({ ask: "1", q: '"Monzo Bank Limited" fines' }));
+  await screen.findAllByText(/£21,091,300/);
+  type("in dollars please");
+  expect(await screen.findByText(/only show amounts in pounds.*last answer is still below/)).toBeTruthy();
+  expect(screen.getAllByText(/£21,091,300/).length).toBeGreaterThan(0);
+});
+it("reads a question that arrives in a link once, whatever order it is written in", async () => {
+  open("?" + new URLSearchParams({ ask: "1", q: "what has norway and denmark fined people for since 2020" }));
+  await waitFor(() => expect(address).toMatch(/Denmark and Norway|Norway and Denmark/));
+  await act(() => new Promise((done) => setTimeout(done, 50)));
+  expect(reads).toHaveLength(1);
+});
+it("says so when the question could not be checked", async () => {
+  fetchJSON.mockRejectedValue(Error("offline"));
+  open("?ask=1");
+  type("has monzo been fined");
+  expect(await screen.findByText(/couldn’t check that question just now/)).toBeTruthy();
+  expect((screen.getByRole(ROLE) as HTMLInputElement).value).toBe("has monzo been fined");
+});

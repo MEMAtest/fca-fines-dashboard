@@ -55,13 +55,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.query.ask !== undefined) {
       if (Object.values(req.query).some(value => typeof value !== "string")) return res.status(400).json({error:"Invalid question"});
       const { askQuery } = await import("../../server/services/ask.js");
-      const request = askQuery(req.query as Record<string,string>);
+      const { askNameIndex } = await import("../../server/services/askNameIndex.js");
+      const names = await askNameIndex((text, params) => sql.unsafe(text, params));
+      const asked = req.query as Record<string,string>;
+      if (asked.askRead !== undefined) {
+        // Work out what an ordinary question means; the answer is fetched next.
+        const { understand } = await import("../../src/data/askUnderstanding.js");
+        return res.status(200).json(understand(asked.ask, new URLSearchParams(asked.askRead), names));
+      }
+      const request = askQuery(asked, names);
       if (!request) return res.status(400).json({error:"Please narrow the question."});
       if(request.controls) {
         const [index]=await sql.unsafe("SELECT complete FROM public.enforcement_control_summary_index_state_versions WHERE scope_key='public' AND taxonomy_version=$1",[CONTROL_TAXONOMY_VERSION]);
         if(!index?.complete)return res.status(503).json({error:"Control evidence unavailable"});
       }
       const [row] = await sql.unsafe(request.text,request.params);
+      const { widerQuestion } = await import("../../server/services/ask.js");
+      const wider = row.answer.n ? null : widerQuestion(asked);
+      if (wider) {
+        // Nothing matched every filter: say what is held for the firm itself.
+        const all = askQuery({ ...asked, ...wider }, names);
+        const [found] = all ? await sql.unsafe(all.text, all.params) : [];
+        if (found?.answer.n) row.answer.wider = { n: found.answer.n, priced: found.answer.priced, total: found.answer.total, q: wider.ask };
+      }
       return res.status(200).json(row.answer);
     }
     // Parse query parameters

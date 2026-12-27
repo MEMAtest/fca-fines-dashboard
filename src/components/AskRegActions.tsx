@@ -1,19 +1,25 @@
 import { AskAnalysis, Ownership, RegulatorComparison, WithoutLargest } from "./AskAnalysis.js";
-import { nextQuestion } from "../data/askDialogue.js";
+import { describe, focusFor } from "../data/askDialogue.js";
+import { directAnswer } from "../data/askAnswer.js";
+import type { Choice, Understanding, Want } from "../data/askUnderstanding.js";
 import { relationship } from "../data/askRelationships.js";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import {
   askPath,
   examples,
   parseAsk,
+  yearsLabel,
+  regions,
   type Answer,
   type Bucket,
 } from "../data/ask.js";
+import { getCountryByIso2 } from "../data/countries.js";
 import { PUBLIC_REGULATOR_CODES } from "../data/regulatorCoverage.js";
 import { currentNoticeUrl } from "../utils/sourceLinks.js";
 import { fetchJSON } from "../api.js";
+import { formatBreachCategory } from "../utils/labelConversion.js";
 import "../styles/ask.css";
 
 const money = (n: number) =>
@@ -62,7 +68,7 @@ export function AskRegActions() {
   const [params, set] = useSearchParams();
   const q = params.get("q") || "";
   const [draft, write] = useState(q);
-  useEffect(() => write(parseAsk(q).error ? q : ""), [q]);
+  useEffect(() => write(""), [q]);
   const p = parseAsk(q);
   const profile = relationship(p.firm);
   const scope = params.get("scope") || (p.group ? "verified" : "company");
@@ -72,41 +78,37 @@ export function AskRegActions() {
   const [message, say] = useState("");
   const [prompt, showPrompt] = useState({ url: "", question: "" });
   function reset() {
+    turnNumber.current++;
+    setReading(false);
+    offer([]);
     write("");
     say("");
     remember([]);
     showPrompt({ url: "", question: "" });
     set({ ask: "1" });
   }
-  function submit(text: string) {
-    if (/^(start over|reset|new question|clear all)$/i.test(text.trim()))
-      return reset();
-    const turn = nextQuestion(text, params);
-    if (turn.error) {
-      say(turn.error);
+  const [reading, setReading] = useState(false);
+  const [choices, offer] = useState<Choice[]>([]);
+  const [notes, note] = useState<{ url: string; notes: string[] }>({ url: "", notes: [] });
+  const turnNumber = useRef(0);
+  // Questions from a link or another page arrive as typed; work out what they mean first.
+  const asTyped = !!q && (!!p.error || (describe(p) !== q && prompt.url !== params.toString()));
+  function show(section: string) {
+    const target = document.getElementById(section);
+    if (!target) {
+      say("I need matching records or a named firm for that. Try changing the year or company.");
       return;
     }
-    if (turn.focus) {
-      const target = document.getElementById(turn.focus);
-      if (!target) {
-        say(
-          "I need matching records or a named firm for that. Try changing the year or company.",
-        );
-        return;
-      }
-      if (turn.focus === "ask-comparison" || turn.focus === "ask-without-largest")
-        target.closest("details")?.setAttribute("open", "");
-      if (turn.focus === "ask-ownership")
-        target.querySelector("details")?.setAttribute("open", "");
-      if (turn.focus === "ask-records")
-        target.querySelector("details")?.setAttribute("open", "");
-      target.focus();
-      target.scrollIntoView({ block: "center" });
-      say("");
-      write("");
-      return;
-    }
-    if (!turn.next) return;
+    if (section === "ask-comparison" || section === "ask-without-largest")
+      target.closest("details")?.setAttribute("open", "");
+    if (section === "ask-ownership" || section === "ask-records")
+      target.querySelector("details")?.setAttribute("open", "");
+    target.focus();
+    target.scrollIntoView({ block: "center" });
+    say("");
+    write("");
+  }
+  function go(next: string, question: string, said: string[] = [], replace = false) {
     const previous = params.toString();
     if (q && a)
       remember((items) =>
@@ -116,27 +118,61 @@ export function AskRegActions() {
             question: prompt.url === previous ? prompt.question : q,
             url: previous,
             answer:
-              labels.join(" · ") +
-              " · " +
-              kind +
-              " · " +
-              a.n +
-              " records" +
+              labels.join(" · ") + " · " + kind + " · " + a.n + " records" +
               (a.priced ? " · " + money(a.total) : ""),
           },
         ].slice(-10),
       );
-    showPrompt({ url: turn.next.toString(), question: text.trim() });
+    const url = new URLSearchParams(next).toString();
+    showPrompt({ url, question });
+    note({ url, notes: said });
     say("");
+    offer([]);
     write("");
-    if (previous === turn.next.toString()) again((x) => x + 1);
-    else set(turn.next);
+    if (previous === url) again((x) => x + 1);
+    else set(new URLSearchParams(url), { replace });
   }
+  async function submit(text: string, replace = false) {
+    const asked = text.trim();
+    if (/^(start over|reset|new question|clear all)[.!]?$/i.test(asked)) return reset();
+    const turn = ++turnNumber.current;
+    const context = replace ? "" : params.toString();
+    const focus = q && !asTyped && !replace ? focusFor(asked) : undefined;
+    if (focus) return show(focus);
+    setReading(true);
+    say("");
+    offer([]);
+    try {
+      const read = await fetchJSON<Understanding>(
+        "/api/site/unified/search?" + new URLSearchParams({ ask: asked, askRead: context }).toString(),
+      );
+      if (turn !== turnNumber.current) return;
+      if (read.focus) show(read.focus);
+      else if (read.next) go(read.next, asked, read.notes, replace);
+      else {
+        write(asked);
+        say(read.error || "I couldn’t read that question. Try naming a firm, regulator or year.");
+        offer(read.choices ?? []);
+      }
+    } catch {
+      if (turn === turnNumber.current) {
+        write(asked);
+        say("I couldn’t check that question just now. Please try again.");
+      }
+    } finally {
+      if (turn === turnNumber.current) setReading(false);
+    }
+  }
+  useEffect(() => {
+    if (asTyped) void submit(q, true);
+  }, [q, asTyped]);
   const kind = params.get("kind") || (p.allActions ? "actions" : "fines");
   const year = params.get("period") || "";
   const page = Math.max(1, Number(params.get("p")) || 1);
+  const want = (params.get("want") || "") as Want;
   const key = new URLSearchParams({
     ask: q,
+    ...(want === "firms" ? { askWant: want } : {}),
     askScope: scope,
     askKind: kind,
     askYear: year,
@@ -145,7 +181,7 @@ export function AskRegActions() {
   const [response, save] = useState<{ key: string; answer?: Answer }>();
   const [retry, again] = useState(0);
   useEffect(() => {
-    if (!q || p.error || (scope === "verified" && !profile)) return;
+    if (!q || asTyped || (scope === "verified" && !profile)) return;
     const controller = new AbortController();
     save(undefined);
     fetchJSON<Answer>("/api/site/unified/search?" + key, {
@@ -158,7 +194,7 @@ export function AskRegActions() {
         if (!controller.signal.aborted) save({ key });
       });
     return () => controller.abort();
-  }, [key, q, p.error, retry]);
+  }, [key, q, asTyped, retry]);
   const a = response?.key === key ? response.answer : undefined;
   function refine(field: string, value: string) {
     const next = new URLSearchParams(params);
@@ -169,7 +205,7 @@ export function AskRegActions() {
   }
   const date = new Date().getUTCFullYear();
   const unavailable = scope === "verified" && !profile;
-  const period = year || p.years.join(", ") || "All years";
+  const period = year || yearsLabel(p.years) || "All years";
   const labels = [
     p.firm
       ? scope === "group"
@@ -180,17 +216,20 @@ export function AskRegActions() {
       : "",
     p.codes.join(" + ") ||
       "All " + PUBLIC_REGULATOR_CODES.length + " regulators",
-    p.countries.join(" + "),
+    p.countries.map((code) => (regions.includes(code) ? code : (getCountryByIso2(code)?.name ?? code))).join(" + "),
     p.controlCodes.map((code) => code.replaceAll("_", " ")).join(" or "),
-    p.topics.join(" or "),
+    p.topics.map(formatBreachCategory).join(" or "),
     p.industries.join(" or "),
-    p.minimum ? "Over " + money(p.minimum) : "",
+    p.minimum ? (p.atLeast ? "At least " : "Over ") + money(p.minimum) : "",
+    p.maximum ? "Up to " + money(p.maximum) : "",
     period,
   ].filter(Boolean);
   const lead = a?.regulators[0];
+  const known = scope === "group" ? (profile?.family.brand ?? p.firm) : p.firm;
+  const direct = a ? directAnswer(want, a, { firm: known, fines: kind === "fines", byValue: p.byValue, theme: formatBreachCategory }) : "";
   return (
     <div className="ask">
-      <header className={q && !p.error ? "ask-compact" : ""}>
+      <header className={q && !asTyped ? "ask-compact" : ""}>
         <div>
           <Sparkles size={18} /> ENFORCEMENT INTELLIGENCE
         </div>
@@ -202,7 +241,7 @@ export function AskRegActions() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (draft.trim()) submit(draft);
+            if (draft.trim()) void submit(draft);
           }}
         >
           <input
@@ -219,12 +258,12 @@ export function AskRegActions() {
             value={draft}
             onChange={(e) => write(e.target.value)}
           />
-          <button>
-            Ask <ArrowUpRight size={18} />
+          <button disabled={reading} aria-busy={reading}>
+            {reading ? "Reading…" : "Ask"} <ArrowUpRight size={18} />
           </button>
         </form>
         <small>
-          {q && !p.error && (
+          {q && !asTyped && (
             <>
               Keep going: “What about 2024?”
               {profile ? " or “Wider group”" : " or “Just AML”"}.{" "}
@@ -234,10 +273,20 @@ export function AskRegActions() {
         </small>
       </header>
       {message && (
-        <p role="alert" className="ask-note">
-          {message}
-        </p>
+        <div role="alert" className="ask-note">
+          <p>{message}{q && !asTyped ? " Your last answer is still below." : ""}</p>
+          {choices.length > 0 && (
+            <div className="ask-refine">
+              {choices.map((choice) => (
+                <button key={choice.next} onClick={() => go(choice.next, new URLSearchParams(choice.next).get("q") || choice.label)}>
+                  {choice.label} · {choice.n.toLocaleString("en-GB")} {choice.n === 1 ? "record" : "records"}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
+      {reading && !message && asTyped && <p role="status">Reading your question…</p>}
       {q && (
         <div className="ask-conversation">
           <button onClick={reset}>New question</button>
@@ -263,13 +312,12 @@ export function AskRegActions() {
           )}
         </div>
       )}
-      {(!q || p.error) && (
+      {(!q || (asTyped && !reading && message)) && (
         <section>
-          {q && <p role="alert">{p.error}</p>}
           <h2>Try a question</h2>
           <p>
-            Group disclosures available for Deutsche Bank, HSBC and Barclays.
-            For other firms, use the full legal name in quotes.
+            Ask in your own words. Short names work, and I’ll check with you if
+            I’m not sure which company you mean.
           </p>
           {examples.map((s) => (
             <Link className="ask-example" key={s} to={askPath(s)}>
@@ -279,13 +327,15 @@ export function AskRegActions() {
           ))}
         </section>
       )}
-      {q && !p.error && (
+      {q && !asTyped && (
         <>
           <section>
             <h2 style={{ fontSize: "1.15rem" }}>
               {prompt.url === params.toString() ? prompt.question : q}
             </h2>
             <p>{labels.join(" · ")}</p>
+            {notes.url === params.toString() && notes.notes.map((text) => <p key={text}>{text}</p>)}
+            {a && direct && <p className="ask-direct"><strong>{direct}</strong></p>}
             {a && (
               <>
                 <h2 className="ask-number" aria-live="polite">
@@ -310,7 +360,7 @@ export function AskRegActions() {
               {p.firm && (
                 <div>
                   {[
-                    ["company", profile?.name ?? "Exact name"],
+                    ["company", profile?.name ?? "This name only"],
                     ...(profile ? [["verified", "Documented group"]] : []),
                     ["group", "Related names"],
                   ].map(([k, t]) => (
@@ -356,7 +406,7 @@ export function AskRegActions() {
               <p role="status">
                 {unavailable ? (
                   <span>
-                    No documented group for this firm. Choose Exact name or
+                    No documented group for this firm. Choose This name only or
                     Related names.
                   </span>
                 ) : response?.key === key ? (
@@ -387,8 +437,22 @@ export function AskRegActions() {
                   )}
                 {!a.n && (
                   <p>
-                    No matching records here. Try a broader name or another
-                    year. This does not mean no fines were issued.
+                    {a.wider ? (
+                      <>
+                        Nothing matches every part of that question, but we hold{" "}
+                        {a.wider.n.toLocaleString("en-GB")} enforcement{" "}
+                        {a.wider.n === 1 ? "record" : "records"} for {known}.{" "}
+                        <button onClick={() => {
+                          const next = new URLSearchParams({ ask: "1", q: a.wider!.q });
+                          if (scope !== "company") next.set("scope", scope);
+                          go(next.toString(), "All records for " + known);
+                        }}>
+                          See {a.wider.n === 1 ? "it" : "them"}
+                        </button>
+                      </>
+                    ) : (
+                      "No matching records here. Try a broader name or another year. This does not mean no fines were issued."
+                    )}
                   </p>
                 )}
                 {!!a.held && (
@@ -434,7 +498,7 @@ export function AskRegActions() {
                   ...(profile ? ["Who owns it?"] : []),
                   ...(year || p.years.length ? ["All years"] : ["Last year"]),
                 ].map((t) => (
-                  <button key={t} onClick={() => submit(t)}>
+                  <button key={t} onClick={() => void submit(t)}>
                     {t}
                   </button>
                 ))}
@@ -508,9 +572,9 @@ export function AskRegActions() {
         <summary>What can I ask?</summary>
         <p>
           Try regulator codes, countries, years, AML, fraud, sanctions, banking,
-          fintech or amounts over £1m. Use double quotes for exact firm names.
-          For a new question, replace the text above. For the same question,
-          change the year, company scope or action type.
+          fintech or amounts over £1m. Ask about one firm at a time. If a name
+          isn’t found, I’ll suggest close matches. Follow-ups such as “what
+          about 2024?” keep the rest of your question.
         </p>
       </details>
     </div>

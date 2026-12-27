@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { parseAsk } from "../ask.js";
+import { describe as write } from "../askDialogue.js";
+import { NameIndex } from "../askNames.js";
+import { understand } from "../askUnderstanding.js";
+import { judge, type Item } from "./judge.js";
+import recorded from "./names.json" with { type: "json" };
+import questions from "./questions.json" with { type: "json" };
+
+/**
+ * About 700 questions and conversations written by people who had not seen how
+ * Ask works: customers, reporters, compliance staff, dictation, typing slips.
+ * `known` marks the ones Ask still reads differently. If one starts to pass,
+ * the test asks for the mark to be removed, so the list only ever shrinks.
+ */
+const items = questions as (Item & { known?: string })[];
+const rows = new Map<string, { raw: string; name: string; n: number }>();
+for (const [name, n] of recorded as [string, number][]) {
+  const raw = name.toLowerCase();
+  const row = rows.get(raw);
+  if (row) row.n += n;
+  else rows.set(raw, { raw, name, n });
+}
+const names = new NameIndex(rows.values());
+const title = (item: Item) => item.turns.map((turn) => turn.q).join(" → ");
+
+describe("ordinary questions", () => {
+  it("covers hundreds of questions, with few known gaps", () => {
+    expect(items.length).toBeGreaterThan(650);
+    expect(items.filter((item) => item.turns.length > 1).length).toBeGreaterThan(200);
+    expect(items.filter((item) => item.known).length).toBeLessThanOrEqual(25);
+  });
+  it.each(items.filter((item) => !item.known).map((item) => [title(item), item] as const))("%s", (_, item) => {
+    expect(judge(item, names)).toBe("");
+  });
+  it.each(items.filter((item) => item.known).map((item) => [title(item), item] as const))("known gap: %s", (_, item) => {
+    expect(judge(item, names), "This now works. Remove its “known” mark in questions.json.").not.toBe("");
+  });
+  it("always writes an address that is read back as the same question", () => {
+    for (const item of items) {
+      let params = new URLSearchParams();
+      for (const { q } of item.turns) {
+        const read = understand(q, params, names, 2026);
+        for (const next of [read.next, ...(read.choices ?? []).map((choice) => choice.next)]) {
+          if (!next) continue;
+          const asked = new URLSearchParams(next).get("q")!;
+          expect(write(parseAsk(asked, 2026))).toBe(asked);
+        }
+        if (read.next) params = new URLSearchParams(read.next);
+      }
+    }
+  });
+  it("never picks a misspelt company without asking", () => {
+    for (const [typed, meant] of [["goldmn sachs fines", "Goldman Sachs"], ["was barclyas fined", "Barclays"], ["revoult penalties", "Revolut"], ["coinbsae", "Coinbase"], ["bank of amerika", "Bank of America"]]) {
+      const read = understand(typed, new URLSearchParams(), names, 2026);
+      expect(read.next, typed).toBeUndefined();
+      expect(read.choices?.some((choice) => choice.label.includes(meant)), typed + ": " + JSON.stringify(read)).toBe(true);
+    }
+  });
+  it("reads any question quickly", () => {
+    const start = performance.now();
+    for (const item of items) understand(item.turns[0].q, new URLSearchParams(), names, 2026);
+    expect((performance.now() - start) / items.length).toBeLessThan(50);
+  });
+});
