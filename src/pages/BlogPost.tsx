@@ -477,7 +477,7 @@ function BlogArticlePage({ article }: { article: BlogArticleMeta }) {
         <nav className="blog-post-nav">
           <Link to="/blog" className="blog-post-back">
             <ChevronLeft size={18} />
-            Back to Blog
+            Back to Analysis
           </Link>
         </nav>
 
@@ -701,7 +701,7 @@ function YearlyArticlePage({ article }: { article: YearlyArticleMeta }) {
         <nav className="blog-post-nav">
           <Link to="/blog" className="blog-post-back">
             <ChevronLeft size={18} />
-            Back to Blog
+            Back to Analysis
           </Link>
         </nav>
 
@@ -890,7 +890,7 @@ function NotFoundPage() {
         <nav className="blog-post-nav">
           <Link to="/blog" className="blog-post-back">
             <ChevronLeft size={18} />
-            Back to Blog
+            Back to Analysis
           </Link>
         </nav>
         <div style={{ textAlign: "center", padding: "4rem 1rem" }}>

@@ -150,7 +150,7 @@ export function StructuredRegulatorArticlePage({
         <nav className="blog-post-nav">
           <Link to="/blog" className="blog-post-back">
             <ChevronLeft size={18} />
-            Back to Blog
+            Back to Analysis
           </Link>
         </nav>
 

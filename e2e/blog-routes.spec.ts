@@ -31,7 +31,7 @@ test.describe('Blog Routes - Individual Article Pages', () => {
 
         // Should have back to blog navigation
         await expect(page.locator('a.blog-post-back')).toBeVisible();
-        await expect(page.locator('a.blog-post-back')).toContainText('Back to Blog');
+        await expect(page.locator('a.blog-post-back')).toContainText('Back to Analysis');
 
         // Should have article metadata (category, date, read time)
         await expect(page.locator('.blog-card-category')).toBeVisible();

@@ -63,7 +63,7 @@ export function Sitemap() {
                 <Link to="/firms">Top Firms & Individuals</Link>
               </li>
               <li>
-                <Link to="/blog">Blog & Insights</Link>
+                <Link to="/blog">Analysis</Link>
               </li>
               <li>
                 <Link to="/faq">FAQ</Link>
@@ -75,7 +75,7 @@ export function Sitemap() {
               </li>
             </ul>
 
-            <h2>Blog Articles</h2>
+            <h2>Analysis articles</h2>
             <ul>
               {(blogArticles ?? []).map((article) => (
                 <li key={article.slug}>

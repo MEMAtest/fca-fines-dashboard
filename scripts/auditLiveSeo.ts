@@ -193,7 +193,7 @@ async function main() {
     `${baseUrl}/`,
     "Global Regulatory Fines &amp; Enforcement Intelligence",
   );
-  await auditHtmlPage("/blog", `${baseUrl}/blog`, "Regulatory Insights");
+  await auditHtmlPage("/blog", `${baseUrl}/blog`, "Regulatory enforcement analysis");
   await auditHtmlPage(
     "/blog/wealth-managers-consumer-duty-enforcement",
     `${baseUrl}/blog/wealth-managers-consumer-duty-enforcement`,

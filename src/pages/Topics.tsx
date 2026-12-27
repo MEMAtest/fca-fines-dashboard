@@ -70,7 +70,7 @@ export function Topics() {
               All regulators
             </Link>
             <Link to="/blog" className="hub-rail__action">
-              Read research
+              Read the analysis
             </Link>
           </div>
         </div>

@@ -83,7 +83,7 @@ function buildCrossLinks(
       description: benchmarkDescription,
     },
     {
-      label: "Blog index",
+      label: "All analysis",
       url: "/blog",
       description: "Browse all published enforcement analysis.",
     },

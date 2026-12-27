@@ -122,7 +122,7 @@ export function buildFcaChartData(rows: FineRow[]) {
 export const renderFcaChartData = (rows: FineRow[]) =>
   `/** GENERATED from the enforcement record by scripts/generate-fca-chart-data.ts. Do not edit by hand. */\nexport const fcaChartData = ${JSON.stringify(buildFcaChartData(rows), null, 1)};\n`;
 
-async function loadRows(): Promise<FineRow[]> {
+export async function loadRows(): Promise<FineRow[]> {
   const url = resolveConnectionString();
   if (!url) return [];
   const excluded = process.argv.find((arg) => arg.startsWith("--exclude="))?.slice(10).split(",") ?? [];
