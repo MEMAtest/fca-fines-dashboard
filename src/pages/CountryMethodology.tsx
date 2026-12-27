@@ -9,7 +9,7 @@ import { COUNTRY_RISK_V3_PILLAR_LABELS } from "../data/countryRiskV3Presentation
 import { CONFLICT_LIMITS, CONFLICT_RULE, UCDP_CITATION, UCDP_SOURCE_URL } from "../data/conflictExposure.js";
 import { CRIME_EXPOSURE_LIMITS, CRIME_EXPOSURE_RULE, FBI_SOURCE_URL, FBI_YEAR, WCI_SOURCE_URL } from "../data/crimeExposure.js";
 import { EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM, EU_HIGH_RISK_MINIMUM } from "../data/countryRiskMinimumScore.js";
-import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL } from "../data/euHighRiskList.js";
+import { EU_HIGH_RISK_SOURCE_URL } from "../data/euHighRiskList.js";
 import { countryRiskSourcesForMethodology } from "../data/countryRiskSources.js";
 import "../styles/country-hub.css";
 
@@ -100,7 +100,7 @@ export function CountryMethodology() {
           score, and the country page shows the score before and after.
         </p>
         <p className="cx-method__p">
-          EU list last checked {EU_HIGH_RISK_CHECKED_AT}. Changes the EU has proposed count only once
+          Changes the EU has proposed count only once
           they are in force.
         </p>
       </section>

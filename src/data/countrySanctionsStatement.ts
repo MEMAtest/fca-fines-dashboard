@@ -35,8 +35,6 @@ export interface SanctionsStatementInput {
   iso2: string;
   sanctions?: CountrySanctions;
   coverageComplete: boolean;
-  /** Date the sanctions data was checked (YYYY-MM-DD), taken from the data. */
-  checkedDate: string;
 }
 
 export interface SanctionsStatement {
@@ -48,8 +46,7 @@ export interface SanctionsStatement {
   /** Part c: the country's own regime, or null when we hold no entry. */
   domestic: string | null;
   domesticRegime: DomesticSanctionsRegime | undefined;
-  checked: string;
-  /** The headline without the country name or date, e.g. "not under UN, UK, EU or US country sanctions". */
+  /** The headline without the country name, e.g. "not under UN, UK, EU or US country sanctions". */
   predicate: string;
   /** Short value for compact tiles. */
   short: string;
@@ -62,13 +59,12 @@ export const SCREENING_LINE =
 
 export function buildSanctionsStatement(input: SanctionsStatementInput): SanctionsStatement {
   const { name, iso2, sanctions, coverageComplete } = input;
-  const checked = sanctionsCheckedLabel(input.checkedDate);
   const regime = getDomesticSanctionsRegime(iso2);
   const domestic = regime
     ? `${name}'s own sanctions: ${regime.laws.join(", ")}. Official list: ${regime.listName}.`
     : null;
 
-  const base = { screening: SCREENING_LINE, domestic, domesticRegime: regime, checked };
+  const base = { screening: SCREENING_LINE, domestic, domesticRegime: regime };
 
   if (!coverageComplete) {
     return {
@@ -86,7 +82,7 @@ export function buildSanctionsStatement(input: SanctionsStatementInput): Sanctio
     return {
       ...base,
       state: "none",
-      headline: `${name} is not under UN, UK, EU or US country sanctions (checked ${checked}).`,
+      headline: `${name} is not under UN, UK, EU or US country sanctions.`,
       predicate: "not under UN, UK, EU or US country sanctions",
       short: "Not under UN, UK, EU or US country sanctions",
       imposers: "",
@@ -108,14 +104,14 @@ export function buildSanctionsStatement(input: SanctionsStatementInput): Sanctio
   return {
     ...base,
     state: top,
-    headline: `${name} is under ${phrase} (checked ${checked}).`,
+    headline: `${name} is under ${phrase}.`,
     predicate: `under ${phrase}`,
     short: `${top[0].toUpperCase()}${top.slice(1)} sanctions in force`,
     imposers: joinList(allImposers),
   };
 }
 
-/** The one check date shown everywhere: taken from the promoted snapshot, never hand-typed. */
+/** When the sanctions data was last approved. Kept for records, not shown beside the statement. Taken from the promoted snapshot, never hand-typed. */
 export function sanctionsCheckedDate(): string {
   return SANCTIONS_APPROVED_SNAPSHOT.effectiveAt ?? SANCTIONS_CATALOGUE_REVIEWED_AS_OF;
 }

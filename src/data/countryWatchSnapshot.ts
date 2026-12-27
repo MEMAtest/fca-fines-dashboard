@@ -6,7 +6,7 @@
  */
 import type { Country } from "./countries.js";
 import { buildCountryView } from "./countryView.js";
-import { buildSanctionsStatement, sanctionsCheckedDate } from "./countrySanctionsStatement.js";
+import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
 import { isEuTaxListed } from "./euTaxList.js";
 import {
   COMPARABLE_METHODOLOGY_VERSIONS,
@@ -35,7 +35,7 @@ export function countrySnapshot(country: Country): CountrySnapshot {
   const view = buildCountryView(country);
   const sanctions = buildSanctionsStatement({
     name: country.name, iso2: country.iso2, sanctions: view.sanctions,
-    coverageComplete: view.sanctionsCoverageComplete, checkedDate: sanctionsCheckedDate(),
+    coverageComplete: view.sanctionsCoverageComplete,
   });
   return {
     fatf: view.statusHeading,

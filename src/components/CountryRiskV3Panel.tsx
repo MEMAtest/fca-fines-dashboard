@@ -62,20 +62,17 @@ export function countryRiskV3PanelPayload(
     name: "FATF mutual-evaluation ratings",
     url: "https://www.fatf-gafi.org/en/publications/Mutualevaluations/Fatf-methodology.html",
     effectiveAt: result.beneficialOwnership.assessmentDate,
-    checkedAt: result.asOf.slice(0, 10),
     confidence: result.confidence,
   };
   const icrgSource: CountryRiskEvidenceSource = {
     name: "FATF high-risk and monitored jurisdictions listing",
     url: "https://www.fatf-gafi.org/en/publications/High-risk-and-other-monitored-jurisdictions.html",
-    checkedAt: result.asOf.slice(0, 10),
     confidence: result.confidence,
     note: "Used only where FATF has not published a mutual evaluation; this substitutes for the two missing FATF pillars and is not an additional overlay.",
   };
   const wgiSource: CountryRiskEvidenceSource = {
     name: "World Bank Worldwide Governance Indicators",
     url: "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
-    checkedAt: result.asOf.slice(0, 10),
     confidence: result.confidence,
   };
   const pillar = (key: keyof CountryRiskV3Result["pillars"], label: string): CountryRiskV3Pillar => {
@@ -133,14 +130,14 @@ export function countryRiskV3PanelPayload(
         label: "FATF treatment",
         value: result.overlays.fatf.treatment.replaceAll("-", " "),
         explanation: "FATF listing status is a regulatory treatment overlay, not an additional score input.",
-        source: { name: "FATF monitored-jurisdiction list", url: "https://www.fatf-gafi.org/en/publications/High-risk-and-other-monitored-jurisdictions.html", checkedAt: result.overlays.fatf.lastReviewed },
+        source: { name: "FATF monitored-jurisdiction list", url: "https://www.fatf-gafi.org/en/publications/High-risk-and-other-monitored-jurisdictions.html", effectiveAt: result.overlays.fatf.lastReviewed },
       },
       {
         key: "sanctions",
         label: "Sanctions treatment",
         value: result.overlays.sanctions.treatment.replaceAll("-", " "),
         explanation: "Sanctions affect transaction screening and legal treatment; they do not change the underlying country-risk score. Broad US, UK and EU sanctions do raise the minimum score of a country that is also on the EU high-risk list.",
-        source: { name: "UN / UK / EU / US sanctions catalogues", checkedAt: result.overlays.sanctions.reviewedAt, confidence: result.overlays.sanctions.externalValidation ?? "not independently validated" },
+        source: { name: "UN / UK / EU / US sanctions catalogues", confidence: result.overlays.sanctions.externalValidation ?? "not independently validated" },
       },
     ],
     note: notes.length ? notes.join(" ") : undefined,

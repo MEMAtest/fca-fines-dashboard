@@ -4,7 +4,7 @@
  */
 import { getCountryByIso2 } from "./countries.js";
 import { formatDate, type CountryView } from "./countryView.js";
-import { buildSanctionsStatement, sanctionsCheckedDate } from "./countrySanctionsStatement.js";
+import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
 import { FATF_LAST_PLENARY, FATF_RECENT_CHANGES, FATF_STATUS } from "./fatfStatus.js";
 
 export interface PageSeo { title: string; description: string }
@@ -15,7 +15,7 @@ export function countrySeo(view: CountryView): PageSeo {
   const { name, iso2 } = view.country;
   const list = view.fatf?.listing === "call-for-action" ? "black list" : view.fatf ? "grey list" : null;
   const sanctions = buildSanctionsStatement({
-    name, iso2, sanctions: view.sanctions, coverageComplete: view.sanctionsCoverageComplete, checkedDate: sanctionsCheckedDate(),
+    name, iso2, sanctions: view.sanctions, coverageComplete: view.sanctionsCoverageComplete,
   });
   const sanctioned = view.sanctionsCoverageComplete && Boolean(view.sanctions?.programs.length);
   const score = view.riskV3.score === null ? "" : ` Risk score: ${view.riskV3.score.toFixed(1)} out of 10.`;

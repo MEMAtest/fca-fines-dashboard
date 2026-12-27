@@ -89,7 +89,7 @@ The next fine arrived in [May 2026](/blog/fca-fines-may-2026), against a pension
 
 ## About the Data
 
-Figures in this article come from the FCA's published Final Notices and its [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), which was checked on 6 November 2026. Fine counts and values for January to March are RegActions' stored totals, each matched to the FCA's fines page. Payment and penalty amounts for Sapia Partners are quoted from the Final Notice, not from a stored record, and are not fines. Notice dates are those stated in each notice; where a notice carries no date, the publication date is used.
+Figures in this article come from the FCA's published Final Notices and its [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines). Fine counts and values for January to March are RegActions' stored totals, each matched to the FCA's fines page. Payment and penalty amounts for Sapia Partners are quoted from the Final Notice, not from a stored record, and are not fines. Notice dates are those stated in each notice; where a notice carries no date, the publication date is used.
   `,
   category: "FCA Fines 2026",
   readTime: "7 min read",

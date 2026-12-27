@@ -5,7 +5,6 @@ export interface CountryRiskEvidenceSource {
   name: string;
   url?: string | null;
   effectiveAt?: string | null;
-  checkedAt?: string | null;
   confidence?: string | null;
   note?: string | null;
 }
@@ -76,7 +75,6 @@ export function CountryRiskEvidencePopover({
             <span className="cx-evidence-popover__source">
               <span><b>Source</b> {source.name}</span>
               {source.effectiveAt && <span>Effective {source.effectiveAt}</span>}
-              {source.checkedAt && <span>Checked {source.checkedAt}</span>}
               {source.confidence && <span>Confidence {source.confidence}</span>}
               {source.note && <span>{source.note}</span>}
               {source.url && (

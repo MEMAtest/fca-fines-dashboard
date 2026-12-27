@@ -92,7 +92,7 @@ No fine was published in June. See [FCA Fines June 2026](/blog/fca-fines-june-20
 
 ## About the Data
 
-Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), checked on 6 November 2026, and from the Final Notices linked above. The Breuer penalty was matched to the Final Notice. Amounts other than the penalty are quoted from the notice and are not fines. Counts of other Final Notices reflect notices published by the FCA in May 2026 and recorded by RegActions.
+Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines) and the Final Notices linked above. The Breuer penalty was matched to the Final Notice. Amounts other than the penalty are quoted from the notice and are not fines. Counts of other Final Notices reflect notices published by the FCA in May 2026 and recorded by RegActions.
   `,
   category: "FCA Fines 2026",
   readTime: "7 min read",
