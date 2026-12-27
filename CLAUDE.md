@@ -117,6 +117,7 @@ FCA_YEARS=2026,2025         # Years to scrape
 
 - **`fca_fines.breach_categories` must be a real JSON list** — until 25 Dec 2026 the FCA scraper saved it as text holding a list, so theme filters skipped FCA cases. Write it with `sql.json(...)`, never `JSON.stringify(...)`. Older queries still wrap it in `CASE WHEN jsonb_typeof(col) = 'string' THEN (col #>> '{}')::jsonb ELSE col END`, which is harmless on real lists
 - **Article chart figures are generated, never typed** — `scripts/generate-fca-chart-data.ts --write` builds `src/data/fcaChartData.ts` from the record (also runs in the build). A test checks the yearly reviews' totals against it
+- **Ask's fine wording rule has an index** — broad questions read `idx_canonical_ask_fine_<fingerprint>`. After changing `enforcementFinesOnlyPredicate` or `FINE_WORDING_SQL`, run `npx tsx scripts/run-ask-fine-index-migration.ts --apply` (dry run without `--apply`) and update the name in `fineWordingIndex.test.ts`. Until then Ask is correct but slow. Never edit the database function in place
 - **Build has 3 steps:** `vite build` → `generate-og-images.ts` → `prerender-seo.ts`
 - **Dev requires two processes:** Vite frontend (5173) + Express API (4000). Vite proxies `/api` to Express
 - **SSL:** Use `sslmode=no-verify` for Hetzner self-signed cert

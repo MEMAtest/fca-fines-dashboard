@@ -550,10 +550,20 @@ describe("Ask", () => {
     const read = response();
     await handler({ method: "GET", query: { ask: "how much was noanza fined", askRead: "" }, headers } as any, read);
     expect(read.json.mock.calls[0][0].choices[0].label).toBe("Monzo Bank Limited");
-    unsafe.mockResolvedValueOnce([{ answer: { n: 0 } }]).mockResolvedValueOnce([{ answer: { n: 1, priced: 1, total: 5 } }]);
+    // Is the fine wording index in place, the answer, then the wider answer.
+    unsafe.mockResolvedValueOnce([{ n: 1 }]).mockResolvedValueOnce([{ answer: { n: 0 } }]).mockResolvedValueOnce([{ answer: { n: 1, priced: 1, total: 5 } }]);
     const answered = response();
     await handler({ method: "GET", query: { ask: '"Monzo Bank Limited" fines 1999', askScope: "company", askKind: "fines" }, headers } as any, answered);
-    expect(unsafe.mock.calls[1][1]).toContainEqual(["monzo bank limited"]);
+    expect(unsafe.mock.calls[2][1]).toContainEqual(["monzo bank limited"]);
     expect(answered.json.mock.calls[0][0].wider).toMatchObject({ n: 1, q: '"Monzo Bank Limited" actions' });
+  });
+  it("gets ready before the first question without reading any records", async () => {
+    unsafe.mockReset();
+    unsafe.mockResolvedValue([]);
+    const warmed = response();
+    await handler({ method: "GET", query: { askWarm: "1" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any, warmed);
+    expect(warmed.status).toHaveBeenCalledWith(200);
+    expect(warmed.json).toHaveBeenCalledWith({ ready: true });
+    expect(unsafe.mock.calls.every(([text]: string[]) => !text.includes("WITH base"))).toBe(true);
   });
 });
