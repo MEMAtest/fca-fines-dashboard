@@ -145,13 +145,13 @@ describe("review findings", () => {
     expect(sameParty("Neil Dwane", "Neil Sedgwick Dwane")).toBe(true);
   });
 
-  it("only links topic pages and the insights page to published articles", () => {
+  it("only links topic pages and the analysis page to published articles", () => {
     const published = new Set(blogArticleIndex.map((article) => article.slug));
     const linked = topicClusters.flatMap((cluster) => [
       ...cluster.primaryArticles.map((article) => article.slug),
       ...[...cluster.supportingLinks, ...cluster.nextActions].flatMap((link) => link.href.match(/^\/blog\/([a-z0-9-]+)/)?.[1] ?? []),
     ]);
-    linked.push(...[...readFileSync("src/pages/Blog.tsx", "utf8").matchAll(/"\/blog\/([a-z0-9-]+)"/g)].map((match) => match[1]));
+    linked.push(...[...readFileSync("src/pages/blogListing.ts", "utf8").matchAll(/"\/blog\/([a-z0-9-]+)"/g)].map((match) => match[1]));
     expect(linked.length).toBeGreaterThan(20);
     expect(linked.filter((slug) => !published.has(slug))).toEqual([]);
   });

@@ -188,7 +188,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
       const body = rootHtml(html);
       expect(body.trim().length).toBeGreaterThan(1000);
       expect(h1Count(body)).toBe(1);
-      expect(body).toContain('Regulatory Insights');
+      expect(body).toContain('Understanding regulatory action');
       expect(body).toContain('/blog/fca-fines-november-2026');
       expect(body).not.toContain('/blog/biggest-fine-h1-2026-forensic');
       expect(body).not.toContain('DekaBank Deutsche Girozentrale');

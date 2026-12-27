@@ -848,7 +848,7 @@ export function TopicCluster() {
           {yearFromSlug === null && <p>{cluster.description}</p>}
           {yearFromSlug === null && <div className="hub-hero__actions">
             <Link to="/blog" className="btn btn-primary">
-              Read Insights
+              Read the research
             </Link>
             <Link to="/regulators" className="btn btn-ghost">
               Open Data Hub

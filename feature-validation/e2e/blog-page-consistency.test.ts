@@ -20,7 +20,7 @@ test.describe('Blog Page - Global Messaging Consistency', () => {
     expect(pageTitle?.toLowerCase()).not.toContain('flagship fca');
   });
 
-  test('MUST have H1 heading: "Regulatory Insights"', async ({ page }) => {
+  test('MUST have H1 heading: "Research"', async ({ page }) => {
     // Wait for H1 with explicit timeout
     const h1 = page.locator('h1');
     await h1.first().waitFor({ timeout: 5000 });
@@ -30,14 +30,13 @@ test.describe('Blog Page - Global Messaging Consistency', () => {
 
     // Check for global positioning, not FCA-specific
     const lowerText = h1Text?.toLowerCase() || '';
-    expect(lowerText).toContain('regulatory');
-    expect(lowerText).toContain('insights');
+    expect(lowerText).toContain('research');
     expect(lowerText).not.toContain('fca');
     expect(lowerText).not.toContain('flagship');
   });
 
   test('MUST NOT frame the blog page as the old FCA Fines Database product', async ({ page }) => {
-    const framingText = (await page.locator('.insights-header, .blog-section-header, footer').allTextContents()).join(' ');
+    const framingText = (await page.locator('.rj-masthead, .rj-section__head, footer').allTextContents()).join(' ');
     expect(framingText.toLowerCase()).not.toContain('fca fines database');
   });
 
@@ -280,20 +279,13 @@ test.describe('Blog Page - Global Messaging Consistency', () => {
   });
 
   test('Blog page MUST include global enforcement sections beyond FCA archive topics', async ({ page }) => {
-    // beforeEach navigates with `domcontentloaded`, which fires on the prerendered
-    // HTML before React hydrates. The neutral "All Enforcement Intelligence" section
-    // header is client-rendered, so wait for that section to mount before scraping
-    // (otherwise we capture a partially-hydrated DOM with only static sections).
-    await page
-      .locator('.insights-results-heading')
-      .first()
-      .waitFor({ state: 'attached', timeout: 15000 });
+    // beforeEach fires on the prerendered HTML, so wait for the client-rendered section.
+    await page.locator('.rj-moving').waitFor({ state: 'attached', timeout: 15000 });
 
-    const sectionHeadings = await page.locator('.insights-results-heading h2').allTextContents();
-    const combinedHeadings = sectionHeadings.join(' ').toLowerCase();
+    const headings = (await page.locator('.rj h2').allTextContents()).join(' ').toLowerCase();
 
-    expect(combinedHeadings).toContain('all enforcement intelligence');
-    expect(combinedHeadings).not.toContain('featured fca');
+    expect(headings).toContain('moving now');
+    expect(headings).not.toContain('featured fca');
   });
 
   test('CTA phrases MUST be neutral and global-focused', async ({ page }) => {

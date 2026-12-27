@@ -1,0 +1,59 @@
+/* Small and large pictures of real figures. */
+.an-visual { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; }
+.an-visual figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: .82rem; font-weight: 600; line-height: 1.35; color: var(--rj-ink, #16301f); }
+.an-legend { display: inline-flex; gap: 10px; font-weight: 400; }
+.an-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.an-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.an-plot { flex: 1; display: flex; min-width: 0; min-height: 0; }
+.an-plot > * { flex: 1; min-width: 0; }
+.an-visual--thumb { flex: none; width: 108px; height: 76px; padding: 9px; box-sizing: border-box; border-radius: 10px; background: #f1ede3; }
+.an-visual--card { height: 174px; padding: 14px 14px 8px; box-sizing: border-box; border-radius: 12px; background: #f1ede3; }
+.an-visual .an-headline { justify-content: flex-start; align-items: center; flex-wrap: nowrap; }
+.an-headline > b { font: 700 2rem/1 var(--ra-font-serif); color: var(--rj-euc, #3f6b58); }
+.an-headline small { display: block; font-size: .8125rem; font-weight: 400; color: var(--rj-text, #49555a); }
+.an-visual--feature { min-height: 300px; padding: 18px; box-sizing: border-box; border: 1px solid var(--rj-rule, #d6d3c6); border-radius: 14px; background: #fdfbf6; }
+.an-visual--feature figcaption { font: 600 1.05rem/1.3 var(--ra-font-serif); }
+.an-visual--tile { justify-content: flex-end; background: linear-gradient(140deg, #f1ede3, #e4e8dc); }
+.an-visual--tile span { font: 600 1rem/1.25 var(--ra-font-serif); color: #16301f; }
+.an-visual--thumb.an-visual--tile span { font-size: .8125rem; }
+
+.an-columns { display: flex; align-items: stretch; gap: 4px; }
+.an-visual--thumb .an-columns { gap: 2px; }
+.an-column { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.an-column small { font-size: .8125rem; text-align: center; color: var(--rj-text, #49555a); overflow: hidden; white-space: nowrap; }
+.an-column__bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; min-height: 0; }
+.an-columns--stacked .an-column__bars { flex-direction: column-reverse; justify-content: flex-start; align-items: stretch; gap: 1px; }
+.an-bar { position: relative; flex: 1 1 0; max-width: 34px; border-radius: 3px 3px 0 0; }
+.an-columns--stacked .an-bar { flex: none; max-width: none; border-radius: 1px; }
+.an-bar--0 { background: #6f9a85; }
+.an-bar--1 { background: #b08635; }
+.has-highlight .an-bar--0 { background: #c5d3c6; }
+.has-highlight .is-highlight .an-bar--0 { background: var(--rj-euc, #3f6b58); }
+.an-column.is-highlight small { color: var(--rj-ink, #16301f); font-weight: 700; }
+.an-bar b { position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); font-size: .8125rem; font-weight: 600; color: var(--rj-ink, #16301f); }
+.an-visual--feature .an-columns { padding-top: 20px; }
+
+.an-area { width: 100%; height: 100%; display: block; overflow: visible; }
+.an-area polygon { fill: #dbe4d9; }
+.an-area polyline { fill: none; stroke: var(--rj-euc, #3f6b58); stroke-width: 2; stroke-linejoin: round; }
+
+.an-ranked { display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+.an-ranked div { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) 4.2em; align-items: center; gap: 8px; font-size: .8125rem; }
+.an-ranked span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.an-ranked i { display: block; height: 10px; min-width: 3px; border-radius: 0 3px 3px 0; background: #6f9a85; }
+.an-ranked div:first-child i { background: var(--rj-euc, #3f6b58); }
+.an-ranked b { text-align: right; font-weight: 600; }
+.an-visual--thumb .an-ranked { gap: 6px; }
+.an-visual--thumb .an-ranked div { display: block; }
+.an-visual--feature .an-ranked { gap: 18px; }
+
+.an-axis { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: .8125rem; color: var(--rj-text, #49555a); }
+.an-axis b { color: var(--rj-ink, #16301f); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .an-visual--feature { padding: 12px; min-height: 260px; }
+  .an-visual--feature .an-columns { gap: 2px; }
+  .an-visual--feature .an-column small { font-size: 0; }
+  .an-visual--feature .an-column small::first-letter { font-size: .8125rem; }
+}
+.rj .yearly-card .an-visual--thumb { width: 100%; height: 48px; padding: 6px 0 0; background: none; }
