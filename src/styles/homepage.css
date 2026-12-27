@@ -942,14 +942,12 @@
 
 .ra-monthly {
   overflow: hidden;
-  background:
-    radial-gradient(circle at 77% 18%, rgba(90, 197, 226, 0.13), transparent 31%),
-    linear-gradient(135deg, #f8fcfd 0%, #f2f8fb 58%, #fbfdfd 100%);
-  border-bottom-color: #d6e5ea;
+  background: var(--ra-canvas);
+  border-bottom-color: var(--ra-border);
 }
 
 .ra-monthly__inner {
-  max-width: 1320px;
+  max-width: 1200px;
   padding: 3.2rem 2rem 2.4rem;
 }
 
@@ -962,12 +960,12 @@
 .ra-monthly__title {
   margin-top: 0.45rem;
   font-size: clamp(2.25rem, 3.8vw, 3.35rem);
-  color: #08152b;
+  color: #082b1f;
 }
 
 .ra-monthly__lede {
   max-width: 610px;
-  color: #53677e;
+  color: #537e70;
 }
 
 .ra-monthly__view-all {
@@ -975,8 +973,8 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0 0 0.35rem;
-  border-bottom: 1px solid #0589a9;
-  color: #057c9b;
+  border-bottom: 1px solid #049163;
+  color: #04855b;
   font-size: 0.86rem;
   font-weight: 650;
   text-decoration: none;
@@ -984,7 +982,7 @@
 }
 
 .ra-monthly__view-all:hover {
-  color: #035e77;
+  color: #037751;
   border-bottom-color: currentColor;
 }
 
@@ -1013,7 +1011,7 @@
   z-index: 0;
   inset: 7% 8% 15%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(46, 201, 229, 0.12), transparent 67%);
+  background: radial-gradient(circle, rgba(40, 197, 145, 0.12), transparent 67%);
   filter: blur(5px);
 }
 
@@ -1028,25 +1026,25 @@
 
 .ra-monthly-map__loading {
   background:
-    radial-gradient(ellipse at center, rgba(176, 216, 233, 0.52), transparent 65%),
-    repeating-linear-gradient(0deg, transparent 0 27px, rgba(125, 188, 213, 0.08) 28px),
-    repeating-linear-gradient(90deg, transparent 0 27px, rgba(125, 188, 213, 0.08) 28px);
+    radial-gradient(ellipse at center, rgba(207, 233, 221, 0.52), transparent 65%),
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(108, 183, 158, 0.08) 28px),
+    repeating-linear-gradient(90deg, transparent 0 27px, rgba(108, 183, 158, 0.08) 28px);
 }
 
 .ra-monthly-map__land path {
-  fill: #d8eaf3;
+  fill: #e7f3ed;
   stroke: rgba(255, 255, 255, 0.92);
   stroke-width: 0.8;
 }
 
 .ra-monthly-map__halo {
-  fill: rgba(20, 204, 232, 0.15);
-  filter: drop-shadow(0 0 13px rgba(0, 176, 215, 0.8));
+  fill: rgba(17, 200, 139, 0.15);
+  filter: drop-shadow(0 0 13px rgba(0, 185, 124, 0.8));
 }
 
 .ra-monthly-map__marker {
-  fill: #07233c;
-  stroke: #40d8ec;
+  fill: #073c2b;
+  stroke: #37cb9a;
   stroke-width: 1.2;
 }
 
@@ -1063,7 +1061,7 @@
   z-index: 2;
   bottom: 0.55rem;
   left: 0.3rem;
-  color: #6e8395;
+  color: #6e9588;
   font-family: var(--ra-font-mono);
   font-size: 0.68rem;
 }
@@ -1087,7 +1085,7 @@
   justify-content: center;
   border-radius: 999px;
   background: rgba(223, 232, 237, 0.7);
-  color: #52657d;
+  color: #527d6f;
   font-size: 0.76rem;
   font-weight: 650;
   text-decoration: none;
@@ -1095,21 +1093,21 @@
 
 .ra-monthly__switcher span[aria-current='page'] {
   color: #fff;
-  background: linear-gradient(135deg, #0a3448, #006c86);
-  box-shadow: 0 8px 18px rgba(5, 70, 91, 0.16);
+  background: linear-gradient(135deg, #0a4834, #00865a);
+  box-shadow: 0 8px 18px rgba(5, 91, 63, 0.16);
 }
 
 .ra-monthly__switcher a:hover {
-  color: #0b5268;
+  color: #0b6849;
   background: #e2eef2;
 }
 
 .ra-monthly__list {
   overflow: hidden;
-  border: 1px solid rgba(207, 224, 232, 0.88);
+  border: 1px solid rgba(221, 232, 227, 0.88);
   border-radius: 13px;
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 18px 45px rgba(46, 87, 105, 0.08);
+  box-shadow: 0 18px 45px rgba(46, 105, 86, 0.08);
   backdrop-filter: blur(8px);
 }
 
@@ -1130,7 +1128,7 @@
 }
 
 .ra-monthly__rank {
-  color: #687f9b;
+  color: #689b8a;
   font-family: var(--ra-font-serif);
   font-size: 1.55rem;
   line-height: 1;
@@ -1145,26 +1143,26 @@
 }
 
 .ra-monthly__firm {
-  color: #07162c;
+  color: #072c20;
   font-family: var(--ra-font-serif);
   font-size: 0.91rem;
   font-weight: 700;
 }
 
 .ra-monthly__meta {
-  color: #5b7189;
+  color: #5b897a;
   font-size: 0.7rem;
 }
 
 .ra-monthly__date {
-  color: #637890;
+  color: #639081;
   font-size: 0.72rem;
   text-align: right;
   white-space: nowrap;
 }
 
 .ra-monthly__amount {
-  color: #07162c;
+  color: #072c20;
   font-family: var(--ra-font-serif);
   font-size: 1rem;
   letter-spacing: -0.02em;
@@ -1175,11 +1173,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #058cab;
+  color: #049364;
 }
 
 .ra-monthly__source:hover {
-  color: #03b4cd;
+  color: #03b077;
   transform: translateX(2px);
 }
 
@@ -1190,13 +1188,13 @@
   align-items: center;
   min-height: 90px;
   padding: 1.2rem 1.45rem;
-  border: 1px solid rgba(23, 187, 216, 0.28);
+  border: 1px solid rgba(20, 186, 131, 0.28);
   border-radius: 14px;
   color: #fff;
   background:
-    radial-gradient(circle at 65% 20%, rgba(0, 179, 211, 0.2), transparent 35%),
-    linear-gradient(120deg, #07253b 0%, #073a52 52%, #061a2d 100%);
-  box-shadow: 0 16px 36px rgba(6, 38, 57, 0.16);
+    radial-gradient(circle at 65% 20%, rgba(0, 181, 122, 0.2), transparent 35%),
+    linear-gradient(120deg, #073b2a 0%, #075239 52%, #062d20 100%);
+  box-shadow: 0 16px 36px rgba(6, 57, 40, 0.16);
 }
 
 .ra-monthly__analysis-icon {
@@ -1214,8 +1212,8 @@
   width: 8px;
   height: 19px;
   border-radius: 3px 3px 0 0;
-  background: linear-gradient(#27daf0, #6eeeff);
-  box-shadow: 0 0 10px rgba(39, 218, 240, 0.35);
+  background: linear-gradient(#22ce95, #5fdbb2);
+  box-shadow: 0 0 10px rgba(34, 206, 149, 0.35);
 }
 
 .ra-monthly__analysis-icon i:nth-child(2) { height: 31px; }
@@ -1225,7 +1223,7 @@
   display: block;
   width: 1px;
   height: 54px;
-  background: rgba(78, 221, 239, 0.35);
+  background: rgba(67, 206, 160, 0.35);
 }
 
 .ra-monthly__analysis-copy {
@@ -1252,7 +1250,7 @@
 }
 
 .ra-monthly__analysis-copy small {
-  color: rgba(202, 225, 235, 0.68);
+  color: rgba(220, 235, 228, 0.68);
   font-size: 0.65rem;
   line-height: 1.45;
 }
@@ -1907,7 +1905,7 @@
 /* ── Research ── */
 
 .ra-research {
-  background: var(--ra-surface);
+  background: var(--ra-canvas);
   border-bottom: 1px solid #edf1f4;
 }
 

@@ -410,8 +410,8 @@ function MonthlyTopFinesSection() {
                   {' '}The largest represents {insights.largestSharePct}% of the displayed value.
                 </span>
                 <small>
-                  Review-required amounts are excluded. Non-GBP penalties use the stored notice-date conversion;
-                  credited parallel payments use the recorded non-duplicative amount.
+                  Amounts still being checked are left out. Other currencies are converted to pounds at the rate on the
+                  notice date, and money credited between regulators is counted once.
                 </small>
               </span>
               <button type="button" className="ra-monthly__analysis-link" onClick={() => setShowMonth(true)}>

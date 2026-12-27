@@ -96,3 +96,6 @@
 .jurisdiction-report.px-page .regulator-controls > label, .jurisdiction-report.px-page .regulator-controls__more > label { font-size: .84rem; }
 .jurisdiction-report.px-page .scope-picker { align-self: end; }
 .jurisdiction-report.px-page .scope-picker > button { min-height: 38px; }
+.px-page .workspace-comparison-cards button { border-color: var(--px-line); border-radius: 11px; background: var(--ra-canvas); }
+.px-page .workspace-tag, .px-page .workspace-selection-tray__chips > button { background: var(--px-tile); }
+.jurisdiction-report.px-page .workspace-kpi em { color: var(--ra-ink); }

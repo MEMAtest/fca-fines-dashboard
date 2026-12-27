@@ -292,6 +292,16 @@ async function installWorkspaceApi(page: Page) {
   await page.route("**/api/unified/overview**", async (route) => {
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(filteredOverviewFor(route)) });
   });
+  // The last 12 months by subject: Alpha and Gamma, both money laundering cases.
+  await page.route("**/api/unified/activity**", async (route) => {
+    await route.fulfill({ json: {
+      period: { from: "2025-01-01", to: "2025-12-31", previous: { from: "2024-01-01", to: "2024-12-31" }, grain: "month" },
+      buckets: [{ key: "2025-04", group: "financial_crime", count: 2, priced: 2, amount: 13_900_000 }],
+      themes: [{ label: "AML", count: 2, amount: 13_900_000 }],
+      sectors: [{ label: "Banking", count: 2, amount: 13_900_000 }],
+      regulators: 2, previous: { count: 1, amount: 4_000_000 }, largestActions: [],
+    } });
+  });
 }
 
 async function saveQaScreenshot(page: Page, name: string) {
@@ -342,12 +352,11 @@ test.describe("Fines Command Centre", () => {
   test("opens the actions represented by an analytical concern", async ({ page }) => {
     await page.goto("/fines");
     await expect(page.getByRole("heading", { level: 1, name: "Regulatory Fines Database" })).toBeVisible();
-    await expect(page.getByText("+247.5%")).toBeVisible();
-    await expect(page.getByText("2025 vs 2024")).toBeVisible();
+    await expect(page.getByText("3.5 times as much")).toBeVisible();
     await saveQaScreenshot(page, "fines-command-centre-desktop");
-    await page.getByRole("button", { name: "AML £13.9m", exact: true }).click();
-    const drawer = page.getByRole("dialog", { name: "AML" });
-    await expect(drawer.getByRole("heading", { name: "AML" })).toBeVisible();
+    await page.getByRole("button", { name: /^April 2025: £13\.9m/ }).click();
+    const drawer = page.getByRole("dialog", { name: "April 2025 actions" });
+    await expect(drawer.getByRole("heading", { name: "April 2025 actions" })).toBeVisible();
     await expect(drawer.getByText("Alpha Bank plc")).toBeVisible();
     await expect(drawer.getByText("Gamma Securities Inc")).toBeVisible();
     await drawer.getByRole("button", { name: "View evidence" }).first().click();
@@ -382,12 +391,12 @@ test.describe("Fines Command Centre", () => {
     await page.goto("/fines");
     await expect(page.getByRole("heading", { level: 1, name: "Regulatory Fines Database" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Workspace navigation" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "AML £13.9m", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^April 2025: £13\.9m/ })).toBeVisible();
     const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     expect(hasHorizontalOverflow).toBe(false);
     await saveQaScreenshot(page, "fines-command-centre-mobile");
-    await page.getByRole("button", { name: "AML £13.9m", exact: true }).click();
-    const drawer = page.getByRole("dialog", { name: "AML" });
+    await page.getByRole("button", { name: /^April 2025: £13\.9m/ }).click();
+    const drawer = page.getByRole("dialog", { name: "April 2025 actions" });
     await drawer.getByRole("button", { name: "View evidence" }).first().click();
     const evidence = page.getByRole("dialog", { name: "Alpha Bank plc" });
     await expect(evidence.getByRole("link", { name: /Open official source/i })).toBeVisible();

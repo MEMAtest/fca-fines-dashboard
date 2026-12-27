@@ -193,7 +193,7 @@ for (const regulator of ["FCA", "BDI"] as const) {
       await expect(years).toHaveText(Array.from({ length: 14 }, (_, index) => String(2013 + index)));
       await expect(page.locator(".workspace-kpis")).toContainText("£");
     }
-    await checkWidths(page, ".workspace-chart");
+    await checkWidths(page, ".column-chart");
     if (regulator === "BDI") {
       await page.locator(".workspace-table tbody tr").first().press("Enter");
       const summary = page.locator(".action-drawer__summary");
@@ -202,7 +202,7 @@ for (const regulator of ["FCA", "BDI"] as const) {
     } else {
       await page.getByRole("group", {name:"Chart series"}).getByRole("button", {name:"Actions"}).click();
       await expect(page.getByRole("heading", {name:"FCA actions over time"})).toBeVisible();
-      await expect(page.locator(".workspace-chart")).not.toContainText("£");
+      await expect(page.locator(".column-chart")).not.toContainText("£");
     }
   });
 }
