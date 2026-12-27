@@ -1,0 +1,53 @@
+/* Shared country-risk pieces. Colours mirror src/components/risk/riskBands.ts. */
+:root {
+  --risk-low: #0f7a5c; --risk-moderate: #dba535; --risk-high: #cf5a28; --risk-very-high: #9b1b30;
+}
+.risk-pill { display: inline-flex; align-items: center; max-width: 100%; padding: 4px 12px; border-radius: 8px; box-sizing: border-box; font: 600 .875rem/1.3 var(--ra-font-sans); background: #eef2f4; color: #3d4b59; }
+.risk-pill--sm { padding: 2px 8px; font-size: .8125rem; }
+.risk-pill--lg { padding: 7px 16px; font-size: 1.05rem; border-radius: 9px; }
+.risk-pill--low { background: #e1f1ea; color: #0b5c45; }
+.risk-pill--moderate { background: #fbefd3; color: #6b4a06; }
+.risk-pill--high { background: #fbe6dc; color: #8c360f; }
+.risk-pill--very-high { background: #f6e0e4; color: #841628; }
+.risk-pill--none { border: 1px dashed #94a3b8; }
+
+.risk-spectrum { min-width: 0; }
+.risk-spectrum__flagline { position: relative; height: 46px; }
+.risk-spectrum__bubble { position: absolute; top: 0; padding: 7px 14px; border-radius: 9px; background: var(--ra-accent-text); color: #fff; font-size: .9rem; white-space: nowrap; }
+.risk-spectrum__bubble b { margin-left: 8px; }
+.risk-spectrum__track { position: relative; display: flex; gap: 2px; }
+.risk-spectrum__seg { flex-basis: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.risk-spectrum--full .risk-spectrum__seg { min-height: 58px; padding: 4px; color: var(--ra-ink); }
+.risk-spectrum--full .risk-spectrum__seg b { font-size: .9rem; line-height: 1.2; }
+.risk-spectrum--full .risk-spectrum__seg small { font-size: .8125rem; }
+.risk-spectrum--full .risk-spectrum__seg--low { background: #dcefe6; }
+.risk-spectrum--full .risk-spectrum__seg--moderate { background: #fbedcd; }
+.risk-spectrum--full .risk-spectrum__seg--high { background: #f8ddcd; }
+.risk-spectrum--full .risk-spectrum__seg--very-high { background: #efcdd3; }
+.risk-spectrum--full .risk-spectrum__seg::after { content: ""; position: absolute; bottom: 0; height: 5px; width: inherit; }
+.risk-spectrum__seg:first-child { border-radius: 8px 0 0 8px; }
+.risk-spectrum__seg:nth-child(4) { border-radius: 0 8px 8px 0; }
+.risk-spectrum--full .risk-spectrum__seg--low { box-shadow: inset 0 -5px 0 var(--risk-low); }
+.risk-spectrum--full .risk-spectrum__seg--moderate { box-shadow: inset 0 -5px 0 var(--risk-moderate); }
+.risk-spectrum--full .risk-spectrum__seg--high { box-shadow: inset 0 -5px 0 var(--risk-high); }
+.risk-spectrum--full .risk-spectrum__seg--very-high { box-shadow: inset 0 -5px 0 var(--risk-very-high); }
+.risk-spectrum--slim { padding-top: 5px; }
+.risk-spectrum--slim .risk-spectrum__seg { height: 10px; }
+.risk-spectrum--slim .risk-spectrum__seg--low { background: var(--risk-low); }
+.risk-spectrum--slim .risk-spectrum__seg--moderate { background: var(--risk-moderate); }
+.risk-spectrum--slim .risk-spectrum__seg--high { background: var(--risk-high); }
+.risk-spectrum--slim .risk-spectrum__seg--very-high { background: var(--risk-very-high); }
+.risk-spectrum__marker { position: absolute; top: 50%; width: 18px; height: 18px; margin: -12px 0 0 -12px; border: 3px solid var(--ra-ink); border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(11, 31, 42, .3); }
+.risk-spectrum--full .risk-spectrum__marker { top: -1px; }
+.risk-spectrum__axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--ra-text-secondary); font-size: .8125rem; }
+
+.risk-gauge { position: relative; width: 100%; max-width: 220px; aspect-ratio: 1; margin: 0 auto; }
+.risk-gauge svg { width: 100%; height: 100%; }
+.risk-gauge__rail { fill: none; stroke: #e6eeec; stroke-width: 17; }
+.risk-gauge__rail--none { stroke: #cbd5e1; stroke-dasharray: 6 8; }
+.risk-gauge__arc { fill: none; stroke-width: 17; stroke-linecap: round; }
+.risk-gauge__centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+.risk-gauge__centre b { font: 700 3.2rem/1 var(--ra-font-serif); }
+.risk-gauge__centre b.risk-gauge__none { font-size: 1.45rem; }
+.risk-gauge__centre > span:not(.risk-pill) { color: var(--ra-text-secondary); font-size: 1rem; }
+.risk-gauge__centre .risk-pill { max-width: 76%; justify-content: center; }

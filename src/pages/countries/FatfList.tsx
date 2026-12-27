@@ -26,7 +26,6 @@ import {
 import {
   getCountryByIso2,
   countrySlug,
-  flagEmoji,
   type Country,
 } from "../../data/countries.js";
 import {
@@ -57,6 +56,7 @@ import { useSEO } from "../../hooks/useSEO.js";
 
 
 import "../../styles/country-hub.css";
+import { CountryFlag } from "../../components/CountryFlag.js";
 
 // ─── FATF grey/black list view (/countries/fatf-grey-list) ──────────────────
 
@@ -119,7 +119,7 @@ function MonitoringCard({ item }: { item: ListedCountry }) {
   return (
     <Link to={`/countries/${countrySlug(country)}`} className="mon-card">
       <div className="mon-card__top">
-        <span className="mon-card__flag" aria-hidden="true">{flagEmoji(country.iso2)}</span>
+        <CountryFlag iso2={country.iso2} />
         <span className="mon-card__id">
           <span className="mon-card__name">{country.name}</span>
           <span className="mon-card__region">{country.region}</span>

@@ -4,6 +4,9 @@ import { useNavigate } from "react-router-dom";
 import type { CountryIndexEntry } from "../data/countryView.js";
 import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
 import { countrySlug } from "../data/countries.js";
+import { CountryFlag } from "./CountryFlag.js";
+import "../styles/risk.css";
+import "../styles/country-finder.css";
 
 function normalise(value: string): string {
   return value
@@ -42,17 +45,35 @@ export function findCountryMatches(
     .map(({ entry }) => entry);
 }
 
-export function CountryFinder({ entries }: { entries: CountryIndexEntry[] }) {
+export function CountryFinder({
+  entries,
+  onChoose,
+  label = "Find a country risk report",
+  placeholder = "Search a country, code or common name…",
+  id = "country-finder",
+}: {
+  entries: CountryIndexEntry[];
+  /** Pick a country without leaving the page. Without it, the report opens. */
+  onChoose?: (entry: CountryIndexEntry) => void;
+  label?: string;
+  placeholder?: string;
+  id?: string;
+}) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const matches = useMemo(() => findCountryMatches(entries, query), [entries, query]);
-  const listboxId = "country-finder-results";
+  const listboxId = `${id}-results`;
 
   const choose = (entry: CountryIndexEntry) => {
-    setQuery(entry.country.name);
     setOpen(false);
+    if (onChoose) {
+      setQuery("");
+      onChoose(entry);
+      return;
+    }
+    setQuery(entry.country.name);
     navigate(`/countries/${countrySlug(entry.country)}`);
   };
 
@@ -66,23 +87,23 @@ export function CountryFinder({ entries }: { entries: CountryIndexEntry[] }) {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <label htmlFor="country-finder-input" className="cx-country-finder__label">
-        Find a country risk report
+      <label htmlFor={`${id}-input`} className="cx-country-finder__label">
+        {label}
       </label>
       <div className={`cx-country-finder__control${open && query.trim() ? " cx-country-finder__control--open" : ""}`}>
         <Search size={18} aria-hidden="true" />
         <input
-          id="country-finder-input"
+          id={`${id}-input`}
           type="text"
           inputMode="search"
           value={query}
-          placeholder="Start typing a country, code or common name…"
+          placeholder={placeholder}
           autoComplete="off"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open && Boolean(query.trim())}
           aria-controls={listboxId}
-          aria-activedescendant={open && activeMatch ? `country-finder-${activeMatch.country.iso2}` : undefined}
+          aria-activedescendant={open && activeMatch ? `${id}-${activeMatch.country.iso2}` : undefined}
           onFocus={() => query.trim() && setOpen(true)}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -124,7 +145,7 @@ export function CountryFinder({ entries }: { entries: CountryIndexEntry[] }) {
         <ul id={listboxId} className="cx-country-finder__results" role="listbox">
           {matches.length ? matches.map((entry, index) => (
             <li
-              id={`country-finder-${entry.country.iso2}`}
+              id={`${id}-${entry.country.iso2}`}
               key={entry.country.iso2}
               role="option"
               aria-selected={index === activeIndex}
@@ -135,13 +156,13 @@ export function CountryFinder({ entries }: { entries: CountryIndexEntry[] }) {
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(entry)}
               >
-                <span className="cx-country-finder__flag" aria-hidden="true">{entry.flag}</span>
+                <CountryFlag iso2={entry.country.iso2} />
                 <span className="cx-country-finder__identity">
                   <strong>{entry.country.name}</strong>
                   <small>{entry.country.iso3} · {entry.country.region}</small>
                 </span>
                 {entry.score !== null && entry.band ? (
-                  <span className={`country-ratings__score country-ratings__score--${entry.band}`}>
+                  <span className={`risk-pill risk-pill--sm risk-pill--${entry.band}`}>
                     {entry.score.toFixed(1)} · {countryRiskV3BandLabel(entry.band)}
                   </span>
                 ) : (

@@ -20,7 +20,7 @@ import { buildCountryRiskGovernanceEvidenceRows } from "../../data/countryRiskGo
 import { getRegulatorySignalCountry } from "../../data/regulatorySignal.js";
 import { buildCountryView, formatDate, globalRank } from "../../data/countryView.js";
 import { buildSanctionsStatement, sanctionsCheckedDate } from "../../data/countrySanctionsStatement.js";
-import { controlTiles, LEVEL_RANK } from "./shared.js";
+import { controlTiles } from "./shared.js";
 
 export function buildHubModel(
   country: NonNullable<ReturnType<typeof getCountryBySlug>>,
@@ -61,19 +61,10 @@ export function buildHubModel(
     ? persistedScoreHistory
     : trendSource === "weekly-snapshots" ? snapshotHistory
     : persistedScoreHistory.length ? persistedScoreHistory : scoreHistory;
-  const markerPct = Math.min(100, (globalAverage / 10) * 100);
   const tiles = controlTiles(publishedBand);
   // Country-specific monitoring items from the grounded narrative (unique per country).
   const watchpointsAll = getNarrative(country.iso2)?.keyWatchpoints ?? [];
   const regulatorySignal = getRegulatorySignalCountry(country.iso2);
-
-  const overallImpact = decision.businessImpact.reduce(
-    (max, r) =>
-      (LEVEL_RANK[r.level.toLowerCase()] ?? 0) > (LEVEL_RANK[max.toLowerCase()] ?? 0)
-        ? r.level
-        : max,
-    decision.businessImpact[0]?.level ?? "Medium",
-  );
 
   // Peer comparison: this country + regional peers, safest first (matches #36).
   const peerBars = [
@@ -181,13 +172,11 @@ export function buildHubModel(
           : "No data",
     },
   ];
-  return { rank, publicExplanation, countryRiskContext, governanceEvidenceRows, latestSourceCheck, scoreAvailable, publishedScore, publishedBand, snapshotHistory, trendSource, effectiveScoreHistory, markerPct, tiles, watchpointsAll, regulatorySignal, overallImpact, peerBars, sources, fatfNetworkLabel, ruleOfLaw, sanctionsSignal, sanctionsStatement, euTaxListed, egmont, meLink, sourcesLastUpdated, daysToPlenary, nextPlenaryLabel, boReg, boRegisterAccess, frameworkSignals, statusHeading, riskV3, publicSurface, breakdown, globalAverage, regionalPeers, decision, scoreHistory, regulatory, cpi, sanctionsTier, hasComprehensiveSanctions, attribution, sectorExposure };
+  return { rank, publicExplanation, countryRiskContext, governanceEvidenceRows, latestSourceCheck, scoreAvailable, publishedScore, publishedBand, snapshotHistory, trendSource, effectiveScoreHistory, tiles, watchpointsAll, regulatorySignal, peerBars, sources, fatfNetworkLabel, ruleOfLaw, sanctionsSignal, sanctionsStatement, euTaxListed, egmont, meLink, sourcesLastUpdated, daysToPlenary, nextPlenaryLabel, boReg, boRegisterAccess, frameworkSignals, statusHeading, riskV3, publicSurface, breakdown, globalAverage, regionalPeers, decision, scoreHistory, regulatory, cpi, sanctionsTier, hasComprehensiveSanctions, attribution, sectorExposure };
 }
 
 export type HubModel = ReturnType<typeof buildHubModel> & {
   country: NonNullable<ReturnType<typeof getCountryBySlug>>;
   view: ReturnType<typeof buildCountryView>;
   slug: string | undefined;
-  zoomed: null | "attr" | "impact" | "sect" | "peers";
-  setZoomed: (z: null | "attr" | "impact" | "sect" | "peers") => void;
 };

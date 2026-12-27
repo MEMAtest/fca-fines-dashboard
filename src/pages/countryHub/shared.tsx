@@ -1,16 +1,6 @@
 import { Flag, Landmark, Layers, Scale, ShieldCheck } from "lucide-react";
-import { bandFor, type RiskBand } from "../../data/countryRiskScore.js";
-import { CountryRiskEvidencePopover } from "../../components/CountryRiskEvidencePopover.js";
+import { type RiskBand } from "../../data/countryRiskScore.js";
 import { publicAuthoritySiteStatus } from "../../data/regulatorySignal.js";
-
-export const BAND_COLOUR: Record<RiskBand, string> = {
-  "very-high": "#dc2626",
-  high: "#ea580c",
-  moderate: "#f59e0b",
-  low: "#10b981",
-};
-
-export const LEVEL_RANK: Record<string, number> = { low: 1, medium: 2, high: 3, enhanced: 4 };
 
 /** Pillar → the kind of thing it measures. Institutions, law, practice, determination. */
 export const PILLAR_ICON: Record<string, typeof Scale> = {
@@ -81,40 +71,4 @@ export function controlTiles(band: RiskBand | null): { name: string; blurb: stri
  */
 export function authoritySiteStatus(state: Parameters<typeof publicAuthoritySiteStatus>[0]): string {
   return publicAuthoritySiteStatus(state);
-}
-
-/**
- * A pillar we hold no evidence for used to render as "0%" beside "n/a".
- *
- * The weight is zero because the pillar was rebalanced out of the formula, not
- * because safeguards or governance stopped mattering — but "Legal and
- * supervisory safeguards 0%" reads as a judgement that they count for nothing.
- * An unavailable pillar now says so, and says the other weights absorbed its
- * share. The popover still carries the score, weight and contribution for
- * anyone auditing the arithmetic.
- */
-export function DomainBar({ label, weightPct, risk, explanation, contribution, source }: { label: string; weightPct: number; risk: number | null; explanation?: string; contribution?: number | null; source?: { name: string; url: string; effectiveAt?: string; checkedAt?: string; confidence?: string; note?: string } }) {
-  const band = risk === null ? null : bandFor(risk);
-  const unavailable = risk === null;
-  return (
-    <li className={`cx-domain${unavailable ? " cx-domain--unavailable" : ""}`}>
-      <span className="cx-domain__label">
-        {label}{" "}
-        {unavailable
-          ? <span className="cx-domain__wt cx-domain__wt--none">not available &mdash; remaining weights rebalanced</span>
-          : <span className="cx-domain__wt">{weightPct}%</span>}
-        {explanation && <CountryRiskEvidencePopover compact label={label} description={explanation} value={risk === null ? null : `${risk.toFixed(1)} / 10`} weight={`${weightPct}%`} contribution={contribution === null || contribution === undefined ? null : `${contribution.toFixed(1)} / 10`} source={source} />}
-      </span>
-      <span className="cx-domain__track">
-        <span
-          className="cx-domain__fill"
-          style={{
-            width: risk === null ? "0%" : `${(risk / 10) * 100}%`,
-            background: band ? BAND_COLOUR[band] : "#cbd5e1",
-          }}
-        />
-      </span>
-      <span className="cx-domain__val">{risk === null ? "n/a" : risk.toFixed(1)}</span>
-    </li>
-  );
 }

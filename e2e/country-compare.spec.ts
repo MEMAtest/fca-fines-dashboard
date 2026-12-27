@@ -42,7 +42,7 @@ test.describe('Country compare pages', () => {
   });
 
   test('peer-card "Compare ->" link navigates to a compare page', async ({ page }) => {
-    await page.goto('/countries/malta');
+    await page.goto('/countries/malta?tab=evidence');
     // The peer list "Compare ->" links are revealed on hover via CSS. Hover the
     // owning row to reveal, then click. A curated Compare link always exists in
     // the peer card.
@@ -60,7 +60,7 @@ test.describe('Country compare pages', () => {
 
 test.describe('Country page item-14 signals + height', () => {
   test('shows the FATF mutual-evaluation line and BO-register line', async ({ page }) => {
-    await page.goto('/countries/malta');
+    await page.goto('/countries/malta?tab=evidence');
     await expect(page.locator('.cx-regf')).toContainText(/Last mutual evaluation: \d{4}/);
     await expect(page.locator('.cx-regf')).toContainText(/BO register/);
     await page.screenshot({ path: '/tmp/d2_country_signals.png', fullPage: true });
@@ -73,11 +73,13 @@ test.describe('Country page item-14 signals + height', () => {
       const answers = page.getByRole('region', { name: 'Key answer' });
       await expect(answers).toBeInViewport({ ratio: 1 });
       await expect(answers).toContainText('Recommended treatment');
-      for (const id of ['cx-sec-consider', 'cx-sec-treatment', 'cx-sec-score']) {
-        await expect(page.locator(`#${id} .cx-card`).first()).toBeVisible();
-      }
       await expect(page.locator('.cx-srcs')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Watch', exact: true })).toBeVisible();
+      // One tab click away, then open: no accordion hides the guidance.
+      for (const [tab, ids] of [['Treatment', ['cx-sec-consider', 'cx-sec-treatment']], ['Risk drivers', ['cx-sec-score']]] as const) {
+        await page.getByRole('tab', { name: tab }).click();
+        for (const id of ids) await expect(page.locator(`#${id} .cx-card`).first()).toBeVisible();
+      }
     }
   });
 });
