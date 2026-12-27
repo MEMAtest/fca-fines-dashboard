@@ -4,6 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseFatfWorkbook } from "./lib/fatfAssessmentParser.js";
+import { applyFatfSupplement } from "../../src/data/fatfAssessmentSupplement.js";
 import type {
   FatfAssessmentMethodology,
   FatfAssessmentRecord,
@@ -175,7 +176,7 @@ async function main() {
     throw new Error(`Unresolved FATF countries: ${unresolved.join(", ")}`);
   }
 
-  const records = [...merged.values()].sort((a, b) => a.country.localeCompare(b.country));
+  const records = [...applyFatfSupplement(merged).values()].sort((a, b) => a.country.localeCompare(b.country));
   const hash = createHash("sha256").update(buffers[0]).update(buffers[1]).digest("hex");
   const retrievedAt = new Date().toISOString();
   console.log(`FATF assessments: ${records.length} countries (${parsed2022.records.length} on 2022 methodology)`);

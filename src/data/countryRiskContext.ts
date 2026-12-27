@@ -13,6 +13,7 @@
  * this layer must not turn a missing threat dataset into invented precision.
  */
 
+import { CONFLICT_LIMITS, CONFLICT_RULE, getConflictExposure, UCDP_CITATION, UCDP_SOURCE_URL } from "./conflictExposure.js";
 import {
   CRIME_EXPOSURE_CHECKED_AT,
   CRIME_EXPOSURE_LIMITS,
@@ -138,8 +139,8 @@ const FACTOR_META: Record<CountryRiskContextFactor, { label: string; interpretat
   },
   "political-stability-conflict": {
     label: "Political stability and conflict",
-    interpretation: "World Bank Political Stability and Absence of Violence percentile is descriptive context; higher percentile means more stability.",
-    limitation: "WGI is an institutional perception indicator, not a conflict event feed or a prediction of future violence.",
+    interpretation: `World Bank Political Stability and Absence of Violence percentile is descriptive context; higher percentile means more stability. ${CONFLICT_RULE}`,
+    limitation: `WGI is an institutional perception indicator, not a prediction of future violence. ${CONFLICT_LIMITS}`,
   },
   "beneficial-ownership": {
     label: "Beneficial ownership",
@@ -155,7 +156,7 @@ const SOURCE_CANDIDATES: Record<CountryRiskContextFactor, CountryRiskContextSour
   trafficking: [{ provider: "United Nations Office on Drugs and Crime", url: "https://dataunodc.un.org/", licence: null, purpose: "Official detected/reported trafficking records; detection capacity means absence is not prevalence.", reviewStatus: "candidate-not-ingested" }],
   "financial-secrecy-offshore": [{ provider: "OECD Global Forum on Transparency and Exchange of Information for Tax Purposes", url: "https://www.oecd.org/tax/transparency/", licence: null, purpose: "Official tax-transparency peer-review context; not a universal financial-secrecy score.", reviewStatus: "candidate-not-ingested" }],
   "tax-cooperation": [{ provider: "Council of the European Union", url: EU_TAX_LIST_SOURCE_URL, licence: null, purpose: "Official Annex I tax-cooperation status.", reviewStatus: "checked-in-snapshot" }, { provider: "OECD Global Forum on Transparency and Exchange of Information for Tax Purposes", url: "https://www.oecd.org/tax/transparency/", licence: null, purpose: "Official peer-review context for tax transparency.", reviewStatus: "candidate-not-ingested" }],
-  "political-stability-conflict": [{ provider: "World Bank Worldwide Governance Indicators", url: GOVERNANCE_SOURCE, licence: GOVERNANCE_LICENCE, purpose: "Official political-stability percentile context.", reviewStatus: "checked-in-snapshot" }],
+  "political-stability-conflict": [{ provider: "World Bank Worldwide Governance Indicators", url: GOVERNANCE_SOURCE, licence: GOVERNANCE_LICENCE, purpose: "Official political-stability percentile context.", reviewStatus: "checked-in-snapshot" }, { provider: UCDP_CITATION, url: UCDP_SOURCE_URL, licence: "CC BY 4.0", purpose: "Best estimate of people killed in organised violence, by country and year.", reviewStatus: "checked-in-snapshot" }],
   "beneficial-ownership": [{ provider: "Open Ownership", url: BO_REGISTER_SOURCE, licence: BO_REGISTER_LICENCE, purpose: "Open Ownership register/access map.", reviewStatus: "checked-in-snapshot" }],
 };
 
@@ -221,13 +222,14 @@ function contextForFactor(iso2: string, factor: CountryRiskContextFactor): Count
   }
   if (factor === "political-stability-conflict") {
     const dimensions: Partial<WgiDimensions> | undefined = GOVERNANCE_DIMENSIONS[iso2];
+    const conflict = getConflictExposure(iso2);
     if (dimensions?.pv === undefined) return unavailable(factor);
     return {
       factor,
       label: meta.label,
       availability: "available",
       scored: false,
-      value: { kind: "percentile", label: `${dimensions.pv}/100 WGI percentile`, raw: dimensions.pv, direction: "higher-is-better" },
+      value: { kind: "percentile", label: `${dimensions.pv}/100 WGI percentile${conflict.level === "not-covered" ? "" : `; ${conflict.label.toLowerCase()} conflict (UCDP): ${conflict.facts.join("; ")}`}`, raw: dimensions.pv, direction: "higher-is-better" },
       source: wgiSource(),
       sourceCandidates: SOURCE_CANDIDATES[factor],
       interpretation: meta.interpretation,

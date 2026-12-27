@@ -6,6 +6,7 @@ import {
   COUNTRY_RISK_V3_PILLAR_WEIGHTS,
 } from "../data/countryRiskV3.js";
 import { COUNTRY_RISK_V3_PILLAR_LABELS } from "../data/countryRiskV3Presentation.js";
+import { CONFLICT_LIMITS, CONFLICT_RULE, UCDP_CITATION, UCDP_SOURCE_URL } from "../data/conflictExposure.js";
 import { CRIME_EXPOSURE_LIMITS, CRIME_EXPOSURE_RULE, FBI_SOURCE_URL, FBI_YEAR, WCI_SOURCE_URL } from "../data/crimeExposure.js";
 import { EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM, EU_HIGH_RISK_MINIMUM } from "../data/countryRiskMinimumScore.js";
 import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL } from "../data/euHighRiskList.js";
@@ -115,6 +116,17 @@ export function CountryMethodology() {
           (Bruce and others, PLOS ONE 2024, CC BY 4.0) and the{" "}
           <a href={FBI_SOURCE_URL} target="_blank" rel="noopener noreferrer">FBI Internet Crime Report {FBI_YEAR}</a>.
           The High and Medium ratings are ours.
+        </p>
+      </section>
+
+      <section className="cx-method__section" id="conflict">
+        <h2 className="cx-method__h2">Conflict</h2>
+        <p className="cx-method__p">
+          Conflict is a separate rating beside the score. It never changes the score.{" "}
+          {CONFLICT_RULE} {CONFLICT_LIMITS}
+        </p>
+        <p className="cx-method__p">
+          Source: <a href={UCDP_SOURCE_URL} target="_blank" rel="noopener noreferrer">{UCDP_CITATION}</a>, CC BY 4.0. The ratings are ours.
         </p>
       </section>
 

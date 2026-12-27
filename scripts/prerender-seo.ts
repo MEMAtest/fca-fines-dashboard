@@ -120,7 +120,8 @@ import {
   COUNTRY_RISK_PILLAR_LABELS,
 } from "../src/data/countryRiskPresentation.js";
 import { buildCountryRiskV3PublicExplanation, countryRiskV3BandLabel } from "../src/data/countryRiskV3Presentation.js";
-import { renderCrimeExposure, renderMinimumAndCrimeMethodology } from "./lib/prerenderCrimeAndMinimum.js";
+import { freshnessDates } from "../src/data/countryRiskSurface.js";
+import { renderConflict, renderCrimeExposure, renderMinimumAndCrimeMethodology } from "./lib/prerenderCrimeAndMinimum.js";
 import { buildCountryRiskContext } from "../src/data/countryRiskContext.js";
 import {
   GOVERNANCE_SOURCE,
@@ -1600,11 +1601,11 @@ function renderCountryFatfBody(
   )}</strong>. ${escapeHtml(publicSurface.fatfAction.explanation)}</p><h3>Contextual signals (not scored)</h3><ul>${publicSurface.contextualSignals
     .map((signal) => `<li>${escapeHtml(`${signal.label}: ${signal.value} (${signal.state}, as of ${signal.effectiveAt ?? "not available"})`)}</li>`)
     .join("")}</ul><h3>Evidence freshness</h3><ul>${publicSurface.freshness
-    .map((item) => `<li>${escapeHtml(`${item.label}: ${item.sourceState === "current" ? "current" : "checked"}; data ${item.underlyingDataEffectiveAt ?? "not available"}${item.ratingsDate ? `; follow-up ${item.ratingsDate}` : ""}${item.assessmentDate ? `; base assessment ${item.assessmentDate}` : ""}`)}</li>`)
+    .map((item) => `<li>${escapeHtml(`${item.label}: ${item.sourceState === "current" ? "current" : "checked"}; ${freshnessDates(item).join("; ")}`)}</li>`)
     .join("")}</ul><p>${escapeHtml(publicSurface.note)}</p><p><a href="/developers#access">Register for country-risk evidence exports</a></p>`;
   const context = buildCountryRiskContext(country.iso2);
   const contextHtml = context
-    ? `${renderCrimeExposure(country.iso2)}<h2>Contextual risk evidence (not scored)</h2><p>These eight evidence families provide context only. They do not change the headline score. Unavailable means no reviewed, country-comparable evidence is currently ingested; it does not mean the risk is absent.</p><ul>${context.factors
+    ? `${renderCrimeExposure(country.iso2)}${renderConflict(country.iso2)}<h2>Contextual risk evidence (not scored)</h2><p>These eight evidence families provide context only. They do not change the headline score. Unavailable means no reviewed, country-comparable evidence is currently ingested; it does not mean the risk is absent.</p><ul>${context.factors
         .map((item) => `<li><strong>${escapeHtml(item.label)}:</strong> ${escapeHtml(item.value?.label ?? "Not available")}. ${escapeHtml(item.availability === "available" ? item.limitation : `${item.limitation} Candidate sources are research leads only; they have not been ingested as evidence.`)}${item.source ? ` <a href="${escapeHtml(item.source.url)}" rel="noopener">Source</a>` : ""}</li>`)
         .join("")}</ul>`
     : "";

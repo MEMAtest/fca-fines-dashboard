@@ -1,3 +1,4 @@
+import { FATF_ASSESSMENT_SUPPLEMENT } from "./fatfAssessmentSupplement.js";
 import { CPI_SOURCE, CPI_YEAR } from "./cpiData.js";
 import { FATF_LAST_PLENARY, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT, FATF_VERIFIED_SOURCE_URL, FATF_NEXT_PLENARY_START } from "./fatfStatus.js";
 import {
@@ -55,7 +56,7 @@ const COUNTRY_RISK_SOURCE_BASE: CountryRiskSourceStatus[] = [
     retrievedAt: FATF_ASSESSMENT_RETRIEVED_AT,
     sha256: FATF_ASSESSMENT_SHA256,
     note: FATF_ASSESSMENT_RETRIEVED_AT
-      ? "Official 2013 and 2022 methodology workbooks passed schema and coverage validation."
+      ? `Official 2013 and 2022 methodology workbooks passed schema and coverage validation. Newer evaluations of ${FATF_ASSESSMENT_SUPPLEMENT.map(({ record }) => record.country).join(" and ")} are taken from the published reports until the workbooks include them.`
       : "Official binary download is challenge-protected; an approved workbook must be supplied to the fail-closed importer.",
   },
   {

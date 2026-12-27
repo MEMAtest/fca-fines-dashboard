@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getCountryByIso2 } from "../../src/data/countries.js";
+import { fatfSupplementFor } from "../../src/data/fatfAssessmentSupplement.js";
 import { getFatfAssessment, FATF_ASSESSMENT_EFFECTIVE_AT, FATF_ASSESSMENT_RETRIEVED_AT, FATF_ASSESSMENT_SHA256, FATF_ASSESSMENT_SOURCE } from "../../src/data/fatfAssessmentData.js";
 import { getFatfStatus, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT } from "../../src/data/fatfStatus.js";
 import { getGovernanceDimensions, GOVERNANCE_LICENCE, GOVERNANCE_RETRIEVED_AT, GOVERNANCE_SHA256, GOVERNANCE_SOURCE, GOVERNANCE_VINTAGE } from "../../src/data/governanceData.js";
@@ -78,6 +79,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const previous = computeCountryRiskScore(iso2);
   const previousScore = previous.hasGovernance ? previous.score : null;
   const assessment = getFatfAssessment(iso2);
+  const assessmentReport = fatfSupplementFor(assessment);
   const fatf = getFatfStatus(iso2);
   const governance = getGovernanceDimensions(iso2);
   const sanctions = getApprovedSanctions(iso2);
@@ -163,17 +165,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           methodology: assessment.methodology,
           assessmentDate: assessment.assessmentDate ?? null,
           ratingsDate: assessment.ratingsDate ?? null,
-          dateSemantics: "assessmentDate and ratingsDate are the fields published in the consolidated FATF workbook; no legal adoption date is inferred.",
+          dateSemantics: assessmentReport
+            ? "assessmentDate and ratingsDate are the month the evaluation report was published; no legal adoption date is inferred."
+            : "assessmentDate and ratingsDate are the fields published in the consolidated FATF workbook; no legal adoption date is inferred.",
           effectiveness: assessment.effectiveness,
           technicalCompliance: assessment.technicalCompliance,
           technicalNotApplicable: assessment.technicalNotApplicable ?? [],
           calculatedComponents: fatfAssessmentRisk(assessment),
         } : null,
         source: {
-          url: FATF_ASSESSMENT_SOURCE,
-          effectiveAt: FATF_ASSESSMENT_EFFECTIVE_AT,
-          retrievedAt: FATF_ASSESSMENT_RETRIEVED_AT,
-          sha256: FATF_ASSESSMENT_SHA256,
+          url: assessmentReport?.sourceUrl ?? FATF_ASSESSMENT_SOURCE,
+          effectiveAt: assessmentReport?.publishedAt ?? FATF_ASSESSMENT_EFFECTIVE_AT,
+          retrievedAt: assessmentReport?.addedAt ?? FATF_ASSESSMENT_RETRIEVED_AT,
+          sha256: assessmentReport?.sha256 ?? FATF_ASSESSMENT_SHA256,
         },
         listingSource: {
           url: FATF_SOURCE_URL,

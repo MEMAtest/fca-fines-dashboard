@@ -1,3 +1,4 @@
+import { freshnessDates } from "../../data/countryRiskSurface.js";
 import { PageWatchCard } from "../../components/PageWatchCard.js";
 import { countrySlug } from "../../data/countries.js";
 import { Link } from "react-router-dom";
@@ -154,9 +155,7 @@ export function RailSection({ m }: { m: HubModel }) {
                     <span>{item.label}</span>
                     <strong>{item.sourceState === "current" ? "Current" : item.underlyingDataEffectiveAt ? `Checked ${formatDate(item.underlyingDataEffectiveAt)}` : "Checked"}</strong>
                     <small>
-                      Data {item.underlyingDataEffectiveAt ?? "not available"}
-                      {item.ratingsDate ? ` · follow-up ${item.ratingsDate}` : ""}
-                      {item.assessmentDate ? ` · base assessment ${item.assessmentDate}` : ""}
+                      {freshnessDates(item).join(" · ")}
                     </small>
                   </li>
                 ))}
