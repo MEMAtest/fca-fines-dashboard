@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { coreTokens, distance, NameIndex, nameTokens } from "./askNames.js";
+
+const names = new NameIndex(([
+  ["GOLDMAN; SACHS & CO.", 3], ["Goldman Sachs International", 2], ["Goldman Sachs & Co. LLC", 1], ["JPMorgan Chase Bank, National Association", 14], ["J.P. Morgan Securities LLC", 23],
+  ["Metro Bank PLC", 3], ["Metrobank Card Corp", 1], ["eToro USA LLC", 1], ["ING Bank N.V.", 2], ["Ing. Mario Rossi", 4], ["National Westminster Bank Plc", 3], ["NatWest Markets Plc", 1],
+  ["Société Générale", 5], ["Moody’s Investors Service", 2], ["Coinbase, Inc.", 4], ["Starling Bank Limited", 1], ["Revolut Ltd", 1], ["Barkley Lundy", 1], ["Barclays Bank Plc", 9],
+] as [string, number][]).map(([name, n]) => ({ raw: name.toLowerCase(), name, n })));
+const first = (text: string) => { const match = names.resolve(text); return match.kind === "none" ? "" : match.kind === "match" ? match.label : `${match.why}: ${match.options[0]?.label}`; };
+
+describe("finding the company someone means", () => {
+  it("treats different ways of writing a name as the same", () => {
+    expect(nameTokens("J.P. Morgan")).toEqual(nameTokens("J P Morgan"));
+    expect(nameTokens("Société Générale")).toEqual(["societe", "generale"]);
+    expect(coreTokens("Revolut Ltd.")).toEqual(["revolut"]);
+    expect(names.raws("Goldman Sachs", "group")).toHaveLength(3);
+    expect(names.raws("jp morgan", "group")).toHaveLength(2);
+  });
+  it("knows everyday short names", () => {
+    expect(names.raws("natwest", "group").sort()).toEqual(["national westminster bank plc", "natwest markets plc"]);
+    expect(names.raws("ing", "group")).toEqual(["ing bank n.v."]);
+  });
+  it("only ever offers a misspelling, never picks it", () => {
+    for (const [typed, meant] of [["coinbsae", "Coinbase, Inc."], ["starlling", "Starling Bank Limited"], ["revolute", "Revolut Ltd"], ["goldmn sachs", "Goldman Sachs"]]) expect(first(typed)).toBe("spelling: " + meant);
+  });
+  it("does not swap one company for another", () => {
+    expect(first("eToro (UK) Ltd")).toBe("spelling: eToro USA LLC");
+    expect(first("Metro Bank")).toBe("Metro Bank PLC");
+    expect(names.resolve("Zyxwvut").kind).toBe("none");
+  });
+  it("counts a swapped pair of letters once", () => {
+    expect(distance("coinbsae", "coinbase", 3)).toBe(1);
+    expect(distance("abc", "xyz", 1)).toBe(2);
+  });
+});

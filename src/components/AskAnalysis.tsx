@@ -7,7 +7,7 @@ const money = (v: number) =>
     currency: "GBP",
     style: "currency",
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: Math.abs(v) < 1000 ? 2 : 0,
   });
 const count = (n: number) =>
   n.toLocaleString("en-GB") + " record" + (n === 1 ? "" : "s");
@@ -45,8 +45,8 @@ export function Ownership({ firm, scope }: { firm: string; scope: string }) {
     return (
       <p id="ask-ownership" tabIndex={-1}>
         {scope === "group"
-          ? "These names start with the same words. They may not belong to the same business."
-          : "Exact party name only. No group relationship has been verified for this name."}
+          ? "Every name on our records that starts this way. They may not all belong to the same business."
+          : "This name and its recorded spellings only. No group relationship has been verified for it."}
       </p>
     );
   const { family } = profile;

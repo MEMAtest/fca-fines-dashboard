@@ -8,9 +8,7 @@ export const examples = [
   "Show me banking actions in Germany and the UK in 2024",
 ];
 export const isQuestion = (s: string) =>
-  /^(how many|how much|which regulator|compare |what were|who issued)|\?$/i.test(
-    s.trim(),
-  );
+  /^(?:how|which|what|whats|what's|who|whos|who's|when|why|has|have|did|does|do|is|was|were|are|any|can|could|show|tell|list|give|compare|find me)\s|\?$/i.test(s.trim()) && s.trim().split(/\s+/).length > 2;
 export const askPath = (q: string) =>
   "/search?ask=1&q=" + encodeURIComponent(q.trim());
 export const deutscheNames = relationship("Deutsche Bank AG")!.company;
@@ -21,6 +19,15 @@ export const controls: Record<string, string> = {
   "cash monitoring": "AML_CASH_CONTROLS",
   "client money": "CLIENT_MONEY_ASSETS",
   "aml risk assessment": "AML_RISK_ASSESSMENT",
+  "enhanced due diligence": "AML_EDD",
+  "beneficial ownership": "BENEFICIAL_OWNERSHIP_VERIFICATION",
+  "source of funds": "SOURCE_OF_FUNDS_WEALTH",
+  "transaction monitoring": "TRANSACTION_MONITORING",
+  "suspicious activity reporting": "SAR_STR_REPORTING",
+  "complaints handling": "COMPLAINTS_HANDLING",
+  "unsuitable advice": "SUITABILITY_ADVICE",
+  "transaction reporting": "REGULATORY_TRANSACTION_REPORTING",
+  "operational resilience": "CYBER_OPERATIONAL_RESILIENCE",
 };
 export const themes: Record<string, string> = {
   AML: "AML",
@@ -30,6 +37,23 @@ export const themes: Record<string, string> = {
   "market abuse": "MARKET_ABUSE",
   reporting: "REPORTING",
   "systems and controls": "SYSTEMS_AND_CONTROLS",
+  "terrorist financing": "AML_CFT",
+  "insider trading": "INSIDER_TRADING",
+  "market manipulation": "MARKET_MANIPULATION",
+  governance: "GOVERNANCE",
+  "consumer protection": "CONSUMER_PROTECTION",
+  "data protection": "DATA_PROTECTION",
+  crypto: "CRYPTO",
+  bribery: "BRIBERY",
+  accounting: "ACCOUNTING",
+  prudential: "PRUDENTIAL",
+  misselling: "MIS_SELLING",
+  licensing: "LICENSING",
+  "unregistered activity": "UNREGISTERED_ACTIVITY",
+  "books and records": "BOOKS_AND_RECORDS",
+  competition: "COMPETITION",
+  "short selling": "SHORT_SELLING",
+  "financial promotions": "FINANCIAL_PROMOTIONS",
 };
 export const sectors: Record<string, string> = {
   banks: "Banking",
@@ -39,11 +63,32 @@ export const sectors: Record<string, string> = {
   payments: "Payments",
   insurance: "Insurance",
   investments: "Investments",
+  "credit firms": "Credit and lending",
+  "pension schemes": "Pensions",
+  "audit firms": "Accounting and audit",
+  "currency exchanges": "Currency exchange",
 };
+/** Labels that different regulators' records use for the same topic. */
+export const topicLabels = (topic: string) =>
+  ({ INSIDER_TRADING: ["INSIDER_TRADING", "INSIDER_DEALING"], SYSTEMS_AND_CONTROLS: ["SYSTEMS_AND_CONTROLS", "SYSTEMS_CONTROLS"], PRUDENTIAL: ["PRUDENTIAL", "CAPITAL_LIQUIDITY", "CAPITAL"] } as Record<string, string[]>)[topic] ?? [topic];
+/** Regions are kept as one word in a question and widened to countries when records are read. */
+export const regions = [...new Set(regulators.map((r) => r.region as string))].filter((region) => region !== "UK");
+export const regionCountries = (value: string) =>
+  regions.includes(value) ? [...new Set(regulators.filter((r) => r.region === value || (value === "Europe" && r.region === "UK")).map((r) => r.countryCode))] : [value];
+/** The first year on our records. */
+export const FIRST_YEAR = 1900;
 export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
+  // Quoted names are kept as written, away from every rule below.
+  let firm = "",
+    error = "";
+  const open = input.replace(/["“]([^"”]+)["”]/g, (_, name) => {
+    if (firm) error = "Ask about one firm at a time.";
+    firm = name.trim();
+    return " ";
+  });
   let s =
     " " +
-    input
+    open
       .trim()
       .toLowerCase()
       .replace(/[?!]+$/, "")
@@ -54,9 +99,9 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
     years: number[] = [],
     topics: string[] = [],
     industries: string[] = [];
-  let firm = "",
-    error = "",
-    minimum = 0;
+  let minimum = 0,
+    maximum = 0,
+    atLeast = false;
   const take = (word: string) => {
     const re = new RegExp(
       "\\b" + word.toLowerCase().replace(/[.*+?^$()|[\]\\]/g, "\\$&") + "\\b",
@@ -66,11 +111,6 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
     s = s.replace(re, " ");
     return true;
   };
-  s = s.replace(/["“]([^"”]+)["”]/g, (_, name) => {
-    if (firm) error = "Ask about one firm at a time.";
-    firm = name.trim();
-    return " ";
-  });
   const group = take("wider group") || take("group");
   const controlCodes: string[] = [];
   for (const [phrase, code] of Object.entries(controls))
@@ -97,26 +137,31 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
     .replace(/\bthis year\b/g, String(now))
     .replace(/\blast year\b/g, String(now - 1))
     .replace(
-      /\b(?:over|above|more than)\s*(?:£|gbp\s*)(\d+(?:\.\d+)?)\s*(million|billion|bn|m|k)?\b/,
-      (_, n, scale) => {
-        minimum =
+      /\b(over|above|more than|at least|up to)\s*(?:£|gbp\s*)(\d+(?:\.\d+)?)\s*(million|billion|bn|m|k)?\b/g,
+      (_, word, n, scale) => {
+        const value =
           Number(n) *
           ({ k: 1e3, m: 1e6, million: 1e6, bn: 1e9, billion: 1e9 }[
             String(scale)
           ] ?? 1);
+        if (word === "up to") maximum = value;
+        else {
+          minimum = value;
+          atLeast = word === "at least";
+        }
         return " ";
       },
     )
     .replace(/\bsince (\d{4})\b/g, "$1 to " + now)
     .replace(
-      /\b(20\d\d)\s*(?:-|–|to|through)\s*(20\d\d)\b/g,
+      /\b((?:19|20)\d\d)\s*(?:-|–|to|through)\s*((?:19|20)\d\d)\b/g,
       (_, start, end) => {
         if (+start > +end || +end > now) error = "Check the year range.";
         for (let i = +start; i <= +end; i++) years.push(i);
         return " ";
       },
     )
-    .replace(/\b(20\d\d)\b/g, (_, y) => {
+    .replace(/\b((?:19|20)\d\d)\b/g, (_, y) => {
       years.push(+y);
       return " ";
     });
@@ -133,6 +178,8 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
     UAE: "AE",
   }))
     if (take(word)) countries.push(code);
+  // After countries, so "South Africa" is not read as "Africa".
+  for (const region of [...regions].sort((a, b) => b.length - a.length)) if (take(region)) countries.push(region);
   s = s.replace(/\banti[- ]money laundering\b/g, "aml");
   for (const [word, code] of Object.entries(themes))
     if (take(word)) topics.push(code);
@@ -163,7 +210,7 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
       "”. Put the firm name in double quotes or try one of the examples.";
   if (
     /\b(before|after|excluding|except|without|not|less than|under|below|until|quarter|month)\b/i.test(
-      input,
+      open,
     )
   )
     error =
@@ -171,7 +218,7 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
   if (group && !firm) error = "Name a firm to see related names.";
   if (
     !input.trim() ||
-    input.length > 240 ||
+    input.length > 400 ||
     firm.length > 120 ||
     !Number.isFinite(minimum)
   )
@@ -188,11 +235,19 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
     topics,
     industries: [...new Set(industries)],
     minimum,
+    maximum,
+    atLeast,
     error,
-    byValue: /\b(value|amount|largest|how much)\b/i.test(input),
+    byValue: /\b(value|amount|largest|how much)\b/i.test(open),
   };
 }
 export type Plan = ReturnType<typeof parseAsk>;
+/** Years as people write them: "2019 to 2024", "up to 2019" or "2021, 2023". */
+export function yearsLabel(years: number[], and = ", ") {
+  const first = years[0], last = years[years.length - 1];
+  if (years.length > 2 && last - first === years.length - 1) return first === FIRST_YEAR ? "up to " + last : first + " to " + last;
+  return years.join(and);
+}
 export type Bucket = { label: string; n: number; total: number };
 export type Answer = {
   n: number;
@@ -204,6 +259,8 @@ export type Answer = {
   themes: Bucket[];
   names: Bucket[];
   companyCount?: number | null;
+  /** What is held for the firm when nothing matched every filter. */
+  wider?: { n: number; priced: number; total: number; q: string };
   largest?: {
     day: string;
     regulator: string;

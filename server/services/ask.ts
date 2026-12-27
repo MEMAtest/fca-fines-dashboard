@@ -1,7 +1,9 @@
 import { FCA_COURT_OUTCOME_SOURCE_PATHS } from "../../src/data/fcaFineReportScope.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 import { relationship } from "../../src/data/askRelationships.js";
-import { parseAsk } from "../../src/data/ask.js";
+import { parseAsk, regionCountries, topicLabels } from "../../src/data/ask.js";
+import { describe } from "../../src/data/askDialogue.js";
+import type { NameIndex } from "../../src/data/askNames.js";
 import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { sectorSql } from "./sectorSql.js";
@@ -9,7 +11,7 @@ import { enforcementFinesOnlyPredicate } from "./enforcementOutcomeSql.js";
 
 // Read-only, bounded answers. Never count a mention of the company in a summary.
 // Use the same public IDs for every breakdown and every evidence page.
-export function askQuery(query: Record<string, string>) {
+export function askQuery(query: Record<string, string>, index?: NameIndex) {
   const p = parseAsk(query.ask);
   if (p.error) return null;
   const params: (string | string[] | number | number[])[] = [];
@@ -23,7 +25,7 @@ export function askQuery(query: Record<string, string>) {
       "::text[])",
   ];
   if (p.countries.length)
-    rules.push("country_code = ANY(" + bind(p.countries) + "::text[])");
+    rules.push("country_code = ANY(" + bind([...new Set(p.countries.flatMap(regionCountries))]) + "::text[])");
   const year = Number(query.askYear);
   if (
     year &&
@@ -39,13 +41,22 @@ export function askQuery(query: Record<string, string>) {
   if (p.industries.length)
     rules.push(sectorSql + " = ANY(" + bind(p.industries) + "::text[])");
   if (p.topics.length)
-    rules.push("breach_categories ?| " + bind(p.topics) + "::text[]");
+    rules.push("breach_categories ?| " + bind(p.topics.flatMap(topicLabels)) + "::text[]");
+  let named = "";
   const profile = relationship(p.firm);
   const scope = query.askScope || (p.group ? "verified" : "company");
   if (scope === "verified" && !profile) return null;
   const group = scope === "group";
   if (p.firm) {
-    if (group) {
+    // Every recorded spelling of the name, or every name that starts with it.
+    const recorded = !index || scope === "verified" ? [] : group
+      ? index.raws(profile?.family.brand ?? p.firm, "group")
+      : [...new Set([...(profile?.company ?? []), ...(profile?.company ?? [p.firm]).flatMap((name) => index.raws(name, "company"))])];
+    if (recorded.length) {
+      named = "lower(trim(firm_individual))=ANY(" + bind(recorded) + "::text[])";
+      rules.push(named);
+    }
+    else if (group) {
       const name = bind((profile?.family.brand ?? p.firm).toLowerCase());
       rules.push(
         `starts_with(lower(trim(firm_individual)),${name}) AND substring(lower(trim(firm_individual)) from length(${name})+1 for 1) IN ('',' ','.',',',';','(','-')`,
@@ -75,7 +86,8 @@ export function askQuery(query: Record<string, string>) {
  OR (regulator='BaFin' AND summary ~* 'Geldbuß(en|e).{0,120}(Euro|EUR)')
  OR (concat_ws(' ',breach_type,breach_categories::text,summary) ~* 'fine|penalt|monetary.sanction|penalis|penaliz' AND coalesce(summary,'') !~* 'any fine (is|are) not|fine (is|was) not confirmed' AND ${enforcementFinesOnlyPredicate()}) END)`);
   }
-  let source = "public.all_regulatory_fines_trusted";
+  // Pick out the firm first: the wording checks for fines are slow over every record.
+  let source = named ? `(SELECT * FROM public.all_regulatory_fines_trusted WHERE ${named} OFFSET 0) firm_records` : "public.all_regulatory_fines_trusted";
   if (p.controlCodes.length) {
     const start = params.length + 1;
     params.push(p.controlCodes, CONTROL_TAXONOMY_VERSION, [
@@ -95,8 +107,9 @@ export function askQuery(query: Record<string, string>) {
     label: string,
     limit: number,
     sort = p.byValue ? "total DESC,n DESC,label" : "n DESC,total DESC,label",
+    by = "1",
   ) =>
-    `(SELECT coalesce(json_agg(b),'[]') FROM (SELECT ${label} label,count(*)::int n,coalesce(sum(amount),0) total FROM cases GROUP BY 1 ORDER BY ${sort} LIMIT ${limit}) b)`;
+    `(SELECT coalesce(json_agg(b),'[]') FROM (SELECT ${label} label,count(*)::int n,coalesce(sum(amount),0) total FROM cases GROUP BY ${by} ORDER BY ${sort} LIMIT ${limit}) b)`;
   // The Fed's May 2017 notice says $41 million, not $41. Its July 2023
   // announcement matches a second entry dated 2024. Hold the suspect entry
   // until reviewed, without altering the canonical records.
@@ -111,14 +124,22 @@ export function askQuery(query: Record<string, string>) {
  coalesce(public_case_id::text='0ac07e21-63d8-4050-8d32-a57698306c46' AND year_issued=2024,false) held
  FROM ${source} WHERE ${rules.join(" AND ")}
  ORDER BY regulator,coalesce(public_case_id::text,id::text),canonical_case_id,id
- ), cases AS MATERIALIZED (SELECT * FROM base WHERE NOT held ${p.minimum ? "AND amount>" + bind(p.minimum) : ""})
+ ), cases AS MATERIALIZED (SELECT * FROM base WHERE NOT held ${p.minimum ? (p.atLeast ? "AND amount>=" : "AND amount>") + bind(p.minimum) : ""} ${p.maximum ? "AND amount<=" + bind(p.maximum) : ""})
  SELECT json_build_object('n',count(*),'priced',count(amount),'total',coalesce(sum(amount),0),
  'companyCount',${profile && scope === "verified" ? "(SELECT count(*) FROM cases WHERE lower(trim(firm))=ANY(" + bind(profile.company) + "::text[]))" : "NULL::int"},
  'largest',(SELECT row_to_json(l) FROM (SELECT day,regulator,firm,amount,url FROM cases WHERE amount IS NOT NULL ORDER BY amount DESC,day DESC NULLS LAST,regulator,id LIMIT 1) l),
  'held',(SELECT count(*) FROM base WHERE held),
  'regulators',${buckets("regulator", 65)},'years',${buckets("year_issued::text", 100, "label DESC")},
- 'names',${p.firm ? buckets("firm", 60) : "'[]'::json"},
+ 'names',${p.firm || query.askWant === "firms" ? buckets("max(firm)", p.firm ? 60 : 12, undefined, "lower(trim(firm))") : "'[]'::json"},
  'themes',(SELECT coalesce(json_agg(t),'[]') FROM (SELECT label,count(*)::int n,coalesce(sum(amount),0) total FROM cases CROSS JOIN LATERAL (SELECT DISTINCT value label FROM jsonb_array_elements_text(topics)) labels WHERE label NOT IN ('SUPERVISORY_SANCTION','MONETARY_PENALTY','MONETARY_SANCTION','NON_MONETARY_ORDER','ENFORCEMENT_ORDER','ENFORCEMENT_ACTION','ENFORCEMENT','PROHIBITION','INDIVIDUAL_PROHIBITION','CEASE_AND_DESIST','DECISION_NOTICE','SETTLEMENT_NOTICE','WRITTEN_AGREEMENT','DISCIPLINARY_ACTION','DISCIPLINARY_OUTCOME','DISCIPLINARY_SANCTION','HEARING_PANEL','SRO_ENFORCEMENT','PUBLIC_CENSURE','PUBLIC_STATEMENT','CRIMINAL_ACTION','APPEAL_OUTCOME','INJUNCTION','RESTITUTION','FINDING','SERIOUS','VERY_SERIOUS','OTHER','OTHER / NOT CLASSIFIED','SEC_ENFORCEMENT') GROUP BY label ORDER BY n DESC,label LIMIT 6)t),
  'records',(SELECT coalesce(json_agg(r),'[]') FROM (SELECT id,firm,day,amount,regulator,url,reason,warning FROM cases ORDER BY ${p.byValue ? "amount DESC NULLS LAST," : ""}day DESC NULLS LAST,regulator,id LIMIT 20 OFFSET ${offset}) r)) answer FROM cases`;
   return { text, params, controls: p.controlCodes.length > 0 };
+}
+
+/** The same firm with every other filter removed, or null when nothing was filtered. */
+export function widerQuestion(query: Record<string, string>) {
+  const p = parseAsk(query.ask);
+  const filtered = p.codes.length || p.countries.length || p.years.length || p.topics.length || p.industries.length || p.controlCodes.length || p.minimum || p.maximum || Number(query.askYear) || (query.askKind ? query.askKind !== "actions" : !p.allActions);
+  if (p.error || !p.firm || !filtered) return null;
+  return { ask: describe({ ...p, codes: [], countries: [], years: [], topics: [], industries: [], controlCodes: [], minimum: 0, maximum: 0, allActions: true }), askYear: "", askKind: "actions", askPage: "1" };
 }
