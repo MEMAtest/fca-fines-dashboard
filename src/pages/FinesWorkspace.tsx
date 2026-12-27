@@ -33,12 +33,13 @@ import {
   formatWorkspaceActionCount,
   NO_ACTIONS_MATCH_COPY,
   getRecordThemes,
+  hasCategory,
   getWorkspaceMetrics,
   recordsForSelection,
 } from "../utils/workspaceAnalytics.js";
 import { finesPageSeo } from "../utils/finesPageCopy.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
-import { formatBreachCategory, splitBreachCategories } from "../utils/labelConversion.js";
+import { formatBreachCategory, splitBreachCategories, isThemeCategory, THEME_NOT_RECORDED } from "../utils/labelConversion.js";
 import { fineLabel, hasFineAmount, regulatorFigures } from "../utils/regulatorFigures.js";
 import { PageHead } from "../components/premium/Layout.js";
 import { WorkspaceSaveMenu } from "../components/WorkspaceSaveMenu.js";
@@ -213,13 +214,13 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   if (!loading && !overview.loading) loadedOnce.current = true;
   const showInitialLoader = !loadedOnce.current && (loading || overview.loading);
   const searching = (loading || overview.loading) && loadedOnce.current;
-  const availableThemes = overview.data?.availableThemes ?? [];
+  const availableThemes = (overview.data?.availableThemes ?? []).filter(isThemeCategory);
   const availableSectors = overview.data?.availableSectors ?? [];
 
   const countries = useMemo(() => Array.from(new Set(LIVE_REGULATOR_NAV_ITEMS.map((item) => item.countryCode))).sort(), []);
   const countryName = (code: string) => LIVE_REGULATOR_NAV_ITEMS.find(item=>item.countryCode===code)?.country ?? code;
   const filtered = useMemo(() => fines.filter((record) => {
-    if (theme !== "All" && !theme.split(",").some(t=>getRecordThemes(record).includes(t))) return false;
+    if (theme !== "All" && !theme.split(",").some(t=>hasCategory(record, t))) return false;
     if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
     if (outcome === "Monetary" && !["disclosed", "undisclosed"].includes(record.monetary_penalty_status ?? "unknown")) return false;
     if (outcome === "Non-monetary" && record.monetary_penalty_status !== "none") return false;
@@ -274,10 +275,10 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   }, [filtered]);
 
   const allThemes = useMemo(
-    () => overview.data?.themes ?? buildBreakdown(filtered, getRecordThemes, 40),
+    () => (overview.data?.themes ?? buildBreakdown(filtered, getRecordThemes, 40)).filter((item) => item.label !== THEME_NOT_RECORDED && isThemeCategory(item.label)),
     [filtered, overview.data?.themes],
   );
-  const themes = useMemo(() => (overview.data?.themes ?? buildBreakdown(filtered, getRecordThemes, 9)).slice(0, 9), [filtered, overview.data?.themes]);
+  const themes = useMemo(() => allThemes.slice(0, 9), [allThemes]);
   const regulators = useMemo(() => (overview.data?.regulators ?? buildBreakdown(filtered, (record) => [record.regulator], 9)).slice(0, 9), [filtered, overview.data?.regulators]);
   const sectors = useMemo(() => (overview.data?.sectors ?? buildBreakdown(filtered, (record) => [sectorGroup(record.firm_category, record.regulator)], 8)).slice(0, 8), [filtered, overview.data?.sectors]);
 

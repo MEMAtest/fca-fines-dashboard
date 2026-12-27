@@ -461,6 +461,17 @@
       "quote": "Civil Money Penalty, $54.75 million",
       "stableUrl": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20180501b.htm",
       "stableFirm": "thegoldmansachsgroupinc"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c3039e1a-6284-4ab2-8ba6-5cda97ac1220",
+      "expectedAmount": null,
+      "newAmount": 5000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://boe.es/boe/dias/2025/11/13/pdfs/BOE-A-2025-23046.pdf",
+      "quote": "Imponer a Twitter International Unlimited Company ... multa por importe de 5.000.000 de euros (cinco millones de euros).",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "twitterinternationalunlimitedcompany"
     }
   ],
   "nameCorrections": [
@@ -2234,6 +2245,20 @@
         "url": "https://assets.adgm.com/download/assets/final+notice+re+uhy+james+20250826.pdf/f0d65c1c83e011f0a5f69e2739edbdb2",
         "firm": "uhyjamescharteredaccountantsllc",
         "amount": 30000
+      }
+    },
+    {
+      "sourceRowId": "ab5528e0-962f-4eff-bd63-1f1ba260b5ba",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "bdc8068a-dd67-4506-b25c-e618181ee620",
+      "reason": "Same OFAC release stored twice (media/935631/download and system/files/2026-05/20260518_ael.pdf are byte-identical PDFs): one USD 275,000,000 settlement.",
+      "stableUrl": "https://ofac.treasury.gov/media/935631/download",
+      "stableFirm": "adanienterpriseslimited",
+      "stableAmount": 275000000,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-05/20260518_ael.pdf",
+        "firm": "adanienterpriseslimited",
+        "amount": 275000000
       }
     }
   ],

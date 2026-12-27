@@ -1,6 +1,6 @@
 import { sectorGroup } from "../data/sectorGroups.js";
 import type { FineRecord } from "../types.js";
-import { formatBreachCategory } from "./labelConversion.js";
+import { formatBreachCategory, isThemeCategory, THEME_NOT_RECORDED } from "./labelConversion.js";
 
 export interface WorkspaceBreakdown {
   label: string;
@@ -78,9 +78,13 @@ export function getWorkspaceMetrics(records: FineRecord[]): WorkspaceMetrics {
 }
 
 export function getRecordThemes(record: FineRecord) {
-  const themes = record.breach_categories?.filter(Boolean) ?? [];
-  if (themes.length) return themes;
-  return record.breach_type ? [record.breach_type] : ["Other / not classified"];
+  const themes = record.breach_categories?.filter(isThemeCategory) ?? [];
+  return themes.length ? themes : [THEME_NOT_RECORDED];
+}
+
+/** Matches any stored category, so links that filter by an action type still work. */
+export function hasCategory(record: FineRecord, value: string) {
+  return (record.breach_categories ?? []).includes(value) || getRecordThemes(record).includes(value);
 }
 
 export function buildBreakdown(
@@ -211,7 +215,7 @@ export function recordsForSelection(
     if (selection.regulator && record.regulator !== selection.regulator) return false;
     if (selection.sector && sectorGroup(record.firm_category, record.regulator) !== selection.sector) return false;
     if (selection.firm && record.firm_individual !== selection.firm) return false;
-    if (selection.theme && !getRecordThemes(record).includes(selection.theme)) {
+    if (selection.theme && !hasCategory(record, selection.theme)) {
       return false;
     }
     return true;

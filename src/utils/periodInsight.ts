@@ -1,5 +1,5 @@
 import type { UnifiedOverviewResponse } from "../api.js";
-import { formatBreachCategory, isActionTypeCategory } from "./labelConversion.js";
+import { formatBreachCategory, isThemeCategory } from "./labelConversion.js";
 
 const MONTH_NAMES = Array.from({ length: 12 }, (_, index) =>
   new Date(Date.UTC(2024, index, 1)).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" }));
@@ -20,7 +20,7 @@ export function monthsOfYear(monthly: UnifiedOverviewResponse["monthly"], year: 
 /** What firms got wrong. Leaves out values that only name the kind of notice, such as "monetary penalty". */
 export function subjectThemes(themes: UnifiedOverviewResponse["themes"], limit = 5) {
   return themes
-    .filter((theme) => theme.label && !isActionTypeCategory(theme.label) && !/^other|not classified/i.test(theme.label))
+    .filter((theme) => theme.label && isThemeCategory(theme.label) && !/^other|not classified/i.test(theme.label))
     .sort((a, b) => b.count - a.count || b.amount - a.amount)
     .slice(0, limit)
     .map((theme) => ({ ...theme, name: formatBreachCategory(theme.label) }));

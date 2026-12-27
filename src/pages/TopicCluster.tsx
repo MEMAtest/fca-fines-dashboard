@@ -32,7 +32,7 @@ import type { FineRecord } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { getFcaFineCasePath } from "../utils/fcaFineCasePath.js";
 import { normaliseFcaFineFirmSlug } from "../utils/fcaFineCasePath.js";
-import { formatBreachCategory } from "../utils/labelConversion.js";
+import { formatBreachCategory, isThemeCategory } from "../utils/labelConversion.js";
 import {
   buildContiguousMonthlyWindow,
   buildMonthlyTrend,
@@ -232,7 +232,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
                         <td>{formatReportDate(record.date_issued)}</td>
                         <td>{casePath ? <Link className="hub-link" to={casePath}>{record.firm_individual}</Link> : record.firm_individual}</td>
                         <td><strong>£{record.amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</strong></td>
-                        <td>{formatBreachCategory(record.breach_type || record.breach_categories?.[0] || "Not classified")}</td>
+                        <td>{formatBreachCategory(record.breach_type || record.breach_categories?.find(isThemeCategory) || "Not classified")}</td>
                         <td><a className="hub-link" href={href} onClick={(event) => { event.preventDefault(); openEvidence(evidence); }}>View evidence</a></td>
                       </tr>
                     );
@@ -393,7 +393,7 @@ function LargestFcaFinesLeaderboard() {
                         <td>{casePath ? <Link className="hub-link" to={casePath}>{record.firm_individual}</Link> : record.firm_individual}</td>
                         <td><strong>{formatWorkspaceAmount(record.amount)}</strong></td>
                         <td>{record.year_issued || record.date_issued?.slice(0, 4)}</td>
-                        <td>{formatBreachCategory(record.breach_type || record.breach_categories?.[0] || "Not classified")}</td>
+                        <td>{formatBreachCategory(record.breach_type || record.breach_categories?.find(isThemeCategory) || "Not classified")}</td>
                         <td><a className="hub-link" href={href} onClick={(event) => { event.preventDefault(); openEvidence(evidence); }}>View evidence</a></td>
                       </tr>
                     );
@@ -494,7 +494,7 @@ function StateOfFcaEnforcementReport() {
     const totals = new Map<string, { count: number; total: number }>();
     fines.forEach((record) => {
       const label = formatBreachCategory(
-        record.breach_type || record.breach_categories?.[0] || "Not classified",
+        record.breach_type || record.breach_categories?.find(isThemeCategory) || "Not classified",
       );
       const entry = totals.get(label) ?? { count: 0, total: 0 };
       entry.count += 1;

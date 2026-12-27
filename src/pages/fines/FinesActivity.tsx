@@ -4,7 +4,7 @@ import { RankedBars, StackedColumns, Treemap } from "../../components/premium/Ch
 import { Panel, Segmented, StatStrip } from "../../components/premium/Layout.js";
 import { THEME_GROUPS } from "../../data/themeGroups.js";
 import { activityColumns, activityTotals, describeChange, formatMeasure, groupTotals, sectorRanking, shareOf, type Measure } from "../../utils/activitySummary.js";
-import { formatBreachCategory, isActionTypeCategory } from "../../utils/labelConversion.js";
+import { formatBreachCategory, isThemeCategory } from "../../utils/labelConversion.js";
 import { formatWorkspaceAmount } from "../../utils/workspaceAnalytics.js";
 
 const SECTOR_ICONS: Record<string, LucideIcon> = {
@@ -104,7 +104,7 @@ export function BreachPanel({ data, measure, onGroup, onTheme, className }: {
   const known = totals.filter((group) => group.key !== "other");
   const missing = totals.find((group) => group.key === "other")?.[measure] ?? 0;
   const format = formatMeasure(measure);
-  const themes = data.themes.filter((theme) => !isActionTypeCategory(theme.label) && !/^other/i.test(theme.label)).slice(0, 6);
+  const themes = data.themes.filter((theme) => isThemeCategory(theme.label) && !/^other/i.test(theme.label)).slice(0, 6);
   return (
     <Panel icon={Scale} title="What the cases were about" sub="Select a tile or a breach type to filter the page." className={className}>
       {known.some((group) => group[measure] > 0)

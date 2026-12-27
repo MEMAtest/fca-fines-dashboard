@@ -51,11 +51,12 @@ import {
   buildLeadingThemeInsight,
   formatWorkspaceAmount,
   getRecordThemes,
+  hasCategory,
   recordsForSelection,
 } from "../utils/workspaceAnalytics.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
 import { getFcaFineCasePath } from "../utils/fcaFineCasePath.js";
-import { formatBreachCategory } from "../utils/labelConversion.js";
+import { formatBreachCategory, isThemeCategory, THEME_NOT_RECORDED } from "../utils/labelConversion.js";
 import { trackEvent } from "../utils/analytics.js";
 
 export type RegulatorWorkspaceView = "overview" | "actions" | "analytics" | "compare";
@@ -182,12 +183,12 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const comparisonOverview = useWorkspaceOverview({ regulator: comparisonRegulator, year: yearSelection, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP" }, view === "compare");
 
   const records = useMemo(() => primary.fines.filter((record) => {
-    if (theme !== "All" && !theme.split(",").some(t=>getRecordThemes(record).includes(t))) return false;
+    if (theme !== "All" && !theme.split(",").some(t=>hasCategory(record, t))) return false;
     if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
     return true;
   }), [primary.fines, sector, theme]);
   const comparisonRecords = useMemo(() => comparison.fines.filter((record) => {
-    if (theme !== "All" && !theme.split(",").some(t=>getRecordThemes(record).includes(t))) return false;
+    if (theme !== "All" && !theme.split(",").some(t=>hasCategory(record, t))) return false;
     if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
     return true;
   }), [comparison.fines, sector, theme]);
@@ -199,7 +200,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const money = metrics.hasAmounts;
   const chartRows = useMemo(() => records.map(r => hasFineAmount(r) ? r : { ...r, amount: 0 }), [records]);
   const yearly = useMemo(() => overview?.yearly ?? buildYearlyTrend(chartRows), [overview, chartRows]);
-  const themes = useMemo(() => rankedBreakdown(overview?.themes ?? buildBreakdown(chartRows, getRecordThemes, 30), money), [overview, chartRows, money]);
+  const themes = useMemo(() => rankedBreakdown((overview?.themes ?? buildBreakdown(chartRows, getRecordThemes, 30)).filter((item) => item.label !== THEME_NOT_RECORDED && isThemeCategory(item.label)), money), [overview, chartRows, money]);
   const sectors = useMemo(() => rankedBreakdown(overview?.sectors ?? buildBreakdown(chartRows, record => [sectorGroup(record.firm_category, record.regulator)], 20), money), [overview, chartRows, money]);
   const actionTypes = useMemo(() => rankedBreakdown(buildBreakdown(chartRows, record => [record.breach_type || "Not classified"], 30), money), [chartRows, money]);
   const recent = useMemo(() => records.slice().sort((a,b) => b.date_issued.localeCompare(a.date_issued)), [records]);
@@ -213,7 +214,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
     if (first >= 1900) for (let y = CURRENT_YEAR; y >= first; y--) options.add(y);
     return Array.from(options).sort((a,b) => b-a);
   }, [primary.fines, coverage?.years, yearFilter]);
-  const themeOptions = primaryOverview.data?.availableThemes ?? [];
+  const themeOptions = (primaryOverview.data?.availableThemes ?? []).filter(isThemeCategory);
   const sectorOptions = primaryOverview.data?.availableSectors ?? [];
   const yearComparison = useMemo(() => {
     const populated = yearly.filter((point) => point.count > 0).slice().sort((left, right) => left.year - right.year);
@@ -492,7 +493,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
               {view === "overview" && <section className="workspace-card"><div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div><p className="px-note">{countOnly ? `We found ${formatWorkspaceActionCount(metrics.count)} for ${code}, but no confirmed fine amounts. The charts show the number of actions, not the value of fines.` : buildScopeInsight(code, themes[0]?.label, metrics.count, metrics.total, scopeCtx)}</p><ul className="workspace-insights"><li><CheckCircle2 size={14}/><span>{countOnly && themes[0] ? `${formatBreachCategory(themes[0].label)}: ${formatWorkspaceActionCount(themes[0].count)}.` : buildLeadingThemeInsight(themes[0]?.label, themes[0]?.share, metrics.count, scopeCtx)}</span></li><li><CheckCircle2 size={14}/><span>{sectorLeader ? `${sectorLeader.label}: ${sizeLabel(sectorLeader)}.` : `These records name ${namedParties.toLocaleString("en-GB")} distinct firms or individuals.`}</span></li>{money && <li><TrendingUp size={14}/><span>{yearComparison.change === null ? "Two consecutive years with disclosed fines are needed to compare totals." : `Disclosed fines in ${yearComparison.latest?.year}${yearComparison.latest?.year === CURRENT_YEAR ? " so far" : ""} ${yearComparison.change === 0 ? "equal the total for" : `are ${Math.abs(yearComparison.change).toFixed(1)}% ${yearComparison.change > 0 ? "higher" : "lower"} than in`} all of ${yearComparison.previous?.year}.`}</span></li>}</ul></section>}
 
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Top breach themes</h2><button type="button" className="workspace-card__action" onClick={()=>navigate(`/regulators/${regulatorCode}/actions?${searchParams.toString()}`)}>View actions <ArrowRight size={11}/></button></div><div className="workspace-bars">{themes.map((item)=><button type="button" className="workspace-bar" key={item.label} onClick={()=>openSelection({theme:item.label},item.label)}><span>{formatBreachCategory(item.label)}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>
+              <section className="workspace-card"><div className="workspace-card__heading"><h2>Top breach themes</h2><button type="button" className="workspace-card__action" onClick={()=>navigate(`/regulators/${regulatorCode}/actions?${searchParams.toString()}`)}>View actions <ArrowRight size={11}/></button></div><div className="workspace-bars">{!themes.length && <p className="workspace-detail__peers">The records we hold for {code} do not say what each case was about.</p>}{themes.map((item)=><button type="button" className="workspace-bar" key={item.label} onClick={()=>openSelection({theme:item.label},item.label)}><span>{formatBreachCategory(item.label)}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>
             </div>
 
             <div className="workspace-grid workspace-grid--regulator regulator-register">
@@ -509,7 +510,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
             <div className="workspace-grid workspace-grid--regulator">
               {code !== "BDI" && <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by sector</h2><span>Select to see actions</span></div><div className="workspace-bars">{sectors.map((item)=><button className="workspace-bar" type="button" key={item.label} onClick={()=>openSelection({sector:item.label},item.label)}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>}
               <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by action type</h2><span>Recent loaded actions only</span></div><div className="workspace-treemap">{actionTypes.slice(0,6).map((item)=><button className="workspace-tile" type="button" key={item.label} onClick={()=>setDrawer({title:formatBreachCategory(item.label),records:records.filter((record)=>(record.breach_type||"Not classified")===item.label)})}><span>{formatBreachCategory(item.label)}</span><strong>{sizeLabel(item)}</strong>{money && <small>{formatWorkspaceActionCount(item.count)}</small>}</button>)}</div></section>
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Themes in these actions</h2></div><ul className="workspace-insights">{themes.slice(0,4).map((item)=><li key={item.label}><CheckCircle2 size={14}/><span>{formatBreachCategory(item.label)}: {formatWorkspaceActionCount(item.count)}{money && ` and ${sizeLabel(item)} in disclosed fines`}.</span></li>)}</ul></section>
+              <section className="workspace-card"><div className="workspace-card__heading"><h2>Themes in these actions</h2></div><ul className="workspace-insights">{!themes.length && <li><CheckCircle2 size={14}/><span>No theme is recorded for these actions.</span></li>}{themes.slice(0,4).map((item)=><li key={item.label}><CheckCircle2 size={14}/><span>{formatBreachCategory(item.label)}: {formatWorkspaceActionCount(item.count)}{money && ` and ${sizeLabel(item)} in disclosed fines`}.</span></li>)}</ul></section>
             </div>
 
             </details>

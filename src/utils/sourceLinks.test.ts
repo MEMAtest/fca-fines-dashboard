@@ -8,6 +8,10 @@ it("maps only the legacy Sanne link to the official case statement without upgra
   expect(getBestRecordSourceUrl({ ...record, detail_url: "https://www.jerseyfsc.org/news-and-events/other/" })).toBe("https://www.jerseyfsc.org/news-and-events/other/");
 });
 
+it("opens FINRA letters on FINRA's main site, where they all still load", () => {
+  expect(getBestRecordSourceUrl({ regulator: "FINRA", detail_url: "https://data-portal.finra.org/fda_documents/2016%20X%20AWC.pdf" })).toBe("https://www.finra.org/sites/default/files/fda_documents/2016%20X%20AWC.pdf");
+});
+
 describe("deriveSourceLinkStatus", () => {
   it("does not infer verification from URL shape alone", () => {
     expect(deriveSourceLinkStatus(

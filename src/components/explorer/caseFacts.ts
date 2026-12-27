@@ -3,7 +3,7 @@ import { CONTROL_DEFINITIONS, matchControlEvidence } from "../../data/controlTax
 import { themeGroupOf, type ThemeGroupKey } from "../../data/themeGroups.js";
 import type { FineRecord } from "../../types.js";
 import { describeFineAmount } from "../../utils/fineAmountLabel.js";
-import { formatBreachCategory, isActionTypeCategory } from "../../utils/labelConversion.js";
+import { formatBreachCategory, isActionTypeCategory, isThemeCategory } from "../../utils/labelConversion.js";
 
 const GROUP_ICONS: Record<ThemeGroupKey, LucideIcon> = {
   financial_crime: ShieldAlert,
@@ -27,7 +27,7 @@ const isShort = (value: string) => value.length <= 48 && value.split(/\s+/).leng
 export function subjectTags(record: FineRecord): Array<{ code: string; label: string }> {
   const seen = new Set<string>();
   return categoriesOf(record)
-    .filter((code) => isShort(code) && !isActionTypeCategory(code) && !NOT_A_SUBJECT.test(code.trim()))
+    .filter((code) => isShort(code) && isThemeCategory(code) && !NOT_A_SUBJECT.test(code.trim()))
     .map((code) => ({ code, label: formatBreachCategory(code.trim()) }))
     .filter(({ label }) => !seen.has(label.toLowerCase()) && Boolean(seen.add(label.toLowerCase())));
 }

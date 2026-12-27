@@ -7,6 +7,7 @@ import {
   parseLargestAmountFromText,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
+import { occShare, withNote } from "./lib/sharedAmounts.js";
 
 const OCC_SEARCH_URL = "https://apps.occ.gov/EASearch";
 const OCC_EXPORT_URL = `${OCC_SEARCH_URL}/Search/ExportToJSON?q=&cat=&srt=&pgsz=100`;
@@ -143,7 +144,9 @@ function buildOccRecords(rows: OccExportRow[]) {
   return rows.map((row) => {
     const entity = buildOccEntity(row);
     const dateIssued = parseUsSlashDate(row.StartDate) || "1900-01-01";
-    const summary = buildOccSummary(row, entity);
+    // Restitution is not a fine, and one order naming several banks is counted once.
+    const share = occShare({ typeCode: row.TypeCode, docket: row.DocketNumber, institution: entity, amount: parseOccAmount(row.Amount) });
+    const summary = withNote(buildOccSummary(row, entity), share.note);
 
     return buildEuFineRecord({
       regulator: "OCC",
@@ -152,7 +155,7 @@ function buildOccRecords(rows: OccExportRow[]) {
       countryName: "United States",
       firmIndividual: entity,
       firmCategory: normalizeWhitespace(row.Institution) ? "Bank" : "Financial Entity",
-      amount: parseOccAmount(row.Amount),
+      amount: share.amount,
       // Keeps the stored content_hash stable: it was computed from the raw 0.
       identityAmount: legacyOccIdentityAmount(row.Amount),
       currency: "USD",

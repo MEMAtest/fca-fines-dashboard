@@ -6,7 +6,7 @@ import { formatRecordDate } from "../utils/recordDate.js";
 import { trackEvent } from "../utils/analytics.js";
 import { getFcaFineCasePath } from "../utils/fcaFineCasePath.js";
 import { displayFirmName } from "../utils/firmName.js";
-import { formatBreachCategory, splitBreachCategories } from "../utils/labelConversion.js";
+import { formatBreachCategory, splitBreachCategories, THEME_NOT_RECORDED } from "../utils/labelConversion.js";
 import { getRecordThemes } from "../utils/workspaceAnalytics.js";
 import { CaseSummary } from "./CaseSummary.js";
 import { FineAmount, actionLabel } from "./FineAmount.js";
@@ -23,7 +23,8 @@ import { OutcomeBadge } from "./OutcomeBadge.js";
  *
  * Action and Theme come from splitBreachCategories, not from breach_type —
  * that field holds the raw notice headline and parsing it would be guesswork.
- * Either column shows an em dash when the record carries no value of that kind.
+ * A record without an action code falls back to its outcome; one without a
+ * subject says so in words, never a bare dash.
  */
 function EnforcementRow({
   record,
@@ -59,9 +60,9 @@ function EnforcementRow({
           <ChevronRight size={13} className={`workspace-table__chevron${expanded ? " workspace-table__chevron--open" : ""}`} aria-hidden="true" />
           <strong>{displayFirmName(record.firm_individual)}</strong>
         </td>
-        <td>{action ? formatBreachCategory(action) : "—"}</td>
+        <td>{action ? formatBreachCategory(action) : actionLabel(record)}</td>
         <td><span className="workspace-tag">{record.regulator}</span></td>
-        <td>{theme ? formatBreachCategory(theme) : "—"}</td>
+        <td>{theme ? formatBreachCategory(theme) : THEME_NOT_RECORDED}</td>
         <td><div className="workspace-outcome"><OutcomeBadge record={record} /><FineAmount record={record} /></div></td>
         <td className="workspace-table__date">{formatRecordDate(record.date_issued)}</td>
       </tr>
@@ -151,7 +152,7 @@ export function RecordTable({ records, onOpen, limit = 8 }: { records: FineRecor
             <td>{formatRecordDate(record.date_issued)}</td>
             <td><strong>{displayFirmName(record.firm_individual)}</strong>{getFcaFineCasePath(record) ? <> <Link to={getFcaFineCasePath(record)!} onClick={(event) => event.stopPropagation()} aria-label={`Open ${record.firm_individual} FCA fine case`} className="workspace-table__case">Case page</Link></> : null}</td>
             <td><span className="workspace-tag">{record.regulator}</span></td>
-            <td>{(({ theme }) => theme ? formatBreachCategory(theme) : "—")(splitBreachCategories(record.breach_categories))}</td>
+            <td>{(({ theme }) => theme ? formatBreachCategory(theme) : THEME_NOT_RECORDED)(splitBreachCategories(record.breach_categories))}</td>
             <td>{actionLabel(record)}</td>
             <td><FineAmount record={record} /></td>
           </tr>

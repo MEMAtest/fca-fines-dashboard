@@ -5,7 +5,7 @@ import { askPath, isQuestion } from "../../data/ask.js";
 import { CONTROL_DEFINITIONS } from "../../data/controlTaxonomy.js";
 import { COUNTRIES, getCountryByIso2 } from "../../data/countries.js";
 import { PUBLIC_REGULATOR_NAV_ITEMS } from "../../data/regulatorCoverage.js";
-import { formatBreachCategory, isActionTypeCategory } from "../../utils/labelConversion.js";
+import { formatBreachCategory, isThemeCategory } from "../../utils/labelConversion.js";
 import { monthName } from "../../utils/periodInsight.js";
 import { formatWorkspaceAmount } from "../../utils/workspaceAnalytics.js";
 import { SelectField } from "../premium/Layout.js";
@@ -62,7 +62,7 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
     else update({ q: queryDraft });
   };
 
-  const subjects = [...new Set([...themeOptions.filter((item) => !isActionTypeCategory(item)), ...selectedThemes])]
+  const subjects = [...new Set([...themeOptions.filter((item) => isThemeCategory(item)), ...selectedThemes])]
     .sort((a, b) => formatBreachCategory(a).localeCompare(formatBreachCategory(b)));
   const years = Array.from({ length: new Date().getUTCFullYear() - FIRST_YEAR + 1 }, (_, index) => new Date().getUTCFullYear() - index);
   if (year && !years.includes(year)) years.push(year);

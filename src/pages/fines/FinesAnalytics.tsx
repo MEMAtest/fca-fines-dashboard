@@ -9,7 +9,7 @@ import { Panel, StatStrip } from "../../components/premium/Layout.js";
 import type { FineRecord } from "../../types.js";
 import { formatMeasure, type Measure } from "../../utils/activitySummary.js";
 import { displayFirmName } from "../../utils/firmName.js";
-import { formatBreachCategory, isActionTypeCategory } from "../../utils/labelConversion.js";
+import { formatBreachCategory, isThemeCategory } from "../../utils/labelConversion.js";
 import { formatWorkspaceActionCount, formatWorkspaceAmount, type WorkspaceBreakdown, type WorkspaceTrendPoint } from "../../utils/workspaceAnalytics.js";
 import { MeasureSwitch } from "./FinesActivity.js";
 
@@ -85,7 +85,7 @@ export function FinesAnalytics({ scope, countOnly, figures, yearly, monthly, reg
           )}
         </Panel>}
         <Panel className="px-4" icon={Landmark} title={`${word} by regulator`}><RankedBars label={`${word} by regulator`} format={format} items={bars(regulators)} onSelect={(key) => onSelect({ regulator: key }, `${key} actions`)} /></Panel>
-        <Panel className="px-4" icon={Scale} title={`${word} by breach type`} info="A case can appear under more than one type, so these do not add up to the total."><RankedBars label={`${word} by breach type`} format={format} items={bars(themes.filter((theme) => !isActionTypeCategory(theme.label)), formatBreachCategory)} onSelect={(key) => onSelect({ theme: key }, formatBreachCategory(key))} /></Panel>
+        <Panel className="px-4" icon={Scale} title={`${word} by breach type`} info="A case can appear under more than one type, so these do not add up to the total."><RankedBars label={`${word} by breach type`} format={format} items={bars(themes.filter((theme) => isThemeCategory(theme.label)), formatBreachCategory)} onSelect={(key) => onSelect({ theme: key }, formatBreachCategory(key))} /></Panel>
         <Panel className="px-4" icon={Layers} title={`${word} by sector`}>{!rank(sectors).length && <p className="px-empty">No sector is recorded for these cases.</p>}<RankedBars label={`${word} by sector`} format={format} items={bars(sectors)} onSelect={(key) => onSelect({ sector: key }, key)} /></Panel>
         {months.length > 1 && (
           <Panel icon={CalendarRange} title={`${word}, month by month`} sub={`${months[0].label} to ${months[months.length - 1].label}`}>

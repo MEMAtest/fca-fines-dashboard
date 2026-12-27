@@ -6,6 +6,7 @@ import { describe } from "../../src/data/askDialogue.js";
 import type { NameIndex } from "../../src/data/askNames.js";
 import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
+import { NON_THEME_CATEGORIES } from "../../src/utils/labelConversion.js";
 import { sectorSql } from "./sectorSql.js";
 import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
 
@@ -135,7 +136,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  'held',(SELECT count(*) FROM base WHERE held),
  'regulators',${buckets("regulator", 65)},'years',${buckets("year_issued::text", 100, "label DESC")},
  'names',${p.firm || query.askWant === "firms" ? buckets("max(firm)", p.firm ? 60 : 12, undefined, "lower(trim(firm))") : "'[]'::json"},
- 'themes',(SELECT coalesce(json_agg(t),'[]') FROM (SELECT label,count(*)::int n,coalesce(sum(amount),0) total FROM cases CROSS JOIN LATERAL (SELECT DISTINCT value label FROM jsonb_array_elements_text(topics)) labels WHERE label NOT IN ('SUPERVISORY_SANCTION','MONETARY_PENALTY','MONETARY_SANCTION','NON_MONETARY_ORDER','ENFORCEMENT_ORDER','ENFORCEMENT_ACTION','ENFORCEMENT','PROHIBITION','INDIVIDUAL_PROHIBITION','CEASE_AND_DESIST','DECISION_NOTICE','SETTLEMENT_NOTICE','WRITTEN_AGREEMENT','DISCIPLINARY_ACTION','DISCIPLINARY_OUTCOME','DISCIPLINARY_SANCTION','HEARING_PANEL','SRO_ENFORCEMENT','PUBLIC_CENSURE','PUBLIC_STATEMENT','CRIMINAL_ACTION','APPEAL_OUTCOME','INJUNCTION','RESTITUTION','FINDING','SERIOUS','VERY_SERIOUS','OTHER','OTHER / NOT CLASSIFIED','SEC_ENFORCEMENT') GROUP BY label ORDER BY n DESC,label LIMIT 6)t),
+ 'themes',(SELECT coalesce(json_agg(t),'[]') FROM (SELECT label,count(*)::int n,coalesce(sum(amount),0) total FROM cases CROSS JOIN LATERAL (SELECT DISTINCT value label FROM jsonb_array_elements_text(topics)) labels WHERE label <> ALL(${bind([...NON_THEME_CATEGORIES])}::text[]) GROUP BY label ORDER BY n DESC,label LIMIT 6)t),
  'records',(SELECT coalesce(json_agg(r),'[]') FROM (SELECT id,firm,day,amount,regulator,url,reason,warning FROM cases ORDER BY ${p.byValue ? "amount DESC NULLS LAST," : ""}day DESC NULLS LAST,regulator,id LIMIT 20 OFFSET ${offset}) r)) answer FROM cases`;
   return { text, params, controls: p.controlCodes.length > 0 };
 }
