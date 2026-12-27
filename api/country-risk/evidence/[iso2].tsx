@@ -69,8 +69,7 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
     if (row.section === "freshness") {
       const dates = row.value.split("; ").filter(part=>!part.endsWith("=n/a"));
       return {...row, key:row.key.replaceAll("-"," "),status:row.status.replaceAll("-"," "),
-        value:dates.map(s=>s.replace("assessment=","Assessment: ").replace("ratings=","Ratings: ")).join(" · ") ||
-          (row.retrievedAt ? "Accessed " + shortDate(row.retrievedAt) : "See source date")};
+        value:dates.map(s=>s.replace("assessment=","Assessment: ").replace("ratings=","Ratings: ")).join(" · ") || "See source date"};
     }
     return {...row, key:row.key.replaceAll("-"," "),status:row.status.replaceAll("-"," "),
       value:row.value.replace("; nearThreshold=true"," · close to a band boundary").replace("; nearThreshold=false","")

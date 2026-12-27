@@ -63,6 +63,11 @@ describe("country decision pack evidence", () => {
     expect(sources.rows.find((row) => row.label === "FATF monitored jurisdictions")?.text)
       .toContain(`Evidence effective: ${countryRiskSourceStatus("fatf-lists", asOf).effectiveAt}`);
   });
+
+  it("never prints our own check, access or retrieval dates", () => {
+    const text = JSON.stringify(countryDecisionPackSections(buildCountryDecisionPackEvidence("RU", asOf)));
+    expect(text).not.toMatch(/(checked|accessed|retriev(al|ed))[^".]{0,12}\d/i);
+  });
 });
 
 describe("firm-entered decision records", () => {
