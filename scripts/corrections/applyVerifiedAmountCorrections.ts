@@ -30,6 +30,8 @@ const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrectio
   suppressions: Array<{ sourceRowId: string; regulator: string; replacementSourceRowId: string | null; reason: string; sourceDeleted?: boolean }>;
   /** Per-URL verified amount overrides: they survive re-ingest because the canonical view joins them by notice URL. */
   amountOverrides?: Array<{ regulator: string; evidenceUrl: string; amount: number | null; currency: string; qualityStatus: "verified_override" | "not_disclosed"; reason: string }>;
+  /** A stored record of a real case with the wrong date, notice link or breach. */
+  recordRepairs?: Array<{ id: string; regulator: string; expectedDate: string; dateIssued: string; noticeUrl: string; breachType: string; summary: string; reason: string }>;
   /** Separately fined respondents named on the same notice as an existing row (the original row is kept). */
   additionalRespondents?: Array<{ originalId: string; parts: Array<{ firm: string; category: string; amount: number; quote: string }> }>;
 };
@@ -70,6 +72,23 @@ async function main() {
       if (apply) {
         const res = await sql.unsafe(`UPDATE ${n.table} SET firm_individual = $2, updated_at = now() WHERE id::text = $1 AND firm_individual = $3`, [n.id, n.newName, n.expectedName]);
         if (res.count !== 1) { failures.push(`${n.id}: rename matched ${res.count} rows`); continue; }
+      }
+      changed++;
+    }
+    for (const r of data.recordRepairs ?? []) {
+      const cur = await sql.unsafe(`SELECT date_issued::date::text AS day FROM eu_fines WHERE id::text = $1 AND regulator = $2`, [r.id, r.regulator]);
+      const day = (cur[0] as unknown as { day: string } | undefined)?.day;
+      console.log(JSON.stringify({ repair: r.id, regulator: r.regulator, storedDate: day ?? null, newDate: r.dateIssued, reason: r.reason }));
+      if (day === r.dateIssued) continue;
+      if (day !== r.expectedDate) { failures.push(`${r.id}: stored date is not the expected one`); continue; }
+      if (apply) {
+        const res = await sql.unsafe(
+          `UPDATE eu_fines SET date_issued = $3::text::date, year_issued = extract(year FROM $3::text::date)::int, month_issued = extract(month FROM $3::text::date)::int,
+                  final_notice_url = $4, breach_type = $5, summary = $6, updated_at = now()
+            WHERE id::text = $1 AND date_issued::date = $2::text::date`,
+          [r.id, r.expectedDate, r.dateIssued, r.noticeUrl, r.breachType, r.summary],
+        );
+        if (res.count !== 1) { failures.push(`${r.id}: repair matched ${res.count} rows`); continue; }
       }
       changed++;
     }

@@ -120,6 +120,8 @@ export interface ParsedEnforcementRecord {
    * defined it is the hash identity even if null, so a record whose legacy parse
    * found nothing keeps its old hash after the strict parser finds an amount. */
   legacyAmountIdentity?: number | null;
+  /** Currency used ONLY for the content hash, when a corrected parser now reads another currency. */
+  identityCurrency?: string;
   /** Firm name used ONLY for the content hash. A scraper whose name extractor was
    * corrected passes the output of its vendored `legacy...` extractor here so the
    * corrected row keeps its stored hash (and is updated in place, not duplicated). */
@@ -679,7 +681,7 @@ export function buildEuFineContentHash(record: ParsedEnforcementRecord): string 
       regulator: record.regulator,
       firmIndividual: record.identityFirm ?? record.firmIndividual,
       amount: record.identityAmount ?? (record.legacyAmountIdentity !== undefined ? record.legacyAmountIdentity : record.amount),
-      currency: record.currency,
+      currency: record.identityCurrency ?? record.currency,
       dateIssued: record.dateIssued,
       finalNoticeUrl: record.identityFinalNoticeUrl !== undefined ? record.identityFinalNoticeUrl : record.finalNoticeUrl,
       sourceUrl: record.sourceUrl,
