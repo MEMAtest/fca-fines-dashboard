@@ -15,6 +15,18 @@ it("answers the question that was asked in one sentence", () => {
   expect(directAnswer("why", answer, options)).toContain("money laundering");
   expect(directAnswer("firms", answer, { ...options, firm: "", byValue: true })).toContain("Monzo Bank Limited (£21,091,300)");
 });
+it("dates the largest record when the question before was about the largest", () => {
+  const newer = { ...answer, n: 2, records: [{ ...answer.records[0], day: "2022-12-08" }] } as unknown as Answer;
+  expect(directAnswer("when", newer, { ...options, byValue: true })).toBe("The largest, £21,091,300 for Monzo Bank Limited, was on 8 July 2025.");
+});
+it("does not call a total shared by unnamed firms the largest fine", () => {
+  const mixed = { ...answer, n: 2, records: [{ ...answer.records[0], firm: "Unnamed party (SEC)", regulator: "SEC", amount: 865800000 }, answer.records[0]] } as unknown as Answer;
+  expect(directAnswer("largest", mixed, { ...options, byValue: true })).toBe("The largest against a named firm is £21,091,300: Monzo Bank Limited, FCA, 8 July 2025. A larger SEC record, £865,800,000, does not name one firm.");
+});
+it("gives the regulator's own words when one record explains why", () => {
+  const one = { ...answer, records: [{ ...answer.records[0], reason: "Monzo failed to design and keep adequate anti-financial crime controls between 2018 and 2020. It also repeatedly breached a requirement not to open accou" }] } as unknown as Answer;
+  expect(directAnswer("why", one, options)).toBe("FCA recorded: Monzo failed to design and keep adequate anti-financial crime controls between 2018 and 2020.");
+});
 it("never turns missing records into a clean bill of health", () => {
   expect(directAnswer("whether", none, options)).toBe("We hold no matching fine records for Monzo. That does not prove there have been none.");
   expect(directAnswer("largest", none, options)).toBe("");
