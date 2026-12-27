@@ -154,9 +154,7 @@ export function EnforcementExplorer() {
               />
             ) : loading ? (
               <div className="case-overview" aria-hidden="true"><div className="explorer-skeleton explorer-skeleton--panel"><i /><i /><i /><i /></div></div>
-            ) : (
-              <div className="case-overview case-overview--empty"><p>Choose a case to see its summary here.</p></div>
-            )}
+            ) : null}
           </div>
         ) : null}
       </div>

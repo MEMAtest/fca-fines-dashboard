@@ -84,7 +84,7 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
       <div className="explorer-filters__row">
         <form className="px-search explorer-search" role="search" onSubmit={submit}>
           <Search size={19} aria-hidden="true" />
-          <input value={queryDraft} onChange={(event) => setQueryDraft(event.target.value)} placeholder="Firm, person, breach or specific control" aria-label="Search enforcement evidence" />
+          <input value={queryDraft} onChange={(event) => setQueryDraft(event.target.value)} placeholder="Firm or specific control" aria-label="Search enforcement evidence" />
           {q ? <button type="button" className="explorer-search__clear" onClick={() => { setQueryDraft(""); update({ q: null }); }} aria-label="Clear search"><X size={16} /></button> : null}
           <button type="submit" className="explorer-search__go">Search</button>
         </form>

@@ -107,11 +107,11 @@ export function CaseOverview({ record, evidence, inPack, onTogglePack, onOpenFul
 
       <RegulatorRecord regulator={record.regulator} />
 
-      <footer className="case-overview__more">
+      <div className="case-overview__more">
         {similar ? <Link className="px-link" to={`/search?regulator=${encodeURIComponent(record.regulator)}&theme=${encodeURIComponent(similar.code)}`}>More {similar.label.toLowerCase()} cases from {record.regulator}</Link> : null}
         <Link className="px-link" to={`/search?q=${encodeURIComponent(name)}`}>Search for this name</Link>
         <WatchFirmButton firmName={name} variant="text" source="search_result" />
-      </footer>
+      </div>
     </aside>
   );
 }

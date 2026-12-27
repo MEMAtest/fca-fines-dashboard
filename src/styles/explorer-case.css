@@ -1,6 +1,5 @@
 .case-overview { padding: 20px; border: 1px solid var(--px-line); border-radius: 14px; background: var(--ra-surface); box-shadow: var(--px-shadow); }
 @media (min-width: 1024px) { .explorer-side .case-overview { max-height: calc(100vh - 100px); overflow-y: auto; overscroll-behavior: contain; } }
-.case-overview--empty { color: var(--ra-text-secondary); text-align: center; padding: 48px 20px; }
 .case-overview__head { display: flex; align-items: flex-start; gap: 14px; }
 .case-overview__head > div { min-width: 0; }
 .case-overview__head h2 { margin: 0; font-size: 1.45rem; line-height: 1.25; overflow-wrap: anywhere; }
