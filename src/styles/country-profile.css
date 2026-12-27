@@ -213,3 +213,9 @@
   .cp-panel[hidden] { display: block !important; }
   .cp-tabs, .cp-head__actions, .cp-page > .cp-head__links, .cp-page .page-watch { display: none !important; }
 }
+
+/* Headings with an explainer, and the soft green cards */
+.cp-head { display: flex; align-items: center; }
+.cp-head h2 { margin: 0; }
+.cp-card--tint { background: var(--px-mint); }
+.cp-context h2 svg { flex: none; color: var(--ra-accent-text); }

@@ -18,6 +18,7 @@ export function RiskGauge({ score, band, missing = "No score" }: {
   return (
     <div className="risk-gauge" role="img" aria-label={text}>
       <svg viewBox="0 0 200 200" aria-hidden="true">
+        {score !== null && band && <circle cx="100" cy="100" r="70" fill={BAND_COLOUR[band]} opacity="0.09" />}
         <circle cx="100" cy="100" r={RADIUS} className={`risk-gauge__rail${score === null ? " risk-gauge__rail--none" : ""}`} />
         {score !== null && band && (
           <circle

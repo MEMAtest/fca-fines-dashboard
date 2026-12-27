@@ -40,7 +40,10 @@ import { trackOwnedEvent } from '../utils/ownedAnalytics.js';
 import { getHomepageFaqs, generateFaqSchema } from '../data/faqData.js';
 import { BLOG_ARTICLE_INDEX, BLOG_ARTICLE_COUNT } from '../data/blogArticleIndex.js';
 import { PUBLIC_REGULATOR_NAV_ITEMS, PUBLIC_REGULATOR_CODES } from '../data/regulatorCoverage.js';
+import { artForList } from '../data/researchArt.js';
+import { ArtImage } from '../components/research/ArtImage.js';
 import '../styles/homepage.css';
+import '../styles/homepage-research.css';
 import '../styles/contact.css';
 import { formatBreachCategory } from '../utils/labelConversion.js';
 import { explorerPath } from '../utils/periodInsight.js';
@@ -58,6 +61,7 @@ const REGION_COUNT = new Set(PUBLIC_REGULATOR_NAV_ITEMS.map((r) => r.region)).si
 // these cards render. Importing blogArticles.ts here pulled the body of every
 // article on the site into the homepage bundle: 985 KB on the wire.
 const LATEST_ARTICLES = BLOG_ARTICLE_INDEX.slice(0, 3);
+const LATEST_ART = artForList(LATEST_ARTICLES.map((article) => article.slug));
 const TOTAL_ARTICLE_COUNT = BLOG_ARTICLE_COUNT;
 const COVERAGE_RAIL_ITEMS = [...PUBLIC_REGULATOR_NAV_ITEMS].sort((a, b) => a.code.localeCompare(b.code));
 const MONTHLY_TOP_FINES_LIMIT = 5;
@@ -754,27 +758,18 @@ function ResearchSection() {
     <section className="ra-research">
       <div className="ra-research__inner">
         <div className="ra-research__head">
-          <div>
-            <span className="ra-eyebrow">Research</span>
-            <h2 className="ra-research__title">Analysis, not aggregation</h2>
-          </div>
+          <h2 className="ra-research__title">Latest research</h2>
           <Link to="/blog" className="ra-research__all">
-            All {compactCount.format(TOTAL_ARTICLE_COUNT)} insights
+            All {compactCount.format(TOTAL_ARTICLE_COUNT)} articles <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
         <div className="ra-research__grid">
-          {LATEST_ARTICLES.map((article) => (
+          {LATEST_ARTICLES.map((article, index) => (
             <Link key={article.slug} to={`/blog/${article.slug}`} className="ra-research__card">
-              <div className="ra-research__card-bar" aria-hidden="true" />
-              <div className="ra-research__card-body">
-                <div className="ra-research__card-meta">
-                  <span className="ra-research__card-tag">{article.category}</span>
-                  <span className="ra-research__card-date">{article.date}</span>
-                </div>
-                <div className="ra-research__card-title">{article.title}</div>
-                <div className="ra-research__card-excerpt">{article.excerpt}</div>
-                <div className="ra-research__card-cta">Read article →</div>
-              </div>
+              <ArtImage art={LATEST_ART[index]} quiet />
+              <div className="ra-research__card-kicker"><b>{article.category}</b><span>{article.date}</span></div>
+              <h3>{article.title}</h3>
+              <p className="ra-research__card-text">{article.excerpt}</p>
             </Link>
           ))}
         </div>

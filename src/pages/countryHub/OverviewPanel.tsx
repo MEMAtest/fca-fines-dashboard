@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, ChevronRight, ChevronDown, Flag, Repeat, Search, ShieldCheck, Users, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronRight, ChevronDown, Flag, Layers, Repeat, Search, ShieldCheck, Users, Zap } from "lucide-react";
+import { InfoTip } from "../../components/premium/Layout.js";
 import { RiskGauge } from "../../components/risk/RiskGauge.js";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { RiskSpectrum } from "../../components/risk/RiskSpectrum.js";
@@ -34,7 +35,7 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
       <div className="cp-top">
         <section className="cp-answer" aria-label="Key answer">
           <div className="cp-card cp-score">
-            <h2>Risk score</h2>
+            <div className="cp-head"><h2>Risk score</h2><InfoTip label="How to read the score">0 is lower risk and 10 is very high risk. The score covers financial crime and country risk, not individual customers.</InfoTip></div>
             <div className="cp-score__row">
               {publishedScore === null
                 ? <b className="cp-score__none">Not scored</b>
@@ -46,8 +47,8 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
             {riskV3.status === "provisional" && <p className="cp-warn">Some information is missing. Do not read this as low risk.</p>}
             {publicExplanation.minimumNote && <p className="cp-note" data-testid="minimum-score-note">{publicExplanation.minimumNote}</p>}
           </div>
-          <div className="cp-card cp-context">
-            <h2>Rating context</h2>
+          <div className="cp-card cp-card--tint cp-context">
+            <h2><Layers size={20} aria-hidden="true" /> Rating context</h2>
             <dl>
               <div>
                 <dt>FATF listing</dt>
@@ -71,7 +72,7 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
 
         <div className="cp-middle">
           <div className="cp-card">
-            <h2>Country risk score</h2>
+            <div className="cp-head"><h2>Country risk score</h2><InfoTip label="How the score is made">Three parts make the score: how well money laundering controls work, how closely the rules are followed, and how strong the country’s institutions are.</InfoTip></div>
             <div className="cp-gaugerow">
               <RiskGauge score={publishedScore} band={publishedBand} missing={missing} />
               <ul className="cp-legend" aria-label="Risk bands">
@@ -88,10 +89,10 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
               {" · "}Global average {globalAverage.toFixed(1)}
             </p>
           </div>
-          <div className="cp-card cp-quality">
+          <div className="cp-card cp-card--tint cp-quality">
             <ShieldCheck size={24} aria-hidden="true" />
             <div>
-              <h2>Evidence quality</h2>
+              <div className="cp-head"><h2>Evidence quality</h2><InfoTip label="What evidence quality means">This says how complete and recent our sources are. It does not change the score.</InfoTip></div>
               <p><b>{publicExplanation.statusLabel}</b> · {publicExplanation.confidenceLabel}</p>
               <p>Sources last updated {formatDate(sourcesLastUpdated)}. {nextPlenaryLabel}.</p>
             </div>
