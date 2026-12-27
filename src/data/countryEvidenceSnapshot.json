@@ -1,5 +1,527 @@
 {
+  "offences": {
+    "BE": {
+      "fraud": {
+        "current": 123126,
+        "previous": 121795
+      },
+      "laundering": {
+        "current": 4897,
+        "previous": 5080
+      },
+      "cyber": {
+        "current": 9891,
+        "previous": 9727
+      },
+      "group": {
+        "current": 386,
+        "previous": 355
+      }
+    },
+    "BG": {
+      "fraud": {
+        "current": 2748,
+        "previous": 2379
+      },
+      "laundering": {
+        "current": 51,
+        "previous": 42
+      },
+      "cyber": {
+        "current": 112,
+        "previous": 104
+      },
+      "group": {
+        "current": 84,
+        "previous": 77
+      }
+    },
+    "CZ": {
+      "fraud": {
+        "current": 17986,
+        "previous": 16926
+      },
+      "laundering": {
+        "current": 1346,
+        "previous": 1064
+      },
+      "cyber": {
+        "current": 1317,
+        "previous": 1909
+      },
+      "group": {
+        "current": 22,
+        "previous": 32
+      }
+    },
+    "DK": {
+      "fraud": {
+        "current": 61591,
+        "previous": 58514
+      },
+      "laundering": {
+        "current": 2660,
+        "previous": 3950
+      }
+    },
+    "DE": {
+      "fraud": {
+        "current": 746397,
+        "previous": 757658
+      },
+      "laundering": {
+        "current": 37663,
+        "previous": 32573
+      },
+      "cyber": {
+        "current": 12640,
+        "previous": 13067
+      },
+      "group": {
+        "current": 647,
+        "previous": 642
+      }
+    },
+    "EE": {
+      "fraud": {
+        "current": 3706,
+        "previous": 3258
+      },
+      "laundering": {
+        "current": 19,
+        "previous": 16
+      },
+      "group": {
+        "current": 1,
+        "previous": 0
+      }
+    },
+    "IE": {
+      "fraud": {
+        "current": 11507,
+        "previous": null
+      },
+      "laundering": {
+        "current": 612,
+        "previous": null
+      },
+      "cyber": {
+        "current": 126,
+        "previous": 79
+      }
+    },
+    "GR": {
+      "fraud": {
+        "current": 9047,
+        "previous": 8954
+      },
+      "laundering": {
+        "current": 154,
+        "previous": 145
+      },
+      "cyber": {
+        "current": 160,
+        "previous": 167
+      },
+      "group": {
+        "current": 491,
+        "previous": 437
+      }
+    },
+    "ES": {
+      "fraud": {
+        "current": 517271,
+        "previous": 533379
+      },
+      "laundering": {
+        "current": 808,
+        "previous": 516
+      },
+      "cyber": {
+        "current": 11690,
+        "previous": 9108
+      },
+      "group": {
+        "current": 2726,
+        "previous": 2042
+      }
+    },
+    "FR": {
+      "fraud": {
+        "current": 346548,
+        "previous": 333277
+      },
+      "laundering": {
+        "current": 3845,
+        "previous": 2978
+      },
+      "cyber": {
+        "current": 17131,
+        "previous": 17947
+      },
+      "group": {
+        "current": 2959,
+        "previous": 2778
+      }
+    },
+    "HR": {
+      "fraud": {
+        "current": 4685,
+        "previous": 3748
+      },
+      "laundering": {
+        "current": 141,
+        "previous": 178
+      },
+      "cyber": {
+        "current": 2069,
+        "previous": 1688
+      },
+      "group": {
+        "current": 27,
+        "previous": 15
+      }
+    },
+    "IT": {
+      "fraud": {
+        "current": 432063,
+        "previous": 450242
+      },
+      "laundering": {
+        "current": 1906,
+        "previous": 1517
+      },
+      "cyber": {
+        "current": 26036,
+        "previous": 28934
+      },
+      "group": {
+        "current": 503,
+        "previous": 401
+      }
+    },
+    "CY": {
+      "fraud": {
+        "current": 472,
+        "previous": 577
+      },
+      "cyber": {
+        "current": 168,
+        "previous": 188
+      },
+      "group": {
+        "current": 0,
+        "previous": 0
+      }
+    },
+    "LV": {
+      "fraud": {
+        "current": 2858,
+        "previous": 2586
+      },
+      "laundering": {
+        "current": 282,
+        "previous": 288
+      },
+      "cyber": {
+        "current": 12,
+        "previous": 9
+      }
+    },
+    "LT": {
+      "fraud": {
+        "current": 4916,
+        "previous": 4154
+      },
+      "laundering": {
+        "current": 78,
+        "previous": 29
+      },
+      "cyber": {
+        "current": 575,
+        "previous": 637
+      },
+      "group": {
+        "current": 0,
+        "previous": 4
+      }
+    },
+    "LU": {
+      "fraud": {
+        "current": 6382,
+        "previous": 6143
+      },
+      "group": {
+        "current": 90,
+        "previous": 100
+      }
+    },
+    "HU": {
+      "fraud": {
+        "current": 41753,
+        "previous": 28283
+      },
+      "laundering": {
+        "current": 1272,
+        "previous": 748
+      },
+      "cyber": {
+        "current": 18384,
+        "previous": 10706
+      }
+    },
+    "MT": {
+      "fraud": {
+        "current": 2347,
+        "previous": 2855
+      },
+      "laundering": {
+        "current": 64,
+        "previous": 84
+      },
+      "cyber": {
+        "current": 478,
+        "previous": 855
+      },
+      "group": {
+        "current": 0,
+        "previous": 0
+      }
+    },
+    "NL": {
+      "laundering": {
+        "current": 1475,
+        "previous": 1530
+      }
+    },
+    "AT": {
+      "fraud": {
+        "current": 79903,
+        "previous": 81622
+      },
+      "laundering": {
+        "current": 881,
+        "previous": 877
+      },
+      "cyber": {
+        "current": 19784,
+        "previous": 20493
+      },
+      "group": {
+        "current": 178,
+        "previous": 147
+      }
+    },
+    "PL": {
+      "fraud": {
+        "current": 172497,
+        "previous": 169428
+      },
+      "laundering": {
+        "current": 1512,
+        "previous": 1098
+      },
+      "cyber": {
+        "current": 10369,
+        "previous": 6436
+      },
+      "group": {
+        "current": 734,
+        "previous": 950
+      }
+    },
+    "PT": {
+      "fraud": {
+        "current": 45487,
+        "previous": 52238
+      },
+      "laundering": {
+        "current": 132,
+        "previous": 104
+      },
+      "cyber": {
+        "current": 2492,
+        "previous": 2512
+      },
+      "group": {
+        "current": 5,
+        "previous": 7
+      }
+    },
+    "RO": {
+      "fraud": {
+        "current": 14583,
+        "previous": 12831
+      },
+      "laundering": {
+        "current": 291,
+        "previous": 463
+      },
+      "cyber": {
+        "current": 3039,
+        "previous": 2349
+      },
+      "group": {
+        "current": 398,
+        "previous": 467
+      }
+    },
+    "SI": {
+      "fraud": {
+        "current": 6122,
+        "previous": 4333
+      },
+      "laundering": {
+        "current": 309,
+        "previous": 164
+      },
+      "cyber": {
+        "current": 1344,
+        "previous": 231
+      },
+      "group": {
+        "current": 1,
+        "previous": 1
+      }
+    },
+    "SK": {
+      "fraud": {
+        "current": 1449,
+        "previous": 2459
+      },
+      "laundering": {
+        "current": 66,
+        "previous": 56
+      },
+      "cyber": {
+        "current": 45,
+        "previous": 38
+      },
+      "group": {
+        "current": 3,
+        "previous": 10
+      }
+    },
+    "FI": {
+      "fraud": {
+        "current": 70983,
+        "previous": 65023
+      },
+      "laundering": {
+        "current": 1423,
+        "previous": 1001
+      },
+      "cyber": {
+        "current": 2340,
+        "previous": 16783
+      },
+      "group": {
+        "current": 2,
+        "previous": 0
+      }
+    },
+    "SE": {
+      "fraud": {
+        "current": 292612,
+        "previous": 295406
+      },
+      "laundering": {
+        "current": 19017,
+        "previous": 19033
+      },
+      "cyber": {
+        "current": 10414,
+        "previous": 11356
+      }
+    },
+    "IS": {
+      "fraud": {
+        "current": 478,
+        "previous": 545
+      },
+      "laundering": {
+        "current": 209,
+        "previous": 205
+      }
+    },
+    "LI": {
+      "fraud": {
+        "current": 213,
+        "previous": null
+      },
+      "laundering": {
+        "current": 72,
+        "previous": null
+      }
+    },
+    "NO": {
+      "fraud": {
+        "current": 29484,
+        "previous": 25986
+      },
+      "laundering": {
+        "current": 383,
+        "previous": 290
+      }
+    },
+    "CH": {
+      "fraud": {
+        "current": 36947,
+        "previous": 31935
+      },
+      "laundering": {
+        "current": 5758,
+        "previous": 4699
+      },
+      "group": {
+        "current": 36,
+        "previous": 31
+      }
+    }
+  },
   "meta": {
+    "vg": {
+      "url": "https://www.bvifsc.vg/sites/default/files/virgin_islands_2022_ml_risk_assessmentam.pdf",
+      "hash": "35b3b99d470288ce33ddc7ec5e42052c44deb25184793ee34862c3b2ce63f0fe",
+      "at": "2026-12-27T02:42:07.262Z",
+      "fingerprint": "35b3b99d470288ce33ddc7ec5e42052c44deb25184793ee34862c3b2ce63f0fe"
+    },
+    "bm": {
+      "url": "https://www.gov.bm/files/media-library/20260706/c0025656-2024-money-laundering-and-terrorist-financing-risk-assessment.pdf",
+      "hash": "2c98687d11e2c92bb1b37bd9b934a11b239e88fb85ad61bc1e3dde2992c4df89",
+      "at": "2026-12-27T02:42:07.428Z",
+      "fingerprint": "2c98687d11e2c92bb1b37bd9b934a11b239e88fb85ad61bc1e3dde2992c4df89"
+    },
+    "ky": {
+      "url": "https://www.cima.ky/upimages/commonfiles/2021NRA_1661449870.pdf",
+      "hash": "82d0c7fd9d02e391e2292ebb7a36530e259f6980ea812875be0f60217d65bce7",
+      "at": "2026-12-27T02:42:07.472Z",
+      "fingerprint": "82d0c7fd9d02e391e2292ebb7a36530e259f6980ea812875be0f60217d65bce7"
+    },
+    "je": {
+      "url": "https://www.gov.je/industry/finance/financialcrime/nationalriskassessments/Pages/index.aspx",
+      "hash": "7eafd1f3c970f31e09381318e0b8780cd6d40ea2d7f5e45e1c2bb53bdd81ab54",
+      "at": "2026-12-27T02:42:07.447Z",
+      "fingerprint": "be681fcd164ec4caf17bc003f9f99b7f5b76963e151563b869af937781e6bddd"
+    },
+    "gg": {
+      "url": "https://www.gfsc.gg/commission/financial-crime/national-risk-assessment",
+      "hash": "0a27ae6555292b57a1ea4d37529f957ac2dc55ac5ac6ee8af230e2ea45d337e0",
+      "at": "2026-12-27T02:42:07.588Z",
+      "fingerprint": "39ca5cb2c170146a50f005773a829fc852fa3cef7101565ce45a4e3fe9fae122"
+    },
+    "bs": {
+      "url": "https://scb.gov.bs/wp-content/uploads/2026/10/PUBLIC-Corporate-Services-Sector-Risk-Assessment-Report-f-v2.pdf",
+      "hash": "c408d77ada1016717b8fd40e3ba4aef1f9b5c2ef085bf320067486e233cfe17f",
+      "at": "2026-12-27T02:42:07.629Z",
+      "fingerprint": "c408d77ada1016717b8fd40e3ba4aef1f9b5c2ef085bf320067486e233cfe17f"
+    },
+    "estat": {
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/crim_off_cat?lang=en&unit=NR&sinceTimePeriod=2022",
+      "hash": "81d77b8e8e171f99d4475c59a5d488ce85162813b82bb299384f7ac26fdec55b",
+      "at": "2026-12-27T02:42:07.642Z",
+      "fingerprint": "bea7be9b0a4ff25f0488ddb12bf6af6041482a1ac99cde759b47794a1237e6f0"
+    },
     "nz": {
       "url": "https://www.police.govt.nz/advice-services/businesses-and-organisations/nz-financial-intelligence-unit-fiu/fiu-reports",
       "hash": "f9bb48cecafd508d41160f2c851838d891e9d42c84b2c7dc534b6b97a6fbe4eb",

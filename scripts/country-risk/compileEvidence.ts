@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { resolveCountry, getCountryByIso2 } from "../../src/data/countries.js";
 import { origins, type Origin } from "./evidenceOrigins.js";
+import { recordedCrime } from "./recordedCrime.js";
 
 const digest = (input: string | Buffer) => createHash("sha256").update(input).digest("hex");
 const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -267,6 +268,17 @@ export function compile(dir: string) {
   const mark = (id: Origin, value: unknown) => {
     meta[id].fingerprint = digest(JSON.stringify(value));
   };
+  for (const id of ["vg","bm","ky","bs"] as const) {
+    ensure(raw(id).startsWith("%PDF-") && data[id].length > 100000, "Missing assessment " + id);
+  }
+  for (const id of ["je","gg"] as const) {
+    const $ = load(raw(id));
+    const content = tidy($("h1,h2,p").text());
+    ensure(content.includes(id === "je" ? "Money Laundering (2023)" : "December 2023"), "Check assessment index " + id);
+    mark(id, [content, $("a[href]").toArray().map(a => $(a).attr("href")).filter(h => /NRA|assessment|\.pdf/i.test(h!))]);
+  }
+  const offences = recordedCrime(raw("estat"));
+  mark("estat", offences);
   const eu = euTable(raw("eu"));
   mark("eu", eu);
   const notice = tidy(load(raw("notice"))("main").text());
@@ -375,5 +387,5 @@ export function compile(dir: string) {
     TR: 944,
     IT: 918,
   };
-  return { meta, eu, fin, regimes, reviews, reports, toc, protocol, wci, wires, complaints };
+  return { meta, eu, fin, regimes, reviews, reports, toc, protocol, wci, wires, complaints, offences };
 }

@@ -9,6 +9,10 @@ function fields(s: Snapshot) {
   }
   for (const [key, codes] of Object.entries(s.regimes)) for (const iso of codes) m.set(key + ":" + iso, true);
   m.set("pa:PA", s.reports);
+  for (const [iso, values] of Object.entries(s.offences)) m.set("estat:" + iso, values);
+  for (const id of ["vg", "ky", "bm", "bs", "gg", "je"] as const) {
+    m.set(id + ":" + id.toUpperCase(), s.meta[id].fingerprint);
+  }
   return m;
 }
 export function compareEvidence(before: Snapshot, after: Snapshot) {

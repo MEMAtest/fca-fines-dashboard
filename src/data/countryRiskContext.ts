@@ -20,7 +20,7 @@ import {
 } from "./crimeExposure.js";
 import { COUNTRIES, getCountryByIso2, type Country } from "./countries.js";
 import { regulatoryEvidence, evidenceDate, type Citation } from "./countryEvidence.js";
-import { financialCrimeFacts } from "./financialCrimeFacts.js";
+import { financialCrimeFacts, policeReport } from "./financialCrimeFacts.js";
 import {
   beneficialOwnershipRegisterRisk,
   type BoRegisterEvidence,
@@ -264,20 +264,24 @@ export function buildCountryRiskContext(iso2: string): CountryRiskContextCountry
   if (!country) return null;
   const code = country.iso2.toUpperCase();
   const facts = financialCrimeFacts(code);
+  const recorded = policeReport(code);
+  const police = recorded?.citation;
+  const fraud = contextForFactor(code, "fraud-cybercrime");
+  const usePolice = fraud.availability === "unavailable" && recorded?.includesFraudOrCyber;
   return {
     schemaVersion: COUNTRY_RISK_CONTEXT_SCHEMA_VERSION,
     asOf: COUNTRY_RISK_CONTEXT_AS_OF,
     country: { iso2: country.iso2, iso3: country.iso3, name: country.name, region: country.region, subregion: country.subregion },
-    publications: [...regulatoryEvidence(code), ...(facts["fraud-cybercrime"]??[])],
+    publications: [...regulatoryEvidence(code), ...(police && !usePolice ? [police] : []), ...(facts["fraud-cybercrime"]??[])],
     factors: FACTORS.map((factor):CountryRiskContextEvidence => {
-      if(factor==="fraud-cybercrime")return contextForFactor(code,factor);
-      const item=facts[factor]?.[0];
+      if(factor==="fraud-cybercrime" && !usePolice) return fraud;
+      const item=factor==="fraud-cybercrime" ? police : facts[factor]?.[0];
       if(!item || !item.date) return contextForFactor(code,factor);
       return {
         factor,label:item.title,availability:"available",scored:false,
         value:{kind:"categorical",label:item.finding,raw:item.finding,direction:"descriptive"},
         source:{provider:item.provider,url:item.url,effectiveAt:item.date,retrievedAt:item.checked,
-          licence:item.id==="wci"?"CC BY 4.0":item.id==="eoir"?"OECD data terms · attribution required":null},
+          licence:item.id==="estat"?"Eurostat reuse policy · attribution required":item.id==="eoir"?"OECD data terms · attribution required":null},
         sourceCandidates:[...SOURCE_CANDIDATES[factor].filter(c=>c.url!==item.url),
           {provider:item.provider,url:item.url,licence:null,purpose:item.title,reviewStatus:"checked-in-snapshot"}],
         interpretation:item.title,limitation:item.limitation,

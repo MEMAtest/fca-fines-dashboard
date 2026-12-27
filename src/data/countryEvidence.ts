@@ -62,10 +62,37 @@ const assessments = {
   NZ: ["nz", "New Zealand Police FIU", "2024", "National risk assessment"],
   AU: ["australia", "AUSTRAC", "2024", "Money laundering"],
 } as const;
+// Cite the assessment period, not the upload date. Sector reports are
+// deliberately not presented as national assessments.
+const offshore = {
+  VG: ["vg", "BVI FSC and FIA", "2022", "Money laundering risk assessment",
+    "Section 1.5 identifies overseas fraud, corruption and tax evasion as key threats.",
+    "The assessment describes exposure to foreign proceeds, not a domestic fraud rate."],
+  KY: ["ky", "Cayman Islands Government", "2021", "National risk assessment",
+    "Paragraph 96 reports that fraud accounted for around 21.4% of suspicious activity reports received since 2015.",
+    "Historical reporting window in the March 2022 report. Suspicions are not proven offences."],
+  BM: ["bm", "Bermuda NAMLC", "2024", "Money laundering and terrorist financing",
+    "Chapter 6 rates fraud committed overseas as a high money laundering threat.",
+    "The November 2025 report describes the origin of criminal proceeds, not fraud by residents."],
+  JE: ["je", "Government of Jersey", "2023–2024", "National and sector assessments",
+    "See the 2023 money laundering assessment and 2024 review of virtual asset service providers.",
+    "The virtual asset review covers one sector, not every financial institution."],
+  GG: ["gg", "Guernsey Financial Services Commission", "2023", "National risk assessment",
+    "The second Bailiwick assessment covers money laundering, terrorist financing and proliferation financing.",
+    "The 2024 workshop materials discuss the December 2023 assessment."],
+  BS: ["bs", "Securities Commission of The Bahamas", "2025", "Corporate and trust services",
+    "The sector review covers risks in corporate and trust services during 2025.",
+    "This is a sector assessment, not a national rating."],
+} as const;
 export function regulatoryEvidence(input: string): Citation[] {
   const iso = input.toUpperCase();
   if (!getCountryByIso2(iso)) return [];
   const out: Citation[] = [];
+  const local = lookup<(typeof offshore)[keyof typeof offshore]>(offshore, iso);
+  if (local) {
+    const [id, provider, year, title, finding, limitation] = local;
+    out.push(ref(id, title, provider, finding, limitation, year));
+  }
   const inForce = lookup<string>(EU_HIGH_RISK_LIST, iso);
   if (inForce)
     out.push(

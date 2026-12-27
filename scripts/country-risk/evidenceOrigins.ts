@@ -1,6 +1,13 @@
 // Public, fixed resources only. No user-controlled requests. EOIR is the OECD's
 // embedded Global Forum dataset; check the publisher's version pointer too.
 export const origins = {
+  vg: "https://www.bvifsc.vg/sites/default/files/virgin_islands_2022_ml_risk_assessmentam.pdf",
+  bm: "https://www.gov.bm/files/media-library/20260706/c0025656-2024-money-laundering-and-terrorist-financing-risk-assessment.pdf",
+  ky: "https://www.cima.ky/upimages/commonfiles/2021NRA_1661449870.pdf",
+  je: "https://www.gov.je/industry/finance/financialcrime/nationalriskassessments/Pages/index.aspx",
+  gg: "https://www.gfsc.gg/commission/financial-crime/national-risk-assessment",
+  bs: "https://scb.gov.bs/wp-content/uploads/2026/10/PUBLIC-Corporate-Services-Sector-Risk-Assessment-Report-f-v2.pdf",
+  estat: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/crim_off_cat?lang=en&unit=NR&sinceTimePeriod=2022",
   nz: "https://www.police.govt.nz/advice-services/businesses-and-organisations/nz-financial-intelligence-unit-fiu/fiu-reports",
   canada: "https://www.canada.ca/en/department-finance/programs/financial-sector-policy/nira-neri/2025.html",
   australia:

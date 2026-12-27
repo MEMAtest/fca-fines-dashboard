@@ -269,7 +269,7 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
   for (const row of bundle.contextualEvidence.publications) {
     rows.push({
       section:"country-publication", key:row.id, status:"reference",scored:"false",
-      value:[row.title,row.date,row.finding,row.limitation,row.provider].filter(Boolean).join(" · "),
+      value:[row.title,row.id==="estat" ? null : row.date,row.finding,row.limitation,row.provider].filter(Boolean).join(" · "),
       effectiveAt:row.id==="eu" ? row.date ?? "" : "",
       retrievedAt:row.checked,sourceUrl:row.url,
     });

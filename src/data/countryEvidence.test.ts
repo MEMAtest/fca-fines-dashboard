@@ -2,6 +2,21 @@ import { it, expect } from "vitest";
 import { regulatoryEvidence } from "./countryEvidence.js";
 import data from "./countryEvidenceSnapshot.json" with { type: "json" };
 import { COUNTRIES } from "./countries.js";
+import { policeReport } from "./financialCrimeFacts.js";
+it("keeps geographically restricted rows out and treats missing data differently from zero", () => {
+  expect(Object.keys(data.offences)).toHaveLength(31);
+  for (const iso of ["GB","UKM","XK","UKC-L","EL","US"]) expect(policeReport(iso)).toBeNull();
+  expect(policeReport("GR")?.citation.finding).toContain("Fraud: 9,047");
+  expect(policeReport("CY")?.citation.finding).toContain("group: 0 (0 in 2023)");
+  expect(policeReport("CY")?.citation.finding).not.toContain("Money laundering:");
+  expect(policeReport("LI")?.citation.finding).toContain("Fraud: 213.");
+  expect(policeReport("DE")?.citation.finding).toContain("746,397 (757,658 in 2023)");
+});
+it("separates offshore source scope and reporting dates", () => {
+  expect(regulatoryEvidence("BS")[0].limitation).toContain("sector assessment");
+  expect(regulatoryEvidence("VG")[0]).toMatchObject({date:"2022",scored:false});
+  expect(regulatoryEvidence("KY")[0].limitation).toContain("not proven offences");
+});
 it("distinguishes in-force EU dates, pending changes and tax status", () => {
   expect(regulatoryEvidence("IQ").filter((r) => r.id === "eu")).toHaveLength(0);
   expect(regulatoryEvidence("IQ").find((r) => r.id === "notice")?.finding).toContain("addition");

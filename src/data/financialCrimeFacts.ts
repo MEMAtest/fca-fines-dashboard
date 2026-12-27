@@ -7,6 +7,29 @@ import {
 } from "./fatfAssessmentData.js";
 import type { CountryRiskContextFactor } from "./countryRiskContext.js";
 
+type PoliceCounts = Partial<Record<"fraud"|"cyber"|"laundering"|"group", {current:number;previous:number|null}>>;
+export function policeReport(iso: string): {citation: Citation; includesFraudOrCyber: boolean} | null {
+  const counts = lookup<PoliceCounts>(snapshot.offences, iso);
+  if (!counts) return null;
+  const labels = {
+    fraud: "Fraud", cyber: "Offences against computer systems",
+    laundering: "Money laundering", group: "Participation in an organised criminal group",
+  };
+  const lines = (Object.keys(labels) as (keyof typeof labels)[]).flatMap(key => {
+    const n = counts[key];
+    if (!n) return [];
+    const prior = n.previous === null ? "" : " (" + n.previous.toLocaleString("en-GB") + " in 2023)";
+    return [labels[key] + ": " + n.current.toLocaleString("en-GB") + prior + "."];
+  });
+  const citation: Citation = {
+    id: "estat", title: "Police-recorded offences", provider: "Eurostat · CRIM_OFF_CAT",
+    url: "https://doi.org/10.2908/CRIM_OFF_CAT", checked: snapshot.meta.estat.at.slice(0,10),
+    date: "2024", scored: false, finding: "2024 · " + lines.join(" "),
+    limitation: "Offences recorded by police, not convictions. Reporting practices differ. RegActions selected these figures; Eurostat is not responsible for this presentation.",
+  };
+  return {citation, includesFraudOrCyber: !!(counts.fraud || counts.cyber)};
+}
+
 export function financialCrimeFacts(code: string): Partial<Record<CountryRiskContextFactor, Citation[]>> {
   const out: Partial<Record<CountryRiskContextFactor, Citation[]>> = {};
   const iso = code.toUpperCase();

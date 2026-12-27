@@ -29,6 +29,7 @@ function ContextCard({ item }: { item: CountryRiskContextEvidence }) {
         {item.source && (
           <a href={item.source.url} target="_blank" rel="noopener noreferrer">
             {item.source.provider} · {item.source.effectiveAt}
+            {item.source.retrievedAt && " · Accessed " + item.source.retrievedAt.slice(0, 10)}
           </a>
         )}
         <CountryRiskEvidencePopover
