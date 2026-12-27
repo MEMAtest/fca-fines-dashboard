@@ -156,7 +156,7 @@ export function CountryChanges() {
         </div>
         <h1 className="cx-chg__title">What changed in country risk</h1>
         <p className="cx-chg__lead">
-          Track FATF, sanctions, EU tax and anti-money laundering updates alongside score changes. Announcement dates can differ from legal start dates.
+          Track FATF, sanctions, EU tax and anti-money laundering updates alongside changes to our scoring. Announcement dates can differ from legal start dates.
         </p>
         <div className="cx-chg__meta">
           {latestDate && (

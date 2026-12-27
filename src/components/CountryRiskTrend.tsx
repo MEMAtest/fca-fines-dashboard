@@ -14,12 +14,14 @@ interface Props {
   source: "persisted" | "weekly-snapshots" | "baseline";
   publishedScore: number | null;
   statusExplanation: string;
+  /** Set when our own rule, not the country, moved the score. */
+  ruleChange?: { date: string; before: number; after: number } | null;
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const signed = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)}`;
 
-export function CountryRiskTrend({ scoreAvailable, history, source, publishedScore, statusExplanation }: Props) {
+export function CountryRiskTrend({ scoreAvailable, history, source, publishedScore, statusExplanation, ruleChange }: Props) {
   const latest = history[history.length - 1];
   const previous = history[history.length - 2];
   const first = history[0];
@@ -82,6 +84,11 @@ export function CountryRiskTrend({ scoreAvailable, history, source, publishedSco
           </div>
         </>
       )}
+      {ruleChange && (
+        <p className="cx-card__note" data-testid="trend-rule-change">
+          <strong>Our rule changed on {formatDate(ruleChange.date)}.</strong> That moved this score from {ruleChange.before.toFixed(1)} to {ruleChange.after.toFixed(1)}; the country itself did not change that day.
+        </p>
+      )}
       <p className="cx-card__note">
         {scoreAvailable && first
           ? source === "weekly-snapshots"
@@ -95,9 +102,9 @@ export function CountryRiskTrend({ scoreAvailable, history, source, publishedSco
           <summary>Why this changed</summary>
           <p className="cx-card__note">
             {runChange === null
-              ? "The current score is calculated from the v3.1 underlying-risk pillars; sanctions and FATF status are shown as legal treatment overlays, except for the labelled FATF listing status used where no mutual evaluation exists."
+              ? "The current score is calculated from the v3 underlying-risk pillars; sanctions and FATF status are shown separately, except for the labelled FATF listing status used where no mutual evaluation exists and the minimum score for countries on the EU high-risk list."
               : source === "weekly-snapshots"
-                ? `Between the last two snapshots the score moved by ${signed(runChange)}; listing changes (FATF, sanctions) are dated on the changes page.`
+                ? `Between the last two snapshots the score moved by ${signed(runChange)}; listing changes (FATF, sanctions) and changes to our scoring rules are dated on the changes page.`
                 : `The latest persisted source run moved the score by ${signed(runChange)}; the exact current arithmetic is shown above.`}
           </p>
         </details>

@@ -94,6 +94,10 @@ export interface DecisionInput {
     score: number | null;
     band: RiskBand | null;
     status: CountryRiskPublicationStatus;
+    /** Pillar total before any minimum; contributions add up to this, not to a raised score. */
+    underlyingScore?: number | null;
+    /** "Raised from 4.6 to our 7.0 minimum because …", or null. */
+    minimumNote?: string | null;
   };
   /** False when no current v3 evidence is available at all. */
   scoreAvailable: boolean;
@@ -278,7 +282,7 @@ function verdict(input: DecisionInput): { headline: string; paragraph: string } 
     // Not `label.toLowerCase()`: that renders "AML/CFT effectiveness" as
     // "aml/cft effectiveness". DOMAIN_NOUN carries the running-prose form with
     // its acronyms intact.
-    ? `${DOMAIN_NOUN[top.key] ?? top.label.toLowerCase()}, contributing ${(top.contribution as number).toFixed(1)} of ${input.riskResult.score.toFixed(1)} points`
+    ? `${DOMAIN_NOUN[top.key] ?? top.label.toLowerCase()}, contributing ${(top.contribution as number).toFixed(1)} of ${(input.riskResult.underlyingScore ?? input.riskResult.score).toFixed(1)} points`
     : "the available scored pillars";
   const fatfPhrase = input.fatf
     ? input.fatf.listing === "call-for-action"
@@ -295,7 +299,7 @@ function verdict(input: DecisionInput): { headline: string; paragraph: string } 
   const statusClause = input.riskResult.status === "provisional"
     ? " Some information is unavailable, so the available parts are rebalanced and the country will not be labelled Low risk while information is missing."
     : "";
-  const paragraph = `${input.name}'s country risk score is ${input.riskResult.score.toFixed(1)}/10, placing it in the ${bandLower}-risk band.${statusClause} The principal score driver is ${driverPhrase}. Separately, the treatment overlays show that ${input.name} is ${fatfPhrase}, and that ${sancClause}.${scrutiny}`;
+  const paragraph = `${input.name}'s country risk score is ${input.riskResult.score.toFixed(1)}/10, placing it in the ${bandLower}-risk band.${input.riskResult.minimumNote ? ` ${input.riskResult.minimumNote}` : ""}${statusClause} The principal score driver is ${driverPhrase}. Separately, the treatment overlays show that ${input.name} is ${fatfPhrase}, and that ${sancClause}.${scrutiny}`;
   return { headline, paragraph };
 }
 

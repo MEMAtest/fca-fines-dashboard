@@ -15,6 +15,33 @@ import {
 export const CURRENT_COUNTRY_RISK_METHODOLOGY = "v3" as const;
 export const CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION = COUNTRY_RISK_V3_METHODOLOGY_VERSION;
 
+/**
+ * Versions whose recorded scores can be compared with today's. v3.2 kept every
+ * weight and only added minimum scores, so v3.1 history still stands for every
+ * country except the ones named in SCORE_RULE_CHANGE.
+ */
+export const COMPARABLE_METHODOLOGY_VERSIONS: readonly string[] = ["3.1.0", CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION];
+
+/** The countries whose published score moved because our rule changed, not because they did. */
+export const SCORE_RULE_CHANGE = {
+  version: "3.2.0",
+  date: "2026-12-27",
+  moved: [
+    { iso2: "RU", before: 4.6, after: 7, reason: "on the EU high-risk list and under broad US, UK and EU sanctions" },
+    { iso2: "MC", before: 4.7, after: 5, reason: "on the EU high-risk list" },
+  ],
+} as const;
+
+export function scoreRuleChangeFor(iso2: string): { date: string; before: number; after: number } | null {
+  const moved = SCORE_RULE_CHANGE.moved.find((item) => item.iso2 === iso2);
+  return moved ? { date: SCORE_RULE_CHANGE.date, before: moved.before, after: moved.after } : null;
+}
+
+/** True when a move between two recorded versions is our rule change for this country. */
+export function isScoreRuleChange(iso2: string, fromVersion: string | undefined, toVersion: string | undefined): boolean {
+  return fromVersion !== toVersion && SCORE_RULE_CHANGE.moved.some((item) => item.iso2 === iso2);
+}
+
 export type CountryRiskMethodology = "v2" | "v3";
 export type CountryRiskCurrentResult = CountryRiskV3Result;
 
@@ -45,10 +72,10 @@ export function resolveCountryRiskMethodology(value: string | null | undefined):
   if (!value || value === "current" || value === "latest" || value === "v3" || value === COUNTRY_RISK_V3_METHODOLOGY_VERSION) return "v3";
   // v3.0.0 was the pre-release label used while the same v3 formula was being
   // finalised. Keep it as an explicit compatibility alias so saved links and
-  // API clients do not fail after the v3.1 metadata/assurance release. It is
-  // served by the current v3.1 result and is never presented as a frozen
+  // API clients do not fail after a v3 minor release (3.1.0 likewise). It is
+  // served by the current v3 result and is never presented as a frozen
   // historical score-run.
-  if (value === "3.0.0") return "v3";
+  if (value === "3.0.0" || value === "3.1.0") return "v3";
   if (value === "v2" || value === COUNTRY_RISK_V2_METHODOLOGY_VERSION) return "v2";
   throw new Error(`Unsupported country-risk methodology: ${value}`);
 }

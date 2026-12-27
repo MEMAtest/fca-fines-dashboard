@@ -56,7 +56,7 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
   // CSV/JSON retain machine fields. The PDF uses the same evidence in plain language.
   const rows = countryRiskEvidenceRows(bundle).filter(row => {
     if(row.section==="overlay" && row.key==="fatf")return false; // already shown in the FATF callout
-    if(row.section==="fatf-action" || row.section==="score" && row.key!=="sensitivity")return false;
+    if(row.section==="fatf-action" || row.section==="score" && !["sensitivity","minimum-score"].includes(row.key))return false;
     return true;
   }).map(row=>{
     const programme=bundle.v3?.overlays.sanctions;
@@ -124,7 +124,7 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
         ))}
         <View style={styles.section}>
           <Text style={styles.heading} minPresenceAhead={54}>HOW TO USE THIS REPORT</Text>
-          <Text>Contextual signals and sanctions overlays do not change the underlying score. Missing evidence is not treated as zero risk.</Text>
+          <Text>Additional research does not add points. {bundle.v3 ? "The EU high-risk list can set a minimum score under v3.2." : ""} Missing evidence is not treated as zero risk.</Text>
           <Text>{bundle.assurance.disclaimer}</Text>
           <Text style={styles.source}>External sanctions review: {bundle.assurance.externalSanctionsValidation?.replaceAll("-", " ") ?? "not recorded"}</Text>
         </View>

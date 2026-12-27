@@ -1,5 +1,6 @@
 import type { CountryRiskV3Result } from "./countryRiskV3.js";
 import { COUNTRY_RISK_V3_PILLAR_LABELS } from "./countryRiskV3.js";
+import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
 
 export { COUNTRY_RISK_V3_PILLAR_LABELS };
 
@@ -87,6 +88,8 @@ export interface CountryRiskV3PublicExplanation {
   beneficialOwnershipNote: string;
   missingInformation: string[];
   calculation: CountryRiskV3Calculation | null;
+  /** Why a minimum set the score, or null when it did not. */
+  minimumNote: string | null;
 }
 
 /**
@@ -101,7 +104,10 @@ export interface CountryRiskV3PublicExplanation {
  */
 export interface CountryRiskV3Calculation {
   rows: Array<{ key: string; label: string; score: number; weightPct: number; contribution: number }>;
+  /** What the rows add up to. */
   total: number;
+  /** Present only when a minimum raised the published score above that total. */
+  minimum: { value: number; reason: string } | null;
 }
 
 export function buildCountryRiskV3PublicExplanation(result: CountryRiskV3Result): CountryRiskV3PublicExplanation {
@@ -134,6 +140,7 @@ export function buildCountryRiskV3PublicExplanation(result: CountryRiskV3Result)
     beneficialOwnershipNote: result.beneficialOwnership.note,
     missingInformation: result.limitingReasons,
     calculation: buildCountryRiskV3Calculation(result, keys),
+    minimumNote: minimumScoreSentence(result),
   };
 }
 
@@ -153,7 +160,11 @@ function buildCountryRiskV3Calculation(
       contribution: pillar.contribution as number,
     }));
   if (rows.length === 0) return null;
-  return { rows, total: result.score };
+  return {
+    rows,
+    total: result.underlyingScore ?? result.score,
+    minimum: result.minimumScore?.applied ? { value: result.minimumScore.value, reason: result.minimumScore.reason } : null,
+  };
 }
 
 /** Pillars that are part of the public v3 explanation contract. The ICRG

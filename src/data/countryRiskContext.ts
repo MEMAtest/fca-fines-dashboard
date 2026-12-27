@@ -9,6 +9,15 @@
  * Treaty participation and control grades describe commitments, not prevalence.
  */
 
+import {
+  CRIME_EXPOSURE_CHECKED_AT,
+  CRIME_EXPOSURE_LIMITS,
+  CRIME_EXPOSURE_RULE,
+  FBI_SOURCE_URL,
+  getCrimeExposure,
+  WCI_SOURCE_URL,
+  WCI_SURVEY_YEAR,
+} from "./crimeExposure.js";
 import { COUNTRIES, getCountryByIso2, type Country } from "./countries.js";
 import { regulatoryEvidence, evidenceDate, type Citation } from "./countryEvidence.js";
 import { financialCrimeFacts } from "./financialCrimeFacts.js";
@@ -104,8 +113,8 @@ const FACTOR_META: Record<CountryRiskContextFactor, { label: string; interpretat
   },
   "fraud-cybercrime": {
     label: "Fraud and cybercrime",
-    interpretation: "Threat-context evidence is reserved for a reviewed, country-comparable official dataset.",
-    limitation: "No reviewed country-level fraud or cybercrime dataset is currently checked in; no risk value is inferred.",
+    interpretation: CRIME_EXPOSURE_RULE,
+    limitation: CRIME_EXPOSURE_LIMITS,
   },
   "terrorism-proliferation": {
     label: "Terrorism and proliferation financing",
@@ -141,7 +150,7 @@ const FACTOR_META: Record<CountryRiskContextFactor, { label: string; interpretat
 
 const SOURCE_CANDIDATES: Record<CountryRiskContextFactor, CountryRiskContextSourceCandidate[]> = {
   "organised-crime": [{ provider: "United Nations Office on Drugs and Crime", url: "https://dataunodc.un.org/", licence: null, purpose: "Official administrative data on crime and illicit flows; prevalence must not be inferred from detection counts.", reviewStatus: "candidate-not-ingested" }],
-  "fraud-cybercrime": [{ provider: "International Telecommunication Union", url: "https://www.itu.int/en/ITU-D/Cybersecurity/Pages/global-cybersecurity-index.aspx", licence: null, purpose: "Official cyber-capacity context; tiers are not a fraud-loss or country-risk score.", reviewStatus: "candidate-not-ingested" }],
+  "fraud-cybercrime": [{ provider: "World Cybercrime Index (Bruce and others, PLOS ONE 2024)", url: WCI_SOURCE_URL, licence: "CC BY 4.0", purpose: "Expert survey of where cybercrime is based.", reviewStatus: "checked-in-snapshot" }, { provider: "FBI Internet Crime Complaint Center", url: FBI_SOURCE_URL, licence: null, purpose: "Top ten overseas destinations of fraudulent wire payments reported in 2025.", reviewStatus: "checked-in-snapshot" }, { provider: "International Telecommunication Union", url: "https://www.itu.int/en/ITU-D/Cybersecurity/Pages/global-cybersecurity-index.aspx", licence: null, purpose: "Official cyber-capacity context; tiers are not a fraud-loss or country-risk score.", reviewStatus: "candidate-not-ingested" }],
   "terrorism-proliferation": [{ provider: "Financial Action Task Force", url: "https://www.fatf-gafi.org/en/publications/mutualevaluations.html", licence: null, purpose: "Official mutual-evaluation methodology and ML/TF/PF assessment context; listing status remains a separate overlay.", reviewStatus: "candidate-not-ingested" }],
   trafficking: [{ provider: "United Nations Office on Drugs and Crime", url: "https://dataunodc.un.org/", licence: null, purpose: "Official detected/reported trafficking records; detection capacity means absence is not prevalence.", reviewStatus: "candidate-not-ingested" }],
   "financial-secrecy-offshore": [{ provider: "OECD Global Forum on Transparency and Exchange of Information for Tax Purposes", url: "https://www.oecd.org/tax/transparency/", licence: null, purpose: "Official tax-transparency peer-review context; not a universal financial-secrecy score.", reviewStatus: "candidate-not-ingested" }],
@@ -188,6 +197,23 @@ function contextForFactor(iso2: string, factor: CountryRiskContextFactor): Count
       scored: false,
       value: { kind: "categorical", label: listed ? "EU Annex I listed" : EU_TAX_COMMITMENTS.has(iso2) ? "EU Annex II · commitments outstanding, not listed in Annex I" : "Not listed in EU Annex I", raw: listed ? "listed" : EU_TAX_COMMITMENTS.has(iso2) ? "commitments" : "not-listed", direction: "descriptive" },
       source: { provider: "Council of the European Union", url: EU_TAX_LIST_SOURCE_URL, licence: null, effectiveAt: EU_TAX_LIST_REVIEWED, retrievedAt: EU_TAX_LIST_RETRIEVED },
+      sourceCandidates: SOURCE_CANDIDATES[factor],
+      interpretation: meta.interpretation,
+      limitation: meta.limitation,
+    };
+  }
+  if (factor === "fraud-cybercrime") {
+    const exposure = getCrimeExposure(iso2);
+    if (exposure.level === "not-rated") {
+      return { ...unavailable(factor), limitation: [exposure.basis, ...exposure.facts.map((fact) => `${fact}.`)].join(" ") };
+    }
+    return {
+      factor,
+      label: meta.label,
+      availability: "available",
+      scored: false,
+      value: { kind: "categorical", label: `${exposure.label} crime exposure: ${exposure.facts.join("; ")}`, raw: exposure.level, direction: "descriptive" },
+      source: { provider: exposure.facts.some((fact) => fact.includes("FBI")) ? "World Cybercrime Index (Bruce and others, PLOS ONE 2024); FBI Internet Crime Report 2025" : "World Cybercrime Index (Bruce and others, PLOS ONE 2024)", url: WCI_SOURCE_URL, licence: "CC BY 4.0 (World Cybercrime Index)", effectiveAt: String(WCI_SURVEY_YEAR), retrievedAt: CRIME_EXPOSURE_CHECKED_AT },
       sourceCandidates: SOURCE_CANDIDATES[factor],
       interpretation: meta.interpretation,
       limitation: meta.limitation,
@@ -242,8 +268,9 @@ export function buildCountryRiskContext(iso2: string): CountryRiskContextCountry
     schemaVersion: COUNTRY_RISK_CONTEXT_SCHEMA_VERSION,
     asOf: COUNTRY_RISK_CONTEXT_AS_OF,
     country: { iso2: country.iso2, iso3: country.iso3, name: country.name, region: country.region, subregion: country.subregion },
-    publications: [...regulatoryEvidence(code), ...Object.values(facts).flatMap(rows=>rows.slice(1))],
+    publications: [...regulatoryEvidence(code), ...(facts["fraud-cybercrime"]??[])],
     factors: FACTORS.map((factor):CountryRiskContextEvidence => {
+      if(factor==="fraud-cybercrime")return contextForFactor(code,factor);
       const item=facts[factor]?.[0];
       if(!item || !item.date) return contextForFactor(code,factor);
       return {

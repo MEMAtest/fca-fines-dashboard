@@ -1,3 +1,4 @@
+import { EU_HIGH_RISK_PENDING, EU_HIGH_RISK_LIST } from "./euHighRiskList.js";
 import snapshot from "./countryEvidenceSnapshot.json" with { type: "json" };
 import { getCountryByIso2 } from "./countries.js";
 
@@ -15,9 +16,9 @@ export type Citation = {
 };
 
 export const amendment = {
-  date: "2026-12-07",
-  additions: ["IQ", "KW", "PG"],
-  removals: ["DZ", "CI", "CD", "MC", "NA"],
+  date: EU_HIGH_RISK_PENDING.adoptedAt,
+  additions: Array.from<string>(EU_HIGH_RISK_PENDING.added),
+  removals: Array.from<string>(EU_HIGH_RISK_PENDING.removed),
   source: snapshot.meta.notice.url,
 };
 export const programmeNames = { ca: "Canada", au: "Australia", ch: "Switzerland", jp: "Japan" };
@@ -65,7 +66,7 @@ export function regulatoryEvidence(input: string): Citation[] {
   const iso = input.toUpperCase();
   if (!getCountryByIso2(iso)) return [];
   const out: Citation[] = [];
-  const inForce = lookup<string>(snapshot.eu, iso);
+  const inForce = lookup<string>(EU_HIGH_RISK_LIST, iso);
   if (inForce)
     out.push(
       ref(

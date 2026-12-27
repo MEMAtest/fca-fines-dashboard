@@ -436,6 +436,8 @@ export function buildVerdict(a: CompareSide, b: CompareSide): string {
  * sanctions remain separate treatment overlays in the comparison rows/copy.
  */
 function topDriver(hi: CountryView, lo: CountryView): string | undefined {
+  const minimum = hi.riskV3.minimumScore;
+  if (minimum?.applied) return `a ${minimum.value.toFixed(1)} minimum score, because ${hi.country.name} is ${minimum.reason}`;
   const labels = {
     effectiveness: "AML/CFT effectiveness",
     safeguards: "technical compliance",
@@ -464,7 +466,7 @@ function topDriver(hi: CountryView, lo: CountryView): string | undefined {
 }
 
 /**
- * The score leaves out FATF listing and sanctions. When the lower-scoring country
+ * Beyond any minimum, the score leaves out FATF listing and sanctions. When the lower-scoring country
  * carries the heavier legal status, a bare "higher risk" would mislead (Eritrea
  * scores above Iran; Algeria above Cuba), so that status is always named.
  */
@@ -472,6 +474,8 @@ function legalStatusCaveat(hi: CompareSide, lo: CompareSide): string {
   const facts: string[] = [];
   if (fatfSeverity(lo.view) > fatfSeverity(hi.view)) facts.push(`on the FATF ${fatfSeverity(lo.view) === 2 ? "black" : "grey"} list`);
   if (sanctionsSeverity(lo.view) > sanctionsSeverity(hi.view)) facts.push(`under ${lo.view.sanctionsTier} sanctions`);
+  const minimum = lo.view.riskV3.minimumScore;
+  if (facts.length && minimum?.applied) return ` But ${lo.country.name} is ${facts.join(" and ")}, which the score counts only as a ${minimum.value.toFixed(1)} minimum.`;
   return facts.length ? ` But ${lo.country.name} is ${facts.join(" and ")}, which the score does not count.` : "";
 }
 

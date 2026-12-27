@@ -148,6 +148,19 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       retrievedAt: bundle.exportedAt,
       sourceUrl: "https://regactions.com/countries/methodology",
     };
+    if (bundle.v3.minimumScore) {
+      const minimum = bundle.v3.minimumScore;
+      rows.push({
+        section: "score",
+        key: "minimum-score",
+        value: `${minimum.value.toFixed(1)}/10 minimum (${minimum.reason}); score before the minimum ${valueText(bundle.v3.underlyingScore)}/10`,
+        status: minimum.applied ? "applied" : "already-met",
+        scored: "true",
+        effectiveAt: bundle.v3.asOf,
+        retrievedAt: minimum.checkedAt,
+        sourceUrl: minimum.sourceUrl,
+      });
+    }
     rows.push({
       section: "score",
       key: "result-kind",

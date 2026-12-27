@@ -2082,6 +2082,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
           "Monaco was removed from the FATF list of jurisdictions under increased monitoring at the October 2026 plenary, after completing its action plan and passing the on-site visit.",
           "The underlying governance picture is strong: corruption is strong, rule of law and institutions is strong, and political stability strong.",
           "No CPI data is available for Monaco, so the corruption picture relies on WGI domain scores alone.",
+          "Monaco is still on the EU high-risk list, which sets a minimum country risk score of 5.0. In December 2026 the European Commission adopted its removal, which is not yet in force.",
           "There are no sanctions in place and no tracked enforcement actions."
       ],
       "analysis": "Monaco's profile rests on an otherwise strong governance picture, itself among the strongest in the dataset, now that it has been removed from FATF increased monitoring (October 2026 plenary). The governance domains are uniformly strong: political stability is strong (the joint lowest risk), rule of law and institutions is strong, and voice and accountability is strong. Corruption is the weakest governance domain but still reflects a well-functioning public sector. No sanctions apply, and no enforcement actions are tracked.",
@@ -2813,6 +2814,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
       "Sectoral sanctions imposed by OFAC, the EU, and the UK across finance, energy, and defence sectors are the defining feature of Russia's counterparty risk profile.",
       "Corruption shows a severe risk rating and voice and accountability is elevated, both reflecting severely degraded governance fundamentals.",
       "The CPI reading places Russia among the most corrupt countries in the world by perception.",
+      "Russia has been on the EU high-risk list since 29 January 2026. With broad US, UK and EU sanctions as well, that sets a minimum country risk score of 7.0.",
       "Russia is not currently on the FATF grey or black list, but its governance and sanctions profile presents extreme compliance risk for counterpart firms."
     ],
     "analysis": "Russia's profile combines a severely weak governance picture with a broad sectoral sanctions regime. The weakest governance domains are corruption (35% weight) and voice and accountability (10% weight), both in the severely elevated range. Rule of law and institutions (40% weight) and political stability (15% weight) similarly reflect a deeply compromised institutional environment. Russia sits below the global median on the World Bank governance indicators. The CPI reading independently corroborates the picture. Sectoral sanctions are in place from three major jurisdictions: OFAC's Russian Harmful Foreign Activities programme, EU restrictive measures, and UK Russia (Sanctions) Regulations. Russia is not on the FATF grey or black list, but that does not diminish the material compliance burden arising from its governance and sanctions profile.",

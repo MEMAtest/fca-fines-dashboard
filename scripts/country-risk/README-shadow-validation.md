@@ -1,7 +1,7 @@
 # Offline country-risk shadow validation
 
-`review-model-shadow.ts` compares a v3.1.0 snapshot with one isolated
-beneficial-ownership-register uncertainty rule. It does not change the v3.1
+`review-model-shadow.ts` compares a v3.2.0 snapshot with one isolated
+beneficial-ownership-register uncertainty rule. It does not change the v3.2
 headline weights, scores, bands, sensitivity, source snapshots, or live
 publication model. For `none-identified` and `unrecorded` registers it withholds
 register-access risk; a fully rated FATF IO5/R24/R25 breakout falls back to its
@@ -16,7 +16,7 @@ node --import tsx/esm scripts/country-risk/review-model-shadow.ts \
 ```
 
 The default output is a date-stamped file under `/tmp`; an existing file is
-never overwritten. The report preserves each country's existing v3.1
+never overwritten. The report preserves each country's existing v3.2
 sensitivity metadata and states its coverage, complete/provisional/proxy
 counts, near-threshold count, changed breakouts, newly unavailable breakouts,
 and unchanged headline count. Provisional composites and governance-only
@@ -32,4 +32,4 @@ vintage are joined or counted as peers. Peer descriptions are descriptive
 matched-vintage context, never a validated regional ranking. The operator does
 not fetch benchmark data or infer commercial rights from public availability.
 It does not acquire additional Basel or WGI data or reset source freshness; the
-existing v3.1 inputs are reused unchanged.
+existing v3.2 inputs are reused unchanged.

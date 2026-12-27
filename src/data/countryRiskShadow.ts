@@ -1,3 +1,4 @@
+import { COUNTRY_RISK_V3_METHODOLOGY_VERSION } from "./countryRiskV3.js";
 import type { CountryRiskV3Result, BeneficialOwnershipEvidence } from "./countryRiskV3.js";
 
 export const COUNTRY_RISK_SHADOW_VERSION = "bo-register-unknown-v1" as const;
@@ -154,7 +155,7 @@ export function buildCountryRiskShadowReport(args: {
   const rows = args.countries.map(({ iso2: rawIso2, country, result, region }) => {
     const iso2 = rawIso2.toUpperCase();
     if (!/^[A-Z]{2}$/.test(iso2) || !country.trim() || seen.has(iso2)) throw new Error(`Invalid or duplicate country row: ${rawIso2}`);
-    if (result.iso2 !== iso2 || result.methodologyVersion !== "3.1.0") throw new Error(`Country ${iso2} does not match the current v3.1 result contract`);
+    if (result.iso2 !== iso2 || result.methodologyVersion !== COUNTRY_RISK_V3_METHODOLOGY_VERSION) throw new Error(`Country ${iso2} does not match the current v3.2 result contract`);
     seen.add(iso2);
     const bo = shadowBeneficialOwnership(result);
     const benchmarkObservation = args.benchmark?.observations.find((item) => item.iso2 === iso2 && item.vintage === args.benchmark?.metadata.vintage);
@@ -213,11 +214,11 @@ export function buildCountryRiskShadowReport(args: {
     asOf: args.asOf.toISOString().slice(0, 10),
     mode: "offline-shadow-only" as const,
     methodology: {
-      baseline: "Country Risk v3.1.0",
+      baseline: `Country Risk v${COUNTRY_RISK_V3_METHODOLOGY_VERSION}`,
       candidate: COUNTRY_RISK_SHADOW_VERSION,
       headlineWeightsChanged: false,
       headlineScoresChanged: false,
-      sensitivitySource: "existing v3.1 sensitivity metadata; not recomputed",
+      sensitivitySource: "existing v3.2 sensitivity metadata; not recomputed",
     },
     benchmark: args.benchmark ? {
       metadata: args.benchmark.metadata,
@@ -248,12 +249,12 @@ export function buildCountryRiskShadowReport(args: {
       benchmarkRegionalPeerLinks: rows.reduce((count, row) => count + (row.benchmark?.sameRegionBenchmarkRows ?? 0), 0),
     },
     limitations: [
-      "Offline shadow output only: v3.1 headline weights, scores, bands, status, and source snapshots are not changed.",
+      "Offline shadow output only: v3.2 headline weights, scores, bands, status, and source snapshots are not changed.",
       "The candidate treats none-identified and unrecorded register access as unknown; this is not a finding that a register does not exist or is inaccessible.",
       "Where all FATF IO5, Recommendation 24 and Recommendation 25 ratings exist, the FATF-only breakout is retained; otherwise the candidate score is unavailable rather than assigning a register-risk default.",
       "Provisional composites and indicative governance proxies are labelled separately and are not assumed to be comparable to complete composites.",
       "Regional peers are not inferred from country geography. Any optional peer labels come only from an explicitly licensed, rights-confirmed, matched-vintage manual benchmark and are descriptive, not a validated ranking.",
-      "No additional Basel or WGI data was scraped, acquired, imported, purchased, refreshed, or used to reset source freshness; the existing v3.1 input snapshot was reused unchanged.",
+      "No additional Basel or WGI data was scraped, acquired, imported, purchased, refreshed, or used to reset source freshness; the existing v3.2 input snapshot was reused unchanged.",
     ],
     rows,
   };

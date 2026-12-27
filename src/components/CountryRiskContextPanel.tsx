@@ -71,8 +71,7 @@ export function CountryRiskContextPanel({ context }: { context: CountryRiskConte
             {context.country.name} · What to check
           </h2>
           <p className="cx-context__intro">
-            Use these sources alongside the score. They add no extra points and do not replace customer
-            screening.
+            The EU high-risk list can set a minimum score. The additional research here does not add points or replace customer screening.
           </p>
         </div>
         <span className="cx-context__badge">

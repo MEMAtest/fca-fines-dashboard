@@ -160,7 +160,14 @@ export function countryRiskSourcesForMethodology(
   const sources = countryRiskSourcesAsOf(asOf);
   if (methodology === "v2") return sources;
   return sources.map((source) => {
-    if (source.id !== "fatf-lists" && source.id !== "sanctions-regimes") return source;
+    if (source.id === "sanctions-regimes") {
+      return {
+        ...source,
+        scored: false,
+        note: `${source.note} In v3 sanctions are shown separately and are not a scored pillar. They matter to the number in one case: a country on the EU high-risk list that is also under broad US, UK and EU sanctions has a minimum score of 7.0.`,
+      };
+    }
+    if (source.id !== "fatf-lists") return source;
     return {
       ...source,
       scored: false,

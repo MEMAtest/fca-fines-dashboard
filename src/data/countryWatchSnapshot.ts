@@ -8,7 +8,11 @@ import type { Country } from "./countries.js";
 import { buildCountryView } from "./countryView.js";
 import { buildSanctionsStatement, sanctionsCheckedDate } from "./countrySanctionsStatement.js";
 import { isEuTaxListed } from "./euTaxList.js";
-import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
+import {
+  COMPARABLE_METHODOLOGY_VERSIONS,
+  CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
+  isScoreRuleChange,
+} from "./countryRiskMethodology.js";
 
 export interface CountrySnapshot {
   fatf: string;
@@ -46,7 +50,13 @@ export function countrySnapshot(country: Country): CountrySnapshot {
 
 const sentence = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
-export function snapshotChanges(country: string, before: CountrySnapshot, after: CountrySnapshot): CountryChange[] {
+/** Scores can be compared within one method, or across versions that kept the same weights. */
+const sameMethod = (before: CountrySnapshot, after: CountrySnapshot) => before.methodology === after.methodology
+  || [before.methodology, after.methodology].every((version) => COMPARABLE_METHODOLOGY_VERSIONS.includes(version));
+
+export function snapshotChanges(country: string, before: CountrySnapshot, after: CountrySnapshot, iso2 = ""): CountryChange[] {
+  // Say so when it was our scoring rule that moved, not the country.
+  const ours = isScoreRuleChange(iso2, before.methodology, after.methodology) ? " (we changed our scoring rule)" : "";
   const changes: CountryChange[] = [];
   const text = (what: string, from: string | null, to: string | null) => {
     if (from !== null && to !== null && from !== to) changes.push({ country, what, before: sentence(from), after: sentence(to) });
@@ -55,19 +65,19 @@ export function snapshotChanges(country: string, before: CountrySnapshot, after:
   if (before.sanctionsKey !== after.sanctionsKey) text("Sanctions", before.sanctions, after.sanctions);
   text("EU tax list", before.euTaxList, after.euTaxList);
   // The advice is worked out from the sanctions check, so a gap there is not advice changing.
-  if (after.sanctions !== null && before.sanctions !== null) text("Recommended due diligence", before.dueDiligence, after.dueDiligence);
+  if (after.sanctions !== null && before.sanctions !== null) text(`Recommended due diligence${ours}`, before.dueDiligence, after.dueDiligence);
   // A new scoring method moves every country at once; that is our change, not theirs.
-  if (before.methodology === after.methodology && before.score !== after.score) {
+  if (sameMethod(before, after) && before.score !== after.score) {
     const moved = before.score === null || after.score === null || Math.abs(after.score - before.score) >= SCORE_STEP - 1e-9;
     const label = (score: number | null) => score === null ? "Not scored" : `${score.toFixed(1)} out of 10`;
-    if (moved) changes.push({ country, what: "Risk score", before: label(before.score), after: label(after.score) });
+    if (moved) changes.push({ country, what: `Risk score${ours}`, before: label(before.score), after: label(after.score) });
   }
   return changes;
 }
 
 /** What to compare with next time: keep the last known value where today has a gap or a small move. */
 export function nextBaseline(before: CountrySnapshot, after: CountrySnapshot): CountrySnapshot {
-  const smallMove = before.methodology === after.methodology && before.score !== null && after.score !== null
+  const smallMove = sameMethod(before, after) && before.score !== null && after.score !== null
     && Math.abs(after.score - before.score) < SCORE_STEP - 1e-9;
   const known = after.sanctions === null ? { sanctions: before.sanctions, sanctionsKey: before.sanctionsKey, dueDiligence: before.dueDiligence } : {};
   return { ...after, ...known, score: smallMove ? before.score : after.score };
