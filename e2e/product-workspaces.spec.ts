@@ -439,6 +439,7 @@ test.describe("Evidence selection and quick Board Pack", () => {
     await page.getByRole("checkbox", { name: "Select Alpha Bank plc" }).check();
     await expect(page.getByText("1 selected for Board Pack")).toBeVisible();
     await page.locator(".enforcement-explorer__entity").filter({ hasText: "Alpha Bank plc" }).click();
+    await page.getByRole("button", { name: "Open full case" }).click();
     const evidence = page.getByRole("dialog", { name: "Alpha Bank plc" });
     await expect(evidence.getByRole("button", { name: /Remove from board pack/i })).toBeVisible();
     await evidence.getByRole("button", { name: "Close evidence summary" }).click();

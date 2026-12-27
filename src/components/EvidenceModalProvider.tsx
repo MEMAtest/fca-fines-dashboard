@@ -101,7 +101,7 @@ function evidenceThemes(evidence: EvidenceCase) {
     });
 }
 
-function sourceStatusCopy(evidence: EvidenceCase) {
+export function sourceStatusCopy(evidence: EvidenceCase) {
   if (evidence.sourceStatus === "verified_publication") {
     return {
       label: "Official publication",

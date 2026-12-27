@@ -2,10 +2,9 @@
  * Search Page - Enforcement Search
  */
 
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { AskRegActions } from "../components/AskRegActions.js";
 import { EnforcementExplorer } from "../components/EnforcementExplorer.js";
-import { ProductWorkspaceShell } from "../components/ProductWorkspaceShell.js";
 import { useSEO } from "../hooks/useSEO.js";
 
 export function Search() {
@@ -28,12 +27,5 @@ export function Search() {
   });
 
   if (ask) return <AskRegActions />;
-  return (
-    <ProductWorkspaceShell scope="search">
-      <Link className="ask-example" to="/search?ask=1">
-        Ask RegActions →
-      </Link>
-      <EnforcementExplorer />
-    </ProductWorkspaceShell>
-  );
+  return <EnforcementExplorer />;
 }
