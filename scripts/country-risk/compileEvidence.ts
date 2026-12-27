@@ -34,7 +34,7 @@ const synonyms: Record<string, string> = {
   "United Kingdom of Great Britain and Northern Ireland": "GB",
 };
 function code(name: string) {
-  const key = Object.hasOwn(synonyms, name) ? synonyms[name] : name;
+  const key = Object.prototype.hasOwnProperty.call(synonyms, name) ? synonyms[name] : name;
   if (["KI", "FM"].includes(key)) return key; // retained separately; never assigned to a neighbour
   const hit = resolveCountry(key);
   ensure(hit, "Unmapped country: " + name);

@@ -35,18 +35,43 @@ describe("country-risk contextual evidence", () => {
   });
 
   it("fails closed for threat families without a reviewed dataset", () => {
-    const context = buildCountryRiskContext("GB")!;
-    for (const factorId of ["organised-crime", "fraud-cybercrime", "terrorism-proliferation", "trafficking", "financial-secrecy-offshore"] as const) {
+    const context = buildCountryRiskContext("GU")!;
+    for (const factorId of [
+      "organised-crime",
+      "fraud-cybercrime",
+      "terrorism-proliferation",
+      "trafficking",
+      "financial-secrecy-offshore",
+    ] as const) {
       const factor = context.factors.find((candidate) => candidate.factor === factorId)!;
       expect(factor.availability).toBe("unavailable");
       expect(factor.value).toBeNull();
       expect(factor.source).toBeNull();
       expect(factor.scored).toBe(false);
       expect(factor.sourceCandidates.length).toBeGreaterThan(0);
-      expect(factor.sourceCandidates.every((candidate) => candidate.reviewStatus === "candidate-not-ingested")).toBe(true);
+      expect(
+        factor.sourceCandidates.every((candidate) => candidate.reviewStatus === "candidate-not-ingested"),
+      ).toBe(true);
     }
   });
 
+  it("keeps Panama's OECD review year, EU commitments and UN commitments separate", () => {
+    const pa = buildCountryRiskContext("PA")!;
+    const find = (key: string) => pa.factors.find((row) => row.factor === key)!;
+    expect(find("tax-cooperation").value?.label).toContain("Annex II");
+    expect(find("financial-secrecy-offshore").source?.effectiveAt).toEqual("2019");
+    expect(find("financial-secrecy-offshore").value?.label).toContain("Partially Compliant");
+    expect(find("trafficking").source?.effectiveAt).toEqual("2004-08-18");
+    expect(find("terrorism-proliferation").source?.effectiveAt).toEqual("2018-01");
+    expect(find("fraud-cybercrime").value).toBeNull();
+  });
+  it("retains independent fraud sources and never sums wire destinations and complaints", () => {
+    const uk = buildCountryRiskContext("GB")!;
+    const value = uk.factors.find((x) => x.factor === "fraud-cybercrime")!.value!.label;
+    expect(value).toContain("4,106 complaints");
+    expect(value).toContain("767 reported fraudulent wires");
+    expect(uk.publications.find((p) => p.id === "wci")?.date).toBe("2021");
+  });
   it("returns null for unknown jurisdictions", () => {
     expect(buildCountryRiskContext("ZZ")).toBeNull();
   });

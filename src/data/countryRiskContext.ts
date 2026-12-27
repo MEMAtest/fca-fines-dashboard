@@ -6,14 +6,12 @@
  * provenance-bearing source or is returned as unavailable.  Unavailable is
  * not a risk value and must not be rendered as zero, low risk, or a failure.
  *
- * The first release includes evidence already licensed and maintained by the
- * repository (World Bank WGI, Council of the EU tax list and Open Ownership).
- * Other requested threat families have an explicit source contract but remain
- * unassessed until a reviewed dataset is ingested.  That is intentional:
- * this layer must not turn a missing threat dataset into invented precision.
+ * Treaty participation and control grades describe commitments, not prevalence.
  */
 
 import { COUNTRIES, getCountryByIso2, type Country } from "./countries.js";
+import { regulatoryEvidence, evidenceDate, type Citation } from "./countryEvidence.js";
+import { financialCrimeFacts } from "./financialCrimeFacts.js";
 import {
   beneficialOwnershipRegisterRisk,
   type BoRegisterEvidence,
@@ -27,6 +25,7 @@ import {
   EU_TAX_LIST_REVIEWED,
   EU_TAX_LIST_RETRIEVED,
   EU_TAX_LIST_SOURCE_URL,
+  EU_TAX_COMMITMENTS,
   isEuTaxListed,
 } from "./euTaxList.js";
 import {
@@ -38,8 +37,8 @@ import {
   type WgiDimensions,
 } from "./governanceData.js";
 
-export const COUNTRY_RISK_CONTEXT_SCHEMA_VERSION = "1.0.0" as const;
-export const COUNTRY_RISK_CONTEXT_AS_OF = "2026-08-23" as const;
+export const COUNTRY_RISK_CONTEXT_SCHEMA_VERSION = "1.1.0" as const;
+export const COUNTRY_RISK_CONTEXT_AS_OF = evidenceDate;
 
 export type CountryRiskContextFactor =
   | "organised-crime"
@@ -94,6 +93,7 @@ export interface CountryRiskContextCountry {
   asOf: typeof COUNTRY_RISK_CONTEXT_AS_OF;
   country: Pick<Country, "iso2" | "iso3" | "name" | "region" | "subregion">;
   factors: CountryRiskContextEvidence[];
+  publications: Citation[];
 }
 
 const FACTOR_META: Record<CountryRiskContextFactor, { label: string; interpretation: string; limitation: string }> = {
@@ -186,7 +186,7 @@ function contextForFactor(iso2: string, factor: CountryRiskContextFactor): Count
       label: meta.label,
       availability: "available",
       scored: false,
-      value: { kind: "categorical", label: listed ? "EU Annex I listed" : "Not listed in EU Annex I", raw: listed ? "listed" : "not-listed", direction: "descriptive" },
+      value: { kind: "categorical", label: listed ? "EU Annex I listed" : EU_TAX_COMMITMENTS.has(iso2) ? "EU Annex II · commitments outstanding, not listed in Annex I" : "Not listed in EU Annex I", raw: listed ? "listed" : EU_TAX_COMMITMENTS.has(iso2) ? "commitments" : "not-listed", direction: "descriptive" },
       source: { provider: "Council of the European Union", url: EU_TAX_LIST_SOURCE_URL, licence: null, effectiveAt: EU_TAX_LIST_REVIEWED, retrievedAt: EU_TAX_LIST_RETRIEVED },
       sourceCandidates: SOURCE_CANDIDATES[factor],
       interpretation: meta.interpretation,
@@ -237,11 +237,25 @@ export function buildCountryRiskContext(iso2: string): CountryRiskContextCountry
   const country = getCountryByIso2(iso2);
   if (!country) return null;
   const code = country.iso2.toUpperCase();
+  const facts = financialCrimeFacts(code);
   return {
     schemaVersion: COUNTRY_RISK_CONTEXT_SCHEMA_VERSION,
     asOf: COUNTRY_RISK_CONTEXT_AS_OF,
     country: { iso2: country.iso2, iso3: country.iso3, name: country.name, region: country.region, subregion: country.subregion },
-    factors: FACTORS.map((factor) => contextForFactor(code, factor)),
+    publications: [...regulatoryEvidence(code), ...Object.values(facts).flatMap(rows=>rows.slice(1))],
+    factors: FACTORS.map((factor):CountryRiskContextEvidence => {
+      const item=facts[factor]?.[0];
+      if(!item || !item.date) return contextForFactor(code,factor);
+      return {
+        factor,label:item.title,availability:"available",scored:false,
+        value:{kind:"categorical",label:item.finding,raw:item.finding,direction:"descriptive"},
+        source:{provider:item.provider,url:item.url,effectiveAt:item.date,retrievedAt:item.checked,
+          licence:item.id==="wci"?"CC BY 4.0":item.id==="eoir"?"OECD data terms · attribution required":null},
+        sourceCandidates:[...SOURCE_CANDIDATES[factor].filter(c=>c.url!==item.url),
+          {provider:item.provider,url:item.url,licence:null,purpose:item.title,reviewStatus:"checked-in-snapshot"}],
+        interpretation:item.title,limitation:item.limitation,
+      };
+    }),
   };
 }
 

@@ -27,7 +27,10 @@ describe("country-risk public evidence exports", () => {
     expect(csv).toContain('"pillar","effectiveness"');
     expect(csv).toContain('"context","transparency-cpi"');
     expect(csv).toContain('"country-context","tax-cooperation"');
-    expect(rows.find((row) => row.section === "country-context" && row.key === "organised-crime")).toMatchObject({ effectiveAt: "", retrievedAt: "", sourceUrl: "" });
+    expect(rows.find((row) => row.section === "country-context" && row.key === "organised-crime")).toMatchObject({ effectiveAt: "2005-10-28", retrievedAt: "2026-12-27", sourceUrl: expect.stringMatching(/^https:\/\/treaties.un.org/) });
+    const guam = countryRiskEvidenceRows(buildCountryRiskEvidenceBundle("GU")!);
+    expect(guam.find(row=>row.section==="country-context" && row.key==="organised-crime")).toMatchObject({effectiveAt:"",retrievedAt:"",sourceUrl:"",value:"Not available"});
+    expect(rows.find(row=>row.key==="notice")).toMatchObject({effectiveAt:"",scored:"false",value:expect.stringContaining("2026-12-07")});
   });
 
   it("returns null for an unknown jurisdiction", () => {

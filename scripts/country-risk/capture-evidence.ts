@@ -27,7 +27,10 @@ async function worker() {
       if (!res.ok || !res.body) throw Error("HTTP " + res.status);
       const parts: Uint8Array[] = [];
       let size = 0;
-      for await (const chunk of res.body) {
+      const reader=res.body.getReader();
+      for (;;) {
+        const {done,value:chunk}=await reader.read();
+        if(done) break;
         if ((size += chunk.length) > 20_000_000) throw Error("unexpected size");
         parts.push(chunk);
       }
