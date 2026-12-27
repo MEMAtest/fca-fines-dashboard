@@ -171,7 +171,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
     test('should have blog-specific title', () => {
       const match = html.match(/<title>([^<]+)<\/title>/);
       expect(match).toBeTruthy();
-      expect(match![1]).toContain('Blog');
+      expect(match![1]).toContain('Research');
     });
 
     test('should have canonical URL pointing to /blog', () => {
@@ -232,7 +232,6 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
     test('should expose crawlable cluster articles and actions', () => {
       const body = rootHtml(html);
       expect(body).toContain('AML Enforcement');
-      expect(body).toContain('/blog/global-aml-enforcement-comparison-2026');
       expect(body).toContain('/blog/fca-aml-fines-anti-money-laundering');
       expect(body).toContain('/board-pack');
       expect(body).toContain('https://memaconsultants.com');

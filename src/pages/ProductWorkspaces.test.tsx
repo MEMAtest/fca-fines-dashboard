@@ -120,17 +120,14 @@ describe("product workspaces", () => {
     const rowLabel = screen.getAllByText("Alpha Bank").find((element) => element.tagName === "STRONG");
     expect(rowLabel).toBeDefined();
     fireEvent.click(rowLabel!);
-    const drawer = screen.getByRole("dialog", { name: /Alpha Bank/i });
-    expect(drawer).toBeInTheDocument();
-    expect(screen.getByText(/Underlying enforcement actions/i)).toBeInTheDocument();
-    fireEvent.click(within(drawer).getByRole("button", { name: /View evidence/i }));
     expect(screen.getByText("RegActions evidence summary")).toBeInTheDocument();
+    expect(screen.queryByText(/Underlying enforcement actions/i)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open official source/i })).toHaveAttribute(
       "href",
       "https://example.com/alpha",
     );
     fireEvent.click(screen.getByRole("button", { name: "Return to results" }));
-    expect(drawer).toBeInTheDocument();
+    expect(screen.queryByText("RegActions evidence summary")).not.toBeInTheDocument();
   });
 
   it("no longer leads with a shortcut row", () => {

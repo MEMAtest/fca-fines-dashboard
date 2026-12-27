@@ -208,7 +208,7 @@ for (const regulator of ["FCA", "BDI"] as const) {
       await page.locator(".workspace-table tbody tr").first().press("Enter");
       const evidence = page.getByRole("dialog");
       await expect(evidence).toContainText("Example firm 0");
-      await expect(evidence).toContainText(/not (disclosed|available|published)/i);
+      await expect(evidence).toContainText(/fine details unavailable/i);
       await expect(evidence).not.toContainText("£0");
     } else {
       await page.getByRole("group", {name:"Chart series"}).getByRole("button", {name:"Actions"}).click();
