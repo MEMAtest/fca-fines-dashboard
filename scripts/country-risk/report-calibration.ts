@@ -1,5 +1,5 @@
 /**
- * Repeatable v3.1 calibration report.
+ * Repeatable v3.2 calibration report.
  *
  * KYC contributes public directional bands only. Basel can be supplied as an
  * official, locally saved JSON export (`--basel path.json`) with rows shaped
@@ -38,7 +38,7 @@ export async function buildCalibrationReport(baselPath?: string) {
     indicativeProxyUnranked: countryResults.filter(({ result }) => result.resultKind === "indicative-governance-proxy").length,
   };
   const thresholds = [3, 5, 7];
-  const nearThreshold = (distance: number) => countryResults.filter(({ result }) => result.score !== null && thresholds.some((threshold) => {
+  const nearThreshold = (distance: number) => countryResults.filter(({ result }) => result.score !== null && !result.minimumScore?.applied && thresholds.some((threshold) => {
     // Published scores use one decimal place. Compare in published precision so
     // binary floating-point artefacts do not exclude values such as 7.2 from a
     // 0.2 boundary window.
@@ -62,7 +62,7 @@ export async function buildCalibrationReport(baselPath?: string) {
     basel = { status: "loaded", source: baselPath, sampleSize: pairs.length, pearson: pearson(pairs) };
   }
   return {
-    methodologyVersion: "3.1.0",
+    methodologyVersion: "3.2.0",
     generatedAt: asOf.toISOString(),
     allCountries: {
       ...allCountries,
@@ -93,7 +93,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const report = await buildCalibrationReport(baselArg);
   if (process.argv.includes("--json")) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   else {
-    process.stdout.write(`# RegActions country-risk v3.1 calibration\n\n`);
+    process.stdout.write(`# RegActions country-risk v3.2 calibration\n\n`);
     process.stdout.write(`Generated: ${report.generatedAt}\n\n`);
     process.stdout.write(`## KnowYourCountry\n\n${renderPublicBenchmarkMarkdown(buildPublicBenchmarkReport())}\n\n`);
     process.stdout.write(`## Basel AML Index\n\nStatus: ${report.basel.status}. Sample: ${report.basel.sampleSize}. Pearson correlation: ${report.basel.pearson ?? "not calculated"}.\n`);

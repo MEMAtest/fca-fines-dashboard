@@ -1,0 +1,13 @@
+.cx-crime { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px 24px; padding: 18px 20px; }
+.cx-crime p { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #475569; }
+.cx-crime__rating { display: grid; gap: 8px; align-content: start; justify-items: start; }
+.cx-crime__pill { padding: 4px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; }
+.cx-crime__pill--high { background: #ffedd5; color: #9a3412; }
+.cx-crime__pill--medium { background: #fef3c7; color: #854d0e; }
+.cx-crime__pill--not-rated { background: #e2e8f0; color: #334155; }
+.cx-crime__facts ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.45; color: #0f172a; }
+.cx-crime__note, .cx-crime__how { grid-column: 1 / -1; }
+.cx-crime__how p { margin-top: 8px; }
+.cx-crime a { color: #1d4ed8; }
+.cx-osc__minimum { margin: 6px 0 0; font-size: 0.8rem; line-height: 1.45; color: #7c2d12; }
+@media (max-width: 640px) { .cx-crime { grid-template-columns: minmax(0, 1fr); padding: 16px; } }

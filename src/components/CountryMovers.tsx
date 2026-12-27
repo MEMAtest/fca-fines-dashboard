@@ -119,7 +119,7 @@ export default function CountryMovers() {
       ) : (
         <div className="cmv-insufficient" role="status">
           <p>
-            <strong>Not enough history for a ~{weeks}-week comparison yet.</strong> Snapshots on the current v3.1
+            <strong>Not enough history for a ~{weeks}-week comparison yet.</strong> Snapshots on the current v3
             methodology began on {snaps[0] ? formatDate(snaps[0].date) : "the first run"}; older snapshots used a different
             methodology and are deliberately not compared, because that would show a method change as a country move.
             {win.availableFrom ? ` This view fills in from about ${formatDate(win.availableFrom)} once the snapshots span ${weeks} weeks.` : ""}

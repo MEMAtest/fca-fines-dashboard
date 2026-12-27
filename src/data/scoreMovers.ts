@@ -5,7 +5,7 @@
  * the result says so rather than guessing.
  */
 import scoreSnapshotsRaw from "./scoreSnapshots.json" with { type: "json" };
-import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
+import { COMPARABLE_METHODOLOGY_VERSIONS, isScoreRuleChange } from "./countryRiskMethodology.js";
 import { getCountryByIso2 } from "./countries.js";
 import { buildCountryChanges, type ChangeEvent } from "./countryChanges.js";
 
@@ -46,10 +46,11 @@ const addDays = (d: string, n: number) => new Date(Date.parse(d) + n * DAY).toIS
 /** Same-methodology snapshots, oldest first. */
 export function comparableSnapshots(
   snapshots: MoverSnapshot[] = scoreSnapshotsRaw as unknown as MoverSnapshot[],
-  methodologyVersion: string = CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
+  methodologyVersion?: string,
 ): MoverSnapshot[] {
   return snapshots
-    .filter((s) => s.methodologyVersion === methodologyVersion)
+    .filter((s) => s.methodologyVersion !== undefined
+      && (methodologyVersion === undefined ? COMPARABLE_METHODOLOGY_VERSIONS.includes(s.methodologyVersion) : s.methodologyVersion === methodologyVersion))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -62,7 +63,7 @@ export function computeMovers(
   snapshots: MoverSnapshot[] = scoreSnapshotsRaw as unknown as MoverSnapshot[],
   events: ChangeEvent[] = buildCountryChanges(),
   limit = 10,
-  methodologyVersion: string = CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
+  methodologyVersion?: string,
 ): MoversWindow {
   const snaps = comparableSnapshots(snapshots, methodologyVersion);
   const latest = snaps[snaps.length - 1];
@@ -85,6 +86,8 @@ export function computeMovers(
   for (const [iso2, after] of Object.entries(latest.scores)) {
     const before = base.scores[iso2];
     if (before === undefined) continue;
+    // Our rule moved it, not the country; it is announced on the changes page instead.
+    if (isScoreRuleChange(iso2, base.methodologyVersion, latest.methodologyVersion)) continue;
     const delta = Math.round((after - before) * 10) / 10;
     if (delta === 0) {
       unchanged++;
@@ -154,7 +157,7 @@ export const lastSnapshotDate = (): string | null => {
  */
 export function snapshotComparison(
   snapshots: MoverSnapshot[] = scoreSnapshotsRaw as unknown as MoverSnapshot[],
-  methodologyVersion: string = CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
+  methodologyVersion?: string,
 ): { latest: string; previous: string | null; spanDays: number | null; count: number } | null {
   const snaps = comparableSnapshots(snapshots, methodologyVersion);
   const latest = snaps[snaps.length - 1];

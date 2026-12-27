@@ -7,6 +7,7 @@
  * drift apart as later stages add fields.
  */
 
+import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
 import { flagEmoji, COUNTRIES, type Country } from "./countries.js";
 import {
   getFatfStatus,
@@ -535,6 +536,8 @@ export function buildCountryView(country: Country): CountryView {
       score: riskV3.score,
       band: riskV3.band,
       status: riskV3.status,
+      underlyingScore: riskV3.underlyingScore,
+      minimumNote: minimumScoreSentence(riskV3),
     },
     scoreAvailable: riskV3.score !== null,
     fatfDeterminationScored: riskV3.pillars.icrg.score !== null,

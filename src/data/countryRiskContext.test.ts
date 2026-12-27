@@ -36,7 +36,7 @@ describe("country-risk contextual evidence", () => {
 
   it("fails closed for threat families without a reviewed dataset", () => {
     const context = buildCountryRiskContext("GB")!;
-    for (const factorId of ["organised-crime", "fraud-cybercrime", "terrorism-proliferation", "trafficking", "financial-secrecy-offshore"] as const) {
+    for (const factorId of ["organised-crime", "terrorism-proliferation", "trafficking", "financial-secrecy-offshore"] as const) {
       const factor = context.factors.find((candidate) => candidate.factor === factorId)!;
       expect(factor.availability).toBe("unavailable");
       expect(factor.value).toBeNull();
@@ -45,6 +45,13 @@ describe("country-risk contextual evidence", () => {
       expect(factor.sourceCandidates.length).toBeGreaterThan(0);
       expect(factor.sourceCandidates.every((candidate) => candidate.reviewStatus === "candidate-not-ingested")).toBe(true);
     }
+  });
+
+  it("carries the crime exposure rating, and never calls an unrated country low", () => {
+    const factor = (iso2: string) => buildCountryRiskContext(iso2)!.factors.find((item) => item.factor === "fraud-cybercrime")!;
+    expect(factor("GB")).toMatchObject({ availability: "available", scored: false, value: { raw: "high" } });
+    expect(factor("PA")).toMatchObject({ availability: "unavailable", value: null });
+    expect(factor("HK").limitation).toContain("The most common overseas destination");
   });
 
   it("returns null for unknown jurisdictions", () => {

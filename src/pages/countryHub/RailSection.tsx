@@ -6,6 +6,7 @@ import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
 import { formatDate } from "../../data/countryView.js";
 import { PeersCard, AttrCard, RecentDevCard } from "./cards.js";
 import { DomainBar } from "./shared.js";
+import { CalculationFoot } from "./CalculationFoot.js";
 import type { HubModel } from "./model.js";
 
 export function RailSection({ m }: { m: HubModel }) {
@@ -65,8 +66,10 @@ export function RailSection({ m }: { m: HubModel }) {
             </span>
             <p className="cx-meth__intro">
               Three current v3 pillars; higher means greater underlying country risk. Missing
-              information is never treated as zero risk. FATF status and sanctions are legal overlays,
-              except for the labelled FATF listing status used where no mutual evaluation exists.
+              information is never treated as zero risk. FATF status and sanctions are shown separately,
+              except for the labelled FATF listing status used where no mutual evaluation exists and
+              the minimum score for countries on the EU high-risk list.
+              {publicExplanation.minimumNote && ` ${publicExplanation.minimumNote}`}
             </p>
             <ul className="cx-domains">
               {publicExplanation.pillars.map((pillar) => (
@@ -110,12 +113,7 @@ export function RailSection({ m }: { m: HubModel }) {
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot>
-                    <tr>
-                      <th scope="row">Underlying risk score</th>
-                      <td colSpan={3}>{publicExplanation.calculation.total.toFixed(1)} / 10</td>
-                    </tr>
-                  </tfoot>
+                  <CalculationFoot calculation={publicExplanation.calculation} />
                 </table>
               ) : (
                 <p className="cx-meth__calc-none">
@@ -125,8 +123,7 @@ export function RailSection({ m }: { m: HubModel }) {
             </details>
             <p className="cx-card__note">
               World Bank {GOVERNANCE_VINTAGE} · FATF {formatDate(view.lastPlenary)}. Enforcement
-              activity and the Corruption Perceptions Index are context only; sanctions and FATF
-              status are shown separately as legal treatment overlays.
+              activity and the Corruption Perceptions Index are context only.
             </p>
             <Link to="/countries/methodology" className="cx-card__link">
               Read how scores are calculated →

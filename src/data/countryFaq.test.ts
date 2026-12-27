@@ -47,7 +47,7 @@ describe("buildCountryFaqs", () => {
     const iran = faqsFor("IR").find((faq) => faq.question.includes("country risk rating"))!;
     expect(iran.answer).toContain("FATF listing status substitutes");
     const gb = faqsFor("GB").find((faq) => faq.question.includes("country risk rating"))!;
-    expect(gb.answer).toContain("shown as overlays and do not add points");
+    expect(gb.answer).toContain("shown separately and do not add points");
     expect(gb.answer).not.toContain("FATF listing status substitutes");
   });
 

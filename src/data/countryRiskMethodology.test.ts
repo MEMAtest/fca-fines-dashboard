@@ -17,8 +17,8 @@ describe("active country-risk methodology", () => {
   });
 
   it("uses v3 for the current resolver and retains explicit v2 history", () => {
-    expect(computeCountryRiskCurrent("VE").methodologyVersion).toBe("3.1.0");
+    expect(computeCountryRiskCurrent("VE").methodologyVersion).toBe("3.2.0");
     expect(computeCountryRiskByMethodology("VE", "v2").methodologyVersion).toBe("2.0.0");
-    expect(computeCountryRiskByMethodology("VE", "v3").methodologyVersion).toBe("3.1.0");
+    expect(computeCountryRiskByMethodology("VE", "v3").methodologyVersion).toBe("3.2.0");
   });
 });

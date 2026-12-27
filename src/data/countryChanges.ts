@@ -38,7 +38,12 @@ import {
   BO_REGISTERS_REVIEWED,
   BO_REGISTERS_SOURCE_URL,
 } from "./boRegisters.js";
-import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
+import {
+  COMPARABLE_METHODOLOGY_VERSIONS,
+  CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
+  isScoreRuleChange,
+  SCORE_RULE_CHANGE,
+} from "./countryRiskMethodology.js";
 import scoreSnapshotsRaw from "./scoreSnapshots.json" with { type: "json" };
 
 /** The kinds of change event this surface tracks (all derived, none invented). */
@@ -238,12 +243,13 @@ function euTaxListEvents(): ChangeEvent[] {
 export function scoreDeltaEvents(
   snapshots: ScoreSnapshot[] = scoreSnapshotsRaw as unknown as ScoreSnapshot[],
   minDelta = 0.5,
-  methodologyVersion = CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
+  methodologyVersion?: string,
 ): ChangeEvent[] {
   // A methodology migration/rebaseline must not look like a country-level
   // move. Only compare snapshots carrying the same current methodology marker;
   // old unmarked v1/v2 history is intentionally excluded from notifications.
-  const compatible = snapshots.filter((snapshot) => snapshot.methodologyVersion === methodologyVersion);
+  const versions = methodologyVersion === undefined ? COMPARABLE_METHODOLOGY_VERSIONS : [methodologyVersion];
+  const compatible = snapshots.filter((snapshot) => snapshot.methodologyVersion !== undefined && versions.includes(snapshot.methodologyVersion));
   if (compatible.length < 2) return [];
   const ordered = [...compatible].sort((a, b) => a.date.localeCompare(b.date));
   const events: ChangeEvent[] = [];
@@ -254,6 +260,8 @@ export function scoreDeltaEvents(
       const before = prev.scores[iso2];
       const after = curr.scores[iso2];
       if (before === undefined || after === undefined) continue;
+      // Announced once, with its reason, by scoreRuleEvents().
+      if (isScoreRuleChange(iso2, prev.methodologyVersion, curr.methodologyVersion)) continue;
       const delta = Math.round((after - before) * 10) / 10;
       if (Math.abs(delta) < minDelta) continue;
       const country = getCountryByIso2(iso2);
@@ -267,11 +275,28 @@ export function scoreDeltaEvents(
         title: `${country.name} risk score ${direction} ${before.toFixed(1)} to ${after.toFixed(1)}`,
         detail: `The RegActions composite country-risk score for ${country.name} ${direction} from ${before.toFixed(1)} to ${after.toFixed(1)} out of 10 between ${prev.date} and ${curr.date}.`,
         href: countryHref(iso2),
-        methodologyVersion,
+        methodologyVersion: methodologyVersion ?? CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
       });
     }
   }
   return events;
+}
+
+/** Published scores that moved because our scoring rule changed, said plainly as our change. */
+function scoreRuleEvents(): ChangeEvent[] {
+  return SCORE_RULE_CHANGE.moved.map((item): ChangeEvent => {
+    const name = countryName(item.iso2);
+    return {
+      date: SCORE_RULE_CHANGE.date,
+      iso2: item.iso2,
+      scope: "country",
+      kind: "score",
+      title: `${name} risk score raised from ${item.before.toFixed(1)} to ${item.after.toFixed(1)} under our new minimum-score rule`,
+      detail: `We changed how we score, so this is not a new event in ${name}. It now has a minimum score because it is ${item.reason}.`,
+      href: countryHref(item.iso2),
+      methodologyVersion: SCORE_RULE_CHANGE.version,
+    };
+  });
 }
 
 // ── Coarse review-date events (FIU / BO register) ────────────────────────────
@@ -319,6 +344,7 @@ export function buildCountryChanges(): ChangeEvent[] {
     ...sanctionsEvents(),
     ...euTaxListEvents(),
     ...scoreDeltaEvents(),
+    ...scoreRuleEvents(),
     // Coarse dataset-"reviewed" events are deliberately excluded: they assert
     // no per-country movement, yet would headline the feed, the sitemap
     // lastmod and the weekly digest every time a review date is bumped.

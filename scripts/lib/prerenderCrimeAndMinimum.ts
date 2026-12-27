@@ -1,0 +1,18 @@
+/** Search-engine copies of the crime-exposure section and the minimum-score rule. */
+import {
+  CRIME_EXPOSURE_LIMITS, CRIME_EXPOSURE_RULE, FBI_SOURCE_URL, FBI_YEAR, getCrimeExposure, WCI_SOURCE_URL,
+} from "../../src/data/crimeExposure.js";
+import { EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM, EU_HIGH_RISK_MINIMUM } from "../../src/data/countryRiskMinimumScore.js";
+import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL } from "../../src/data/euHighRiskList.js";
+
+const SOURCES = `Sources: <a href="${WCI_SOURCE_URL}" rel="noopener">World Cybercrime Index</a> (Bruce and others, PLOS ONE 2024, CC BY 4.0) and the <a href="${FBI_SOURCE_URL}" rel="noopener">FBI Internet Crime Report ${FBI_YEAR}</a>. The High and Medium ratings are ours.`;
+
+export function renderCrimeExposure(iso2: string): string {
+  const exposure = getCrimeExposure(iso2);
+  const facts = exposure.facts.length ? `<ul>${exposure.facts.map((fact) => `<li>${fact}</li>`).join("")}</ul>` : "";
+  return `<h2>Crime exposure: ${exposure.label}</h2><p>${exposure.basis} This is separate from the risk score and does not change it.</p>${facts}<p>${SOURCES}</p>`;
+}
+
+export function renderMinimumAndCrimeMethodology(): string {
+  return `<h2>When the score has a minimum</h2><p>A country on the <a href="${EU_HIGH_RISK_SOURCE_URL}" rel="noopener">EU high-risk list</a> scores at least ${EU_HIGH_RISK_MINIMUM.toFixed(1)}. If the US, UK and EU have also all put broad sanctions on it, it scores at least ${EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM.toFixed(1)}. A minimum only ever raises a score. EU list last checked ${EU_HIGH_RISK_CHECKED_AT}.</p><h2>Crime exposure</h2><p>Crime exposure is a separate rating beside the score. It never changes the score. ${CRIME_EXPOSURE_RULE} ${CRIME_EXPOSURE_LIMITS}</p><p>${SOURCES}</p>`;
+}
