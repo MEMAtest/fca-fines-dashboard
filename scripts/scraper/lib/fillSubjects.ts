@@ -1,5 +1,6 @@
 import type { Sql } from "postgres";
 import { isThemeCategory } from "../../../src/utils/labelConversion.js";
+import { NOTICE_ACTION } from "./noticeSubject.js";
 import { withSubject, type SubjectInput } from "./enforcementSubject.js";
 
 const KEY_COLUMNS = {
@@ -32,7 +33,9 @@ export async function fillSubjects<T extends { breachCategories: string[] }>(
   )) as unknown as Array<{ key: string; categories: string[] }>;
   const byKey = new Map(stored.map((row) => [row.key, row.categories]));
   for (const row of blank) {
-    const kept = (byKey.get(keyOf(row)) ?? []).filter(isThemeCategory);
-    if (kept.length) row.breachCategories = [...row.breachCategories.filter((value) => value !== "OTHER"), ...kept];
+    const before = byKey.get(keyOf(row)) ?? [];
+    if (!before.some(isThemeCategory)) continue;
+    const kept = before.filter((value) => isThemeCategory(value) || value === NOTICE_ACTION);
+    row.breachCategories = [...new Set([...row.breachCategories.filter((value) => value !== "OTHER"), ...kept])];
   }
 }

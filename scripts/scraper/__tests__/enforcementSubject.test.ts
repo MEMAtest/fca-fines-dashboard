@@ -35,6 +35,17 @@ describe("what a case was about", () => {
   });
 });
 
+it("keeps the cancelled licence read from a notice along with its subject", async () => {
+  const rows = [{ key: "a", breachCategories: ["ENFORCEMENT_ACTION"] }];
+  const sql = { unsafe: async () => [{ key: "a", categories: ["ENFORCEMENT_ACTION", "LICENCE_REVOCATION", "LICENSING"] }] };
+  await fillSubjects(sql as never, "uk_enforcement_actions", rows, (row) => row.key, () => ({ regulator: "FCA", firm: "A" }));
+  expect(rows[0].breachCategories).toEqual(["ENFORCEMENT_ACTION", "LICENCE_REVOCATION", "LICENSING"]);
+});
+
+it("does not read SEBI's insider trading term as financial sanctions", () => {
+  expect(enforcementSubject({ regulator: "SEBI", firm: "X Ltd", summary: "Trading by a designated person in breach of the insider trading rules" })).toBe("INSIDER_TRADING");
+});
+
 it("keeps a stored subject when the register page gives none", async () => {
   const rows = [
     { key: "a", breachCategories: ["SUPERVISORY_SANCTION", "OTHER"] },

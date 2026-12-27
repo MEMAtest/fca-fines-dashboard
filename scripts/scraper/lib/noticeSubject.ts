@@ -4,6 +4,9 @@ import { ENGLISH, type SubjectRule } from "./enforcementSubjectRules.js";
 /** Regulators whose notices state the reason in a way that was checked against real documents. */
 export const READABLE_NOTICES = ["FCA", "FINRA", "SEBI", "FSCA"] as const;
 
+/** The one action read from notices: the register page only says "Final Notice". */
+export const NOTICE_ACTION = "LICENCE_REVOCATION";
+
 /** How the FCA states its own aims. True of every notice, so it says nothing about the case. */
 const STANDING_WORDS = /(consumer protection( and integrity)?|integrity( and consumer protection)?) (statutory |operational )?objectives?|appropriate degree of protection for consumers|risk to consumers[^.]*\./gi;
 
@@ -51,7 +54,7 @@ export function noticeSubject(regulator: string, firm: string, text: string): No
     const cancelled = /(hereby|decided to|has) cancel(s|led)?\b[^.]{0,200}(permission|registration|authorisation)/i.test(clean.slice(0, start.index));
     if (cancelled) {
       const laundering = /fail(ed|ing|s) to comply with[^.]{0,120}money laundering/i.test(reasons);
-      return { subject: laundering ? "AML" : "LICENSING", action: "LICENCE_REVOCATION" };
+      return { subject: laundering ? "AML" : "LICENSING", action: NOTICE_ACTION };
     }
   }
   return { subject: firstSubject([...NOTICE_ONLY, ...ENGLISH, ...FALLBACK], reasons), action: null };

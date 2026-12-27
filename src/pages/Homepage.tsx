@@ -42,7 +42,7 @@ import { BLOG_ARTICLE_INDEX, BLOG_ARTICLE_COUNT } from '../data/blogArticleIndex
 import { PUBLIC_REGULATOR_NAV_ITEMS, PUBLIC_REGULATOR_CODES } from '../data/regulatorCoverage.js';
 import '../styles/homepage.css';
 import '../styles/contact.css';
-import { formatBreachCategory } from '../utils/labelConversion.js';
+import { formatBreachCategory, isThemeCategory } from '../utils/labelConversion.js';
 import { isGarbageFirmName } from '../utils/firmName.js';
 import {
   buildMonthlyFineInsights,
@@ -344,7 +344,7 @@ function MonthlyTopFinesSection() {
                 <ol className="ra-monthly__list">
                   {results.map((record, index) => {
                     const source = monthlyFineSource(record);
-                    const theme = record.breach_categories?.[0] || record.breach_type || 'Not classified';
+                    const theme = record.breach_categories?.find(isThemeCategory) || record.breach_type || 'Not classified';
                     const firmSearch = `/search?q=${encodeURIComponent(record.firm_individual)}&year=${year}`;
                     return (
                       <li className="ra-monthly__row" key={record.canonical_case_id || record.id}>
@@ -452,7 +452,7 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
   const chips = useMemo(() => {
     // The API returns raw enum values (BOOKS_AND_RECORDS, FRAUD). Render the
     // human label but keep querying on the raw value.
-    const themeChips = (data?.themes ?? []).slice(0, 3).map((t) => ({
+    const themeChips = (data?.themes ?? []).filter((t) => isThemeCategory(t.label)).slice(0, 3).map((t) => ({
       label: formatBreachCategory(t.label),
       onClick: () => navigate(`/search?theme=${encodeURIComponent(t.label)}`),
     }));

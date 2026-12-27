@@ -19,7 +19,7 @@ import { useEvidenceModal } from "./EvidenceModalProvider.js";
 import RegulatorMark from "./RegulatorMark.js";
 import { WatchFirmButton } from "./WatchFirmButton.js";
 import "../styles/enforcement-explorer.css";
-import { formatBreachCategory } from "../utils/labelConversion.js";
+import { formatBreachCategory, isThemeCategory } from "../utils/labelConversion.js";
 import { displayFirmName } from "../utils/firmName.js";
 import { compactControlPassagePreview } from "../utils/controlEvidencePresentation.js";
 
@@ -246,7 +246,7 @@ export function EnforcementExplorer() {
   }, [breachCategory, country, countryScope, finesOnly, maxAmount, minAmount, order, page, q, regulator, sector, selectedControlCodes.join(","), sortBy, year]);
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const themeOptions = overview.data?.themes.map((item) => item.label) ?? [];
+  const themeOptions = overview.data?.themes.map((item) => item.label).filter(isThemeCategory) ?? [];
   const sectorOptions = overview.data?.sectors.map((item) => item.label) ?? [];
   const selectedOnPage = useMemo(
     () => records.filter((record) => basket.contains(record.canonical_case_id ?? record.id ?? "")),

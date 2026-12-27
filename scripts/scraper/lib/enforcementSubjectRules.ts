@@ -10,7 +10,7 @@ export type SubjectRule = readonly [code: string, pattern: RegExp];
 
 export const ENGLISH: readonly SubjectRule[] = [
   ["LICENSING", /part 4a permission|threshold condition|conditions? of (registration|authorisation)/],
-  ["SANCTIONS", /financial sanctions|designated person|\bofac\b|sanctions screening/],
+  ["SANCTIONS", /financial sanctions|\bofac\b|sanctions screening/],
   ["COMPETITION", /price[- ]fix|\bcartel|dominant position|anti[- ]?competitive|competition law|bid[- ]rigging|fixing the prices|overcharg/],
   ["AML", /anti[- ]money[- ]laundering|money laundering|\baml\b|bank secrecy|suspicious (activity|transaction) report|terrorist financing|countering the financing|customer due diligence/],
   ["INSIDER_TRADING", /insider (trading|dealing)|inside information|front[- ]running/],

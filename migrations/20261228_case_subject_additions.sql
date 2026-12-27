@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS public.case_subject_additions (
   action text,
   basis text NOT NULL CHECK (basis IN ('source_wording', 'official_notice')),
   evidence_url text,
+  -- Set when the site refused us or sent something other than the document.
+  retry_after timestamptz,
   added_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (source_table, source_row_id, basis)
 );

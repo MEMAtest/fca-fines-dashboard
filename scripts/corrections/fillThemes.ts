@@ -28,7 +28,14 @@ const TABLES = {
 } as const;
 type Table = keyof typeof TABLES;
 interface Row { id: string; regulator: string; firm: string; breach_type: string | null; summary: string | null; url: string | null; raw: unknown; categories: string[] }
-interface Addition { table: Table; row: Row; subject: string | null; action: string | null; basis: "source_wording" | "official_notice" }
+interface Addition { table: Table; row: Row; subject: string | null; action: string | null; basis: "source_wording" | "official_notice"; retry?: boolean }
+
+/** Save as we go, so a slow site or a stopped run never loses what was read. */
+const CHUNK = 40;
+/** This many refusals in a row means the site does not want us tonight. */
+const REFUSALS = 8;
+const STOP_AFTER_MS = 25 * 60 * 1000;
+class NotTheDocument extends Error {}
 
 const apply = process.argv.includes("--apply");
 const useStored = process.argv.includes("--stored");
@@ -47,10 +54,11 @@ async function noticeText(regulator: string, url: string): Promise<string> {
     // SEBI shows the order in a frame; follow it only to SEBI's own site.
     const file = /file=([^'"&]+\.pdf)/.exec(body.toString("utf8"))?.[1];
     const target = file ? new URL(file, "https://www.sebi.gov.in") : null;
-    if (!target || target.protocol !== "https:" || target.hostname !== "www.sebi.gov.in") return "";
+    if (!target || target.protocol !== "https:" || target.hostname !== "www.sebi.gov.in") throw new NotTheDocument(url);
     body = await fetchBinary(target.href, options);
   }
-  return body.subarray(0, 1024).includes("%PDF") ? pdfBufferToText(body) : "";
+  if (!body.subarray(0, 1024).includes("%PDF")) throw new NotTheDocument(url);
+  return pdfBufferToText(body);
 }
 
 async function main() {
@@ -71,6 +79,7 @@ async function main() {
       const batch = additions.slice(at, at + 500);
       await sql.begin(async (transaction) => {
         const tx = transaction as unknown as postgres.Sql;
+        const written = new Set<string>();
         for (const table of Object.keys(TABLES) as Table[]) {
           const rows = batch.filter((item) => item.table === table);
           if (!rows.length) continue;
@@ -80,14 +89,18 @@ async function main() {
           // Compare-and-set: a row changed since it was read is left alone.
           const done = await tx.unsafe(`UPDATE ${table} t SET breach_categories = v.next::jsonb, updated_at = now()
             FROM unnest($1::text[], $2::text[], $3::text[]) AS v(id, was, next)
-            WHERE t.id::text = v.id AND t.breach_categories = v.was::jsonb AND v.was::jsonb <> v.next::jsonb`,
+            WHERE t.id::text = v.id AND t.breach_categories = v.was::jsonb AND v.was::jsonb <> v.next::jsonb RETURNING t.id::text AS id`,
           [rows.map((item) => item.row.id), rows.map((item) => JSON.stringify(item.row.categories)), next]);
-          changed += done.count;
+          changed += done.length;
+          for (const row of done) written.add(`${table} ${String(row.id)}`);
         }
-        await tx`INSERT INTO case_subject_additions ${tx(batch.map((item) => ({
+        // Only what was really written, or read and found to say nothing.
+        const listed = batch.filter((item) => !item.subject || written.has(`${item.table} ${item.row.id}`));
+        if (listed.length) await tx`INSERT INTO case_subject_additions ${tx(listed.map((item) => ({
           source_table: item.table, source_row_id: item.row.id, subject: item.subject, action: item.action,
           basis: item.basis, evidence_url: item.row.url,
-        })))} ON CONFLICT (source_table, source_row_id, basis) DO UPDATE SET subject = EXCLUDED.subject, action = EXCLUDED.action, evidence_url = EXCLUDED.evidence_url, added_at = now()`;
+          retry_after: item.retry ? new Date(Date.now() + 30 * 86_400_000) : null,
+        })))} ON CONFLICT (source_table, source_row_id, basis) DO UPDATE SET subject = EXCLUDED.subject, action = EXCLUDED.action, evidence_url = EXCLUDED.evidence_url, retry_after = EXCLUDED.retry_after, added_at = now()`;
       });
     }
   }
@@ -105,34 +118,44 @@ async function main() {
     if (noticeLimit) {
       const [{ ready }] = await sql<Array<{ ready: boolean }>>`SELECT to_regclass('public.case_subject_additions') IS NOT NULL AS ready`;
       // Each regulator is its own site, so read them side by side but gently within each.
-      const read = await Promise.all(READABLE_NOTICES.map(async (regulator) => {
+      const stopAt = Date.now() + STOP_AFTER_MS;
+      await Promise.all(READABLE_NOTICES.map(async (regulator) => {
         const wanted: Array<{ table: Table; row: Row }> = [];
         for (const table of Object.keys(TABLES) as Table[]) {
           const rows = (await sql.unsafe(`SELECT ${columns(table)} FROM ${table} t WHERE ${noTheme} AND t.regulator = $2 AND t.${TABLES[table].url} LIKE 'https://%'
-            ${ready ? `AND NOT EXISTS (SELECT 1 FROM case_subject_additions a WHERE a.source_table = '${table}' AND a.source_row_id = t.id::text AND a.basis = 'official_notice')` : ""}
+            ${ready ? `AND NOT EXISTS (SELECT 1 FROM case_subject_additions a WHERE a.source_table = '${table}' AND a.source_row_id = t.id::text AND a.basis = 'official_notice' AND (a.retry_after IS NULL OR a.retry_after > now()))` : ""}
             ORDER BY t.date_issued DESC, t.id LIMIT $3`, [nonThemes, regulator, noticeLimit])) as unknown as Row[];
           wanted.push(...rows.map((row) => ({ table, row })));
         }
-        let failed = 0;
-        const additions = await politeMap(wanted, async ({ table, row }): Promise<Addition | null> => {
-          try {
-            const found = noticeSubject(regulator, row.firm ?? "", await noticeText(regulator, row.url!));
-            return { table, row, ...found, basis: "official_notice" };
-          } catch (error) {
-            // A missing document will not come back; anything else is tried again next time.
-            const status = (error as { response?: { status?: number } }).response?.status;
-            if ([403, 404, 410].includes(status ?? 0)) return { table, row, subject: null, action: null, basis: "official_notice" };
-            failed += 1;
-            return null;
-          }
-        }, { concurrency: 2, delayMs: 500 });
-        const kept = additions.filter((item): item is Addition => item !== null);
-        console.log(JSON.stringify({ regulator, read: wanted.length, withSubject: kept.filter((item) => item.subject).length, tryAgain: failed }));
-        // A site that turns every request away is refusing us, not missing its documents.
-        const refused = kept.length > 5 && kept.every((item) => !item.subject);
-        return refused ? [] : kept;
+        const tally = { regulator, wanted: wanted.length, read: 0, withSubject: 0, refused: 0, failed: 0 };
+        let refusedInRow = 0;
+        for (let at = 0; at < wanted.length && refusedInRow < REFUSALS && Date.now() < stopAt; at += CHUNK) {
+          const found = await politeMap(wanted.slice(at, at + CHUNK), async ({ table, row }): Promise<Addition | null> => {
+            if (refusedInRow >= REFUSALS || Date.now() > stopAt) return null;
+            const nothing = { table, row, subject: null, action: null, basis: "official_notice" as const };
+            try {
+              const reading = noticeSubject(regulator, row.firm ?? "", await noticeText(regulator, row.url!));
+              refusedInRow = 0;
+              tally.read += 1;
+              if (reading.subject) tally.withSubject += 1;
+              return { ...nothing, ...reading };
+            } catch (error) {
+              const status = (error as { response?: { status?: number } }).response?.status;
+              if (status === 404 || status === 410) return nothing;
+              if (status === 403) refusedInRow += 1;
+              if (status === 403 || error instanceof NotTheDocument) {
+                tally.refused += 1;
+                return { ...nothing, retry: true };
+              }
+              tally.failed += 1;
+              return null;
+            }
+          }, { concurrency: 2, delayMs: 500 });
+          // Once a site is refusing us, its last answers say nothing about the documents.
+          await save(found.filter((item): item is Addition => item !== null && !(item.retry && refusedInRow >= REFUSALS)));
+        }
+        console.log(JSON.stringify(tally));
       }));
-      await save(read.flat());
     }
     console.log(JSON.stringify({ mode: apply ? "APPLY" : "DRY RUN", changed, counts }, null, 1));
   } finally {
