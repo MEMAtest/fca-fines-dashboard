@@ -17,6 +17,8 @@ import {
   legacyIdentity,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
+import { matchStoredOscRows } from "./lib/oscStored.js";
+import { oscShares, withNote } from "./lib/sharedAmounts.js";
 
 const OSC_BASE_URL = "https://www.osc.ca";
 const OSC_UNPAID_SANCTIONS_URL =
@@ -280,12 +282,6 @@ function buildOscSummary(row: OscListingRow, meta: OscProceedingMeta | undefined
   return parts.join(" ");
 }
 
-function buildOscAmount(row: OscListingRow) {
-  const total =
-    (row.amountOwingIndividually || 0) + (row.amountOwingJointly || 0);
-  return total > 0 ? total : null;
-}
-
 function buildLegacyOscAmount(row: OscListingRow) {
   const total = (row.legacyOwingIndividually || 0) + (row.legacyOwingJointly || 0);
   return total > 0 ? total : null;
@@ -295,7 +291,12 @@ function buildOscRecords(
   rows: OscListingRow[],
   proceedingMetaByUrl: Map<string, OscProceedingMeta>,
 ) {
-  return rows.map((row) => {
+  // A joint sum is repeated against every party on the list; count it once.
+  const inputs = rows.map((row) => ({ row, firm: row.respondent, proceeding: row.proceedingUrl, individual: row.amountOwingIndividually, joint: row.amountOwingJointly }));
+  const shares = oscShares(inputs);
+  return inputs.map((input) => {
+    const { row } = input;
+    const share = shares.get(input)!;
     const meta = proceedingMetaByUrl.get(row.proceedingUrl);
     const dateIssued = meta?.sanctionDate || meta?.noticeDate || "1900-01-01";
 
@@ -306,13 +307,13 @@ function buildOscRecords(
       countryName: "Canada",
       firmIndividual: row.respondent,
       firmCategory: null,
-      amount: buildOscAmount(row),
+      amount: share.amount,
       legacyAmountIdentity: buildLegacyOscAmount(row),
       currency: "CAD",
       dateIssued,
       breachType: "Unpaid OSC sanctions",
       breachCategories: ["SUPERVISORY_SANCTION"],
-      summary: buildOscSummary(row, meta),
+      summary: withNote(buildOscSummary(row, meta), share.note),
       finalNoticeUrl: meta?.sanctionUrl || row.proceedingUrl,
       sourceUrl: OSC_UNPAID_SANCTIONS_URL,
       rawPayload: {
@@ -508,6 +509,7 @@ export async function main() {
     region: "North America",
     liveLoader: loadOscLiveRecords,
     testLoader: loadOscLiveRecords,
+    matchStored: matchStoredOscRows,
   });
 }
 

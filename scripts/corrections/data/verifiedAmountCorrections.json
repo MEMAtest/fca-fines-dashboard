@@ -439,6 +439,94 @@
       "quote": "The final consent judgment ... against Giltman in September 2025 ordered him to pay more than $31 million in disgorgement (another defendant's repayment, not a penalty on the person charged in this release)",
       "stableUrl": "https://www.sec.gov/newsroom/press-releases/2026-124-sec-charges-recently-extradited-russian-national-40-million-fake-cd-investment-scheme",
       "stableFirm": "recentlyextraditedrussiannational"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c693f216-023c-41d7-adec-d1792e434deb",
+      "expectedAmount": 558000000,
+      "newAmount": 1500000,
+      "currency": "USD",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/Final+Notice_AC+Holding_20250403_Redacted.pdf/8b7e1b8c18ee11f0a9dceef954f9adb0",
+      "quote": "decided to impose on AC Holding Limited (\"AC Holding\") a financial penalty of USD 1,500,000 (USD 558 million is client settlements passing through accounts)",
+      "stableUrl": "https://assets.adgm.com/download/assets/final+notice_ac+holding_20250403_redacted.pdf/8b7e1b8c18ee11f0a9dceef954f9adb0",
+      "stableFirm": "acholdinglimitedadgm"
+    },
+    {
+      "table": "eu_fines",
+      "id": "342afcac-f7a7-4be2-9d1c-0f6e9cde1924",
+      "expectedAmount": 558000000,
+      "newAmount": 750000,
+      "currency": "USD",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/Final+Notice_Christopher+Flinos_20250403_Redacted.pdf/94c579ba18ee11f0a3f0463d2b0378c9",
+      "quote": "decided to: a. impose on, a financial penalty of USD 750,000 (notice given to Mr. Christopher Flinos)",
+      "stableUrl": "https://assets.adgm.com/download/assets/final+notice_christopher+flinos_20250403_redacted.pdf/94c579ba18ee11f0a3f0463d2b0378c9",
+      "stableFirm": "christopherflinos"
+    },
+    {
+      "table": "eu_fines",
+      "id": "56a98f56-424d-4d25-8cb3-faec34600260",
+      "expectedAmount": 43410000,
+      "newAmount": 3000000,
+      "currency": "USD",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/Final+Notice_Hayvn+ADGM_+20250403_Redacted.pdf/94a636a418ee11f08e59bafb14f73b5f",
+      "quote": "impose on AC Limited (Hayvn) a financial penalty of USD 3,000,000 (USD 43.41 million is client fiat payments)",
+      "stableUrl": "https://assets.adgm.com/download/assets/final+notice_hayvn+adgm_+20250403_redacted.pdf/94a636a418ee11f08e59bafb14f73b5f",
+      "stableFirm": "aclimitedhayvn"
+    },
+    {
+      "table": "eu_fines",
+      "id": "5d2aeb14-0c49-492a-be39-c76cc99987f5",
+      "expectedAmount": 63750,
+      "newAmount": 51000,
+      "currency": "USD",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/FSRA+Final+Notice+FWS+Group+Ltd.pdf/7833d1d6cac111f09d442aaa8facbbfe",
+      "quote": "decided to impose on FWS Group Ltd (\"FWS\") a financial penalty of USD 51,000 (USD 63,750 is the figure before the 20% settlement discount)",
+      "stableUrl": "https://assets.adgm.com/download/assets/fsra+final+notice+fws+group+ltd.pdf/7833d1d6cac111f09d442aaa8facbbfe",
+      "stableFirm": "fwsgrouplimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "8bd01826-ee44-4b0a-a8a9-083e677607ed",
+      "expectedAmount": 50000,
+      "newAmount": 36000,
+      "currency": "USD",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/20251217_Final+Notice_PMH_FINAL_Redacted.pdf/4f12b35cdef911f0bffe8eec0f423898",
+      "quote": "decided to impose on Payward MENA Holdings Limited (\"PMH\") a financial penalty of USD 36,000",
+      "stableUrl": "https://assets.adgm.com/download/assets/20251217_final+notice_pmh_final_redacted.pdf/4f12b35cdef911f0bffe8eec0f423898",
+      "stableFirm": "paywardmenaholdingslimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a00bd320-5493-4b44-829a-52a18a7c2c0b",
+      "expectedAmount": 30000,
+      "newAmount": 20400,
+      "currency": "USD",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/Final+Notice+RE+UHY+James+20250826.pdf/f0d65c1c83e011f0a5f69e2739edbdb2",
+      "quote": "decided to impose on UHY James Chartered Accountants (\"UHY James\") a financial penalty of USD 20,400",
+      "stableUrl": "https://assets.adgm.com/download/assets/final+notice+re+uhy+james+20250826.pdf/f0d65c1c83e011f0a5f69e2739edbdb2",
+      "stableFirm": "uhyjamescharteredaccountantsllc"
+    },
+    {
+      "table": "eu_fines",
+      "id": "00311250-8a2b-464e-bee7-d9488da3afb2",
+      "expectedAmount": 22000,
+      "newAmount": 14080,
+      "currency": "USD",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/MBK+Auditing+LLC+Final+Notice.pdf/872ede38297711f0bcff3278179deb2e",
+      "quote": "decided to impose on MBK Auditing L.L.C a financial penalty of USD 14,080",
+      "stableUrl": "https://assets.adgm.com/download/assets/mbk+auditing+llc+final+notice.pdf/872ede38297711f0bcff3278179deb2e",
+      "stableFirm": "mbkauditingllc"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c3039e1a-6284-4ab2-8ba6-5cda97ac1220",
+      "expectedAmount": null,
+      "newAmount": 5000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://boe.es/boe/dias/2025/11/13/pdfs/BOE-A-2025-23046.pdf",
+      "quote": "Imponer a Twitter International Unlimited Company ... multa por importe de 5.000.000 de euros (cinco millones de euros).",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "twitterinternationalunlimitedcompany"
     }
   ],
   "nameCorrections": [
@@ -824,9 +912,390 @@
       "stableFirm": "hsbcmxicosa",
       "stableAmount": 203900000,
       "sourceDeleted": true
+    },
+    {
+      "sourceRowId": "ab5528e0-962f-4eff-bd63-1f1ba260b5ba",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "bdc8068a-dd67-4506-b25c-e618181ee620",
+      "reason": "Same OFAC release stored twice (media/935631/download and system/files/2026-05/20260518_ael.pdf are byte-identical PDFs): one USD 275,000,000 settlement.",
+      "stableUrl": "https://ofac.treasury.gov/media/935631/download",
+      "stableFirm": "adanienterpriseslimited",
+      "stableAmount": 275000000,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-05/20260518_ael.pdf",
+        "firm": "adanienterpriseslimited",
+        "amount": 275000000
+      }
+    },
+    {
+      "sourceRowId": "bbb19ac4-1c9a-4c8d-b62b-bf4636caca21",
+      "regulator": "FDIC",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. No such FDIC action: the FDIC does not supervise national banks (N.A.) and no official record of this USD 1bn order was found.",
+      "stableUrl": "https://www.fdic.gov/news/press-releases/2024/pr24059.html",
+      "stableFirm": "wellsfargobankna",
+      "stableAmount": 1000000000
+    },
+    {
+      "sourceRowId": "fa08a103-2a29-41a7-b00e-7df4c806e485",
+      "regulator": "FDIC",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. The cited release pr23082 is PR-82-2023, \"FDIC Issues List of Banks Examined for CRA Compliance\" (Wayback 20231209045843), not an action against Citibank.",
+      "stableUrl": "https://www.fdic.gov/news/press-releases/2023/pr23082.html",
+      "stableFirm": "citibankna",
+      "stableAmount": 25300000
+    },
+    {
+      "sourceRowId": "15853f42-0f97-41d6-822d-0f8d9fee2a76",
+      "regulator": "FDIC",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. The cited release pr23032 is PR-32-2023, \"FDIC Makes Public March Enforcement Actions\" (28 April 2023; one civil money penalty order in March), dated before this row; the FDIC does not supervise national banks.",
+      "stableUrl": "https://www.fdic.gov/news/press-releases/2023/pr23032.html",
+      "stableFirm": "usbanknationalassociation",
+      "stableAmount": 37500000
+    },
+    {
+      "sourceRowId": "64c68b0e-53a8-49d4-8c28-3ff83280b6d7",
+      "regulator": "FRB",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Cited Federal Reserve release returns 404 and the Board's enforcementactions.csv has no such action.",
+      "stableUrl": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20230629a.htm",
+      "stableFirm": "charlesschwabbankssb",
+      "stableAmount": 187000000
+    },
+    {
+      "sourceRowId": "af8f37f2-89c5-4af0-8bd4-f544c5c6e3f8",
+      "regulator": "FRB",
+      "replacementSourceRowId": "03fbec11-dad6-4b80-947a-860bca8af6f6",
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Cited Federal Reserve release returns 404; the real USD 123.5m action against Toronto-Dominion is dated 10 October 2024.",
+      "stableUrl": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20231109a.htm",
+      "stableFirm": "tdbankna",
+      "stableAmount": 123500000,
+      "replacementStable": {
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20241010a.htm",
+        "firm": "torontodominionbanktorontocanadatdgroupusholdingsllccherryhillnewjerseyandtdbankusholdingcompanycherryhillnewjersey",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "6ec49c2a-0d7a-4523-90dd-2c2582bc665b",
+      "regulator": "FRB",
+      "replacementSourceRowId": "31c42461-84b2-4f58-bcd6-47bf0b16a8d3",
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Cited Federal Reserve release returns 404; the real Deutsche Bank action (USD 186m) is dated July 2023 (enforcement20230719a).",
+      "stableUrl": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20240712a.htm",
+      "stableFirm": "deutschebankag",
+      "stableAmount": 186000000,
+      "replacementStable": {
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20230719a.htm",
+        "firm": "deutschebankagfrankfurtgermanydeutschebankagnewyorkbranchnewyorknewyorkdbusacorporationnewyorknewyorkdeutschebanktrustcompanyamericasnewyorknewyorkdwsusacorporationnewyorknewyork",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "08decb61-5e49-429a-a4eb-4317a856170b",
+      "regulator": "FRB",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Cited Federal Reserve release returns 404 and the Board's enforcementactions.csv has no such action.",
+      "stableUrl": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20240918a.htm",
+      "stableFirm": "goldmansachscollc",
+      "stableAmount": 44000000
+    },
+    {
+      "sourceRowId": "117aa176-1951-4301-9a88-dce88e5d8ec3",
+      "regulator": "OCC",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Not in the OCC's full enforcement export (apps.occ.gov/EASearch ExportToJSON).",
+      "stableUrl": "https://www.occ.gov/topics/supervision-and-examination/enforcement-actions/index-enforcement-actions.html",
+      "stableFirm": "capitalonena",
+      "stableAmount": 38000000
+    },
+    {
+      "sourceRowId": "3cf36828-fb45-458e-bd14-462be16ee609",
+      "regulator": "OCC",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Not in the OCC's full enforcement export (apps.occ.gov/EASearch ExportToJSON).",
+      "stableUrl": "https://www.occ.gov/topics/supervision-and-examination/enforcement-actions/index-enforcement-actions.html",
+      "stableFirm": "bankofamericana",
+      "stableAmount": 45000000
+    },
+    {
+      "sourceRowId": "123fe5f4-d400-4fdd-9e1e-b74c4cb9665a",
+      "regulator": "OCC",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Not in the OCC's full enforcement export (apps.occ.gov/EASearch ExportToJSON).",
+      "stableUrl": "https://www.occ.gov/topics/supervision-and-examination/enforcement-actions/index-enforcement-actions.html",
+      "stableFirm": "jpmorganchasebankna",
+      "stableAmount": 65000000
+    },
+    {
+      "sourceRowId": "90539383-53e5-4395-828f-fe2d820f8cc4",
+      "regulator": "ESMA",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Cited ESMA document returns 404 and ESMA's table of fines has no such decision (Scope Ratings was fined EUR 640,000 in June 2020).",
+      "stableUrl": "https://www.esma.europa.eu/document/esma33-5-2284",
+      "stableFirm": "scoperatingsgmbh",
+      "stableAmount": 125000
+    },
+    {
+      "sourceRowId": "25635bc5-0f60-4433-bcf2-b284755f0440",
+      "regulator": "ESMA",
+      "replacementSourceRowId": null,
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Cited ESMA document returns 404 and ESMA's table of fines has no action against ICE Trade Vault.",
+      "stableUrl": "https://www.esma.europa.eu/document/esma71-319-658",
+      "stableFirm": "icetradevaulteuropeltd",
+      "stableAmount": 400000
+    },
+    {
+      "sourceRowId": "8c79af5e-9d21-4c31-9c7e-4ee1f4670318",
+      "regulator": "CNMV",
+      "replacementSourceRowId": "c3039e1a-6284-4ab2-8ba6-5cda97ac1220",
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Wrong date and invented register address: the EUR 5m Twitter fine was resolved in October 2025 and published 13 November 2025 (BOE-A-2025-23046).",
+      "stableUrl": "https://www.cnmv.es/portal/consultas/registrosanciones/s/2024/123",
+      "stableFirm": "xformerlytwitter",
+      "stableAmount": 5000000,
+      "replacementStable": {
+        "url": "https://www.cnmv.es/webservices/verdocumento/ver",
+        "firm": "twitterinternationalunlimitedcompany",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "58efc26c-7bdb-4e36-b45e-3a72bf39c9a7",
+      "regulator": "CBI",
+      "replacementSourceRowId": "6c1e6f4e-a88e-4e1e-ad78-47e7cb2328e0",
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Wrong date and amount for the real Davy action of March 2021 (EUR 4,130,000).",
+      "stableUrl": "https://www.centralbank.ie/news-media/legal-notices/enforcement-actions",
+      "stableFirm": "davy",
+      "stableAmount": 4131875,
+      "replacementStable": {
+        "url": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/public-statement-relating-to-settlement-agreement-between-the-central-bank-of-ireland-and-j-e-davy.pdf",
+        "firm": "jedavy",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "b8c04c18-d6db-42a1-a36f-69a941ec6d8b",
+      "regulator": "CBI",
+      "replacementSourceRowId": "8956986d-036b-421b-add0-5069a62dbb7a",
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Wrong date for the real Ulster Bank action of March 2021 (EUR 37,774,520).",
+      "stableUrl": "https://www.centralbank.ie/news-media/legal-notices/enforcement-actions",
+      "stableFirm": "ulsterbankirelanddac",
+      "stableAmount": 37800000,
+      "replacementStable": {
+        "url": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/public-statement-relating-to-settlement-agreement-between-the-central-bank-of-ireland-and-ulster-bank-ireland-dac.pdf",
+        "firm": "ulsterbankirelanddac",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "daf5b2bc-276c-4ba8-ac35-482471ba94e9",
+      "regulator": "CBI",
+      "replacementSourceRowId": "3753b137-9b24-4dda-a7c3-94f48b127303",
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Wrong date and breach for the real Bank of Ireland action of December 2021 (EUR 24,500,000).",
+      "stableUrl": "https://www.centralbank.ie/news-media/legal-notices/enforcement-actions",
+      "stableFirm": "bankofireland",
+      "stableAmount": 24500000,
+      "replacementStable": {
+        "url": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/enforcement-action-against-the-governor-and-company-of-the-bank-of-ireland.pdf",
+        "firm": "thegovernorandcompanyofthebankofireland",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "4d1b9d3d-f4d2-416c-ab32-41aa5eead2d2",
+      "regulator": "CBI",
+      "replacementSourceRowId": "316bd10c-3b09-4df7-87be-5f32e43a5f4d",
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Wrong amount for the real Coinbase Europe action of November 2025 (EUR 21,464,734).",
+      "stableUrl": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/settlement-notice-coinbase-europe-limited.pdf",
+      "stableFirm": "coinbaseeuropelimited",
+      "stableAmount": 3398975,
+      "replacementStable": {
+        "url": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/settlement-notice-coinbase-europe-limited-(sanctions-confirmed-by-the-high-court).pdf",
+        "firm": "coinbaseeuropelimited",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "189e6c5d-de41-4394-970d-d53b566fa8e2",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "d68bf124-c96b-4935-9e8e-f51458c549e0",
+      "reason": "Sample row written from getTestData() in the scraper (--test-data), not collected from the regulator. Duplicate of the real aap Implantate fine (18 March 2026) under a wrong date.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/en/sanktion/2026/meldung_260315_aap_implantate_en.html",
+      "stableFirm": "aapimplantateag",
+      "stableAmount": 158000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_03_18_aap_implantate_ag.html",
+        "firm": "aapimplantateag",
+        "amount": 158000
+      }
+    },
+    {
+      "sourceRowId": "96ba50b1-dceb-4545-9602-183d686a036e",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "d68bf124-c96b-4935-9e8e-f51458c549e0",
+      "reason": "Same BaFin notice stored twice, once with the page heading in the firm name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_03_18_aap_implantate_ag.html",
+      "stableFirm": "aktuellespresseaapimplantateag",
+      "stableAmount": 158000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_03_18_aap_implantate_ag.html",
+        "firm": "aapimplantateag",
+        "amount": 158000
+      }
     }
   ],
-  "quarantines": [],
+  "quarantines": [
+    {
+      "sourceRowId": "0483d794-d7ae-49bf-bee8-433768e7df45",
+      "evidenceUrl": "https://www.bafin.de/EN/Aufsicht/BoersenMaerkte/Massnahmen/massnahmen_sanktionen_node.html",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "35f841a9-ca59-445d-8db3-8702dd147aef",
+      "evidenceUrl": "https://www.bafin.de/EN/Aufsicht/BoersenMaerkte/Massnahmen/massnahmen_sanktionen_node.html",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "d55d1941-e7ca-4559-825c-c6868272fcaf",
+      "evidenceUrl": "https://www.bafin.de/EN/Aufsicht/BoersenMaerkte/Massnahmen/massnahmen_sanktionen_node.html",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "d4d4715e-0a28-4cff-8db2-517ef8b2d6d1",
+      "evidenceUrl": "https://www.bafin.de/EN/Aufsicht/BoersenMaerkte/Massnahmen/massnahmen_sanktionen_node.html",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "1225324d-f88c-4e57-a76a-fa02df5c3396",
+      "evidenceUrl": "https://www.cnmv.es/portal/consultas/registrosanciones/S/2023/167",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "25eb2fe6-3bea-4792-b708-11defe38ca10",
+      "evidenceUrl": "https://www.cnmv.es/portal/consultas/registrosanciones/S/2023/201",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "6d9fc9e4-9fab-43e8-b533-a6544638946e",
+      "evidenceUrl": "https://www.cnmv.es/portal/consultas/registrosanciones/S/2024/089",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "c598fb7a-734a-44a6-a5d3-f64c7b68769f",
+      "evidenceUrl": "https://www.centralbank.ie/news-media/legal-notices/enforcement-actions",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "8414988a-eb36-47c7-81b3-c9d24b9bb185",
+      "evidenceUrl": "https://asic.gov.au/about-asic/enforcement/",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "7602e326-ccde-4b49-b696-dc92c730723b",
+      "evidenceUrl": "https://asic.gov.au/about-asic/enforcement/",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "727b3c84-1f04-4122-87b2-59beb252c1b7",
+      "evidenceUrl": "https://asic.gov.au/about-asic/enforcement/",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "83dd2794-729d-43ed-99e9-d09c8ee2b2e1",
+      "evidenceUrl": "https://cma.org.sa/en/RulesRegulations/Enforcement/Pages/default.aspx",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "45d9b140-8cfe-4e97-9a11-464a8f4fbcac",
+      "evidenceUrl": "https://cma.org.sa/en/RulesRegulations/Enforcement/Pages/default.aspx",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "cd00ea55-af73-4d62-a98d-ff6dfe396fa0",
+      "evidenceUrl": "https://cma.org.sa/en/RulesRegulations/Enforcement/Pages/default.aspx",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "33a90cd3-a45c-4ab8-b8f0-4fdcd435ed16",
+      "evidenceUrl": "http://www.csrc.gov.cn/csrc/c100028/common_list.shtml",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "fcc84304-891c-453c-bdc9-cc44b2bb30d0",
+      "evidenceUrl": "http://www.csrc.gov.cn/csrc/c100028/common_list.shtml",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "a8cac5d3-1545-4e10-bafc-f81998675eaf",
+      "evidenceUrl": "http://www.csrc.gov.cn/csrc/c100028/common_list.shtml",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "c43c0925-9c9d-49d2-955d-0f733dae2526",
+      "evidenceUrl": "https://www.fsc.gov.tw",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "3496405c-3d9c-441f-a157-38bf429a7fca",
+      "evidenceUrl": "https://www.fsc.gov.tw",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "98c0e4e0-5d4a-4f61-a836-5ee79990973b",
+      "evidenceUrl": "https://www.fsc.gov.tw",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "ce290586-d254-4f47-967d-c832c74ad1a9",
+      "evidenceUrl": "https://www.fma.govt.nz/enforcement/",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "af910c9c-f36d-4a1a-8b8f-4796b528effe",
+      "evidenceUrl": "https://www.fma.govt.nz/enforcement/",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "a3eeba03-c60a-4979-a440-2ae18c092275",
+      "evidenceUrl": "https://www.fma.govt.nz/enforcement/",
+      "reason": "Sample row written from getTestData() in scripts/scraper (--test-data), never matched to an official notice. Withheld until verified."
+    },
+    {
+      "sourceRowId": "e63669ee-2af2-4eda-a65a-19f3ccbb62a3",
+      "evidenceUrl": "https://www.sec.gov/files/rules/other/2024/33-11270.pdf",
+      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"The Huntington Investment Company self-reported and was ordered to pay lower civil penalty than other firms. The Securities and Exchange Commission today announced charges against five broker-dealers, seven dually registered broker-dealers and investment advis...\""
+    },
+    {
+      "sourceRowId": "f8dd5958-d587-49bf-a082-d0340e28d07c",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2022/34-95919.pdf",
+      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"Firms admit to wrongdoing and agree to pay penalties totaling more than $1.1 billion. The Securities and Exchange Commission today announced charges against 15 broker-dealers and one affiliated investment adviser for widespread and longstanding failures by the...\""
+    },
+    {
+      "sourceRowId": "dbfb3586-9b5d-4ba4-8094-bb17ef387203",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2025/ia-6812.pdf",
+      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"One firm received credit for self-reporting and will pay a reduced civil penalty. The Securities and Exchange Commission today announced charges against nine investment advisers and three broker-dealers for failures by the firms and their personnel to maintain...\""
+    },
+    {
+      "sourceRowId": "02f1df73-bb38-4daf-a49c-2d6b19243d60",
+      "evidenceUrl": "https://www.sec.gov/files/rules/other/2024/33-11298.pdf",
+      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"Three firms received credit for self-reporting and will pay reduced civil penalties. The Securities and Exchange Commission today announced charges against 26 broker-dealers, investment advisers, and dually-registered broker-dealers and investment advisers for...\""
+    },
+    {
+      "sourceRowId": "2e117ecf-5e4e-444b-ba3e-7a5c4e28051b",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/34-98074.pdf",
+      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"Firms admit to wrongdoing and agree to pay penalties totaling $289 million. The Securities and Exchange Commission today announced charges against 10 firms in their capacity as broker-dealers and one dually registered broker-dealer and investment adviser for w...\""
+    },
+    {
+      "sourceRowId": "ab101a3f-4b14-4862-b077-464f79365045",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2024/34-101144.pdf",
+      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"One additional firm will not pay a penalty because it self-reported, self-policed, and demonstrated substantial efforts at compliance. The Securities and Exchange Commission today announced charges against 12 firms, comprising broker-dealers, investment advise...\""
+    },
+    {
+      "sourceRowId": "2b6a025c-5b4b-41ed-b17b-6d69baa2294d",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/34-98633.pdf",
+      "reason": "Combined total of penalties on many firms stored as one fine against \"Unnamed party\". Press release text: \"The Securities and Exchange Commission today announced charges against five broker-dealers, three dually registered broker-dealers and investment advisers, and two affiliated investment advisers for widespread and longstanding failures to maintain and preserve...\""
+    }
+  ],
   "reviewReleases": [
     {
       "sourceRowId": "e6495c01-d7bc-4493-9b14-965b8d76d500",
@@ -888,6 +1357,62 @@
       "currency": "EUR",
       "qualityStatus": "not_disclosed",
       "reason": "Instruction (aanwijzing); no fine amount in the notice (the €29,700 is a related-news teaser about International Trust Services). Fresh scheduled DNB run https://github.com/MEMAtest/fca-fines-dashboard/actions/runs/43647402504"
+    },
+    {
+      "regulator": "FSRA",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/20250513_Decision_Sarwa_Final_Redacted.pdf/6babbec239fa11f0b1445e149df80c79",
+      "amount": 40000,
+      "currency": "AED",
+      "qualityStatus": "verified_override",
+      "reason": "Amended decision notice: \"the FSRA has decided to impose a total penalty of AED 40,000 on Sarwa\" (stored as USD 70)."
+    },
+    {
+      "regulator": "FSRA",
+      "evidenceUrl": "https://assets.adgm.com/download/assets/20250414_Decision_FAF_Final_Redacted.pdf/6b2b530e39fa11f0b0905e149df80c79",
+      "amount": 20000,
+      "currency": "AED",
+      "qualityStatus": "verified_override",
+      "reason": "Decision notice: \"the FSRA has decided to impose a total penalty of AED 20,000 on FAF\" (stored as USD 54)."
+    },
+    {
+      "regulator": "CBI",
+      "evidenceUrl": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/public-statement-relating-to-settlement-agreement-between-the-central-bank-of-ireland-and-j-e-davy.pdf?sfvrsn=25718e1d_7",
+      "amount": 4130000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "Public statement: the Central Bank \"reprimanded and fined J&E Davy (Davy) EUR 4,130,000\"."
+    },
+    {
+      "regulator": "CBI",
+      "evidenceUrl": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/public-statement-relating-to-settlement-agreement-between-the-central-bank-of-ireland-and-ulster-bank-ireland-dac.pdf?sfvrsn=f9d68e1d_6",
+      "amount": 37774520,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "Public statement: \"reprimanded and fined Ulster Bank Ireland DAC ... EUR 37,774,520\"."
+    },
+    {
+      "regulator": "CBI",
+      "evidenceUrl": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/enforcement-action-against-the-governor-and-company-of-the-bank-of-ireland.pdf?sfvrsn=fddc921d_5",
+      "amount": 24500000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "Public statement: \"The Governor and Company of the Bank of Ireland fined EUR 24,500,000\"."
+    },
+    {
+      "regulator": "CBI",
+      "evidenceUrl": "https://www.centralbank.ie/docs/default-source/news-and-media/legal-notices/settlement-agreements/settlement-notice-coinbase-europe-limited-(sanctions-confirmed-by-the-high-court).pdf?sfvrsn=ac2e6f1a_8",
+      "amount": 21464734,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "Settlement notice: \"A monetary penalty in the amount of EUR 30,663,906 reduced to EUR 21,464,734 after application of the settlement scheme discount\"."
+    },
+    {
+      "regulator": "FRB",
+      "evidenceUrl": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20241010a.htm",
+      "amount": 123500000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Press release 10 October 2024: \"The Federal Reserve Board on Thursday fined Toronto-Dominion Bank $123.5 million\"."
     }
   ],
   "additionalRespondents": [
