@@ -481,7 +481,7 @@ export interface UnifiedOverviewResponse {
   largestActions: UnifiedSearchResponse["results"];
 }
 
-export function fetchUnifiedOverview(params: UnifiedOverviewParams = {}) {
+function overviewQuery(params: UnifiedOverviewParams) {
   const query = new URLSearchParams();
   if (params.regulator && params.regulator !== "All") {
     query.set(
@@ -512,7 +512,27 @@ export function fetchUnifiedOverview(params: UnifiedOverviewParams = {}) {
   if (params.outcome) query.set("outcome", params.outcome);
   if (params.includeSourceCheck !== undefined) query.set("includeSourceCheck", String(params.includeSourceCheck));
   query.set("currency", params.currency || "GBP");
-  return fetchCachedPublicRead<UnifiedOverviewResponse>(`/api/unified/overview?${query.toString()}`);
+  return query.toString();
+}
+
+export function fetchUnifiedOverview(params: UnifiedOverviewParams = {}) {
+  return fetchCachedPublicRead<UnifiedOverviewResponse>(`/api/unified/overview?${overviewQuery(params)}`);
+}
+
+export interface UnifiedActivityResponse {
+  period: { from: string; to: string; previous: { from: string; to: string } | null; grain: "month" | "year" };
+  buckets: Array<{ key: string; group: string; count: number; priced: number; amount: number }>;
+  /** Categories overlap: one case can carry several. */
+  themes: Array<{ label: string; count: number; amount: number }>;
+  sectors: Array<{ label: string; count: number; amount: number }>;
+  regulators: number;
+  previous: { count: number; amount: number } | null;
+  largestActions: UnifiedSearchResponse["results"];
+}
+
+/** The last 12 months, or the chosen years, split by subject and sector. */
+export function fetchUnifiedActivity(params: UnifiedOverviewParams = {}) {
+  return fetchCachedPublicRead<UnifiedActivityResponse>(`/api/unified/activity?${overviewQuery(params)}`);
 }
 
 export interface UKEnforcementSearchParams {

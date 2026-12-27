@@ -21,6 +21,15 @@ vi.mock("../api.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api.js")>();
   return {
     ...actual,
+    fetchUnifiedActivity: vi.fn(async () => ({
+      period: { from: "2025-01-01", to: "2025-12-27", previous: { from: "2024-01-01", to: "2024-12-27" }, grain: "month" },
+      buckets: [{ key: "2025-04", group: "financial_crime", count: 1, priced: 1, amount: 12_000_000 }],
+      themes: [{ label: "AML", count: 1, amount: 12_000_000 }],
+      sectors: [{ label: "Banking", count: 1, amount: 12_000_000 }],
+      regulators: 1,
+      previous: { count: 1, amount: 10_000_000 },
+      largestActions: [],
+    })),
     fetchUnifiedOverview: vi.fn(async (params: {
       year?: number | number[];
       regulator?: string | string[];
@@ -147,22 +156,27 @@ describe("product workspaces", () => {
 
   it("loads the complete canonical evidence set when a sector tile is selected", async () => {
     render(<MemoryRouter initialEntries={["/fines/analytics"]}><EvidenceModalProvider><FinesWorkspace view="analytics" /></EvidenceModalProvider></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: /Banking.*1 action/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Banking.*£12m/i }));
     expect(fetchWorkspaceRecords).toHaveBeenCalledWith(expect.objectContaining({ sector: "Banking" }));
   });
 
-  it("charts enforcement activity and summarises the latest month", () => {
-    // Was twelve identical month cards, which had to be compared by eye. The
-    // chart replaces them; the click-through to a month's evidence now happens
-    // on a bar, which jsdom cannot dispatch, so it is covered by the live gate
-    // rather than asserted here.
+  it("charts activity by month and sector, and a month opens its cases", async () => {
     render(<MemoryRouter initialEntries={["/fines/actions"]}><EvidenceModalProvider><FinesWorkspace view="actions" /></EvidenceModalProvider></MemoryRouter>);
 
-    expect(screen.getByRole("heading", { name: "Enforcement activity" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Monthly breakdown" })).toBeNull();
-    expect(screen.getByRole("group", { name: "Chart series" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Penalties" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "What changed?" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Fines by month" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fines by sector" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Chart series" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^April 2025/ }));
+    expect(fetchWorkspaceRecords).toHaveBeenCalledWith(expect.objectContaining({ year: 2025, month: 4 }));
+  });
+
+  it("compares with the year before in words and switches from amounts to counts", async () => {
+    render(<MemoryRouter initialEntries={["/fines"]}><EvidenceModalProvider><FinesWorkspace view="overview" /></EvidenceModalProvider></MemoryRouter>);
+
+    expect(await screen.findByText("20% more")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Number of actions" }));
+    expect(screen.getByRole("heading", { name: "Actions by month" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Actions by sector" })).toBeInTheDocument();
   });
 
   it("splits the regulator's action from the subject matter in the table", () => {
@@ -245,11 +259,10 @@ describe("product workspaces", () => {
     );
   });
 
-  it("adds decision-useful concentration, distribution and heatmap analytics", () => {
+  it("shows the size of fines, the concentration and the unusually large ones", () => {
     render(<MemoryRouter initialEntries={["/fines/analytics"]}><EvidenceModalProvider><FinesWorkspace view="analytics" /></EvidenceModalProvider></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: "Fine concentration" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Penalty-size distribution" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Monthly enforcement heatmap" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Outlier cases" })).toBeInTheDocument();
+    for (const name of ["How big fines are", "Fines by regulator", "Fines by breach type", "Fines by sector", "Largest fines", "Most fined firms"]) {
+      expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+    }
   });
 });

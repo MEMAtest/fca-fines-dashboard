@@ -1,12 +1,13 @@
 /* The shared look for RegActions data pages: white panels, soft mint icon tiles, serif headings, quiet lines. */
 :root {
-  --px-line: #d9e3e0;
+  --px-line: #dcdfd6;
   --px-tile: #e6f3ee;
   --px-mint: #f3faf7;
   --px-shadow: 0 1px 2px rgba(11, 31, 42, .04), 0 6px 20px rgba(11, 31, 42, .035);
 }
 .px-page { width: 100%; max-width: 1480px; margin: 0 auto; padding: 28px 32px 72px; box-sizing: border-box; color: var(--ra-ink); font-size: 14px; line-height: 1.5; }
 .px-page > * + * { margin-top: 18px; }
+.product-workspace__content:has(> .px-page) { padding: 0; }
 .px-grid { display: grid; gap: 18px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .px-grid > * { grid-column: span 12; min-width: 0; }
 @media (min-width: 1024px) {
@@ -60,6 +61,7 @@
 .px-panel__title p { margin: 2px 0 0; color: var(--ra-text-secondary); font-size: .88rem; }
 .px-panel__aside { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+.px-panel__heading { display: flex; align-items: center; }
 .px-info { position: relative; display: inline-flex; margin-left: 5px; vertical-align: middle; }
 .px-info button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ra-text-secondary); cursor: help; }
 .px-info__tip { position: absolute; z-index: 20; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: 250px; padding: 9px 12px; border-radius: 9px; background: var(--ra-ink); color: #fff; font: 400 .8rem/1.45 var(--ra-font-sans); letter-spacing: 0; text-align: left; visibility: hidden; opacity: 0; transition: opacity .12s; pointer-events: none; }
@@ -115,3 +117,4 @@
   .px-select { flex-basis: 100%; }
   .px-panel { padding: 16px; }
 }
+@media (max-width: 640px) { .px-info { position: static; } .px-info__tip { left: 16px; right: 16px; top: auto; width: auto; max-width: none; margin-top: 30px; transform: none; } .px-panel__heading, .px-stats dt { position: relative; } }

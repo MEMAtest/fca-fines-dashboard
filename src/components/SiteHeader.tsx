@@ -17,7 +17,7 @@ const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/fines", label: "Fines" },
   { to: "/search", label: "Enforcement Explorer" },
-  { to: "/blog", label: "Analysis" },
+  { to: "/blog", label: "Research" },
   { to: "/intelligence", label: "Enforcement Briefing" },
   { to: "/countries", label: "Countries" },
 ];
@@ -66,7 +66,7 @@ function getBreadcrumbs(pathname: string) {
   const segments = pathname.split("/").filter(Boolean);
   const analysisRoutes = new Set(["topics", "breaches", "years", "sectors", "firms"]);
   if (analysisRoutes.has(segments[0])) {
-    crumbs.push({ to: "/blog", label: "Analysis" });
+    crumbs.push({ to: "/blog", label: "Research" });
   }
   let current = "";
   for (let i = 0; i < segments.length; i += 1) {
@@ -80,7 +80,7 @@ function getBreadcrumbs(pathname: string) {
     else if (seg === "intelligence") label = "Enforcement Briefing";
     else if (seg === "fines") label = "Fines";
     else if (seg === "uk-enforcement") label = "UK Enforcement";
-    else if (seg === "blog") label = "Analysis";
+    else if (seg === "blog") label = "Research";
     else if (seg === "topics") label = "Topics";
     else if (seg === "regulators") label = "Regulators";
     else if (seg === "breaches") label = "Breach Categories";

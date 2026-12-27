@@ -4,17 +4,17 @@ import { describe, expect, it } from "vitest";
 import { SiteHeader } from "./SiteHeader.js";
 
 describe("SiteHeader research navigation", () => {
-  it("folds topics into Analysis and provides an Analysis breadcrumb", () => {
+  it("folds topics into Research and provides a Research breadcrumb", () => {
     render(<MemoryRouter initialEntries={["/topics"]}><SiteHeader /></MemoryRouter>);
 
     const mainNavigation = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(mainNavigation).queryByRole("link", { name: "Insights" })).not.toBeInTheDocument();
-    expect(within(mainNavigation).getByRole("link", { name: "Analysis" })).toHaveClass("site-header__link--active");
+    expect(within(mainNavigation).getByRole("link", { name: "Research" })).toHaveClass("site-header__link--active");
 
-    const breadcrumbAnalysis = screen
-      .getAllByRole("link", { name: "Analysis" })
+    const breadcrumbResearch = screen
+      .getAllByRole("link", { name: "Research" })
       .find((link) => link.closest(".site-header__breadcrumbs"));
-    expect(breadcrumbAnalysis).toHaveAttribute("href", "/blog");
+    expect(breadcrumbResearch).toHaveAttribute("href", "/blog");
     expect(screen.getByText("Topics", { selector: ".site-header__crumb-current" })).toBeInTheDocument();
   });
 

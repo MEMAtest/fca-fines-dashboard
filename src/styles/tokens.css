@@ -53,9 +53,10 @@
 
   /* ── Surfaces ─────────────────────────────────────────────────────────── */
   --ra-surface: #ffffff;
-  --ra-canvas: #f8fafb;
-  --ra-rail: #f4f6f7;
-  --ra-border: #e5e7eb;
+  --ra-canvas: #faf8f3; /* warm ivory paper */
+  --ra-rail: #f4f1ea;
+  --ra-border: #e4e2da;
+  --ra-gold: #a8742a; /* small accents only; 3.7:1 on ivory, so not for text */
 
   /* ── Status badges (text / background pairs, all AA on their own bg) ──── */
   --ra-status-live-text: #0a6b50;

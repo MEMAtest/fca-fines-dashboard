@@ -78,7 +78,7 @@ export function ColumnChart({ items, caption, format, activeKey = null, onSelect
         })}
       </div>
       {!onSelect && (
-        <table className="sr-only">
+        <div className="sr-only"><table>
           <caption>{caption}</caption>
           <tbody>
             {items.map((item) => (
@@ -88,7 +88,7 @@ export function ColumnChart({ items, caption, format, activeKey = null, onSelect
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </figure>
   );

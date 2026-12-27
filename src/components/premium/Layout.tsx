@@ -64,7 +64,7 @@ export function Panel({ icon, title, sub, info, aside, children, tone, className
         <div className="px-panel__head">
           {icon && <IconTile icon={icon} />}
           <div className="px-panel__title">
-            <h2 id={headingId}>{title}{info && <InfoTip>{info}</InfoTip>}</h2>
+            <div className="px-panel__heading"><h2 id={headingId}>{title}</h2>{info && <InfoTip>{info}</InfoTip>}</div>
             {sub && <p>{sub}</p>}
           </div>
           {aside && <div className="px-panel__aside">{aside}</div>}

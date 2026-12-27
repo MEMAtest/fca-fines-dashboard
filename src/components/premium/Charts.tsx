@@ -58,7 +58,7 @@ export function StackedColumns({ columns, groups, caption, format, formatAxis = 
             const inside = (
               <>
                 <span className="px-stack__track" style={{ height }}>
-                  {column === peak && total > 0 && <b className={`px-stack__peak${edge}`} style={{ bottom: `${(total / top) * 100}%` }}>{format(total)}</b>}
+                  {columns.length > 12 && column === peak && total > 0 && <b className="px-stack__peak" style={{ bottom: `${(total / top) * 100}%` }}>{format(total)}</b>}
                   <span className={`px-stack__bar${column.partial ? " is-partial" : ""}`} style={{ height: `${(total / top) * 100}%` }}>
                     {used.slice().reverse().map((group) => {
                       const value = column.values[group.key] ?? 0;
@@ -66,7 +66,7 @@ export function StackedColumns({ columns, groups, caption, format, formatAxis = 
                     })}
                   </span>
                 </span>
-                <span className="px-stack__label">{column.label}</span>
+                <span className="px-stack__label">{column.label}{columns.length <= 12 && <small>{total > 0 ? format(total) : "0"}</small>}</span>
                 <span className={`px-stack__tip${edge}`} role="presentation">
                   <b>{column.name}{column.partial ? " (so far)" : ""}</b>
                   <span className="px-stack__tip-total">{format(total)}</span>
@@ -88,7 +88,7 @@ export function StackedColumns({ columns, groups, caption, format, formatAxis = 
       <ul className="px-legend">
         {used.map((group) => <li key={group.key}><i style={{ background: group.colour }} />{group.label}</li>)}
       </ul>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{caption}</caption>
         <thead><tr><th scope="col">Period</th>{used.map((group) => <th scope="col" key={group.key}>{group.label}</th>)}<th scope="col">Total</th></tr></thead>
         <tbody>
@@ -100,7 +100,7 @@ export function StackedColumns({ columns, groups, caption, format, formatAxis = 
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }
