@@ -25,6 +25,7 @@ import {
   getCliFlags,
   normalizeWhitespace,
   parsePlainAmount,
+  parseScaledAmount,
   type DbReadyRecord,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
@@ -68,11 +69,14 @@ function parseFrbDate(value: string): string | null {
  * "Civil Money Penalty $10,000" or "Cease and Desist Order, Civil Money Penalty $50,000".
  */
 export function parseFrbAmount(action: string): number | null {
+  const match = normalizeWhitespace(action).match(/\$\s*([\d,]+(?:\.\d+)?)(?:\s*(thousand|million|billion)\b)?/i);
+  return match ? parseScaledAmount(match[1], match[2]) : null;
+}
+
+/** The amount before "million" was read. Used only so stored records keep their identity. */
+function unscaledFrbAmount(action: string): number | null {
   const match = normalizeWhitespace(action).match(/\$\s*([\d,]+(?:\.\d+)?)/);
-  if (!match) {
-    return null;
-  }
-  return parsePlainAmount(match[1]);
+  return match ? parsePlainAmount(match[1]) : null;
 }
 
 /**
@@ -161,6 +165,7 @@ export function buildFrbRecord(row: FrbCsvRow): DbReadyRecord | null {
     firmIndividual: firm,
     firmCategory: normalizeWhitespace(row.individual) ? "Individual" : "Banking Organization",
     amount,
+    legacyAmountIdentity: unscaledFrbAmount(row.action),
     currency: "USD",
     dateIssued,
     breachType: action,
