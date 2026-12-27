@@ -1,14 +1,23 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
-import { fetchUnifiedStats } from "../api.js";
+import { fetchUnifiedOverview, fetchUnifiedStats } from "../api.js";
+import { LIVE_REGULATOR_NAV_ITEMS } from "../data/regulatorCoverage.js";
 import { UPCOMING_COVERAGE } from "../data/regionalCoverage.js";
 import { Regulators } from "./Regulators.js";
 
 vi.mock("../api.js", async (original) => ({
   ...(await original<typeof import("../api.js")>()),
   fetchUnifiedStats: vi.fn(),
+  fetchUnifiedOverview: vi.fn(),
 }));
+
+const overview = {
+  metrics: { count: 779, total: 1_000_000, disclosedAmountCount: 3 },
+  yearly: [{ year: 2024, count: 5 }, { year: 2025, count: 7 }],
+  themes: [{ label: "AML", count: 12, amount: 5 }, { label: "MONETARY_PENALTY", count: 40, amount: 9 }],
+  largestActions: [{ id: "a", canonical_case_id: "a", firm_individual: "Example Bank", amount_gbp: 900000, date_issued: "2025-02-01" }],
+};
 
 beforeEach(() => {
   vi.mocked(fetchUnifiedStats).mockResolvedValue({
@@ -16,10 +25,14 @@ beforeEach(() => {
       { regulator: "TWFSC", count: 9000 }, { regulator: "TWFSC", count: "500" }, { regulator: "FCA", count: 779 },
     ],
   } as never);
+  vi.mocked(fetchUnifiedOverview).mockReset().mockResolvedValue(overview as never);
 });
 
+const page = () => render(<MemoryRouter><Regulators /></MemoryRouter>);
+const profileLinks = () => screen.getAllByRole("link", { hidden: true, name: /^Open the .+ profile$/ });
+
 it("routes to annual reports or action lists and clears a regulator when changing country", () => {
-  render(<MemoryRouter><Regulators /></MemoryRouter>);
+  page();
   const finder = within(screen.getByRole("region", { name: "Find fines by country and year" }));
   const country = finder.getByLabelText("Country or territory");
   const regulator = finder.getByLabelText("Regulator");
@@ -40,7 +53,7 @@ it("routes to annual reports or action lists and clears a regulator when changin
 });
 
 it("lists the planned regulators once, without showing collection diagnostics", () => {
-  render(<MemoryRouter><Regulators /></MemoryRouter>);
+  page();
   const upcoming = screen.getByRole("region", { name: "Coming next" });
   expect(within(upcoming).getAllByRole("listitem")).toHaveLength(UPCOMING_COVERAGE.length);
   expect(upcoming).toHaveTextContent("Mauritius");
@@ -50,15 +63,44 @@ it("lists the planned regulators once, without showing collection diagnostics", 
   expect(screen.getByRole("link", { name: /browse by country/i })).toHaveAttribute("href", "/countries");
 });
 
-it("shows live totals, adds up a regulator saved under two names, and sorts by them", async () => {
-  const { container } = render(<MemoryRouter><Regulators /></MemoryRouter>);
-  await waitFor(() => expect(screen.getByText("9,500")).toBeInTheDocument());
-  const cards = [...container.querySelectorAll(".reg-grid__card")].map((card) => card.textContent ?? "");
-  expect(cards.findIndex((text) => text.includes("9,500"))).toBeLessThan(cards.findIndex((text) => text.includes("779")));
+it("keeps a real link to every live regulator, even before Show all", () => {
+  page();
+  const hrefs = profileLinks().map((link) => link.getAttribute("href"));
+  expect(hrefs.sort()).toEqual(LIVE_REGULATOR_NAV_ITEMS.map((item) => item.overviewPath).sort());
+  fireEvent.click(screen.getByRole("button", { name: `Show all ${LIVE_REGULATOR_NAV_ITEMS.length}` }));
+  expect(screen.getAllByRole("link", { name: /^Open the .+ profile$/ })).toHaveLength(LIVE_REGULATOR_NAV_ITEMS.length);
 });
 
-it("still lists every regulator when the totals cannot be loaded", async () => {
+it("shows live totals, adds up a regulator saved under two names, and sorts by them", async () => {
+  const { container } = page();
+  await waitFor(() => expect(screen.getByText("9,500 actions")).toBeInTheDocument());
+  const asia = [...container.querySelectorAll(".reg-directory__group")].find((group) => group.querySelector("h3")?.textContent?.startsWith("Asia"))!;
+  expect(asia.querySelector(".reg-tile")?.textContent).toContain("9,500");
+});
+
+it("shows the chosen regulator's own figures and leaves notice types out of its subjects", async () => {
+  page();
+  expect(screen.getByRole("heading", { level: 2, name: "Financial Conduct Authority" })).toBeInTheDocument();
+  const subjects = within(await screen.findByRole("list", { name: "FCA actions by subject" }));
+  expect(subjects.getByText("AML")).toBeInTheDocument();
+  expect(subjects.queryByText(/monetary penalty/i)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "Largest cases" }));
+  expect(screen.getByRole("link", { name: /Example Bank/ })).toHaveAttribute("href", "/search?regulator=FCA&q=Example%20Bank");
+});
+
+it("finds a regulator by country with the keyboard", async () => {
+  page();
+  const box = screen.getByRole("combobox", { name: "Find a regulator or country" });
+  fireEvent.change(box, { target: { value: "japan" } });
+  fireEvent.keyDown(box, { key: "Enter" });
+  await waitFor(() => expect(fetchUnifiedOverview).toHaveBeenLastCalledWith(expect.objectContaining({ regulator: expect.stringMatching(/SESC|JFSA|FSA/i) })));
+});
+
+it("still lists every regulator, and shows no zeros, when the figures cannot be loaded", async () => {
   vi.mocked(fetchUnifiedStats).mockRejectedValue(new Error("offline"));
-  render(<MemoryRouter><Regulators /></MemoryRouter>);
+  vi.mocked(fetchUnifiedOverview).mockRejectedValue(new Error("offline"));
+  page();
   await waitFor(() => expect(screen.getAllByText("View records").length).toBeGreaterThan(50));
+  expect(await screen.findByText("These figures are not available right now.")).toBeInTheDocument();
+  expect(screen.queryByText(/^£0/)).not.toBeInTheDocument();
 });

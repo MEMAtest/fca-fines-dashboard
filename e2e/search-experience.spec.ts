@@ -174,9 +174,9 @@ test.describe('Enforcement Explorer', () => {
   test('renders the current browse-first product and default evidence', async ({ page }) => {
     await openExplorer(page);
 
-    await expect(page.getByText('Browse, filter and select enforcement cases without entering a keyword.')).toBeVisible();
+    await expect(page.getByText('Find enforcement actions, see what went wrong and take the lessons.')).toBeVisible();
     await expect(page.getByText('3 results', { exact: true })).toBeVisible();
-    await expect(page.getByText('Barclays Bank plc', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Barclays Bank plc' })).toBeVisible();
     await expect(page.getByText(/Natural Language Search/i)).toHaveCount(0);
   });
 
@@ -185,7 +185,7 @@ test.describe('Enforcement Explorer', () => {
     await submitSearch(page, 'Coinbase');
 
     await expect(page).toHaveURL(/q=Coinbase/);
-    await expect(page.getByText('Coinbase Europe Limited', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Coinbase Europe Limited' })).toBeVisible();
     await expect(page.getByText('Barclays Bank plc', { exact: true })).toHaveCount(0);
   });
 
@@ -205,7 +205,7 @@ test.describe('Enforcement Explorer', () => {
     await expect(page.getByLabel('Search enforcement evidence')).toHaveValue('Coinbsae Europe Limited');
     await expect(page).toHaveURL(/q=Coinbsae(?:\+|%20)Europe(?:\+|%20)Limited/);
     await expect(page.getByRole('status')).toHaveText('No exact results for “Coinbsae Europe Limited”. Showing results for “coinbase europe limited”.');
-    await expect(page.getByText('Coinbase Europe Limited', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Coinbase Europe Limited' })).toBeVisible();
     await expect(page.getByText('1 result', { exact: true })).toBeVisible();
   });
 
@@ -213,7 +213,7 @@ test.describe('Enforcement Explorer', () => {
     await openExplorer(page, '/search?q=Goldman');
 
     await expect(page.getByLabel('Search enforcement evidence')).toHaveValue('Goldman');
-    await expect(page.getByText('Goldman Sachs & Co. LLC', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Goldman Sachs & Co. LLC' })).toBeVisible();
     await page.getByRole('button', { name: 'Clear search' }).click();
     await expect(page).not.toHaveURL(/q=/);
     await expect(page.getByText('3 results', { exact: true })).toBeVisible();
@@ -222,33 +222,36 @@ test.describe('Enforcement Explorer', () => {
   test('applies and combines regulator filters', async ({ page }) => {
     await openExplorer(page);
 
-    await page.getByRole('button', { name: 'FCA', exact: true }).click();
+    await page.getByLabel(/^Regulator/).selectOption('FCA');
     await expect(page).toHaveURL(/regulator=FCA/);
-    await expect(page.getByText('Barclays Bank plc', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'SEC', exact: true }).click();
-    await expect(page).toHaveURL(/regulator=FCA%2CSEC/);
-    await expect(page.getByText('Goldman Sachs & Co. LLC', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Barclays Bank plc' })).toBeVisible();
+    await page.goto('/search?regulator=FCA%2CSEC');
+    await expect(page.getByRole('button', { name: 'Goldman Sachs & Co. LLC' })).toBeVisible();
+    await page.getByRole('button', { name: 'Remove filter: SEC' }).click();
+    await expect(page).toHaveURL(/regulator=FCA$/);
   });
 
   test('applies year, theme and sector filters through canonical query parameters', async ({ page }) => {
     await openExplorer(page);
 
-    await page.getByLabel('Year').fill('2025');
-    await page.getByLabel('Theme').selectOption('Financial crime');
+    await page.getByLabel(/^Year/).selectOption('2025');
+    await page.getByLabel(/^Breach type/).selectOption('Financial crime');
+    await page.getByRole('button', { name: /More filters/ }).click();
     await page.getByLabel('Sector').selectOption('Cryptoassets');
 
     await expect(page).toHaveURL(/year=2025/);
     await expect(page).toHaveURL(/theme=Financial(?:\+|%20)crime/);
     await expect(page).toHaveURL(/sector=Cryptoassets/);
-    await expect(page.getByText('Coinbase Europe Limited', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Coinbase Europe Limited' })).toBeVisible();
     await expect(page.getByText('1 result', { exact: true })).toBeVisible();
   });
 
   test('applies monetary bounds and sort order', async ({ page }) => {
     await openExplorer(page);
 
-    await page.getByLabel('Minimum GBP').fill('2500000');
-    await page.getByLabel('Maximum GBP').fill('41000000');
+    await page.getByRole('button', { name: /More filters/ }).click();
+    await page.getByLabel('Minimum amount (£)').fill('2500000');
+    await page.getByLabel('Maximum amount (£)').fill('41000000');
     await page.getByLabel('Sort').selectOption('amount_gbp:desc');
 
     await expect(page).toHaveURL(/minAmount=2500000/);
@@ -280,9 +283,9 @@ test.describe('Enforcement Explorer', () => {
   test('opens the evidence record inside RegActions', async ({ page }) => {
     await openExplorer(page);
 
-    await page.locator('.enforcement-explorer__entity').first().click();
+    await page.getByRole('button', { name: 'Open full case' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('dialog').getByText('Barclays Bank plc', { exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Barclays Bank plc' })).toBeVisible();
   });
 
   test('shows a clear error when the evidence service fails', async ({ page }) => {
@@ -299,6 +302,6 @@ test.describe('Enforcement Explorer', () => {
 
     await expect(page.getByLabel('Search enforcement evidence')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
-    await expect(page.getByText('Barclays Bank plc', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Barclays Bank plc' })).toBeVisible();
   });
 });
