@@ -1,3 +1,4 @@
+import { fillSubjects } from "./lib/fillSubjects.js";
 import "dotenv/config";
 import { retireStaleRows } from "./lib/retireStaleRows.js";
 import { protectVerifiedAmounts } from "./lib/protectVerifiedAmounts.js";
@@ -159,6 +160,8 @@ async function upsertUKEnforcementRecords(
     (r, s) => { r.amount = s.amount; r.amountGbp = s.amountGbp; r.amountEur = s.amountEur; if (s.currency) r.currency = s.currency; },
     undefined, (r) => ({ url: r.noticeUrl || r.sourceUrl || null, firm: r.firmIndividual }),
   );
+  await fillSubjects(sql, "uk_enforcement_actions", records, (r) => r.sourceIdentityKey,
+    (r) => ({ regulator: r.regulator, firm: r.firmIndividual, breachType: r.breachType, summary: r.summary }));
 
   for (const record of records) {
     const result = await sql`

@@ -1,3 +1,4 @@
+import { fillSubjects } from "./lib/fillSubjects.js";
 import "dotenv/config";
 import { protectVerifiedAmounts } from "./lib/protectVerifiedAmounts.js";
 import * as cheerio from "cheerio";
@@ -747,6 +748,8 @@ async function upsertStandalone(records: UKEnforcementSeedRecord[]) {
       (r, s) => { r.amount = s.amount as number; if (s.currency) r.currency = s.currency; },
       undefined, (r) => ({ url: r.noticeUrl || r.sourceUrl || null, firm: r.firmIndividual }),
     );
+    await fillSubjects(sql, "uk_enforcement_actions", records, (r) => buildEnforcementSourceIdentityKey(r),
+      (r) => ({ regulator: r.regulator, firm: r.firmIndividual, breachType: r.breachType, summary: r.summary }));
 
     for (const record of records) {
       if (existingFcaFineIdentities.has(buildEnforcementIdentityKey(record))) {

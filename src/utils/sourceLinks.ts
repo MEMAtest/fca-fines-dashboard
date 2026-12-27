@@ -21,7 +21,12 @@ export interface SourceLinkRecord {
 
 const DIRECT_LINK_DISABLED_REGULATORS = new Set(["AFM", "DNB", "ESMA"]);
 
+const FINRA_PORTAL = "https://data-portal.finra.org/fda_documents/";
+
 export function currentNoticeUrl<T>(url: T): T | string {
+  // FINRA's data portal now refuses most letters; its main site serves all of them.
+  if (typeof url === "string" && url.startsWith(FINRA_PORTAL))
+    return "https://www.finra.org/sites/default/files/fda_documents/" + url.slice(FINRA_PORTAL.length);
   return url === "https://www.jerseyfsc.org/news-and-events/jfsc-enforces-first-financial-penalty-on-local-firm/"
     ? "https://www.jerseyfsc.org/news-and-events/sanne-fiduciary-services-limited-sfsl/"
     : url;

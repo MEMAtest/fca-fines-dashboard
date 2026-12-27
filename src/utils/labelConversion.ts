@@ -117,6 +117,19 @@ const ACTION_TYPE_CATEGORIES = new Set([
   "INJUNCTION",
   "RESTITUTION",
   "FINDING",
+  "NON_MONETARY_ACTION",
+  "SUPERVISORY_ACTION",
+  "CENSURE",
+  "WARNING",
+  "SETTLEMENT_AGREEMENT",
+  "LICENCE_REVOCATION",
+  "LICENCE_CESSATION",
+  "LICENCE_SUSPENSION",
+  "LICENCE_OR_PROHIBITION",
+  "SUSPENSION",
+  "DISQUALIFICATION",
+  "COMPLIANCE_ORDER",
+  "SEC_ENFORCEMENT",
 ]);
 
 /**
@@ -124,7 +137,25 @@ const ACTION_TYPE_CATEGORIES = new Set([
  * "Very Serious" under a Theme heading is noise, so they are excluded from
  * both columns rather than given a third.
  */
-const SEVERITY_CATEGORIES = new Set(["SERIOUS", "VERY_SERIOUS", "OTHER"]);
+const SEVERITY_CATEGORIES = new Set(["SERIOUS", "VERY_SERIOUS", "MINOR", "OTHER"]);
+
+/** Which arm of the regulator acted. Stamped on every record, so it says nothing about the case. */
+const SUPERVISION_CATEGORIES = new Set([
+  "DEPOSIT_INSURANCE",
+  "MARKETS_SUPERVISION",
+  "BANKING_SUPERVISION",
+  "PRUDENTIAL_SUPERVISION",
+  "SUPERVISION",
+  "SUPERVISION_EXAMINATION",
+]);
+
+/** Every stored category that is not a subject, for queries that have to leave them out. */
+export const NON_THEME_CATEGORIES: readonly string[] = [
+  ...ACTION_TYPE_CATEGORIES,
+  ...SEVERITY_CATEGORIES,
+  ...SUPERVISION_CATEGORIES,
+  "OTHER / NOT CLASSIFIED",
+];
 
 function normaliseCategory(value: string): string {
   return value.trim().toUpperCase().replace(/[\s-]+/g, "_");
@@ -134,9 +165,19 @@ export function isActionTypeCategory(value: string): boolean {
   return ACTION_TYPE_CATEGORIES.has(normaliseCategory(value));
 }
 
+/** True when a category says what the case was about. */
+export function isThemeCategory(value: string): boolean {
+  const code = normaliseCategory(value);
+  return code !== "" && !ACTION_TYPE_CATEGORIES.has(code) && !SEVERITY_CATEGORIES.has(code)
+    && !SUPERVISION_CATEGORIES.has(code) && code !== "OTHER_/_NOT_CLASSIFIED";
+}
+
+/** What a Theme cell says when nothing we hold states the subject. */
+export const THEME_NOT_RECORDED = "Not recorded";
+
 /**
  * Split a record's categories into the regulator's action and the subject
- * matter. Either may be null; the caller shows an em dash rather than guessing.
+ * matter. Either may be null; the caller says so in words rather than guessing.
  */
 export function splitBreachCategories(categories: readonly string[] | null | undefined): {
   action: string | null;
@@ -144,9 +185,6 @@ export function splitBreachCategories(categories: readonly string[] | null | und
 } {
   const values = (categories ?? []).map((value) => String(value)).filter(Boolean);
   const action = values.find((value) => isActionTypeCategory(value)) ?? null;
-  const theme = values.find(
-    (value) =>
-      !isActionTypeCategory(value) && !SEVERITY_CATEGORIES.has(normaliseCategory(value)),
-  ) ?? null;
+  const theme = values.find(isThemeCategory) ?? null;
   return { action, theme };
 }

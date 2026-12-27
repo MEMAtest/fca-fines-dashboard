@@ -1,0 +1,59 @@
+name: Fill themes
+
+# Gives records a theme when they have none: from the wording already stored (on demand)
+# and by reading official notices, newest first (nightly, after the scrapers).
+# Only adds; every addition is listed in case_subject_additions.
+on:
+  schedule:
+    - cron: "40 10 * * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write the themes (default: dry run)"
+        required: false
+        type: boolean
+        default: false
+      stored:
+        description: "Also use the wording already stored"
+        required: false
+        type: boolean
+        default: false
+      notices:
+        description: "Notices to read per regulator"
+        required: false
+        default: "300"
+
+concurrency:
+  group: fill-themes
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fill:
+    runs-on: ubuntu-24.04 # pinned: see server/workflowRunnerPin.test.ts
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Fill themes
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
+          REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+          STORED: ${{ inputs.stored }}
+          NOTICES: ${{ inputs.notices || '300' }}
+        run: |
+          args=(--notices="$NOTICES")
+          if [ "$STORED" = "true" ]; then args+=(--stored); fi
+          if [ "$APPLY" = "true" ]; then args+=(--apply); fi
+          npx tsx scripts/corrections/fillThemes.ts "${args[@]}"

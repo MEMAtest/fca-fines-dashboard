@@ -1,3 +1,4 @@
+import { fillSubjects } from './fillSubjects.js';
 import axios, { type AxiosRequestConfig } from 'axios';
 import crypto from 'crypto';
 import postgres, { type Sql } from 'postgres';
@@ -765,6 +766,8 @@ export async function upsertEuFines(
     (r, s) => { r.amount = s.amount; r.amountEur = s.amountEur; r.amountGbp = s.amountGbp; },
     undefined, (r) => ({ url: r.finalNoticeUrl || r.sourceUrl || null, firm: r.firmIndividual }),
   );
+  await fillSubjects(sql, 'eu_fines', records, (r) => r.contentHash,
+    (r) => ({ regulator: r.regulator, firm: r.firmIndividual, breachType: r.breachType, summary: r.summary, raw: r.rawPayload }));
   const outcomes = await mapWithConcurrency(records, 8, async (record) => {
     try {
       const protectedRow = await isAmountProtected(sql, record);
