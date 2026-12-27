@@ -229,7 +229,7 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
     })) },
     { title: "Official sanctions catalogues", rows: evidence.catalogues.map((source) => ({
       label: source.label,
-      text: `Retained retrieval: ${source.retrievedAt}. Raw capture SHA-256: ${source.sha256}.`,
+      text: `Raw capture SHA-256: ${source.sha256}.`,
       url: source.url,
     })) },
     ...(evidence.programmes.length ? [{ title: "Retained legal instrument references", rows: evidence.programmes.map((programme) => ({
