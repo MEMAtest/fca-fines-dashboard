@@ -9,6 +9,7 @@ import {
   type CountryDecisionDraft, type CountryDecisionPack as FrozenPack, type CountryDecisionPackSection,
 } from "../data/countryDecisionPack.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { trackDownload } from "../utils/siteActions.js";
 import "../styles/country-decision-pack.css";
 
 function SectionRows({ section }: { section: CountryDecisionPackSection }) {
@@ -84,6 +85,7 @@ function DecisionWorkspace({ iso2 }: { iso2: string }) {
       ]);
       const blob = await pdf(<CountryDecisionPackPdf pack={pack} />).toBlob();
       download(blob, `${fileName}.pdf`);
+      trackDownload("country decision pack", "pdf");
       setPdfState("idle");
     } catch {
       setPdfState("failed");

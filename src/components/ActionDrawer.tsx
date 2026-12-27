@@ -22,6 +22,7 @@ import { FineAmount } from "./FineAmount.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { displayFirmName } from "../utils/firmName.js";
 import { trackEvent } from "../utils/analytics.js";
+import { trackDownload } from "../utils/siteActions.js";
 
 interface ActionDrawerProps {
   open: boolean;
@@ -76,6 +77,7 @@ function downloadCsv(records: FineRecord[], surface: string, regulator?: string)
   anchor.click();
   URL.revokeObjectURL(url);
   trackEvent("evidence_export_completed", { format: "csv", surface, regulator });
+  trackDownload("case list", "csv");
 }
 
 export function ActionDrawer({

@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type { FineRecord } from "../types.js";
 import { exportData } from "../utils/export.js";
+import { trackDownload } from "../utils/siteActions.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 
 // Helper to safely get numeric value
@@ -904,6 +905,7 @@ function exportCategorySummary(
 }
 
 function triggerDownload(blob: Blob, filename: string) {
+  trackDownload("comparison summary", filename.endsWith(".json") ? "json" : "csv");
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

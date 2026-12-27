@@ -13,7 +13,7 @@ export function Privacy() {
         <div className="about-hero__grid"><div className="about-hero__content">
           <p className="about-eyebrow">Privacy</p>
           <h1>Privacy notice</h1>
-          <p>Last updated 9 September 2026</p>
+          <p>Last updated 27 December 2026</p>
         </div></div>
       </section>
       <section className="about-section">
@@ -32,7 +32,8 @@ export function Privacy() {
         <h2>Your rights</h2>
         <p>You may ask for access, correction, deletion, restriction or portability of your personal information, and may object to certain uses. You can also complain to the UK Information Commissioner's Office. We may need to verify your identity before acting on a request.</p>
         <h2>Other product use</h2>
-        <p>Saved workspace views are kept in your browser on the device you use. Public workspace share URLs contain selected filters only and should not contain personal information. Basic page-view information may be collected to understand and improve the service.</p>
+        <p>Saved workspace views are kept in your browser on the device you use. Public workspace share URLs contain selected filters only and should not contain personal information. </p>
+        <p>We count page views, downloads, prints, and the buttons and links people press, so we can see what is useful. With each download or press we record the page, the time, the country, and a code that lets us count a visitor once a day. The code changes every day and is made on our servers from the network address and browser type. We do not store the address with these records, and we do not put anything on your device to do this. We do not record what you type in these counts. We rely on our legitimate interest in running and improving the site. You can object by emailing us.</p>
         <p><Link to="/board-pack">Return to the Board Pack</Link></p>
       </section>
     </div>

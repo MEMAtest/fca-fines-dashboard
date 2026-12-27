@@ -24,7 +24,13 @@ export function trackEvent(name: string, properties: AnalyticsProperties = {}) {
     // Analytics should never block user actions or local development.
   }
 
-  const productEvent = buildProductFunnelEvent(name, properties);
+  sendProductEvent(name, properties);
+}
+
+/** Our own record of an event, with the page it happened on. */
+export function sendProductEvent(name: string, properties: AnalyticsProperties = {}) {
+  const page = typeof window === "undefined" ? undefined : window.location.pathname;
+  const productEvent = buildProductFunnelEvent(name, { page, ...properties });
   if (!productEvent || typeof fetch !== "function") return;
   void fetch("/api/product-events", {
     method: "POST",

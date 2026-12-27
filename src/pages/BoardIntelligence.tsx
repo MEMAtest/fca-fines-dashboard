@@ -34,6 +34,7 @@ import { useWorkspaceReturn } from "../hooks/useWorkspaceReturn.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { useBoardPackEvidence } from "../hooks/useBoardPackEvidence.js";
 import { trackEvent } from "../utils/analytics.js";
+import { trackDownload } from "../utils/siteActions.js";
 import {
   buildBoardPack,
   buildControlChecklist,
@@ -389,6 +390,7 @@ export function BoardIntelligence() {
       anchor.download = `${safeProfile.firmName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-regactions-board-pack.pdf`;
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      trackDownload("board pack", "pdf");
       trackEvent("board_pack_pdf_downloaded", { archetype: profile.archetypeId, access: "direct" });
       setStatus("Your board pack has downloaded. No account or contact details were required.");
     } catch (caught) {
