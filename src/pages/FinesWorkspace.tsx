@@ -1,28 +1,20 @@
+import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
+import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
 import { ScopePicker } from "../components/ScopePicker.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { askPath,isQuestion } from "../data/ask.js";
 import { Link, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
   ArrowRight,
-  CheckCircle2,
+  BookOpenCheck,
+  ChartLine,
   Clipboard,
+  Coins,
   Download,
-  Info,
+  Gavel,
+  GitCompareArrows,
   Search,
-  SlidersHorizontal,
-  Sparkles,
 } from "lucide-react";
 import { ActionDrawer } from "../components/ActionDrawer.js";
 import { EnforcementTable, RecordTable } from "../components/FinesTables.js";
@@ -36,24 +28,29 @@ import { useFineComparison } from "../hooks/useFineComparison.js";
 import type { FineRecord } from "../types.js";
 import {
   buildBreakdown,
-  buildContiguousMonthlyWindow,
   buildMonthlyTrend,
   buildYearlyTrend,
   formatWorkspaceActionCount,
-  formatWorkspaceAmount,
   NO_ACTIONS_MATCH_COPY,
   getRecordThemes,
   hasCategory,
   getWorkspaceMetrics,
   recordsForSelection,
 } from "../utils/workspaceAnalytics.js";
-import { describeLeadingThemes, describeMonthlyPeak, finesPageSeo } from "../utils/finesPageCopy.js";
+import { finesPageSeo } from "../utils/finesPageCopy.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
 import { formatBreachCategory, isThemeCategory, THEME_NOT_RECORDED } from "../utils/labelConversion.js";
 import { fineLabel, hasFineAmount, regulatorFigures } from "../utils/regulatorFigures.js";
-import { EnforcementTrendChart, type TrendPoint } from "../components/EnforcementTrendChart.js";
+import { PageHead } from "../components/premium/Layout.js";
+import { WorkspaceSaveMenu } from "../components/WorkspaceSaveMenu.js";
+import { useUnifiedActivity } from "../hooks/useUnifiedActivity.js";
+import { activityTotals, inPeriod, yearsBetween } from "../utils/activitySummary.js";
+import { normaliseThemeCode } from "../utils/themeCode.js";
+import { FinesStats, MonthlyPanel, SectorPanel } from "./fines/FinesActivity.js";
+import { FinesAnalytics } from "./fines/FinesAnalytics.js";
+import { FinesOverview } from "./fines/FinesOverview.js";
+import "../styles/fines-premium.css";
 import { exportData } from "../utils/export.js";
-import { displayFirmName } from "../utils/firmName.js";
 import { trackEvent } from "../utils/analytics.js";
 
 export type FinesWorkspaceView = "overview" | "actions" | "analytics" | "compare";
@@ -77,22 +74,14 @@ function parseResultPage(value: string | null): number {
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : 0;
 }
 
-function ZoneHeader({ index, title }: { index: string; title: string }) {
-  return (
-    <div className="workspace-zone-header">
-      <span className="workspace-zone-header__index">{index}</span>
-      <h2 className="workspace-zone-header__title">{title}</h2>
-      <div className="workspace-zone-header__rule" />
-    </div>
-  );
-}
-
 export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const navigate=useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigationType = useNavigationType();
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
-  const [compareMode, setCompareMode] = useState(view === "compare");
+  const { openEvidence } = useEvidenceModal();
+  const openCase = (record: FineRecord) => openEvidence(buildFineRecordEvidence(record, "fines_drilldown"));
+  const compareMode = view === "compare";
   const [moreFilters, setMoreFilters] = useState(false);
   const [selectedYears, setSelectedYears] = useState<number[]>(() =>
     searchParams.get("years")?.split(",").map(Number).filter(Boolean).slice(0, 3) ?? [],
@@ -217,6 +206,11 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     currency: "GBP",
     includeSourceCheck: false,
   });
+  const activity = useUnifiedActivity({
+    regulator, country, year: yearParam, breachCategory: theme, sector, q: debouncedQuery,
+    outcome: outcome === "All" ? undefined : outcome,
+  }, view === "overview" || view === "actions");
+  const actionMeasure = activity.data && activityTotals(activity.data).priced === 0 ? "count" as const : "amount" as const;
   if (!loading && !overview.loading) loadedOnce.current = true;
   const showInitialLoader = !loadedOnce.current && (loading || overview.loading);
   const searching = (loading || overview.loading) && loadedOnce.current;
@@ -252,27 +246,6 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   }), [filtered]);
   const yearly = useMemo(() => overview.data?.yearly ?? buildYearlyTrend(filtered), [filtered, overview.data?.yearly]);
   const monthly = useMemo(() => (overview.data?.monthly ?? buildMonthlyTrend(filtered)).slice(-36), [filtered, overview.data?.monthly]);
-  const actionMonths = useMemo(
-    () => buildContiguousMonthlyWindow(monthly, year || undefined),
-    [monthly, year],
-  );
-  // The newest month in the window, and how it moved against the one before.
-  // Note this reads the END of the series: the monthly data opens with a
-  // 1900-01 bucket for records whose date failed to parse.
-  const latestMonth = useMemo(() => actionMonths[actionMonths.length - 1] ?? null, [actionMonths]);
-  const monthOverMonth = useMemo(() => {
-    const prior = actionMonths[actionMonths.length - 2];
-    if (!latestMonth || !prior) {
-      return { penalties: null as number | null, actions: null as number | null, priorLabel: "" };
-    }
-    const pct = (now: number, before: number) => (before > 0 ? ((now - before) / before) * 100 : null);
-    return {
-      penalties: pct(latestMonth.amount, prior.amount),
-      actions: pct(latestMonth.count, prior.count),
-      priorLabel: prior.label,
-    };
-  }, [actionMonths, latestMonth]);
-
   // How many loaded records share each theme, for the "N other actions in this
   // view" line on an expanded row. Scoped to what is loaded, never global.
   const activeFilters = useMemo(() => {
@@ -307,35 +280,6 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const themes = useMemo(() => allThemes.slice(0, 9), [allThemes]);
   const regulators = useMemo(() => (overview.data?.regulators ?? buildBreakdown(filtered, (record) => [record.regulator], 9)).slice(0, 9), [filtered, overview.data?.regulators]);
   const sectors = useMemo(() => (overview.data?.sectors ?? buildBreakdown(filtered, (record) => [sectorGroup(record.firm_category, record.regulator)], 8)).slice(0, 8), [filtered, overview.data?.sectors]);
-
-  // Rank by the same measure the module claims to show, and size each bar
-  // against the largest count rather than against `share`, which is share of
-  // penalty VALUE. Using it made the bar disagree with the number printed
-  // beside it: OCC's 5,598 actions rendered shorter than SEC's 1,803 because
-  // the OCC's monetary total is smaller.
-  const byActionVolume = <T extends { label: string; count: number }>(items: T[]) => {
-    const ranked = items.slice().sort((left, right) => right.count - left.count).slice(0, 5);
-    const max = ranked[0]?.count ?? 0;
-    return ranked.map((item) => ({
-      ...item,
-      width: max > 0 ? Math.max(4, (item.count / max) * 100) : 4,
-    }));
-  };
-  // Two corrections here, both visible on the page before this.
-  //
-  // `themes` is sliced to 9 for the other views, and it arrives sorted by
-  // penalty value, so ranking by count within that slice was really "the
-  // busiest of the nine most valuable" — SUPERVISORY_SANCTION sat 12th by value
-  // with 14,001 actions and never appeared at all. Rank across everything the
-  // API returns instead.
-  //
-  // And the field mixes action types with subject matter, so "Top themes" led
-  // with "Monetary Sanction", which is not a theme. Action types are excluded.
-  const topThemes = useMemo(
-    () => byActionVolume(allThemes),
-    [allThemes],
-  );
-  const topRegulators = useMemo(() => byActionVolume(overview.data?.regulators ?? regulators), [overview.data?.regulators, regulators]);
 
   const firms = useMemo(() => (overview.data?.firms ?? buildBreakdown(filtered, (record) => [record.firm_individual], 10)).slice(0, 10), [filtered, overview.data?.firms]);
 
@@ -451,17 +395,6 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     }
   };
 
-  const annualMovement = useMemo(() => {
-    const populated = yearly.filter((point) => point.count > 0).slice().sort((left, right) => left.year - right.year);
-    const latest = populated[populated.length - 1];
-    const previous = latest
-      ? populated.find((point) => point.year === latest.year - 1) ?? populated[populated.length - 2]
-      : undefined;
-    const change = latest && previous && previous.amount > 0
-      ? ((latest.amount - previous.amount) / previous.amount) * 100
-      : null;
-    return { latest, previous, change };
-  }, [yearly]);
   const { comparisonRecords, comparisonTotal, comparisonTruncated, comparisonSummaries, comparisonLoading } = useFineComparison({
     country, query, outcome, regulator, sector, theme, periodYears, selectedYears, selectedRegulators, selectedThemes,
   });
@@ -471,8 +404,6 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     buckets: overview.data?.distribution ?? [],
   };
 
-  const monthlySoWhat = useMemo(() => describeMonthlyPeak(monthly), [monthly]);
-  const themeSoWhat = useMemo(() => describeLeadingThemes(themes), [themes]);
 
   const exact = overview.data?.metrics;
   const metricCount = exact?.count ?? sampleMetrics.count;
@@ -484,32 +415,24 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const largestName = exact?.largestFirm || sampleMetrics.largest?.firm_individual || "";
   const metricLargestFirm = /^(?:[a-z]\.?\s*){1,2}$/i.test(largestName) ? "" : largestName;
   const metricAffectedFirms = exact?.affectedFirms ?? sampleMetrics.affectedFirms;
-  const topValue = (items: typeof regulators) => items.filter(item=>item.amount>0).sort((a,b)=>b.amount-a.amount)[0];
-  const leadingRegulator = topValue(overview.data?.regulators ?? []);
-  const leadingTheme = topValue(allThemes.filter(t=>!/^other|not classified/i.test(t.label)));
   const scopePeriod = periodYears.length ? periodYears.join(" and ") : "All years";
+  const openPeriod = (key: string, name: string) => {
+    const [periodYear, periodMonth] = key.split("-").map(Number);
+    void openSelection({ year: periodYear, month: periodMonth || undefined }, `${name} actions`);
+  };
   const actionsQuery = new URLSearchParams(searchParams);
   actionsQuery.delete("page");
-  const insights = <section className="workspace-card">
-    <div className="workspace-card__heading"><h2>What matters now</h2><Sparkles size={15}/></div>
-    <p>{scopePeriod} · {formatWorkspaceActionCount(metricCount)}</p>
-    <ul className="workspace-insights">
-      {leadingRegulator && <li><CheckCircle2 size={14}/><span>{leadingRegulator.label}: {formatWorkspaceAmount(leadingRegulator.amount)} in disclosed fines
-        {(exact?.regulatorsInView ?? 0)>1 ? " — the highest total among the "+exact?.regulatorsInView+" regulators shown." : "."}</span></li>}
-      {leadingTheme && <li><CheckCircle2 size={14}/><span>{formatBreachCategory(leadingTheme.label)}: {leadingTheme.count.toLocaleString("en-GB")} actions linked to {formatWorkspaceAmount(leadingTheme.amount)} in fines.</span></li>}
-      {metricLargest>0 && <li><CheckCircle2 size={14}/><span>Largest disclosed fine: {formatWorkspaceAmount(metricLargest)}{metricLargestFirm ? " — "+metricLargestFirm : ""}.</span></li>}
-      <li><Link to={"/fines/actions?"+actionsQuery.toString()}>View matching enforcement actions →</Link></li>
-    </ul>
-  </section>;
   // Nothing matches an active search or filter (as opposed to nothing loaded yet).
   // Compare mode has its own selections and keeps its panels.
   const noMatch = !loading && !overview.loading && !overview.error && metricCount === 0 && activeFilters.length > 0
-    && !compareMode && view !== "compare";
+    && !compareMode;
   const noMatchMessage = query.trim() ? `No actions match "${query.trim()}"` : NO_ACTIONS_MATCH_COPY;
 
   const exportCurrentEvidence = async () => {
     setExportError(null);
-    const exactCount = overview.data?.metrics.count;
+    // The overview shows the last 12 months until a year is chosen, so it exports the same period.
+    const period = view === "overview" && !yearParam ? activity.data?.period : undefined;
+    const exactCount = period && activity.data ? activityTotals(activity.data).count : overview.data?.metrics.count;
     if (exactCount !== undefined && exactCount > 10000) {
       setExportError(`Export not created: ${exactCount.toLocaleString("en-GB")} actions match, above the safe 10,000-record export limit. Narrow the filters and try again.`);
       return;
@@ -518,7 +441,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       const result = await fetchWorkspaceRecords({
         regulator: regulator !== "All" ? regulator : undefined,
         country: country !== "All" ? country : undefined,
-        year: yearParam,
+        year: period ? yearsBetween(period.from, period.to) : yearParam,
         q: debouncedQuery || undefined,
         breachCategory: theme !== "All" ? theme : undefined,
         sector: sector !== "All" ? sector : undefined,
@@ -526,11 +449,14 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
         sortBy: "date_issued",
         order: "desc",
       }, "GBP", 10000);
-      if (result.truncated) {
+      // Newest first, so a full 10,000 always covers a period already known to be smaller than that.
+      const records = period ? result.records.filter((record) => inPeriod(record.date_issued, period)) : result.records;
+      if (period ? records.length !== exactCount : result.truncated) {
+        if (period) throw new Error("Incomplete export");
         setExportError(`Export not created: ${result.total.toLocaleString("en-GB")} actions match, above the safe 10,000-record export limit. Narrow the filters and try again.`);
         return;
       }
-      exportData({ filename: "regactions-fines-evidence", format: "csv", records: result.records });
+      exportData({ filename: "regactions-fines-evidence", format: "csv", records });
     } catch {
       setExportError("Export not created because the complete matching evidence set could not be loaded. Please retry or narrow the filters.");
     }
@@ -546,26 +472,21 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   // an empty CSV or entering compare mode with nothing to compare would both be
   // worse than a disabled button.
   const pageHeading = (
-    <header className={`workspace-page__heading${view === "actions" ? " workspace-page__heading--band" : ""}`}>
-      <div>
-        <h1>{view === "overview" ? "Regulatory Fines Database" : view === "actions" ? "Regulatory enforcement actions" : view === "analytics" ? "Regulatory fines analytics" : "Compare regulatory fines"}</h1>
-        <p>{view === "compare" ? "Select up to three years and five regulators or themes. Select a figure to see the cases behind it." : "Search global regulatory fines, financial penalties and source-linked enforcement actions in one working view."}</p>
-      </div>
-      <div className="workspace-page__heading-actions">
-        {view === "overview" && (regulator==="FCA" && !query && sector==="All" && theme==="All" && outcome==="All" && country==="All"
-          ? <Link className="workspace-button" to={"/topics/fca-fines-"+new Date().getUTCFullYear()}>FCA fines this year</Link>
-          : <button className="workspace-button" type="button" onClick={()=>setYear(new Date().getUTCFullYear())}>{regulator!=="All" && !regulator.includes(",") ? regulator+" actions and fines this year" : "Actions and fines this year"}</button>)}
-        <Link className="workspace-button workspace-button--primary" to={`/board-pack?from=${encodeURIComponent(`/fines${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)}&fromLabel=Fines%20workspace`}><Sparkles size={15} /> Create board pack</Link>
-        <button type="button" className={`workspace-button${compareMode ? " workspace-button--active" : ""}`} disabled={loading} onClick={() => { const next = !compareMode; setCompareMode(next); if (next) trackEvent("comparison_mode_entered", { surface: "fines_workspace" }); }}><SlidersHorizontal size={15} /> {compareMode ? "Exit compare mode" : "Compare selections"}</button>
-        <button type="button" className="workspace-button" disabled={loading || overview.loading || queryPending} onClick={() => void exportCurrentEvidence()}><Download size={15} /> Export evidence</button>
-      </div>
-    </header>
+    <PageHead
+      icon={view === "compare" ? GitCompareArrows : view === "analytics" ? ChartLine : view === "actions" ? Gavel : Coins}
+      title={view === "overview" ? "Regulatory Fines Database" : view === "actions" ? "Regulatory enforcement actions" : view === "analytics" ? "Regulatory fines analytics" : "Compare regulatory fines"}
+      lead={view === "compare" ? "Choose up to three years and five regulators or themes. Select a figure to see the cases behind it." : view === "actions" ? "Every published action we hold, newest first, with the official source." : view === "analytics" ? "The long view: every year, regulator, sector and firm on record." : "Who was fined, how much and what for, across the world’s financial regulators."}
+    >
+      <button type="button" className="px-button" disabled={loading || overview.loading || queryPending || (view === "overview" && activity.loading)} onClick={() => void exportCurrentEvidence()}><Download size={18} aria-hidden="true" /> Export</button>
+      <WorkspaceSaveMenu label={`Fines, ${activeFilters.length ? activeFilters.map((chip) => chip.label).join(", ") : view}`} />
+      <Link className="px-button px-button--primary" to={`/board-pack?from=${encodeURIComponent(`/fines${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)}&fromLabel=Fines%20workspace`}><BookOpenCheck size={18} aria-hidden="true" /> Create board pack</Link>
+    </PageHead>
   );
 
   if (showInitialLoader)
     return (
-      <ProductWorkspaceShell scope="fines" title="Fines">
-        <div className="workspace-page">
+      <ProductWorkspaceShell scope="fines">
+        <div className="workspace-page px-page">
           {pageHeading}
           <div className="workspace-loading">Loading the enforcement workspace...</div>
         </div>
@@ -573,8 +494,8 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     );
   if (error)
     return (
-      <ProductWorkspaceShell scope="fines" title="Fines">
-        <div className="workspace-page">
+      <ProductWorkspaceShell scope="fines">
+        <div className="workspace-page px-page">
           {pageHeading}
           <div className="workspace-error">{error} <button type="button" className="workspace-card__action" onClick={() => window.location.reload()}>Retry</button></div>
         </div>
@@ -582,8 +503,8 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
     );
   if (overview.error)
     return (
-      <ProductWorkspaceShell scope="fines" title="Fines">
-        <div className="workspace-page">
+      <ProductWorkspaceShell scope="fines">
+        <div className="workspace-page px-page">
           {pageHeading}
           <div className="workspace-error">We couldn’t load the full totals. Please try again. <button type="button" className="workspace-card__action" onClick={() => window.location.reload()}>Retry</button></div>
         </div>
@@ -593,69 +514,9 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const recent = filtered.slice().sort((left, right) => right.date_issued.localeCompare(left.date_issued));
   const top = (overview.data?.largestActions ?? []).map((record) => transformUnifiedRecord(record, "GBP")).filter(hasFineAmount);
 
-  // A zero sum across unknown outcomes is not proof of zero fines. Keep all
-  // evidence and drill-downs available, but switch to action counts.
-  const activity: TrendPoint[] = view === "analytics" && !year ? yearly : monthly;
-  const countBreakdown = (
-    heading: string, items: Array<{ label: string; count: number }>,
-    onSelect: (label: string) => void, formatLabel: (label: string) => string = label => label,
-  ) => items.length > 0 && (
-    <section className="workspace-card">
-      <div className="workspace-card__heading"><h2>{heading}</h2><span>By number of actions</span></div>
-      <div className="workspace-bars">
-        {byActionVolume(items).map(item => (
-          <button className="workspace-bar" type="button" key={item.label} onClick={() => onSelect(item.label)}>
-            <span>{formatLabel(item.label)}</span>
-            <div className="workspace-bar__track"><div className="workspace-bar__fill" style={{ width: `${item.width}%` }}/></div>
-            <strong>{item.count.toLocaleString("en-GB")}</strong>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-  const countPanels = countOnly && (
-    <div className="workspace-grid">
-      {activity.length > 0 && <section className="workspace-card workspace-card--full">
-        <div className="workspace-card__heading"><h2>Enforcement activity</h2><span>Select a period to see its actions</span></div>
-        <div className="workspace-chart">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 640, height: 250 }}>
-            <BarChart data={activity} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="label" interval="preserveStartEnd" />
-              <YAxis width="auto" allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="count" name="Actions" fill="#0B8463" isAnimationActive={false}
-                onClick={({ payload }) => { if (payload) void openSelection({ year: payload.year, month: payload.month }, `${payload.label} actions`); }} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <details>
-          <summary>View counts by period</summary>
-          <div className="workspace-treemap">
-            {activity.map(point => <button className="workspace-tile" type="button" key={point.key}
-              onClick={() => void openSelection({ year: point.year, month: point.month }, `${point.label} actions`)}>
-              <span>{point.label}</span><strong>{formatWorkspaceActionCount(point.count)}</strong>
-            </button>)}
-          </div>
-        </details>
-      </section>}
-      {countBreakdown("Themes", allThemes, handleThemeClick, formatBreachCategory)}
-      {countBreakdown("Regulators", overview.data?.regulators ?? regulators, handleRegulatorClick)}
-      {countBreakdown("Sectors", overview.data?.sectors ?? sectors, label => void openSelection({ sector: label }, label))}
-      {view === "analytics" && countBreakdown("Firms and individuals", overview.data?.firms ?? firms, label => void openSelection({ firm: label }, label))}
-      {view !== "actions" && <section className="workspace-card workspace-card--full">
-        <div className="workspace-card__heading">
-          <h2>Recent enforcement actions</h2>
-          <Link className="workspace-card__action" to={`/fines/actions?${searchParams}`}>View all <ArrowRight size={11}/></Link>
-        </div>
-        <RecordTable records={recent} onOpen={record => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })} />
-      </section>}
-    </div>
-  );
-
   return (
-    <ProductWorkspaceShell scope="fines" title="Fines">
-      <div className="workspace-page">
+    <ProductWorkspaceShell scope="fines">
+      <div className="workspace-page px-page">
         {/* Breadcrumbs come from SiteHeader (which also emits the BreadcrumbList
             JSON-LD). This page used to render a second, near-identical trail. */}
         {pageHeading}
@@ -674,7 +535,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           <span className="sr-only" aria-live="polite">{noMatch ? noMatchMessage : ""}</span>
           <ScopePicker label="Jurisdiction" options={countries} value={country} format={countryName} onChange={setCountry}/>
           <ScopePicker label="Regulator" options={LIVE_REGULATOR_NAV_ITEMS.filter(item=>item.dashboardEnabled).map(item=>item.code)} value={regulator} onChange={setRegulator}/>
-          <ScopePicker label="Year" options={YEARS.map(String)} value={period} onChange={next=>setPeriod(next==="All"?"":next)}/>
+          <ScopePicker label="Year" emptyLabel={view === "overview" ? "Last 12 months" : "All years"} options={YEARS.map(String)} value={period} onChange={next=>setPeriod(next==="All"?"":next)}/>
           <ScopePicker label="Theme" options={availableThemes} value={theme} format={formatBreachCategory} onChange={setTheme}/>
           <button
             type="button"
@@ -708,16 +569,6 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           </div>
         )}
 
-        {!noMatch && <div className="workspace-outcome-summary" aria-label="Outcome breakdown for the loaded evidence">
-          <span>{filtered.length < metricCount
-            ? <>The <strong>{filtered.length.toLocaleString("en-GB")}</strong> records loaded here, out of <strong>{metricCount.toLocaleString("en-GB")}</strong>:</>
-            : <>These <strong>{filtered.length.toLocaleString("en-GB")}</strong> records:</>}</span>
-          <span><strong>{outcomeBreakdown.disclosed.toLocaleString("en-GB")}</strong> disclosed fines</span>
-          <span><strong>{outcomeBreakdown.undisclosed.toLocaleString("en-GB")}</strong> fines with no published or confirmed amount</span>
-          <span><strong>{outcomeBreakdown.nonMonetary.toLocaleString("en-GB")}</strong> non-monetary sanctions</span>
-          <span><strong>{outcomeBreakdown.pendingAlerts.toLocaleString("en-GB")}</strong> pending cases or alerts</span>
-          <span><strong>{outcomeBreakdown.unknown.toLocaleString("en-GB")}</strong> with no fine details available</span>
-        </div>}
 
         {/* A search or filter with no matches says so, rather than showing £0 tiles and empty charts. */}
         {noMatch ? (
@@ -727,54 +578,12 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             <button type="button" className="workspace-button" onClick={() => { setYear(0); setCountry("All"); setRegulator("All"); setTheme("All"); setSector("All"); setOutcome("All"); setQuery(""); searchInputRef.current?.focus(); }}>Clear all filters</button>
           </div>
         ) : (<>
-        {countOnly ? (
-          <section className="workspace-card" aria-label="Key figures">
+        {countOnly && !noMatch && (
+          <section className="workspace-card fines-count-only" aria-label="Key figures">
             <h2>{formatWorkspaceActionCount(metricCount)}</h2>
             <p>Fine amounts are not available for these actions. Figures show the number of actions, not their value.</p>
-            <p>{metricAffectedFirms.toLocaleString("en-GB")} firms and individuals</p>
           </section>
-        ) : view === "actions" ? (
-          <>
-            {/* Anchor metric first, then four supporting ones. Six equal boxes
-                gave a £55bn total the same weight as a median, so nothing led. */}
-            <section className="workspace-metric-strip" aria-label="Key figures">
-              <div className="workspace-metric-strip__anchor">
-                <span>Total penalties</span>
-                <strong>{formatWorkspaceAmount(metricTotal)}</strong>
-                {annualMovement.change !== null && (
-                  <small className={annualMovement.change < 0 ? "is-down" : "is-up"}>
-                    {annualMovement.change >= 0 ? "▲" : "▼"} {Math.abs(annualMovement.change).toFixed(0)}% vs {annualMovement.previous?.year}
-                  </small>
-                )}
-              </div>
-              <div className="workspace-metric-strip__rest">
-                <div><strong>{metricCount.toLocaleString("en-GB")}</strong><span>Actions</span></div>
-                <div><strong>{fineLabel(metricMedian, metricCount)}</strong><span>Median fine</span></div>
-                <div><strong>{metricAffectedFirms.toLocaleString("en-GB")}</strong><span>Firms affected</span></div>
-                <div><strong>{formatWorkspaceAmount(metricLargest)}</strong><span>Largest fine</span></div>
-              </div>
-            </section>
-            {/* One sentence that reads the numbers, rather than leaving the user
-                to. Rendered only when there is a real year-on-year comparison. */}
-            {annualMovement.change !== null && annualMovement.previous && (
-              <p className="workspace-insight">
-                <Info size={14} aria-hidden="true" />
-                Fines in {annualMovement.latest?.year} are {Math.abs(annualMovement.change).toFixed(0)}%{" "}
-                {annualMovement.change < 0 ? "lower" : "higher"} than in {annualMovement.previous.year}.
-              </p>
-            )}
-          </>
-        ) : view !== "overview" ? (
-          <section className="workspace-kpis" aria-label="Current view key figures">
-            <article className="workspace-kpi"><span>Total fines</span><strong>{formatWorkspaceAmount(metricTotal)}</strong><small>{scopePeriod}</small></article>
-            <article className="workspace-kpi"><span>Number of actions</span><strong>{metricCount.toLocaleString("en-GB")}</strong><small>Matching your selection</small></article>
-            <article className="workspace-kpi"><span>Median fine</span><strong>{fineLabel(metricMedian, metricCount)}</strong><small>Less distorted by outliers</small></article>
-            <article className="workspace-kpi"><span>Largest fine</span><strong>{formatWorkspaceAmount(metricLargest)}</strong><small>{metricLargestFirm}</small></article>
-            <article className="workspace-kpi"><span>Firms affected</span><strong>{metricAffectedFirms.toLocaleString("en-GB")}</strong><small>Distinct firms and individuals</small></article>
-            <article className="workspace-kpi"><span>Year-over-year change</span><strong><em>{annualMovement.change === null ? "Not available" : `${annualMovement.change >= 0 ? "+" : ""}${annualMovement.change.toFixed(1)}%`}</em></strong><small>{annualMovement.latest && annualMovement.previous ? `${annualMovement.latest.year} vs ${annualMovement.previous.year}` : "Insufficient annual history"}</small></article>
-          </section>
-        ) : null}
-
+        )}
         {compareMode && (
           <div className="workspace-selection-tray">
             <div className="workspace-selection-tray__chips">
@@ -793,83 +602,27 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
 
         {view === "actions" ? (
           <div className="workspace-actions-layout">
-            {countOnly ? countPanels : <>
-            <section className="workspace-card workspace-card--full">
-              <div className="workspace-card__heading">
-                <h2>Enforcement activity</h2>
-                <span>{year ? `${year} by month` : "Last 12 months in this view"}</span>
-              </div>
-              <div className="workspace-trend-layout">
-                <EnforcementTrendChart
-                  data={actionMonths}
-                  onSelectMonth={(point: TrendPoint) => openSelection({ year: point.year, month: point.month ?? 0 }, `${point.label} actions`)}
-                />
-                {latestMonth && (
-                  <aside className="workspace-whatchanged" aria-label="Latest month">
-                    <div className="workspace-whatchanged__head">
-                      <h3>What changed?</h3>
-                      <span>{latestMonth.label}</span>
-                    </div>
-                    <p><strong>{formatWorkspaceActionCount(latestMonth.count)}</strong></p>
-                    <p><strong>{formatWorkspaceAmount(latestMonth.amount)}</strong> in penalties</p>
-                    {monthOverMonth.penalties !== null && (
-                      <p className={`workspace-whatchanged__delta${monthOverMonth.penalties < 0 ? " workspace-whatchanged__delta--down" : ""}`}>
-                        {monthOverMonth.penalties >= 0 ? "▲" : "▼"} {Math.abs(monthOverMonth.penalties).toFixed(0)}% penalties vs {monthOverMonth.priorLabel}
-                      </p>
-                    )}
-                    {monthOverMonth.actions !== null && (
-                      <p className={`workspace-whatchanged__delta${monthOverMonth.actions < 0 ? " workspace-whatchanged__delta--down" : ""}`}>
-                        {monthOverMonth.actions >= 0 ? "▲" : "▼"} {Math.abs(monthOverMonth.actions).toFixed(0)}% actions vs {monthOverMonth.priorLabel}
-                      </p>
-                    )}
-                    <small>The most recent month is often incomplete; regulators publish on a lag.</small>
-                  </aside>
-                )}
-              </div>
-            </section>
-
-            <div className="workspace-modules">
-              <section className="workspace-card">
-                <div className="workspace-card__heading"><h2>Top themes</h2><span>By action volume</span></div>
-                <div className="workspace-bars">
-                  {topThemes.map((item) => (
-                    <button className="workspace-bar" type="button" key={item.label} onClick={() => handleThemeClick(item.label)}>
-                      <span>{formatBreachCategory(item.label)}</span>
-                      <div className="workspace-bar__track"><div className="workspace-bar__fill" style={{ width: `${item.width}%` }} /></div>
-                      <strong>{item.count.toLocaleString("en-GB")}</strong>
-                    </button>
-                  ))}
+            {activity.data && activityTotals(activity.data).count > 0 && (
+              <>
+                <FinesStats data={activity.data} years={periodYears} />
+                <div className="px-grid">
+                  <MonthlyPanel className="px-8" data={activity.data} measure={actionMeasure} years={periodYears} onSelect={openPeriod} />
+                  <SectorPanel className="px-4" data={activity.data} measure={actionMeasure} onSelect={setSector} />
                 </div>
-              </section>
-              <section className="workspace-card">
-                <div className="workspace-card__heading"><h2>Most active regulators</h2><span>By action volume</span></div>
-                <div className="workspace-bars">
-                  {topRegulators.map((item) => (
-                    <button className="workspace-bar" type="button" key={item.label} onClick={() => handleRegulatorClick(item.label)}>
-                      <span>{item.label}</span>
-                      <div className="workspace-bar__track"><div className="workspace-bar__fill" style={{ width: `${item.width}%` }} /></div>
-                      <strong>{item.count.toLocaleString("en-GB")}</strong>
-                    </button>
-                  ))}
-                </div>
-              </section>
-              <section className="workspace-card">
-                <div className="workspace-card__heading"><h2>Largest actions</h2><span>By disclosed value</span></div>
-                <ol className="workspace-largest">
-                  {top.slice(0, 3).map((record, index) => (
-                    <li key={`${record.id ?? record.fine_reference}-${index}`}>
-                      <span className="workspace-largest__rank">{index + 1}</span>
-                      <span className="workspace-largest__name">{displayFirmName(record.firm_individual)}</span>
-                      <strong>{formatWorkspaceAmount(record.amount)}</strong>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            </div>
-
-            </>}
+              </>
+            )}
             <section className="workspace-card workspace-card--full">
-              <div className="workspace-card__heading"><h2>{metricCount.toLocaleString("en-GB")} enforcement {metricCount === 1 ? "action" : "actions"}</h2><span>{serverRecordTotal.toLocaleString("en-GB")} matching records · {filtered.length ? `${(displayedPage * pageSize + 1).toLocaleString("en-GB")}–${(displayedPage * pageSize + filtered.length).toLocaleString("en-GB")}` : "0"} shown</span></div>
+              <div className="workspace-card__heading"><h2>{metricCount === 1 ? "1 enforcement action" : `All ${metricCount.toLocaleString("en-GB")} enforcement actions`}{periodYears.length ? ` from ${periodYears.join(" and ")}` : " on record"}</h2><span>Showing {filtered.length ? `${(displayedPage * pageSize + 1).toLocaleString("en-GB")}–${(displayedPage * pageSize + filtered.length).toLocaleString("en-GB")}` : "0"}</span></div>
+              <div className="workspace-outcome-summary" aria-label="Outcome breakdown for the loaded evidence">
+                <span>{filtered.length < metricCount
+                  ? <>The <strong>{filtered.length.toLocaleString("en-GB")}</strong> records loaded here, out of <strong>{metricCount.toLocaleString("en-GB")}</strong>:</>
+                  : <>These <strong>{filtered.length.toLocaleString("en-GB")}</strong> records:</>}</span>
+                <span><strong>{outcomeBreakdown.disclosed.toLocaleString("en-GB")}</strong> disclosed fines</span>
+                <span><strong>{outcomeBreakdown.undisclosed.toLocaleString("en-GB")}</strong> fines with no published or confirmed amount</span>
+                <span><strong>{outcomeBreakdown.nonMonetary.toLocaleString("en-GB")}</strong> non-monetary sanctions</span>
+                <span><strong>{outcomeBreakdown.pendingAlerts.toLocaleString("en-GB")}</strong> pending cases or alerts</span>
+                <span><strong>{outcomeBreakdown.unknown.toLocaleString("en-GB")}</strong> with no fine details available</span>
+              </div>
               <label className="workspace-sort">Sort by <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
                 <option value="newest">Newest first</option><option value="oldest">Oldest first</option>{!countOnly && <option value="largest">Largest fine first</option>}<option value="name">Entity A–Z</option>
               </select></label>
@@ -887,102 +640,32 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Select regulators</h2><span>Maximum 5</span></div><div className="workspace-treemap">{regulators.map((item) => <button type="button" aria-pressed={selectedRegulators.includes(item.label)} className={`workspace-tile${selectedRegulators.includes(item.label) ? " workspace-tile--selected" : ""}`} key={item.label} onClick={() => handleRegulatorClick(item.label)}><span>{item.label}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
             <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Select themes</h2><span>Maximum 5</span></div><div className="workspace-treemap">{themes.map((item) => <button type="button" aria-pressed={selectedThemes.includes(item.label)} className={`workspace-tile${selectedThemes.includes(item.label) ? " workspace-tile--selected" : ""}`} key={item.label} onClick={() => handleThemeClick(item.label)}><span>{formatBreachCategory(item.label)}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
             <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Comparison summary</h2><span>{comparisonLoading ? "Calculating exact totals..." : comparisonSummaries.length ? `${comparisonSummaries.length} selected views` : "Choose at least one view"}</span></div>{comparisonSummaries.length ? <div className="workspace-comparison-cards">{comparisonSummaries.map((item) => <button type="button" aria-label={`${item.dimension} ${item.label}: ${fineLabel(item.metrics.total, item.metrics.count)}, ${formatWorkspaceActionCount(item.metrics.count)}`} key={item.key} onClick={() => setDrawer({ title: `${item.dimension}: ${item.label}`, records: item.records, description: item.records.length < item.metrics.count ? `Showing ${item.records.length.toLocaleString("en-GB")} loaded records from ${formatWorkspaceActionCount(item.metrics.count)} in this comparison view.` : `${formatWorkspaceActionCount(item.metrics.count)} in this comparison view.` })}><small>{item.dimension}</small><strong>{item.label}</strong><span>{fineLabel(item.metrics.total, item.metrics.count)}</span><em>{formatWorkspaceActionCount(item.metrics.count)}</em></button>)}</div> : <p className="workspace-empty-guidance">Select two or more years to compare enforcement activity, or combine years with regulators and themes.</p>}</section>
-            <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>Comparison result</h2><button type="button" className="workspace-card__action" disabled={comparisonLoading || !comparisonTotal} onClick={() => setDrawer({ title: "Selected comparison data", records: comparisonRecords, description: comparisonTruncated ? `Showing the first ${comparisonRecords.length.toLocaleString("en-GB")} of ${comparisonTotal.toLocaleString("en-GB")} selected actions.` : `${formatWorkspaceActionCount(comparisonTotal)} in the selected comparison.` })}>Open all selected data <ArrowRight size={11}/></button></div><RecordTable records={comparisonRecords.slice().sort((a,b) => b.amount-a.amount)} limit={12} onOpen={(record) => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })} /></section>
+            {comparisonTotal > 0 && <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>Comparison result</h2><button type="button" className="workspace-card__action" disabled={comparisonLoading || !comparisonTotal} onClick={() => setDrawer({ title: "Selected comparison data", records: comparisonRecords, description: comparisonTruncated ? `Showing the first ${comparisonRecords.length.toLocaleString("en-GB")} of ${comparisonTotal.toLocaleString("en-GB")} selected actions.` : `${formatWorkspaceActionCount(comparisonTotal)} in the selected comparison.` })}>Open all selected data <ArrowRight size={11}/></button></div><RecordTable records={comparisonRecords.slice().sort((a,b) => b.amount-a.amount)} limit={12} onOpen={openCase} /></section>}
           </div>
-        ) : countOnly ? countPanels : view === "overview" ? (
-          <>
-            <ZoneHeader index="01" title="Fines at a glance" />
-            <div className="workspace-hero-band">
-              <div>
-                <div className="workspace-hero-band__eyebrow">Disclosed fines · {periodYears.join(" + ") || "All years"}</div>
-                <div className="workspace-hero-band__total">{formatWorkspaceAmount(metricTotal)}</div>
-                <div className="workspace-hero-band__meta">
-                  <Link style={{color:"inherit"}} to={"/fines/actions?"+actionsQuery.toString()}>{formatWorkspaceActionCount(metricCount)}</Link>
-                  <span>
-                    <em>{annualMovement.change === null ? "Not available" : `${annualMovement.change >= 0 ? "+" : ""}${annualMovement.change.toFixed(1)}%`}</em>{" "}
-                    {annualMovement.latest && annualMovement.previous ? `${annualMovement.latest.year} vs ${annualMovement.previous.year}` : "Insufficient annual history"}
-                  </span>
-                </div>
-              </div>
-              <div className="workspace-hero-band__kpis">
-                <div><span>Median fine</span><strong>{fineLabel(metricMedian, metricCount)}</strong><small>Less distorted by outliers</small></div>
-                <div><span>Largest fine</span><strong>{formatWorkspaceAmount(metricLargest)}</strong><small>{metricLargestFirm}</small></div>
-                <div><span>Firms affected</span><strong>{metricAffectedFirms.toLocaleString("en-GB")}</strong><small>Distinct firms and individuals</small></div>
-                <div><span>Regulators in view</span><strong>{exact?.regulatorsInView ?? 0}</strong><small>Matching your filters</small></div>
-              </div>
-            </div>
-
-            <ZoneHeader index="02" title="What changed" />
-            <div className="workspace-grid">
-              <section className="workspace-card workspace-card--half">
-                <div className="workspace-card__heading"><h2>Monthly fines trend</h2></div>
-                <p className="workspace-chart__hint">Select a point to see the individual cases.</p>
-                <div className="workspace-chart">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 640, height: 250 }}>
-                    <BarChart data={monthly} margin={{ top: 10, right: 6, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" interval="preserveStartEnd" /><YAxis tickFormatter={(value) => formatWorkspaceAmount(Number(value))} width={62}/><Tooltip formatter={(value) => formatWorkspaceAmount(Number(value))}/>
-                      <Bar isAnimationActive={false} className="workspace-chart__click-target" dataKey="amount" fill="#0FA77D" radius={[3,3,0,0]} onClick={(payload: any) => openSelection({ year: Number(payload?.year), month: Number(payload?.month) }, `${payload?.label ?? "Selected period"} actions`)} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-                {monthlySoWhat && <div className="workspace-so-what"><span>So what</span><p>{monthlySoWhat}</p></div>}
-              </section>
-
-              <section className="workspace-card workspace-card--half">
-                <div className="workspace-card__heading"><h2>Top themes by fine value</h2><button type="button" className="workspace-card__action" onClick={() => openSelection({}, "All matching actions")}>View data <ArrowRight size={11}/></button></div>
-                <div className="workspace-bars">{themes.slice(0, 7).map((item) => <button className="workspace-bar" type="button" key={item.label} onClick={() => handleThemeClick(item.label)}><span>{formatBreachCategory(item.label)}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{ width: `${Math.max(4, item.share)}%` }}/></div><strong>{fineLabel(item.amount, item.count)}</strong></button>)}</div>
-                {themeSoWhat && <div className="workspace-so-what"><span>So what</span><p>{themeSoWhat}</p></div>}
-              </section>
-            </div>
-
-            <ZoneHeader index="03" title="What to do next" />
-            <div className="workspace-grid">
-              <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>Recent enforcement actions</h2><Link className="workspace-card__action" to="/fines/actions">View all <ArrowRight size={11}/></Link></div><RecordTable records={recent} onOpen={(record) => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })} /></section>
-            {insights}
-            </div>
-          </>
+        ) : view === "overview" ? (
+          <FinesOverview
+            data={activity.data} failed={activity.error} years={periodYears} allTime={{ count: metricCount, total: metricTotal }}
+            recent={recent} query={actionsQuery.toString()} onPeriod={openPeriod} onSector={setSector} onTheme={setTheme}
+            onGroup={(categories) => {
+              const codes = new Set(categories);
+              const present = availableThemes.filter((item) => codes.has(normaliseThemeCode(item)));
+              if (present.length) setTheme(present.join(","));
+            }}
+            onOpen={openCase}
+          />
         ) : (
-          <div className="workspace-grid">
-            <section className={`workspace-card ${view === "analytics" ? "workspace-card--wide" : "workspace-card--half"}`}>
-              <div className="workspace-card__heading"><h2>{view === "analytics" ? "Fines over time" : "Monthly fines trend"}</h2></div>
-              <p className="workspace-chart__hint">Select a point to see the individual cases.</p>
-              <div className="workspace-chart">
-                <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 640, height: 250 }}>
-                  {view === "analytics" ? (
-                    <AreaChart data={yearly} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                      <defs><linearGradient id="workspaceArea" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0FA77D" stopOpacity={0.25}/><stop offset="95%" stopColor="#0FA77D" stopOpacity={0}/></linearGradient></defs>
-                      <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" /><YAxis tickFormatter={(value) => formatWorkspaceAmount(Number(value))} width={62}/><Tooltip formatter={(value) => formatWorkspaceAmount(Number(value))}/>
-                      <Area isAnimationActive={false} className="workspace-chart__click-target" type="monotone" dataKey="amount" stroke="#0B8463" strokeWidth={2.2} fill="url(#workspaceArea)" activeDot={{ r: 6, onClick: (_event: unknown, payload: any) => handleYearClick(Number(payload?.payload?.year)) }} />
-                    </AreaChart>
-                  ) : (
-                    <BarChart data={monthly} margin={{ top: 10, right: 6, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" interval="preserveStartEnd" /><YAxis tickFormatter={(value) => formatWorkspaceAmount(Number(value))} width={62}/><Tooltip formatter={(value) => formatWorkspaceAmount(Number(value))}/>
-                      <Bar isAnimationActive={false} className="workspace-chart__click-target" dataKey="amount" fill="#276de5" radius={[3,3,0,0]} onClick={(payload: any) => openSelection({ year: Number(payload?.year), month: Number(payload?.month) }, `${payload?.label ?? "Selected period"} actions`)} />
-                    </BarChart>
-                  )}
-                </ResponsiveContainer>
-              </div>
-            </section>
-
-            <section className={`workspace-card ${view === "analytics" ? "" : "workspace-card--half"}`}>
-              <div className="workspace-card__heading"><h2>Top themes by fine value</h2><button type="button" className="workspace-card__action" onClick={() => openSelection({}, "All matching actions")}>View data <ArrowRight size={11}/></button></div>
-              {view === "analytics" ? <div className="workspace-treemap">{themes.slice(0, 6).map((item) => <button key={item.label} type="button" className={`workspace-tile${selectedThemes.includes(item.label) ? " workspace-tile--selected" : ""}`} onClick={() => handleThemeClick(item.label)}><span>{formatBreachCategory(item.label)}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{item.share.toFixed(1)}% of theme value</small></button>)}</div> : <div className="workspace-bars">{themes.slice(0, 7).map((item) => <button className="workspace-bar" type="button" key={item.label} onClick={() => handleThemeClick(item.label)}><span>{formatBreachCategory(item.label)}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{ width: `${Math.max(4, item.share)}%` }}/></div><strong>{fineLabel(item.amount, item.count)}</strong></button>)}</div>}
-            </section>
-
-            <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>{view === "analytics" ? "Largest penalties" : "Recent enforcement actions"}</h2><Link className="workspace-card__action" to="/fines/actions">View all <ArrowRight size={11}/></Link></div><RecordTable records={view === "analytics" ? top : recent} onOpen={(record) => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })} /></section>
-            {insights}
-
-            {view === "analytics" && <>
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Fine concentration</h2><span>Selected period</span></div><button type="button" className="workspace-decision-metric" onClick={() => setDrawer({ title: "Ten largest penalties", records: top, description: `Top disclosed actions from the exact ${metricCount.toLocaleString("en-GB")}-action aggregate scope.` })}><strong>{decisionAnalytics.concentration.toFixed(1)}%</strong><span>of disclosed value sits in the ten largest penalties</span></button></section>
-              <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>Penalty-size distribution</h2><span>Exact counts · click to inspect</span></div><div className="workspace-distribution">{decisionAnalytics.buckets.map((bucket) => <button type="button" key={bucket.key} onClick={() => openSelection({ amountBand: bucket.key }, bucket.label)}><span>{bucket.label}</span><strong>{bucket.count.toLocaleString("en-GB")}</strong><i style={{height:`${Math.max(5,(bucket.count / Math.max(...decisionAnalytics.buckets.map((item) => item.count),1))*100)}%`}}/></button>)}</div></section>
-              <section className="workspace-card workspace-card--wide"><div className="workspace-card__heading"><h2>Monthly enforcement heatmap</h2><span>Amount and action cadence</span></div><div className="workspace-heatmap">{monthly.slice(-24).map((item) => <button type="button" key={item.key} style={{"--heat":Math.max(.08,item.amount / Math.max(...monthly.map((point) => point.amount),1))} as CSSProperties} onClick={() => openSelection({year:item.year,month:item.month},`${item.label} actions`)}><span>{item.label}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
-              <section className="workspace-card"><div className="workspace-card__heading"><h2>Outlier cases</h2><span>At least three times a typical large fine</span></div><p className="workspace-empty-guidance">Three quarters of these fines are {formatWorkspaceAmount(decisionAnalytics.p75)} or less.</p><button type="button" className="workspace-button" disabled={decisionAnalytics.p75 <= 0} onClick={() => void openSelection({ minAmount: decisionAnalytics.p75 * 3 }, "Outlier cases")}>Review matching cases <ArrowRight size={11}/></button></section>
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Regulators by fine value</h2><span>Click to drill down</span></div><div className="workspace-bars">{regulators.map((item) => <button className="workspace-bar" type="button" key={item.label} onClick={() => handleRegulatorClick(item.label)}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{fineLabel(item.amount, item.count)}</strong></button>)}</div></section>
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Top sectors</h2><span>By disclosed value</span></div><div className="workspace-treemap">{sectors.slice(0,6).map((item) => <button className="workspace-tile" type="button" key={item.label} onClick={() => openSelection({ sector: item.label }, item.label)}><span>{item.label}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Firms under pressure</h2><span>Top 10</span></div><div className="workspace-bars">{firms.map((item) => <button className="workspace-bar" type="button" key={item.label} onClick={() => openSelection({firm:item.label},item.label)}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{fineLabel(item.amount, item.count)}</strong></button>)}</div></section>
-              <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Methodology snapshot</h2><span>Current view</span></div><ul className="workspace-insights"><li><CheckCircle2 size={14}/><span>Amounts normalised to GBP for comparison.</span></li><li><CheckCircle2 size={14}/><span>Published actions are deduplicated before display.</span></li><li><CheckCircle2 size={14}/><span>Records link to official notices or regulator-level source pages.</span></li><li><CheckCircle2 size={14}/><span>Filters and comparisons are visible in the URL and contain no personal data.</span></li></ul></section>
-            </>}
-          </div>
+          <FinesAnalytics
+            scope={scopePeriod} countOnly={countOnly} recent={recent} actionsPath={`/fines/actions?${actionsQuery.toString()}`}
+            figures={{
+              total: metricTotal, count: metricCount, median: fineLabel(metricMedian, metricCount), largest: metricLargest, largestFirm: metricLargestFirm,
+              firms: metricAffectedFirms, p75: decisionAnalytics.p75, concentration: decisionAnalytics.concentration,
+            }}
+            yearly={yearly} monthly={monthly} buckets={decisionAnalytics.buckets} largest={top}
+            regulators={overview.data?.regulators ?? regulators} themes={allThemes} sectors={overview.data?.sectors ?? sectors} firms={overview.data?.firms ?? firms}
+            onSelect={(selection, title) => void openSelection(selection, title)}
+            onLargest={() => setDrawer({ title: "Ten largest fines", records: top, description: "The biggest published amounts in this view." })}
+            onOpen={openCase}
+          />
         )}
         </>)}
       </div>

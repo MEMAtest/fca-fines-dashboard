@@ -171,7 +171,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
     test('should have blog-specific title', () => {
       const match = html.match(/<title>([^<]+)<\/title>/);
       expect(match).toBeTruthy();
-      expect(match![1]).toContain('Blog');
+      expect(match![1]).toContain('Research');
     });
 
     test('should have canonical URL pointing to /blog', () => {
@@ -188,7 +188,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
       const body = rootHtml(html);
       expect(body.trim().length).toBeGreaterThan(1000);
       expect(h1Count(body)).toBe(1);
-      expect(body).toContain('Regulatory Insights');
+      expect(body).toContain('Understanding regulatory action');
       expect(body).toContain('/blog/fca-fines-november-2026');
       expect(body).not.toContain('/blog/biggest-fine-h1-2026-forensic');
       expect(body).not.toContain('DekaBank Deutsche Girozentrale');
@@ -232,7 +232,6 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
     test('should expose crawlable cluster articles and actions', () => {
       const body = rootHtml(html);
       expect(body).toContain('AML Enforcement');
-      expect(body).toContain('/blog/global-aml-enforcement-comparison-2026');
       expect(body).toContain('/blog/fca-aml-fines-anti-money-laundering');
       expect(body).toContain('/board-pack');
       expect(body).toContain('https://memaconsultants.com');

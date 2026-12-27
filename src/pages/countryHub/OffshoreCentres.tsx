@@ -1,7 +1,8 @@
 import { matchingEntries, publicationCount, rangeFor, scopeNotes } from "./LocalRegister.js";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { countrySlug, getCountryByIso2, flagEmoji } from "../../data/countries.js";
+import { CountryFlag } from "../../components/CountryFlag.js";
+import { countrySlug, getCountryByIso2 } from "../../data/countries.js";
 import { buildCountryView, formatDate } from "../../data/countryView.js";
 import { activeRiskFor, comparePath, sanctionsSignalFor } from "../../data/countryCompare.js";
 import { beneficialOwnershipRegisterRisk } from "../../data/beneficialOwnershipRegisters.js";
@@ -97,7 +98,7 @@ export function OffshoreCentres() {
     <div className="ofc-grid">{shown.map(r => {
       const path = "/countries/" + countrySlug(r.country);
       return <article key={r.code}>
-        <h2><Link to={path}><span aria-hidden="true">{flagEmoji(r.code)}</span> {r.country.name}</Link></h2>
+        <h2><Link to={path}><CountryFlag iso2={r.code} size="sm" /> {r.country.name}</Link></h2>
         <dl>
           <dt>Country risk</dt><dd>{r.score == null ? "Not scored" : r.score.toFixed(1) + " / 10" + (r.status === "provisional" ? " · Provisional" : "")}</dd>
           <dt>FATF monitoring</dt><dd>{r.fatf}</dd>

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { SiteHeader } from "./SiteHeader.js";
@@ -50,5 +50,17 @@ describe("SiteHeader research navigation", () => {
     expect(screen.getByText("Snapshot", { selector: ".site-header__crumb-current" }))
       .toBeInTheDocument();
     expect(screen.queryByText(shareToken)).not.toBeInTheDocument();
+  });
+
+  it("groups the More menu in plain words and lights up one row at a time", () => {
+    render(<MemoryRouter initialEntries={["/topics/cyber-operational-resilience"]}><SiteHeader /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+
+    const browse = screen.getByRole("group", { name: "Browse" });
+    expect(within(browse).getByRole("link", { name: /^Topics/ })).toHaveAttribute("aria-current", "page");
+    const menu = browse.parentElement!;
+    expect(menu.querySelectorAll("[aria-current]")).toHaveLength(1);
+    expect(within(menu).getByRole("link", { name: /^Contact/ })).toHaveAttribute("href", "/contact");
+    expect(menu).not.toHaveTextContent(/\b(TOOL|HUB|INFO|TOPIC)\b|Ops/);
   });
 });

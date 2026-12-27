@@ -1,0 +1,21 @@
+.workspace-frame { background: var(--ra-canvas); }
+.workspace-frame__bar { display: flex; align-items: center; gap: 16px; max-width: 1480px; margin: 0 auto; padding: 0 32px; box-sizing: border-box; }
+.workspace-frame__bar .px-tabs { flex: 1; min-width: 0; border-bottom: 0; }
+.workspace-frame__more { display: flex; gap: 18px; font-size: .87rem; }
+.workspace-frame__more a { color: var(--ra-text-secondary); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.workspace-frame__more a:hover { color: var(--ra-accent-text); text-decoration: underline; }
+.workspace-frame__nav { border-bottom: 1px solid var(--px-line); background: var(--ra-surface); }
+.workspace-frame__content { min-width: 0; }
+
+.save-menu { position: relative; }
+.save-menu__panel { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; width: min(310px, calc(100vw - 28px)); padding: 8px; box-sizing: border-box; border: 1px solid var(--px-line); border-radius: 13px; background: var(--ra-surface); box-shadow: 0 16px 40px rgba(11, 31, 42, .16); }
+.save-menu__panel > button { display: flex; align-items: flex-start; justify-content: flex-start; gap: 11px; width: 100%; padding: 10px 11px; border: 0; border-radius: 9px; background: none; color: var(--ra-ink); font: 600 .9rem/1.3 var(--ra-font-sans); text-align: left; cursor: pointer; }
+.save-menu__panel > button:hover:not(:disabled) { background: var(--px-mint); }
+.save-menu__panel > button svg { flex: none; margin-top: 1px; color: var(--ra-accent-text); }
+.save-menu__panel small { display: block; margin-top: 2px; color: var(--ra-text-secondary); font-size: .8rem; font-weight: 400; }
+.save-menu__panel ul { margin: 6px 0 0; padding: 6px 0 0; border-top: 1px solid var(--px-line); list-style: none; }
+.save-menu__panel li { display: flex; align-items: center; gap: 4px; padding: 0 4px 0 11px; }
+.save-menu__panel li a { flex: 1; min-width: 0; padding: 9px 0; overflow: hidden; color: var(--ra-accent-text); font-size: .87rem; text-overflow: ellipsis; white-space: nowrap; }
+.save-menu__panel li button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--ra-text-secondary); cursor: pointer; }
+@media (max-width: 1024px) { .workspace-frame__bar { padding: 0 20px; } .workspace-frame__more { display: none; } }
+@media (max-width: 640px) { .workspace-frame__bar { padding: 0 4px; } .save-menu { flex: 1 1 auto; } .save-menu .px-button { width: 100%; } .save-menu__panel { right: auto; left: 0; } }

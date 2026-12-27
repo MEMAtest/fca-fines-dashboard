@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchUnifiedSearch } from '../api.js';
 import { transformUnifiedRecord } from '../hooks/useUnifiedData.js';
@@ -6,10 +6,15 @@ import { useWorkspaceOverview } from '../hooks/useWorkspaceOverview.js';
 import type { FineRecord } from '../types.js';
 import { describeFineAmount } from '../utils/fineAmountLabel.js';
 import { isGarbageFirmName } from '../utils/firmName.js';
-import { formatBreachCategory, isThemeCategory } from '../utils/labelConversion.js';
+import { formatBreachCategory } from '../utils/labelConversion.js';
 import { getRecordThemes } from '../utils/workspaceAnalytics.js';
+import { subjectThemes } from '../utils/periodInsight.js';
+import { ColumnChart } from './insight/ColumnChart.js';
 import { Figure, compactCount, formatShortDate, gbpCompact } from './homeFormat.js';
 
+const PeriodInsightDialog = lazy(() => import('./insight/PeriodInsightDialog.js').then((m) => ({ default: m.PeriodInsightDialog })));
+
+const YEARS_SHOWN = 12;
 const RECENT_ACTIONS_LIMIT = 24;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -103,15 +108,15 @@ export function WeeklyEnforcementSection() {
   }, [recent]);
 
   const topThemes = useMemo(() => {
-    if (!data?.themes) return [];
-    const sorted = data.themes.filter((t) => isThemeCategory(t.label)).sort((a, b) => b.amount - a.amount);
-    const max = sorted[0]?.amount ?? 0;
-    return sorted.slice(0, 6).map((t) => ({ ...t, pct: max ? Math.round((t.amount / max) * 100) : 0 }));
+    // "Monetary penalty" is the kind of notice, not what the firm did, so it is not a theme.
+    const subjects = subjectThemes(data?.themes ?? [], 30).sort((a, b) => b.amount - a.amount).slice(0, 5);
+    const max = subjects[0]?.amount ?? 0;
+    return subjects.map((theme) => ({ ...theme, pct: max ? Math.round((theme.amount / max) * 100) : 0 }));
   }, [data?.themes]);
 
-  const largestSharePct = data && data.metrics.total > 0
-    ? Math.round((data.metrics.largest / data.metrics.total) * 100)
-    : null;
+  const thisYear = new Date().getUTCFullYear();
+  const years = (data?.yearly ?? []).filter((row) => row.year > thisYear - YEARS_SHOWN && row.year <= thisYear);
+  const [openYear, setOpenYear] = useState<number | null>(null);
 
   return (
     <section className="ra-week">
@@ -173,42 +178,53 @@ export function WeeklyEnforcementSection() {
               <div className="ra-week__total-sub">
                 {loading || !data
                   ? 'loading the current total…'
-                  : `in penalties across ${compactCount.format(data.metrics.count)} actions, every one with a source link`}
+                  : `in fines and payment orders, from ${compactCount.format(data.metrics.count)} actions we have on record`}
               </div>
 
-              {data && (
-                <div className="ra-week__metrics">
-                  <div className="ra-week__metric">
-                    <div className="ra-week__metric-value">{gbpCompact(data.metrics.median)}</div>
-                    <div className="ra-week__metric-label">median fine: most are small</div>
-                  </div>
-                  <div className="ra-week__metric">
-                    <div className="ra-week__metric-value">{gbpCompact(data.metrics.largest)}</div>
-                    <div className="ra-week__metric-label">
-                      largest recorded fine{data.metrics.largestFirm ? `, ${data.metrics.largestFirm}` : ''}
-                    </div>
-                  </div>
-                  <div className="ra-week__metric">
-                    <div className="ra-week__metric-value">{largestSharePct !== null ? `${largestSharePct}%` : '—'}</div>
-                    <div className="ra-week__metric-label">of the total sat in that one action</div>
-                  </div>
+              {years.length > 1 && (
+                <div className="ra-week__years">
+                  <h3>Year by year</h3>
+                  <ColumnChart
+                    caption="Fines and payment orders by year"
+                    items={years.map((row) => ({
+                      key: String(row.year),
+                      label: `’${String(row.year).slice(2)}`,
+                      name: row.year === thisYear ? `${row.year} so far` : String(row.year),
+                      value: row.amount,
+                      detail: `${compactCount.format(row.count)} actions`,
+                    }))}
+                    format={gbpCompact}
+                    onSelect={(key) => setOpenYear(Number(key))}
+                    height={150}
+                  />
                 </div>
+              )}
+
+              {data && (
+                <dl className="ra-week__facts">
+                  <div>
+                    <dt>Half of all fines are below</dt>
+                    <dd>{gbpCompact(data.metrics.median)}</dd>
+                  </div>
+                  <div>
+                    <dt>Largest single amount{data.metrics.largestFirm ? `, ${data.metrics.largestFirm}` : ''}</dt>
+                    <dd>{gbpCompact(data.metrics.largest)}</dd>
+                  </div>
+                </dl>
               )}
 
               {topThemes.length > 0 && (
                 <>
-                  <div className="ra-week__themes-head">
-                    <span>Top themes by fine value</span>
-                  </div>
+                  <h3 className="ra-week__themes-head">What the money was for</h3>
                   <div className="ra-week__themes">
                     {topThemes.map((t) => (
-                      <div className="ra-week__theme" key={t.label}>
-                        <span className="ra-week__theme-name">{formatBreachCategory(t.label)}</span>
+                      <Link className="ra-week__theme" key={t.label} to={`/search?theme=${encodeURIComponent(t.label)}&sort=amount_gbp&order=desc`}>
+                        <span className="ra-week__theme-name">{t.name}</span>
                         <span className="ra-week__theme-bar">
                           <span className="ra-week__theme-bar-fill" style={{ width: `${t.pct}%` }} />
                         </span>
                         <span className="ra-week__theme-value">{gbpCompact(t.amount)}</span>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </>
@@ -220,6 +236,11 @@ export function WeeklyEnforcementSection() {
           )}
         </div>
       </div>
+      {openYear !== null && (
+        <Suspense fallback={null}>
+          <PeriodInsightDialog year={openYear} onClose={() => setOpenYear(null)} />
+        </Suspense>
+      )}
     </section>
   );
 }

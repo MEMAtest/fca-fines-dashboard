@@ -1,0 +1,68 @@
+.insight-dialog {
+  position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 1.5rem;
+  background: rgba(11, 31, 42, .55); backdrop-filter: blur(3px);
+}
+.insight-dialog__panel {
+  width: min(960px, 100%); max-height: min(88vh, 860px); display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--ra-radius-xl); background: var(--ra-surface); color: var(--ra-ink); box-shadow: 0 30px 80px rgba(11, 31, 42, .35);
+}
+.insight-dialog__panel:focus { outline: none; }
+.insight-dialog__head { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 1.75rem 1rem; }
+.insight-dialog__eyebrow { display: block; margin-bottom: .3rem; font-size: .8rem; font-weight: 600; color: var(--ra-accent-text); }
+.insight-dialog__head h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.85rem); line-height: 1.2; letter-spacing: -.02em; }
+.insight-dialog__head p { margin: .5rem 0 0; max-width: 62ch; color: var(--ra-text-secondary); font-size: .95rem; line-height: 1.55; }
+.insight-dialog__close {
+  flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--ra-border);
+  border-radius: 50%; background: var(--ra-surface); color: var(--ra-ink); cursor: pointer;
+}
+.insight-dialog__close:hover { background: var(--ra-rail); }
+.insight-dialog__body { overflow-y: auto; padding: 0 1.75rem 1.5rem; }
+.insight-dialog__foot { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem 1.75rem; border-top: 1px solid var(--ra-border); background: var(--ra-canvas); }
+.insight-button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 42px; padding: 0 1.1rem; border-radius: var(--ra-radius-md); border: 1px solid var(--ra-border); background: var(--ra-surface); color: var(--ra-ink); font: 600 .9rem/1 var(--ra-font-sans); text-decoration: none; cursor: pointer; }
+.insight-button:hover { border-color: var(--ra-accent-fill); color: var(--ra-accent-text); }
+.insight-button--primary { background: var(--ra-accent-fill); border-color: var(--ra-accent-fill); color: #fff; }
+.insight-button--primary:hover { background: var(--ra-accent-text); border-color: var(--ra-accent-text); color: #fff; }
+
+/* What a year or a month of enforcement looked like */
+.period__controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-bottom: 1.1rem; }
+.period__pick { min-height: 38px; padding: 0 .9rem; border: 1px solid var(--ra-border); border-radius: 999px; background: var(--ra-surface); color: var(--ra-ink); font: 500 .86rem/1 var(--ra-font-sans); cursor: pointer; }
+.period__pick:hover { border-color: var(--ra-accent-fill); }
+.period__pick[aria-pressed="true"] { background: var(--ra-ink); border-color: var(--ra-ink); color: #fff; }
+.period__controls select { min-height: 38px; padding: 0 .7rem; border: 1px solid var(--ra-border); border-radius: 999px; background: var(--ra-surface); color: var(--ra-ink); font: 500 .86rem/1 var(--ra-font-sans); max-width: 100%; }
+.period__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 1.1rem 0; border-block: 1px solid var(--ra-border); }
+.period__stats dt { color: var(--ra-text-secondary); font-size: .84rem; }
+.period__stats dd { margin: 0 0 .15rem; font: 600 1.7rem/1.15 var(--ra-font-serif); letter-spacing: -.02em; }
+.period__stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.period__chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin: 1.4rem 0 .4rem; }
+.period h3 { margin: 0; font: 600 1rem/1.3 var(--ra-font-sans); }
+.period__toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ra-rail); }
+.period__toggle button { min-height: 32px; padding: 0 .8rem; border: 0; border-radius: 999px; background: none; color: var(--ra-text-secondary); font: 500 .82rem/1 var(--ra-font-sans); cursor: pointer; }
+.period__toggle button[aria-pressed="true"] { background: var(--ra-surface); color: var(--ra-ink); box-shadow: var(--ra-shadow-card); }
+.period__hint { margin: .5rem 0 0; color: var(--ra-text-secondary); font-size: .84rem; }
+.period__columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.25rem; margin-top: 1.75rem; }
+.period__fines { list-style: none; margin: .5rem 0 0; padding: 0; }
+.period__fines li { border-bottom: 1px solid var(--ra-border); }
+.period__fines li:last-child { border-bottom: 0; }
+.period__fines a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem 1rem; padding: .7rem 0; color: inherit; text-decoration: none; }
+.period__fines a:hover b { color: var(--ra-accent-text); text-decoration: underline; }
+.period__fines b { font-weight: 600; overflow-wrap: anywhere; }
+.period__fines strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.period__fines small { grid-column: 1 / -1; color: var(--ra-text-secondary); font-size: .82rem; }
+.period__themes { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .8rem; }
+.period__themes li > span:first-child { display: flex; justify-content: space-between; gap: 1rem; font-size: .88rem; }
+.period__themes li > span:first-child span { color: var(--ra-text-secondary); font-variant-numeric: tabular-nums; }
+.period__meter { display: block; height: 6px; margin-top: .35rem; border-radius: 3px; background: var(--ra-rail); overflow: hidden; }
+.period__meter i { display: block; height: 100%; border-radius: 3px; background: var(--ra-accent); }
+.period__state { padding: 2.5rem 0; text-align: center; color: var(--ra-text-secondary); }
+
+@media (max-width: 768px) {
+  .insight-dialog { padding: 0; place-items: end stretch; }
+  .insight-dialog__panel { max-height: 94vh; border-radius: var(--ra-radius-xl) var(--ra-radius-xl) 0 0; }
+  .insight-dialog__head { padding: 1.25rem 1.1rem .9rem; }
+  .insight-dialog__body { padding: 0 1.1rem 1.25rem; }
+  .insight-dialog__foot { padding: .9rem 1.1rem; }
+  .insight-dialog__foot .insight-button { flex: 1 1 100%; }
+  .period__columns { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .period__stats { gap: .75rem; }
+  .period__stats dd { font-size: 1.25rem; }
+}

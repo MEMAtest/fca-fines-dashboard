@@ -6,8 +6,7 @@
   html, body { background: #fff !important; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-  .site-header, .site-footer, .mobile-nav, .product-workspace__sidebar,
-  .product-workspace__mobile-trigger, .product-workspace__scrim,
+  .site-header, .site-footer, .mobile-nav, .workspace-frame__nav, .save-menu,
   .cx-ws__topbar, [data-print-button], .cx-toast, .cookie-banner,
   .cx-zoom, .workspace-toolbar button { display: none !important; }
 

@@ -1,112 +1,69 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Blog Navigation', () => {
-  test.describe('Blog Listing Page', () => {
-    test('should render blog listing page', async ({ page }) => {
+  test.describe('Research Listing Page', () => {
+    test('should render the research page with its topics and filters', async ({ page }) => {
       await page.goto('/blog');
 
-      // Wait for the page to load
-      await expect(page.locator('h1')).toBeVisible();
-
-      // Should have main heading
-      await expect(page.locator('h1')).toContainText('Regulatory Insights');
-
-      // Should have description
-      await expect(page.locator('.blog-hero-subtitle')).toContainText('Expert analysis');
-
-      // Should have intelligence hub structure
-      await expect(page.locator('.insights-sidebar')).toBeVisible();
-      await expect(page.locator('.insights-search')).toBeVisible();
-
-      // Should have right rail modules
-      await expect(page.locator('h2').filter({ hasText: 'Trending topics' })).toBeVisible();
+      await expect(page.locator('h1')).toContainText('Research');
+      await expect(page.getByRole('navigation', { name: 'Research topics' }).getByRole('button')).toHaveCount(6);
+      for (const name of ['Regulator', 'Type']) {
+        await expect(page.getByRole('combobox', { name: new RegExp(name) })).toBeVisible();
+      }
+      await expect(page.getByRole('searchbox')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Moving now' })).toBeVisible();
     });
 
-    test('should display blog article cards with metadata', async ({ page }) => {
+    test('should show a lead story, five latest and the library', async ({ page }) => {
       await page.goto('/blog');
 
-      // Should have multiple blog cards
-      const blogCards = page.locator('.insights-article-card');
-      await expect(blogCards.first()).toBeVisible();
-      // With 40+ total articles (14 hardcoded + 26 regulator blogs), page 1 shows featured + paginated
-      const cardCount = await blogCards.count();
-      expect(cardCount).toBeGreaterThanOrEqual(9); // Grid shows 9 cards plus the lead story
+      const lead = page.locator('.rj-lead');
+      await expect(lead.locator('h2')).not.toBeEmpty();
+      await expect(lead.locator('img')).toBeVisible();
+      await expect(page.locator('.rj-row .rj-card')).toHaveCount(5);
 
-      // First card should have required elements
-      const firstCard = page.locator('.insights-article-card').first();
-      await expect(firstCard.locator('.blog-card-category')).toBeVisible();
-      await expect(firstCard.locator('h3')).toBeVisible();
-      await expect(firstCard.locator('.blog-card-excerpt')).toBeVisible();
-      await expect(firstCard.locator('.blog-card-meta')).toBeVisible();
+      const cards = page.locator('.rj-grid .rj-card');
+      await expect(cards).toHaveCount(12);
+      await expect(cards.first().locator('h3')).not.toBeEmpty();
+      await expect(cards.first().locator('.rj-card__summary')).not.toBeEmpty();
+      await page.getByRole('button', { name: /Show more/ }).click();
+      await expect(page).toHaveURL(/page=2/);
+      await expect(cards).toHaveCount(24);
     });
 
-    test('should show the latest published article as the lead story', async ({ page }) => {
-      await page.goto('/blog');
+    test('should keep month links working', async ({ page }) => {
+      await page.goto('/blog?month=2026-07');
 
-      const leadCard = page.locator('.insights-lead-card');
-      await expect(leadCard).toBeVisible();
-      await expect(leadCard.locator('h2')).toContainText(
-        "Wealth Managers: Why You're at the Front of the Consumer Duty Queue",
-      );
-    });
-
-    test('should filter insights by July 2026', async ({ page }) => {
-      await page.goto('/blog');
-
-      await page.getByRole('button', { name: 'July 2026' }).click();
-      await expect(page).toHaveURL(/month=2026-07/);
-      await expect(page.locator('.insights-lead-card h2')).toContainText(
-        "Wealth Managers: Why You're at the Front of the Consumer Duty Queue",
-      );
-      await expect(page.locator('.insights-results-bar')).toContainText(
-        '3',
-      );
+      await expect(page.getByRole('button', { name: 'Remove filter Jul 2026' })).toBeVisible();
+      await expect(page.locator('.rj-lead')).toHaveCount(0);
+      await expect(page.locator('.rj-card').first()).toBeVisible();
     });
 
     test('should display yearly review cards', async ({ page }) => {
       await page.goto('/blog');
 
-      // Should have yearly review section
-      await expect(page.locator('h2').filter({ hasText: /FCA Fines by Year/ })).toBeVisible();
-
-      // Should have yearly cards
-      const yearlyCards = page.locator('.yearly-card');
-      await expect(yearlyCards.first()).toBeVisible();
-
-      // Cards should show year and stats
-      const firstYearlyCard = yearlyCards.first();
-      await expect(firstYearlyCard.locator('.yearly-card-year')).toBeVisible();
-      await expect(firstYearlyCard.locator('.yearly-card-stats')).toBeVisible();
+      await expect(page.locator('h2').filter({ hasText: /FCA fines by year/ })).toBeVisible();
+      const first = page.locator('.yearly-card').first();
+      await expect(first.locator('.yearly-card-year')).toBeVisible();
+      await expect(first.locator('.yearly-card-stats')).toBeVisible();
     });
 
-    test('should navigate to article when blog card is clicked', async ({ page }) => {
+    test('should navigate to the latest article', async ({ page }) => {
       await page.goto('/blog');
 
-      // Wait for cards to load
-      await expect(page.locator('.blog-card').first()).toBeVisible();
-
-      // Click first blog card
-      const firstCard = page.locator('.insights-lead-card').first();
       await Promise.all([
         page.waitForURL(/\/blog\/[^/]+$/),
-        firstCard.click(),
+        page.getByRole('link', { name: 'Read the research' }).click(),
       ]);
-
-      // Article should render
       await expect(page.locator('h1.blog-post-title')).toBeVisible();
     });
 
     test('should navigate to yearly article when yearly card is clicked', async ({ page }) => {
       await page.goto('/blog');
 
-      // Wait for yearly cards to load
-      await expect(page.locator('.yearly-card').first()).toBeVisible();
-
-      // Click first yearly card
-      const firstYearlyCard = page.locator('.yearly-card').first();
       await Promise.all([
         page.waitForURL(/\/blog\/fca-fines-\d{4}-annual-review$/),
-        firstYearlyCard.click(),
+        page.locator('.yearly-card').first().click(),
       ]);
 
       await expect(page.locator('h1.blog-post-title')).toBeVisible();
@@ -158,27 +115,6 @@ test.describe('Blog Navigation', () => {
   });
 
   test.describe('Blog Data Import from Shared Module', () => {
-    test('should render blog articles from shared data module with regulator blogs', async ({ page }) => {
-      await page.goto('/blog');
-
-      // Wait for cards to render
-      await expect(page.locator('.blog-card').first()).toBeVisible();
-
-      // Should have multiple blog article cards (40+ total: 14 hardcoded + 26 regulator blogs)
-      // Page 1 shows featured + first page of regular articles
-      const blogCards = page.locator('.insights-article-card');
-      const cardCount = await blogCards.count();
-      expect(cardCount).toBeGreaterThanOrEqual(9); // Grid shows 9 cards plus the lead story
-
-      // First few cards should have valid content (no undefined/null)
-      const cardsToCheck = Math.min(cardCount, 5);
-      for (let i = 0; i < cardsToCheck; i++) {
-        const card = blogCards.nth(i);
-        await expect(card.locator('h3')).not.toBeEmpty();
-        await expect(card.locator('.blog-card-excerpt')).not.toBeEmpty();
-      }
-    });
-
     test('should render all 13 yearly articles from shared data module', async ({ page }) => {
       await page.goto('/blog');
 
@@ -198,22 +134,11 @@ test.describe('Blog Navigation', () => {
     });
   });
 
-  test.describe('Blog Intelligence Hub', () => {
-    test('should render the filtering rails on blog page', async ({ page }) => {
-      await page.goto('/blog');
-
-      // Wait for blog page to load
-      await expect(page.locator('h1')).toBeVisible();
-
-      await expect(page.locator('.insights-sidebar')).toBeVisible();
-      await expect(page.locator('.insights-right-rail')).toBeVisible();
-      await expect(page.locator('.insights-view-toggle')).toBeVisible();
-    });
-
+  test.describe('Topic pathways', () => {
     test('should expose topic pathways for retention and SEO journeys', async ({ page }) => {
       await page.goto('/blog');
 
-      const pathways = page.locator('.insights-pathways');
+      const pathways = page.locator('.rj-pathways');
       await expect(pathways).toBeVisible();
       await expect(pathways.locator('h2')).toContainText(
         'Explore enforcement themes by use case',

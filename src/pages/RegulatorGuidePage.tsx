@@ -6,7 +6,7 @@ import { trackEvent } from "../utils/analytics.js";
 import type { BlogArticleMeta, StructuredRegulatorArticle, StructuredRegulatorFaq, StructuredRegulatorLink, StructuredRegulatorMetric, StructuredRegulatorSection, StructuredRegulatorSignal } from "../data/blogArticles.js";
 import { RichText } from "../utils/articleMarkdown.js";
 import { plainText } from "../utils/plainText.js";
-import { ArticleHero, ArticleActionPanel, formatRevisionDate, generateArticleSchema } from "./articleParts.js";
+import { ArticleHero, ArticleRecord, ArticleActionPanel, formatRevisionDate, generateArticleSchema } from "./articleParts.js";
 
 export function isStructuredRegulatorArticle(
   article: BlogArticleMeta,
@@ -145,12 +145,12 @@ export function StructuredRegulatorArticlePage({
   }, [structured.faqs]);
 
   return (
-    <div className="blog-page">
+    <div className="blog-page rj-article">
       <div className="blog-post-container">
         <nav className="blog-post-nav">
           <Link to="/blog" className="blog-post-back">
             <ChevronLeft size={18} />
-            Back to Blog
+            Back to Research
           </Link>
         </nav>
 
@@ -195,6 +195,7 @@ export function StructuredRegulatorArticlePage({
             className="blog-article-content blog-article-content--structured"
             itemProp="articleBody"
           >
+            <ArticleRecord article={article} />
             <ArticleActionPanel
               article={article}
               variant="regulator"

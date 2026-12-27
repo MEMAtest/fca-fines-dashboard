@@ -19,6 +19,7 @@ import {
 import { PageWatchCard } from "../components/PageWatchCard.js";
 import { getFatfAssessmentLink } from "../data/fatfAssessmentLinks.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { CountryFlag } from "../components/CountryFlag.js";
 import "../styles/country-compare.css";
 
 /** Which side's cell to emphasise as higher-risk. */
@@ -31,7 +32,7 @@ function SideHeader({ side }: { side: CompareSide }) {
   return (
     <div className="cxc-side">
       <span className={`cxc-side__flag cxc-side__flag--${band}`} aria-hidden="true">
-        {side.flag}
+        <CountryFlag iso2={side.country.iso2} size="lg" />
       </span>
       <div className="cxc-side__meta">
         <Link to={`/countries/${side.slug}`} className="cxc-side__name">

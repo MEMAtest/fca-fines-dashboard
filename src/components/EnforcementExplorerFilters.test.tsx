@@ -1,8 +1,7 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, NavigationType, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { describeResolvedScope, EnforcementExplorer, rememberCorrection, shouldAdoptLocationSearchParams } from "./EnforcementExplorer.js";
-import { compactControlPassagePreview } from "../utils/controlEvidencePresentation.js";
 import { fetchSearchCorrection, fetchUnifiedSearch } from "../api.js";
 
 vi.mock("../api.js", () => ({
@@ -18,12 +17,14 @@ vi.mock("../hooks/useEvidenceBasket.js", () => ({
 vi.mock("../hooks/useWorkspaceOverview.js", () => ({
   useWorkspaceOverview: () => ({
     data: {
+      yearly: [],
       themes: [{ label: "Financial crime" }],
       sectors: [{ label: "Cryptoassets" }],
     },
   }),
 }));
-vi.mock("./EvidenceModalProvider.js", () => ({
+vi.mock("./EvidenceModalProvider.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./EvidenceModalProvider.js")>()),
   useEvidenceModal: () => ({ openEvidence: vi.fn() }),
 }));
 vi.mock("./WatchFirmButton.js", () => ({ WatchFirmButton: () => null }));
@@ -79,6 +80,11 @@ function resultRecord(firm: string) {
   };
 }
 
+function openMoreFilters() {
+  const toggle = screen.getByRole("button", { name: /More filters/ });
+  if (toggle.getAttribute("aria-expanded") === "false") fireEvent.click(toggle);
+}
+
 function currentSearchParams() {
   const location = screen.getByTestId("location").textContent ?? "";
   return new URLSearchParams(location.split("?")[1] ?? "");
@@ -87,8 +93,8 @@ function currentSearchParams() {
 describe("EnforcementExplorer filter URL state", () => {
   it("retains selected controls in the URL/API request and restores them through history", async () => {
     renderExplorer();
-    const controls = screen.getByLabelText("Control evidence") as HTMLSelectElement;
-    fireEvent.change(controls, { target: { value: "AML_CASH_CONTROLS" } });
+    openMoreFilters();
+    fireEvent.click(screen.getByRole("checkbox", { name: "AML cash controls" }));
 
     await waitFor(() => {
       expect(currentSearchParams().get("control")).toBe("AML_CASH_CONTROLS");
@@ -98,11 +104,13 @@ describe("EnforcementExplorer filter URL state", () => {
     await waitFor(() => expect(screen.getByText("Previous page")).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Forward history" }));
     await waitFor(() => expect(currentSearchParams().get("control")).toBe("AML_CASH_CONTROLS"));
-    expect((screen.getByRole("option", { name: "AML cash controls" }) as HTMLOptionElement).selected).toBe(true);
+    openMoreFilters();
+    expect(screen.getByRole("checkbox", { name: "AML cash controls" })).toBeChecked();
   });
 
   it("lets the fines checkbox override natural-language fines intent without dropping its control", async () => {
     renderExplorer("/search?q=fines%20for%20cash%20failures");
+    openMoreFilters();
     const checkbox = screen.getByRole("checkbox", { name: /Fines only/ });
     expect(checkbox).toBeChecked();
 
@@ -131,8 +139,9 @@ describe("EnforcementExplorer filter URL state", () => {
 
     await waitFor(() => {
       expect(currentSearchParams().toString()).toBe("");
+      openMoreFilters();
       expect(screen.getByRole("checkbox", { name: /Fines only/ })).not.toBeChecked();
-      expect((screen.getByLabelText("Control evidence") as HTMLSelectElement).selectedOptions).toHaveLength(0);
+      expect(within(screen.getByRole("group", { name: "Control evidence" })).queryAllByRole("checkbox", { checked: true })).toHaveLength(0);
     });
   });
 
@@ -149,13 +158,12 @@ describe("EnforcementExplorer filter URL state", () => {
     } as any);
     renderExplorer("/search?control=AML_CASH_CONTROLS");
 
-    expect(await screen.findByText("Stored summary match")).toBeInTheDocument();
-    expect(screen.getByText("Approved official passage")).toBeInTheDocument();
-    expect(screen.getAllByText("Cash transaction monitoring was inadequate.")).toHaveLength(2);
-    const details = screen.getAllByText("Full match evidence");
-    expect(details[0].closest("details")).not.toHaveAttribute("open");
-    expect(details[1].closest("details")).not.toHaveAttribute("open");
-    fireEvent.click(details[1]);
+    const why = (await screen.findByText("Why this matched:")).closest("details")!;
+    expect(why.querySelector("summary")).toHaveTextContent("AML cash controls, in our case summary and in the official notice");
+    expect(screen.getByText("AML cash controls, in our case summary")).toBeInTheDocument();
+    expect(screen.getByText("AML cash controls, in the official notice")).toBeInTheDocument();
+    expect(why).not.toHaveAttribute("open");
+    fireEvent.click(screen.getByText("Why this matched:"));
     expect(screen.getByRole("link", { name: "Open source document" })).toHaveAttribute("href", "https://www.fca.org.uk/example");
   });
 
@@ -179,18 +187,16 @@ describe("EnforcementExplorer filter URL state", () => {
 
     expect(await screen.findByText("Ireland · CBI")).toBeInTheDocument();
     expect(fetchUnifiedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ country: "IE", regulator: "CBI" }));
-    expect(screen.getAllByText("Fine amount under review")).toHaveLength(2);
-    const card = screen.getByText("Approved official passage").closest(".enforcement-explorer__control-match");
+    expect(screen.getByText("Fine amount under review")).toBeInTheDocument();
+    const card = screen.getByText("Why this matched:").closest("details");
     const entityColumn = card?.closest(".enforcement-explorer__entity-col");
     const leadFacts = entityColumn?.querySelector(".enforcement-explorer__case-facts");
     const caseSummary = entityColumn?.querySelector(".enforcement-explorer__case-summary");
-    const matchCards = entityColumn?.querySelector(".enforcement-explorer__control-matches");
+    const matchCards = entityColumn?.querySelector(".control-why");
     expect(leadFacts!.compareDocumentPosition(caseSummary!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(caseSummary!.compareDocumentPosition(matchCards!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(card?.querySelector(".enforcement-explorer__control-match-preview")?.textContent?.length).toBeLessThanOrEqual(221);
-    expect(card?.querySelector(".enforcement-explorer__control-match-preview")?.textContent).toContain("The regulator found");
-    expect(card?.querySelector("details")).not.toHaveAttribute("open");
-    fireEvent.click(screen.getByText("Full match evidence"));
+    expect(card).not.toHaveAttribute("open");
+    fireEvent.click(screen.getByText("Why this matched:"));
     expect(screen.getByRole("link", { name: "Open source document" })).toHaveAttribute("href", "https://regulator.example/notice");
     expect(card).toHaveTextContent("Respondent: Example Bank");
     expect(card).toHaveTextContent("Location in source: paragraph 18");
@@ -205,7 +211,6 @@ describe("EnforcementExplorer filter URL state", () => {
     expect(describeResolvedScope({
       countryCodes: null, countrySource: "all", regulatorCodes: ["FCA", "CBI", "BAFIN", "ICO"], regulatorSource: "live_default", coverage: "observed_matches",
     })).toBe("All countries · all regulators");
-    expect(compactControlPassagePreview("An exact passage. ".repeat(30))).toHaveLength(221);
   });
 
   it("lets All countries override a query hint without clearing non-geographic filters", async () => {
@@ -215,8 +220,8 @@ describe("EnforcementExplorer filter URL state", () => {
     } as any);
     renderExplorer("/search?q=AML%20cash%20fines%20for%20NatWest%20in%20UK&control=AML_CASH_CONTROLS&regulator=FCA&year=2025");
 
-    await waitFor(() => expect((screen.getByLabelText("Country") as HTMLSelectElement).value).toBe("GB"));
-    fireEvent.change(screen.getByLabelText("Country"), { target: { value: "" } });
+    await waitFor(() => expect((screen.getByLabelText(/^Country/) as HTMLSelectElement).value).toBe("GB"));
+    fireEvent.change(screen.getByLabelText(/^Country/), { target: { value: "" } });
 
     await waitFor(() => {
       expect(currentSearchParams().get("countryScope")).toBe("worldwide");
@@ -233,6 +238,7 @@ describe("EnforcementExplorer filter URL state", () => {
   it("preserves worldwide scope when fines control intent is promoted to explicit URL filters", async () => {
     vi.mocked(fetchUnifiedSearch).mockResolvedValue({ results: [], pagination: { total: 0 } } as any);
     renderExplorer("/search?q=AML%20cash%20failures%20in%20UK&countryScope=worldwide&regulator=FCA&year=2025");
+    openMoreFilters();
     const checkbox = screen.getByRole("checkbox", { name: /Fines only/ });
 
     fireEvent.click(checkbox);
@@ -275,13 +281,14 @@ describe("EnforcementExplorer filter URL state", () => {
 
   it("keeps rapid filter changes composed and restores them through back and forward", async () => {
     renderExplorer();
+    fireEvent.click(screen.getByRole("button", { name: "Breach type" }));
 
     act(() => {
-      fireEvent.change(screen.getByLabelText("Year"), { target: { value: "2025" } });
-      fireEvent.change(screen.getByLabelText("Theme"), { target: { value: "Financial crime" } });
+      fireEvent.change(screen.getByLabelText(/^Year/), { target: { value: "2025" } });
+      fireEvent.click(screen.getByRole("checkbox", { name: /^financial crime$/i }));
       fireEvent.change(screen.getByLabelText("Sector"), { target: { value: "Cryptoassets" } });
-      fireEvent.change(screen.getByLabelText("Minimum GBP"), { target: { value: "2500000" } });
-      fireEvent.change(screen.getByLabelText("Maximum GBP"), { target: { value: "41000000" } });
+      fireEvent.change(screen.getByLabelText("Minimum amount (£)"), { target: { value: "2500000" } });
+      fireEvent.change(screen.getByLabelText("Maximum amount (£)"), { target: { value: "41000000" } });
     });
 
     await waitFor(() => {
@@ -305,8 +312,9 @@ describe("EnforcementExplorer filter URL state", () => {
       expect(params.get("minAmount")).toBe("2500000");
       expect(params.get("maxAmount")).toBe("41000000");
     });
-    expect(screen.getByLabelText("Year")).toHaveValue(2025);
-    expect(screen.getByLabelText("Theme")).toHaveValue("Financial crime");
+    expect(screen.getByLabelText(/^Year/)).toHaveValue("2025");
+    fireEvent.click(screen.getByRole("button", { name: "Breach type" }));
+    expect(screen.getByRole("checkbox", { name: /^financial crime$/i })).toBeChecked();
     expect(screen.getByLabelText("Sector")).toHaveValue("Cryptoassets");
   });
 
@@ -435,5 +443,29 @@ describe("EnforcementExplorer filter URL state", () => {
     await waitFor(() => expect(screen.getByLabelText("Search enforcement evidence")).toHaveValue("Coinbase"));
     expect(screen.queryByText(/Showing results for “stale corrected query”/)).not.toBeInTheDocument();
     expect(vi.mocked(fetchUnifiedSearch)).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the first case beside the list on a wide screen and switches when another is chosen", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("1024"), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    vi.mocked(fetchUnifiedSearch).mockReset().mockResolvedValue({
+      results: [resultRecord("First Bank"), { ...resultRecord("Second Bank"), id: "case-two", canonical_case_id: "case-two" }],
+      pagination: { total: 2 },
+    } as never);
+    renderExplorer("/search");
+
+    const panel = await screen.findByRole("complementary", { name: "Case overview" });
+    expect(within(panel).getByRole("heading", { level: 2, name: "First Bank" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Second Bank" }));
+    expect(within(screen.getByRole("complementary", { name: "Case overview" })).getByRole("heading", { level: 2, name: "Second Bank" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Second Bank" })).toHaveAttribute("aria-current", "true");
+    vi.unstubAllGlobals();
+  });
+
+  it("removes one filter at a time from its chip and keeps the rest", async () => {
+    renderExplorer("/search?regulator=FCA%2CSEC&year=2025&month=3");
+    fireEvent.click(screen.getByRole("button", { name: "Remove filter: SEC" }));
+    await waitFor(() => expect(currentSearchParams().get("regulator")).toBe("FCA"));
+    fireEvent.click(screen.getByRole("button", { name: "Remove filter: March 2025" }));
+    await waitFor(() => expect(currentSearchParams().toString()).toBe("regulator=FCA"));
   });
 });

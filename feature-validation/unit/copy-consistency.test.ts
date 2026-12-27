@@ -112,14 +112,14 @@ describe('Regulator Count Consistency', () => {
 });
 
 describe('Global Positioning Language', () => {
-  it('Blog.tsx H1 must say "Regulatory Insights"', async () => {
+  it('Blog.tsx H1 must say "Research"', async () => {
     const fs = await import('fs/promises');
     const path = await import('path');
 
     const filePath = path.resolve(__dirname, '../../src/pages/Blog.tsx');
     const content = await fs.readFile(filePath, 'utf-8');
 
-    expect(content).toContain('Regulatory Insights');
+    expect(content).toContain('<h1>Research</h1>');
   });
 
   it('Blog.tsx must NOT have "FCA Benchmarks" in H1', async () => {
@@ -132,15 +132,15 @@ describe('Global Positioning Language', () => {
     expect(content).not.toContain('FCA Benchmarks</h1>');
   });
 
-  it('Blog.tsx must use the Insights hub language', async () => {
+  it('Blog.tsx must use the Research language', async () => {
     const fs = await import('fs/promises');
     const path = await import('path');
 
     const filePath = path.resolve(__dirname, '../../src/pages/Blog.tsx');
     const content = await fs.readFile(filePath, 'utf-8');
 
-    expect(content).toContain('Regulatory Insights');
-    expect(content).toContain('Trending topics');
+    expect(content).toContain('<h1>Research</h1>');
+    expect(content).not.toContain('Trending topics');
     expect(content).not.toContain('Biggest FCA Fines');
   });
 

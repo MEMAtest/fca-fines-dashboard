@@ -20,12 +20,13 @@ export function CalculationFoot({ calculation }: { calculation: CountryRiskV3Cal
   );
 }
 
-export function CalculationTable({ calculation, pillars }: {
+export function CalculationTable({ calculation, pillars, className = "cx-meth__calc" }: {
+  className?: string;
   calculation: CountryRiskV3Calculation;
   pillars: CountryRiskV3Result["pillars"];
 }) {
   return (
-    <table className="cx-meth__calc">
+    <table className={className}>
       <thead>
         <tr><th scope="col">Pillar</th><th scope="col">Score</th><th scope="col">Weight</th><th scope="col">Adds</th></tr>
       </thead>

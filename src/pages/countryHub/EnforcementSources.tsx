@@ -1,5 +1,6 @@
-import { getCountryByIso2, flagEmoji } from "../../data/countries.js";
+import { getCountryByIso2 } from "../../data/countries.js";
 import { useEffect } from "react";
+import { CountryFlag } from "../../components/CountryFlag.js";
 import { LocalRegister, scopeNotes } from "./LocalRegister.js";
 import { ExternalLink, Landmark } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -43,7 +44,7 @@ export function EnforcementSources({ iso2 }: { iso2: string }) {
   const [name, , url] = source;
   return (
     <section id="local-enforcement" className="cx-card local-enforcement" aria-label="Local enforcement">
-      <span className="cx-card__eyebrow"><Landmark size={14} aria-hidden="true" /> {flagEmoji(iso2)} {getCountryByIso2(iso2)?.name} · Local enforcement</span>
+      <span className="cx-card__eyebrow"><Landmark size={14} aria-hidden="true" /> <CountryFlag iso2={iso2} size="sm" /> {getCountryByIso2(iso2)?.name} · Local enforcement</span>
       <h2 style={{ fontSize: "clamp(1.2rem, 2vw, 1.65rem)", margin: "8px 0" }}>{name}</h2>
       <p style={{ fontSize: "0.94rem", lineHeight: 1.55, margin: 0 }}>{scopeNotes[iso2]}</p>
       <LocalRegister code={iso2} key={iso2} />

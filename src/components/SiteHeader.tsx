@@ -8,6 +8,7 @@ import {
 } from "../data/regulatorShellNav.js";
 import { UK_ENFORCEMENT_REGULATORS } from "../data/ukEnforcement.js";
 import { getCountryBySlug } from "../data/countries.js";
+import { MoreMenuLinks, isMoreActive } from "./MoreMenu.js";
 import RegulatorMark from "./RegulatorMark.js";
 import { LogoLockup } from "./RegActionsLogo.js";
 import "../styles/siteheader.css";
@@ -20,36 +21,6 @@ const NAV_LINKS = [
   { to: "/intelligence", label: "Enforcement Briefing" },
   { to: "/countries", label: "Countries" },
 ];
-
-// Newer surfaces that don't warrant a primary nav slot but still need one
-// reachable click from every page. `kind` is a short mono tag shown at the
-// right edge of the "More" menu row.
-const MORE_LINKS: Array<{
-  to: string;
-  label: string;
-  kind: string;
-  mailto?: boolean;
-}> = [
-  { to: "/search?ask=1", label: "Ask RegActions", kind: "TOOL" },
-  { to: "/board-pack", label: "Board Pack", kind: "TOOL" },
-  { to: "/topics", label: "Topics", kind: "HUB" },
-  { to: "/breaches", label: "Breaches", kind: "HUB" },
-  { to: "/topics/cyber-operational-resilience", label: "Cyber resilience", kind: "TOPIC" },
-  { to: "/roadmap", label: "Roadmap", kind: "INFO" },
-  { to: "/about", label: "About", kind: "INFO" },
-  { to: "mailto:contact@memaconsultants.com", label: "Contact", kind: "INFO", mailto: true },
-  { to: "/regulators", label: "Regulator hubs", kind: "HUB" },
-  { to: "/ops", label: "Ops", kind: "TOOL" },
-];
-
-function isMoreActive(pathname: string) {
-  return MORE_LINKS.some((item) => {
-    if (item.mailto) return false;
-    // "/regulators" already has its own primary trigger — don't double-light "More".
-    if (item.to === "/regulators") return false;
-    return pathname === item.to || pathname.startsWith(`${item.to}/`);
-  });
-}
 
 function isNavActive(to: string, pathname: string) {
   if (to === "/") return pathname === "/";
@@ -93,8 +64,8 @@ function getBreadcrumbs(pathname: string) {
   if (!pathname || pathname === "/") return crumbs;
 
   const segments = pathname.split("/").filter(Boolean);
-  const researchRoutes = new Set(["topics", "breaches", "years", "sectors", "firms"]);
-  if (researchRoutes.has(segments[0])) {
+  const analysisRoutes = new Set(["topics", "breaches", "years", "sectors", "firms"]);
+  if (analysisRoutes.has(segments[0])) {
     crumbs.push({ to: "/blog", label: "Research" });
   }
   let current = "";
@@ -628,35 +599,7 @@ export function SiteHeader() {
 
             {moreOpen && (
               <div className="site-header__dropdown-menu site-header__more-menu">
-                {MORE_LINKS.map((item) =>
-                  item.mailto ? (
-                    <a
-                      key={item.to}
-                      href={item.to}
-                      className="site-header__more-item"
-                      onClick={closeMore}
-                    >
-                      <span>{item.label}</span>
-                      <span className="site-header__more-kind">{item.kind}</span>
-                    </a>
-                  ) : (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      className={`site-header__more-item${
-                        item.to !== "/regulators" &&
-                        (location.pathname === item.to ||
-                          location.pathname.startsWith(`${item.to}/`))
-                          ? " site-header__more-item--active"
-                          : ""
-                      }`}
-                      onClick={closeMore}
-                    >
-                      <span>{item.label}</span>
-                      <span className="site-header__more-kind">{item.kind}</span>
-                    </Link>
-                  ),
-                )}
+                <MoreMenuLinks pathname={location.pathname} onNavigate={closeMore} />
               </div>
             )}
           </div>
@@ -885,32 +828,7 @@ export function SiteHeader() {
                       id="mobile-more-panel"
                       className="site-header__mobile-accordion-panel"
                     >
-                      {MORE_LINKS.map((item) =>
-                        item.mailto ? (
-                          <a
-                            key={item.to}
-                            href={item.to}
-                            className="site-header__mobile-link"
-                            onClick={closeMobile}
-                          >
-                            {item.label}
-                          </a>
-                        ) : (
-                          <Link
-                            key={item.to}
-                            to={item.to}
-                            className={`site-header__mobile-link${
-                              location.pathname === item.to ||
-                              location.pathname.startsWith(`${item.to}/`)
-                                ? " site-header__mobile-link--active"
-                                : ""
-                            }`}
-                            onClick={closeMobile}
-                          >
-                            {item.label}
-                          </Link>
-                        ),
-                      )}
+                      <MoreMenuLinks pathname={location.pathname} onNavigate={closeMobile} mobile />
                     </div>
                   )}
                 </div>

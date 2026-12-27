@@ -1,58 +1,19 @@
 import { Link } from "react-router-dom";
-import { AlertCircle, BadgeCheck, BarChart3, Briefcase, CheckCircle2, Clock, Flag, Gavel, Landmark, Maximize2, Layers, Scale, X } from "lucide-react";
+import { AlertCircle, BadgeCheck, CheckCircle2, Clock, Flag, Gavel, Landmark, Layers, Scale, X } from "lucide-react";
 import { CHANGE_KIND_LABELS, type ChangeKind } from "../../data/countryChanges.js";
 import { countryRiskV3BandLabel } from "../../data/countryRiskV3Presentation.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel, hasLegalStatus } from "../../data/unscoredStatus.js";
 import { recentChangesForCountry } from "../../data/countryChanges.js";
 import type { HubModel } from "./model.js";
-import { BAND_COLOUR } from "./shared.js";
-
-export function ImpactCard({ m }: { m: HubModel }) {
-  const { setZoomed, overallImpact, decision } = m;
-  return (
-    <div className="cx-card cx-impact">
-            <button type="button" className="cx-zoombtn" aria-label="Expand" onClick={() => setZoomed("impact")}>
-              <Maximize2 size={12} />
-            </button>
-      <span className="cx-card__eyebrow">
-        <Briefcase size={12} /> Business impact
-      </span>
-      <ul className="cx-impact__list">
-        {decision.businessImpact.map((r) => (
-          <li key={r.activity}>
-            <div className="cx-impact__row">
-              <span className="cx-impact__act">{r.activity}</span>
-              <span className={`cx-tag cx-tag--lvl-${r.level.toLowerCase()}`}>{r.level}</span>
-            </div>
-            <span className="cx-impact__impl" title={r.implication}>
-              {r.implication}
-            </span>
-          </li>
-        ))}
-        <li className="cx-impact__overall">
-          <div className="cx-impact__row">
-            <span className="cx-impact__act">Overall business impact</span>
-            <span className={`cx-tag cx-tag--lvl-${overallImpact.toLowerCase()}`}>
-              {overallImpact}
-            </span>
-          </div>
-        </li>
-      </ul>
-    </div>
-  );
-}
+import { BAND_COLOUR, NO_SCORE_COLOUR } from "../../components/risk/riskBands.js";
+import { CountryFlag } from "../../components/CountryFlag.js";
 
 export function SectCard({ m }: { m: HubModel }) {
-  const { setZoomed, sectorExposure } = m;
+  const { sectorExposure } = m;
   return (
     <div className="cx-card cx-sect">
-            <button type="button" className="cx-zoombtn" aria-label="Expand" onClick={() => setZoomed("sect")}>
-              <Maximize2 size={12} />
-            </button>
-      <span className="cx-card__eyebrow">
-        <Layers size={12} /> Sector exposure
-      </span>
+      <h3 className="cp-h3">Sector exposure</h3>
       <ul className="cx-sect__list">
         {sectorExposure.map((s) => (
           <li key={s.sector} className="cx-sect__row">
@@ -76,27 +37,22 @@ export function SectCard({ m }: { m: HubModel }) {
 }
 
 export function PeersCard({ m }: { m: HubModel }) {
-  const { country, setZoomed, peerBars } = m;
+  const { country, peerBars } = m;
   return (
     <div className="cx-card cx-peerc">
-            <button type="button" className="cx-zoombtn" aria-label="Expand" onClick={() => setZoomed("peers")}>
-              <Maximize2 size={12} />
-            </button>
-      <span className="cx-card__eyebrow">
-        <BarChart3 size={12} /> Regional risk context · {country.region}
-      </span>
+      <h3 className="cp-h3">Regional risk context · {country.region}</h3>
       <ul className="cx-peerc__list">
         {peerBars.map((p) => (
           <li key={p.iso2} className={`cx-peer${p.current ? " cx-peer--current" : ""}`}>
             <Link to={`/countries/${p.slug}`} className="cx-peer__row">
-              <span className="cx-peer__flag" aria-hidden="true">{p.flag}</span>
+              <CountryFlag iso2={p.iso2} size="sm" />
               <span className="cx-peer__name">{p.name}</span>
               <span className="cx-peer__track">
                 <span
                   className="cx-peer__fill"
                   style={{
                     width: p.score === null ? "0%" : `${(p.score / 10) * 100}%`,
-                    background: p.band ? BAND_COLOUR[p.band] : "#cbd5e1",
+                    background: p.band ? BAND_COLOUR[p.band] : NO_SCORE_COLOUR,
                   }}
                 />
               </span>
@@ -129,15 +85,10 @@ export function PeersCard({ m }: { m: HubModel }) {
 }
 
 export function AttrCard({ m }: { m: HubModel }) {
-  const { view, setZoomed, attribution } = m;
+  const { view, attribution } = m;
   return (
           <div className="cx-card cx-attr">
-            <button type="button" className="cx-zoombtn" aria-label="Expand" onClick={() => setZoomed("attr")}>
-              <Maximize2 size={12} />
-            </button>
-            <span className="cx-card__eyebrow">
-              <BadgeCheck size={12} /> Attributed indicators
-            </span>
+            <h3 className="cp-h3">Attributed indicators</h3>
 
             {/* Sanctions — per-imposer Yes/No */}
             <div className="cx-attr__block">
@@ -258,9 +209,7 @@ export function RecentDevCard({ m }: { m: HubModel }) {
   if (recentDevelopments.length === 0) return null;
   return (
     <div className="cx-card cx-chg-card">
-      <span className="cx-card__eyebrow">
-        <Clock size={12} /> Recent developments
-      </span>
+      <h3 className="cp-h3">Recent developments</h3>
       <ul className="cx-chg-card__list">
         {recentDevelopments.map((event, i) => (
           <li key={`${event.kind}-${i}`} className="cx-chg-card__item">

@@ -157,7 +157,7 @@ export function RecordTable({ records, onOpen, limit = 8 }: { records: FineRecor
             <td>{formatRecordDate(record.date_issued)}</td>
             <td><strong>{displayFirmName(record.firm_individual)}</strong>{getFcaFineCasePath(record) ? <> <Link to={getFcaFineCasePath(record)!} onClick={(event) => event.stopPropagation()} aria-label={`Open ${record.firm_individual} FCA fine case`} className="workspace-table__case">Case page</Link></> : null}</td>
             <td><span className="workspace-tag">{record.regulator}</span></td>
-            <td>{formatBreachCategory(getRecordThemes(record)[0] ?? "")}</td>
+            <td>{(({ theme }) => theme ? formatBreachCategory(theme) : THEME_NOT_RECORDED)(splitBreachCategories(record.breach_categories))}</td>
             <td>{actionLabel(record)}</td>
             <td><FineAmount record={record} /></td>
           </tr>

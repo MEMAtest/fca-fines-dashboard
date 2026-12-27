@@ -749,6 +749,7 @@ const router = createBrowserRouter([
         path: "/countries/regulatory-transparency",
         element: <Suspense fallback={ROUTE_FALLBACK}><RegulatoryTransparency /></Suspense>,
       },
+      { path: "/countries/compare", element: <Navigate to="/countries?tab=ratings" replace /> },
       {
         path: "/countries/compare/:pair",
         element: (

@@ -1,4 +1,5 @@
 import { Info, Layers } from "lucide-react";
+import { formatDate } from "../data/countryView.js";
 import type { CountryRiskContextCountry, CountryRiskContextEvidence } from "../data/countryRiskContext.js";
 import { CountryRiskEvidencePopover } from "./CountryRiskEvidencePopover.js";
 
@@ -74,7 +75,7 @@ export function CountryRiskContextPanel({ context }: { context: CountryRiskConte
           </p>
         </div>
         <span className="cx-context__badge">
-          <Info size={12} /> Research · {context.asOf}
+          <Info size={12} /> Research checked {formatDate(context.asOf)}
         </span>
       </div>
 

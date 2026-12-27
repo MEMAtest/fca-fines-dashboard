@@ -12,13 +12,9 @@ import {
 } from "../data/countryRiskScore.js";
 import { computeCountryRiskCurrent } from "../data/countryRiskMethodology.js";
 import { iso2ForFeature } from "../data/atlasResolve.js";
+import { BAND_COLOUR } from "./risk/riskBands.js";
 
-export const BAND_COLOUR: Record<RiskBand, string> = {
-  "very-high": "#dc2626",
-  high: "#ea580c",
-  moderate: "#f59e0b",
-  low: "#10b981",
-};
+export { BAND_COLOUR };
 export const NO_DATA = "#e2e8f0";
 
 export interface FeatureMeta {

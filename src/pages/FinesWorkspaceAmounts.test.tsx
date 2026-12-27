@@ -29,6 +29,11 @@ vi.mock("../utils/fetchWorkspaceRecords.js", () => ({
 vi.mock("../api.js", async importOriginal => ({
   ...await importOriginal<typeof import("../api.js")>(),
   fetchUnifiedOverview: vi.fn(async () => overview),
+  fetchUnifiedActivity: vi.fn(async () => ({
+    period: { from: "2026-01-01", to: "2026-12-27", previous: { from: "2025-01-01", to: "2025-12-27" }, grain: "month" },
+    buckets: [{ key: "2026-10", group: "financial_crime", count: 12, priced: 0, amount: 0 }],
+    themes: [], sectors: [], regulators: 1, previous: { count: 0, amount: 0 }, largestActions: [],
+  })),
 }));
 
 function openView(view: FinesWorkspaceView) {
@@ -48,7 +53,8 @@ describe("Enforcement counts without confirmed fine amounts", () => {
         expect(await screen.findByRole("button", { name: /Year 2026.*184 actions/i })).toBeInTheDocument();
       } else {
         expect(screen.getByText("Example firm")).toBeInTheDocument();
-        expect(screen.getByRole("heading", { name: "Enforcement activity" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: view === "analytics" ? "Actions by year" : "Actions by month" })).toBeInTheDocument();
+        expect(screen.queryByRole("group", { name: "Show charts by" })).toBeNull();
         if (view === "actions") {
           fireEvent.keyDown(screen.getByRole("row", { name: /Example firm/ }), { key: "Enter" });
           expect(screen.getByText("Example action")).toBeInTheDocument();
@@ -57,7 +63,7 @@ describe("Enforcement counts without confirmed fine amounts", () => {
           expect(screen.getByRole("link", { name: "View all" })).toHaveAttribute("href", "/fines/actions?regulator=BDI");
         }
       }
-      expect(container).not.toHaveTextContent(/£0|Incorrect winner|Largest fine|Fine concentration|Outlier cases/i);
+      expect(container).not.toHaveTextContent(/£0|Incorrect winner|Largest fine|How big fines are|Fines by|in fines/i);
     });
   }
 });

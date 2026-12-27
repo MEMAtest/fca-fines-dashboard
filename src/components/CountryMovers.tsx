@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownRight, ArrowUpRight, Clock } from "lucide-react";
-import { getCountryByIso2, countrySlug, flagEmoji } from "../data/countries.js";
+import { CountryFlag } from "./CountryFlag.js";
+import { getCountryByIso2, countrySlug } from "../data/countries.js";
 import { formatDate } from "../data/countryView.js";
 import {
   computeMovers,
@@ -23,7 +24,7 @@ function MoverRow({ m }: { m: Mover }) {
   return (
     <li className="cmv-row">
       <Link to={country ? `/countries/${countrySlug(country)}` : "/countries"} className="cmv-row__name">
-        <span aria-hidden="true">{flagEmoji(m.iso2)}</span> {m.name}
+        <CountryFlag iso2={m.iso2} size="sm" /> {m.name}
       </Link>
       <span className={`cmv-row__delta cmv-row__delta--${up ? "up" : "down"}`}>
         {up ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}

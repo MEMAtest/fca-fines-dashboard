@@ -8,7 +8,14 @@ import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
 
 vi.mock("../hooks/useSEO.js", () => ({ useSEO: vi.fn(), injectStructuredData: vi.fn(() => () => undefined) }));
-vi.mock("../api.js", () => ({ fetchUnifiedOverview: vi.fn(async () => ({ metrics: { count: 1, total: 100 } })) }));
+vi.mock("../api.js", () => ({
+  fetchUnifiedOverview: vi.fn(async () => ({ metrics: { count: 1, total: 100 } })),
+  fetchUnifiedActivity: vi.fn(async () => ({
+    period: { from: "2026-01-01", to: "2026-12-27", previous: { from: "2025-01-01", to: "2025-12-27" }, grain: "month" },
+    buckets: [{ key: "2026-10", group: "financial_crime", count: 1, priced: 1, amount: 1000 }],
+    themes: [], sectors: [], regulators: 1, previous: { count: 0, amount: 0 }, largestActions: [],
+  })),
+}));
 vi.mock("../hooks/useWorkspaceOverview.js", () => ({ useWorkspaceOverview: vi.fn(() => ({ data: null, loading: false, error: null })) }));
 vi.mock("../utils/fetchWorkspaceRecords.js", () => ({ fetchWorkspaceRecords: vi.fn(async () => ({ records: [], total: 0, truncated: false })) }));
 vi.mock("../hooks/useUnifiedData.js", () => ({ useUnifiedData: vi.fn() }));
@@ -130,7 +137,7 @@ describe("Fines search", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Export evidence" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("above the safe 10,000-record export limit");
     expect(fetchWorkspaceRecords).not.toHaveBeenCalled();
   });
@@ -184,10 +191,10 @@ describe("Fines search", () => {
     );
     fireEvent.change(screen.getByPlaceholderText("Search firm, person or keyword..."), { target: { value: "zzqx" } });
     await waitFor(() => expect(screen.getAllByText('No actions match "zzqx"').length).toBe(2)); // visible box + live region
-    expect(screen.queryByText("Total penalties")).toBeNull();
+    expect(screen.queryByText("Fines by month")).toBeNull();
     expect(screen.queryByText("£0")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
-    await waitFor(() => expect(screen.getByText("Total penalties")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Fines by month")).toBeTruthy());
     expect(document.activeElement).toBe(screen.getByPlaceholderText("Search firm, person or keyword..."));
   });
 

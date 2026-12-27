@@ -1,25 +1,40 @@
 /** Pieces shared by the article pages: BlogPost.tsx and RegulatorGuidePage.tsx. */
 import { Link } from "react-router-dom";
+import "../styles/article-journal.css";
+import "../styles/research-charts.css";
 import { ExternalLink, BarChart3, Bell, FileText, Mail, Search } from "lucide-react";
+import { ArtImage } from "../components/research/ArtImage.js";
+import { ArticleVisual } from "../components/research/ArticleVisual.js";
+import { visualFor } from "../components/research/articleSeries.js";
+import { analysisSeries } from "../data/analysisSeries.js";
+import { heroArtFor } from "../data/researchArt.js";
 import { DigestSubscribeForm } from "../components/DigestSubscribeForm.js";
 import { trackEvent } from "../utils/analytics.js";
 import type { BlogArticleMeta, YearlyArticleMeta } from "../data/blogArticles.js";
 
-export function ArticleHero({ article }: { article: BlogArticleMeta }) {
-  // The legacy generated cover belongs to the previous copy. Until a revised
-  // cover is separately reviewed, do not show stale headline text.
-  if (article.revisionManifest) return null;
+/** A conceptual illustration at the top of the article. It carries no text, so it cannot go out of date. */
+export function ArticleHero({ article }: { article: BlogArticleMeta | YearlyArticleMeta }) {
   return (
     <figure className="blog-article-hero">
-      <img
-        src={`/blog/images/${article.slug}-hero.png`}
-        alt={`Editorial cover for ${article.title}`}
-        width="1600"
-        height="900"
-        loading="eager"
-        fetchPriority="high"
-      />
+      <ArtImage art={heroArtFor(article.slug)} lead />
     </figure>
+  );
+}
+
+/** The article's subject in today's record, kept apart from the drawing and from the article's own figures. */
+export function ArticleRecord({ article }: { article: BlogArticleMeta }) {
+  const ref = { slug: article.slug, category: article.category, dateISO: article.dateISO };
+  if (visualFor(ref).form === "tile") return null;
+  return (
+    <section className="rj-record" aria-labelledby="rj-record-title">
+      <h2 id="rj-record-title">From the record</h2>
+      <ArticleVisual article={ref} size="feature" />
+      <p>
+        Counted from our enforcement record on {formatRevisionDate(analysisSeries.updated)}. It can differ from figures
+        in the article, which were counted when it was written. Early
+        periods can look smaller where we hold less of the record.
+      </p>
+    </section>
   );
 }
 

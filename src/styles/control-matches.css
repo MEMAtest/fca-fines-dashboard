@@ -1,0 +1,12 @@
+/* Why a case came up: one line of text, with the exact wording behind it. */
+.control-why { min-width: 0; color: var(--ra-text-secondary); font-size: 13px; line-height: 1.5; }
+.control-why summary { width: fit-content; max-width: 100%; cursor: pointer; }
+.control-why summary > span { color: var(--ra-ink); font-weight: 600; }
+.control-why summary:hover { color: var(--ra-accent-text); }
+.control-why ul { display: grid; gap: 1rem; margin: .7rem 0 .2rem; padding: 0; list-style: none; }
+.control-why li { display: grid; gap: .3rem; min-width: 0; overflow-wrap: anywhere; }
+.control-why b { color: var(--ra-ink); font-weight: 600; }
+.control-why blockquote { margin: 0; max-width: 78ch; }
+.control-why small { font-size: 12px; color: var(--ra-text-tertiary); }
+.control-why a { width: fit-content; color: var(--ra-accent-text); font-weight: 600; }
+@media (max-width: 640px) { .control-why summary { min-height: 32px; } }

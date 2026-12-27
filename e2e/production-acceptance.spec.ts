@@ -186,10 +186,6 @@ test("fines evidence drawer, comparison and monthly chart marks remain interacti
   await page.getByRole("button", { name: "Close", exact: true }).click();
 
   await page.goto("/fines/compare", { waitUntil: "domcontentloaded" });
-  const enterComparison = page.getByRole("button", { name: "Compare selections" });
-  await expect(page.getByRole("button", { name: /Compare selections|Exit compare mode/ })).toBeVisible({ timeout: 30_000 });
-  if (await enterComparison.isVisible()) await enterComparison.click();
-  await expect(page.getByRole("button", { name: "Exit compare mode" })).toBeVisible({ timeout: 30_000 });
   const yearButtons = page.locator("section.workspace-card", {
     has: page.getByRole("heading", { name: "Select years" }),
   }).getByRole("button");
@@ -204,18 +200,16 @@ test("fines evidence drawer, comparison and monthly chart marks remain interacti
   await saveScreenshot(page, "fines-comparison-drawer");
 
   await page.goto("/fines/actions", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("group", { name: "Chart series" })).toBeVisible({ timeout: 30_000 });
-  const mark = page.locator(".trend-chart__bar--clickable .recharts-rectangle, .trend-chart__bar--clickable path").first();
-  await expect(mark).toBeVisible();
-  await mark.click({ force: true });
+  await expect(page.getByRole("heading", { name: "Fines by month" })).toBeVisible({ timeout: 30_000 });
+  await page.locator(".px-stack__plot button").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await saveScreenshot(page, "fines-monthly-evidence-drawer");
 });
 
 test("regulator comparator applies a new regulator and year", async ({ page }) => {
   await assertPublicPage(page, "/regulators/fca", /FCA Fines Database and Enforcement Actions/i);
-  const navigation = page.getByRole("complementary", { name: "Workspace navigation" });
-  await expect(navigation.getByRole("link", { name: "Compare jurisdictions", exact: true })).toHaveAttribute("href", "/compare-jurisdictions");
+  const navigation = page.getByRole("navigation", { name: "Workspace navigation" });
+  await expect(page.getByRole("link", { name: "Compare jurisdictions", exact: true }).first()).toHaveAttribute("href", "/compare-jurisdictions");
   await navigation.getByRole("link", { name: "Compare", exact: true }).click();
   await expect(page.getByLabel("Comparator")).toBeVisible({ timeout: 30_000 });
   await page.getByLabel("Comparator").selectOption("JFSC");
