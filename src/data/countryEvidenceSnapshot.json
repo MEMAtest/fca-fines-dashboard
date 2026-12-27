@@ -1,0 +1,1865 @@
+{
+  "meta": {
+    "nz": {
+      "url": "https://www.police.govt.nz/advice-services/businesses-and-organisations/nz-financial-intelligence-unit-fiu/fiu-reports",
+      "hash": "f9bb48cecafd508d41160f2c851838d891e9d42c84b2c7dc534b6b97a6fbe4eb",
+      "at": "2026-12-27T02:16:21.476Z",
+      "fingerprint": "e28ef410b159b230cba4ecc412f887d6207edfdb18d1d924ef3196258aae56c3"
+    },
+    "canada": {
+      "url": "https://www.canada.ca/en/department-finance/programs/financial-sector-policy/nira-neri/2025.html",
+      "hash": "48608cb5703ec3b96ea51c3cbc2688b63a93f753b699a99e4752db5fcd19744e",
+      "at": "2026-12-27T02:15:53.675Z",
+      "fingerprint": "b3ca00ac71ec130e8333b1d23f0022be75a1a0fba737993f23d0f490f9068aad"
+    },
+    "australia": {
+      "url": "https://www.austrac.gov.au/sites/default/files/2024-07/2024%20AUSTRAC%20Money%20Laundering%20NRA.pdf",
+      "hash": "30a32a386d15ba2b030aeac36402818a7da297c6cab32dd60726806147d22c56",
+      "at": "2026-12-27T02:15:55.249Z",
+      "fingerprint": "30a32a386d15ba2b030aeac36402818a7da297c6cab32dd60726806147d22c56"
+    },
+    "toc": {
+      "url": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVIII-12&chapter=18&clang=_en",
+      "hash": "d24d56f17dde8766283ed664d190e74852cb00f45ed1b6d477dfabafde21b80b",
+      "at": "2026-12-27T02:13:08.000Z",
+      "fingerprint": "511524e956d0864594caf9b91f52b3773f8271bbeb1113a6323069c218e2f02d"
+    },
+    "protocol": {
+      "url": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVIII-12-a&chapter=18&clang=_en",
+      "hash": "8fd1ae6312b97c78eacbd3a25854e01e208a90698cffa137c45a59d3f344f502",
+      "at": "2026-12-27T02:13:07.999Z",
+      "fingerprint": "73e847daed2a715feb97042a01e089c13e0f6973507adb6afa62836298660ed0"
+    },
+    "gangs": {
+      "url": "https://data.unodc.org/datareport/hom-victim?submitted=1&indicator%5B0%5D=Victims%20of%20intentional%20homicide&dimension%5B0%5D=by%20situational%20context&age%5B0%5D=Total&unitofmeasurement%5B0%5D=Counts&year_start=2015&year_end=2024&limit=25&download=csv",
+      "hash": "7d4ea2b9f9813197921d286db88b712c33bfd0c9a0f7acd86bc1380d3be91e7e",
+      "at": "2026-12-27T02:12:03.189Z",
+      "fingerprint": "7d4ea2b9f9813197921d286db88b712c33bfd0c9a0f7acd86bc1380d3be91e7e"
+    },
+    "victims": {
+      "url": "https://data.unodc.org/datareport/tip-victims?submitted=1&dimension%5B0%5D=Total&category%5B0%5D=Total&age%5B0%5D=Total&sex%5B0%5D=Total&year_start=2014&year_end=2023&limit=25&download=csv",
+      "hash": "1c36197cbf6a241e6e967522c2ac7b6acece6348ae0c37cc984d9954356f60a8",
+      "at": "2026-12-27T02:12:06.325Z",
+      "fingerprint": "1c36197cbf6a241e6e967522c2ac7b6acece6348ae0c37cc984d9954356f60a8"
+    },
+    "eu": {
+      "url": "https://finance.ec.europa.eu/financial-crime/anti-money-laundering-and-countering-financing-terrorism-international-level_en",
+      "hash": "838fbc880cd115f825cbbfe5042f534c594dc10cf1d3c8b86f4490e3209c31a1",
+      "at": "2026-12-27T02:10:10.696Z",
+      "fingerprint": "157f58cce17bce5d3782f8705b9223155ce7d3a6b2c796bdc9c115245384bce5"
+    },
+    "notice": {
+      "url": "https://finance.ec.europa.eu/news/commission-updates-list-high-risk-third-countries-support-international-fight-against-financial-2026-12-07_en",
+      "hash": "e4845e89e4bba49e4b7b6abfdc0cd641fb4e752b11e11c011cdc9324717729f5",
+      "at": "2026-12-27T02:10:10.657Z",
+      "fingerprint": "63c446bb5b89790c4b7cf1b8fe2949c6df6ac44bab3ea6d0f36841469f0a846c"
+    },
+    "fin": {
+      "url": "https://www.fincen.gov/resources/statutes-and-regulations/special-measures/",
+      "hash": "4a25698ecdf696fe9e50cfaee33275d5bd0d9193b01253cca9df3fce48532de1",
+      "at": "2026-12-27T02:10:10.665Z",
+      "fingerprint": "0ad14c6b53fb9a3a155a87cc6bd82d89c9c19000c485c2550c9797d97518a634"
+    },
+    "ca": {
+      "url": "https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/current-actuelles.aspx?lang=eng",
+      "hash": "62bcbf8d156cc67cece7c08b2a4efc0d2254c9b5d687478199d9364c45423420",
+      "at": "2026-12-27T02:10:11.406Z",
+      "fingerprint": "6d526f7290e1d29005dfc8f6f9964c571ae68389c2f9d875a692cb6a1ff2a5fa"
+    },
+    "au": {
+      "url": "https://www.dfat.gov.au/international-relations/security/sanctions/sanctions-regimes-currently-implemented-under-australian-sanction-law",
+      "hash": "23df7a6f5daa4efc6e97dd4f3580ff8aac0a1213e34aa56739db4c960235222c",
+      "at": "2026-12-27T02:10:10.981Z",
+      "fingerprint": "3f6130ad6f9dd5323ad4c44201e508fd9e390ef3e28eea5f5356588f8e789202"
+    },
+    "ch": {
+      "url": "https://www.seco.admin.ch/de/sanktionsverordnungen",
+      "hash": "524671f188e9f39f7916469564e50fcf9387bd706be0ef62be1cc386439014b9",
+      "at": "2026-12-27T02:10:11.068Z",
+      "fingerprint": "facf5b1016648701c32ded008296a34dd2203a858b4774deadef2c063933ce5d"
+    },
+    "jp": {
+      "url": "https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/economic_sanctions/list.html",
+      "hash": "c6bcbb6f110cb80571045756ea7b17d505e9613ed5eb7e4913b1ac68965dfe3d",
+      "at": "2026-12-27T02:10:11.593Z",
+      "fingerprint": "d3009c7f3c294983e9bd3be3dc8ff0dabcdeab0bf5a81a4547732fa15421f691"
+    },
+    "pa": {
+      "url": "https://cnbc.mef.gob.pa/evaluaciones-de-riesgo-y-otros/",
+      "hash": "838e79077f20055a1a546d1974775ddb35d53faa2980a277cfec08ed9b6687c0",
+      "at": "2026-12-27T02:10:14.010Z",
+      "fingerprint": "82b51640a75b8d9578f158105dbbd826dc0b71e5ec39a29777f28a3b2c342de7"
+    },
+    "uk": {
+      "url": "https://www.gov.uk/government/publications/national-risk-assessment-of-money-laundering-and-terrorist-financing-2025",
+      "hash": "97429d56e0ae3602b7be222154af16cfdaf2fb8b61b8cf592ea60a9376becabf",
+      "at": "2026-12-27T02:10:11.591Z",
+      "fingerprint": "a683cf034a744215a1e682ba02d2e3db70f5f976d077e98da88a5a45359a815b"
+    },
+    "us": {
+      "url": "https://home.treasury.gov/news/press-releases/jy2080",
+      "hash": "658aa0964dd389a7d331b1de77acfeba1c98ba4b62f836c2f91d774236e4de7d",
+      "at": "2026-12-27T02:10:11.699Z",
+      "fingerprint": "87eaaef48d54762eebf44dbcc83882d732d27bfb0b4110672cb4109690ded113"
+    },
+    "csv": {
+      "url": "https://datawrapper.dwcdn.net/LGXCI/76/dataset.csv",
+      "hash": "8b120b696b1d81cc94e360027863c100ec39f10b54a0d7cf369440d66c80a479",
+      "at": "2026-12-27T02:10:11.693Z",
+      "fingerprint": "8b120b696b1d81cc94e360027863c100ec39f10b54a0d7cf369440d66c80a479"
+    },
+    "oecdm": {
+      "url": "https://datawrapper.dwcdn.net/LGXCI/76/",
+      "hash": "4f89a1e782c78d65a9559750ec33c389da2202c7bf8d9f417586264fc68d0eeb",
+      "at": "2026-12-27T02:10:11.736Z",
+      "fingerprint": "dc51a90eda4741646be14555714b7f92ed7c5547005e35a45f026e83b4a042f3"
+    },
+    "oecdData": {
+      "url": "https://datawrapper.dwcdn.net/LGXCI/",
+      "hash": "40c003f3e4aabe2f0db61a4e2a0aac30b5c3395c210524e1e404cbcc04b246c6",
+      "at": "2026-12-27T02:10:11.868Z",
+      "fingerprint": "40c003f3e4aabe2f0db61a4e2a0aac30b5c3395c210524e1e404cbcc04b246c6"
+    },
+    "traffic": {
+      "url": "https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=VC_HTF_DETV&pageSize=20000",
+      "hash": "3d50c39c6fd14aa76c80e201dbf3ae5e10d658c0462cdeb50ecc2e31dabac56e",
+      "at": "2026-12-27T02:12:23.113Z",
+      "fingerprint": "3d50c39c6fd14aa76c80e201dbf3ae5e10d658c0462cdeb50ecc2e31dabac56e"
+    },
+    "ic3": {
+      "url": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf",
+      "hash": "7d1fe453237654d2edcf89b0dd6b8b4b2e633fc1d5d5cfbd7dad5f7c1604a0a2",
+      "at": "2026-12-27T02:10:14.132Z",
+      "fingerprint": "7d1fe453237654d2edcf89b0dd6b8b4b2e633fc1d5d5cfbd7dad5f7c1604a0a2"
+    },
+    "wci": {
+      "url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0297312.s001&type=supplementary",
+      "hash": "8bc1ec5fc24d0d41de942dd29d1d325fb4fe95824bbfacca21226b8a069936b9",
+      "at": "2026-12-27T02:11:34.892Z",
+      "fingerprint": "8bc1ec5fc24d0d41de942dd29d1d325fb4fe95824bbfacca21226b8a069936b9"
+    }
+  },
+  "eu": {
+    "AF": "2016-09-23",
+    "AO": "2025-08-05",
+    "BO": "2026-01-29",
+    "CD": "2023-03-16",
+    "CI": "2025-08-05",
+    "CM": "2023-10-18",
+    "DZ": "2025-08-05",
+    "HT": "2022-03-13",
+    "IR": "2016-09-23",
+    "KE": "2025-08-05",
+    "KP": "2016-09-23",
+    "LA": "2025-08-05",
+    "LB": "2025-08-05",
+    "MC": "2025-08-05",
+    "MM": "2020-10-01",
+    "NA": "2025-08-05",
+    "NP": "2025-08-05",
+    "RU": "2026-01-29",
+    "SS": "2022-03-13",
+    "SY": "2016-09-23",
+    "TT": "2018-03-06",
+    "VE": "2025-08-05",
+    "VG": "2026-01-29",
+    "VN": "2023-10-18",
+    "VU": "2016-09-23",
+    "YE": "2016-09-23"
+  },
+  "fin": {
+    "IR": "2019-10-25",
+    "KP": "2016-11-09",
+    "MM": "2004-04-12"
+  },
+  "regimes": {
+    "ca": [
+      "BY",
+      "CD",
+      "CF",
+      "CN",
+      "GT",
+      "HT",
+      "IQ",
+      "IR",
+      "KP",
+      "LB",
+      "LK",
+      "LY",
+      "MD",
+      "MM",
+      "NI",
+      "RU",
+      "SD",
+      "SO",
+      "SS",
+      "SY",
+      "UA",
+      "VE",
+      "YE",
+      "ZW"
+    ],
+    "au": [
+      "AF",
+      "CD",
+      "CF",
+      "GW",
+      "HT",
+      "IQ",
+      "IR",
+      "KP",
+      "LB",
+      "LY",
+      "MM",
+      "RU",
+      "SD",
+      "SS",
+      "SY",
+      "UA",
+      "YE",
+      "ZW"
+    ],
+    "ch": [
+      "BI",
+      "BY",
+      "CF",
+      "GN",
+      "GT",
+      "GW",
+      "HT",
+      "IQ",
+      "IR",
+      "KP",
+      "LB",
+      "LY",
+      "MD",
+      "MM",
+      "NI",
+      "RU",
+      "SD",
+      "SO",
+      "SS",
+      "SY",
+      "UA",
+      "VE",
+      "YE",
+      "ZW"
+    ],
+    "jp": [
+      "BY",
+      "CD",
+      "CF",
+      "HT",
+      "IQ",
+      "IR",
+      "KP",
+      "LY",
+      "ML",
+      "RU",
+      "SD",
+      "SO",
+      "SS",
+      "SY",
+      "YE"
+    ]
+  },
+  "reviews": {
+    "AL": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "AD": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "AI": [
+      {
+        "year": 2020,
+        "overall": "Non-Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2023,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "AG": [
+      {
+        "year": 2023,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "AR": [
+      {
+        "year": 2023,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "AM": [
+      {
+        "year": 2025,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "AW": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "AU": [
+      {
+        "year": 2017,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "AT": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "AZ": [
+      {
+        "year": 2024,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "BS": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "BH": [
+      {
+        "year": 2018,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "BB": [
+      {
+        "year": 2020,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2022,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "BE": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "BZ": [
+      {
+        "year": 2023,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "BM": [
+      {
+        "year": 2017,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "BA": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "BW": [
+      {
+        "year": 2019,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "BR": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "VG": [
+      {
+        "year": 2022,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2025,
+        "overall": "Partially Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "BN": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "BG": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "KH": [
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "CM": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "CA": [
+      {
+        "year": 2017,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "KY": [
+      {
+        "year": 2017,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "CL": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "CN": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "CO": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "CK": [
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "CR": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "CI": [
+      {
+        "year": 2025,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "HR": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "CW": [
+      {
+        "year": 2017,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "CY": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "CZ": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "DK": [
+      {
+        "year": 2017,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "DM": [
+      {
+        "year": 2020,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "DO": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "EC": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "EG": [
+      {
+        "year": 2024,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "SV": [
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "EE": [
+      {
+        "year": 2018,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "FO": [
+      {
+        "year": 2023,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "FI": [
+      {
+        "year": 2022,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "FR": [
+      {
+        "year": 2018,
+        "overall": "Compliant",
+        "ownership": "Compliant"
+      }
+    ],
+    "GA": [
+      {
+        "year": 2026,
+        "overall": "Non-Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "GE": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "DE": [
+      {
+        "year": 2017,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "GH": [
+      {
+        "year": 2018,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "GI": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "GR": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "GL": [
+      {
+        "year": 2023,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "GT": [
+      {
+        "year": 2019,
+        "overall": "Non-Compliant",
+        "ownership": "Non-Compliant"
+      }
+    ],
+    "GG": [
+      {
+        "year": 2018,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "HK": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "HU": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "IS": [
+      {
+        "year": 2022,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "IN": [
+      {
+        "year": 2017,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "ID": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "IE": [
+      {
+        "year": 2017,
+        "overall": "Compliant",
+        "ownership": "Compliant"
+      }
+    ],
+    "IM": [
+      {
+        "year": 2017,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "IL": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "IT": [
+      {
+        "year": 2017,
+        "overall": "Compliant",
+        "ownership": "Compliant"
+      }
+    ],
+    "JM": [
+      {
+        "year": 2017,
+        "overall": "Partially Compliant",
+        "ownership": "Non-Compliant"
+      },
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "JP": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "JE": [
+      {
+        "year": 2017,
+        "overall": "Compliant",
+        "ownership": "Compliant"
+      }
+    ],
+    "KZ": [
+      {
+        "year": 2018,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "KE": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "KR": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "LV": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "LB": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "LR": [
+      {
+        "year": 2020,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "LI": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Compliant"
+      }
+    ],
+    "LT": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "LU": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "MO": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "MY": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "MV": [
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "MT": [
+      {
+        "year": 2020,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "MH": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "MU": [
+      {
+        "year": 2017,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "MX": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "FM": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "MD": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "MC": [
+      {
+        "year": 2018,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "ME": [
+      {
+        "year": 2024,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "MA": [
+      {
+        "year": 2022,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "NA": [
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "NR": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "NL": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "NZ": [
+      {
+        "year": 2018,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "NI": [
+      {
+        "year": 2023,
+        "overall": "Non-Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "NG": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "MK": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "NO": [
+      {
+        "year": 2017,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "OM": [
+      {
+        "year": 2025,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "PK": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "PA": [
+      {
+        "year": 2019,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "PG": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "PE": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "PH": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "PL": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "PT": [
+      {
+        "year": 2022,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "QA": [
+      {
+        "year": 2017,
+        "overall": "Largely Compliant",
+        "ownership": "Compliant"
+      }
+    ],
+    "RO": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "KN": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "LC": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "VC": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "WS": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "SM": [
+      {
+        "year": 2018,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "SA": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "SN": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "RS": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "SC": [
+      {
+        "year": 2020,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2023,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "SG": [
+      {
+        "year": 2018,
+        "overall": "Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "SX": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "SK": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "SI": [
+      {
+        "year": 2022,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "ZA": [
+      {
+        "year": 2022,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "ES": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "SE": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "CH": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "TZ": [
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "TH": [
+      {
+        "year": 2023,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "TT": [
+      {
+        "year": 2025,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "TN": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "TR": [
+      {
+        "year": 2022,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "TC": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "UG": [
+      {
+        "year": 2024,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "AE": [
+      {
+        "year": 2019,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "GB": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "US": [
+      {
+        "year": 2018,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "UY": [
+      {
+        "year": 2020,
+        "overall": "Largely Compliant",
+        "ownership": "Largely Compliant"
+      }
+    ],
+    "VU": [
+      {
+        "year": 2019,
+        "overall": "Partially Compliant",
+        "ownership": "Partially Compliant"
+      },
+      {
+        "year": 2026,
+        "overall": "Largely Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ],
+    "VN": [
+      {
+        "year": 2025,
+        "overall": "Non-Compliant",
+        "ownership": "Partially Compliant"
+      }
+    ]
+  },
+  "reports": [
+    "https://cnbc.mef.gob.pa/wp-content/uploads/2025/11/Guia-sobre-la-Evaluacion-Sectorial-de-Riesgos-de-Financiamiento-del-Terrorismo-de-las-Organizaciones-Sin-Fines-de-Lucro-OSFL-1.pdf",
+    "https://cnbc.mef.gob.pa/wp-content/uploads/2026/01/Informe-de-Evaluacion-Nacional-de-Riesgo-ALA-SSNF-7.1.25.pdf",
+    "https://cnbc.mef.gob.pa/wp-content/uploads/2026/02/Guia-de-Beneficiarios-Finales-para-Panama.pdf",
+    "https://cnbc.mef.gob.pa/wp-content/uploads/2025/11/Evaluacion-Sectorial-de-Riesgo-de-Personas-Juridicas-y-Fideicomisos-y-Estrategia-de-Mitigacion-de-los-Riesgos-1.pdf",
+    "https://cnbc.mef.gob.pa/wp-content/uploads/2025/11/Actualizacion-del-Capitulo-V-sobre-Financiamiento-del-Terrorismo-Evaluacion-Nacional-de-Riesgo.pdf",
+    "https://cnbc.mef.gob.pa/wp-content/uploads/2025/11/Estrategia-nacional-para-la-lucha-contra-el-blanqueo-de-capitales-el-financiamiento-del-terrorismo-y-de-la-proliferacion-de-armas-de-destruccion-masiva.pdf",
+    "https://cnbc.mef.gob.pa/wp-content/uploads/2025/11/Analisis-Comparativo-del-Delito-Tributario-en-Panama-y-en-otros-Paises-1.pdf",
+    "https://cnbc.mef.gob.pa/wp-content/uploads/2025/11/Evaluacion-Nacional-de-Riesgos-de-Blanqueo-de-Capitales-y-Financiamiento-al-Terrorismo-de-Panama-2.pdf"
+  ],
+  "toc": {
+    "AD": "2011-09-22",
+    "AE": "2007-05-07",
+    "AF": "2003-09-24",
+    "AG": "2002-07-24",
+    "AL": "2002-08-21",
+    "AM": "2003-07-01",
+    "AO": "2013-04-01",
+    "AR": "2002-11-19",
+    "AT": "2004-09-23",
+    "AU": "2004-05-27",
+    "AZ": "2003-10-30",
+    "BA": "2002-04-24",
+    "BB": "2014-11-11",
+    "BD": "2011-07-13",
+    "BE": "2004-08-11",
+    "BF": "2002-05-15",
+    "BG": "2001-12-05",
+    "BH": "2004-06-07",
+    "BI": "2012-05-24",
+    "BJ": "2004-08-30",
+    "BN": "2008-03-25",
+    "BO": "2005-10-10",
+    "BR": "2004-01-29",
+    "BS": "2008-09-26",
+    "BT": "2023-02-20",
+    "BW": "2002-08-29",
+    "BY": "2003-06-25",
+    "BZ": "2003-09-26",
+    "CA": "2002-05-13",
+    "CD": "2005-10-28",
+    "CF": "2004-09-14",
+    "CH": "2006-10-27",
+    "CI": "2012-10-25",
+    "CK": "2004-03-04",
+    "CL": "2004-11-29",
+    "CM": "2006-02-06",
+    "CN": "2003-09-23",
+    "CO": "2004-08-04",
+    "CR": "2003-07-24",
+    "CU": "2007-02-09",
+    "CV": "2004-07-15",
+    "CY": "2003-04-22",
+    "CZ": "2013-09-24",
+    "DE": "2006-06-14",
+    "DJ": "2005-04-20",
+    "DK": "2003-09-30",
+    "DM": "2013-05-17",
+    "DO": "2006-10-26",
+    "DZ": "2002-10-07",
+    "EC": "2002-09-17",
+    "EE": "2003-02-10",
+    "EG": "2004-03-05",
+    "ER": "2014-09-25",
+    "ES": "2002-03-01",
+    "ET": "2007-07-23",
+    "FI": "2004-02-10",
+    "FJ": "2017-09-19",
+    "FM": "2004-05-24",
+    "FR": "2002-10-29",
+    "GA": "2004-12-15",
+    "GB": "2006-02-09",
+    "GD": "2004-05-21",
+    "GE": "2006-09-05",
+    "GH": "2012-08-21",
+    "GM": "2003-05-05",
+    "GN": "2004-11-09",
+    "GQ": "2003-02-07",
+    "GR": "2011-01-11",
+    "GT": "2003-09-25",
+    "GW": "2007-09-10",
+    "GY": "2004-09-14",
+    "HN": "2003-12-02",
+    "HR": "2003-01-24",
+    "HT": "2011-04-19",
+    "HU": "2006-12-22",
+    "ID": "2009-04-20",
+    "IE": "2010-06-17",
+    "IL": "2006-12-27",
+    "IN": "2011-05-05",
+    "IQ": "2008-03-17",
+    "IR": "2025-08-06",
+    "IS": "2010-05-13",
+    "IT": "2006-08-02",
+    "JM": "2003-09-29",
+    "JO": "2009-05-22",
+    "JP": "2017-07-11",
+    "KE": "2004-06-16",
+    "KG": "2003-10-02",
+    "KH": "2005-12-12",
+    "KI": "2005-09-15",
+    "KM": "2003-09-25",
+    "KN": "2004-05-21",
+    "KP": "2016-06-17",
+    "KR": "2015-11-05",
+    "KW": "2006-05-12",
+    "KZ": "2008-07-31",
+    "LA": "2003-09-26",
+    "LB": "2005-10-05",
+    "LC": "2013-07-16",
+    "LI": "2008-02-20",
+    "LK": "2006-09-22",
+    "LR": "2004-09-22",
+    "LS": "2003-09-24",
+    "LT": "2002-05-09",
+    "LU": "2008-05-12",
+    "LV": "2001-12-07",
+    "LY": "2004-06-18",
+    "MA": "2002-09-19",
+    "MC": "2001-06-05",
+    "MD": "2005-09-16",
+    "ME": "2006-10-23",
+    "MG": "2005-09-15",
+    "MH": "2011-06-15",
+    "MK": "2005-01-12",
+    "ML": "2002-04-12",
+    "MM": "2004-03-30",
+    "MN": "2008-06-27",
+    "MR": "2005-07-22",
+    "MT": "2003-09-24",
+    "MU": "2003-04-21",
+    "MV": "2013-02-04",
+    "MW": "2005-03-17",
+    "MX": "2003-03-04",
+    "MY": "2004-09-24",
+    "MZ": "2006-09-20",
+    "NA": "2002-08-16",
+    "NE": "2004-09-30",
+    "NG": "2001-06-28",
+    "NI": "2002-09-09",
+    "NL": "2004-05-26",
+    "NO": "2003-09-23",
+    "NP": "2011-12-23",
+    "NR": "2012-07-12",
+    "NU": "2012-07-16",
+    "NZ": "2002-07-19",
+    "OM": "2005-05-13",
+    "PA": "2004-08-18",
+    "PE": "2002-01-23",
+    "PH": "2002-05-28",
+    "PK": "2010-01-13",
+    "PL": "2001-11-12",
+    "PS": "2015-01-02",
+    "PT": "2004-05-10",
+    "PW": "2019-05-13",
+    "PY": "2004-09-22",
+    "QA": "2008-03-10",
+    "RO": "2002-12-04",
+    "RS": "2001-09-06",
+    "RU": "2004-05-26",
+    "RW": "2003-09-26",
+    "SA": "2005-01-18",
+    "SB": "2026-08-27",
+    "SC": "2003-04-22",
+    "SD": "2004-12-10",
+    "SE": "2004-04-30",
+    "SG": "2007-08-28",
+    "SI": "2004-05-21",
+    "SK": "2003-12-03",
+    "SL": "2014-08-12",
+    "SM": "2010-07-20",
+    "SN": "2003-10-27",
+    "SO": "2025-03-25",
+    "SR": "2007-05-25",
+    "SS": "2023-10-20",
+    "ST": "2006-04-12",
+    "SV": "2004-03-18",
+    "SY": "2009-04-08",
+    "SZ": "2012-09-24",
+    "TD": "2009-08-18",
+    "TG": "2004-07-02",
+    "TH": "2013-10-17",
+    "TJ": "2002-07-08",
+    "TL": "2009-11-09",
+    "TM": "2005-03-28",
+    "TN": "2003-06-19",
+    "TO": "2014-10-03",
+    "TR": "2003-03-25",
+    "TT": "2007-11-06",
+    "TZ": "2006-05-24",
+    "UA": "2004-05-21",
+    "UG": "2005-03-09",
+    "US": "2005-11-03",
+    "UY": "2005-03-04",
+    "UZ": "2003-12-09",
+    "VA": "2012-01-25",
+    "VC": "2010-10-29",
+    "VE": "2002-05-13",
+    "VN": "2012-06-08",
+    "VU": "2006-01-04",
+    "WS": "2014-12-17",
+    "YE": "2010-02-08",
+    "ZA": "2004-02-20",
+    "ZM": "2005-04-24",
+    "ZW": "2007-12-12"
+  },
+  "protocol": {
+    "AD": "2022-09-21",
+    "AE": "2009-01-21",
+    "AF": "2014-08-15",
+    "AG": "2010-02-17",
+    "AL": "2002-08-21",
+    "AM": "2003-07-01",
+    "AO": "2014-09-19",
+    "AR": "2002-11-19",
+    "AT": "2005-09-15",
+    "AU": "2005-09-14",
+    "AZ": "2003-10-30",
+    "BA": "2002-04-24",
+    "BB": "2014-11-11",
+    "BD": "2019-09-12",
+    "BE": "2004-08-11",
+    "BF": "2002-05-15",
+    "BG": "2001-12-05",
+    "BH": "2004-06-07",
+    "BI": "2012-05-24",
+    "BJ": "2004-08-30",
+    "BN": "2020-03-30",
+    "BO": "2006-05-18",
+    "BR": "2004-01-29",
+    "BS": "2008-09-26",
+    "BT": "2023-02-20",
+    "BW": "2002-08-29",
+    "BY": "2003-06-25",
+    "BZ": "2003-09-26",
+    "CA": "2002-05-13",
+    "CD": "2005-10-28",
+    "CF": "2006-10-06",
+    "CH": "2006-10-27",
+    "CI": "2012-10-25",
+    "CL": "2004-11-29",
+    "CM": "2006-02-06",
+    "CN": "2010-02-08",
+    "CO": "2004-08-04",
+    "CR": "2003-09-09",
+    "CU": "2013-06-20",
+    "CV": "2004-07-15",
+    "CY": "2003-08-06",
+    "CZ": "2014-12-17",
+    "DE": "2006-06-14",
+    "DJ": "2005-04-20",
+    "DK": "2003-09-30",
+    "DM": "2013-05-17",
+    "DO": "2008-02-05",
+    "DZ": "2004-03-09",
+    "EC": "2002-09-17",
+    "EE": "2004-05-12",
+    "EG": "2004-03-05",
+    "ER": "2014-09-25",
+    "ES": "2002-03-01",
+    "ET": "2012-06-22",
+    "FI": "2006-09-07",
+    "FJ": "2017-09-19",
+    "FM": "2011-11-02",
+    "FR": "2002-10-29",
+    "GA": "2010-09-22",
+    "GB": "2006-02-09",
+    "GD": "2004-05-21",
+    "GE": "2006-09-05",
+    "GH": "2012-08-21",
+    "GM": "2003-05-05",
+    "GN": "2004-11-09",
+    "GQ": "2003-02-07",
+    "GR": "2011-01-11",
+    "GT": "2004-04-01",
+    "GW": "2007-09-10",
+    "GY": "2004-09-14",
+    "HN": "2008-04-01",
+    "HR": "2003-01-24",
+    "HT": "2011-04-19",
+    "HU": "2006-12-22",
+    "ID": "2009-09-28",
+    "IE": "2010-06-17",
+    "IL": "2008-07-23",
+    "IN": "2011-05-05",
+    "IQ": "2009-02-09",
+    "IS": "2010-06-22",
+    "IT": "2006-08-02",
+    "JM": "2003-09-29",
+    "JO": "2009-06-11",
+    "JP": "2017-07-11",
+    "KE": "2005-01-05",
+    "KG": "2003-10-02",
+    "KH": "2007-07-02",
+    "KI": "2005-09-15",
+    "KM": "2020-06-23",
+    "KN": "2004-05-21",
+    "KR": "2015-11-05",
+    "KW": "2006-05-12",
+    "KZ": "2008-07-31",
+    "LA": "2003-09-26",
+    "LB": "2005-10-05",
+    "LC": "2013-07-16",
+    "LI": "2008-02-20",
+    "LK": "2015-06-15",
+    "LR": "2004-09-22",
+    "LS": "2003-09-24",
+    "LT": "2003-06-23",
+    "LU": "2009-04-20",
+    "LV": "2004-05-25",
+    "LY": "2004-09-24",
+    "MA": "2011-04-25",
+    "MC": "2001-06-05",
+    "MD": "2005-09-16",
+    "ME": "2006-10-23",
+    "MG": "2005-09-15",
+    "MH": "2025-04-17",
+    "MK": "2005-01-12",
+    "ML": "2002-04-12",
+    "MM": "2004-03-30",
+    "MN": "2008-06-27",
+    "MR": "2005-07-22",
+    "MT": "2003-09-24",
+    "MU": "2003-09-24",
+    "MV": "2016-09-14",
+    "MW": "2005-03-17",
+    "MX": "2003-03-04",
+    "MY": "2009-02-26",
+    "MZ": "2006-09-20",
+    "NA": "2002-08-16",
+    "NE": "2004-09-30",
+    "NG": "2001-06-28",
+    "NI": "2004-10-12",
+    "NL": "2005-07-27",
+    "NO": "2003-09-23",
+    "NP": "2020-06-16",
+    "NR": "2012-07-12",
+    "NZ": "2002-07-19",
+    "OM": "2005-05-13",
+    "PA": "2004-08-18",
+    "PE": "2002-01-23",
+    "PH": "2002-05-28",
+    "PK": "2022-11-04",
+    "PL": "2003-09-26",
+    "PS": "2017-12-29",
+    "PT": "2004-05-10",
+    "PW": "2019-05-27",
+    "PY": "2004-09-22",
+    "QA": "2009-05-29",
+    "RO": "2002-12-04",
+    "RS": "2001-09-06",
+    "RU": "2004-05-26",
+    "RW": "2003-09-26",
+    "SA": "2007-07-20",
+    "SC": "2004-06-22",
+    "SD": "2014-12-02",
+    "SE": "2004-07-01",
+    "SG": "2015-09-28",
+    "SI": "2004-05-21",
+    "SK": "2004-09-21",
+    "SL": "2014-08-12",
+    "SM": "2010-07-20",
+    "SN": "2003-10-27",
+    "SO": "2025-03-25",
+    "SR": "2007-05-25",
+    "SS": "2025-04-09",
+    "ST": "2006-08-23",
+    "SV": "2004-03-18",
+    "SY": "2009-04-08",
+    "SZ": "2012-09-24",
+    "TD": "2009-08-18",
+    "TG": "2009-05-08",
+    "TH": "2013-10-17",
+    "TJ": "2002-07-08",
+    "TL": "2009-11-09",
+    "TM": "2005-03-28",
+    "TN": "2003-07-14",
+    "TR": "2003-03-25",
+    "TT": "2007-11-06",
+    "TZ": "2006-05-24",
+    "UA": "2004-05-21",
+    "UG": "2024-03-27",
+    "US": "2005-11-03",
+    "UY": "2005-03-04",
+    "UZ": "2008-08-12",
+    "VC": "2010-10-29",
+    "VE": "2002-05-13",
+    "VN": "2012-06-08",
+    "ZA": "2004-02-20",
+    "ZM": "2005-04-24",
+    "ZW": "2013-12-13"
+  },
+  "wci": {
+    "AE": {
+      "rank": 24,
+      "mentions": 10
+    },
+    "AU": {
+      "rank": 34,
+      "mentions": 8
+    },
+    "BG": {
+      "rank": 31,
+      "mentions": 8
+    },
+    "BR": {
+      "rank": 9,
+      "mentions": 63
+    },
+    "BY": {
+      "rank": 12,
+      "mentions": 25
+    },
+    "CA": {
+      "rank": 25,
+      "mentions": 8
+    },
+    "CM": {
+      "rank": 37,
+      "mentions": 5
+    },
+    "CN": {
+      "rank": 3,
+      "mentions": 162
+    },
+    "CO": {
+      "rank": 37,
+      "mentions": 5
+    },
+    "DE": {
+      "rank": 18,
+      "mentions": 13
+    },
+    "EE": {
+      "rank": 23,
+      "mentions": 10
+    },
+    "FR": {
+      "rank": 29,
+      "mentions": 8
+    },
+    "GB": {
+      "rank": 8,
+      "mentions": 57
+    },
+    "GH": {
+      "rank": 13,
+      "mentions": 23
+    },
+    "ID": {
+      "rank": 29,
+      "mentions": 8
+    },
+    "IL": {
+      "rank": 16,
+      "mentions": 14
+    },
+    "IN": {
+      "rank": 10,
+      "mentions": 40
+    },
+    "IR": {
+      "rank": 11,
+      "mentions": 33
+    },
+    "IT": {
+      "rank": 35,
+      "mentions": 5
+    },
+    "KP": {
+      "rank": 7,
+      "mentions": 65
+    },
+    "KR": {
+      "rank": 36,
+      "mentions": 5
+    },
+    "KZ": {
+      "rank": 21,
+      "mentions": 11
+    },
+    "LV": {
+      "rank": 20,
+      "mentions": 11
+    },
+    "MD": {
+      "rank": 15,
+      "mentions": 16
+    },
+    "MX": {
+      "rank": 33,
+      "mentions": 7
+    },
+    "MY": {
+      "rank": 26,
+      "mentions": 12
+    },
+    "NG": {
+      "rank": 5,
+      "mentions": 143
+    },
+    "NL": {
+      "rank": 19,
+      "mentions": 12
+    },
+    "PH": {
+      "rank": 27,
+      "mentions": 11
+    },
+    "PL": {
+      "rank": 17,
+      "mentions": 13
+    },
+    "RO": {
+      "rank": 6,
+      "mentions": 96
+    },
+    "RU": {
+      "rank": 1,
+      "mentions": 304
+    },
+    "TH": {
+      "rank": 32,
+      "mentions": 7
+    },
+    "TR": {
+      "rank": 28,
+      "mentions": 10
+    },
+    "UA": {
+      "rank": 2,
+      "mentions": 202
+    },
+    "US": {
+      "rank": 4,
+      "mentions": 154
+    },
+    "VN": {
+      "rank": 22,
+      "mentions": 12
+    },
+    "ZA": {
+      "rank": 14,
+      "mentions": 20
+    }
+  },
+  "wires": {
+    "HK": 1858,
+    "MX": 1782,
+    "ID": 1685,
+    "VN": 1583,
+    "PH": 1538,
+    "CN": 1301,
+    "IN": 918,
+    "CR": 831,
+    "GB": 767,
+    "AE": 550
+  },
+  "complaints": {
+    "CA": 7479,
+    "IN": 5879,
+    "JP": 5764,
+    "GB": 4106,
+    "DE": 3056,
+    "PH": 2725,
+    "BR": 2686,
+    "FR": 2326,
+    "CO": 2222,
+    "AU": 2069,
+    "MX": 1654,
+    "ZA": 1532,
+    "PK": 1514,
+    "NG": 1219,
+    "GR": 1205,
+    "IR": 1101,
+    "CN": 1030,
+    "ES": 993,
+    "TR": 944,
+    "IT": 918
+  }
+}

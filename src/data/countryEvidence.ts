@@ -1,0 +1,160 @@
+import snapshot from "./countryEvidenceSnapshot.json" with { type: "json" };
+import { getCountryByIso2 } from "./countries.js";
+
+export type EvidenceId = keyof typeof snapshot.meta;
+export type Citation = {
+  id: string;
+  title: string;
+  finding: string;
+  limitation: string;
+  provider: string;
+  url: string;
+  checked: string;
+  date: string | null;
+  scored: false;
+};
+
+export const amendment = {
+  date: "2026-12-07",
+  additions: ["IQ", "KW", "PG"],
+  removals: ["DZ", "CI", "CD", "MC", "NA"],
+  source: snapshot.meta.notice.url,
+};
+export const programmeNames = { ca: "Canada", au: "Australia", ch: "Switzerland", jp: "Japan" };
+export const oecdUrl =
+  "https://www.oecd.org/en/networks/global-forum-tax-transparency/resources/exchange-of-information-on-request-ratings.html";
+export const oecdAttribution =
+  "OECD (2026), Transparency and exchange of information on request, Global Forum peer reviews, 8 December 2026";
+export const evidenceDate = Object.values(snapshot.meta)
+  .map((x) => x.at.slice(0, 10))
+  .sort()
+  .pop()!;
+export function lookup<T>(map: Record<string, T>, id: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : undefined;
+}
+function ref(
+  id: EvidenceId,
+  title: string,
+  provider: string,
+  finding: string,
+  limitation: string,
+  date: string | null = null,
+  url: string = snapshot.meta[id].url,
+): Citation {
+  return {
+    id,
+    title,
+    provider,
+    finding,
+    limitation,
+    date,
+    checked: snapshot.meta[id].at.slice(0, 10),
+    url,
+    scored: false,
+  };
+}
+
+const assessments = {
+  GB: ["uk", "HM Treasury & Home Office", "2025", "Money laundering and terrorist financing"],
+  US: ["us", "US Treasury", "2024", "Money laundering, terrorist financing and proliferation financing"],
+  CA: ["canada", "Department of Finance Canada", "2025", "Money laundering and terrorist financing"],
+  NZ: ["nz", "New Zealand Police FIU", "2024", "National risk assessment"],
+  AU: ["australia", "AUSTRAC", "2024", "Money laundering"],
+} as const;
+export function regulatoryEvidence(input: string): Citation[] {
+  const iso = input.toUpperCase();
+  if (!getCountryByIso2(iso)) return [];
+  const out: Citation[] = [];
+  const inForce = lookup<string>(snapshot.eu, iso);
+  if (inForce)
+    out.push(
+      ref(
+        "eu",
+        "EU high-risk third country",
+        "European Commission",
+        "Listed for anti-money laundering purposes since " + inForce + ".",
+        "Separate from the EU tax list. Check the applicable regulation before acting.",
+        inForce,
+      ),
+    );
+  const adding = amendment.additions.includes(iso);
+  if (adding || amendment.removals.includes(iso)) {
+    out.push(
+      ref(
+        "notice",
+        "EU amendment announced",
+        "European Commission",
+        adding
+          ? "Announced for addition to the EU anti-money laundering list."
+          : "Announced for removal from the EU anti-money laundering list.",
+        "The announcement is not an effective date. Check the Official Journal and the Commission’s current table.",
+        amendment.date,
+      ),
+    );
+  }
+  const rule = lookup<string>(snapshot.fin, iso);
+  if (rule)
+    out.push(
+      ref(
+        "fin",
+        "US special measures",
+        "FinCEN",
+        "Jurisdiction-level final rule dated " + rule + ".",
+        iso === "MM"
+          ? "Conditional relief was published in 2016. Read the exception alongside the rule."
+          : "Check current scope and exceptions. Named institutions and proposals are not country-wide rules.",
+        rule,
+      ),
+    );
+  for (const id of Object.keys(programmeNames) as (keyof typeof programmeNames)[]) {
+    if (snapshot.regimes[id].includes(iso))
+      out.push(
+        ref(
+          id,
+          programmeNames[id] + " · sanctions",
+          { ca: "Global Affairs Canada", au: "DFAT", ch: "SECO", jp: "Ministry of Finance, Japan" }[id],
+          "This jurisdiction appears in the authority’s sanctions material.",
+          "Measures may target particular people, activities or territories. This does not establish a blanket ban.",
+        ),
+      );
+  }
+  const assessment = lookup<(typeof assessments)[keyof typeof assessments]>(assessments, iso);
+  if (assessment) {
+    const [id, provider, year, subject] = assessment;
+    out.push(
+      ref(
+        id,
+        "National risk assessment",
+        provider,
+        subject + " · " + year,
+        "A national assessment reflects the period studied, not a live threat level.",
+        year,
+      ),
+    );
+  }
+  if (iso === "PA") {
+    const labels = [
+      "Non-profit organisations and terrorist financing",
+      "Non-financial businesses: money laundering assessment",
+      "Beneficial ownership guide",
+      "Legal entities and trusts",
+      "Terrorist financing: updated chapter",
+      "National financial crime strategy",
+      "Tax offences: international comparison",
+      "National money laundering and terrorist financing assessment",
+    ];
+    for (const i of [7, 1, 3, 4, 0, 2, 5, 6]) {
+      const row = ref(
+        "pa",
+        "Panama · national publications",
+        "CNBC Panama",
+        labels[i],
+        "Spanish publication. Check the period and sector covered in the document.",
+        null,
+        snapshot.reports[i],
+      );
+      out.push({ ...row, id: "pa-" + i });
+    }
+  }
+  return out;
+}
