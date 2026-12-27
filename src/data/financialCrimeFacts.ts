@@ -64,13 +64,15 @@ export function financialCrimeFacts(code: string): Partial<Record<CountryRiskCon
   }
   const reviews = lookup<{ year: number; overall: string; ownership: string }[]>(snapshot.reviews, iso);
   if (reviews) {
+    const prior = reviews[reviews.length - 2];
     const current = reviews[reviews.length - 1];
     out["financial-secrecy-offshore"] = [
       {
         id: "eoir",
         title: "Tax information exchange",
         scored: false,
-        finding: "Overall: " + current.overall + ". Ownership information: " + current.ownership + ".",
+        finding: "Overall: " + current.overall + ". Ownership information: " + current.ownership + "." +
+          (prior ? " Previous review (" + prior.year + "): " + prior.overall + " overall, " + prior.ownership + " for ownership." : ""),
         date: String(current.year),
         provider: oecdAttribution,
         url: oecdUrl,

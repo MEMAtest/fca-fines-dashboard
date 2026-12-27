@@ -40,9 +40,11 @@ import {
 } from "./boRegisters.js";
 import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
 import scoreSnapshotsRaw from "./scoreSnapshots.json" with { type: "json" };
+import { amendment } from "./countryEvidence.js";
 
 /** The kinds of change event this surface tracks (all derived, none invented). */
 export type ChangeKind =
+  | "eu-aml"
   | "fatf"
   | "sanctions"
   | "eu-tax-list"
@@ -77,6 +79,7 @@ interface ScoreSnapshot {
 
 /** Human label for a change kind (filter chips + RSS categories). */
 export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
+  "eu-aml": "EU anti-money laundering",
   fatf: "FATF listing",
   sanctions: "Sanctions",
   "eu-tax-list": "EU tax list",
@@ -314,7 +317,19 @@ function reviewedEvents(): ChangeEvent[] {
  * then title so the ordering is deterministic across builds.
  */
 export function buildCountryChanges(): ChangeEvent[] {
+  const announcements: ChangeEvent[] = [...amendment.additions, ...amendment.removals].map(iso2 => {
+    const addition = amendment.additions.includes(iso2);
+    return {
+      date: amendment.date, iso2, kind: "eu-aml", scope: "country", href: amendment.source,
+      title: countryName(iso2) + (addition ? " · EU addition announced" : " · EU removal announced"),
+      detail: (addition
+        ? "Outside the EU high-risk list → addition announced. Review customers with links to this jurisdiction before the change applies."
+        : "On the EU high-risk list → removal announced. Do not lift checks on the announcement alone.") +
+        " The Commission reassessed financial crime risks. Check the effective date in the Official Journal. No automatic score change.",
+    };
+  });
   const all = [
+    ...announcements,
     ...fatfEvents(),
     ...sanctionsEvents(),
     ...euTaxListEvents(),

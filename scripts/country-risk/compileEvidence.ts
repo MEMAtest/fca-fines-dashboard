@@ -153,6 +153,8 @@ function programmes(raw: (id: Origin) => string) {
     .filter((v: { metaInfos?: number; linkLabel?: number }) => v?.metaInfos && v?.linkLabel)
     .map((v: { title: number }) => tidy(state[v.title]));
   const swiss: Record<string, string> = {
+    // SECO /de/massnahmen-gegenueber-kongo explicitly names the Democratic Republic.
+    Kongo: "CD",
     "Russland / Situation in der Ukraine": "RU UA",
     Irak: "IQ",
     Libyen: "LY",
@@ -299,11 +301,10 @@ export function compile(dir: string) {
   const reports = pa("a[href*='.pdf']")
     .toArray()
     .map((a) => pa(a).attr("href")!);
+  const prefixes=["Guia-sobre-la-Evaluacion-Sectorial","Informe-de-Evaluacion-Nacional","Guia-de-Beneficiarios-Finales","Evaluacion-Sectorial-de-Riesgo-de-Personas","Actualizacion-del-Capitulo-V","Estrategia-nacional","Analisis-Comparativo-del-Delito","Evaluacion-Nacional-de-Riesgos"];
   ensure(
-    reports.length === 8 &&
-      reports.every((url) => url.startsWith("https://cnbc.mef.gob.pa/wp-content/")) &&
-      reports[7].includes("Evaluacion-Nacional") &&
-      reports[1].includes("SSNF"),
+    reports.length === prefixes.length &&
+      reports.every((url,i) => url.startsWith("https://cnbc.mef.gob.pa/wp-content/") && url.split("/").pop()?.startsWith(prefixes[i])),
     "Review Panama documents",
   );
   mark("pa", reports);

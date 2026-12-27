@@ -15,18 +15,14 @@ page jurisdiction:
 - political stability and conflict; and
 - beneficial ownership.
 
-Only checked-in, provenance-bearing snapshots are returned as available. The
-current snapshot supplies descriptive evidence for the Council of the EU
-Annex I tax-cooperation list, World Bank WGI political-stability percentile and
-Open Ownership register/access map. Candidate official sources for the other
-families are recorded in the data contract but are not treated as evidence
-until a reviewed, country-comparable snapshot is ingested:
-
-- UNODC data portal for organised crime and trafficking administrative data;
-- ITU Global Cybersecurity Index for cyber-capacity context;
-- FATF mutual-evaluation material for ML/TF/PF framework context; and
-- OECD Global Forum tax-transparency peer-review material for financial-secrecy
-  and tax-transparency context.
+Context 1.1 uses the source-linked countryEvidenceSnapshot.json, existing
+FATF controls, EU tax Annex I and II, WGI and Open Ownership. See
+[December release notes](./2026-12-27-evidence.md) for scope and review gates.
+Treaty commitments and prevention measures are not crime incidence.
+The 1.0 research files in this folder are historical; the running model
+reads neither of them. Public pages, registered exports and the country
+API use buildCountryRiskContext. Additional publications are separate
+from the eight factor rows.
 
 UNODC detected/reported cases describe administrative visibility and detection
 capacity. They must not be translated into prevalence, low risk, or no crime.
@@ -41,6 +37,5 @@ Generate the deterministic research artifacts with:
 npm run country-risk:context
 ```
 
-This writes `country-risk-context.json` and `country-risk-context.csv` beside
-this document. The artifact is suitable for QA and future source-ingestion
-work, but has no public route or numeric country-risk index.
+This regenerates the factor-only research exports beside this document.
+It is not an ingestion step or an approval command.

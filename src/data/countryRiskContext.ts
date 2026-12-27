@@ -124,7 +124,7 @@ const FACTOR_META: Record<CountryRiskContextFactor, { label: string; interpretat
   },
   "tax-cooperation": {
     label: "Tax cooperation",
-    interpretation: "The Council of the EU Annex I status is a tax-cooperation context signal only.",
+    interpretation: "Annex I identifies non-cooperative tax jurisdictions. Annex II tracks outstanding commitments separately.",
     limitation: "Annex I is a political/legal tax-cooperation list, not a general AML, corruption, or country-risk score.",
   },
   "political-stability-conflict": {

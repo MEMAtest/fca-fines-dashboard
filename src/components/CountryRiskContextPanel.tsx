@@ -131,7 +131,7 @@ export function CountryRiskContextPanel({ context }: { context: CountryRiskConte
           For reported incidents, see UNODC’s{" "}
           <a href="https://data.unodc.org/datareport/hom-victim">homicide statistics</a> and{" "}
           <a href="https://data.unodc.org/datareport/tip-victims">detected trafficking victims</a>. Detection
-          varies by country.
+          varies by country. The <a href="https://www.itu.int/hub/publication/d-hdb-gci-01-2024/">ITU Global Cybersecurity Index</a> describes preparedness, not fraud losses.
         </p>
       </details>
     </section>

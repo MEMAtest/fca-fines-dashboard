@@ -52,8 +52,23 @@ const styles = StyleSheet.create({
 
 const shortDate = (value: string) => value ? value.slice(0, 10) : "";
 
-function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidenceBundle }) {
-  const rows = countryRiskEvidenceRows(bundle);
+export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidenceBundle }) {
+  // CSV/JSON retain machine fields. The PDF uses the same evidence in plain language.
+  const rows = countryRiskEvidenceRows(bundle).filter(row => {
+    if(row.section==="overlay" && row.key==="fatf")return false; // already shown in the FATF callout
+    if(row.section==="fatf-action" || row.section==="score" && row.key!=="sensitivity")return false;
+    return true;
+  }).map(row=>{
+    const programme=bundle.v3?.overlays.sanctions;
+    if(row.section==="overlay" && row.key==="sanctions" && programme){
+      return {...row, status:"", effectiveAt:programme.reviewedAt??"",
+        value:!programme.coverageComplete?"Coverage incomplete. Review the official lists.":programme.programs.length?
+          programme.programs.length+" programme(s) identified. Check the applicable restrictions.":"No direct programme identified in the sources reviewed. Individual screening is still required."};
+    }
+    return {...row, key:row.key.replaceAll("-"," "),status:row.status.replaceAll("-"," "),
+      value:row.value.replace("; nearThreshold=true"," · close to a band boundary").replace("; nearThreshold=false","")
+        .replace("assessment=","Assessment: ").replace("ratings=","Ratings: ")};
+  });
   const grouped = rows.reduce<Record<string, typeof rows>>((acc, row) => {
     (acc[row.section] ??= []).push(row);
     return acc;
@@ -87,10 +102,18 @@ function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidenceBundle 
           </Link>
         </View>
         {Object.entries(grouped).map(([section, sectionRows]) => (
-          <View key={section} style={styles.section} wrap={false}>
-            <Text style={styles.heading}>{section.replaceAll("-", " ").toUpperCase()}</Text>
+          <View key={section} style={styles.section} break={section==="country-publication" && sectionRows.length>=6}>
+            <Text style={styles.heading} minPresenceAhead={54}>{section === "country-publication" ? "REGULATORY NOTICES AND REPORTS" : section.replaceAll("-", " ").toUpperCase()}</Text>
             {sectionRows.map((row, index) => (
-              <View key={`${row.key}-${index}`} style={styles.row}>
+              section === "country-publication" || section === "country-context" ?
+              <View key={row.key} wrap={false} style={{paddingVertical:5}}>
+                {section === "country-context" && <Text style={{fontWeight:700}}>{bundle.contextualEvidence.factors.find(f=>f.factor===row.key)?.label}</Text>}
+                <Text>{row.value}</Text>
+                {row.sourceUrl && <Link src={row.sourceUrl} style={styles.source}>
+                  Open source{row.effectiveAt ? " · " + row.effectiveAt : ""}{row.retrievedAt ? " · Accessed " + shortDate(row.retrievedAt) : ""}
+                </Link>}
+              </View> :
+              <View key={`${row.key}-${index}`} style={styles.row} wrap={false}>
                 <Text style={styles.key}>{row.key}</Text>
                 <Text style={styles.value}>{row.value || "Not available"}</Text>
                 <Text style={styles.status}>{row.status}</Text>
@@ -100,10 +123,10 @@ function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidenceBundle 
           </View>
         ))}
         <View style={styles.section}>
-          <Text style={styles.heading}>ASSURANCE</Text>
+          <Text style={styles.heading} minPresenceAhead={54}>HOW TO USE THIS REPORT</Text>
           <Text>Contextual signals and sanctions overlays do not change the underlying score. Missing evidence is not treated as zero risk.</Text>
           <Text>{bundle.assurance.disclaimer}</Text>
-          <Text style={styles.source}>Sanctions external validation: {bundle.assurance.externalSanctionsValidation ?? "not recorded"}</Text>
+          <Text style={styles.source}>External sanctions review: {bundle.assurance.externalSanctionsValidation?.replaceAll("-", " ") ?? "not recorded"}</Text>
         </View>
         <Text style={styles.footerLeft} fixed>regactions.com/countries/methodology{bundle.v3 ? "" : "/v2"}</Text>
         <Text style={styles.footerRight} fixed>Public evidence pack</Text>
