@@ -35,7 +35,7 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
       <div className="cp-top">
         <section className="cp-answer" aria-label="Key answer">
           <div className="cp-card cp-score">
-            <div className="cp-head"><h2>Risk score</h2><InfoTip label="How to read the score">0 is lower risk and 10 is very high risk. The score covers financial crime and country risk, not individual customers.</InfoTip></div>
+            <div className="cp-title"><h2>Risk score</h2><InfoTip label="How to read the score">0 is lower risk and 10 is very high risk. The score covers financial crime and country risk, not individual customers.</InfoTip></div>
             <div className="cp-score__row">
               {publishedScore === null
                 ? <b className="cp-score__none">Not scored</b>
@@ -72,7 +72,7 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
 
         <div className="cp-middle">
           <div className="cp-card">
-            <div className="cp-head"><h2>Country risk score</h2><InfoTip label="How the score is made">Three parts make the score: how well money laundering controls work, how closely the rules are followed, and how strong the country’s institutions are.</InfoTip></div>
+            <div className="cp-title"><h2>Country risk score</h2><InfoTip label="How the score is made">Three parts make the score: how well money laundering controls work, how closely the rules are followed, and how strong the country’s institutions are.</InfoTip></div>
             <div className="cp-gaugerow">
               <RiskGauge score={publishedScore} band={publishedBand} missing={missing} />
               <ul className="cp-legend" aria-label="Risk bands">
@@ -92,7 +92,7 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
           <div className="cp-card cp-card--tint cp-quality">
             <ShieldCheck size={24} aria-hidden="true" />
             <div>
-              <div className="cp-head"><h2>Evidence quality</h2><InfoTip label="What evidence quality means">This says how complete and recent our sources are. It does not change the score.</InfoTip></div>
+              <div className="cp-title"><h2>Evidence quality</h2><InfoTip label="What evidence quality means">This says how complete and recent our sources are. It does not change the score.</InfoTip></div>
               <p><b>{publicExplanation.statusLabel}</b> · {publicExplanation.confidenceLabel}</p>
               <p>Sources last updated {formatDate(sourcesLastUpdated)}. {nextPlenaryLabel}.</p>
             </div>

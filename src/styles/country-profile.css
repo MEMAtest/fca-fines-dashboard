@@ -215,7 +215,6 @@
 }
 
 /* Headings with an explainer, and the soft green cards */
-.cp-head { display: flex; align-items: center; }
-.cp-head h2 { margin: 0; }
+.cp-title { display: flex; align-items: center; }
 .cp-card--tint { background: var(--px-mint); }
 .cp-context h2 svg { flex: none; color: var(--ra-accent-text); }

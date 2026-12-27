@@ -52,7 +52,7 @@
 
 .homepage-faq {
   padding: 0;
-  background: #f8fafb;
+  background: var(--ra-canvas);
 }
 
 .homepage-faq__container {
@@ -141,7 +141,7 @@
 
 .homepage-contact {
   padding: 0;
-  background: #ffffff;
+  background: var(--ra-rail);
 }
 
 .homepage-contact__container {
