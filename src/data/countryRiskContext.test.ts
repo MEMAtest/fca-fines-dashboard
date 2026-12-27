@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { fatfSupplementFor } from "./fatfAssessmentSupplement.js";
+import { getFatfAssessment, FATF_ASSESSMENT_SOURCE } from "./fatfAssessmentData.js";
+import { buildCountryRiskEvidenceBundle, countryRiskEvidenceRows } from "./countryRiskEvidenceExport.js";
 import {
   buildCountryRiskContext,
   COUNTRY_RISK_CONTEXT_SCHEMA_VERSION,
@@ -7,6 +10,19 @@ import {
 } from "./countryRiskContext.js";
 
 describe("country-risk contextual evidence", () => {
+  it.each(["US","MX","PA"])("uses the source of the actual financing assessment in %s and the pack", code => {
+    const report = fatfSupplementFor(getFatfAssessment(code));
+    const factor = buildCountryRiskContext(code)!.factors.find(f=>f.factor==="terrorism-proliferation")!;
+    expect(factor.source?.url).toBe(report?.sourceUrl ?? FATF_ASSESSMENT_SOURCE);
+    if (report) {
+      expect(factor.source?.retrievedAt).toBe(report.addedAt);
+      expect(factor.source?.provider).toContain("p. " + report.sourcePage);
+    }
+    const rows = countryRiskEvidenceRows(buildCountryRiskEvidenceBundle(code)!);
+    expect(rows.find(row=>row.key===factor.factor && row.section==="country-context")).toMatchObject({
+      sourceUrl:factor.source!.url, retrievedAt:factor.source!.retrievedAt, scored:"false",
+    });
+  });
   it("covers every country and every requested factor without scoring them", () => {
     const contexts = listCountryRiskContexts();
     expect(contexts.length).toBeGreaterThanOrEqual(200);
