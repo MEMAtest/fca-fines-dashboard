@@ -96,7 +96,9 @@ export function AskRegActions() {
   function show(section: string) {
     const target = document.getElementById(section);
     if (!target) {
-      say("I need matching records or a named firm for that. Try changing the year or company.");
+      say(q && !response
+        ? "I’m still checking the records. Ask that again in a moment."
+        : "I need matching records or a named firm for that. Try changing the year or company.");
       return;
     }
     if (section === "ask-comparison" || section === "ask-without-largest")
@@ -288,7 +290,7 @@ export function AskRegActions() {
       </header>
       {message && (
         <div role="alert" className="ask-note">
-          <p>{message}{q && !asTyped ? " Your last answer is still below." : ""}</p>
+          <p>{message}{q && !asTyped && response ? " Your last answer is still below." : ""}</p>
           {choices.length > 0 && (
             <div className="ask-refine">
               {choices.map((choice) => (
