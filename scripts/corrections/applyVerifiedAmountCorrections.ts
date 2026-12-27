@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { requireExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget.js";
 import { convertToEur, convertToGbp } from "../scraper/lib/euFineHelpers.js";
 import { refreshViewsStandalone } from "../scraper/lib/refreshViews.js";
+import { planSharedAmountRules, type RuleRow } from "./sharedAmountRules.js";
 
 const apply = process.argv.includes("--apply");
 const here = dirname(fileURLToPath(import.meta.url));
@@ -22,7 +23,7 @@ const splitData = JSON.parse(readFileSync(join(here, "data", "amfRespondentSplit
   splits: Array<{ originalId: string; expectedAmount: number; decisionDate: string; noticeUrl: string; parts: Array<{ firm: string; category: string; amount: number }> }>;
 };
 const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrections.json"), "utf8")) as {
-  corrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedAmount: number; newAmount: number | null; currency: string; evidenceUrl: string; quote: string }>;
+  corrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedAmount: number | null; newAmount: number | null; currency: string; evidenceUrl: string; quote: string }>;
   nameCorrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedName: string; newName: string; reason: string }>;
   quarantines?: Array<{ sourceRowId: string; evidenceUrl: string; reason: string }>;
   /** Open amount reviews resolved by fresh official text (matched figure or a correction above). */
@@ -50,7 +51,8 @@ async function main() {
       if (!row) { console.log(JSON.stringify({ id: c.id, status: "missing" })); failures.push(`${c.id}: missing`); continue; }
       const already = c.newAmount === null ? row.amount === null : row.amount !== null && Math.abs(row.amount - c.newAmount) < 0.005;
       if (already) { console.log(JSON.stringify({ id: c.id, status: "already-correct" })); continue; }
-      if (row.amount === null || Math.abs(row.amount - c.expectedAmount) > 0.005 || row.currency.toUpperCase() !== c.currency) {
+      const expected = c.expectedAmount === null ? row.amount === null : row.amount !== null && Math.abs(row.amount - c.expectedAmount) <= 0.005;
+      if (!expected || row.currency.toUpperCase() !== c.currency) {
         console.log(JSON.stringify({ id: c.id, status: "SKIPPED: stored value is not the expected wrong value", stored: row })); failures.push(`${c.id}: unexpected stored value`); continue;
       }
       const gbp = c.newAmount === null ? null : c.currency === "GBP" ? c.newAmount : convertToGbp(c.newAmount, c.currency);
@@ -58,7 +60,7 @@ async function main() {
       console.log(JSON.stringify({ id: c.id, table: c.table, before: row.amount, after: c.newAmount, gbp, eur, evidence: c.evidenceUrl }));
       if (apply) {
         const res = await sql.unsafe(
-          `UPDATE ${c.table} SET ${amountCol} = $2, amount_gbp = $3, amount_eur = $4, updated_at = now() WHERE id::text = $1 AND ${amountCol} = $5`,
+          `UPDATE ${c.table} SET ${amountCol} = $2, amount_gbp = $3, amount_eur = $4, updated_at = now() WHERE id::text = $1 AND ${amountCol}::float IS NOT DISTINCT FROM $5::float`,
           [c.id, c.newAmount, gbp, eur, c.expectedAmount],
         );
         if (res.count !== 1) { failures.push(`${c.id}: compare-and-set matched ${res.count} rows`); continue; }
@@ -235,6 +237,33 @@ async function main() {
       const res = await sql.unsafe(`UPDATE eu_fines SET summary = regexp_replace(summary, '^(.*?) fined (?:.{0,20} )?by DNB for ', '\\1: DNB imposed an order subject to penalty (a periodic penalty payment, not a fine). '), updated_at = now() WHERE regulator = 'DNB' AND summary ~* 'order subject to penalty' AND summary ~* ' fined (?:.{0,20} )?by DNB for '`);
       if (res.count !== ospCount) failures.push(`DNB summary rewrite touched ${res.count} rows, expected ${ospCount}`);
       else changed += res.count;
+    }
+    // OCC restitution and joint orders, OSC joint sums and stale snapshots (see lib/sharedAmounts.ts).
+    const ruleRows = (await sql.unsafe(`SELECT e.id::text AS id, e.regulator, e.firm_individual AS firm, e.amount::float AS amount, e.currency, e.summary,
+        COALESCE(e.updated_at, e.created_at)::text AS "updatedAt", e.raw_payload->>'TypeCode' AS "typeCode", e.raw_payload->>'DocketNumber' AS docket,
+        e.raw_payload->>'proceedingUrl' AS proceeding, (e.raw_payload->>'amountOwingIndividually')::float AS individual, (e.raw_payload->>'amountOwingJointly')::float AS joint
+      FROM eu_fines e WHERE e.regulator IN ('OCC', 'OSC')
+        AND NOT EXISTS (SELECT 1 FROM public.regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)
+        AND NOT EXISTS (SELECT 1 FROM public.regulatory_case_amount_reviews r WHERE r.source_row_id = e.id::text)`)) as unknown as RuleRow[];
+    const listed = new Set([...data.corrections.map((c) => c.id), ...data.suppressions.map((x) => x.sourceRowId)]);
+    const plan = planSharedAmountRules(ruleRows.filter((row) => !listed.has(row.id)));
+    console.log(JSON.stringify({ sharedAmountRules: { updates: plan.updates.length, suppressions: plan.suppressions.length } }));
+    for (const u of plan.updates) {
+      console.log(JSON.stringify({ rule: u.id, regulator: u.regulator, firm: u.firm, before: u.from, after: u.to }));
+      if (apply) {
+        const gbp = u.to === null ? null : convertToGbp(u.to, u.currency);
+        const eur = u.to === null ? null : convertToEur(u.to, u.currency);
+        const res = await sql.unsafe(`UPDATE eu_fines SET amount = $2, amount_gbp = $3, amount_eur = $4, summary = $5, updated_at = now() WHERE id::text = $1 AND amount::float IS NOT DISTINCT FROM $6::float`, [u.id, u.to, gbp, eur, u.summary, u.from]);
+        if (res.count !== 1) { failures.push(`${u.id}: rule update matched ${res.count} rows`); continue; }
+      }
+      changed++;
+    }
+    for (const x of plan.suppressions) {
+      if (apply) {
+        const res = await sql.unsafe(`INSERT INTO public.regulatory_case_suppressions (source_row_id, regulator, reason, replacement_source_row_id) VALUES ($1, $2, $3, $4)`, [x.sourceRowId, x.regulator, x.reason, x.replacementSourceRowId]);
+        if (res.count !== 1) { failures.push(`${x.sourceRowId}: rule suppression matched ${res.count} rows`); continue; }
+      }
+      changed++;
     }
     const ids = data.suppressions.map((x) => x.sourceRowId).concat(splitData.splits.map((x) => x.originalId));
     const gone = await sql.unsafe(`SELECT id, regulator, firm_individual, date_issued::text AS date_issued, amount_gbp::float AS amount_gbp FROM public.all_regulatory_fines_canonical WHERE id = ANY($1::text[]) ORDER BY regulator, date_issued DESC`, [ids]);
