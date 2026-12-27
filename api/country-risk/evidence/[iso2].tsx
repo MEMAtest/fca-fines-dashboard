@@ -69,8 +69,7 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
     if (row.section === "freshness") {
       const dates = row.value.split("; ").filter(part=>!part.endsWith("=n/a"));
       return {...row, key:row.key.replaceAll("-"," "),status:row.status.replaceAll("-"," "),
-        value:dates.map(s=>s.replace("assessment=","Assessment: ").replace("ratings=","Ratings: ")).join(" · ") ||
-          (row.retrievedAt ? "Accessed " + shortDate(row.retrievedAt) : "See source date")};
+        value:dates.map(s=>s.replace("assessment=","Assessment: ").replace("ratings=","Ratings: ")).join(" · ") || "See source date"};
     }
     return {...row, key:row.key.replaceAll("-"," "),status:row.status.replaceAll("-"," "),
       value:row.value.replace("; nearThreshold=true"," · close to a band boundary").replace("; nearThreshold=false","")
@@ -118,7 +117,7 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
                 {section === "country-context" && <Text style={{fontWeight:700}}>{bundle.contextualEvidence.factors.find(f=>f.factor===row.key)?.label}</Text>}
                 <Text>{row.value}</Text>
                 {row.sourceUrl && <Link src={row.sourceUrl} style={styles.source}>
-                  Open source{row.effectiveAt ? " · " + row.effectiveAt : ""}{row.retrievedAt ? " · Accessed " + shortDate(row.retrievedAt) : ""}
+                  Open source{row.effectiveAt ? " · " + row.effectiveAt : ""}
                 </Link>}
               </View> :
               <View key={`${row.key}-${index}`} style={styles.row} wrap={false}>

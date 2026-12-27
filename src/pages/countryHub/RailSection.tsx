@@ -1,20 +1,17 @@
 import { freshnessDates } from "../../data/countryRiskSurface.js";
-import { PageWatchCard } from "../../components/PageWatchCard.js";
-import { countrySlug } from "../../data/countries.js";
 import { Link } from "react-router-dom";
 import { BookOpen, Flag, Info, ShieldCheck } from "lucide-react";
 import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
 import { formatDate } from "../../data/countryView.js";
 import { PeersCard, AttrCard, RecentDevCard } from "./cards.js";
 import { DomainBar } from "./shared.js";
-import { CalculationFoot } from "./CalculationFoot.js";
+import { CalculationTable } from "./CalculationFoot.js";
 import type { HubModel } from "./model.js";
 
 export function RailSection({ m }: { m: HubModel }) {
   const { view, publicExplanation, watchpointsAll, sources, riskV3, publicSurface } = m;
   return (
     <>
-          <PageWatchCard path={`/countries/${countrySlug(m.country)}`} />
 
           <div className="cx-card cx-watchpoints">
             <span className="cx-card__eyebrow"><Flag size={12} /> Watchpoints</span>
@@ -100,22 +97,7 @@ export function RailSection({ m }: { m: HubModel }) {
             <details className="cx-meth__details">
               <summary>Show the exact calculation</summary>
               {publicExplanation.calculation ? (
-                <table className="cx-meth__calc">
-                  <thead>
-                    <tr><th scope="col">Pillar</th><th scope="col">Score</th><th scope="col">Weight</th><th scope="col">Adds</th></tr>
-                  </thead>
-                  <tbody>
-                    {publicExplanation.calculation.rows.map((row) => (
-                      <tr key={row.key}>
-                        <th scope="row">{row.label}</th>
-                        <td>{row.score.toFixed(1)}</td>
-                        <td>{row.weightPct}%</td>
-                        <td>{row.contribution.toFixed(1)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <CalculationFoot calculation={publicExplanation.calculation} />
-                </table>
+                <CalculationTable calculation={publicExplanation.calculation} pillars={view.riskV3.pillars} />
               ) : (
                 <p className="cx-meth__calc-none">
                   No headline score is published for this jurisdiction, so there is no calculation to show.
@@ -153,7 +135,7 @@ export function RailSection({ m }: { m: HubModel }) {
                 {publicSurface.freshness.map((item) => (
                   <li key={item.id}>
                     <span>{item.label}</span>
-                    <strong>{item.sourceState === "current" ? "Current" : item.sourceState === "stale" ? "Out of date" : item.underlyingDataEffectiveAt ? `Checked ${formatDate(item.underlyingDataEffectiveAt)}` : "Checked"}</strong>
+                    <strong>{item.sourceState === "current" ? "Current" : item.sourceState === "stale" ? "Out of date" : item.sourceState === "review-required" ? "Under review" : "Not available"}</strong>
                     <small>
                       {freshnessDates(item).join(" · ")}
                     </small>

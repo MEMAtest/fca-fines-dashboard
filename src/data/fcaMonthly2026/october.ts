@@ -96,7 +96,7 @@ For boards and non-executive directors, ask for a quarterly confirmation that fe
 
 ## About the Data
 
-Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), checked on 6 November 2026, whose own total of 19,832,006 pounds matches RegActions' stored records fine for fine. The monthly values were calculated twice from independent queries. The FCA page records its last update as 21 October 2026, so a fine published later in October and not yet listed cannot be ruled out. Notice dates are those stated in each notice.
+Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), whose own total of 19,832,006 pounds matches RegActions' stored records fine for fine. The monthly values were calculated twice from independent queries. The FCA page records its last update as 21 October 2026, so a fine published later in October and not yet listed cannot be ruled out. Notice dates are those stated in each notice.
   `,
   category: "FCA Fines 2026",
   readTime: "7 min read",

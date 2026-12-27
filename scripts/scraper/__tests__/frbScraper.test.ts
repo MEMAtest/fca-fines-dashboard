@@ -26,6 +26,7 @@ describe("FRB scraper", () => {
 
   it("extracts a Civil Money Penalty amount embedded in the Action column", () => {
     expect(parseFrbAmount("Civil Money Penalty $50,000")).toBe(50000);
+    expect(parseFrbAmount("Civil Money Penalty, $54.75 million")).toBe(54_750_000);
     expect(parseFrbAmount("Prohibition from Banking, Civil Money Penalty")).toBeNull();
     expect(parseFrbAmount("Written Agreement")).toBeNull();
   });

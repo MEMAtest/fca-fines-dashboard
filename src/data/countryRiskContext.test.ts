@@ -92,8 +92,12 @@ describe("country-risk contextual evidence", () => {
   it("carries the crime exposure rating, and never calls an unrated country low", () => {
     const factor = (iso2: string) => buildCountryRiskContext(iso2)!.factors.find((item) => item.factor === "fraud-cybercrime")!;
     expect(factor("GB")).toMatchObject({ availability: "available", scored: false, value: { raw: "high" } });
-    expect(factor("GU")).toMatchObject({ availability: "unavailable", value: null });
-    expect(factor("HK").limitation).toContain("The most common overseas destination");
+    expect(factor("VA")).toMatchObject({ availability: "unavailable", value: null });
+    expect(factor("GU").value?.label).toContain("171 complaints");
+    expect(factor("HK").value?.label).toContain("1,858 reported fraudulent wires");
+    expect(factor("SZ").value?.label).toContain("26.6%");
+    expect(factor("SZ").source?.licence).toBe("CC BY 4.0");
+    expect(factor("SZ").limitation).toContain("not confirmed fraud");
   });
 
   it("returns null for unknown jurisdictions", () => {

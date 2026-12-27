@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { buildCountryView, buildCountryHubView, pageCountries } from "./countryView.js";
+import { countryBrief } from "./countryBrief.js";
+import { getCountryByIso2 } from "./countries.js";
+
+const when = new Date("2026-12-27T12:00:00Z");
+const summary = (iso: string) => countryBrief(buildCountryView(getCountryByIso2(iso)!), when);
+
+describe("Country onboarding summary", () => {
+  it("has a concise non-numeric brief for every published profile without changing scores", () => {
+    const countries = pageCountries();
+    expect(countries).toHaveLength(214);
+    for (const country of countries) {
+      const view = buildCountryView(country);
+      const before = JSON.stringify(view.riskV3);
+      const { context, checks, sources, restriction } = countryBrief(view, when);
+      expect(JSON.stringify(view.riskV3)).toBe(before);
+      expect(context).toContain(country.name);
+      expect(checks.length).toBeGreaterThan(30);
+      expect((context + " " + checks).split(/\s+/).length).toBeLessThan(100);
+      expect([context, checks, restriction].join(" ")).not.toMatch(/undefined|\bnull\b|\bNaN\b|\/\s*10|risk score|no sanctions/i);
+      expect(sources.every(s => s.url.startsWith("https://"))).toBe(true);
+    }
+  });
+  it("distinguishes monitoring, case warnings, and restrictions", () => {
+    const ng = summary("NG");
+    expect(ng.context).toMatch(/24 Oct 2025.*warned.*CBEX/);
+    expect(ng.context).not.toMatch(/fined/i);
+    expect(ng.restriction).toContain("separately");
+    const ru = summary("RU");
+    expect(ru.context).toMatch(/suspended.*29 Jan 2026.*Dec 2019/);
+    expect(ru.sources.some(s => s.url.endsWith("/Russian-Federation.html"))).toBe(true);
+    expect(ru.restriction).toContain("US, UK and EU");
+    expect(ru.checks).toContain("payment route");
+    expect(summary("SZ").context).toContain("Aug 2022");
+    expect(summary("KP").context).toContain("countermeasures");
+    expect(summary("LY").context).toContain("don’t have a dated assessment");
+  });
+  it("does not infer an end date or clearance from missing evidence", () => {
+    for (const [country, decision] of Object.entries({ BI: "2197", CD: "2731", GN: "2317", NE: "2277", SD: "2261" })) {
+      const brief = summary(country);
+      expect(brief.verify).toBe(true);
+      expect(brief.restriction).toContain("2026/" + decision);
+      expect(brief.sources.some(s => s.url.endsWith("/" + decision + "/oj/eng"))).toBe(true);
+    }
+    const burundi = getCountryByIso2("BI")!;
+    expect(buildCountryHubView(burundi).sanctionsCoverageComplete).toBe(false);
+    expect(buildCountryHubView(burundi).riskV3.score).toBe(buildCountryView(burundi).riskV3.score);
+    expect(summary("CD").context).toContain("not yet in force");
+    expect(summary("IQ").context).toContain("not yet in force");
+    const view = buildCountryView(getCountryByIso2("NG")!);
+    view.riskV3.overlays.sanctions.coverageComplete = false;
+    expect(countryBrief(view, when).restriction).toContain("incomplete");
+  });
+});

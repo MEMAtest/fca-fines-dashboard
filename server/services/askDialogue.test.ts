@@ -96,9 +96,9 @@ it("supports replacing, adding, clearing and rescoping", () => {
 });
 it("handles requests for evidence separately from new filters", () => {
   const { params } = dialogue("Deutsche Bank fines");
-  expect(ask("Why were they fined?", params).focus).toBe(
-    "ask-analysis",
-  );
+  // These ask something, so they get a sentence rather than a jump down the page.
+  expect(new URLSearchParams(ask("Why were they fined?", params).next).get("want")).toBe("why");
+  expect(new URLSearchParams(ask("What was the biggest one", params).next).get("want")).toBe("largest");
   expect(ask("Show sources", params).focus).toBe("ask-records");
   expect(ask("Who owns it?", params).focus).toBe("ask-ownership");
   expect(ask("Who owns it?").focus).toBeUndefined();

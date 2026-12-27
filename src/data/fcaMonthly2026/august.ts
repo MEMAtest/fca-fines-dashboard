@@ -79,7 +79,7 @@ September brought five more fines, including a Tribunal-directed penalty on Robi
 
 ## About the Data
 
-Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), checked on 6 November 2026, and each penalty was matched to its Final Notice. The monthly total was calculated twice from independent queries, and both gave 1,113,400 pounds. Amounts not in the table, such as undiscounted penalties and revenue estimates, are quoted from the notices and are not fines.
+Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), and each penalty was matched to its Final Notice. The monthly total was calculated twice from independent queries, and both gave 1,113,400 pounds. Amounts not in the table, such as undiscounted penalties and revenue estimates, are quoted from the notices and are not fines.
   `,
   category: "FCA Fines 2026",
   readTime: "8 min read",

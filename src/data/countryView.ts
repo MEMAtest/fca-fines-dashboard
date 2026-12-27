@@ -7,6 +7,7 @@
  * drift apart as later stages add fields.
  */
 
+import { reviewRoute } from "./countrySanctionsReview.js";
 import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
 import { flagEmoji, COUNTRIES, type Country } from "./countries.js";
 import {
@@ -498,12 +499,25 @@ export function countrySanctionsPresentation(
 }
 
 export function buildCountryView(country: Country): CountryView {
+  return assembleCountryView(country, false);
+}
+
+// Preserve the approved scoring snapshot. The reader-facing report also checks
+// whether the dated legal evidence supports a current sanctions statement.
+export function buildCountryHubView(country: Country): CountryView {
+  return assembleCountryView(country, true);
+}
+
+function assembleCountryView(country: Country, checkInstruments: boolean): CountryView {
   const fatf = getFatfStatus(country.iso2);
   const history = FATF_RECENT_CHANGES.filter((c) => c.iso2 === country.iso2);
   const enforcement = getCountryEnforcementSummary(country.iso2);
   const riskV2 = computeCountryRiskV2(country.iso2);
   const riskV3 = computeCountryRiskCurrent(country.iso2);
-  const { sanctionsCoverageComplete, sanctions, sanctionsTier } = countrySanctionsPresentation(country.iso2, riskV3);
+  const verify = checkInstruments && reviewRoute(riskV3.overlays.sanctions, new Date()).route.startsWith("verify-");
+  const { sanctionsCoverageComplete, sanctions, sanctionsTier } = countrySanctionsPresentation(
+    country.iso2, verify ? { sanctionsCoverageComplete: false } : riskV3,
+  );
 
   const statusHeading = fatf ? fatfLabel(fatf.listing) : "Not currently listed";
   const statusDetail = fatf

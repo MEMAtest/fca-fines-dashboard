@@ -1,0 +1,12 @@
+# Fraud and cybercrime evidence · 27 December 2026
+
+Baseline 01e79994. Of 153 gaps, 71 now have a source; 82 remain unavailable. This is a measure of evidence availability, not a crime rate. 132/214 profiles now have fraud context, 64 have all eight topics. No change to the rated crime exposure index, v3.2 scores, minimums, approval dates or customer decisions.
+
+- World Bank [Global Findex 2025](https://www.worldbank.org/en/publication/globalfindex/download-data), [CC BY 4.0](https://datacatalog.worldbank.org/search/dataset/0039935/global-financial-inclusion-global-findex-database). RegActions selected 2024 national all/all rows, excluded aggregates, and rounded proportions for age 15+ to one decimal percentage point. con21 and con22 cover requests and resulting transfers; fin13e covers PIN/password requests. Not verified losses, origin of fraud, or prevalence among recipients. 75 matched economies, 60 newly covered, including 33 in Africa.
+- [Eurostat CRIM_OFF_CAT](https://doi.org/10.2908/CRIM_OFF_CAT), accessed 27 December 2026. Additional national police series: AL, BA, ME, MK, RS. Selected by RegActions under the [candidate-country provision](https://ec.europa.eu/eurostat/help/copyright-notice); no Kosovo or UK regional data. Confirm status and terms on future updates. Eurostat is not responsible for this presentation.
+- [FBI IC3 2025](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), pp. 24 and 28. JP complainant location and HK wire destination now visible in the factor as well as three new US territory complaint counts. Do not infer offender location or combine these categories.
+- [Crime Cases Recorded, Annual](https://data.gov.sg/datasets/d_ca0b908cf06a267ca06acbd5feb4465c/view), SingStat, Singapore Police Force, accessed 27 December 2026 under [Singapore Open Data Licence v1.0](https://data.gov.sg/open-data-licence). Scams are a subset, not an additional count.
+
+Snapshot SHA-256 f727ad094ddc4edd66f8710aef8f9b21cb5387667dcf8fc043d978f5a73215e0. The 35 endpoints include the Findex glossary and Singapore. All comparable values matched in a mixed-time comparison; this is not scheduled acceptance. The first scheduled run failed on Australia. Jersey returned HTTP 503 on later local collections. Do not treat a missing response as a fresh observation. The monitoring job must still fail on incomplete capture.
+
+No commercial reuse of restricted UN tables or new third-party index rights is assumed.

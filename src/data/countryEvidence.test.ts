@@ -4,7 +4,10 @@ import data from "./countryEvidenceSnapshot.json" with { type: "json" };
 import { COUNTRIES } from "./countries.js";
 import { policeReport } from "./financialCrimeFacts.js";
 it("keeps geographically restricted rows out and treats missing data differently from zero", () => {
-  expect(Object.keys(data.offences)).toHaveLength(31);
+  expect(Object.keys(data.offences)).toHaveLength(36);
+  expect(policeReport("AL")?.citation.finding).toContain("Fraud: 802 (949 in 2023)");
+  expect(policeReport("ME")?.citation.finding).toContain("Fraud: 161.");
+  expect(policeReport("SG")?.citation.finding).toContain("41,974 scam and cybercrime cases in 2025, including 37,308 scams");
   for (const iso of ["GB","UKM","XK","UKC-L","EL","US"]) expect(policeReport(iso)).toBeNull();
   expect(policeReport("GR")?.citation.finding).toContain("Fraud: 9,047");
   expect(policeReport("CY")?.citation.finding).toContain("group: 0 (0 in 2023)");

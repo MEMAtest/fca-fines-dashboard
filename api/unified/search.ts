@@ -52,6 +52,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   setDeveloperApiCache(res, access);
 
   try {
+    if (req.query.askWarm === "1") {
+      // Someone is about to ask: get the names ready while they type.
+      const { askNameIndex } = await import("../../server/services/askNameIndex.js");
+      const { fineWordingReady } = await import("../../server/services/fineWordingIndex.js");
+      await Promise.all([askNameIndex((text, params) => sql.unsafe(text, params)), fineWordingReady((text, params) => sql.unsafe(text, params))]);
+      return res.status(200).json({ ready: true });
+    }
     if (req.query.ask !== undefined) {
       if (Object.values(req.query).some(value => typeof value !== "string")) return res.status(400).json({error:"Invalid question"});
       const { askQuery } = await import("../../server/services/ask.js");
@@ -63,7 +70,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const { understand } = await import("../../src/data/askUnderstanding.js");
         return res.status(200).json(understand(asked.ask, new URLSearchParams(asked.askRead), names));
       }
-      const request = askQuery(asked, names);
+      const { fineWordingReady } = await import("../../server/services/fineWordingIndex.js");
+      const request = askQuery(asked, names, await fineWordingReady((text, params) => sql.unsafe(text, params)));
       if (!request) return res.status(400).json({error:"Please narrow the question."});
       if(request.controls) {
         const [index]=await sql.unsafe("SELECT complete FROM public.enforcement_control_summary_index_state_versions WHERE scope_key='public' AND taxonomy_version=$1",[CONTROL_TAXONOMY_VERSION]);

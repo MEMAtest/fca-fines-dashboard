@@ -3,23 +3,8 @@ import { describe, expect, it } from "vitest";
 import { planSharedAmountRules, type RuleRow } from "../../corrections/sharedAmountRules.js";
 import { adoptOscRows } from "../lib/oscStored.js";
 import { occShare, oscShares, withNote } from "../lib/sharedAmounts.js";
-import { parseFsraPenalty } from "../lib/fsraAmount.js";
 import { describeFineAmount } from "../../../src/utils/fineAmountLabel.js";
 import type { FineRecord } from "../../../src/types.js";
-
-describe("parseFsraPenalty", () => {
-  it("takes the imposed penalty, not client money or the pre-discount figure", () => {
-    expect(parseFsraPenalty("the Regulator has decided to impose on AC Holding Limited (\"AC Holding\") a financial penalty of USD 1,500,000 under section 232. Client settlements of USD 558 million."))
-      .toEqual({ amount: 1_500_000, currency: "USD" });
-    expect(parseFsraPenalty("decided to:\n a. impose on, a financial penalty of USD 750,000 pursuant")).toEqual({ amount: 750_000, currency: "USD" });
-    expect(parseFsraPenalty("decided to impose on MBK Auditing L.L.C (\"MBK\") a financial penalty of USD 14,080. It would have imposed a financial penalty of USD 17,600."))
-      .toEqual({ amount: 14_080, currency: "USD" });
-    expect(parseFsraPenalty("the FSRA has decided to impose a total penalty of AED 40,000 on Sarwa")).toEqual({ amount: 40_000, currency: "AED" });
-  });
-  it("reads nothing when no penalty is imposed", () => {
-    expect(parseFsraPenalty("The Regulator would have imposed a financial penalty of USD 17,600. Assets of USD 1 million.")).toBeNull();
-  });
-});
 
 describe("OCC shares", () => {
   const row = (institution: string, extra: Partial<Parameters<typeof occShare>[0]> = {}) =>

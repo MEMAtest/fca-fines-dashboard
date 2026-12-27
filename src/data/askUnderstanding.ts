@@ -140,8 +140,8 @@ const SUBJECT_AFTER = new Set("been be fined fine fines penalties penalty get go
 function wantFrom(typed: string): Want {
   const text = typed.replace(/\bwho(?:'s|s)\b/g, "who has");
   if (/\b(?:which|what|who|top|biggest|worst|list(?: of)?|name)\b.*\b(?:firms?|compan(?:y|ies)|banks?|insurers?|lenders?|brokers?|businesses|offenders?|people|individuals?)\b.*\b(?:most|biggest|largest|highest|worst|fined|penalised|sanctioned|hit|paid)\b/.test(text) || /\bwho (?:(?:has|have|had) (?:been )?|(?:was|were|got|gets) |paid |pays )(?:the )?(?:fined|most|biggest|largest|highest|hit|penalised)/.test(text) || /\b(?:most|heaviest|worst)[- ](?:fined|penalised)\b|\bworst offenders?\b|\btop \d* ?(?:firms|companies|banks)\b/.test(text)) return "firms";
-  if (/\bwhy\b|\bwhat (?:was|were|is|has|have) .+ (?:fined|penalised|sanctioned|punished) for\b|\breasons?\b|\bwhat did .+ do\b|\bwhat went wrong\b|\bdo wrong\b/.test(text)) return "why";
-  if (/\b(?:biggest|largest|highest|record|heaviest|greatest)\b.*\b(?:fines?|penalt(?:y|ies)|settlements?|amounts?|one)\b|\bbiggest\b|\blargest\b/.test(text)) return "largest";
+  if (/\bwhy\b|^what for$|\bwhat (?:was|were|is|has|have) .+ (?:fined|penalised|sanctioned|punished) for\b|\breasons?\b|\bwhat did .+ do\b|\bwhat went wrong\b|\bdo wrong\b/.test(text)) return "why";
+  if (/\b(?:biggest|largest|highest|record|heaviest|greatest)\b.*\b(?:fines?|penalt(?:y|ies)|settlements?|amounts?|one)\b|\bbiggest\b|\blargest\b|^what (?:was|is) the highest$/.test(text)) return "largest";
   if (/\b(?:latest|last|most recent|newest|recent|recently|lately)\b/.test(text)) return "latest";
   if (/^(?:so |and )?when\b|\bwhat (?:date|year|day)\b|\bwhich year\b/.test(text)) return "when";
   if (/^(?:so |and |but )?(?:has|have|had|was|were|did|is|are|does|do)\b|\bany (?:fines?|penalt|enforcement|actions?)|\bever been\b/.test(text)) return "whether";

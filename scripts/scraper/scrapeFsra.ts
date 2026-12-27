@@ -8,8 +8,8 @@ import {
   normalizeWhitespace,
   legacyParseLargestAmountFromText,
   parseMonthNameDate,
+  parseScaledAmount,
 } from './lib/euFineHelpers.js';
-import { parseFsraPenalty } from './lib/fsraAmount.js';
 import { runScraper } from './lib/runScraper.js';
 
 const FSRA_URL =
@@ -55,27 +55,37 @@ export function parseFsraHtml(html: string): FsraRow[] {
   return rows;
 }
 
-async function enrichFsraAmount(row: FsraRow) {
-  const none = { penalty: null, legacy: null, reviewReason: null };
+/**
+ * The penalty the notice decides on. Notices also state client losses, figures
+ * before the settlement discount and earlier decisions, so the largest number
+ * in the text is usually not the penalty.
+ */
+export function parseFsraPenalty(text: string): { amount: number | null; currency: 'USD' | 'AED' } {
+  const match = normalizeWhitespace(text).match(
+    /(?:decided to|determined that it is proportionate and appropriate to)\b.{0,300}?penalty of (USD|US\$|\$|AED)\s?(\d[\d,]*(?:\.\d+)?)(?:\s*(million)\b)?/i,
+  );
+  if (!match) return { amount: null, currency: 'USD' };
+  return { amount: parseScaledAmount(match[2], match[3]), currency: match[1].toUpperCase() === 'AED' ? 'AED' : 'USD' };
+}
+
+async function enrichFsraAmount(row: FsraRow): Promise<{ amount: number | null; currency: 'USD' | 'AED'; legacy: number | null }> {
   if (!row.noticeUrl || !/penalty/i.test(row.title)) {
-    return none;
+    return { amount: null, currency: 'USD', legacy: null };
   }
 
   try {
     const pdfText = await extractPdfTextFromUrl(row.noticeUrl);
-    const penalty = parseFsraPenalty(pdfText);
+    const options = {
+      currency: 'USD',
+      symbols: ['US$', '$'],
+      keywords: ['financial penalty', 'penalty', 'fine'],
+    };
     return {
-      penalty,
-      // The stored content hash was computed from the old "largest figure" reading.
-      legacy: legacyParseLargestAmountFromText(pdfText, {
-        currency: 'USD',
-        symbols: ['US$', '$'],
-        keywords: ['financial penalty', 'penalty', 'fine'],
-      }),
-      reviewReason: penalty ? null : 'FSRA notice has no readable "impose a penalty of" sentence.',
+      ...parseFsraPenalty(pdfText),
+      legacy: legacyParseLargestAmountFromText(pdfText, options),
     };
   } catch {
-    return none;
+    return { amount: null, currency: 'USD', legacy: null };
   }
 }
 
@@ -83,7 +93,7 @@ export async function buildFsraRecords(rows: FsraRow[]) {
   const records = [];
 
   for (const row of rows) {
-    const { penalty, legacy, reviewReason } = await enrichFsraAmount(row);
+    const { amount, currency, legacy } = await enrichFsraAmount(row);
 
     records.push(
       buildEuFineRecord({
@@ -93,12 +103,10 @@ export async function buildFsraRecords(rows: FsraRow[]) {
         countryName: 'United Arab Emirates',
         firmIndividual: row.firmIndividual,
         firmCategory: row.category || 'Firm or Individual',
-        amount: penalty?.amount ?? null,
+        amount,
         legacyAmountIdentity: legacy,
-        // An AED notice changes the currency; matchStoredByNotice keeps it on the stored row.
-        currency: penalty?.currency ?? 'USD',
-        amountReviewReason: reviewReason,
-        amountReviewEvidenceUrl: reviewReason ? row.noticeUrl : null,
+        currency,
+        identityCurrency: 'USD',
         dateIssued: row.dateIssued,
         breachType: row.title,
         breachCategories: categorizeFsraTitle(row.title),
@@ -146,7 +154,6 @@ export async function main() {
     name: '🇦🇪 ADGM FSRA Regulatory Actions Scraper',
     liveLoader: loadFsraLiveRecords,
     testLoader: loadFsraLiveRecords,
-    matchStoredByNotice: true,
   });
 }
 
