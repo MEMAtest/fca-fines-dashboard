@@ -1,18 +1,12 @@
-/* Answers-first country report: name, legal answers, score, then guidance in the open. */
+/* Country summary and disclosure controls. */
 .cx-title { display: flex; align-items: center; gap: 0.9rem; }
 .cx-title .cx-ident__sub { margin-bottom: 0; }
-.cx-ws__main > .cx-keyans--first { margin-top: 0; }
-.cx-keyans--first .cx-card__eyebrow { color: #64748b; margin-bottom: 0.35rem; }
-.cx-keyans--first .cx-keyans__big { font-size: 1.12rem; }
-.cx-hero.cx-hero--score { display: block; }
 .cx-open { min-width: 0; }
 .cx-open__title { margin: 0.6rem 0 0.75rem; font-family: var(--ra-font-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.25; color: var(--ra-ink, #0f172a); }
 @media (max-width: 640px) {
   .cx-title { padding-top: 0.9rem; }
   .cx-title .cx-ident__flag { font-size: 2rem; }
   .cx-title .cx-ident__name { font-size: 1.6rem; }
-  /* The advice sentence is the answer; keep it readable on a phone too. */
-  .cx-keyans--first .cx-keyans__col--wide:last-child .cx-keyans__sub { display: block; }
   .cx-ws__rail > .cx-card, .cx-ws__rail > .page-watch { flex-basis: 100%; }
 }
 
@@ -30,4 +24,54 @@
   .cx-open .cx-impact__rows { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .cx-open .cx-impact__rows > li { grid-column: span 2; }
   .cx-open .cx-impact__rows > li:nth-child(n + 4) { grid-column: span 3; }
+}
+
+.cb-page { max-width: 1200px; }
+.cb-page .cx-fold { margin-top: 0; min-width: 0; }
+.cb-page .cx-fold__body { grid-template-columns: minmax(0, 1fr); }
+.cb-page .cx-fold__summary { display: flex; justify-content: space-between; border-radius: .75rem; font-size: .93rem; padding: .95rem 1rem; }
+.cb-page .cx-fold__summary::after { content: "+"; font: 500 1.25rem/1 system-ui; }
+.cb-page details[open] > .cx-fold__summary::after { content: "−"; }
+.cb-page .cx-ws__rail { min-width: 0; }
+.cb-page .cx-ws__rail > details { width: 100%; }
+.cb-page .cb-register { order: 1; margin-top: .8rem; }
+.cb-page .cx-title { padding-block: .55rem; }
+.cb-page .cx-title > div { min-width: 0; overflow-wrap: anywhere; }
+.cb-page .cx-title__watch { flex-shrink: 0; }
+.cb-page .cb-brief { padding: clamp(1rem, 2vw, 1.55rem); border-top: 3px solid #098067; }
+.cb-brief h2, .cb-heading h2 { margin: 0; color: #102c36; font: 600 1.32rem/1.23 var(--ra-font-serif, Georgia, serif); }
+.cb-brief p, .cb-body > p { font-size: 1rem; line-height: 1.55; color: #304552; margin: .8rem 0; max-width: 78ch; }
+.cb-brief strong { color: #0b3440; }
+.cb-check { display: flex; gap: .6rem; color: #354d54; background: #eff8f5; padding: .8rem; border-radius: .65rem; font-size: .9rem; line-height: 1.45; }
+.cb-check svg { flex: none; margin-top: 2px; }
+.cb-check[data-priority=true] { background: #fff6e6; color: #754400; }
+.cb-check[data-priority=true] strong { color: inherit; }
+.cb-links, .cb-sources, .cb-heading { display: flex; align-items: center; justify-content: space-between; gap: .45rem .9rem; }
+.cb-links, .cb-sources { flex-wrap: wrap; color: #475569; font-size: .83rem; }
+.cb-links { margin-top: .9rem; }
+.cb-links .cx-btn { background: #08604e; border-color: #08604e; color: white; min-height: 44px; padding-inline: 1rem; font-size: .92rem; }
+.cb-links .cx-btn:hover { background: #094437; }
+.cb-sources { justify-content: start; gap: .15rem 1rem; }
+.cb-sources a { display: inline-flex; align-items: center; gap: .2rem; min-height: 32px; color: #096452; text-underline-offset: 3px; }
+.cb-rating { margin: auto; width: min(94vw, 650px); max-height: 88dvh; padding: 0; color: #102c36; border: 0; border-radius: 1rem; overscroll-behavior: contain; }
+.cb-rating::backdrop { background: rgb(10 34 44 / .58); }
+body:has(.cb-rating[open]) { overflow: hidden; }
+.cb-heading { padding: .75rem 1rem; position: sticky; top: 0; background: white; border-bottom: 1px solid #d8e5e2; z-index: 1; }
+.cb-heading button { min-width: 44px; min-height: 44px; justify-content: center; }
+.cb-number { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.cb-body { padding: 1rem; }
+.cb-body > p { font-size: .91rem; margin: .55rem 0; }
+.cb-body .cx-meth__calc, .cb-body .cx-card__link { font-size: .86rem; }
+.cb-body .cx-meth__calc thead th { font-size: .7rem; color: #425969; }
+.cb-body .cx-howscore__calc { overflow-x: auto; }
+.cb-body .cx-meth__calc :is(th,td) { padding-block: .55rem; }
+@media (max-width: 640px) {
+  .cb-page { padding-inline: .85rem; }
+  .cb-brief p { font-size: .96rem; line-height: 1.45; }
+  .cb-links span { font-size: .77rem; }
+}
+@media print {
+  .cb-rating { display: block; position: static; width: 100%; max-height: none; overflow: visible; }
+  .cb-links button, .cb-heading button { display: none; }
+  .cb-heading { position: static; }
 }

@@ -270,20 +270,24 @@ export function buildCountryRiskContext(iso2: string): CountryRiskContextCountry
   const police = recorded?.citation;
   const fraud = contextForFactor(code, "fraud-cybercrime");
   const usePolice = fraud.availability === "unavailable" && recorded?.includesFraudOrCyber;
+  const additional = facts["fraud-cybercrime"] ?? [];
+  // A source can inform a reader without supporting an exposure rating.
+  const primary = fraud.availability === "available" ? undefined :
+    usePolice ? police : additional.find(item => item.id === "ic3" || item.id === "findex");
   return {
     schemaVersion: COUNTRY_RISK_CONTEXT_SCHEMA_VERSION,
     asOf: COUNTRY_RISK_CONTEXT_AS_OF,
     country: { iso2: country.iso2, iso3: country.iso3, name: country.name, region: country.region, subregion: country.subregion },
-    publications: [...regulatoryEvidence(code), ...(police && !usePolice ? [police] : []), ...(facts["fraud-cybercrime"]??[])],
+    publications: [...regulatoryEvidence(code), ...(police && !usePolice ? [police] : []), ...additional.filter(item => item !== primary)],
     factors: FACTORS.map((factor):CountryRiskContextEvidence => {
-      if(factor==="fraud-cybercrime" && !usePolice) return fraud;
-      const item=factor==="fraud-cybercrime" ? police : facts[factor]?.[0];
+      if(factor==="fraud-cybercrime" && !primary) return fraud;
+      const item=factor==="fraud-cybercrime" ? primary : facts[factor]?.[0];
       if(!item || !item.date) return contextForFactor(code,factor);
       return {
         factor,label:item.title,availability:"available",scored:false,
         value:{kind:"categorical",label:item.finding,raw:item.finding,direction:"descriptive"},
         source:{provider:item.provider,url:item.url,effectiveAt:item.date,retrievedAt:item.checked,
-          licence:item.id==="panamaFraud"?"CC BY":item.id==="estat"?"Eurostat reuse policy · attribution required":item.id==="eoir"?"OECD data terms · attribution required":null},
+          licence:item.id==="singapore"?"Singapore Open Data Licence v1.0":item.id==="findex"?"CC BY 4.0":item.id==="panamaFraud"?"CC BY":item.id==="estat"?"Eurostat reuse policy · attribution required":item.id==="eoir"?"OECD data terms · attribution required":null},
         sourceCandidates:[...SOURCE_CANDIDATES[factor].filter(c=>c.url!==item.url),
           {provider:item.provider,url:item.url,licence:null,purpose:item.title,reviewStatus:"checked-in-snapshot"}],
         interpretation:item.title,limitation:item.limitation,

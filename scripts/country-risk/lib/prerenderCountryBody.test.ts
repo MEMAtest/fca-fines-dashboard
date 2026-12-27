@@ -159,6 +159,15 @@ describe("prerender country body: crawler-visible narrative prose", () => {
     }
   });
 
+  it("leads with the onboarding brief and keeps scores behind disclosure without JS", () => {
+    const html = renderCountryFatfBody(buildCountryView(getCountryByIso2("NG")!));
+    const [lead, rating] = html.split("<details><summary>View risk rating</summary>");
+    expect(lead).toContain("24 Oct 2025");
+    expect(lead).toContain("CBEX");
+    expect(lead).not.toMatch(/\d\s*\/\s*10/);
+    expect(rating.split("</details>")[0]).toMatch(/7\.0\s*\/\s*10/);
+  });
+
   it("uses the v3 sanctions overlay tier in no-JS country copy", () => {
     const country = getCountryByIso2("VE")!;
     const html = renderCountryFatfBody(buildCountryView(country));
