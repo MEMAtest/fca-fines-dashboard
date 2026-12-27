@@ -350,8 +350,8 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     p = { ...p, allActions: noun };
     p.byValue = /\b(?:how much|value|amount|largest|biggest|highest|heaviest|total|most expensive|cost|paid|pay|sum|worth)\b/.test(lower);
     const continues = CONTINUES.test(lower);
-    // A bare name after "FINRA fines for record keeping" narrows that answer.
-    const narrows = !!p.firm && !saidMoney && lower.split(" ").length <= 5;
+    // A bare name after "FINRA fines for record keeping" narrows that answer; "is Revolut safe" is a new question.
+    const narrows = !!p.firm && !saidMoney && lower.split(" ").length <= 5 && !/^(?:is|are|can|should)\b(?!.*\b(?:there|list|included)\b)/.test(lower);
     const merge = !alone && (continues || narrows || (!p.firm && !/\b(?:fines|penalties|enforcement actions?)\b.*\b(?:by|from|in|for|against)\b/.test(lower) && (!saidMoney || !subject || lower.split(" ").length <= 3)));
     let next = wanted;
     if (merge) {

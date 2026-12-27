@@ -814,6 +814,7 @@
 {"turns":[{"q":"FCA fines 2023","want":{"codes":["FCA"],"years":[2023,2023]}},{"q":"a couple of years earlier","want":{"codes":["FCA"],"years":[2021,2022]}}]},
 {"turns":[{"q":"Barclays fines","want":{"firm":"barclays"}},{"q":"what about their CEO?","want":{"cannot":true}}]},
 {"turns":[{"q":"Barclays fines","want":{"firm":"barclays"}},{"q":"any for their directors?","want":{"cannot":true}}]},
+{"turns":[{"q":"FCA fines over £250,000","want":{"codes":["FCA"],"min":250000}},{"q":"is revolut safe","want":{"firm":"revolut"}}]},
 {"turns":[{"q":"monzo","want":{"firm":"monzo"}}]},
 {"turns":[{"q":"Has Starling ever been fined?","want":{"firm":"starling"}}]},
 {"turns":[{"q":"how much has barclays paid in fines altogether","want":{"firm":"barclays"}}]},
