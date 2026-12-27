@@ -40,7 +40,7 @@ export function activityColumns(data: UnifiedActivityResponse, measure: Measure)
       label: month && spansYears && (month === 1 || index === 0) ? `${short} ${String(year).slice(2)}` : short,
       name: month ? `${MONTHS[month - 1]} ${year}` : key,
       values: Object.fromEntries(rows.map((row) => [row.group, row[measure]])),
-      detail: measure === "amount" ? formatWorkspaceActionCount(count) : `${formatWorkspaceAmount(amount)} in fines`,
+      detail: measure === "amount" ? formatWorkspaceActionCount(count) : amount > 0 ? `${formatWorkspaceAmount(amount)} in fines` : undefined,
       partial: index === keys.length - 1 && !isPeriodFinished(key, to),
     };
   });

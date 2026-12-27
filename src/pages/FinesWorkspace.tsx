@@ -569,6 +569,12 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             <button type="button" className="workspace-button" onClick={() => { setYear(0); setCountry("All"); setRegulator("All"); setTheme("All"); setSector("All"); setOutcome("All"); setQuery(""); searchInputRef.current?.focus(); }}>Clear all filters</button>
           </div>
         ) : (<>
+        {countOnly && !noMatch && (
+          <section className="workspace-card fines-count-only" aria-label="Key figures">
+            <h2>{formatWorkspaceActionCount(metricCount)}</h2>
+            <p>Fine amounts are not available for these actions. Figures show the number of actions, not their value.</p>
+          </section>
+        )}
         {compareMode && (
           <div className="workspace-selection-tray">
             <div className="workspace-selection-tray__chips">
@@ -640,7 +646,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
           />
         ) : (
           <FinesAnalytics
-            scope={scopePeriod}
+            scope={scopePeriod} countOnly={countOnly} recent={recent} actionsPath={`/fines/actions?${actionsQuery.toString()}`}
             figures={{
               total: metricTotal, count: metricCount, median: fineLabel(metricMedian, metricCount), largest: metricLargest, largestFirm: metricLargestFirm,
               firms: metricAffectedFirms, p75: decisionAnalytics.p75, concentration: decisionAnalytics.concentration,

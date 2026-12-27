@@ -34,6 +34,7 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
   // Many regulators publish no amounts, so an amount chart would be empty for them.
   const measure = picked ?? (totals && totals.priced === 0 ? "count" : "amount");
   const nothing = totals?.count === 0;
+  const priced = Boolean(totals?.priced);
 
   return (
     <>
@@ -44,14 +45,14 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
             <p>Showing <b>{periodWords(data, years)}</b>.{" "}
               {years.length === 0 && <>On record in full: {allTime.total > 0 ? `${formatWorkspaceAmount(allTime.total)} from ` : ""}{formatWorkspaceActionCount(allTime.count)}. <Link className="px-link" to={`/fines/analytics${suffix}`}>See every year</Link></>}
             </p>
-            {totals && totals.priced > 0 && <MeasureSwitch measure={measure} onChange={setPicked} />}
+            {priced && <MeasureSwitch measure={measure} onChange={setPicked} />}
           </div>
           <div className="px-grid">
             <MonthlyPanel className="px-8" data={data} measure={measure} years={years} onSelect={onPeriod} />
             <SectorPanel className="px-4" data={data} measure={measure} onSelect={onSector} />
-            <BreachPanel className="px-4" data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} />
-            <LargestActions className="px-5" records={data.largestActions.map((record) => transformUnifiedRecord(record, "GBP")).filter(hasFineAmount)} />
-            <Panel className="px-3 fines-further" tone="mint" icon={ListFilter} title="Go further">
+            <BreachPanel className={priced ? "px-4" : "px-8"} data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} />
+            {priced && <LargestActions className="px-5" records={data.largestActions.map((record) => transformUnifiedRecord(record, "GBP")).filter(hasFineAmount)} />}
+            <Panel className={`${priced ? "px-3" : "px-4"} fines-further`} tone="mint" icon={ListFilter} title="Go further">
               {[
                 { to: `/fines/actions${suffix}`, icon: ListFilter, title: "Read the cases", about: "Every action that matches your filters" },
                 { to: `/fines/analytics${suffix}`, icon: ChartLine, title: "See the long view", about: "Every year, regulator and firm" },

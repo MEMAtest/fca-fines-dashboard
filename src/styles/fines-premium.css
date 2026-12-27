@@ -99,3 +99,6 @@
 .px-page .workspace-comparison-cards button { border-color: var(--px-line); border-radius: 11px; background: var(--ra-canvas); }
 .px-page .workspace-tag, .px-page .workspace-selection-tray__chips > button { background: var(--px-tile); }
 .jurisdiction-report.px-page .workspace-kpi em { color: var(--ra-ink); }
+.fines-count-only { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.fines-count-only h2 { margin: 0; font-size: 1.35rem; }
+.fines-count-only p { margin: 0; color: var(--ra-text-secondary); }
