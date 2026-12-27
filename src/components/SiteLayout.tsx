@@ -6,6 +6,7 @@ import { EvidenceModalProvider } from "./EvidenceModalProvider.js";
 import { PrintBrand, PrintSources } from "./PrintBrand.js";
 import { ScrollToTop } from "./ScrollToTop.js";
 import { canonicalizeAnalyticsPath } from "../utils/analyticsPath.js";
+import { startSiteActionTracking } from "../utils/siteActions.js";
 
 function PageviewTracker() {
   const location = useLocation();
@@ -19,6 +20,8 @@ function PageviewTracker() {
       keepalive: true,
     }).catch(() => {});
   }, [location.pathname]);
+
+  useEffect(() => (import.meta.env.PROD ? startSiteActionTracking() : undefined), []);
 
   return null;
 }

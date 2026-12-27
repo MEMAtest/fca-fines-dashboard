@@ -1,6 +1,6 @@
 import { LIVE_REGULATOR_NAV_ITEMS } from "../../src/data/regulatorCoverage.js";
 import { getSqlClient, type SqlClient } from "../db.js";
-import { loadProductFunnelSummary } from "./productFunnel.js";
+import { loadProductFunnelSummary, loadSiteActivity } from "./productFunnel.js";
 
 export type OpsStatus = "healthy" | "warning" | "critical";
 
@@ -132,6 +132,7 @@ export async function loadOpsSummary(sql: SqlClient = getSqlClient()) {
     FROM public.board_pack_leads
   `);
   const funnel = await loadProductFunnelSummary(sql, 30);
+  const activity = await loadSiteActivity(sql, 30);
 
   const inputs: OpsHealthInputs = {
     sources: {
@@ -185,7 +186,7 @@ export async function loadOpsSummary(sql: SqlClient = getSqlClient()) {
       scrapers: { status: health.sections.scrapers, metrics: inputs.scrapers, regulators: allScrapers },
       monitors: { status: health.sections.monitors, metrics: Object.fromEntries(Object.entries(monitorCounts || {}).map(([key, value]) => [key, numberValue(value)])) },
       boardPack: { status: health.sections.boardPack, metrics: Object.fromEntries(Object.entries(boardPackCounts || {}).map(([key, value]) => [key, numberValue(value)])) },
-      funnel: { status: "healthy" as const, ...funnel },
+      funnel: { status: "healthy" as const, ...funnel, ...activity },
     },
     configuration: {
       sourceCron: Boolean(process.env.CRON_SECRET?.trim()),

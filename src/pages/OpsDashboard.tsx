@@ -1,3 +1,4 @@
+import { OpsSiteActivity, type SiteAction, type SiteDownload } from "../components/OpsSiteActivity.js";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Activity,
@@ -45,7 +46,7 @@ interface OpsSummary {
     };
     monitors: { status: OpsStatus; metrics: NumericMap };
     boardPack: { status: OpsStatus; metrics: NumericMap };
-    funnel: { status: OpsStatus; days: number; events: Array<{ event_name: string; event_count: number }> };
+    funnel: { status: OpsStatus; days: number; events: Array<{ event_name: string; event_count: number }>; downloads?: SiteDownload[]; actions?: SiteAction[] };
   };
   configuration: Record<string, boolean>;
 }
@@ -223,6 +224,8 @@ export function OpsDashboard() {
       <article className="ops-panel"><header><div><span>Privacy-safe measurement</span><h2>Product funnel, last {summary.sections.funnel.days} days</h2></div><BarChart3/></header>{summary.sections.funnel.events.length ? <div className="ops-funnel">{summary.sections.funnel.events.map((event) => <div key={event.event_name}><span>{event.event_name.replaceAll("_", " ")}</span><strong>{Number(event.event_count).toLocaleString("en-GB")}</strong></div>)}</div> : <div className="ops-empty"><Activity/>Measurement is active and collecting its first events.</div>}</article>
       <article className="ops-panel"><header><div><span>Runtime readiness</span><h2>Required configuration</h2></div><ShieldCheck/></header><div className="ops-config">{Object.entries(summary.configuration).map(([key, ready]) => <div key={key} className={ready ? "is-ready" : "is-missing"}>{ready ? <CheckCircle2/> : <AlertTriangle/>}<span>{key.replace(/([A-Z])/g, " $1")}</span><strong>{ready ? "Ready" : "Missing"}</strong></div>)}</div></article>
     </section>
+
+    <OpsSiteActivity days={summary.sections.funnel.days} downloads={summary.sections.funnel.downloads} actions={summary.sections.funnel.actions} />
 
     <section className="ops-runbooks"><span>Operator runbooks</span><h2>What to do next</h2><div><article><strong>Evidence review</strong><p>Open the affected regulator evidence, verify the official source, then clear or retain the review state with a reason.</p><code>npm run data-trust:check-sources</code></article><article><strong>Scraper quarantine</strong><p>Confirm source availability and selector integrity. Do not promote partial or fixture-derived results.</p><code>npm run check:scraper-assurance</code></article><article><strong>Delivery failure</strong><p>Check provider configuration and protected health routes, then use controlled certification records before restoring confidence.</p><code>npm run delivery:certify</code></article></div></section>
   </main>;

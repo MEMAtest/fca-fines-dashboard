@@ -1,3 +1,5 @@
+import { canonicalizeAnalyticsPath } from "./analyticsPath.js";
+
 export const PRODUCT_FUNNEL_EVENT_VERSION = 1 as const;
 
 export const PRODUCT_FUNNEL_EVENTS = [
@@ -22,6 +24,8 @@ export const PRODUCT_FUNNEL_EVENTS = [
   "monitor_submitted",
   "monitor_verified",
   "briefing_generated",
+  "file_downloaded",
+  "site_action",
 ] as const;
 
 export type ProductFunnelEventName = typeof PRODUCT_FUNNEL_EVENTS[number];
@@ -44,6 +48,9 @@ export type ProductFunnelDimensions = Partial<{
   selection_count: number;
   comparator: string;
   year: number;
+  page: string;
+  kind: string;
+  label: string;
 }>;
 
 export interface ProductFunnelEventInput {
@@ -75,6 +82,8 @@ const EVENT_PROPERTY_KEYS: Record<ProductFunnelEventName, ReadonlyArray<keyof Pr
   monitor_submitted: ["surface", "frequency"],
   monitor_verified: ["surface", "frequency"],
   briefing_generated: ["surface", "result_status"],
+  file_downloaded: ["surface", "format"],
+  site_action: ["kind", "label"],
 };
 
 const SOURCE_EVENT_MAP: Partial<Record<string, ProductFunnelEventName>> = {
@@ -95,7 +104,21 @@ const SOURCE_EVENT_MAP: Partial<Record<string, ProductFunnelEventName>> = {
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SAFE_VALUE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 _.-]*$/;
 
+/** Path only: no query string, no fragment, no share tokens. */
+function cleanPage(value: unknown) {
+  if (typeof value !== "string" || !value.startsWith("/")) return undefined;
+  const path = canonicalizeAnalyticsPath(value).slice(0, 160);
+  return /^[A-Za-z0-9/_.:%-]+$/.test(path) ? path : undefined;
+}
+
+function cleanLabel(value: unknown) {
+  if (typeof value !== "string" || value.includes("@")) return undefined;
+  return value.replace(/[^\p{L}\p{N}/_.&+ -]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || undefined;
+}
+
 function cleanValue(key: keyof ProductFunnelDimensions, value: unknown) {
+  if (key === "label") return cleanLabel(value);
+
   if (typeof value === "number") {
     if (!Number.isFinite(value) || value < 0 || value > 10000) return undefined;
     return Math.round(value);
@@ -123,6 +146,8 @@ export function buildProductFunnelEvent(
       (dimensions as Record<string, string | number | boolean>)[key] = value;
     }
   }
+  const page = cleanPage(properties.page);
+  if (page) dimensions.page = page;
   return { eventId, eventName, eventVersion: PRODUCT_FUNNEL_EVENT_VERSION, dimensions };
 }
 

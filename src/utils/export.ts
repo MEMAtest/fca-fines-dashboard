@@ -1,6 +1,7 @@
 import type { FineRecord } from "../types.js";
 import { getBestRecordSourceUrl } from "./sourceLinks.js";
 import { trackEvent } from "./analytics.js";
+import { trackDownload } from "./siteActions.js";
 import { csvFooterRow, downloadCsvFile } from "./csvFile.js";
 
 export interface ExportOptions {
@@ -159,6 +160,7 @@ export async function exportData({
         ? "enforcement_workspace"
         : "other_workspace";
   trackEvent("evidence_export_completed", { format, surface });
+  trackDownload("fines records", format);
 }
 
 function downloadBlob(content: string, filename: string, type: string) {

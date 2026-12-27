@@ -1,4 +1,5 @@
 import { csvCell } from "../../utils/csvFile.js";
+import { trackDownload } from "../../utils/siteActions.js";
 import {
   useMemo,
   useState,
@@ -206,6 +207,7 @@ export function FatfList() {
     a.download = `fatf-monitoring-${FATF_LAST_PLENARY}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    trackDownload("fatf list", "csv");
   };
 
   const kpis = [
