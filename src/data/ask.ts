@@ -8,7 +8,7 @@ export const examples = [
   "Show me banking actions in Germany and the UK in 2024",
 ];
 export const isQuestion = (s: string) =>
-  /^(how many|how much|which regulator|compare |what were|who issued)|\?$/i.test(
+  /^(how many|how much|which regulator|compare |what were|what did |who issued)|\?$/i.test(
     s.trim(),
   );
 export const askPath = (q: string) =>
@@ -40,6 +40,16 @@ export const sectors: Record<string, string> = {
   insurance: "Insurance",
   investments: "Investments",
 };
+// Trading names identify a legal entity, not a reviewed corporate group.
+// https://www.fca.org.uk/publication/final-notices/monzo-bank-limited.pdf
+const bankNames = ["monzo", "monzo bank", "monzo bank ltd", "monzo bank limited"];
+export const monzoName = "Monzo Bank Limited";
+export function firmSuggestion(name: string) {
+  // Only offered after an exact search returns no results. A speech or
+  // spelling correction must never itself select the firm or its penalties.
+  return /^(?:noanza|monza|monso|monzoe|monzoo|monz|monoz|monxo)(?: bank)?$/i.test(name.trim())
+    ? monzoName : undefined;
+}
 export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
   let s =
     " " +
@@ -75,6 +85,22 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
   const controlCodes: string[] = [];
   for (const [phrase, code] of Object.entries(controls))
     if (take(phrase)) controlCodes.push(code);
+  if (!firm) {
+    // Leave the regulator, years, and any extra restrictions to the normal
+    // parser. Don't turn an unknown qualifier into an unrestricted answer.
+    s = s.replace(
+      /\bhow much (?:was|were|has|have) (.+?) (?:been )?fined\b/,
+      (_, name) => { firm = name.trim(); return " fines "; },
+    );
+    if (!firm) s = s.replace(
+      /\b(?:how much|what) did (?:the )?([a-z0-9]+) fine (.+?)(?= (?:in|since|last|this|for|between|over|during)\b| $)/,
+      (whole, code, name) => {
+        if (!regulators.some(r => r.code.toLowerCase() === code)) return whole;
+        firm = name.trim();
+        return " " + code + " fines ";
+      },
+    );
+  }
   if (!firm) {
     const known = recognisedNames.find(take);
     if (known) firm = known;
@@ -168,6 +194,8 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
   )
     error =
       "Use a specific year or range, e.g. 2023 to 2025, and amounts over a GBP threshold.";
+  const tradingName = firm.toLowerCase().replace(/['’]s$/, "").replace(/\bltd\.$/, "ltd");
+  if (bankNames.includes(tradingName)) firm = monzoName;
   if (group && !firm) error = "Name a firm to see related names.";
   if (
     !input.trim() ||

@@ -3,6 +3,20 @@ import { nextQuestion } from "../../src/data/askDialogue.js";
 import { parseAsk } from "../../src/data/ask.js";
 import { relationship } from "../../src/data/askRelationships.js";
 import { askQuery } from "./ask.js";
+import { firmSuggestion } from "../../src/data/ask.js";
+it.each(["Monzo Bank", "How much was Monzo fined?", "How much did the FCA fine Monzo?", "Monzo Bank Limited", "How much has Monzo Bank been fined?", "What did the FCA fine Monzo?", "How much was Monzo Bank Ltd. fined?", "How much were Monzo’s fines?"])("resolves the company from either input: %s", text => {
+  expect(dialogue(text).firm).toBe("Monzo Bank Limited");
+  expect(parseAsk(text).firm).toBe("Monzo Bank Limited");
+  expect(askQuery({ask:text})?.params).toContainEqual(["monzo bank limited"]);
+});
+it("asks for confirmation before correcting a name and retains filters", () => {
+  const p=dialogue("How much was Noanza fined by the FCA in 2025?");
+  expect(p).toMatchObject({firm:"noanza", codes:["FCA"], years:[2025]});
+  expect(firmSuggestion(p.firm)).toBe("Monzo Bank Limited");
+  expect(dialogue("How much was Monzo fined?", "What about 2025?")).toMatchObject({firm:"Monzo Bank Limited",years:[2025]});
+  expect(dialogue("How much was Example fined?").firm).toBe("example");
+  expect(relationship("Monzo Bank Limited")).toBeUndefined();
+});
 it("keeps comparison and concentration follow-ups within the current answer", () => {
   const params=new URLSearchParams({q:"FCA and BaFin fines 2025"});
   expect(nextQuestion("Who fined the most?",params)).toEqual({focus:"ask-comparison"});

@@ -2,7 +2,7 @@ import { parseAsk, themes, controls, sectors, type Plan } from "./ask.js";
 import { relationship, recognisedNames } from "./askRelationships.js";
 import { PUBLIC_REGULATOR_NAV_ITEMS } from "./regulatorCoverage.js";
 
-function describe(p: Plan) {
+export function describe(p: Plan) {
   const words = (items: string[], dict: Record<string, string>) =>
     items
       .map((v) => Object.keys(dict).find((k) => dict[k] === v))
@@ -141,6 +141,7 @@ export function nextQuestion(
   if (
     p.firm &&
     !relationship(p.firm) &&
+    !/^(?:how much (?:was|were|has|have) .+ fined|(?:how much|what) did (?:the )?\w+ fine .+)/i.test(cleaned) &&
     !raw.includes('"') &&
     !raw.includes("“") &&
     !/\b(?:bank|plc|ltd|inc|llc|limited|ag|corp)\b/i.test(p.firm) &&
