@@ -47,7 +47,7 @@ function Counts({ title, rows }: { title: string; rows: Array<{ label: string; c
 
 export function BriefingView({ result, copied, onCopy, onOpen, onNext }: {
   result: EnforcementBriefingResponse;
-  copied: boolean;
+  copied: boolean | "failed";
   onCopy: () => void;
   onOpen: (citation: Citation) => void;
   onNext: () => void;
@@ -64,7 +64,8 @@ export function BriefingView({ result, copied, onCopy, onOpen, onNext }: {
           <span>Prepared {formatDate(result.generatedAt)}</span>
           <span>{data.scopeLabel}</span>
         </p>
-        <button type="button" className="rj-textbutton" onClick={onCopy}><Clipboard size={16} aria-hidden="true" />{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className="rj-textbutton" onClick={onCopy}><Clipboard size={16} aria-hidden="true" />{copied === true ? "Copied" : "Copy"}</button>
+        {copied === "failed" && <span role="status">Your browser blocked copying. Select the text and copy it instead.</span>}
         <Link className="rj-textbutton" to="/board-pack">Make a board pack</Link>
       </div>
 

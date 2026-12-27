@@ -1,12 +1,12 @@
 /* Scoped to regulator reports. The navigation remains available to print and mobile users. */
 .jurisdiction-report .regulator-workspace__hero {
-  position:relative; isolation:isolate; overflow:hidden;
+  position:relative; isolation:isolate; z-index:5; overflow-x:clip;
   background:radial-gradient(ellipse at 85% 120%,#157b63,transparent 54%),linear-gradient(116deg,#092c36,#051d27 64%,#0d483f);
   border:1px solid #277766; box-shadow:0 9px 22px #0945381a;
   grid-template-columns:minmax(0,1fr) minmax(190px,25%); gap:20px;
   padding:clamp(18px,2.2vw,36px); min-height:218px; border-radius:22px;
 }
-.jurisdiction-art {position:absolute;right:14%;top:0;width:42%;height:100%;color:#77f5c1;pointer-events:none;z-index:-1}
+.jurisdiction-art {position:absolute;right:14%;top:0;width:42%;height:100%;color:#77f5c1;pointer-events:none;z-index:-1;overflow:hidden}
 .jurisdiction-report .regulator-workspace__identity h1 {font-size:clamp(24px,3.1vw,44px);line-height:1.08;overflow-wrap:anywhere}
 .jurisdiction-report .regulator-workspace__identity p {font-size:14px;color:#e4f7f3}
 .jurisdiction-report .regulator-workspace__kicker {font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#bceadf}
@@ -82,10 +82,12 @@
 .jurisdiction-report .regulator-workspace__scope strong { font-size: 13px; }
 .jurisdiction-report .regulator-workspace__scope svg { display: none; }
 .regulator-workspace__tools { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-.jurisdiction-report .regulator-workspace__tools button {
-  display: inline-flex; align-items: center; gap: 5px; border: none; padding: 6px 12px;
-  min-height: 34px; color: #08362d; font: 650 12px var(--ra-font-sans); cursor: pointer;
+.jurisdiction-report .regulator-workspace__tools :is(a, button):not(.save-menu__panel *) {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 10px; padding: 6px 13px; background: #fff;
+  min-height: 38px; box-sizing: border-box; color: #08362d; font: 650 13px var(--ra-font-sans); cursor: pointer;
 }
+.jurisdiction-report .regulator-workspace__tools svg { width: 16px; height: 16px; }
+.jurisdiction-report .save-menu__panel > button { justify-content: flex-start; }
 .jurisdiction-report .regulator-workspace__answer {
   grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 14px;
 }
@@ -177,8 +179,9 @@
   .jurisdiction-report .regulator-workspace__country,
   .jurisdiction-report .regulator-workspace__scope { display: none; }
   .jurisdiction-report .regulator-workspace__context { grid-template-columns: minmax(0,1fr); }
-  .regulator-workspace__tools { justify-content: flex-start; }
-  .jurisdiction-report .regulator-workspace__tools button { min-height: 38px; }
+  .regulator-workspace__tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .jurisdiction-report .regulator-workspace__tools > :is(a, button, div) { grid-column: auto; min-width: 0; }
+  .jurisdiction-report .regulator-workspace__tools :is(a, button):not(.save-menu__panel *) { width: 100%; justify-content: center; }
   .jurisdiction-report .regulator-controls { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 8px; }
   .regulator-controls__more { grid-column: 1/-1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
   .regulator-controls__more > label { grid-column: 1/-1; }

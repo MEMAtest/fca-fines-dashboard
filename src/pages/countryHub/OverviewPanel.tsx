@@ -33,10 +33,8 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
   const missing = unscoredStatusLabel(country.iso2);
   return (
     <>
-      <OnboardingBrief view={view} />
-
       <div className="cp-top">
-        <section className="cp-answer" aria-label="Risk score and context">
+        <section className="cp-answer" aria-label="Key answer">
           <div className="cp-card cp-score">
             <div className="cp-title"><h2>Risk score</h2><InfoTip label="How to read the score">0 is lower risk and 10 is very high risk. The score covers financial crime and country risk, not individual customers.</InfoTip></div>
             <div className="cp-score__row">
@@ -123,6 +121,8 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
           <button type="button" className="px-link cp-firm__more" onClick={() => go("cx-sec-treatment")}>All activities and controls</button>
         </section>
       </div>
+
+      <OnboardingBrief view={view} />
 
       <div className="cp-why">
         <details className="cp-card cp-fold" open>

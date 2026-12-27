@@ -17,10 +17,10 @@ test('a burst of filter changes composes instead of competing', async ({ page })
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
 
   await page.goto('/search');
-  await page.getByLabel('Minimum GBP').waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: /More filters/ }).click({ timeout: 60000 });
 
-  await page.getByLabel('Minimum GBP').fill('2500000');
-  await page.getByLabel('Maximum GBP').fill('41000000');
+  await page.getByLabel('Minimum amount (£)').fill('2500000');
+  await page.getByLabel('Maximum amount (£)').fill('41000000');
   await page.getByLabel('Sort').selectOption('amount_gbp:desc');
 
   await expect(page).toHaveURL(/minAmount=2500000/);

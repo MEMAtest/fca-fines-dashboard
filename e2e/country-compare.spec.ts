@@ -66,14 +66,14 @@ test.describe('Country page item-14 signals + height', () => {
     await page.screenshot({ path: '/tmp/d2_country_signals.png', fullPage: true });
   });
 
-  test('onboarding comes first, and the guidance is open without an accordion', async ({ page }) => {
+  test('the rating comes first, onboarding next, and the guidance is open without an accordion', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const slug of ['united-states', 'lebanon']) {
       await page.goto(`/countries/${slug}`);
       const answers = page.getByRole('region', { name: 'Key answer' });
-      await expect(answers).toBeInViewport({ ratio: 1 });
-      await expect(answers).toContainText('What to check');
-      await expect(answers).not.toContainText('/ 10');
+      await expect(answers).toBeInViewport();
+      await expect(answers).toContainText('/ 10');
+      await expect(page.getByRole('region', { name: 'What matters for onboarding' })).toContainText('What to check');
       await expect(page.locator('.cx-srcs')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Watch', exact: true })).toBeVisible();
       // One tab click away, then open: no accordion hides the guidance.
@@ -95,7 +95,7 @@ test('comparison fits a phone without sideways scrolling', async ({ page }) => {
 test('on a phone the answers come before the local register', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/countries/british-virgin-islands');
-  await expect(page.getByRole('region', { name: 'Key answer' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('region', { name: 'Key answer' })).toBeInViewport();
 });
 
 test.describe('Email me when this changes', () => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchUnifiedActivity, type UnifiedActivityResponse, type UnifiedOverviewParams } from "../api.js";
 
-/** The last 12 months (or chosen years) by subject and sector. Keeps the last answer on screen while a new one loads. */
+/** The last 12 months (or chosen years) by subject and sector. Never hands back figures for filters that are no longer chosen. */
 export function useUnifiedActivity(params: UnifiedOverviewParams, enabled = true) {
   const key = JSON.stringify(params);
   const [state, setState] = useState<{ key: string; data: UnifiedActivityResponse | null; error: boolean }>({ key: "", data: null, error: false });
@@ -15,5 +15,6 @@ export function useUnifiedActivity(params: UnifiedOverviewParams, enabled = true
     return () => { active = false; };
   }, [key, enabled]);
 
-  return { data: state.data, error: state.error && state.key === key, loading: enabled && state.key !== key };
+  const current = state.key === key;
+  return { data: current ? state.data : null, error: current && state.error, loading: enabled && !current };
 }

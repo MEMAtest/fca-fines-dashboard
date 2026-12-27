@@ -95,3 +95,13 @@ export const shareOf = (value: number, total: number) => {
   const percent = (value / total) * 100;
   return percent < 1 ? "<1%" : `${Math.round(percent)}%`;
 };
+
+/** Every calendar year a period touches, for asking the search for a superset of it. */
+export function yearsBetween(from: string, to: string) {
+  const first = Number(from.slice(0, 4));
+  return Array.from({ length: Number(to.slice(0, 4)) - first + 1 }, (_, index) => first + index);
+}
+
+/** Both ends count. Dates compare as YYYY-MM-DD, so the time of day never matters. */
+export const inPeriod = (date: string, period: { from: string; to: string }) =>
+  date.slice(0, 10) >= period.from.slice(0, 10) && date.slice(0, 10) <= period.to.slice(0, 10);

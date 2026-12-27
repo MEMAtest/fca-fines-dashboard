@@ -22,11 +22,13 @@ for (const width of [390, 1440]) {
     const year = new Date().getUTCFullYear();
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    const shortcut = page.getByRole('button', { name: 'FCA fines this year', exact: true });
+    const shortcut = page.getByRole('button', { name: 'Fines in ' + year, exact: true });
     await expect(shortcut).toBeInViewport({ ratio: 1 });
     await expect(page.locator(".globe-legend")).toContainText("Upcoming coverage");
     await expect(page.locator("body")).not.toContainText(/source validation pipeline|production gates|enforcement feed|live feeds/i);
     await shortcut.click();
+    await page.getByRole('dialog').getByRole('button', { name: 'FCA', exact: true }).click();
+    await page.getByRole('link', { name: 'Open the FCA ' + year + ' page' }).click();
     await expect(page).toHaveURL(new RegExp('/topics/fca-fines-' + year + '$'));
     await expect(page.getByRole('heading', { name: 'How many fines did the FCA issue in ' + year + '?' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/last verified|coverage confidence|machine.readable/i);
@@ -58,8 +60,8 @@ test.describe('Topic Clusters', () => {
     await expect(page.locator('h1')).toContainText('AML Enforcement');
     await expect(page.getByRole('heading', { name: 'Core articles' })).toBeVisible();
     await expect(
-      page.getByRole('link', { name: /Global AML Enforcement Comparison 2026/i }),
-    ).toHaveAttribute('href', '/blog/global-aml-enforcement-comparison-2026');
+      page.getByRole('link', { name: /FCA AML Fines: Anti-Money Laundering/i }),
+    ).toHaveAttribute('href', '/blog/fca-aml-fines-anti-money-laundering');
     await expect(
       page.getByRole('link', { name: /Create AML board pack/i }),
     ).toHaveAttribute('href', '/board-pack');

@@ -1,5 +1,5 @@
 /* The evidence cards on the country profile: sectors, peers, indicators, trend and research. */
-.cp-page h3.cp-h3 { margin-bottom: 12px; }
+.cp-page h3.cp-h3 { margin-bottom: 12px; font: 600 1.25rem/1.25 var(--ra-font-serif); }
 
 .cp-page .cx-sect__list, .cp-page .cx-peerc__list, .cp-page .cx-attr__imposers, .cp-page .cx-attr__gov { margin: 0; padding: 0; list-style: none; }
 .cp-page .cx-sect__row { display: grid; grid-template-columns: minmax(0, 220px) 80px minmax(0, 1fr); align-items: center; gap: 6px 16px; padding: 10px 0; border-top: 1px solid var(--px-line); }

@@ -281,10 +281,11 @@ describe("EnforcementExplorer filter URL state", () => {
 
   it("keeps rapid filter changes composed and restores them through back and forward", async () => {
     renderExplorer();
+    fireEvent.click(screen.getByRole("button", { name: "Breach type" }));
 
     act(() => {
       fireEvent.change(screen.getByLabelText(/^Year/), { target: { value: "2025" } });
-      fireEvent.change(screen.getByLabelText(/^Breach type/), { target: { value: "Financial crime" } });
+      fireEvent.click(screen.getByRole("checkbox", { name: /^financial crime$/i }));
       fireEvent.change(screen.getByLabelText("Sector"), { target: { value: "Cryptoassets" } });
       fireEvent.change(screen.getByLabelText("Minimum amount (£)"), { target: { value: "2500000" } });
       fireEvent.change(screen.getByLabelText("Maximum amount (£)"), { target: { value: "41000000" } });
@@ -312,7 +313,8 @@ describe("EnforcementExplorer filter URL state", () => {
       expect(params.get("maxAmount")).toBe("41000000");
     });
     expect(screen.getByLabelText(/^Year/)).toHaveValue("2025");
-    expect(screen.getByLabelText(/^Breach type/)).toHaveValue("Financial crime");
+    fireEvent.click(screen.getByRole("button", { name: "Breach type" }));
+    expect(screen.getByRole("checkbox", { name: /^financial crime$/i })).toBeChecked();
     expect(screen.getByLabelText("Sector")).toHaveValue("Cryptoassets");
   });
 

@@ -1,3 +1,5 @@
+import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
+import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
 import { ScopePicker } from "../components/ScopePicker.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -41,7 +43,7 @@ import { fineLabel, hasFineAmount, regulatorFigures } from "../utils/regulatorFi
 import { PageHead } from "../components/premium/Layout.js";
 import { WorkspaceSaveMenu } from "../components/WorkspaceSaveMenu.js";
 import { useUnifiedActivity } from "../hooks/useUnifiedActivity.js";
-import { activityTotals } from "../utils/activitySummary.js";
+import { activityTotals, inPeriod, yearsBetween } from "../utils/activitySummary.js";
 import { normaliseThemeCode } from "../utils/themeCode.js";
 import { FinesStats, MonthlyPanel, SectorPanel } from "./fines/FinesActivity.js";
 import { FinesAnalytics } from "./fines/FinesAnalytics.js";
@@ -76,6 +78,8 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigationType = useNavigationType();
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
+  const { openEvidence } = useEvidenceModal();
+  const openCase = (record: FineRecord) => openEvidence(buildFineRecordEvidence(record, "fines_drilldown"));
   const compareMode = view === "compare";
   const [moreFilters, setMoreFilters] = useState(false);
   const [selectedYears, setSelectedYears] = useState<number[]>(() =>
@@ -426,7 +430,9 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
 
   const exportCurrentEvidence = async () => {
     setExportError(null);
-    const exactCount = overview.data?.metrics.count;
+    // The overview shows the last 12 months until a year is chosen, so it exports the same period.
+    const period = view === "overview" && !yearParam ? activity.data?.period : undefined;
+    const exactCount = period && activity.data ? activityTotals(activity.data).count : overview.data?.metrics.count;
     if (exactCount !== undefined && exactCount > 10000) {
       setExportError(`Export not created: ${exactCount.toLocaleString("en-GB")} actions match, above the safe 10,000-record export limit. Narrow the filters and try again.`);
       return;
@@ -435,7 +441,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       const result = await fetchWorkspaceRecords({
         regulator: regulator !== "All" ? regulator : undefined,
         country: country !== "All" ? country : undefined,
-        year: yearParam,
+        year: period ? yearsBetween(period.from, period.to) : yearParam,
         q: debouncedQuery || undefined,
         breachCategory: theme !== "All" ? theme : undefined,
         sector: sector !== "All" ? sector : undefined,
@@ -443,11 +449,14 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
         sortBy: "date_issued",
         order: "desc",
       }, "GBP", 10000);
-      if (result.truncated) {
+      // Newest first, so a full 10,000 always covers a period already known to be smaller than that.
+      const records = period ? result.records.filter((record) => inPeriod(record.date_issued, period)) : result.records;
+      if (period ? records.length !== exactCount : result.truncated) {
+        if (period) throw new Error("Incomplete export");
         setExportError(`Export not created: ${result.total.toLocaleString("en-GB")} actions match, above the safe 10,000-record export limit. Narrow the filters and try again.`);
         return;
       }
-      exportData({ filename: "regactions-fines-evidence", format: "csv", records: result.records });
+      exportData({ filename: "regactions-fines-evidence", format: "csv", records });
     } catch {
       setExportError("Export not created because the complete matching evidence set could not be loaded. Please retry or narrow the filters.");
     }
@@ -468,7 +477,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       title={view === "overview" ? "Regulatory Fines Database" : view === "actions" ? "Regulatory enforcement actions" : view === "analytics" ? "Regulatory fines analytics" : "Compare regulatory fines"}
       lead={view === "compare" ? "Choose up to three years and five regulators or themes. Select a figure to see the cases behind it." : view === "actions" ? "Every published action we hold, newest first, with the official source." : view === "analytics" ? "The long view: every year, regulator, sector and firm on record." : "Who was fined, how much and what for, across the world’s financial regulators."}
     >
-      <button type="button" className="px-button" disabled={loading || overview.loading || queryPending} onClick={() => void exportCurrentEvidence()}><Download size={18} aria-hidden="true" /> Export</button>
+      <button type="button" className="px-button" disabled={loading || overview.loading || queryPending || (view === "overview" && activity.loading)} onClick={() => void exportCurrentEvidence()}><Download size={18} aria-hidden="true" /> Export</button>
       <WorkspaceSaveMenu label={`Fines, ${activeFilters.length ? activeFilters.map((chip) => chip.label).join(", ") : view}`} />
       <Link className="px-button px-button--primary" to={`/board-pack?from=${encodeURIComponent(`/fines${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)}&fromLabel=Fines%20workspace`}><BookOpenCheck size={18} aria-hidden="true" /> Create board pack</Link>
     </PageHead>
@@ -631,7 +640,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Select regulators</h2><span>Maximum 5</span></div><div className="workspace-treemap">{regulators.map((item) => <button type="button" aria-pressed={selectedRegulators.includes(item.label)} className={`workspace-tile${selectedRegulators.includes(item.label) ? " workspace-tile--selected" : ""}`} key={item.label} onClick={() => handleRegulatorClick(item.label)}><span>{item.label}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
             <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Select themes</h2><span>Maximum 5</span></div><div className="workspace-treemap">{themes.map((item) => <button type="button" aria-pressed={selectedThemes.includes(item.label)} className={`workspace-tile${selectedThemes.includes(item.label) ? " workspace-tile--selected" : ""}`} key={item.label} onClick={() => handleThemeClick(item.label)}><span>{formatBreachCategory(item.label)}</span><strong>{fineLabel(item.amount, item.count)}</strong><small>{formatWorkspaceActionCount(item.count)}</small></button>)}</div></section>
             <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Comparison summary</h2><span>{comparisonLoading ? "Calculating exact totals..." : comparisonSummaries.length ? `${comparisonSummaries.length} selected views` : "Choose at least one view"}</span></div>{comparisonSummaries.length ? <div className="workspace-comparison-cards">{comparisonSummaries.map((item) => <button type="button" aria-label={`${item.dimension} ${item.label}: ${fineLabel(item.metrics.total, item.metrics.count)}, ${formatWorkspaceActionCount(item.metrics.count)}`} key={item.key} onClick={() => setDrawer({ title: `${item.dimension}: ${item.label}`, records: item.records, description: item.records.length < item.metrics.count ? `Showing ${item.records.length.toLocaleString("en-GB")} loaded records from ${formatWorkspaceActionCount(item.metrics.count)} in this comparison view.` : `${formatWorkspaceActionCount(item.metrics.count)} in this comparison view.` })}><small>{item.dimension}</small><strong>{item.label}</strong><span>{fineLabel(item.metrics.total, item.metrics.count)}</span><em>{formatWorkspaceActionCount(item.metrics.count)}</em></button>)}</div> : <p className="workspace-empty-guidance">Select two or more years to compare enforcement activity, or combine years with regulators and themes.</p>}</section>
-            {comparisonTotal > 0 && <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>Comparison result</h2><button type="button" className="workspace-card__action" disabled={comparisonLoading || !comparisonTotal} onClick={() => setDrawer({ title: "Selected comparison data", records: comparisonRecords, description: comparisonTruncated ? `Showing the first ${comparisonRecords.length.toLocaleString("en-GB")} of ${comparisonTotal.toLocaleString("en-GB")} selected actions.` : `${formatWorkspaceActionCount(comparisonTotal)} in the selected comparison.` })}>Open all selected data <ArrowRight size={11}/></button></div><RecordTable records={comparisonRecords.slice().sort((a,b) => b.amount-a.amount)} limit={12} onOpen={(record) => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })} /></section>}
+            {comparisonTotal > 0 && <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>Comparison result</h2><button type="button" className="workspace-card__action" disabled={comparisonLoading || !comparisonTotal} onClick={() => setDrawer({ title: "Selected comparison data", records: comparisonRecords, description: comparisonTruncated ? `Showing the first ${comparisonRecords.length.toLocaleString("en-GB")} of ${comparisonTotal.toLocaleString("en-GB")} selected actions.` : `${formatWorkspaceActionCount(comparisonTotal)} in the selected comparison.` })}>Open all selected data <ArrowRight size={11}/></button></div><RecordTable records={comparisonRecords.slice().sort((a,b) => b.amount-a.amount)} limit={12} onOpen={openCase} /></section>}
           </div>
         ) : view === "overview" ? (
           <FinesOverview
@@ -642,7 +651,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
               const present = availableThemes.filter((item) => codes.has(normaliseThemeCode(item)));
               if (present.length) setTheme(present.join(","));
             }}
-            onOpen={(record) => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })}
+            onOpen={openCase}
           />
         ) : (
           <FinesAnalytics
@@ -655,7 +664,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
             regulators={overview.data?.regulators ?? regulators} themes={allThemes} sectors={overview.data?.sectors ?? sectors} firms={overview.data?.firms ?? firms}
             onSelect={(selection, title) => void openSelection(selection, title)}
             onLargest={() => setDrawer({ title: "Ten largest fines", records: top, description: "The biggest published amounts in this view." })}
-            onOpen={(record) => setDrawer({ title: record.firm_individual, records: [record], description: record.summary })}
+            onOpen={openCase}
           />
         )}
         </>)}

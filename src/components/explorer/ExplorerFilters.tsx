@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { CalendarDays, Globe2, Landmark, Search, SlidersHorizontal, Tag, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { askPath, isQuestion } from "../../data/ask.js";
 import { CONTROL_DEFINITIONS } from "../../data/controlTaxonomy.js";
@@ -9,11 +9,18 @@ import { formatBreachCategory, isActionTypeCategory } from "../../utils/labelCon
 import { monthName } from "../../utils/periodInsight.js";
 import { formatWorkspaceAmount } from "../../utils/workspaceAnalytics.js";
 import { SelectField } from "../premium/Layout.js";
+import { ScopePicker } from "../ScopePicker.js";
+import "../../styles/scope-picker.css";
 import type { ExplorerSearch } from "./useExplorerSearch.js";
 
 const EXAMPLES = ["cash failures", "customer due diligence", "CASS client money"];
 const FIRST_YEAR = 1990;
 const REGULATORS = [...PUBLIC_REGULATOR_NAV_ITEMS].sort((a, b) => a.code.localeCompare(b.code));
+
+const regulatorLabel = (code: string) => {
+  const item = REGULATORS.find((entry) => entry.code === code);
+  return item ? `${code} · ${item.country}` : code;
+};
 
 export const CLEARED = {
   q: null, control: null, finesOnly: null, regulator: null, country: null, countryScope: null, year: null,
@@ -36,6 +43,7 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
   const navigate = useNavigate();
   const [more, setMore] = useState(false);
 
+  const selectedThemes = breachCategory.split(",").filter(Boolean);
   const countryValue = country || (countryScope === "worldwide"
     ? ""
     : resolvedScope?.countrySource === "query_hint"
@@ -54,7 +62,7 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
     else update({ q: queryDraft });
   };
 
-  const subjects = [...new Set([...themeOptions.filter((item) => !isActionTypeCategory(item)), ...(breachCategory ? [breachCategory] : [])])]
+  const subjects = [...new Set([...themeOptions.filter((item) => !isActionTypeCategory(item)), ...selectedThemes])]
     .sort((a, b) => formatBreachCategory(a).localeCompare(formatBreachCategory(b)));
   const years = Array.from({ length: new Date().getUTCFullYear() - FIRST_YEAR + 1 }, (_, index) => new Date().getUTCFullYear() - index);
   if (year && !years.includes(year)) years.push(year);
@@ -65,7 +73,10 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
       remove: () => update({ regulator: selectedRegulators.filter((item) => item !== code).join(",") }),
     })),
     ...(country ? [{ key: "country", label: country.split(",").map((code) => getCountryByIso2(code)?.name ?? code).join(", "), remove: () => update({ country: null, countryScope: "worldwide" }) }] : []),
-    ...(breachCategory ? [{ key: "theme", label: formatBreachCategory(breachCategory), remove: () => update({ theme: null }) }] : []),
+    ...selectedThemes.map((code) => ({
+      key: `theme-${code}`, label: formatBreachCategory(code),
+      remove: () => update({ theme: selectedThemes.filter((item) => item !== code).join(",") || null }),
+    })),
     ...(year ? [{ key: "year", label: month ? `${monthName(month)} ${year}` : String(year), remove: () => update({ year: null, month: null }) }] : []),
     ...(sector ? [{ key: "sector", label: sector, remove: () => update({ sector: null }) }] : []),
     ...selectedControlCodes.map((code) => ({
@@ -88,7 +99,7 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
           {q ? <button type="button" className="explorer-search__clear" onClick={() => { setQueryDraft(""); update({ q: null }); }} aria-label="Clear search"><X size={16} /></button> : null}
           <button type="submit" className="explorer-search__go">Search</button>
         </form>
-        <SelectField icon={Globe2} label="Country" value={countryValue} onChange={(value) => update({ country: value || null, countryScope: value ? null : "worldwide" })}>
+        <SelectField label="Country" value={countryValue} onChange={(value) => update({ country: value || null, countryScope: value ? null : "worldwide" })}>
           {countryValue === "__resolving__" ? <option value="__resolving__" disabled>…</option> : null}
           {countryValue === "__unavailable__" ? <option value="__unavailable__" disabled>Unavailable</option> : null}
           {countryValue === "__query_scope__" ? <option value="__query_scope__" disabled>Several, from search</option> : null}
@@ -96,16 +107,9 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
           {country.includes(",") ? <option value={country}>{country}</option> : null}
           {COUNTRIES.map((item) => <option key={item.iso2} value={item.iso2}>{item.name}</option>)}
         </SelectField>
-        <SelectField icon={Landmark} label="Regulator" value={regulator} onChange={(value) => update({ regulator: value || null })}>
-          <option value="">All</option>
-          {regulator && !REGULATORS.some((item) => item.code === regulator) ? <option value={regulator}>{selectedRegulators.length} chosen</option> : null}
-          {REGULATORS.map((item) => <option key={item.code} value={item.code}>{item.code} · {item.country}</option>)}
-        </SelectField>
-        <SelectField icon={Tag} label="Breach type" value={breachCategory} onChange={(value) => update({ theme: value })}>
-          <option value="">All</option>
-          {subjects.map((item) => <option value={item} key={item}>{formatBreachCategory(item)}</option>)}
-        </SelectField>
-        <SelectField icon={CalendarDays} label="Year" value={year ? String(year) : ""} onChange={(value) => update({ year: value, month: value ? month : null })}>
+        <ScopePicker label="Regulator" options={REGULATORS.map((item) => item.code)} value={regulator} format={regulatorLabel} onChange={(value) => update({ regulator: value === "All" ? null : value })} />
+        <ScopePicker label="Breach type" options={subjects} value={breachCategory} format={formatBreachCategory} onChange={(value) => update({ theme: value === "All" ? null : value })} />
+        <SelectField label="Year" value={year ? String(year) : ""} onChange={(value) => update({ year: value, month: value ? month : null })}>
           <option value="">All</option>
           {years.map((value) => <option key={value} value={value}>{value}</option>)}
         </SelectField>

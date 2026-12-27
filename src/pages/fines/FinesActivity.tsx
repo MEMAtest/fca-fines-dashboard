@@ -115,7 +115,7 @@ export function BreachPanel({ data, measure, onGroup, onTheme, className }: {
           {themes.map((theme) => <button type="button" className="px-tag" key={theme.label} onClick={() => onTheme(theme.label)}>{formatBreachCategory(theme.label)}<b>{theme.count.toLocaleString("en-GB")}</b></button>)}
         </div>
       )}
-      {missing > 0 && <p className="px-note">Not shown: {measure === "amount" ? format(missing) : `${format(missing)} actions`} where the regulator did not say what the case was about.</p>}
+      {missing > 0 && <p className="px-note">Percentages are of the cases with a stated subject. Not shown: {measure === "amount" ? format(missing) : `${format(missing)} actions`} where the regulator did not say what the case was about.</p>}
     </Panel>
   );
 }

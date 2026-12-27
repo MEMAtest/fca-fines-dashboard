@@ -87,9 +87,9 @@ async function checkWidths(page: Page, chartSelector: string) {
       if (charts.length !== (monthly ? 2 : 1)) problems.push("missing chart");
       for (const chart of charts) {
         if (!monthly) {
-          // Plain HTML columns: first and last year in the data table, columns drawn, no label cut off.
-          const years = Array.from(chart.querySelectorAll("table tbody th"), cell => cell.textContent);
-          if (!["2013", "2026"].every(year => years.includes(year))) problems.push(`missing dates: ${years.join(", ")}`);
+          // Plain HTML columns, each a button named after its year: first and last there, columns drawn, no label cut off.
+          const years = Array.from(chart.querySelectorAll("button.column-chart__col"), column => column.getAttribute("aria-label") ?? "");
+          if (!["2013", "2026"].every(year => years.some(name => name.startsWith(`${year}: `)))) problems.push(`missing dates: ${years.join(", ")}`);
           const bars = Array.from(chart.querySelectorAll(".column-chart__bar"));
           if (!bars.some(bar => bar.getBoundingClientRect().height > 20)) problems.push("missing values or series");
           const labels = Array.from(chart.querySelectorAll(".column-chart__label")).filter(label => label.textContent);
@@ -200,20 +200,20 @@ for (const regulator of ["FCA", "BDI"] as const) {
       await expect(page.locator(".workspace-table").first()).toContainText("Example firm 0");
       await expect(page.locator("body")).not.toContainText(/£0\b|top penalties|% of classified fine value/i);
     } else {
-      const years = page.locator(".reg-hub-timeline__bar span");
-      await expect(years).toHaveText(Array.from({ length: 14 }, (_, index) => String(2013 + index)));
+      await expect(page.locator("button.column-chart__col")).toHaveCount(14);
       await expect(page.locator(".workspace-kpis")).toContainText("£");
     }
     await checkWidths(page, ".column-chart");
     if (regulator === "BDI") {
       await page.locator(".workspace-table tbody tr").first().press("Enter");
-      const summary = page.locator(".action-drawer__summary");
-      await expect(summary).toContainText("Not available");
-      await expect(summary).not.toContainText("£0");
+      const evidence = page.getByRole("dialog");
+      await expect(evidence).toContainText("Example firm 0");
+      await expect(evidence).toContainText(/not (disclosed|available|published)/i);
+      await expect(evidence).not.toContainText("£0");
     } else {
       await page.getByRole("group", {name:"Chart series"}).getByRole("button", {name:"Actions"}).click();
       await expect(page.getByRole("heading", {name:"FCA actions over time"})).toBeVisible();
-      await expect(page.locator(".column-chart")).not.toContainText("£");
+      await expect(page.locator(".column-chart__value")).not.toContainText("£");
     }
   });
 }

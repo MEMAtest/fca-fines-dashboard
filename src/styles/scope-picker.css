@@ -20,3 +20,18 @@
 .scope-picker__menu label:hover{background:#f0faf6}
 @media(max-width:720px){.workspace-filterbar[aria-label="Fines filters"]{grid-template-columns:1fr 1fr}.scope-picker__menu{width:100%;overflow-wrap:anywhere}}
 @media(min-width:721px){.scope-picker__menu{max-width: max(100%,min(220px,22vw))}}
+
+/* On the premium pages the name sits inside the field. */
+.px-page .scope-picker { flex: 1 1 165px; align-self: center; }
+.px-page .scope-picker > span { position: absolute; z-index: 1; left: 14px; top: 50%; margin: 0; transform: translateY(-50%); font-size: .9rem; font-weight: 600; pointer-events: none; }
+.px-page .scope-picker > button { min-height: 46px; padding: 0 12px; border: 1px solid var(--px-line); border-radius: 10px; background: var(--ra-surface); font-size: .9rem; justify-content: flex-end; }
+.px-page .scope-picker > button:hover { border-color: #9fc4b7; }
+.px-page .scope-picker > button svg { flex: none; }
+.px-page .scope-picker__menu { top: calc(100% + 6px); min-width: 230px; border-radius: 12px; }
+.px-page .scope-picker__menu label { display: flex; align-items: center; gap: 9px; min-height: 36px; color: var(--ra-ink); font-size: .87rem; font-weight: 500; cursor: pointer; }
+.px-page .scope-picker__menu input { width: 17px; height: 17px; min-height: 0; flex: none; accent-color: var(--ra-accent-fill); }
+@media (max-width: 640px) {
+  .px-page .scope-picker { flex: 1 1 calc(50% - 6px); }
+  .px-page .scope-picker > button { padding: 0 9px; }
+  .px-page .scope-picker > span { left: 10px; font-size: .84rem; } .px-page .scope-picker > button { font-size: .84rem; }
+}

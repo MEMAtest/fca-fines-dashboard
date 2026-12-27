@@ -10,9 +10,9 @@ export function OnboardingBrief({ view }: { view: CountryView }) {
   const Icon = priority ? TriangleAlert : ShieldCheck;
   const regulators = view.enforcement?.regulators ?? [];
   return (
-    <section className="cp-card cp-brief" id="onboarding" aria-label="Key answer">
+    <section className="cp-card cp-brief" id="onboarding" aria-labelledby="onboarding-title">
       <div className="cp-brief__main">
-        <h2>What matters for onboarding</h2>
+        <h2 id="onboarding-title">What matters for onboarding</h2>
         <p>{brief.context}</p>
         <p><strong>What to check. </strong>{brief.checks}</p>
       </div>

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenCheck, ChartLine, ChevronRight, Clock, ListFilter } from "lucide-react";
+import { ArrowRight, BookOpenCheck, ChartLine, ChevronRight, Clock, Landmark, ListFilter } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { UnifiedActivityResponse } from "../../api.js";
@@ -11,6 +11,8 @@ import { hasFineAmount } from "../../utils/regulatorFigures.js";
 import { formatWorkspaceActionCount, formatWorkspaceAmount } from "../../utils/workspaceAnalytics.js";
 import { BreachPanel, FinesStats, MeasureSwitch, MonthlyPanel, periodWords, SectorPanel } from "./FinesActivity.js";
 import { LargestActions } from "./LargestActions.js";
+
+const THIS_YEAR = new Date().getUTCFullYear();
 
 interface FinesOverviewProps {
   data: UnifiedActivityResponse | null;
@@ -57,6 +59,7 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
                 { to: `/fines/actions${suffix}`, icon: ListFilter, title: "Read the cases", about: "Every action that matches your filters" },
                 { to: `/fines/analytics${suffix}`, icon: ChartLine, title: "See the long view", about: "Every year, regulator and firm" },
                 { to: `/board-pack?from=${encodeURIComponent(`/fines${suffix}`)}&fromLabel=Fines%20workspace`, icon: BookOpenCheck, title: "Brief your board", about: "Turn this view into a paper" },
+                { to: `/topics/fca-fines-${THIS_YEAR}`, icon: Landmark, title: `FCA fines in ${THIS_YEAR}`, about: "The UK regulator’s year so far" },
               ].map(({ to, icon, title, about }) => (
                 <Link key={title} className="px-row" to={to}>
                   <IconTile icon={icon} /><span className="px-row__text"><strong>{title}</strong><span>{about}</span></span><ChevronRight size={18} aria-hidden="true" />

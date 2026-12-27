@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { UnifiedActivityResponse } from "../api.js";
-import { activityColumns, activityTotals, describeChange, groupTotals, sectorRanking, shareOf } from "./activitySummary.js";
+import { activityColumns, activityTotals, describeChange, groupTotals, inPeriod, sectorRanking, shareOf, yearsBetween } from "./activitySummary.js";
 
 const data: UnifiedActivityResponse = {
   period: { from: "2025-11-01", to: "2026-02-10", previous: null, grain: "month" },
@@ -44,5 +44,17 @@ describe("activity summary", () => {
   it("does not round a small share down to nothing", () => {
     expect(shareOf(1, 1000)).toBe("<1%");
     expect(shareOf(0, 1000)).toBe("0%");
+  });
+});
+
+describe("the exported period", () => {
+  const period = { from: "2025-12-28", to: "2026-12-27" };
+  it("asks for every year it touches", () => {
+    expect(yearsBetween(period.from, period.to)).toEqual([2025, 2026]);
+    expect(yearsBetween("2024-01-01", "2024-12-31")).toEqual([2024]);
+  });
+  it("keeps both end days and nothing outside them", () => {
+    const dates = ["2025-12-27", "2025-12-28T00:00:00.000Z", "2026-12-27T23:00:00.000Z", "2026-12-28"];
+    expect(dates.filter((date) => inPeriod(date, period))).toEqual([dates[1], dates[2]]);
   });
 });

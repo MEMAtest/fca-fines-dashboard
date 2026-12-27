@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tidySummary } from "./explorer/caseFacts.js";
 
 const translations = new Map([
   ["Die Volksbank BRAWO eG mit Sitz in Wolfsburg muss sicherstellen, dass die Geschäftsorganisation ordnungsgemäß ist. Das hat die Finanzaufsicht Bafin angeordnet.",
@@ -12,7 +13,7 @@ type LocalTranslator = {
 };
 const languages: Record<string,string> = {BaFin:"de", BDI:"it", CONSOB:"it", CNBV:"es", CMF:"es", CNMV:"es", CVM:"pt", BCB:"pt", CMVM:"pt", AMF:"fr", ACPR:"fr", FISE:"sv"};
 export function CaseSummary({text, regulator}:{text:string;regulator:string}) {
-  return <Summary key={regulator+text} text={text.trim()} regulator={regulator}/>;
+  return <Summary key={regulator+text} text={tidySummary(text)} regulator={regulator}/>;
 }
 function Summary({text,regulator}:{text:string;regulator:string}) {
   const english = translations.get(text);

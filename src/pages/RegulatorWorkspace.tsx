@@ -1,3 +1,5 @@
+import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
+import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
 import { ScopePicker } from "../components/ScopePicker.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
 import { SourceFreshnessNotice } from "../components/SourceFreshnessNotice.js";
@@ -5,13 +7,15 @@ import { JurisdictionArt } from "../components/JurisdictionArt.js";
 import "../styles/jurisdiction.css";
 import { Gavel, Layers, ChartColumn, Trophy, Landmark, CalendarDays, Tags } from "lucide-react";
 import { PrintButton } from "../components/PrintBrand.js";
+import { WorkspaceSaveMenu } from "../components/WorkspaceSaveMenu.js";
 import { PageWatchButton, PageWatchCard } from "../components/PageWatchCard.js";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ColumnChart } from "../components/insight/ColumnChart.js";
 import "../styles/fines-premium.css";
 import {
   ArrowRight,
+  BookOpenCheck,
   CheckCircle2,
   ExternalLink,
   ShieldCheck,
@@ -85,6 +89,7 @@ function RegulatorTable({ records, onOpen, limit = 8, initialSort = defaultSort,
 export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const { regulatorCode = "fca" } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const coverage = getRegulatorCoverage(regulatorCode);
   const code = coverage?.code ?? regulatorCode.toUpperCase();
@@ -105,6 +110,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
     return next;
   }, { replace: true });
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
+  const { openEvidence } = useEvidenceModal();
+  const openCase = (record: FineRecord) => openEvidence(buildFineRecordEvidence(record, "workspace_drawer"));
   const yearFilter = searchParams.get("year") || "";
   const selectedYears = useMemo(() => yearFilter.split(",").map(Number).filter((value) => Number.isInteger(value) && value > 0), [yearFilter]);
   const year = selectedYears.length === 1 ? selectedYears[0] : 0;
@@ -283,6 +290,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
             <div className="regulator-workspace__country"><span>{coverage.flag}</span><div><small>You are viewing data for</small><strong>{code} · {coverage.country}</strong></div></div>
             <div className="regulator-workspace__scope"><ShieldCheck size={18}/><div><small>Latest action on record</small><strong>{overview?.metrics.latestDate ? formatRecordDate(overview.metrics.latestDate) : recent[0] ? formatRecordDate(recent[0].date_issued) : "—"}</strong></div></div>
             <div className="regulator-workspace__tools">
+              <Link className="px-button" to={`/board-pack?from=${encodeURIComponent(`${location.pathname}${location.search}`)}&fromLabel=${encodeURIComponent(`${code} workspace`)}`}><BookOpenCheck size={17} aria-hidden="true" /> Board pack</Link>
+              <WorkspaceSaveMenu label={`${code}, ${view}`} />
               <PrintButton className="workspace-button" />
               {view === "overview" && <PageWatchButton path={`/regulators/${regulatorCode}`} />}
             </div>
@@ -447,15 +456,15 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
         </button>
         {view === "actions" ? (
           <>
-          <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>{code} enforcement actions</h2><span>Showing {records.length ? offset + 1 : 0}–{Math.min(offset + records.length, primary.total || metrics.count)} of {primary.total || metrics.count}</span></div><RegulatorTable records={records} limit={pageSize} serverSort={actionSort} onSort={sortActions} onOpen={(record) => setDrawer({ title: record.firm_individual, records:[record], description: record.summary })}/><div className="workspace-pagination"><button className="workspace-button" type="button" disabled={offset === 0} onClick={() => updateScope("offset", Math.max(0, offset - pageSize), -1)}>Previous 50</button><button className="workspace-button" type="button" disabled={offset + records.length >= (primary.total || metrics.count)} onClick={() => updateScope("offset", offset + pageSize, -1)}>Next 50</button></div></section>
+          <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>{code} enforcement actions</h2><span>Showing {records.length ? offset + 1 : 0}–{Math.min(offset + records.length, primary.total || metrics.count)} of {primary.total || metrics.count}</span></div><RegulatorTable records={records} limit={pageSize} serverSort={actionSort} onSort={sortActions} onOpen={openCase}/><div className="workspace-pagination"><button className="workspace-button" type="button" disabled={offset === 0} onClick={() => updateScope("offset", Math.max(0, offset - pageSize), -1)}>Previous 50</button><button className="workspace-button" type="button" disabled={offset + records.length >= (primary.total || metrics.count)} onClick={() => updateScope("offset", offset + pageSize, -1)}>Next 50</button></div></section>
           </>
         ) : view === "compare" ? (
           <>
           <div className="workspace-grid workspace-grid--regulator">
           <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>Compare {code} with another regulator</h2><span>Identical filters apply to both regulators</span></div><div className="workspace-filterbar"><label>Primary regulator<select value={code} disabled><option>{code}</option></select></label><label>Comparator<select value={comparisonRegulator} onChange={(event) => updateScope("compare", event.target.value, "")} >{LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled && item.code !== code).map((item) => <option key={item.code} value={item.code}>{item.code}</option>)}</select></label><label>Year<select value={year || 0} onChange={event => updateScope("year",Number(event.target.value),0)}><option value={0}>{selectedYears.length > 1 ? yearLabel : "All years"}</option>{years.map(y=><option key={y}>{y}</option>)}</select></label></div><div className="workspace-scope-summary" role="status"><strong>Comparison scope</strong><span>{yearLabel}</span><span>{theme}</span><span>{sector}</span>{query ? <span>Search: {query}</span> : null}</div></section>
             {[{label:code,data:metrics},{label:comparisonRegulator,data:comparisonMetrics}].map((item) => <section className="workspace-card workspace-card--half" key={item.label}><div className="workspace-card__heading"><h2>{item.label}</h2><span>Current comparison scope</span></div><section className="workspace-kpis" style={{gridTemplateColumns:"repeat(2,1fr)",margin:0}}><article className="workspace-kpi"><Gavel size={21} aria-hidden="true"/><span>Total value</span><strong>{fineLabel(item.data.total, item.data.count)}</strong></article><article className="workspace-kpi"><span>Actions</span><strong>{item.data.count}</strong></article><article className="workspace-kpi"><span>Median</span><strong>{fineLabel(item.data.median, item.data.count)}</strong></article><article className="workspace-kpi"><span>Largest</span><strong>{fineLabel(item.data.largest?.amount ?? 0, item.data.count)}</strong></article></section></section>)}
-            {top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{code} top penalties</h2></div><RegulatorTable records={top} limit={8} initialSort={largestFirst} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>}
-            {comparisonMetrics.top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{comparisonRegulator} top penalties</h2></div><RegulatorTable records={comparisonMetrics.top} limit={8} initialSort={largestFirst} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>}
+            {top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{code} top penalties</h2></div><RegulatorTable records={top} limit={8} initialSort={largestFirst} onOpen={openCase}/></section>}
+            {comparisonMetrics.top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{comparisonRegulator} top penalties</h2></div><RegulatorTable records={comparisonMetrics.top} limit={8} initialSort={largestFirst} onOpen={openCase}/></section>}
           </div>
           </>
         ) : (
@@ -491,8 +500,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
                 <button type="button" aria-pressed={registerView === "recent"} onClick={() => setRegisterView("recent")}>Recent actions</button>
                 <button type="button" aria-pressed={registerView === "largest"} onClick={() => setRegisterView("largest")}>Largest fines</button>
               </div>}
-              <section data-current={registerView === "recent" || !top.length} className={`workspace-card ${top.length ? "workspace-card--half" : "workspace-card--full"}`}><div className="workspace-card__heading"><h2>Recent {code} enforcement actions</h2><Link to={`/regulators/${regulatorCode}/actions?${searchParams.toString()}`} className="workspace-card__action">View all <ArrowRight size={11}/></Link></div><RegulatorTable limit={view === "overview" ? 4 : 8} records={recent} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>
-              {top.length > 0 && <section data-current={registerView === "largest"} className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Top penalties ({code})</h2><Link className="workspace-card__action" to={`/regulators/${regulatorCode}/actions?${new URLSearchParams({...Object.fromEntries(searchParams),sort:"fine",order:"desc",offset:"0"})}`}>View all <ArrowRight size={11}/></Link></div><RegulatorTable limit={view === "overview" ? 4 : 8} records={top} initialSort={largestFirst} onOpen={(record)=>setDrawer({title:record.firm_individual,records:[record],description:record.summary})}/></section>}
+              <section data-current={registerView === "recent" || !top.length} className={`workspace-card ${top.length ? "workspace-card--half" : "workspace-card--full"}`}><div className="workspace-card__heading"><h2>Recent {code} enforcement actions</h2><Link to={`/regulators/${regulatorCode}/actions?${searchParams.toString()}`} className="workspace-card__action">View all <ArrowRight size={11}/></Link></div><RegulatorTable limit={view === "overview" ? 4 : 8} records={recent} onOpen={openCase}/></section>
+              {top.length > 0 && <section data-current={registerView === "largest"} className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Top penalties ({code})</h2><Link className="workspace-card__action" to={`/regulators/${regulatorCode}/actions?${new URLSearchParams({...Object.fromEntries(searchParams),sort:"fine",order:"desc",offset:"0"})}`}>View all <ArrowRight size={11}/></Link></div><RegulatorTable limit={view === "overview" ? 4 : 8} records={top} initialSort={largestFirst} onOpen={openCase}/></section>}
             </div>
 
             <details className="regulator-details" open={view === "analytics"}>

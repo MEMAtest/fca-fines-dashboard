@@ -34,7 +34,7 @@ export function Intelligence() {
   const [result, setResult] = useState<EnforcementBriefingResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<boolean | "failed">(false);
   const [firm, setFirm] = useState<Firm>(EXAMPLE_FIRM);
   const [firmResult, setFirmResult] = useState<AgenticWorkbenchResponse | null>(null);
   const [firmLoading, setFirmLoading] = useState(false);
@@ -115,7 +115,7 @@ export function Intelligence() {
       await navigator.clipboard.writeText(buildCopyText(result));
       setCopied(true);
     } catch {
-      setCopied(false);
+      setCopied("failed");
     }
   }
 
