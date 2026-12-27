@@ -29,7 +29,7 @@ const choiceFor = (name: string, read: Understanding) => {
 
 function compare(want: Meant, read: Understanding, params: URLSearchParams, names: NameIndex): string {
   if (want.section) return read.error ? "wanted part of the answer: " + read.error : "";
-  if (want.cannot) return read.error || read.notes?.length ? "" : "should say what it cannot do: " + params.get("q");
+  if (want.cannot) return read.error || read.notes?.some((note) => !note.startsWith("I didn’t use")) ? "" : "should say what it cannot do: " + params.get("q");
   const offered = (name: string) => !!choiceFor(name, read);
   const plan = parseAsk(params.get("q") ?? "", 2026);
   if (want.suggest) return offered(want.suggest) || (read.next && squash(plan.firm).startsWith(squash(want.suggest).slice(0, 6))) ? "" : "did not offer the right company: " + (read.error ?? params.get("q"));

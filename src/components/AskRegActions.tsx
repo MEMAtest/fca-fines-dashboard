@@ -27,7 +27,7 @@ const money = (n: number) =>
     style: "currency",
     currency: "GBP",
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: Math.abs(n) < 1000 ? 2 : 0,
   });
 function Bars({
   title,
@@ -89,7 +89,7 @@ export function AskRegActions() {
   }
   const [reading, setReading] = useState(false);
   const [choices, offer] = useState<Choice[]>([]);
-  const [notes, note] = useState<{ url: string; notes: string[] }>({ url: "", notes: [] });
+  const [notes, note] = useState<{ q: string; notes: string[] }>({ q: "", notes: [] });
   const turnNumber = useRef(0);
   // Questions from a link or another page arrive as typed; work out what they mean first.
   const asTyped = !!q && (!!p.error || (describe(p) !== q && prompt.url !== params.toString()));
@@ -125,12 +125,18 @@ export function AskRegActions() {
       );
     const url = new URLSearchParams(next).toString();
     showPrompt({ url, question });
-    note({ url, notes: said });
+    note({ q: new URLSearchParams(url).get("q") ?? "", notes: said });
     say("");
     offer([]);
     write("");
     if (previous === url) again((x) => x + 1);
     else set(new URLSearchParams(url), { replace });
+  }
+  /** A link with a question as typed may also carry a year, scope, type or page. */
+  function carry(address: string) {
+    const next = new URLSearchParams(address);
+    for (const key of ["period", "kind", "scope", "p"]) if (params.has(key)) next.set(key, params.get(key)!);
+    return next.toString();
   }
   async function submit(text: string, replace = false) {
     const asked = text.trim();
@@ -149,10 +155,7 @@ export function AskRegActions() {
       if (turn !== turnNumber.current) return;
       if (read.focus) show(read.focus);
       else if (read.next) {
-        const next = new URLSearchParams(read.next);
-        // A link may also carry a year, scope, type or page.
-        if (replace) for (const key of ["period", "kind", "scope", "p"]) if (params.has(key)) next.set(key, params.get(key)!);
-        go(next.toString(), asked, read.notes, replace);
+        go(replace ? carry(read.next) : read.next, asked, read.notes, replace);
       }
       else {
         write(asked);
@@ -174,10 +177,8 @@ export function AskRegActions() {
     setReading(false);
     offer([]);
     say("");
-  }, [params]);
-  useEffect(() => {
     if (asTyped) void submit(q, true);
-  }, [q, asTyped]);
+  }, [params.toString()]);
   const kind = params.get("kind") || (p.allActions ? "actions" : "fines");
   const year = params.get("period") || "";
   const page = Math.max(1, Number(params.get("p")) || 1);
@@ -291,7 +292,7 @@ export function AskRegActions() {
           {choices.length > 0 && (
             <div className="ask-refine">
               {choices.map((choice) => (
-                <button key={choice.next} onClick={() => go(choice.next, new URLSearchParams(choice.next).get("q") || choice.label, choice.notes)}>
+                <button key={choice.next} onClick={() => go(asTyped ? carry(choice.next) : choice.next, new URLSearchParams(choice.next).get("q") || choice.label, choice.notes)}>
                   {choice.label} · {choice.n.toLocaleString("en-GB")} {choice.n === 1 ? "record" : "records"}
                 </button>
               ))}
@@ -347,7 +348,7 @@ export function AskRegActions() {
               {prompt.url === params.toString() ? prompt.question : q}
             </h2>
             <p>{labels.join(" · ")}</p>
-            {notes.url === params.toString() && notes.notes.map((text) => <p key={text}>{text}</p>)}
+            {notes.q === q && notes.notes.map((text) => <p key={text}>{text}</p>)}
             {a && direct && <p className="ask-direct"><strong>{direct}</strong></p>}
             {a && (
               <>

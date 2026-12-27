@@ -2,7 +2,7 @@ import { FIRST_YEAR } from "./ask.js";
 
 /** Reads the years and amounts in a question, whichever way they are written. */
 const NUMBER_WORDS: Record<string, number> = { a: 1, one: 1, two: 2, couple: 2, three: 3, few: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, eighteen: 18, twenty: 20, thirty: 30 };
-const EVENTS: Record<string, number> = { "financial crisis": 2008, "credit crunch": 2008, "banking crisis": 2008, pandemic: 2020, covid: 2020, "covid-19": 2020, lockdown: 2020, brexit: 2020, millennium: 2000 };
+const EVENTS: Record<string, number> = { "financial crisis": 2008, "credit crunch": 2008, "banking crisis": 2008, pandemic: 2020, covid: 2020, "covid-19": 2020, "brexit referendum year": 2016, "brexit referendum": 2016, "brexit vote": 2016, lockdown: 2020, brexit: 2020, millennium: 2000 };
 const MONTHS = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
 const YEAR = "((?:19|20)\\d\\d)";
 export const CUT = " ¦ ";
@@ -41,8 +41,15 @@ export function readDates(input: string, now: number, notes: string[], month = 1
     each("(?:after (?:that|then)|later years|any later|later ones|more recent years)", () => upTo(last + 1, now));
     each("(?:since then|from then(?: on| onwards| until now| to now)?|(?:any|anything|others?|more) since(?! \\w))", () => range(last, now));
   }
+  text = text.replace(/\b(?:no|not) earlier than\b/g, "since").replace(/\b(?:no|not) later than\b/g, "until")
+    .replace(/\b(?:since )?(?:the )?(?:start|beginning) of (?:the|this) decade\b/g, "this decade").replace(/\bhalf (?:a )?decade\b/g, "5 years")
+    .replace(/\b(?:the )?(noughties|nineties|eighties)\b/g, (_, name) => `the ${{ noughties: "2000s", nineties: "1990s", eighties: "1980s" }[name as "noughties"]}`)
+    .replace(/(?<![\w])'(\d\d)\b/g, (_, year) => (+year <= now % 100 ? "20" : "19") + year)
+    .replace(/\b(?:the )?year just (?:gone|past|passed)\b/g, "last year").replace(/\bgoing back (?=\S+ years\b)/g, "last ")
+    .replace(/\b(?:first|second|back|front|latter|other|last) half of (?:the )?(?=(?:19|20)\d0s\b)/g, () => (whole("part of a decade"), ""))
+    .replace(/\b(?:early|mid|late)[- ](?:the )?(?=(?:19|20)\d0s\b)/g, () => (whole("part of a decade"), ""));
   // "Since the financial crisis."
-  text = text.replace(new RegExp(`\\b(since|before|after|during) (?:the )?(?:global |last |great )?(${Object.keys(EVENTS).join("|")})\\b`, "g"), (_, word, event) => {
+  text = text.replace(new RegExp(`\\b(since|before|after|during) (?:the )?(?:global |last |great )?(${Object.keys(EVENTS).sort((a, b) => b.length - a.length).join("|")})\\b`, "g"), (_, word, event) => {
     notes.push(`I took the ${event} as ${EVENTS[event]}.`);
     return `${word === "during" ? "in" : word === "after" ? "since" : word} ${EVENTS[event]}`;
   });
@@ -64,6 +71,7 @@ export function readDates(input: string, now: number, notes: string[], month = 1
   each(`(?:in |over |during |for )?(?:the )?(?:last|past|previous|recent) (?:${COUNT} (?:of )?)?(?:years|yrs)`, (n) => range(now - (count(n) || 3) + 1, now));
   each(`(?:in |over |during |for )?(?:the )?(?:last|past|previous) (?:${COUNT} |few )months`, (n) => (whole("month"), range(now - Math.max(0, Math.ceil(((count(n) || 3) - month) / 12)), now)));
   each("(?:in |during |for )?(?:the )?(?:last|past|previous) (?:tax|financial|fiscal|calendar|full) year", () => (whole("part of a year"), range(now - 1, now - 1)));
+  each("(?:in |during |of )?this century", () => range(2000, now));
   each(`(?:in |during )?this decade`, () => range(now - (now % 10), now));
   each(`(?:last|past|previous|prior) (?:year|yr)`, () => range(now - 1, now - 1));
   each(`(?:the )?year before last`, () => range(now - 2, now - 2));
@@ -73,7 +81,7 @@ export function readDates(input: string, now: number, notes: string[], month = 1
     if (+year > now) error = "Choose a year up to " + now + ".";
     return range(+year, +year);
   });
-  if (/\b(?:last|past|previous) (?:\S+ ){0,2}(?:years?|months?|decades?|weeks?|days?)\b|\bago\b|\bcentury\b/.test(text)) notes.push("I couldn’t work out the dates, so they are not part of this answer.");
+  if (/\b(?:last|past|previous) (?:\S+ ){0,2}(?:years?|months?|decades?|weeks?|days?)\b|\bago\b|\bcentury\b|\b(?:last|this|past) (?:summer|winter|spring|autumn|christmas)\b|\byesterday\b/.test(text)) notes.push("I couldn’t work out the dates, so they are not part of this answer.");
   return { text, years: [...years].sort((a, b) => a - b), error };
 }
 
@@ -86,18 +94,20 @@ export const spokenYears = (text: string) => text
   .replace(new RegExp(`\\btwenty (${Object.keys(TENS).join("|")})(?:[ -](${Object.keys(UNITS).join("|")}))?\\b(?! (?:thousand|million|billion))`, "g"), (_, ten, unit) => String(2000 + TENS[ten] + (unit ? UNITS[unit] : 0)))
   .replace(new RegExp(`\\btwo thousand(?: and)?(?: (${[...Object.keys(TENS), ...Object.keys(UNITS)].join("|")}))?\\b(?! (?:pounds|quid))`, "g"), (_, rest) => String(2000 + (rest ? (TENS[rest] ?? UNITS[rest]) : 0)));
 
-export function readAmounts(typed: string) {
+export function readAmounts(typed: string, notes: string[] = []) {
   const input = typed.replace(new RegExp(`\\b(${Object.keys(SPOKEN).join("|")}) (?=(?:thousand|million|billion|mil|bn|grand|k)\\b|and [a-z0-9]+ (?:thousand|million|billion))`, "g"), (_, word) => SPOKEN[word] + " ");
   let minimum = 0, maximum = 0, atLeast = false, error = "";
-  const scales: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, mil: 1e6, million: 1e6, bn: 1e9, b: 1e9, billion: 1e9 };
-  const amount = "(£|gbp|\\$|usd|€|eur)? ?(\\d[\\d,]*(?:\\.\\d+)?|a) ?(k|thousand|mn|mil|million|m|bn|billion|b)?(?: (?:pounds?|gbp|quid|sterling|(dollars?|usd|euros?|eur)))?(?![\\w%])";
+  const scales: Record<string, number> = { k: 1e3, grand: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, mil: 1e6, million: 1e6, bn: 1e9, b: 1e9, billion: 1e9 };
+  const amount = "(£|gbp|\\$|usd|€|eur)? ?(\\d[\\d,]*(?:\\.\\d+)?|a) ?(k|grand|thousand|mn|mil|million|m|bn|billion|b)?(?: (?:pounds?|gbp|quid|sterling|(dollars?|usd|euros?|eur)))?(?![\\w%])";
   const value = (sign: string, n: string, scale: string, unit: string, whole: string) => {
     const plain = !sign && !scale && !/pound|gbp|quid|sterling|dollar|euro/.test(whole);
     if (plain) return undefined;
     if (/[$€]|usd|eur/.test(sign ?? "") || unit) error = "I can only compare amounts in pounds. Try the amount in £.";
     return (n === "a" ? 1 : Number(n.replace(/,/g, ""))) * (scales[scale] ?? 1);
   };
-  let text = input.replace(new RegExp(`\\bbetween ${amount} and ${amount}`, "g"), (whole, s1, n1, k1, u1, s2, n2, k2, u2) => {
+  const spoken = input.replace(/(\d)\+ ?(k|thousand|mil|million|bn|billion)\b/g, "$1 $2+").replace(/\bnorth of (?=[£$€\da])/g, "over ").replace(/\bsouth of (?=[£$€\da])/g, "under ")
+    .replace(/\b(?:no|not) (?:bigger|larger|higher|greater|more) than\b/g, "up to").replace(/\b(?:no|not) (?:smaller|lower|less) than\b/g, "at least").replace(/\b(?:in|into|worth) (?:the )?millions\b/g, "at least £1m");
+  let text = spoken.replace(new RegExp(`(?:\\b(?:between|from) |(?=[£$€]))${amount} ?(?:and|up to|to|-|–|—) ?${amount}`, "g"), (whole, s1, n1, k1, u1, s2, n2, k2, u2) => {
     const high = value(s2 || s1, n2, k2, u2, whole), low = value(s1 || s2, n1, k1 ?? k2, u1, whole);
     if (high === undefined || low === undefined) return whole;
     [minimum, maximum, atLeast] = [low, high, true];
@@ -122,6 +132,11 @@ export function readAmounts(typed: string) {
     text = text.replace(/\b(?:multi[- ]?million(?:[- ]pound)?|million[- ]pound)\b/g, CUT);
   }
   // "Over $1 million... I mean pounds."
+  const unused = text.match(/(?:£ ?\d[\d,.]*|\b\d[\d,.]*(?= ?(?:k|m|mn|mil|bn|million|billion|thousand|pounds|quid)\b)) ?(?:k|m|mn|mil|bn|million|billion|thousand)?\b/);
+  if (unused && !error) {
+    text = text.replace(unused[0], CUT);
+    notes.push(`I can use amounts such as “over £1m” or “£1m to £5m”. I didn’t use “${unused[0].trim()}”.`);
+  }
   if (error && /\b(?:i mean|meant|in|make that) (?:pounds|sterling|gbp)\b/.test(input)) error = "";
   return { text, minimum, maximum, atLeast, error };
 }

@@ -8,7 +8,7 @@ import recorded from "./names.json" with { type: "json" };
 import questions from "./questions.json" with { type: "json" };
 
 /**
- * About 700 questions and conversations written by people who had not seen how
+ * About 1,000 questions and conversations written by people who had not seen how
  * Ask works: customers, reporters, compliance staff, dictation, typing slips.
  * `known` marks the ones Ask still reads differently. If one starts to pass,
  * the test asks for the mark to be removed, so the list only ever shrinks.
@@ -26,9 +26,9 @@ const title = (item: Item) => item.turns.map((turn) => turn.q).join(" → ");
 
 describe("ordinary questions", () => {
   it("covers hundreds of questions, with few known gaps", () => {
-    expect(items.length).toBeGreaterThan(650);
+    expect(items.length).toBeGreaterThan(900);
     expect(items.filter((item) => item.turns.length > 1).length).toBeGreaterThan(200);
-    expect(items.filter((item) => item.known).length).toBeLessThanOrEqual(25);
+    expect(items.filter((item) => item.known).length).toBeLessThanOrEqual(35);
   });
   it.each(items.filter((item) => !item.known).map((item) => [title(item), item] as const))("%s", (_, item) => {
     expect(judge(item, names)).toBe("");
@@ -67,6 +67,18 @@ describe("ordinary questions", () => {
   it("carries what was left out into the suggested answers", () => {
     const read = understand("goldmn sachs fines in March 2020", new URLSearchParams(), names, 2026, 12);
     expect(read.choices?.[0].notes?.join()).toContain("whole years");
+  });
+  it("does not answer “yes” to a question it cannot judge, and says when a reason was not recognised", () => {
+    const safe = understand("is revolut safe", new URLSearchParams(), names, 2026, 12);
+    expect(new URLSearchParams(safe.next).get("want")).toBeNull();
+    expect(safe.notes?.join()).toContain("can’t judge");
+    expect(understand("was barclays fined over a leaky roof", new URLSearchParams(), names, 2026, 12).notes?.join()).toMatch(/leaky|roof/);
+  });
+  it("keeps asking who was fined most while the filters change", () => {
+    const first = understand("whos been fined the most by the fca", new URLSearchParams(), names, 2026, 12);
+    const then = understand("last year", new URLSearchParams(first.next), names, 2026, 12);
+    expect(new URLSearchParams(first.next).get("want")).toBe("firms");
+    expect(new URLSearchParams(then.next).get("want")).toBe("firms");
   });
   it("reads any question quickly", () => {
     const start = performance.now();

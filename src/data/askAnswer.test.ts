@@ -20,3 +20,6 @@ it("never turns missing records into a clean bill of health", () => {
   expect(directAnswer("largest", none, options)).toBe("");
   expect(directAnswer("largest", { ...answer, largest: null } as unknown as Answer, options)).toContain("can’t say which is largest");
 });
+it("shows large totals in whole pounds", () => {
+  expect(directAnswer("whether", { ...answer, total: 4917559950.4 } as unknown as Answer, options)).toContain("£4,917,559,950 disclosed");
+});

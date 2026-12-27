@@ -63,7 +63,7 @@ const COMMON_LABELS: Record<string, string> = {
 const GENERIC = new Set("bank trust capital group finance financial insurance securities holdings partners investments".split(" "));
 /** Words that describe a part of one business rather than name a different one. */
 const PART_OF = new Set(`${[...GENERIC].join(" ")} banking markets management services service wealth asset assets global international private fund funds life assurance payments payment pay direct online digital trading clearing
- advisors advisers advisory broker brokers brokerage crypto exchange custody credit lending mortgage mortgages leasing pensions retail commercial corporate investor investment technologies technology solutions systems card cards money
+ investors health advisors advisers advisory broker brokers brokerage crypto exchange custody credit lending mortgage mortgages leasing pensions retail commercial corporate investor investment technologies technology solutions systems card cards money
  uk us usa europe european eu ireland france germany deutschland spain espana italy italia netherlands nederland belgium luxembourg switzerland austria sweden danmark denmark norway poland polska malta cyprus asia pacific singapore
  hong australia japan china india canada mexico brasil brazil chile america american americas north south east west latin africa middle dubai london new york and de del of plc s a do`.split(/\s+/));
 /** Some records hold a headline or note where the name should be. */
@@ -358,7 +358,7 @@ export class NameIndex {
     if (!found.length) return [];
     const best = Math.min(...found.map(({ score }) => score));
     const seen = new Set<string>();
-    return found.filter(({ score }) => score < best + 1)
+    const close = found.filter(({ score }) => score < best + 1)
       .map(({ key, score }) => ({ ids: this.prefixes.get(key)!, key, score }))
       // Between equally close names, a business is likelier than a person.
       .map((item) => ({ ...item, n: this.count(item.ids), score: item.score - (item.ids.slice(0, 20).some((id) => isBusiness(this.entries[id].name)) ? 0.5 : 0) }))
@@ -371,6 +371,9 @@ export class NameIndex {
         return [option];
       })
       .slice(0, limit);
+    // A person is only worth suggesting when no business is close.
+    const firms = close.filter((option) => isBusiness(option.label) || option.scope === "group" || nameTokens(option.label).length === 1);
+    return firms.length ? firms : close;
   }
 
   /** Names that contain the phrase as whole words, but do not start with it. */

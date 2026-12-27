@@ -7,7 +7,7 @@ const money = (v: number) =>
     currency: "GBP",
     style: "currency",
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: Math.abs(v) < 1000 ? 2 : 0,
   });
 const count = (n: number) =>
   n.toLocaleString("en-GB") + " record" + (n === 1 ? "" : "s");

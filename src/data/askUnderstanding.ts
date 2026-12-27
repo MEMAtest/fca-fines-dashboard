@@ -127,16 +127,18 @@ function unknownRun(tokens: Token[], run: number): Span[] {
 }
 
 const FUNCTION_WORDS = new Set("a an the this that these those it its they them their he she his her i me my we us our you your who whom whose which what when where why how is are was were be been being am do does did done have has had can could will would should may might must to of in on at by for from with within into onto over under up down out off about against and or but nor so if because while not no any all every each some than then as um uh er".split(" "));
-const NEGATED_LINKS = new Set("the from by in for about any a an of on over under with to involving related those that are were ones actually really".split(" "));
+const NEGATORS = new Set("not no non without never minus nor neither bar save besides omit omitting skip skipping unrelated arent isnt wasnt werent dont doesnt didnt".split(" "));
+const NEGATED_LINKS = new Set("out than include includes including involve involves relate relates concern be been the from by in for about any a an of on over under with to involving related those that are were ones actually really".split(" "));
 const AUXILIARY = new Set("has have had did was were".split(" "));
-const SUBJECT_END = new Set("been be fined fine fines penalties penalty get got gotten getting pay paid receive received face faced sanctioned penalised penalized punished actions action record ever actually also really just last recently already previously still in under on by for from since over about with to at against before after between during because given hit done any and? vs versus or".split(" "));
+const SUBJECT_END = new Set("have has hold been be fined fine fines penalties penalty get got gotten getting pay paid receive received face faced sanctioned penalised penalized punished actions action record ever actually also really just last recently already previously still in under on by for from since over about with to at against before after between during because given hit done any and? vs versus or".split(" "));
 /** Words showing that the subject of a question is not one named company. */
 const NOT_A_NAME = new Set(`a an any every each some many much most more all other others another anyone anybody someone somebody everyone everybody who whom which what that this these those it its they them their he she you i we my there people person
  individual individuals firms companies businesses regulator regulators watchdog watchdogs fine fines penalty penalties actions enforcement cases case records sanctions total number amount bank banks firm company business and or biggest largest latest`.split(/\s+/));
 const SUBJECT_BEFORE = new Set("has have had did was were is are does against on for about fine fined of at by with and vs versus compare to".split(" "));
 const SUBJECT_AFTER = new Set("been be fined fine fines penalties penalty get got pay paid receive received sanctioned penalised actions record have has".split(" "));
 
-function wantFrom(text: string): Want {
+function wantFrom(typed: string): Want {
+  const text = typed.replace(/\bwho(?:'s|s)\b/g, "who has");
   if (/\b(?:which|what|who|top|biggest|worst|list(?: of)?|name)\b.*\b(?:firms?|compan(?:y|ies)|banks?|insurers?|lenders?|brokers?|businesses|offenders?|people|individuals?)\b.*\b(?:most|biggest|largest|highest|worst|fined|penalised|sanctioned|hit|paid)\b/.test(text) || /\bwho (?:(?:has|have|had) (?:been )?|(?:was|were|got|gets) |paid |pays )(?:the )?(?:fined|most|biggest|largest|highest|hit|penalised)/.test(text) || /\b(?:most|heaviest|worst)[- ](?:fined|penalised)\b|\bworst offenders?\b|\btop \d* ?(?:firms|companies|banks)\b/.test(text)) return "firms";
   if (/\bwhy\b|\bwhat (?:was|were|is|has|have) .+ (?:fined|penalised|sanctioned|punished) for\b|\breasons?\b|\bwhat did .+ do\b|\bwhat went wrong\b|\bdo wrong\b/.test(text)) return "why";
   if (/\b(?:biggest|largest|highest|record|heaviest|greatest)\b.*\b(?:fines?|penalt(?:y|ies)|settlements?|amounts?|one)\b|\bbiggest\b|\blargest\b/.test(text)) return "largest";
@@ -155,7 +157,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const prior = parseAsk(old, now);
   const restart = /^(?:new(?: question)?\s*:|new question|start over)\s*/i;
   const scrapped = /^(?:ok |no |actually )*(?:forget|scrap|ignore|never ?mind|drop) (?:that|it|this|all that|all of that)\b[ ,.]*/i;
-  const turnsTo = /^(?:(?:ok|okay|now|right|so|and)[ ,]+)*(?:tell me about|let'?s talk about|moving on to|switch(?:ing)? to|different question)\b(?! (?:it|that|this|them|those|these|the)\b)/i;
+  const turnsTo = /^(?:(?:ok|okay|now|right|so|and)[ ,]+)*(?:tell me about|let'?s talk about|moving on to|different question)\b(?! (?:it|that|this|them|those|these|the)\b)/i;
   const alone = !old || !!prior.error || [restart, scrapped, turnsTo].some((pattern) => pattern.test(raw));
   const question = raw.replace(restart, "").replace(scrapped, "") || raw;
   if (!alone) {
@@ -166,24 +168,26 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const LEAVE_OUT = "I can’t leave things out of an answer yet. Ask for the regulators, places or years you do want.";
   if (/\b(?:not (?:about|for|from|in|by|related to|involving)|excluding|excl|exclude|except|apart from|other than|not including|not counting|aside from|ignoring|outside(?: of)?)\b|\bex\. |\b(?:everyone|everybody|anyone|everything|all) but\b/.test(lower)) return { error: LEAVE_OUT };
 
-  if (/\b(?:not|without|minus|never)\s+(?:(?:in|since|before|after|from|during|for|until)\s+)?(?:(?:the\s+)?(?:last|this|past)\s+(?:year|month|decade|\d)|(?:19|20)\d\d)/.test(lower)) return { error: LEAVE_OUT };
-  if (/\b(?:never|not|n't|no)\b/.test(lower) && /\b(?:which|what|any|list|show|who)\b.*\b(?:firms?|compan(?:y|ies)|banks?|insurers?|brokers?|who)\b.*\b(?:never|not|haven't|hasn't|no) (?:ever )?(?:been )?(?:fined|penalised|sanctioned|fines?)\b/.test(lower)) return { error: "I only hold records of firms that were penalised, so I can’t say which were not." };
+  if (/\b(?:not|without|minus|never|skip|skipping|omit|omitting|bar|besides|leave out)\s+(?:(?:in|since|before|after|from|during|for|until)\s+)?(?:(?:the\s+)?(?:last|this|past)\s+(?:year|month|decade|\d)|(?:19|20)\d\d)/.test(lower)) return { error: LEAVE_OUT };
+  if (/(?:\b(?:never|not|no)\b|n't\b)/.test(lower) && /\b(?:which|what|any|list|show|who)\b.*\b(?:firms?|compan(?:y|ies)|banks?|insurers?|brokers?|who)\b.*\b(?:never|not|haven't|hasn't|no) (?:ever )?(?:been )?(?:fined|penalised|sanctioned|fines?)\b/.test(lower)) return { error: "I only hold records of firms that were penalised, so I can’t say which were not." };
   if (alone && /^(?:so |and )?(?:has|have|was|is|did) (?:the|this|that|my|our|your) (?:bank|company|firm|insurer|lender|broker) (?:ever |been |had |got |get |in |fined|safe|ok)/.test(lower)) return { error: "Which company do you mean? Type its name." };
   if (/\b(?:in|to|as) (?:us )?(?:dollars|euros?|usd|eur)\b/.test(lower)) return { error: "I can only show amounts in pounds." };
   if (/^(?:please |can you |could you )*(?:write|draft|compose) |^how (?:do|can|should|would) (?:i|we) (?!find|see|search|look|check|know|tell)/.test(lower)) return { error: "I can only look up enforcement records. Try “Has Barclays been fined?” or “FCA fines last year”." };
-  if (!alone && /\b(?:out of|between) (?:those|the|these) two\b|\bwhich (?:one |of (?:them|those|the two) )?(?:was|is|has|had) (?:the )?(?:bigger|worse|more|higher)\b/.test(lower)) return { error: "I can look at one company at a time, so I can’t rank them against each other." };
+  if (/^who\b.*\b(?:haven't|hasn't|have not|has not|never)\b/.test(lower)) return { error: "I only hold records of firms that were penalised, so I can’t say which were not." };
+  if (!alone && /\bsame year\b/.test(lower) && !prior.years.length) return { error: "Which year? Add it to the question, such as “fines in 2022”." };
+  if (!alone && /\bwhich of (?:the|those|these) two\b|\b(?:out of|between) (?:those|the|these) two\b|\bwhich (?:one |of (?:them|those|the two) )?(?:was|is|has|had) (?:the )?(?:bigger|worse|more|higher)\b/.test(lower)) return { error: "I can look at one company at a time, so I can’t rank them against each other." };
 
   const notes: string[] = [];
   const quoted: string[] = [];
   // "Any sanctions against Barclays" asks about penalties, not breaches of sanctions law.
-  const plain = spokenYears(lower).replace(/\bfor sanction\b/g, "for sanctions").replace(/≥\s*/g, "at least ").replace(/≤\s*/g, "up to ").replace(/\bsanctions (?=(?:against|on|for|imposed|issued|from|by|given)\b)/g, "penalties ");
+  const plain = spokenYears(lower.replace(/\bn[- ]twenty[- ]six\b/g, "n26").replace(/\bjay pee\b/g, "jp").replace(/\bh s b (?:c|see|sea)\b/g, "hsbc")).replace(/\bfor sanction\b/g, "for sanctions").replace(/≥\s*/g, "at least ").replace(/≤\s*/g, "up to ").replace(/\bsanctions (?=(?:against|on|for|imposed|issued|from|by|given)\b)/g, "penalties ");
   let text = plain.replace(/["“”]([^"“”]+)["“”]/g, (_, name) => (quoted.push(name.trim()), CUT));
-  const sums = readAmounts(text);
+  const sums = readAmounts(text, notes);
   const showing = alone ? [] : params.get("period") ? [Number(params.get("period"))] : prior.years;
   const dates = readDates(sums.text, now, notes, month, showing);
   if (sums.error || dates.error) return { error: sums.error || dates.error };
   text = dates.text.replace(/([\p{L}\p{N}]+)'s(?![\p{L}\p{N}])/gu, (whole, word) => (names.keepsPossessive(word + "s") ? word + "s" : /^(?:what|who|when|where|why|how|it|that|there|let)$/.test(word) ? whole : word));
-  if (/\b(?:average|mean|median|typical|percent(?:age)?|proportion)\b/.test(text)) notes.push("I can’t work out averages or percentages yet. This shows the number of records and the total.");
+  if (/\b(?:average|mean|median|typical|percent(?:age)?|proportion)\b/.test(text.replace(/\bi mean\b/g, ""))) notes.push("I can’t work out averages or percentages yet. This shows the number of records and the total.");
 
   // Whether to look at one company, its documented group, or similar names.
   const wide = /\b(?:wider group|whole group|verified group|full group|group|subsidiar(?:y|ies)|parent and subsidiaries)\b/.test(text);
@@ -228,7 +232,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const asked = text.replace(/ ?¦ ?/g, " ").trim();
   const runs = tokenise(text);
   // "Commerzbank? No, UniCredit": what follows replaces the same part of what came before.
-  const turn = /(?:[?,;.…¦-]+\s*)(?:(?:oh |um |uh )*(?:no|nope|actually|sorry|wait|i mean|i meant|or rather|just)[\s,.…]+)(?=\S)/.exec(text);
+  const turn = /(?:[?,;.…¦-]+\s*)(?:(?:oh |um |uh )*(?:no|nope|actually|sorry|wait|i mean|i meant|or rather|just)[\s,.…]+)+(?=\S)/.exec(text);
   const fresh = turn && turn.index > 0 ? tokenise(text.slice(0, turn.index)).length : 0;
   const kindsAfter = new Set<Meaning["kind"]>(runs.slice(fresh).flat().flatMap((token) => (token.meaning && "value" in token.meaning ? [token.meaning.kind] : [])));
   const replaced = (run: number, kind: Meaning["kind"]) => run < fresh && (kindsAfter.has(kind) || (["code", "country"].includes(kind) && ["code", "country", "outside"].some((place) => kindsAfter.has(place as Meaning["kind"]))));
@@ -237,10 +241,12 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   // "Not the FCA", "no AML", "every country but the UK": never answer the opposite of what was asked.
   for (const [run, tokens] of runs.entries()) for (const [at, token] of tokens.entries()) {
     const word = token.text;
-    const but = word === "but" && tokens.slice(0, at).some((before) => ["every", "all", "any", "each"].includes(before.text));
-    if ((token.meaning && !isFiller(token)) || !(but || ["not", "no", "non", "without", "minus", "arent", "isnt", "wasnt", "werent"].includes(word))) continue;
+    const next = tokens[at + 1]?.text;
+    const but = word === "but" && tokens.slice(0, at).some((before) => ["every", "all", "any", "each", "anywhere", "everywhere", "anyone", "everyone", "anything", "everything"].includes(before.text));
+    const phrase = (["leave", "leaving"].includes(word) && next === "out") || (word === "rather" && next === "than") || (word === "instead" && next === "of") || (word === "save" && next === "for");
+    if ((token.meaning && !isFiller(token)) || !(but || phrase || NEGATORS.has(word))) continue;
     // "Fined for not reporting" describes the breach; "Didn’t the FCA…?" and "No, the FCA" are not exclusions.
-    if (["for", "had", "having", "have", "has"].includes(tokens[at - 1]?.text) || (at === 0 && run === 0 && word !== "not" && word !== "without" && ["the", "i", "just", "its", "it"].includes(tokens[at + 1]?.text))) continue;
+    if (["for", "had", "having", "have", "has", "why"].includes(tokens[at - 1]?.text) || (at === 0 && run === 0 && word !== "not" && word !== "without" && ["the", "i", "just", "its", "it"].includes(tokens[at + 1]?.text))) continue;
     let to = at + 1;
     while (tokens[to] && NEGATED_LINKS.has(tokens[to].text)) to++;
     const left = tokens[to];
@@ -250,8 +256,22 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
       return { error: LEAVE_OUT };
     }
     // "Barclays, not HSBC": leave the second name out.
-    if (word === "not" && isUnknown(left) && names.has(left.text)) tokens.splice(at, to + 1 - at);
+    if (word === "not" && isUnknown(left) && names.has(left.text)) {
+      if (!runs.flat().some((other) => other !== left && isUnknown(other) && !other.everyday)) return { error: LEAVE_OUT };
+      tokens.splice(at, to + 1 - at);
+    }
   }
+
+  // "Over poor treatment of customers": say so when a reason was not recognised.
+  if (!runs.flat().some((token) => token.meaning && ["topic", "control"].includes(token.meaning.kind)))
+    for (const tokens of runs) {
+      const at = tokens.findIndex((token) => ["for", "over", "about", "regarding", "due"].includes(token.text));
+      const reason = at < 0 ? [] : tokens.slice(at + 1, at + 7);
+      const stop = reason.findIndex((token) => token.meaning && FILTERS.includes(token.meaning.kind) || ["in", "since", "by", "last", "before", "after"].includes(token.text));
+      const words = stop < 0 ? reason : reason.slice(0, stop);
+      if (words.some((token) => token.everyday) && !words.some((token) => isUnknown(token) && !token.everyday) && !names.has(words.map((token) => token.text).join(" ")))
+        notes.push(`I didn’t recognise “${words.map((token) => token.text).join(" ")}” as a topic, so this covers every reason.`);
+    }
 
   // 1. The company.
   const nameAfter = fresh > 0 && runs.slice(fresh).some((tokens) => tokens.some((token) => isUnknown(token) && !token.everyday));
@@ -273,6 +293,19 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   // "Has Capital One been fined?": where a sentence puts its subject, ordinary words are a name too.
   const subject = quoted.length ? undefined : subjectOf(runs, !alone);
   if (subject && !(chosen && chosen.run === subject.run && chosen.from < subject.to && chosen.to > subject.from && (chosen.strong || chosen.to - chosen.from >= subject.to - subject.from))) chosen = subject;
+
+  // "Fines against Capital One": capitals mark a name even when its words are ordinary ones.
+  const proper = quoted.length ? [] : capitalised(runs, question, names);
+  if (!subject || !chosen?.strong || chosen !== subject) {
+    const best = proper.find((span) => !(chosen && chosen.run === span.run && chosen.from < span.to && chosen.to > span.from));
+    if (best && !chosen) chosen = best;
+    else if (best && chosen && joinedTo(runs, chosen, best)) spans.push(best);
+  }
+  // "Capital one", with nothing else said.
+  if (!chosen && !quoted.length && runs.length === 1 && runs[0].length > 1 && runs[0].length < 6 && runs[0].every((token) => isGeneric(token) || isUnknown(token) || isFiller(token)) && runs[0].some((token) => !isFiller(token))) {
+    const phrase = runs[0].map((token) => token.text).join(" ");
+    if (names.has(phrase)) chosen = { run: 0, from: 0, to: runs[0].length, ...strength(runs[0]), phrase };
+  }
 
   // 2. Everything else that is not part of the company.
   const inside = (run: number, at: number) => chosen && chosen.run === run && at >= chosen.from && at < chosen.to;
@@ -345,7 +378,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if ((drop.industries && !plan.industries.length) || /\ball sectors\b/.test(lower)) p.industries = [];
     if (/\b(?:any amount|remove the minimum|any size)\b/.test(lower)) p.minimum = p.maximum = 0;
     if (/\b(?:all|any|every|other) (?:other )?(?:[a-z]+ )?(?:firms?|compan(?:y|ies)|banks?|insurers?|brokers?|lenders?)\b/.test(lower) && !chosen) p.firm = "";
-    if (merge && prior.firm && !chosen && /\b(?:who|anyone|anybody|any firms?) else\b/.test(lower)) {
+    if (merge && prior.firm && !chosen && /\b(?:who|anyone|anybody|any firms?) else\b/.test(lower) && !/\bsame (?:company|firm|bank)\b/.test(lower)) {
       if (/\b(?:by|from) (?:who|anyone|anybody) else\b/.test(lower)) p.codes = plan.codes;
       else p.firm = "";
     }
@@ -363,7 +396,11 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
       }
     }
     if (!p.firm) next = "company";
-    if (/\b(?:will|going to|gonna|likely to|should i|would you|recommend|safe|trust|trustworthy|legit|reputable|good|better|worst|predict|next year|do you think|too soft|too harsh|too lenient|opinion)\b/.test(lower)) said = [...said, `I can’t judge a firm or predict what will happen. These are the past records${p.firm ? " for " + p.firm : ""}.`];
+    // Say which words played no part, unless a note has already mentioned them.
+    const idle = runs.flatMap((tokens, run) => tokens.filter((token, at) => ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !said.some((note) => note.toLowerCase().includes(token.text))).map((token) => typedAs(token.text)));
+    if (idle.length) said = [...said, `I didn’t use ${[...new Set(idle)].slice(0, 4).map((word) => `“${word}”`).join(", ")}${new Set(idle).size > 4 ? " and some other words" : ""}.`];
+    const judging = /\b(?:will|going to|gonna|likely to|should i|would you|recommend|safe|trust|trustworthy|legit|reputable|good|better|worst|predict|next year|reckon (?:gets|will)|(?:gets?|be) fined next|do you think|too soft|too harsh|too lenient|opinion)\b/.test(lower);
+    if (judging) said = [...said, `I can’t judge a firm or predict what will happen. These are the past records${p.firm ? " for " + p.firm : ""}.`];
     if (!p.firm && !subject && !merge && !saidMoney && !wantFrom(asked) && !/\bregulators?\b/.test(lower)) return { error: "I didn’t catch a firm, regulator or topic. Try “Has Barclays been fined?” or “FCA fines last year”." };
     const check = parseAsk(describe(p), now);
     // Written in the order it will be read back, so the page never needs to read it twice.
@@ -371,7 +408,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (check.error || check.firm.toLowerCase() !== p.firm.toLowerCase()) return { error: "Please shorten that question or use a more specific company name." };
     const address = new URLSearchParams({ ask: "1", q: written });
     if (next !== "company") address.set("scope", next);
-    const want = wantFrom(asked);
+    // "Who has been fined the most?", then "last year", is still asking who.
+    const kept = merge && !/\b(?:how|much|many|total|count|number|value|amount|all)\b/.test(lower) ? (params.get("want") as Want) : "";
+    const want = judging ? "" : wantFrom(asked) || kept;
     if (want && !(want === "firms" && p.firm)) address.set("want", want);
     return { next: address.toString(), notes: said };
   };
@@ -525,6 +564,35 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   }
 }
 
+/** Names written with capitals, such as "Capital One" or "Next", away from the start of a sentence. */
+function capitalised(runs: Token[][], question: string, names: NameIndex): Span[] {
+  const words = question.match(/[\p{L}][\p{L}'’]*/gu) ?? [];
+  const capital = (word: string) => /^\p{Lu}/u.test(word);
+  // A headline or a question in capitals says nothing about names.
+  if (words.length > 3 && words.filter(capital).length > words.length * 0.6) return [];
+  const found: Span[] = [];
+  for (const [run, tokens] of runs.entries())
+    for (let from = 0; from < tokens.length; from++) {
+      let to = from;
+      const matches = (end: number) => {
+        const pattern = tokens.slice(from, end).map((token) => (token.text === "and" ? "(?:and|&)" : token.text[0].toUpperCase() + token.text.slice(1).replace(/s$/, "['’]?s"))).join("[^\\p{L}\\p{N}.?!]+");
+        return new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}])`, "u").exec(question);
+      };
+      const usable = (token: Token) => isUnknown(token) || isGeneric(token) || (isFiller(token) && !NOT_A_NAME.has(token.text) && token.text.length > 2) || token.text === "and";
+      while (to < tokens.length && to - from < 5 && usable(tokens[to]) && matches(to + 1)) to++;
+      while (to > from && tokens[to - 1].text === "and") to--;
+      if (to === from || tokens[from].text === "and") continue;
+      const at = matches(to)!.index;
+      const opens = at === 0 || /[.?!:]\s*$/.test(question.slice(0, at));
+      const part = tokens.slice(from, to);
+      const phrase = part.map((token) => token.text).join(" ");
+      // The first word of a sentence is always a capital, so one word there proves nothing.
+      if (!(opens && part.length < 2) && !part.every((token) => ["bank", "company", "group", "firm"].includes(token.text)) && !(opens && isFiller(part[0]) && !names.has(phrase))) found.push({ run, from, to, unknown: part.length, strong: part.length, phrase });
+      from = to;
+    }
+  return found;
+}
+
 /** The words standing where a question names its company: "has … been fined", "why was … fined", "and …?" */
 function subjectOf(runs: Token[][], following: boolean): Span | undefined {
   for (const [run, tokens] of runs.entries()) {
@@ -536,7 +604,17 @@ function subjectOf(runs: Token[][], following: boolean): Span | undefined {
       while (["and", "what", "how", "about", "same", "for", "now", "ok", "then", "but"].includes(tokens[from]?.text)) from++;
       if (!from && tokens.some((token) => !isUnknown(token) && !isGeneric(token))) continue;
     }
-    if (from < 0) continue;
+    if (from < 0 || ["code", "outside"].includes(tokens[from]?.meaning?.kind ?? "") || (tokens[from]?.text === "the" && ["code", "outside"].includes(tokens[from + 1]?.meaning?.kind ?? ""))) {
+      // "Fines against …", "did the FCA fine …"
+      const object = tokens.findIndex((token, at) => token.text === "against" || (token.text === "fine" && tokens.slice(0, at).some((before) => before.meaning?.kind === "code")));
+      if (object < 0 || !tokens[object + 1]) continue;
+      from = object + 1;
+      let end = from;
+      while (tokens[end] && !SUBJECT_END.has(tokens[end].text) && !(tokens[end].meaning && FILTERS.includes(tokens[end].meaning!.kind))) end++;
+      const part = tokens.slice(from, end);
+      if (part.length < 2 || part.some((token) => NOT_A_NAME.has(token.text)) || !part.some((token) => isUnknown(token) || isGeneric(token)) || part.length > 5) continue;
+      return { run, from, to: end, unknown: part.length, strong: part.length, phrase: part.map((token) => token.text).join(" ") };
+    }
     if (tokens[from]?.text === "the") from++;
     // "How many fines has the OCC issued": the regulator is doing the fining.
     if (["code", "outside"].includes(tokens[from]?.meaning?.kind ?? "")) continue;

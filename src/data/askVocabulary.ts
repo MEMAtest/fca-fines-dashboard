@@ -36,17 +36,21 @@ const COUNTRY_WORDS: Record<string, string> = {
   HK: "hong kong", SG: "singaporean", JP: "japanese", IN: "indian", AU: "australian, aussie", NZ: "new zealander, kiwi", CA: "canadian", BR: "brazilian", MX: "mexican", CL: "chilean", AR: "argentinian, argentine",
   ZA: "south african", NG: "nigerian", GH: "ghanaian", MA: "moroccan", TR: "turkish, turkiye", KR: "korean, korea, south korea", TW: "taiwanese", MY: "malaysian", ID: "indonesian", KY: "cayman, caymans",
 };
+const DEMONYMS: Record<string, string> = {
+  PL: "polish", CN: "chinese", RU: "russian", KE: "kenyan", GR: "greek", HU: "hungarian", RO: "romanian", BG: "bulgarian", EG: "egyptian", IL: "israeli", SA: "saudi", QA: "qatari", VN: "vietnamese", TH: "thai", PH: "filipino, philippine", PK: "pakistani", BD: "bangladeshi",
+  LK: "sri lankan", UA: "ukrainian", HR: "croatian", SI: "slovenian", SK: "slovak", EE: "estonian", LV: "latvian", LT: "lithuanian", IS: "icelandic", CO: "colombian", PE: "peruvian", VE: "venezuelan", KW: "kuwaiti", BH: "bahraini", JO: "jordanian", LB: "lebanese", UG: "ugandan", TZ: "tanzanian", ZW: "zimbabwean", ZM: "zambian", KZ: "kazakh",
+};
 const REGIONS: Record<string, string> = {
   Europe: "europe, european, eu, the eu, european union", APAC: "asia, asian, apac, asia pacific", "North America": "north america, north american", "Latin America": "latin american, latin america, south america, latam", Africa: "africa, african", MENA: "middle east and north africa, middle east, middle eastern, mena, gulf", Offshore: "offshore",
 };
 
 /** Phrases that mean one of the topics, controls or sectors we record. */
 const TOPICS: Record<string, string> = {
-  AML: "money laundering, anti money laundering, laundering, launder, drug money, dirty money, wash money, washing money, launder money, financial crime, aml controls, aml failings", AML_CFT: "terrorist financing, counter terrorist financing, terrorism financing, terror financing, cft, ctf, aml cft",
+  AML: "money laundering, anti money laundering, laundering, launder, drug money, dirty money, wash money, washing money, money washing, launder money, financial crime, aml controls, aml failings", AML_CFT: "terrorist financing, counter terrorist financing, terrorism financing, terror financing, cft, ctf, aml cft",
   FRAUD: "scam, scams, fraudulent, fraudsters, defrauding, defrauded, ponzi", SANCTIONS: "sanctions breaches, sanctions violations, breaching sanctions, breaking sanctions, sanctions breach, sanctions failings",
   DISCLOSURE: "disclosures, failing to disclose, misleading disclosure, late filings", MARKET_ABUSE: "mar, market abuse regulation, abusing the market, market misconduct",
   INSIDER_TRADING: "pit, tipping off, insider dealing, insider dealers, insider traders", MARKET_MANIPULATION: "market rigging, rigging markets, rigging the market, rigging, rigged, spoofing, layering, price manipulation, libor, libor rigging, benchmark manipulation, benchmark rigging, rate rigging, forex rigging, manipulating markets, manipulating the market, manipulation", REPORTING: "misreporting, regulatory reporting, late reporting",
-  SYSTEMS_AND_CONTROLS: "weak controls, poor controls, control failings, systems and control, internal controls, risk controls, control failures", GOVERNANCE: "poor governance, corporate governance", CONSUMER_PROTECTION: "consumer, consumers, treating customers badly, treating customers, treat customers, treat policyholders, treating policyholders, treated customers, vulnerable customers, consumer duty, treating customers unfairly, consumer harm, customer harm, treating customers fairly",
+  SYSTEMS_AND_CONTROLS: "weak controls, poor controls, control failings, systems and control, internal controls, risk controls, control failures", GOVERNANCE: "poor governance, corporate governance", CONSUMER_PROTECTION: "misleading customers, misleading consumers, poor treatment of customers, treatment of customers, unfair treatment, treating customers fairly, consumer, consumers, treating customers badly, treating customers, treat customers, treat policyholders, treating policyholders, treated customers, vulnerable customers, consumer duty, treating customers unfairly, consumer harm, customer harm, treating customers fairly",
   DATA_PROTECTION: "data leak, data leaks, leaked data, leak, leaks, personal data, data breach, data breaches, gdpr, privacy", CRYPTO: "cryptocurrency, cryptocurrencies, bitcoin, crypto asset, crypto assets, cryptoassets, digital assets, stablecoin, stablecoins", BRIBERY: "abc, anti bribery, corruption, bribes, bribery and corruption",
   ACCOUNTING: "accounting fraud, accounting failures", PRUDENTIAL: "capital requirements, liquidity", MIS_SELLING: "mis selling, misselling, missold, mis sold, ppi", LICENSING: "without a licence, without a license, without permission, without authorisation, without authorization, not authorised, not licensed, no licence, licence, licensing, unlicensed", UNREGISTERED_ACTIVITY: "unauthorised, unauthorized, unregistered, without a licence",
   BOOKS_AND_RECORDS: "record keeping, recordkeeping, books and records, off channel communications, whatsapp", COMPETITION: "cartel, anti competitive, price fixing", SHORT_SELLING: "short selling, naked shorting", FINANCIAL_PROMOTIONS: "financial promotions, misleading adverts, misleading advertising, finfluencers, finproms",
@@ -124,6 +128,11 @@ function build() {
   for (const regulator of regulators) add(regulator.country, { kind: "country", value: regulator.countryCode });
   group(COUNTRY_WORDS, "country");
   group(REGIONS, "country");
+  // "The Polish regulator": people from places whose regulators we do not cover.
+  for (const [iso2, phrases] of Object.entries(DEMONYMS)) {
+    const country = COUNTRIES.find((item) => item.iso2 === iso2);
+    if (country && !covered.has(iso2)) list(phrases).forEach((phrase) => add(phrase, { kind: "outside", value: country.name, what: "country" }));
+  }
   list(OUTSIDE).forEach((phrase) => add(phrase, { kind: "outside", value: phrase.length <= 5 ? phrase.toUpperCase() : phrase, what: "regulator" }));
   for (const regulator of regulators) for (const phrase of [regulator.fullName, regulator.name, regulator.code]) add(phrase, { kind: "code", value: regulator.code });
   group(REGULATORS, "code");
