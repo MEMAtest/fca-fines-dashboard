@@ -14,6 +14,7 @@ import {
   toIsoDateFromParts,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
+import { fsmaSubject, noticeCategories } from "./lib/nationalNoticeSubject.js";
 import { assessEntityName, cleanEntityName, unnamedParty, UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
 
 const FSMA_BASE_URL = "https://www.fsma.be";
@@ -129,26 +130,6 @@ function isPlaceholderEntity(name: string) {
   return /^(?:X|Y|Z|A|B|monsieur X|madame X)$/i.test(normalized);
 }
 
-function categorizeFsmaRecord(text: string) {
-  const normalized = text.toLowerCase();
-  const categories: string[] = [];
-
-  if (normalized.includes("blanchiment") || normalized.includes("aml")) {
-    categories.push("AML");
-  }
-  if (normalized.includes("délit d'initié") || normalized.includes("initié")) {
-    categories.push("INSIDER_DEALING");
-  }
-  if (normalized.includes("manipulation de marché")) {
-    categories.push("MARKET_MANIPULATION");
-  }
-  if (normalized.includes("assurance")) {
-    categories.push("INSURANCE");
-  }
-
-  return categories.length > 0 ? categories : ["MARKETS_SUPERVISION"];
-}
-
 const FSMA_SUM = String.raw`(?:(?:€|EUR)\s*\d[\d., ]*(?:\s*(?:miljoen|millions?)\b)?|\d[\d., ]*\s*(?:(?:miljoen|millions?)\s+(?:d['’])?)?(?:€|EUR\b|euros?\b))`;
 const FSMA_PAYMENT = /(?:paiement(?:, ensemble,)?\s+d['’]une\s+somme(?:\s+respective)?\s+(?:de\s+|d['’])|betaling\s+(?:voor\s+)?van\s+(?:de|een)\s+(?:globale\s+)?som\s+(?:\([^)]{1,80}\)\s+)?van\s+|payment\s+of\s+(?:a\s+)?(?:sum|amount)\s+of\s+|zahlung\s+(?:einer\s+summe\s+)?von\s+)/gi;
 /** Where a payment clause ends and the publication or the signatures begin. */
@@ -235,7 +216,7 @@ async function enrichFsmaRow(row: FsmaRow) {
     currency: "EUR",
     dateIssued: row.dateIssued,
     breachType: row.title,
-    breachCategories: categorizeFsmaRecord(`${row.title} ${pdfText}`),
+    ...noticeCategories(fsmaSubject(`${row.title} ${pdfText}`), pdfText, "MARKETS_SUPERVISION"),
     summary: row.title,
     finalNoticeUrl: row.noticeUrl,
     sourceUrl: row.sourceUrl,

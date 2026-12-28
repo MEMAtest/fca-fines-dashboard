@@ -13,6 +13,7 @@ import {
 } from "./lib/euFineHelpers.js";
 import { legacyIdentity, parseLargestAmountFromText } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
+import { cnbczSubject, noticeCategories } from "./lib/nationalNoticeSubject.js";
 
 const CNBCZ_BASE_URL = "https://www.cnb.cz";
 const CNBCZ_LIST_PAGE_URL =
@@ -296,42 +297,6 @@ function getCnbczPdfEnrichLimit() {
   return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_CNBCZ_PDF_ENRICH_LIMIT;
 }
 
-function categorizeCnbczRecord(text: string) {
-  const normalized = text.toLowerCase();
-  const categories: string[] = [];
-
-  if (
-    normalized.includes("praní")
-    || normalized.includes("prani")
-    || normalized.includes("money laundering")
-    || normalized.includes("terorist")
-  ) {
-    categories.push("AML");
-  }
-  if (normalized.includes("spotřebitelsk") || normalized.includes("spotrebitelsk")) {
-    categories.push("CONSUMER_CREDIT");
-  }
-  if (normalized.includes("poji") || normalized.includes("insurance")) {
-    categories.push("INSURANCE");
-  }
-  if (normalized.includes("plateb") || normalized.includes("payment")) {
-    categories.push("PAYMENTS");
-  }
-  if (
-    normalized.includes("kapitálov")
-    || normalized.includes("kapitalov")
-    || normalized.includes("cenných papír")
-    || normalized.includes("cennych papir")
-  ) {
-    categories.push("CAPITAL_MARKETS");
-  }
-  if (normalized.includes("bank")) {
-    categories.push("BANKING");
-  }
-
-  return categories.length > 0 ? categories : ["SUPERVISORY_SANCTION"];
-}
-
 export async function loadCnbczEntries(limit: number | null) {
   const html = await fetchText(CNBCZ_LIST_PAGE_URL);
   const config = parseCnbczConfig(html);
@@ -378,7 +343,6 @@ async function enrichCnbczEntry(entry: CnbczListEntry, shouldExtractPdf: boolean
     }
   }
 
-  const textCorpus = `${detail.caseName} ${detail.participants} ${detail.verdictText} ${pdfText}`;
   // Only the anchored "pokuta ... ve výši X Kč" form. The generic fallback
   // picked up capital, payment totals and statutory ceilings from long
   // decisions (Zeus capital, 2026-03-30: CZK 8,000,000,000).
@@ -406,7 +370,7 @@ async function enrichCnbczEntry(entry: CnbczListEntry, shouldExtractPdf: boolean
     currency: "CZK",
     dateIssued: detail.dateIssued,
     breachType: detail.verdictText || detail.caseName,
-    breachCategories: categorizeCnbczRecord(textCorpus),
+    ...noticeCategories(cnbczSubject(pdfText), pdfText, "SUPERVISORY_SANCTION"),
     summary:
       detail.verdictText
       || `${detail.caseName}. Final administrative decision of the Czech National Bank.`,

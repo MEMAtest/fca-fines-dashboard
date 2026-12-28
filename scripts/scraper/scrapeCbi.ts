@@ -19,6 +19,7 @@ import { runInNewContext } from 'node:vm';
 import { assertExpectedDbTarget, resolveConnectionString } from '../lib/dbTarget.js';
 import { extractPdfTextFromUrl } from './lib/euFineHelpers.js';
 import { extractCbiPenalty } from './lib/cbiAmount.js';
+import { cbiSubject } from './lib/nationalNoticeSubject.js';
 import { isUnnamedPartyName, UNNAMED_PARTY_CATEGORY } from './lib/entityName.js';
 import { finalizeCbiName } from './lib/partyDisplayNames.js';
 import { refreshAllFinesSerialised } from './lib/refreshViews.js';
@@ -52,6 +53,8 @@ export interface CBIRecord {
   breach: string;
   link: string | null;
   summary: string;
+  /** What the notice says the breach was. */
+  subject?: string | null;
 }
 
 async function main() {
@@ -173,7 +176,9 @@ async function enrichCbiAmounts(records: CBIRecord[]) {
     await Promise.all(records.slice(index, index + 3).map(async (record) => {
       if (record.amount !== null || !record.link || !/\.pdf(?:$|\?)/i.test(record.link)) return;
       try {
-        record.amount = extractCbiPenalty(await extractPdfTextFromUrl(record.link));
+        const text = await extractPdfTextFromUrl(record.link);
+        record.amount = extractCbiPenalty(text);
+        record.subject = cbiSubject(text, record.firm);
         if (record.amount !== null) filled += 1;
       } catch {
         // Leave the amount undisclosed when the notice cannot be read.
@@ -316,7 +321,7 @@ export function transformRecord(record: CBIRecord) {
     }))
     .digest('hex');
 
-  const breachCategories = categorizeBreachType(record.breach);
+  const breachCategories = [...categorizeBreachType(record.breach), ...(record.subject ? [record.subject] : [])];
 
   return {
     contentHash,
@@ -336,6 +341,7 @@ export function transformRecord(record: CBIRecord) {
     breachType: extractBreachType(record.breach),
     breachCategories,
     summary: record.summary,
+    subject: record.subject ?? null,
     finalNoticeUrl: record.link,
     sourceUrl: CBI_CONFIG.baseUrl + CBI_CONFIG.enforcementUrl,
     rawPayload: JSON.stringify(record),
@@ -446,6 +452,7 @@ async function upsertRecords(records: any[]) {
           amount = COALESCE(EXCLUDED.amount, eu_fines.amount),
           amount_eur = COALESCE(EXCLUDED.amount_eur, eu_fines.amount_eur),
           amount_gbp = COALESCE(EXCLUDED.amount_gbp, eu_fines.amount_gbp),
+          breach_categories = CASE WHEN ${Boolean(record.subject)} THEN EXCLUDED.breach_categories ELSE eu_fines.breach_categories END,
           summary = EXCLUDED.summary,
           updated_at = NOW()
         RETURNING (xmax = 0) AS inserted

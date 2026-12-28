@@ -15,17 +15,19 @@ const KEY_COLUMNS = {
  * The subject comes from the source's own words when they state one. Failing
  * that, a subject already stored for the row is kept: it may have been read
  * from the notice itself, which the register page does not repeat, and a plain
- * overwrite would blank it every night.
+ * overwrite would blank it every night. A row whose notice was read this time
+ * already holds the answer, so it is left as it is.
  */
-export async function fillSubjects<T extends { breachCategories: string[] }>(
+export async function fillSubjects<T extends { breachCategories: string[]; subjectFromNotice?: boolean }>(
   sql: Sql,
   table: keyof typeof KEY_COLUMNS,
   rows: T[],
   keyOf: (row: T) => string,
   inputOf: (row: T) => SubjectInput,
 ): Promise<void> {
-  for (const row of rows) row.breachCategories = withSubject(row.breachCategories, inputOf(row));
-  const blank = rows.filter((row) => !row.breachCategories.some(isThemeCategory));
+  const open = rows.filter((row) => !row.subjectFromNotice);
+  for (const row of open) row.breachCategories = withSubject(row.breachCategories, inputOf(row));
+  const blank = open.filter((row) => !row.breachCategories.some(isThemeCategory));
   if (!blank.length) return;
   const stored = (await sql.unsafe(
     `SELECT ${KEY_COLUMNS[table]} AS key, breach_categories AS categories FROM ${table} WHERE ${KEY_COLUMNS[table]} = ANY($1) AND jsonb_typeof(breach_categories) = 'array'`,
