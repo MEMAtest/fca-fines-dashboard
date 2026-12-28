@@ -172,8 +172,8 @@ export interface CountryRiskV3Inputs {
   asOf?: Date;
 }
 
-const EFFECTIVENESS_RISK = { HE: 0, SE: 3.33, ME: 6.67, LE: 10 } as const;
-const TECHNICAL_RISK = { C: 0, LC: 3.33, PC: 6.67, NC: 10 } as const;
+export const EFFECTIVENESS_RISK = { HE: 0, SE: 3.33, ME: 6.67, LE: 10 } as const;
+export const TECHNICAL_RISK = { C: 0, LC: 3.33, PC: 6.67, NC: 10 } as const;
 const IMPOSERS = ["OFAC", "UK", "EU", "UN"] as const;
 const round1 = (value: number) => Math.round(value * 10) / 10;
 const round4 = (value: number) => Math.round(value * 10_000) / 10_000;

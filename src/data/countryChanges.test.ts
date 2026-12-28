@@ -12,7 +12,7 @@ import {
 } from "./countryChanges.js";
 import { FATF_CHANGE_LOG } from "./fatfStatus.js";
 import { EU_TAX_LIST, EU_TAX_LIST_CHANGES } from "./euTaxList.js";
-import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
+import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION, isScoreRuleChange } from "./countryRiskMethodology.js";
 
 describe("country changes surface", () => {
   const events = buildCountryChanges();
@@ -106,9 +106,12 @@ describe("country changes surface", () => {
 });
 
 describe("score-snapshot deltas", () => {
-  it("emits NOTHING with a single snapshot (today's state)", () => {
-    // The live scoreSnapshots.json holds one snapshot, so no trend exists yet.
-    expect(scoreDeltaEvents().length).toBe(0);
+  it("announces only real moves from the recorded scores, never our own rule change", () => {
+    for (const event of scoreDeltaEvents()) {
+      const [, before, after] = event.title.match(/(\d+\.\d) to (\d+\.\d)$/)!.map(Number);
+      expect(Math.abs(after - before)).toBeGreaterThanOrEqual(0.49);
+      expect(isScoreRuleChange(event.iso2!, "3.1.0", CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION)).toBe(false);
+    }
   });
 
   it("emits nothing for an explicit single-snapshot fixture", () => {

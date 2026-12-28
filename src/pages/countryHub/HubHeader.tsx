@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { GitCompareArrows } from "lucide-react";
+import { Bell, BellRing, GitCompareArrows } from "lucide-react";
 import { CountryFinder } from "../../components/CountryFinder.js";
 import { CountryFlag } from "../../components/CountryFlag.js";
-import { PageWatchButton } from "../../components/PageWatchCard.js";
+import { useWatchState } from "../../components/PageWatchCard.js";
 import { PrintButton } from "../../components/PrintBrand.js";
 import { countrySlug } from "../../data/countries.js";
 import { buildCountryIndex } from "../../data/countryView.js";
@@ -11,10 +11,10 @@ import { sources } from "./EnforcementSources.js";
 import type { HubModel } from "./model.js";
 
 /** Who the report is about, a way to another country, and the page's actions. */
-export function HubHeader({ m }: { m: HubModel }) {
+export function HubHeader({ m, onWatch }: { m: HubModel; onWatch: () => void }) {
   const { country } = m;
   const index = useMemo(() => buildCountryIndex(), []);
-  const path = `/countries/${countrySlug(country)}`;
+  const watch = useWatchState(`/countries/${countrySlug(country)}`);
   return (
     <header className="cp-head">
       <CountryFlag iso2={country.iso2} name={country.name} size="xl" />
@@ -30,7 +30,9 @@ export function HubHeader({ m }: { m: HubModel }) {
         <Link className="cx-btn" to={`/countries?tab=ratings&country=${country.iso2}&compare=${country.iso2}`}>
           <GitCompareArrows size={16} aria-hidden="true" /> <span className="cp-compare__text">Compare</span>
         </Link>
-        <PageWatchButton path={path} />
+        <button type="button" className={`cx-btn cv-watchbtn${watch === "on" ? " cx-btn--on" : ""}`} onClick={onWatch}>
+          {watch === "on" ? <BellRing size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />} {watch === "on" ? "Watching" : watch === "requested" ? "Confirm by email" : "Watch"}
+        </button>
       </div>
     </header>
   );
@@ -44,7 +46,7 @@ export function HubLinks({ m }: { m: HubModel }) {
     <nav className="cp-head__links" aria-label="Use this report">
       <Link to={`${path}/decision-pack`}>Build decision pack</Link>
       <Link to="/developers#access">API evidence exports</Link>
-      {sources.has(country.iso2) && <a href="#local-enforcement">View enforcement records</a>}
+      {sources.has(country.iso2) && <Link to={`${path}?tab=evidence&view=enforcement`}>View enforcement records</Link>}
       <PrintButton className="cp-linkbutton" />
     </nav>
   );

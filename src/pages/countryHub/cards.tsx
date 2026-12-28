@@ -195,7 +195,8 @@ export function AttrCard({ m }: { m: HubModel }) {
 const CHANGE_TAG_CLASS: Record<ChangeKind, string> = {
   "eu-aml": "cx-chg-tag--eutax",
   fatf: "cx-chg-tag--fatf",
-  evaluation: "cx-chg-tag--fatf",
+  // Most rating changes are improvements, so not the alarm colour used for a listing.
+  evaluation: "cx-chg-tag--bo",
   sanctions: "cx-chg-tag--sanctions",
   "eu-tax-list": "cx-chg-tag--eutax",
   score: "cx-chg-tag--score",
