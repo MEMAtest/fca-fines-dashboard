@@ -301,17 +301,17 @@ export function AskRegActions() {
           {answered && (
             <div className="ask-scope" role="group" aria-label="Scope">
               {p.firm && (
-                <SelectField icon={Users} label="Scope" value={scope} onChange={(value) => refine("scope", value)}>
+                <SelectField icon={Users} label="Scope" disabled={reading} value={scope} onChange={(value) => refine("scope", value)}>
                   <option value="company">{profile?.name ?? "This name only"}</option>
                   {profile && <option value="verified">Documented group</option>}
                   <option value="group">All related names</option>
                 </SelectField>
               )}
-              <SelectField icon={CalendarDays} label="Years" value={year} onChange={(value) => refine("period", value)}>
+              <SelectField icon={CalendarDays} label="Years" disabled={reading} value={year} onChange={(value) => refine("period", value)}>
                 <option value="">{p.years.length ? "As asked" : "All years"}</option>
                 {Array.from({ length: date - 1999 }, (_, i) => <option key={i}>{date - i}</option>)}
               </SelectField>
-              <SelectField icon={Gavel} label="Type" value={kind} onChange={(value) => refine("kind", value)}>
+              <SelectField icon={Gavel} label="Type" disabled={reading} value={kind} onChange={(value) => refine("kind", value)}>
                 {Object.entries(KINDS).map(([value, { option }]) => <option key={value} value={value}>{option}</option>)}
               </SelectField>
             </div>

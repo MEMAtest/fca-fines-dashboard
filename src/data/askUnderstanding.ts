@@ -353,6 +353,8 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     const asksKind = kindAsked(lower), notHeld = outcomeNotHeld(lower);
     const noun = asksKind ? true : !!notHeld || (/\b(?:actions?|notices?|orders?|enforcement)\b/.test(lower) && !/\b(?:fines?|fined|penalt(?:y|ies))\b/.test(lower));
     const saidMoney = /\b(?:fines?|fined|penalt(?:y|ies)|actions?|notices?|enforcement)\b/.test(lower) || !!asksKind;
+    // "Lost its licence" is an outcome, not the topic of licensing.
+    if (/licen[cs]e/.test(notHeld ?? "")) p.topics = p.topics.filter((topic) => topic !== "LICENSING");
     p = { ...p, allActions: noun };
     p.byValue = /\b(?:how much|value|amount|largest|biggest|highest|heaviest|total|most expensive|cost|paid|pay|sum|worth)\b/.test(lower);
     const continues = CONTINUES.test(lower);
