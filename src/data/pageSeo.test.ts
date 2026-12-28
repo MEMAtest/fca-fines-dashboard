@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getCountryByIso2 } from "./countries.js";
-import { buildCompareView } from "./countryCompare.js";
+import { buildCompareView, emittedComparePairs } from "./countryCompare.js";
+import ranked from "./rankedComparePairs.json" with { type: "json" };
 import { buildCountryView, pageCountries } from "./countryView.js";
 import { countrySeo, fatfListSeo } from "./pageSeo.js";
-import { fcaSeo } from "./regulatorSeo.js";
+import { fcaSeo, regulatorSeo } from "./regulatorSeo.js";
+import { REGULATOR_COVERAGE } from "./regulatorCoverage.js";
+import { listingDescription, listingTitle } from "../utils/searchListing.js";
 
 const seo = (iso2: string) => countrySeo(buildCountryView(getCountryByIso2(iso2)!));
 
@@ -23,6 +26,20 @@ describe("titles and descriptions Google shows", () => {
       expect(item.title.length).toBeLessThanOrEqual(90);
       expect(`${item.title} ${item.description}`).not.toMatch(/\d{4}-\d{2}-\d{2}|undefined|null| {2}/);
     }
+  });
+
+  it("fits every country and regulator listing without cutting it", () => {
+    const all = [
+      ...pageCountries().map((country) => countrySeo(buildCountryView(country))),
+      ...Object.entries(REGULATOR_COVERAGE).map(([code, coverage]) => regulatorSeo(code, coverage)),
+    ];
+    const cut = all.filter((item) => listingTitle(item.title).endsWith("…") || listingDescription(item.description).endsWith("…"));
+    expect(cut.map((item) => item.title)).toEqual([]);
+  });
+
+  it("keeps building the comparison pages Google shows", () => {
+    const built = new Set(emittedComparePairs().map((pair) => pair.slug));
+    expect(ranked.filter((slug) => !built.has(slug))).toEqual([]);
   });
 
   it("states the grey list count, the month and what changed", () => {

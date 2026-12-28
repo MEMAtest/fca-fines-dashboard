@@ -9,7 +9,7 @@ export const fcaFinesAugust2026: BlogArticleMeta = {
   slug: "fca-fines-august-2026",
   title: "FCA Fines August 2026: Five Personal Penalties, £1.1m in Total",
   seoTitle:
-    "FCA Fines August 2026 | Taylor, Toni, Nagy, Maraj and Hadjigeorgiou Penalties",
+    "FCA Fines August 2026: Five Individuals Fined and Banned",
   excerpt:
     "The FCA fined five individuals in August 2026, led by £489,000 against Paul Taylor of Blue Horizon Asset Management, and banned all five from regulated work.",
   content: `

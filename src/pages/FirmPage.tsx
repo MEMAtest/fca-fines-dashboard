@@ -1,3 +1,4 @@
+import { firmSeo } from "../data/regulatorSeo.js";
 import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
@@ -40,10 +41,10 @@ export function FirmPage() {
 
   useSEO({
     title: firm
-      ? `${firm.name} FCA Fines | Total Penalties and Largest Fine`
+      ? firmSeo(firm).title
       : "Firm Enforcement History | Regulatory Penalties",
     description: firm
-      ? `FCA fines for ${firm.name}: total penalties, number of fines, largest fine and links to the notices.`
+      ? firmSeo(firm).description
       : "Explore regulatory enforcement actions by firm or individual. View totals, largest penalties, and history.",
     keywords: firm
       ? `${firm.name} regulatory fines, enforcement actions ${firm.name}, penalties ${firm.name}, regulatory enforcement ${firm.name}`

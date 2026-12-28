@@ -501,7 +501,7 @@ export const blogArticleEditorialUpgrades: Record<
   },
   "consumer-duty-three-years-enforcement": {
     title: "Consumer Duty Enforcement: Three Years In, Where the FCA May Act Next",
-    seoTitle: "Consumer Duty Enforcement | Three Years In and FCA Risk Signals",
+    seoTitle: "Consumer Duty Enforcement: Three Years In",
     excerpt:
       "Consumer Duty enforcement guide covering customer outcomes, fair value, advice, wealth management, board MI, vulnerability, remediation and FCA evidence expectations.",
     readTime: "10 min read",

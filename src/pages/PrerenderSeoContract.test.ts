@@ -6,7 +6,7 @@ const source = readFileSync(resolve(process.cwd(), "scripts/prerender-seo.ts"), 
 
 describe("prerendered SEO intent", () => {
   it("keeps the global fines route aligned with the hydrated database page", () => {
-    expect(source).toContain('path: "/fines", title: "Regulatory Fines Database | Global Enforcement Actions"');
+    expect(source).toContain('path: "/fines", title: "Regulatory Fines Database: Search Global Enforcement Actions"');
     expect(source).toContain('workspace.path === "/fines" ? "Regulatory Fines Database" : workspace.title');
     expect(source).toContain('"@id": `${datasetUrl}#dataset`');
     expect(source).toContain('const isGlobalFinesPage = meta.path === "/fines";');

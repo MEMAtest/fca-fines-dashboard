@@ -1,4 +1,5 @@
 import type { PageSeo } from "./pageSeo.js";
+import { firstToFit } from "../utils/searchListing.js";
 
 /**
  * Titles and descriptions for regulator pages. Kept apart from pageSeo.ts, which needs
@@ -18,8 +19,28 @@ export function fcaSeo(year: number, totals?: { count: number; amount: number } 
 /** Every other regulator page. */
 export function regulatorSeo(code: string, coverage: { fullName: string; years: string; seoTitle?: string; seoDescription?: string }): PageSeo {
   return {
-    title: coverage.seoTitle ?? `${code} Fines Database | ${coverage.fullName} Enforcement Actions`,
+    title: coverage.seoTitle ?? firstToFit(`${coverage.fullName} (${code}) Fines and Enforcement`, `${code} Fines and Enforcement Actions: Full List and Totals`),
     description: coverage.seoDescription
-      ?? `Track ${coverage.fullName} (${code}) fines and enforcement actions from ${coverage.years}: who was fined, how much and why, with links to the official notices.`,
+      ?? `${code} fines and enforcement actions, ${coverage.years}: who was fined, how much and why, with notices from the ${coverage.fullName.replace(/^The |\s*\(.*\)$/g, "")}.`,
+  };
+}
+
+interface FinedFirm { fineCount: number; totalAmount: number }
+const pounds = (amount: number) => `£${amount.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
+const fines = (count: number) => `${count} FCA ${count === 1 ? "Fine" : "Fines"}`;
+
+/** /fca-fines/firms/:slug */
+export function fcaFirmSeo(firm: FinedFirm & { firm: string }): PageSeo {
+  return {
+    title: firstToFit(`${firm.firm}: ${fines(firm.fineCount)}, ${pounds(firm.totalAmount)} | RegActions`, `${firm.firm}: ${fines(firm.fineCount)}, ${pounds(firm.totalAmount)}`, `${fines(firm.fineCount)}, ${pounds(firm.totalAmount)}: ${firm.firm}`),
+    description: `The FCA has fined ${firm.firm} ${pounds(firm.totalAmount)} in ${firm.fineCount} ${firm.fineCount === 1 ? "case" : "cases"}. See when, how much and why, with links to the official notices.`,
+  };
+}
+
+/** /firms/:slug */
+export function firmSeo(firm: FinedFirm & { name: string }): PageSeo {
+  return {
+    title: firstToFit(`${firm.name} Enforcement History: ${fines(firm.fineCount)}`, `${firm.name}: Enforcement History`, firm.name),
+    description: `${firm.name} has ${firm.fineCount} FCA ${firm.fineCount === 1 ? "fine" : "fines"} on record, totalling ${pounds(firm.totalAmount)}. See the dates, the reasons and the largest fine.`,
   };
 }

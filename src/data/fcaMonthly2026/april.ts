@@ -9,7 +9,7 @@ export const fcaFinesApril2026: BlogArticleMeta = {
   slug: "fca-fines-april-2026",
   title: "FCA Fines April 2026: No Penalties, One Censure, Seven Cancellations",
   seoTitle:
-    "FCA Fines April 2026 | No Fines, Sapia Censure and Permission Cancellations",
+    "FCA Fines April 2026: No Fines, Sapia Partners Censured",
   excerpt:
     "The FCA published no monetary penalty in April 2026. The month's weight sat in a public censure of Sapia Partners and a run of permission cancellations for unpaid fees.",
   content: `
