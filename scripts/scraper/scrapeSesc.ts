@@ -12,6 +12,8 @@ import {
   normalizeWhitespace,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
+import { unnamedParty } from "./lib/entityName.js";
+import { findTopic, sescHeadline, sescNoticeDate, sescParty, sescPenalty, sescSetAside } from "./lib/sescCase.js";
 
 const SESC_BASE_URL = "https://www.fsa.go.jp";
 const SESC_MIN_YEAR = 2023;
@@ -504,20 +506,39 @@ async function enrichSescEntry(
     summary = detail.summary || summary;
   }
 
-  const firmIndividual = extractSescFirm(title, summary);
-  const amount = parseSescAmount(`${title} ${summary}`);
+  // Rows keep the identity they were first stored under; what they say is read afresh below.
+  const identity = {
+    identityFirm: extractSescFirm(title, summary),
+    legacyAmountIdentity: parseSescAmount(`${title} ${summary}`),
+    identityDateIssued: dateIssued,
+  };
+  if (/^overview of the recommendation/i.test(title) || sescSetAside(summary)) return null;
+  dateIssued = sescNoticeDate(entry.detailUrl) ?? dateIssued;
+  if (!anchorId && /\/topics\//.test(entry.detailUrl)) {
+    const topic = findTopic(parseSescTopicsPage(html, entry.detailUrl).values(), title);
+    if (!topic) console.warn(`⚠️ SESC: no single item on ${entry.detailUrl} matches "${title.slice(0, 80)}"`);
+    summary = topic?.summary || title;
+    dateIssued = topic?.dateIssued || dateIssued;
+    sourceDetailUrl = topic?.detailUrl || sourceDetailUrl;
+  }
+
+  if (summary.length < 20) summary = title;
+  const party = sescParty(title, summary);
+  const unnamed = unnamedParty("SESC");
+  const amount = sescPenalty(`${title} ${summary}`);
 
   return buildEuFineRecord({
     regulator: "SESC",
     regulatorFullName: "Securities and Exchange Surveillance Commission",
     countryCode: "JP",
     countryName: "Japan",
-    firmIndividual,
-    firmCategory: "Target Entity or Individual",
+    ...identity,
+    firmIndividual: party ?? unnamed.name,
+    firmCategory: party ? "Target Entity or Individual" : unnamed.category,
     amount,
     currency: "JPY",
     dateIssued,
-    breachType: extractSescBreachType(title, summary),
+    breachType: party ? extractSescBreachType(title, summary) : sescHeadline(title),
     breachCategories: categorizeSescRecord(title, summary, entry.category),
     summary,
     finalNoticeUrl: entry.detailUrl,

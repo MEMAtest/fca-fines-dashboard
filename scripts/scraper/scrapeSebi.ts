@@ -202,6 +202,12 @@ const SEBI_SUBJECT_MATTER =
  * trades of Axis Mutual Fund"); it still feeds identity.
  */
 export function extractSebiParty(title: string): string | null {
+  // "in respect of [party] in the matter of [company]": the order is against the party. The company
+  // is only what the case is about, and has often done nothing wrong.
+  const named = normalizeWhitespace(title).match(/\bin respect of (?!application)(.+?)[\s-]+in (?:the )?matter of\b/i)?.[1];
+  const party = named && cleanEntityName(named.replace(/\s+and\s+(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)?others?$/i, ''));
+  if (party && assessEntityName(party).ok && !SEBI_SUBJECT_MATTER.test(party) && party.split(/\s+/).length <= 16) return party;
+
   const legacy = legacyExtractSebiFirm(title);
   if (assessEntityName(legacy).ok && !SEBI_SUBJECT_MATTER.test(legacy)) return legacy;
 

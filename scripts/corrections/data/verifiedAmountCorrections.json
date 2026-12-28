@@ -4945,6 +4945,16 @@
       "breachType": "Breaches of organisational requirements under EMIR and SFTR",
       "summary": "ESMA fined REGIS-TR, S.A. a total of €1,374,000 for seven infringements of EMIR and SFTR, covering policies and procedures, organisational structure, operational risk and confidentiality.",
       "reason": "The sample record matched a real fine but had the wrong date, a dead link and the wrong breach."
+    },
+    {
+      "id": "03ce3951-2083-4f99-b504-4fcce9e01180",
+      "regulator": "SESC",
+      "expectedDate": "2026-12-25",
+      "dateIssued": "2026-12-21",
+      "noticeUrl": "https://www.fsa.go.jp/sesc/english/news/reco/20261221-1.html",
+      "breachType": "Criminal Complaint Filed in Insider Trading Case Involving Shares of Seiko PMC Corporation",
+      "summary": "On 21 December 2026 the SESC filed a criminal complaint against two suspects for alleged insider trading in shares of Seiko PMC Corporation.",
+      "reason": "The stored date was the day the English translation was posted, not the day of the complaint."
     }
   ]
 }
