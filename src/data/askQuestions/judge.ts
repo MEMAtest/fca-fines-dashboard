@@ -2,7 +2,7 @@ import { relationship } from "../askRelationships.js";
 import { nameTokens, type NameIndex } from "../askNames.js";
 import { parseAsk } from "../ask.js";
 import { understand, type Understanding } from "../askUnderstanding.js";
-import { PUBLIC_REGULATOR_NAV_ITEMS } from "../regulatorCoverage.js";
+import { ASK_REGULATORS } from "../askRegulators.js";
 
 /** What a question means, written by someone who had not seen how Ask works. */
 export interface Meant {
@@ -18,7 +18,7 @@ export interface Item { turns: { q: string; want: Meant }[]; limit?: string }
 
 const squash = (value: string) => nameTokens(value).join("");
 const SHORT: Record<string, string[]> = { "royal bank of scotland": ["rbs"], "bank of america": ["bofa"], "ernst young": ["ey", "ernstandyoung"], "ernst & young": ["ey"], ernst: ["ey"], "goldman sachs": ["goldman"] };
-const countryOf = (code: string) => PUBLIC_REGULATOR_NAV_ITEMS.find((regulator) => regulator.code.toLowerCase() === code.toLowerCase())?.countryCode;
+const countryOf = (code: string) => ASK_REGULATORS.find((regulator) => regulator.code.toLowerCase() === code.toLowerCase())?.countryCode;
 const same = (a: Iterable<unknown>, b: Iterable<unknown>) => [...new Set(a)].sort().join() === [...new Set(b)].sort().join();
 
 /** The button a visitor would press for the company they meant. */

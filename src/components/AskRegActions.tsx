@@ -2,9 +2,9 @@ import { KeyInsights, Lessons, Ownership, RecurringThemes, RegulatorComparison, 
 import { AskExplore, type View } from "./ask/AskExplore.js";
 import { AskRecords, RecordDetail } from "./ask/AskRecords.js";
 import { describe, focusFor } from "../data/askDialogue.js";
-import { directAnswer } from "../data/askAnswer.js";
+import { directAnswer, recordWords } from "../data/askAnswer.js";
 import { count, followUps, money, type Behind } from "../data/askInsights.js";
-import { isKind, KINDS, type Kind } from "../data/askOutcomes.js";
+import { isKind, KINDS, type Kind, isOutcome } from "../data/askOutcomes.js";
 import type { Choice, Understanding, Want } from "../data/askUnderstanding.js";
 import { relationship } from "../data/askRelationships.js";
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +12,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, CalendarDays, Gavel, MessageCircleQuestion, Search, Users, X } from "lucide-react";
 import { askPath, examples, parseAsk, yearsLabel, regions, type Answer } from "../data/ask.js";
 import { getCountryByIso2 } from "../data/countries.js";
-import { PUBLIC_REGULATOR_CODES } from "../data/regulatorCoverage.js";
+import { ASK_REGULATOR_CODES } from "../data/askRegulators.js";
 import { fetchJSON, readJSON } from "../api.js";
 import { Bones, Waiting } from "./Waiting.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
@@ -243,7 +243,7 @@ export function AskRegActions() {
           : p.firm
       : "",
     p.codes.join(" + ") ||
-      "All " + PUBLIC_REGULATOR_CODES.length + " regulators",
+      "All " + ASK_REGULATOR_CODES.length + " regulators",
     p.countries.map((code) => (regions.includes(code) ? code : (getCountryByIso2(code)?.name ?? code))).join(" + "),
     p.controlCodes.map(formatBreachCategory).join(" or "),
     p.topics.map(formatBreachCategory).join(" or "),
@@ -329,7 +329,7 @@ export function AskRegActions() {
             <div className="ask-chips">
               {choices.map((choice) => (
                 <button type="button" className="px-button" key={choice.next} onClick={() => { typing.current = false; go(asTyped ? carry(choice.next) : choice.next, new URLSearchParams(choice.next).get("q") || choice.label, choice.notes); }}>
-                  {choice.label} · {choice.n.toLocaleString("en-GB")} {choice.n === 1 ? "record" : "records"}
+                  {choice.label}{choice.n > 0 && ` · ${choice.n.toLocaleString("en-GB")} ${choice.n === 1 ? "record" : "records"}`}
                 </button>
               ))}
             </div>
@@ -410,6 +410,12 @@ export function AskRegActions() {
             ) : (
               <>
                 {direct && <p className="ask-direct"><strong>{direct}</strong></p>}
+                {direct && a && isOutcome(kind) && recordWords(kind, a).map((said) => (
+                  <blockquote className="ask-said" key={said.id}>
+                    <p>“{said.text}”</p>
+                    <footer>{said.source}</footer>
+                  </blockquote>
+                ))}
                 <div className={"ask-figure" + (direct ? " is-small" : "")} aria-live="polite">
                   <strong>{a.n.toLocaleString("en-GB")}</strong>
                   <span>{noun}</span>

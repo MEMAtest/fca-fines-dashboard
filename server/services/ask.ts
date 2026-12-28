@@ -8,7 +8,9 @@ import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { NON_THEME_CATEGORIES } from "../../src/utils/labelConversion.js";
 import { sectorSql } from "./sectorSql.js";
-import { BANS_SQL, BAN_WORDS_SQL, WARNINGS_SQL, WARNING_WORDS_SQL } from "./askOutcomeSql.js";
+import { OUTCOME_SQL } from "./askOutcomeSql.js";
+import { isOutcome } from "../../src/data/askOutcomes.js";
+import { ASK_REGULATOR_CODES, BANK_OF_ENGLAND } from "../../src/data/askRegulators.js";
 import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
 
 // “Mexico” finds “México”: the same letters are swapped in the search and in the records.
@@ -28,7 +30,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
   };
   const rules = [
     "regulator = ANY(" +
-      bind(p.codes.length ? p.codes : [...PUBLIC_REGULATOR_CODES]) +
+      bind(p.codes.length ? p.codes : ASK_REGULATOR_CODES) +
       "::text[])",
   ];
   if (p.countries.length)
@@ -84,10 +86,8 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
       );
   }
   const kind = query.askKind || (p.allActions ? "actions" : "fines");
-  if (kind === "bans") rules.push(BANS_SQL);
-  else if (kind === "warnings") rules.push(WARNINGS_SQL);
-  else if (kind === "ban-words") rules.push(BAN_WORDS_SQL);
-  else if (kind === "warning-words") rules.push(WARNING_WORDS_SQL);
+  const [outcome, unsure] = kind.split("-");
+  if (isOutcome(outcome)) rules.push(OUTCOME_SQL[outcome][unsure ? "words" : "sure"]);
   else if (kind !== "actions") {
     // One firm has few records, so reading their wording beats fetching every answer.
     const wording = fineIndex && !p.firm && !p.controlCodes.length ? FINE_WORDING_IDS_SQL : FINE_WORDING_SQL;
@@ -97,6 +97,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  AND rtrim(split_part(split_part(lower(coalesce(source_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  AND rtrim(split_part(split_part(lower(coalesce(notice_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  ELSE breach_categories ? 'MONETARY_PENALTY'
+ OR (regulator='PRA' AND trusted_amount_gbp>0)
  OR (regulator='SEC' AND trusted_amount_gbp>0 AND amount_quality='verified_override')
  OR (trusted_amount_gbp>0 AND summary ~* '(pays|paid|agreed to pay) (a )?[$£€][0-9.,]+ (million |billion |thousand )?penalty')
  OR ${wording} END)`);
@@ -161,7 +162,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  'repeats',${p.firm ? "(SELECT coalesce(sum(same-1),0)::int FROM (SELECT count(*) same FROM cases WHERE amount IS NOT NULL AND year_issued>1900 GROUP BY regulator,day,amount) s)" : "0"},
  'unthemed',(SELECT count(*) FROM cases c WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.topics) v WHERE v <> ALL(${themeless}::text[]))),
  'held',(SELECT count(*) FROM base WHERE held),
- 'regulators',${buckets("regulator", 65)},'years',${buckets("year_issued::text", 100, "label DESC")},
+ 'regulators',${buckets("regulator", ASK_REGULATOR_CODES.length)},'years',${buckets("year_issued::text", 100, "label DESC")},
  'names',${buckets("max(firm)", p.firm ? 60 : 12, undefined, "lower(trim(firm))", p.firm ? "" : "WHERE firm !~* '^(unnamed|unknown|not named)'")},
  'themes',(SELECT coalesce(json_agg(t),'[]') FROM (SELECT label,count(*)::int n,coalesce(sum(amount),0) total FROM cases CROSS JOIN LATERAL (SELECT DISTINCT value label FROM jsonb_array_elements_text(topics)) labels WHERE label <> ALL(${themeless}::text[]) GROUP BY label ORDER BY n DESC,label)t),
  'records',${records("cases")}) answer FROM cases`;
@@ -173,8 +174,8 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
   // until reviewed, without altering the canonical records.
   const text = `WITH base AS MATERIALIZED (
  SELECT DISTINCT ON (regulator,coalesce(public_case_id::text,id::text))
- coalesce(public_case_id::text,id::text) id,regulator,firm_individual firm,date_issued::date AS day,year_issued,
- coalesce(nullif(notice_url,''),source_url) url, left(summary,900) reason, left(breach_type,200) headline,
+ coalesce(public_case_id::text,id::text) id,CASE WHEN regulator='PRA' THEN '${BANK_OF_ENGLAND}' ELSE regulator END regulator,firm_individual firm,date_issued::date AS day,year_issued,
+ coalesce(nullif(notice_url,''),source_url) url, left(summary,${isOutcome(outcome) ? 4000 : 900}) reason, left(breach_type,200) headline,
  CASE WHEN jsonb_typeof(breach_categories) IS DISTINCT FROM 'array' THEN '[]'::jsonb
  WHEN breach_categories ?| ARRAY['SYSTEMS_CONTROLS','INSIDER_DEALING','AUTHORISATION'] THEN replace(replace(replace(breach_categories::text,'"SYSTEMS_CONTROLS"','"SYSTEMS_AND_CONTROLS"'),'"INSIDER_DEALING"','"INSIDER_TRADING"'),'"AUTHORISATION"','"AUTHORIZATION"')::jsonb
  ELSE breach_categories END topics,
@@ -201,8 +202,8 @@ export function everyAction(query: Record<string, string>) {
  * year, place and topic, and for any wording to do with bans.
  */
 export function outcomeElsewhere(query: Record<string, string>, wider: Record<string, string>) {
-  if (query.askKind !== "bans" && query.askKind !== "warnings") return null;
-  return { same: { ...query, ...wider, askKind: query.askKind }, words: { ...query, ...wider, askKind: query.askKind === "bans" ? "ban-words" : "warning-words" } };
+  if (!isOutcome(query.askKind)) return null;
+  return { same: { ...query, ...wider, askKind: query.askKind }, words: { ...query, ...wider, askKind: query.askKind + "-words" } };
 }
 
 /** The same firm with every other filter removed, or null when nothing was filtered. */

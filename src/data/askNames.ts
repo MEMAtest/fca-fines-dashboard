@@ -29,19 +29,22 @@ export const LEGAL_ENDINGS = new Set(
   "ltd limited plc inc incorporated llc llp lp ag sa nv bv corp corporation co company gmbh se spa sarl uab dac pty ab asa oy sab cv kg ltda limitada berhad bhd na jsc pjsc srl sas pte sicav rl".split(" "),
 );
 const LEADING = [
+  // The formal name of the Bank of Ireland.
+  ["the", "governor", "and", "company", "of", "the"],
   ["grupo", "financiero"], ["casa", "de", "bolsa"], ["the"], ["banco"], ["bank"], ["banque"], ["banca"], ["credit"], ["grupo"], ["groupe"],
 ];
 /** Everyday names that the records do not start with. */
 const COMMON_NAMES: Record<string, string[]> = {
   natwest: ["natwest", "national westminster bank"],
   rbs: ["rbs", "royal bank of scotland"],
-  wise: ["wise payments", "wise us", "wise assets", "wise nuqud", "wise plc", "transferwise"],
+  wise: ["wise payments", "wise europe", "wise pagos", "wise us", "wise assets", "wise nuqud", "wise plc", "transferwise"],
   jpm: ["jpmorgan"],
   jpmorgan: ["jpmorgan"],
   citi: ["citi", "citigroup", "citibank", "citicorp"],
   bofa: ["bank of america", "bofa"],
   boa: ["bank of america", "bofa"],
   db: ["deutsche bank"],
+  bankofireland: ["bank of ireland"],
   coopbank: ["co operative bank"],
   marksandspencer: ["marks and spencer"],
   mands: ["marks and spencer"],
@@ -62,7 +65,7 @@ const COMMON_NAMES: Record<string, string[]> = {
   ing: ["ing bank", "ing groep", "ing group", "ing direct", "ing financial", "ing luxembourg", "ing belgium", "ing belgie", "ing belgique", "ing nv", "ing nederland", "ing diba", "ing bsk"],
 };
 const COMMON_LABELS: Record<string, string> = {
-  natwest: "NatWest", rbs: "RBS", wise: "Wise", jpm: "JPM", jpmorgan: "JPMorgan", citi: "Citi", bofa: "BofA", boa: "Bank of America", db: "Deutsche Bank", coopbank: "Co-operative Bank", marksandspencer: "Marks and Spencer", mands: "Marks and Spencer", amex: "Amex", stanchart: "StanChart", socgen: "SocGen",
+  natwest: "NatWest", rbs: "RBS", wise: "Wise", jpm: "JPM", jpmorgan: "JPMorgan", citi: "Citi", bofa: "BofA", boa: "Bank of America", db: "Deutsche Bank", bankofireland: "Bank of Ireland", coopbank: "Co-operative Bank", marksandspencer: "Marks and Spencer", mands: "Marks and Spencer", amex: "Amex", stanchart: "StanChart", socgen: "SocGen",
   pwc: "PwC", ey: "EY", schwab: "Schwab", anz: "ANZ", cba: "CBA", lloyds: "Lloyds", gs: "GS", goldman: "Goldman", natwestgroup: "NatWest Group", hl: "HL", ing: "ING",
 };
 const GENERIC = new Set("bank trust capital group finance financial insurance securities holdings partners investments".split(" "));
@@ -119,7 +122,8 @@ export function coreTokens(value: string): string[] {
   }
   return tokens;
 }
-const hasLegalEnding = (value: string) => coreTokens(value).length < nameTokens(value).length && !/^the\s+\S+$/i.test(value.trim());
+/** "Plc" or "National Association" marks a full legal name; a leading "the" does not. */
+const hasLegalEnding = (value: string) => { const name = value.trim().replace(/^the\s+/i, ""); return coreTokens(name).length < nameTokens(name).length; };
 const compactKey = (value: string) => coreTokens(value).join("");
 
 /** Consonant outline, so a name written down as it sounded can still be suggested. */
@@ -206,7 +210,9 @@ export class NameIndex {
       for (const token of new Set(tokens)) add(this.words, token, id);
     }
     this.size = this.entries.length;
-    for (const key of this.prefixes.keys()) {
+    // "Natwets" is close to NatWest, even when the records only say National Westminster Bank.
+    const everyday = Object.keys(COMMON_NAMES).filter((key) => key.length > 3 && !this.prefixes.has(key) && this.prefixIds(key).length);
+    for (const key of [...this.prefixes.keys(), ...everyday]) {
       const list = this.byLength.get(key.length);
       const item = { key, letters: letters(key), sound: outline(key) };
       if (list) list.push(item);
@@ -303,6 +309,8 @@ export class NameIndex {
 
   /** Everyday short forms such as "EY" that are never ordinary words. */
   isShortForm = (word: string) => word in COMMON_NAMES;
+  /** Whether a recorded name starts with exactly these separate words. */
+  startsWith = (words: string[]) => this.prefixIds(words.join(" ")).some((id) => words.every((word, at) => nameTokens(this.entries[id].name)[at] === word));
   /** How many records begin with a phrase. */
   records = (phrase: string) => this.count(this.prefixIds(phrase));
   /** A one-word name heard as two, such as "wire card" for Wirecard. */
@@ -381,12 +389,12 @@ export class NameIndex {
     const best = Math.min(...found.map(({ score }) => score));
     const seen = new Set<string>();
     const close = found.filter(({ score }) => score < best + 1)
-      .map(({ key, score }) => ({ ids: this.prefixes.get(key)!, key, score }))
+      .map(({ key, score }) => ({ ids: this.prefixes.get(key) ?? this.prefixIds(key), key, score }))
       // Between equally close names, a business is likelier than a person.
       .map((item) => ({ ...item, n: this.count(item.ids), score: item.score - (item.ids.slice(0, 20).some((id) => isBusiness(this.entries[id].name)) ? 0.5 : 0) }))
       .sort((a, b) => a.score - b.score || b.n - a.n)
       .flatMap(({ key, ids }) => {
-        const label = this.wording(key, ids);
+        const label = this.prefixes.has(key) ? this.wording(key, ids) : key;
         const option = compactKey(label) === key ? this.option(label) : undefined;
         if (!option || option.label.includes("..") || isGarbageFirmName(option.label) || seen.has(option.label)) return [];
         seen.add(option.label);

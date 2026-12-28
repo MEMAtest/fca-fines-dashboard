@@ -2,7 +2,8 @@ import { COMMON_WORDS } from "./askCommonWords.js";
 import { describe, focusFor } from "./askDialogue.js";
 import { parseAsk, type Plan } from "./ask.js";
 import { CUT, readAmounts, readDates, spokenYears } from "./askFigures.js";
-import { isKind, kindAsked, outcomeNotHeld } from "./askOutcomes.js";
+import { ASK_REGULATOR_CODES } from "./askRegulators.js";
+import { isOutcome, kindAsked, outcomeNotHeld } from "./askOutcomes.js";
 import { distance, LEGAL_ENDINGS, nameTokens, type NameIndex, type NameOption } from "./askNames.js";
 import { relationship } from "./askRelationships.js";
 import { intendedWord, LONGEST_PHRASE, VOCABULARY, type Meaning } from "./askVocabulary.js";
@@ -63,7 +64,7 @@ function findNames(runs: Token[][], names: NameIndex): Span[] {
       // "Wire card" and "by bit" are one word on the records.
       const pair = tokens.slice(from, from + 2);
       const heard = pair.length === 2 && pair.some(isUnknown) && pair.every((token) => isUnknown(token) || isFiller(token)) ? names.asOneWord(pair[0].text + " " + pair[1].text) : undefined;
-      if (heard && !names.has(pair[0].text + " " + pair[1].text.slice(0, 1))) spans.push({ run, from, to: from + 2, unknown: 2, strong: 2, phrase: heard });
+      if (heard && !names.startsWith([pair[0].text, pair[1].text.slice(0, 1)])) spans.push({ run, from, to: from + 2, unknown: 2, strong: 2, phrase: heard });
       const opener = isFiller(tokens[from]) && tokens[from].text !== "first" && tokens[from].text !== "the";
       if (opener && FUNCTION_WORDS.has(tokens[from].text)) continue;
       for (let to = from + 1; to <= Math.min(tokens.length, from + 9); to++) {
@@ -188,7 +189,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const notes: string[] = [];
   const quoted: string[] = [];
   // "Any sanctions against Barclays" asks about penalties, not breaches of sanctions law.
-  const plain = spokenYears(lower.replace(/\bn[- ]twenty[- ]six\b/g, "n26").replace(/\bjay pee\b/g, "jp").replace(/\bh s b (?:c|see|sea)\b/g, "hsbc")).replace(/\bfor sanction\b/g, "for sanctions").replace(/≥\s*/g, "at least ").replace(/≤\s*/g, "up to ").replace(/\bsanctions (?=(?:against|on|for|imposed|issued|from|by|given)\b)/g, "penalties ");
+  const plain = spokenYears(lower.replace(/\bn[- ]twenty[- ]six\b/g, "n26").replace(/\bjay pee\b/g, "jp").replace(/\b(?:and )?a (?:little )?bit\b/g, " ").replace(/\bin the dog ?house\b/g, "fined").replace(/\bh s b (?:c|see|sea)\b/g, "hsbc")).replace(/\bfor sanction\b/g, "for sanctions").replace(/≥\s*/g, "at least ").replace(/≤\s*/g, "up to ").replace(/\bsanctions (?=(?:against|on|for|imposed|issued|from|by|given)\b)/g, "penalties ");
   let text = plain.replace(/["“”]([^"“”]+)["“”]/g, (_, name) => (quoted.push(name.trim()), CUT));
   const sums = readAmounts(text, notes);
   const showing = alone ? [] : params.get("period") ? [Number(params.get("period"))] : prior.years;
@@ -210,7 +211,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   // "Forget the topic", "any country", "everything": drop part of the earlier question.
   text = text.replace(/\bnot (?:just|only) [^,¦]*/g, CUT);
   const drop = { industries: false, topics: false, codes: false, countries: false, years: false };
-  text = text.replace(/\b(?:forget|drop|ignore|never ?mind|scrap|remove|clear|take off|get rid of|lose the) (?:about )?([^,¦]*)/g, (_, what: string) => {
+  text = text.replace(/\b(?:forget|drop|ignore|never ?mind|scrap|remove|clear|take off|get rid of|lose the) (?:about )?([^,¦]*)/g, (said: string, what: string) => {
+    // Clear Channel Outdoor is a company.
+    if (names.isWholeName(said.trim().split(/\s+/).slice(0, 3).join(" "))) return said;
     const meanings = tokenise(what).flat().map((token) => token.meaning?.kind);
     if (/\b(?:topics?|themes?|reasons?)\b/.test(what) || meanings.some((kind) => kind === "topic" || kind === "control")) drop.topics = true;
     if (/\bsectors?\b/.test(what) || meanings.includes("sector")) drop.industries = true;
@@ -223,21 +226,38 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   if (/\b(?:any|all|every) regulators?\b/.test(text)) drop.codes = true;
   if (/\b(?:anywhere|everywhere|worldwide|globally|(?:all|any|every|other) countr(?:y|ies)|all over the world)\b/.test(text)) drop.countries = drop.codes = true;
   const typedForm = new Map<string, string>();
+  // "David Johnson Whiting" is somebody on the records: "whiting" is not a slip for "writing".
+  const stretches = text.split(/[^\p{L}\p{N}\s.&'-]+/u).map((part) => nameTokens(part));
+  const inName = (word: string) => {
+    const phrases = new Set(stretches.flatMap((words) => words.flatMap((_, from) => [2, 3, 4, 5, 6].flatMap((size) => {
+      const name = words.slice(from, from + size);
+      return name.length === size && name.includes(word) ? [name.join(" ")] : [];
+    }))));
+    return [...phrases].slice(0, 40).some((phrase) => {
+      const name = phrase.split(" ");
+      return names.isWholeName(phrase) || (name.length < 5 && names.people(phrase).some(({ label }) => name.every((part) => nameTokens(label).includes(part))));
+    });
+  };
   // Without the dates, so "last year" is not read as "the last one".
-  text = text.replace(/(?<![\p{L}\p{N}])\p{L}{4,}(?![\p{L}\p{N}])/gu, (word) => {
+  const corrected = (word: string): string => {
     if (VOCABULARY.has(word) || inPhrase(word) || isEveryday(word) || names.has(word)) return word;
-    if (word.endsWith("s") && (names.has(word.slice(0, -1)) || VOCABULARY.has(word.slice(0, -1)))) {
+    if (word.endsWith("s") && (names.has(word.slice(0, -1)) || VOCABULARY.has(word.slice(0, -1))) && !inName(word)) {
       typedForm.set(word.slice(0, -1), word);
       return word.slice(0, -1);
     }
     const meant = [...nameTokens(word)].length === 1 ? intendedWord(word) : undefined;
-    if (!meant) return word;
+    if (!meant || inName(word)) return word;
     // "loyds" is likelier to be Lloyds than "loads".
     const kind = VOCABULARY.get(meant)?.kind;
     const capital = new RegExp(`(?<=\\S\\s+)${word[0].toUpperCase()}${word.slice(1)}(?![\\p{L}])`, "u").test(question);
     if ((kind === "filler" || kind === "generic") && (capital || names.nearly(word) || question.split(" ").length <= 4)) return word;
     notes.push(`I read “${word}” as “${meant}”.`);
     return meant;
+  };
+  const settled = new Map<string, string>();
+  text = text.replace(/(?<![\p{L}\p{N}])\p{L}{4,}(?![\p{L}\p{N}])/gu, (word) => {
+    if (!settled.has(word)) settled.set(word, corrected(word));
+    return settled.get(word)!;
   });
   // "H20" typed with a zero.
   text = text.replace(/(?<![\p{L}\p{N}£$€])(?=[a-z\d]*[a-z])(?=[a-z\d]*0)[a-z\d]{3,}(?![\p{L}\p{N}])/gu, (word) => (VOCABULARY.has(word) || names.has(word) || !names.has(word.replace(/0/g, "o")) ? word : word.replace(/0/g, "o")));
@@ -302,6 +322,13 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     return next ? [{ ...(said?.length ? { notes: said } : {}), label: option.scope === "group" && !relationship(option.label) ? option.label + " (all names)" : option.scope === "group" ? relationship(option.label)!.family.brand + " (all names)" : option.label, n: option.n, next }] : [];
   }) });
 
+  // The Bank of England fines firms here, and an American bank of the same name has been penalised.
+  if (/\b(?:(?:has|have|had) (?:the )?(?:bank of england|boe) (?:ever )?(?:been|got|received)|(?:was|were|is) (?:the )?(?:bank of england|boe) (?:ever )?(?:fined|banned|penali[sz]ed|sanctioned|suspended|warned)|did (?:the )?(?:bank of england|boe) (?:ever )?(?:get|receive))\b/.test(lower)) {
+    const bank = names.resolve("Bank of England"), outcome = kindAsked(lower);
+    const about = (who: string) => new URLSearchParams({ ask: "1", q: `${who} ${outcome ? "actions" : "fines"}`, ...(isOutcome(outcome) ? { kind: outcome } : {}) }).toString();
+    return { error: "The Bank of England fines firms in the UK. A US bank with the same name is also on our records. Which did you mean?", choices: [{ label: outcome ? "Action by the Bank of England" : "Fines by the Bank of England", n: 0, next: about("PRA") }, ...(bank.kind === "match" ? [{ label: "The US bank called Bank of England", n: bank.n, next: about('"Bank of England"') }] : [])] };
+  }
+
   // "Has Capital One been fined?": where a sentence puts its subject, ordinary words are a name too.
   const subject = quoted.length ? undefined : subjectOf(runs, !alone);
   if (subject && !(chosen && chosen.run === subject.run && chosen.from < subject.to && chosen.to > subject.from && (chosen.strong || chosen.to - chosen.from >= subject.to - subject.from))) chosen = subject;
@@ -313,6 +340,13 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (best && !chosen) chosen = best;
     else if (best && chosen && joinedTo(runs, chosen, best)) spans.push(best);
   }
+  // A name of three words or more, exactly as recorded, is never cut down to a shorter one.
+  const inFull = quoted.length ? undefined : runs.flatMap((tokens, run) => tokens.flatMap((_, from) => [3, 4, 5, 6, 7, 8, 9].flatMap((size) => {
+    const part = tokens.slice(from, from + size), phrase = part.map((token) => token.text).join(" ");
+    const known = part.some(isUnknown) || (part.some(isGeneric) && part.every((token) => isGeneric(token) || isFiller(token)));
+    return part.length === size && !isFiller(part[0]) && known && names.isWholeName(phrase) ? [{ run, from, to: from + size, ...strength(part), phrase }] : [];
+  }))).sort((a, b) => b.to - a.to + a.from - b.from)[0];
+  if (inFull && (!chosen || (chosen.run === inFull.run && chosen.from >= inFull.from && chosen.to <= inFull.to))) chosen = inFull;
   // "Capital one", with nothing else said.
   if (!chosen && !quoted.length && runs.length === 1 && runs[0].length > 1 && runs[0].length < 6 && runs[0].every((token) => isGeneric(token) || isUnknown(token) || isFiller(token)) && runs[0].some((token) => !isFiller(token))) {
     const phrase = runs[0].map((token) => token.text).join(" ");
@@ -354,7 +388,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     const noun = asksKind ? true : !!notHeld || (/\b(?:actions?|notices?|orders?|enforcement)\b/.test(lower) && !/\b(?:fines?|fined|penalt(?:y|ies))\b/.test(lower));
     const saidMoney = /\b(?:fines?|fined|penalt(?:y|ies)|actions?|notices?|enforcement)\b/.test(lower) || !!asksKind;
     // "Lost its licence" is an outcome, not the topic of licensing.
-    if (/licen[cs]e/.test(notHeld ?? "")) p.topics = p.topics.filter((topic) => topic !== "LICENSING");
+    if (asksKind === "licences") p.topics = p.topics.filter((topic) => !["LICENSING", "AUTHORISATION", "AUTHORIZATION", "REGISTRATION"].includes(topic));
     p = { ...p, allActions: noun };
     p.byValue = /\b(?:how much|value|amount|largest|biggest|highest|heaviest|total|most expensive|cost|paid|pay|sum|worth)\b/.test(lower);
     const continues = CONTINUES.test(lower);
@@ -431,7 +465,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     const address = new URLSearchParams({ ask: "1", q: written });
     if (next !== "company") address.set("scope", next);
     const earlier = params.get("kind");
-    const kind = asksKind && asksKind !== "actions" ? asksKind : merge && !saidMoney && isKind(earlier) && earlier !== "fines" && earlier !== "actions" ? earlier : undefined;
+    const kind = isOutcome(asksKind) ? asksKind : merge && !saidMoney && isOutcome(earlier) ? earlier : undefined;
     if (kind) address.set("kind", kind);
     // "Who has been fined the most?", then "last year", is still asking who.
     const kept = merge && !/\b(?:who|anyone|anybody) else\b/.test(lower) && !/\b(?:how|much|many|total|count|number|value|amount|all)\b/.test(lower) ? (params.get("want") as Want) : "";
@@ -465,7 +499,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     }
   };
   // "James Staley" is on record as James Edward Staley, not as the nearest spelling of another name.
-  const person = quoted.length ? undefined : [...(chosen ? [chosen] : []), ...loose].filter((span) => span.unknown > 1 && !names.has(span.phrase)).map((span) => ({ span, options: names.people(span.phrase) })).find(({ options }) => options.length);
+  // "JP Morgan London" is a well-known firm and a place, not somebody called London.
+  const wellKnown = !!chosen && chosen.to - chosen.from > 1 && names.records(chosen.phrase) > 5;
+  const person = quoted.length ? undefined : [...(chosen ? [chosen] : []), ...loose].filter((span) => span.unknown > 1 && !names.has(span.phrase)).map((span) => ({ span, options: names.people(span.phrase).filter(({ label }) => !wellKnown || nameTokens(span.phrase).every((word) => nameTokens(label).includes(word))) })).find(({ options }) => options.length);
   if (person) {
     chosen = person.span;
     readFilters();
@@ -483,7 +519,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const outside = readFilters();
   if (outside.length && !plan.codes.length) {
     const { value, what } = outside[0] as Extract<Meaning, { kind: "outside" }>;
-    if (what === "regulator") return { error: `Ask doesn’t cover the ${value} yet. It covers 65 regulators, including the FCA, SEC, BaFin and MAS.` };
+    if (what === "regulator") return { error: `Ask doesn’t cover the ${value} yet. It covers ${ASK_REGULATOR_CODES.length} regulators, including the FCA, PRA, SEC and MAS.` };
     if (!chosen && !loose.length && !(prior.firm && !alone)) return { error: `We don’t hold records from a regulator in ${value}. Try a firm’s name, or another country.` };
     const held = chosen ? names.resolve(chosen.phrase) : undefined;
     if (held?.kind === "match" && names.oneBusiness(chosen!.phrase)) return offer([held], `We don’t hold records from a regulator in ${value}. Here is what we hold elsewhere:`);
