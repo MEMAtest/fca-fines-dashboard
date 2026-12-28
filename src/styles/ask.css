@@ -163,7 +163,7 @@
   .ask-top form { padding-left: 12px; }
   .ask-top form .px-button { min-width: 0; padding: 0 14px; }
   .ask-scope .px-select { flex: 1 1 100%; }
-  .ask-views button { flex-direction: column; gap: 5px; min-height: 58px; font-size: .82rem; }
+  .ask-views button { flex-direction: column; gap: 5px; min-height: 58px; padding: 0 2px; font-size: .74rem; }
   .ask-chart { padding: 14px 12px; }
   .ask-years__track { height: 200px; }
   .ask-strip .px-button { flex: 1 1 auto; }
