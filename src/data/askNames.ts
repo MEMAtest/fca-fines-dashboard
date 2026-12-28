@@ -61,12 +61,27 @@ const COMMON_NAMES: Record<string, string[]> = {
   goldman: ["goldman sachs"],
   natwestgroup: ["natwest", "national westminster bank"],
   hl: ["hargreaves lansdown"],
+  aib: ["allied irish banks"],
+  ptsb: ["permanent tsb"],
+  bny: ["bny", "bank of new york"],
+  bnymellon: ["bny", "bank of new york"],
+  bbva: ["bbva", "banco bilbao vizcaya"],
+  csob: ["csob", "ceskoslovenska obchodni banka"],
+  rbc: ["rbc", "royal bank of canada"],
+  nab: ["national australia bank"],
+  smbc: ["sumitomo mitsui banking"],
+  icbc: ["icbc", "industrial and commercial bank of china"],
+  ccb: ["china construction bank"],
+  uob: ["uob", "united overseas bank"],
+  gtbank: ["guaranty trust bank"],
+  sbi: ["sbi", "state bank of india"],
   // Italian and German records use "Ing." as a title for engineers.
   ing: ["ing bank", "ing groep", "ing group", "ing direct", "ing financial", "ing luxembourg", "ing belgium", "ing belgie", "ing belgique", "ing nv", "ing nederland", "ing diba", "ing bsk"],
 };
 const COMMON_LABELS: Record<string, string> = {
   natwest: "NatWest", rbs: "RBS", wise: "Wise", jpm: "JPM", jpmorgan: "JPMorgan", citi: "Citi", bofa: "BofA", boa: "Bank of America", db: "Deutsche Bank", bankofireland: "Bank of Ireland", coopbank: "Co-operative Bank", marksandspencer: "Marks and Spencer", mands: "Marks and Spencer", amex: "Amex", stanchart: "StanChart", socgen: "SocGen",
   pwc: "PwC", ey: "EY", schwab: "Schwab", anz: "ANZ", cba: "CBA", lloyds: "Lloyds", gs: "GS", goldman: "Goldman", natwestgroup: "NatWest Group", hl: "HL", ing: "ING",
+  aib: "AIB", ptsb: "PTSB", bny: "BNY", bnymellon: "BNY Mellon", bbva: "BBVA", csob: "ČSOB", rbc: "RBC", nab: "NAB", smbc: "SMBC", icbc: "ICBC", ccb: "CCB", uob: "UOB", gtbank: "GTBank", sbi: "SBI",
 };
 const GENERIC = new Set("bank trust capital group finance financial insurance securities holdings partners investments".split(" "));
 /** Words that describe a part of one business rather than name a different one. */

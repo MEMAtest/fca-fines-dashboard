@@ -163,7 +163,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const turnsTo = /^(?:(?:ok|okay|now|right|so|and)[ ,]+)*(?:tell me about|let'?s talk about|moving on to|different question)\b(?! (?:it|that|this|them|those|these|the)\b)/i;
   const alone = !old || !!prior.error || [restart, scrapped, turnsTo].some((pattern) => pattern.test(raw));
   // "Show us" is a person speaking, not a country.
-  const question = (raw.replace(restart, "").replace(scrapped, "") || raw).replace(/\b(show|tell|give|get|find|let|help|send) us\b/gi, "$1 me");
+  const question = (raw.replace(restart, "").replace(scrapped, "") || raw).replace(/\b(show|tell|give|get|find|let|help|send) us\b/gi, "$1 me")
+    // "Who did the FCA nab" is not about National Australia Bank.
+    .replace(/\b([Ww]ho|firms|banks|companies)\b(.*?)\bnab(?:bed)?\b(?!.*\b(?:fine|penal|sanction|ban))/g, "$1$2 fined");
   if (!alone) {
     const focus = focusFor(question);
     if (focus) return { focus };
@@ -360,7 +362,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   }
 
   // 2. Everything else that is not part of the company.
-  const inside = (run: number, at: number) => chosen && chosen.run === run && at >= chosen.from && at < chosen.to;
+  // In "AIB and Bank of Ireland", neither name is a place to search in.
+  let alsoNamed: Span | undefined;
+  const inside = (run: number, at: number) => [chosen, alsoNamed].some((span) => span && span.run === run && at >= span.from && at < span.to);
   const readFilters = () => {
     const outside: Meaning[] = [];
     for (const key of ["codes", "countries", "topics", "industries", "controlCodes"] as const) plan[key] = [];
@@ -455,7 +459,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (!p.firm) next = "company";
     if (!p.firm && !p.industries.length && /\b(?:law firms?|solicitors|lawyers|accountants|accounting firms|auditors|audit firms|casinos|bookmakers|estate agents|charities)\b/.test(lower)) said = [...said, "I can’t pick out that type of firm yet, so this covers every type."];
     // Say which words played no part, unless a note has already mentioned them.
-    const idle = runs.flatMap((tokens, run) => tokens.filter((token, at) => ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !said.some((note) => note.toLowerCase().includes(token.text))).map((token) => typedAs(token.text)));
+    const idle = runs.flatMap((tokens, run) => tokens.filter((token, at) => token.text !== "and" && ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !said.some((note) => note.toLowerCase().includes(token.text))).map((token) => typedAs(token.text)));
     if (idle.length) said = [...said, `I didn’t use ${[...new Set(idle)].slice(0, 4).map((word) => `“${word}”`).join(", ")}${new Set(idle).size > 4 ? " and some other words" : ""}.`];
     if (p.years.length && p.years[0] < 2013 && (p.firm || p.codes.includes("FCA") || p.countries.includes("GB")) && (!p.codes.length || p.codes.includes("FCA")) && (!p.countries.length || p.countries.includes("GB"))) said = [...said, "Our UK records start in 2013, so fines by the Financial Services Authority before then are not included."];
     else if (/\b(?:fsa|financial services authority)\b/.test(lower) && p.codes.includes("FCA")) said = [...said, "Our UK records start in 2013, when the FCA replaced the Financial Services Authority."];
@@ -547,10 +551,14 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   }
   const phrase = quoted[0] ?? chosen?.phrase;
   if (phrase) {
-    const second = !quoted.length && spans.find((span) => span.unknown && (span.run !== chosen!.run || span.from >= chosen!.to || span.to <= chosen!.from) && joinedTo(runs, chosen!, span));
+    const second = !quoted.length && spans.find((span) => (span.unknown || / of /.test(span.phrase)) && (span.run !== chosen!.run || span.from >= chosen!.to || span.to <= chosen!.from) && joinedTo(runs, chosen!, span));
     if (second) {
       const options = [chosen!, second].sort((a, b) => a.run - b.run || a.from - b.from).flatMap((span) => { const match = names.resolve(span.phrase); return match.kind === "match" ? [match] : []; });
-      if (options.length > 1 && options[0].label !== options[1].label) return offer(options, "I can look at one company at a time. Which one first?");
+      if (options.length > 1 && options[0].label !== options[1].label) {
+        alsoNamed = second;
+        readFilters();
+        return offer(options, "I can look at one company at a time. Which one first?");
+      }
     }
     const match = names.resolve(phrase);
     if (match.kind === "match") {

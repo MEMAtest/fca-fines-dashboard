@@ -11,6 +11,7 @@ import {
 import { lazy, Suspense, type ComponentType } from "react";
 import { DashboardSkeleton } from "./components/LoadingSkeletons.js";
 import { SiteLayout } from "./components/SiteLayout.js";
+import { isMissingFile, pageLoaded, reloadForNewRelease } from "./utils/newRelease.js";
 
 const BoardPackShared = lazy(() =>
   import("./pages/BoardPackShared.js").then((module) => ({ default: module.BoardPackShared })),
@@ -32,8 +33,7 @@ function RegulatorDashboardRedirect() {
 
 function RouteErrorBoundary() {
   const error = useRouteError();
-  const message =
-    error instanceof Error ? error.message : "An unexpected error occurred";
+  const updated = isMissingFile(error);
   return (
     <div
       style={{
@@ -47,13 +47,16 @@ function RouteErrorBoundary() {
       }}
     >
       <h1 style={{ fontSize: "1.5rem", marginBottom: "0.75rem" }}>
-        Something went wrong
+        {updated ? "This page has just been updated" : "Something went wrong"}
       </h1>
       <p
         style={{ color: "#64748b", marginBottom: "1.5rem", maxWidth: "480px" }}
       >
-        {message}
+        {updated ? "Load it again to see the new version." : "This page couldn’t be shown. Loading it again may help."}
       </p>
+      <button type="button" style={{ marginBottom: "1rem", padding: "0.7rem 1.25rem", border: 0, borderRadius: "8px", background: "#0f766e", color: "#fff", font: "inherit", fontWeight: 600, cursor: "pointer" }} onClick={() => window.location.reload()}>
+        Load the page again
+      </button>
       <Link
         to="/"
         style={{
@@ -67,66 +70,16 @@ function RouteErrorBoundary() {
   );
 }
 
-const CHUNK_RELOAD_STORAGE_KEY = "fca-chunk-reload-at";
-const CHUNK_RELOAD_COOLDOWN_MS = 15_000;
-let chunkReloadFallbackAt = 0;
-
-function isChunkLoadError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return /dynamically imported module|module script|chunkloaderror|loading dynamically imported module|import.*failed/i.test(
-    message.toLowerCase(),
-  );
-}
-
-function shouldReloadForChunkError(): boolean {
-  const now = Date.now();
-  try {
-    const lastReloadAt = Number(
-      sessionStorage.getItem(CHUNK_RELOAD_STORAGE_KEY) ?? "0",
-    );
-    if (
-      !Number.isFinite(lastReloadAt) ||
-      now - lastReloadAt > CHUNK_RELOAD_COOLDOWN_MS
-    ) {
-      sessionStorage.setItem(CHUNK_RELOAD_STORAGE_KEY, String(now));
-      return true;
-    }
-  } catch {
-    // sessionStorage can be unavailable (blocked cookies / strict privacy mode).
-    // Fall back to an in-memory cooldown to avoid infinite reload loops.
-    if (
-      !chunkReloadFallbackAt ||
-      now - chunkReloadFallbackAt > CHUNK_RELOAD_COOLDOWN_MS
-    ) {
-      chunkReloadFallbackAt = now;
-      return true;
-    }
-    return false;
-  }
-  return false;
-}
-
 type LazyPageModule = { default: ComponentType<any> };
 
 function lazyPage(loader: () => Promise<LazyPageModule>) {
   return lazy(async () => {
     try {
       const module = await loader();
-      try {
-        sessionStorage.removeItem(CHUNK_RELOAD_STORAGE_KEY);
-      } catch {
-        // no-op
-      }
+      pageLoaded();
       return module;
     } catch (error) {
-      if (
-        typeof window !== "undefined" &&
-        isChunkLoadError(error) &&
-        shouldReloadForChunkError()
-      ) {
-        window.location.reload();
-        await new Promise<never>(() => {});
-      }
+      if (isMissingFile(error) && reloadForNewRelease()) await new Promise<never>(() => {});
       throw error;
     }
   });

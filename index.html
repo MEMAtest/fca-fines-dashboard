@@ -233,6 +233,20 @@
         document.body.appendChild(ownedAnalytics);
       }
     </script>
+    <script>
+      // The first file can be missing for a few seconds while a release goes out. Same rule as src/utils/newRelease.ts.
+      window.addEventListener("error", function (event) {
+        var file = event.target;
+        if (!file || file.tagName !== "SCRIPT" || !/\/assets\//.test(file.src)) return;
+        try {
+          var held = (sessionStorage.getItem("page-reloads") || "").split(":").map(Number), now = Date.now();
+          var fresh = !held[1] || now - held[1] > 60000, used = fresh ? 0 : held[0], waits = [0, 2000, 5000];
+          if (used >= waits.length) return;
+          sessionStorage.setItem("page-reloads", (used + 1) + ":" + (fresh ? now : held[1]));
+          setTimeout(function () { location.reload(); }, waits[used]);
+        } catch (ignored) {}
+      }, true);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
