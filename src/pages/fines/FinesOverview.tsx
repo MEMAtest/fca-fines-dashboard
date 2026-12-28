@@ -2,6 +2,8 @@ import { ArrowRight, BookOpenCheck, ChartLine, ChevronRight, Clock, Landmark, Li
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { UnifiedActivityResponse } from "../../api.js";
+import { useMediaQuery } from "../../components/explorer/useMediaQuery.js";
+import { SectionTabs } from "../../components/SectionTabs.js";
 import { RecordTable } from "../../components/FinesTables.js";
 import { IconTile, Panel } from "../../components/premium/Layout.js";
 import { transformUnifiedRecord } from "../../hooks/useUnifiedData.js";
@@ -36,7 +38,9 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
   // Many regulators publish no amounts, so an amount chart would be empty for them.
   const measure = picked ?? (totals && totals.priced === 0 ? "count" : "amount");
   const nothing = totals?.count === 0;
+  const largest = data?.largestActions.map((record) => transformUnifiedRecord(record, "GBP")).filter(hasFineAmount) ?? [];
   const priced = Boolean(totals?.priced);
+  const phone = useMediaQuery("(max-width: 640px)");
 
   return (
     <>
@@ -50,10 +54,23 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
             {priced && <MeasureSwitch measure={measure} onChange={setPicked} />}
           </div>
           <div className="px-grid">
-            <MonthlyPanel className="px-8" data={data} measure={measure} years={years} onSelect={onPeriod} />
-            <SectorPanel className="px-4" data={data} measure={measure} onSelect={onSector} />
-            <BreachPanel className={priced ? "px-4" : "px-8"} data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} />
-            {priced && <LargestActions className="px-5" records={data.largestActions.map((record) => transformUnifiedRecord(record, "GBP")).filter(hasFineAmount)} />}
+            {phone ? (
+              <div>
+                <SectionTabs name="view" label="Breakdowns" tabs={[
+                  { id: "month", label: "By month", content: <MonthlyPanel data={data} measure={measure} years={years} onSelect={onPeriod} /> },
+                  { id: "sector", label: "By sector", content: <SectorPanel data={data} measure={measure} onSelect={onSector} /> },
+                  { id: "subject", label: "Subjects", content: <BreachPanel data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} /> },
+                  ...(priced ? [{ id: "largest", label: "Largest", content: <LargestActions records={largest} /> }] : []),
+                ]} />
+              </div>
+            ) : (
+              <>
+                <MonthlyPanel className="px-8" data={data} measure={measure} years={years} onSelect={onPeriod} />
+                <SectorPanel className="px-4" data={data} measure={measure} onSelect={onSector} />
+                <BreachPanel className={priced ? "px-4" : "px-8"} data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} />
+                {priced && <LargestActions className="px-5" records={largest} />}
+              </>
+            )}
             <Panel className={`${priced ? "px-3" : "px-4"} fines-further`} tone="mint" icon={ListFilter} title="Go further">
               {[
                 { to: `/fines/actions${suffix}`, icon: ListFilter, title: "Read the cases", about: "Every action that matches your filters" },

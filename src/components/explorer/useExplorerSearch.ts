@@ -6,7 +6,7 @@ import { resolveControlQuery } from "../../data/controlTaxonomy.js";
 import { transformUnifiedRecord } from "../../hooks/useUnifiedData.js";
 import type { FineRecord } from "../../types.js";
 
-export const PAGE_SIZE = 50;
+export const PAGE_SIZE = 20;
 const CORRECTION_CACHE_LIMIT = 32;
 
 export function rememberCorrection(

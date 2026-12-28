@@ -1,7 +1,7 @@
 /**
  * Homepage — redesign stage 2.
  *
- * Structure (top to bottom):
+ * Structure (top to bottom; the month, week and research sections share one tabbed space):
  * - Hero: search-first, real stat tiles, "try" chips built from live theme data
  * - Ticker: scrolling rail of the most recent enforcement actions (live)
  * - This month's five largest disclosed fines + deterministic observations (live)
@@ -31,6 +31,8 @@ import { useHomepageVisit } from '../hooks/useHomepageVisit.js';
 import { useWorkspaceOverview } from '../hooks/useWorkspaceOverview.js';
 import { fetchUnifiedSearch, type UnifiedSearchResponse } from '../api.js';
 import { Toast } from '../components/Toast.js';
+import { SectionTabs } from '../components/SectionTabs.js';
+import { InsightDialog } from '../components/insight/InsightDialog.js';
 import { DigestSubscribeForm } from '../components/DigestSubscribeForm.js';
 import { RegulatorMark } from '../components/RegulatorMark.js';
 import { MonthlyFinesMap } from '../components/MonthlyFinesMap.js';
@@ -45,6 +47,7 @@ import { ArtImage } from '../components/research/ArtImage.js';
 import '../styles/homepage.css';
 import '../styles/homepage-research.css';
 import '../styles/contact.css';
+import '../styles/homepage-compact.css';
 import { formatBreachCategory, isThemeCategory } from '../utils/labelConversion.js';
 import { explorerPath } from '../utils/periodInsight.js';
 import { isGarbageFirmName } from '../utils/firmName.js';
@@ -174,10 +177,15 @@ export function Homepage() {
 
       <HeroSection onCountryClick={setSelectedCountry} />
       <EnforcementTicker />
-      <MonthlyTopFinesSection />
-      <WeeklyEnforcementSection />
+      <SectionTabs
+        label="What is happening"
+        tabs={[
+          { id: 'month', label: 'Largest fines this month', content: <MonthlyTopFinesSection /> },
+          { id: 'week', label: 'Latest actions and totals', content: <WeeklyEnforcementSection /> },
+          ...(LATEST_ARTICLES.length ? [{ id: 'research', label: 'Latest research', content: <ResearchSection /> }] : []),
+        ]}
+      />
       <FourWaysInSection />
-
 
 
       <Suspense fallback={null}>
@@ -188,40 +196,21 @@ export function Homepage() {
       </Suspense>
 
       <BriefingSection />
-      <ResearchSection />
       <CoverageRailSection />
 
       {/* FAQ Section */}
       <section className="homepage-faq">
         <div className="homepage-faq__container">
-          <span className="ra-eyebrow">Common questions</span>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="homepage-faq__title"
-          >
-            Before You Ask
-          </motion.h2>
+          <h2 className="homepage-faq__title">Before You Ask</h2>
 
           <div className="faq-list">
             {HOMEPAGE_FAQS.map((faq) => (
               <FAQItem key={faq.slug} id={faq.slug} question={faq.question} answer={faq.answer} />
             ))}
           </div>
-        </div>
-      </section>
 
-      <section className="homepage-contact">
-        <div className="homepage-contact__container">
-          <span className="ra-eyebrow">Talk to us</span>
-          <h2>Something you need that is not here?</h2>
-          <p>
-            Coverage requests, data access, API use, or anything that does not
-            fit the standard product.
-          </p>
           <div className="homepage-contact__actions">
+            <span>Something you need that is not here? Coverage requests, data access, API use and more.</span>
             <Link className="homepage-contact__cta" to="/contact">
               Contact the team <ArrowRight size={15} />
             </Link>
@@ -707,12 +696,10 @@ function FourWaysInSection() {
   return (
     <section className="ra-tour">
       <div className="ra-tour__inner">
-        <span className="ra-eyebrow">Four ways in</span>
         <h2 className="ra-tour__title">Pick the question you came with</h2>
         <div className="ra-tour__grid">
           {PRODUCT_TOUR_ITEMS.map((item) => (
             <Link key={item.tag} to={item.to} className="ra-tour__card">
-              <div className="ra-tour__card-tag">{item.tag}</div>
               <div className="ra-tour__card-title">{item.title}</div>
               <div className="ra-tour__card-body">{item.body}</div>
               <div className="ra-tour__card-cta">{item.cta} →</div>
@@ -729,21 +716,26 @@ function FourWaysInSection() {
  * ==========================================================================*/
 
 function BriefingSection() {
+  const [open, setOpen] = useState(false);
   return (
     <section className="ra-briefing">
       <div className="ra-briefing__inner">
         <div className="ra-briefing__copy">
-          <span className="ra-eyebrow ra-eyebrow--light">Enforcement briefing</span>
           <h2 className="ra-briefing__title">The week's enforcement, in one email</h2>
           <p className="ra-briefing__body">
             What was published, which control failed, and the source notice cited underneath. No paywall, no
-            marketing — unsubscribe in one click.
+            marketing, and you can unsubscribe in one click.
           </p>
         </div>
-        <div className="ra-briefing__form">
-          <DigestSubscribeForm source="homepage_hero" />
-        </div>
+        <button type="button" className="ra-briefing__open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          Get the briefing <ArrowRight size={16} aria-hidden="true" />
+        </button>
       </div>
+      {open && (
+        <InsightDialog title="Get the enforcement briefing" onClose={() => setOpen(false)}>
+          <DigestSubscribeForm source="homepage_hero" />
+        </InsightDialog>
+      )}
     </section>
   );
 }
@@ -794,7 +786,6 @@ function CoverageRailSection() {
     <section className="ra-rail-section">
       <div className="ra-rail-section__head">
         <div>
-          <span className="ra-eyebrow">Coverage</span>
           <h2 className="ra-rail-section__title">
             {PUBLIC_REGULATOR_COUNT} regulators across {REGION_COUNT} regions
           </h2>
@@ -821,11 +812,7 @@ function FAQItem({ id, question, answer }: { id: string; question: string; answe
   const panelId = `faq-answer-${id}`;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4 }}
+    <div
       className={`faq-item ${isOpen ? 'faq-item--open' : ''}`}
     >
       <button
@@ -852,6 +839,6 @@ function FAQItem({ id, question, answer }: { id: string; question: string; answe
           <p>{answer}</p>
         </motion.div>
       )}
-    </motion.div>
+    </div>
   );
 }

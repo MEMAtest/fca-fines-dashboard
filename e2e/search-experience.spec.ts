@@ -271,12 +271,15 @@ test.describe('Enforcement Explorer', () => {
     await submitSearch(page, 'pagination');
 
     await expect(page.getByText('52 results', { exact: true })).toBeVisible();
-    await expect(page.getByText('Page 1 of 2')).toBeVisible();
+    await expect(page.getByText('Page 1 of 3')).toBeVisible();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page).toHaveURL(/q=pagination/);
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByText('Page 2 of 2')).toBeVisible();
-    await expect(page.locator('.enforcement-explorer__results article')).toHaveCount(2);
+    await expect(page.getByText('Page 2 of 3')).toBeVisible();
+    await expect(page.locator('.enforcement-explorer__results article')).toHaveCount(20);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page.getByText('Page 3 of 3')).toBeVisible();
+    await expect(page.locator('.enforcement-explorer__results article')).toHaveCount(12);
   });
 
   test('selects evidence for a Board Pack', async ({ page }) => {
