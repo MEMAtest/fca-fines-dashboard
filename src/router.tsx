@@ -263,6 +263,9 @@ const Developers = lazyPage(() =>
     default: module.Developers,
   })),
 );
+const CustomerCheck = lazyPage(() =>
+  import("./pages/CustomerCheck.js").then((module) => ({ default: module.CustomerCheck })),
+);
 const Terms = lazyPage(() =>
   import("./pages/Terms.js").then((module) => ({
     default: module.Terms,
@@ -380,6 +383,10 @@ const router = createBrowserRouter([
             <About />
           </Suspense>
         ),
+      },
+      {
+        path: "/customer-check",
+        element: <Suspense fallback={ROUTE_FALLBACK}><CustomerCheck /></Suspense>,
       },
       {
         path: "/terms",

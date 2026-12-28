@@ -124,6 +124,7 @@ function GlobalIndex() {
 
       <div className="co-foot">
         <nav aria-label="More on country risk">
+          <Link to="/customer-check">Check a customer</Link>
           <Link to="/countries/methodology">How scores are calculated</Link>
           <Link to="/countries/changes">See what changed</Link>
           <Link to="/countries/fatf-grey-list">FATF grey and black list</Link>

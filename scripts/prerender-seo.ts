@@ -134,6 +134,7 @@ import {
   GOVERNANCE_VINTAGE,
   GOVERNANCE_LICENCE,
 } from "../src/data/governanceData.js";
+import { customerCheckPage } from "./prerender/customerCheckPage.js";
 import { TERMS_DESCRIPTION, TERMS_INTRO, TERMS_SECTIONS, TERMS_URL } from "../src/data/termsOfUse.js";
 import { CPI_SOURCE, CPI_LICENCE, CPI_YEAR, CPI_TOTAL } from "../src/data/cpiData.js";
 import {
@@ -471,6 +472,7 @@ function footerCountryLinks(): Array<{ name: string; slug: string }> {
  */
 const FOOTER_EXPLORE_LINKS: Array<[string, string]> = [
   ["Country risk reports", "/countries"],
+  ["Customer check", "/customer-check"],
   ["Regulator data hub", "/regulators"],
   ["Enforcement topics", "/topics"],
   ["Breach categories", "/breaches"],
@@ -2250,6 +2252,8 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       })(),
     });
   }
+
+  pages.push(customerCheckPage(escapeHtml, BASE_URL));
 
   pages.push({
     path: "/terms",
