@@ -31,9 +31,10 @@ export function cnmvHasMultipleRespondents(firm: string, pdfText = "") {
 export function extractCnmvFineTotal(pdfText: string, firm: string): number | null {
   if (!pdfText || cnmvHasMultipleRespondents(firm, pdfText)) return null;
   const text = pdfText.replace(/\s+/g, " ");
-  const amounts = [...text.matchAll(/multa\s+por\s+importe\s+de\s+([\d.,]+)\s*(?:euros?|€)/gi)]
+  const amounts = [...text.matchAll(/multa\s+por\s+importe\s+de\s+([\d.,]+)\s*(?:de\s+)?(?:euros?|€)/gi)]
     .map((match) => extractAmountFromText(`${match[1]} euros`, EURO).amount)
     .filter((amount): amount is number => amount !== null);
-  if (amounts.length === 0) return null;
+  // A fine that could not be read would make the total too low.
+  if (amounts.length === 0 || amounts.length !== [...text.matchAll(/multa\s+por\s+importe/gi)].length) return null;
   return amounts.reduce((sum, amount) => sum + amount, 0);
 }

@@ -146,28 +146,62 @@ function categorizeFsmaRecord(text: string) {
   return categories.length > 0 ? categories : ["MARKETS_SUPERVISION"];
 }
 
-const FSMA_SUM = String.raw`(?:€|EUR)\s*\d[\d., ]*|\d[\d., ]*\s*(?:€|EUR\b|euros?\b)`;
+const FSMA_SUM = String.raw`(?:(?:€|EUR)\s*\d[\d., ]*(?:\s*(?:miljoen|millions?)\b)?|\d[\d., ]*\s*(?:(?:miljoen|millions?)\s+(?:d['’])?)?(?:€|EUR\b|euros?\b))`;
+const FSMA_PAYMENT = /(?:paiement(?:, ensemble,)?\s+d['’]une\s+somme(?:\s+respective)?\s+(?:de\s+|d['’])|betaling\s+(?:voor\s+)?van\s+(?:de|een)\s+(?:globale\s+)?som\s+(?:\([^)]{1,80}\)\s+)?van\s+|payment\s+of\s+(?:a\s+)?(?:sum|amount)\s+of\s+|zahlung\s+(?:einer\s+summe\s+)?von\s+)/gi;
+/** Where a payment clause ends and the publication or the signatures begin. */
+const FSMA_CLAUSE_END = /\bassorti|samen\s+met|publi(?:cation|catie)|bekendmaking|\*\*\*|\bFait\s+à|\bGedaan\s+te|pris\s+note|er\s+nota\s+van|stelt\s+de\s+auditeur/i;
+
+function readFsmaSum(sum: string) {
+  const million = /miljoen|million/i.test(sum) ? 1_000_000 : 1;
+  const figure = sum.replace(/[^\d.,]/g, "").replace(/[.,]+$/, "");
+  const cents = figure.match(/^(.*?)[.,](\d{1,2})$/);
+  const value = Number(`${(cents ? cents[1] : figure).replace(/\D/g, "")}.${cents?.[2] ?? 0}`) * million;
+  return Math.round(value * 100) / 100;
+}
+
+/** One payment clause: a sum, a total with its split, or a sum for each party. Null when it cannot be told which. */
+function readFsmaClause(text: string): number | null {
+  const first = text.match(new RegExp(String.raw`^(?:[a-zà-ÿ-]+\s+){0,8}?\(?(${FSMA_SUM})`, "i"));
+  if (!first) return null;
+  const amount = readFsmaSum(first[1]);
+  const rest = text.slice(first[0].length);
+  const clause = rest.slice(0, rest.search(FSMA_CLAUSE_END) >= 0 ? rest.search(FSMA_CLAUSE_END) : 300);
+  const others = [...clause.matchAll(new RegExp(FSMA_SUM, "gi"))];
+  if (others.length === 0 || /verdeeld|réparti|à\s+concurrence/i.test(clause)) return amount;
+  // "... 60.000 euro, waarbij A en B zich verbinden deze som van 60.000 euro te betalen" repeats the sum.
+  const repeats = others.every((match) => readFsmaSum(match[0]) === amount && /(?:deze|cette)\s+(?:som|somme)\s+(?:van|de)\s*$/i.test(clause.slice(0, match.index)));
+  if (repeats) return amount;
+  const perParty = others.every((match) =>
+    /\b(?:et|en)\s+(?:d['’]une\s+somme\s+de\s+|de\s+som\s+van\s+|de\s+)?$/i.test(clause.slice(0, match.index))
+    && /^\s*(?:par|pour|door|voor|ten\s+aanzien)\b/i.test(clause.slice(match.index + match[0].length)));
+  const respective = /^\s*et\s+de\s/i.test(clause) && others.length === 1;
+  return perParty || respective ? others.reduce((sum, match) => sum + readFsmaSum(match[0]), amount) : null;
+}
 
 /**
- * The settlement sum is stated once, in the auditor's proposal ("le paiement
- * d'une somme de 250.000 €", "de betaling voor van de som van € 75.000"), at
- * times in words first: "quarante mille euros (40.000 EUR)". Other euro figures
- * in the decision (option volumes, investor totals) are not the fine, and
- * Belgian "250.000" uses a dot as thousands separator. When the proposal gives
- * each party a sum ("120 000 € par A et de 35 000 € par B") the total is kept.
+ * The settlement sum is stated in the auditor's proposal ("le paiement d'une
+ * somme de 250.000 €", "de betaling voor van de som van € 75.000"), at times in
+ * words first: "quarante mille euros (40.000 EUR)". Other euro figures in the
+ * decision (option volumes, investor totals) are not the fine, and Belgian
+ * "250.000" uses a dot as thousands separator. When each party has a sum of its
+ * own, in one clause or in several proposals, the total is kept.
  */
 export function extractFsmaSettlementAmount(text: string): number | null {
-  const proposal = normalizeWhitespace(text).match(
-    /(?:paiement(?:, ensemble,)?\s+d['’]une\s+somme(?:\s+respective)?\s+(?:de\s+|d['’])|betaling\s+(?:voor\s+)?van\s+(?:de|een)\s+(?:globale\s+)?som\s+(?:\([^)]{1,80}\)\s+)?van\s+|payment\s+of\s+(?:a\s+)?(?:sum|amount)\s+of\s+|zahlung\s+(?:einer\s+summe\s+)?von\s+)(.{0,260})/i,
-  )?.[1];
-  if (!proposal) return null;
-  const million = proposal.match(/^(\d+(?:,\d+)?)\s+millions?\s+d['’]euros/i);
-  if (million) return Math.round(Number(million[1].replace(",", ".")) * 1_000_000);
-  const first = proposal.match(new RegExp(String.raw`^(?:[a-zà-ÿ-]+\s+){0,8}?\(?(${FSMA_SUM})`, "i"));
-  if (!first) return null;
-  const read = (sum: string) => parseLargestAmountFromText(sum, { currency: "EUR", symbols: ["€"], keywords: [] }) ?? 0;
-  const each = [...proposal.matchAll(new RegExp(String.raw`\b(?:et|en)\s+(?:d['’]une\s+somme\s+de|de\s+som\s+van|de)\s+(${FSMA_SUM})`, "gi"))];
-  return [first[1], ...each.map((match) => match[1])].reduce((sum, value) => sum + read(value), 0) || null;
+  const normalized = normalizeWhitespace(text);
+  const clauses = [...normalized.matchAll(FSMA_PAYMENT)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
+  if (clauses.length === 0) return null;
+  let total = 0;
+  for (const [index, { start, end }] of clauses.entries()) {
+    // Later clauses repeat the proposal when each party accepts it, unless the auditor is still proposing to the next party.
+    if (index > 0) {
+      const between = normalized.slice(clauses[index - 1].end, start);
+      if (!/stelt\s+de\s+auditeur|l['’]auditeur\s.{0,60}propose/i.test(between) || /Gedaan\s+te|Fait\s+à|\*\*\*|er\s+nota\s+van|pris\s+note/i.test(between)) break;
+    }
+    const amount = readFsmaClause(normalized.slice(end, end + 700));
+    if (!amount) return null;
+    total += amount;
+  }
+  return Math.round(total * 100) / 100 || null;
 }
 
 async function enrichFsmaRow(row: FsmaRow) {

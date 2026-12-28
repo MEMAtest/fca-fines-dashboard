@@ -427,10 +427,21 @@ async function enrichCnbczEntry(entry: CnbczListEntry, shouldExtractPdf: boolean
  * Some rulings space the word out ("u k l á d á"), write "500 000,- Kč", or leave out "slovy" or "Kč".
  */
 export function parseCnbczRuling(pdfText: string): number | null {
-  const found = [...normalizeWhitespace(pdfText).matchAll(/u ?k ?l ?[áa] ?d ?[áa](?!\p{L}).{0,300}?pokut[auy]\s+ve\s+v[ýy]ši\s+(\d[\d .]*)(?:,-)?\s*(?:Kč)?\s*\((?:slovy|[a-zá-ž ]{3,60}korun)/giu)]
-    .map((match) => Number(match[1].replace(/\D/g, ""))).filter((amount) => amount > 0);
-  // Two different fines may be on two parties, or one replaced on appeal.
-  return new Set(found).size === 1 ? found[0] : null;
+  const text = normalizeWhitespace(pdfText);
+  const digits = (value: string) => Number(value.replace(/\D/g, ""));
+  const found = [...text.matchAll(/(?<!\p{L})u ?k ?l ?[áa] ?d ?[áa](?!\p{L}).{0,300}?pokut[auy]\s+ve\s+v[ýy]ši\s+(\d[\d .]*)(?:,-)?\s*(?:Kč)?\s*\((?:slovy|[a-zá-ž ]{3,60}korun)/giu)]
+    .flatMap((match) => {
+      // "... a dále pokuta ve výši 200 000 Kč (slovy ...)": a second fine in the same ruling.
+      const next = text.slice(match.index + match[0].length, match.index + match[0].length + 220).match(/(?:a|dále)\s+(?:dále\s+)?pokut[auy]\s+ve\s+v[ýy]ši\s+(\d[\d .]*)(?:,-)?\s*Kč\s*\(slovy/iu);
+      return [digits(match[1]), ...(next ? [digits(next[1])] : [])];
+    }).filter((amount) => amount > 0);
+  // Two different fines may be on two parties.
+  const fine = new Set(found).size === 1 ? found[0] : null;
+  // On appeal the bank keeps the ruling and changes the sum: slova „750 000 Kč (slovy ...)“ nahrazují slovy „500 000 Kč (slovy ...)“.
+  const changed = [...text.matchAll(/slova\s*[„"“”]\s*(?:pokut[auy]\s+ve\s+v[ýy]ši\s+)?(\d[\d .]*)(?:,-)?\s*Kč[^„"“”]{0,120}["“”]?\s*(?:se\s+)?nahrazují\s+slovy\s*:?\s*[„"“”]\s*(?:pokut[auy]\s+ve\s+v[ýy]ši\s+)?(\d[\d .]*)(?:,-)?\s*Kč/giu)];
+  if (changed.length === 0) return fine;
+  if (changed.length > 1 || (fine !== null && fine !== digits(changed[0][1]))) return null;
+  return digits(changed[0][2]) || null;
 }
 
 export async function loadCnbczLiveRecords() {

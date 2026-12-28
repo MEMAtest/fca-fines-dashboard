@@ -15,12 +15,13 @@ const WORDS: Record<string, number> = { un: 1, deux: 2, trois: 3, quatre: 4, cin
 function ruledAmount(ruling: string): number | null {
   const said = ruling.match(/sanction (?:pécuniaire|financière)\s+(?:d['’]un montant )?(?:de |d['’])([^;]{1,90}?(?:euros?|€)(?:\s*\([^)]*\))?)/i)?.[1];
   if (!said) return null;
-  const word = said.match(/^(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+millions?\b/i);
-  if (word) return WORDS[word[1].toLowerCase()] * 1_000_000;
-  const figure = said.match(/(\d[\d ]*(?:,\d+)?)\s*(?:\([^)]*\)|\))?\s*(millions?)?/i);
-  if (!figure) return null;
-  const value = Number(figure[1].replace(/ /g, "").replace(",", ".")) * (figure[2] ? 1_000_000 : 1);
-  return Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : null;
+  // "1 500 000", also in brackets after the words, says it in full.
+  const full = new Set([...said.matchAll(/\d{1,3}(?:[ .\u00a0\u202f]\d{3})+(?!\d)/g)].map((match) => Number(match[0].replace(/\D/g, ""))));
+  if (full.size === 1 && !/\d\s*millions?/i.test(said)) return [...full][0];
+  // Otherwise only a plain "2,5 millions d'euros". "Un million cinq cent mille" is left out, not cut short.
+  const plain = said.match(/^(?:(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)|(?:[\p{L}-]+\s+\()?(\d{1,3}(?:,\d+)?)\)?)(?:\s*\([^)]*\))?\s+millions?\s+d['’]euros/iu);
+  if (!plain) return null;
+  return Math.round((plain[1] ? WORDS[plain[1].toLowerCase()] : Number(plain[2].replace(",", "."))) * 1_000_000);
 }
 
 /**
