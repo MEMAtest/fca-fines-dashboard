@@ -12,11 +12,12 @@ interface InsightDialogProps {
   footer?: ReactNode;
   onClose: () => void;
   children: ReactNode;
+  /** Extra class on the panel, for a window that needs a different width. */
   className?: string;
 }
 
 /** A centred dialog: keeps focus inside, closes on Escape or a click outside, and hands focus back. */
-export function InsightDialog({ eyebrow, title, lead, footer, onClose, children, className = "" }: InsightDialogProps) {
+export function InsightDialog({ eyebrow, title, lead, footer, onClose, children, className }: InsightDialogProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -56,8 +57,8 @@ export function InsightDialog({ eyebrow, title, lead, footer, onClose, children,
   }, []);
 
   return createPortal(
-    <div className={`insight-dialog ${className}`.trim()} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="insight-dialog__panel" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1}>
+    <div className="insight-dialog" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className={`insight-dialog__panel${className ? ` ${className}` : ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1}>
         <header className="insight-dialog__head">
           <div>
             {eyebrow && <span className="insight-dialog__eyebrow">{eyebrow}</span>}

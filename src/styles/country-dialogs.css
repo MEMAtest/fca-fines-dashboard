@@ -1,6 +1,6 @@
 /* Dialogs opened from a country page. */
-.cv-dialog .insight-dialog__panel { background: var(--cv-paper); }
-.cv-dialog--wide .insight-dialog__panel { width: min(1060px, 100%); }
+.insight-dialog__panel.cv-dialog { background: var(--cv-paper); }
+.insight-dialog__panel.cv-dialog--wide { width: min(1060px, 100%); }
 .cv-dialog .insight-dialog__head { padding: 1.2rem 1.75rem .9rem; }
 .cv-dialog .insight-dialog__head h2 { font-family: var(--ra-font-serif); }
 .cv-dialog .insight-dialog__head p { margin-top: .3rem; max-width: 80ch; }
