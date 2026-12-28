@@ -196,3 +196,9 @@ it("says when a filter cannot be applied, instead of dropping it", () => {
   expect(ask("", "FCA bans in the last five years").notes?.join(" ") ?? "").not.toMatch(/how long/);
   expect(ask("", "who was jailed in 2024").notes?.join(" ")).toMatch(/every kind, not only prison.*year is when the regulator acted/);
 });
+it("takes the American Bank of England only when the question names it that way", () => {
+  const us = new NameIndex([{ raw: "bank of england", name: "Bank of England", n: 3 }]);
+  const firm = (typed: string) => new URLSearchParams(understand(typed, new URLSearchParams(), us, 2026, 12).next ?? "").get("q") ?? "";
+  for (const typed of ["has the US bank Bank of England been fined?", "what about the US bank called Bank of England?"]) expect(firm(typed)).toContain('"Bank of England"');
+  for (const typed of ["show us Bank of England fines", "American firms fined by the Bank of England"]) expect(firm(typed)).not.toContain('"Bank of England"');
+});

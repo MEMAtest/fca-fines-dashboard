@@ -439,6 +439,8 @@ async function enrichRow(row: BaFinRow): Promise<ParsedEnforcementRecord | null>
     return null;
   }
 
+  // Stored records are matched by the name as it was first read.
+  const identityFirm = extractFirm([ogTitle, row.title, summary], true) || row.firm || firm;
   const canonical = absoluteUrl($('link[rel="canonical"]').attr('href')) || row.link;
   const corpus = `${ogTitle} ${summary}`;
   const amountTexts = [metaDescription, bodyText, ogTitle, row.title];
@@ -451,8 +453,7 @@ async function enrichRow(row: BaFinRow): Promise<ParsedEnforcementRecord | null>
     countryCode: 'DE',
     countryName: 'Germany',
     firmIndividual: firm,
-    // Stored records are matched by the name as it was first read.
-    identityFirm: extractFirm([ogTitle, row.title, summary], true) || row.firm || firm,
+    identityFirm,
     firmCategory: classifyFirm(`${firm} ${corpus}`),
     amount,
     identityAmount,
@@ -465,7 +466,7 @@ async function enrichRow(row: BaFinRow): Promise<ParsedEnforcementRecord | null>
     sourceUrl: row.listingUrl,
     // Dedupe on the action's identity, not the URL: BaFin republishes some
     // cases (e.g. BfJ reporting penalties) under multiple listing entries.
-    dedupeKey: `${firm}|${row.date}|${identityAmount ?? ''}`,
+    dedupeKey: `${identityFirm}|${row.date}|${identityAmount ?? ''}`,
     rawPayload: {
       ...row,
       ogTitle,

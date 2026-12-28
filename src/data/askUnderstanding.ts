@@ -323,7 +323,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   }) });
 
   // Asked for by its country, it is the American one.
-  if (/\b(?:us|u\.s\.|american)\b.*\bbank of england\b|\bbank of england\b.*\b(?:in the us|in america|arkansas)\b/.test(lower) && names.resolve("Bank of England").kind === "match") {
+  if (/(?:\b(?:the|a|an|that) (?:us|u\.s\.|american) (?:bank )?(?:called |named )?|\b(?:us|american) bank (?:called |named )?|\bamerican )bank of england\b|\bbank of england\b.*\b(?:in the us|in america|arkansas)\b/.test(lower) && names.resolve("Bank of England").kind === "match") {
     const outcome = kindAsked(lower);
     return { next: new URLSearchParams({ ask: "1", q: `"Bank of England" ${outcome || /\b(?:actions?|records?)\b/.test(lower) || !/\bfine[ds]?\b/.test(lower) ? "actions" : "fines"}`, ...(isOutcome(outcome) ? { kind: outcome } : {}) }).toString() };
   }
