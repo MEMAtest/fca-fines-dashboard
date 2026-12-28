@@ -670,7 +670,7 @@ export function emittedComparePairs(): { a: Country; b: Country; slug: string }[
       add(country, comparator.country);
     }
   }
-  // Pages Google already shows stay built, even when a score moves and nothing links to them.
+  // Pages Google already shows (most seen first) stay built, even when a score moves and nothing links to them.
   for (const slug of rankedComparePairs) {
     const pair = parseComparePair(slug);
     if (pair) add(pair.a, pair.b);
