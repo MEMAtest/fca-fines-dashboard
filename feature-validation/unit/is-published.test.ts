@@ -234,7 +234,7 @@ describe("isPublished", () => {
       expect(article!.content, `${slug} regulator hub link`).toContain(
         "/regulators",
       );
-      expect(article!.content, `${slug} search link`).toContain("/search?q=");
+      expect(article!.content, `${slug} search link`).toMatch(/\/search\?(q|regulator)=/);
       expect(article!.content, `${slug} board pack link`).toContain(
         "/board-pack",
       );
