@@ -402,7 +402,7 @@ Financial crime and anti-money laundering cases account for about £1.1 billion,
 
 ## Using the RegActions Dashboard
 
-Our interactive dashboard provides visual analytics through charts showing fine trends over time and by category. Users can export data in CSV, Excel, and PDF formats for integration with internal reporting. Comparison tools enable year-on-year analysis to identify emerging patterns, while real-time updates ensure access to the latest enforcement actions as they are announced.
+Our interactive dashboard provides visual analytics through charts showing fine trends over time and by category. Lists can be downloaded as CSV files and pages saved as PDF, after a free sign-up with your email. Comparison tools enable year-on-year analysis to identify emerging patterns, while real-time updates ensure access to the latest enforcement actions as they are announced.
 
 ## Search Workflows For Compliance Teams
 

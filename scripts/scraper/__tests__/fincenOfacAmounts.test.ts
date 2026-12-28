@@ -6,7 +6,7 @@ import {
   parseFincenPenaltyTerms,
   type FincenEnforcementEntry,
 } from "../scrapeFincen.js";
-import { buildOfacRecords, parseOfacPenaltyHtml } from "../scrapeOfac.js";
+import { buildOfacRecords, matchStoredPenalties, parseOfacPenaltyHtml } from "../scrapeOfac.js";
 
 describe("FinCEN coordinated penalty amounts", () => {
   it("subtracts parallel-regulator credits from Bank of America's assessed penalty", () => {
@@ -123,5 +123,25 @@ describe("OFAC civil penalties table", () => {
     });
     const records = buildOfacRecords(entries);
     expect(records[0]?.breachCategories).toEqual(["SANCTIONS"]);
+  });
+});
+
+describe("OFAC penalties whose link has moved", () => {
+  const entry = { entity: "FTI Consulting, Inc.", firmCategory: null, dateIssued: "2026-06-01", amount: 1_050_000, aggregateCount: 1, sourceUrl: "https://ofac.treasury.gov/x" };
+  const [media] = buildOfacRecords([{ ...entry, noticeUrl: "https://ofac.treasury.gov/media/935651/download?inline" }]);
+  const moved = () => buildOfacRecords([{ ...entry, noticeUrl: "https://ofac.treasury.gov/system/files/2026-05/20260601_fti.pdf" }]);
+  const stored = (contentHash: string, over = {}) => ({ contentHash, firm: entry.entity, dateIssued: entry.dateIssued, amount: entry.amount, updatedAt: "2026-12-18", ...over });
+
+  it("updates the row we hold instead of storing the penalty again", () => {
+    const records = moved();
+    expect(records[0].contentHash).not.toBe(media.contentHash);
+    expect(matchStoredPenalties(records, [stored(media.contentHash)])).toBe(1);
+    expect(records[0].contentHash).toBe(media.contentHash);
+  });
+
+  it("keeps a different date, amount or party as its own penalty", () => {
+    for (const over of [{ dateIssued: "2026-06-02" }, { amount: 5 }, { firm: "Someone Else" }]) {
+      expect(matchStoredPenalties(moved(), [stored("other", over)])).toBe(0);
+    }
   });
 });

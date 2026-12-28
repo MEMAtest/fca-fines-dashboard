@@ -18,6 +18,8 @@ import { refreshViewsStandalone } from "../scraper/lib/refreshViews.js";
 import { planSharedAmountRules, type RuleRow } from "./sharedAmountRules.js";
 
 const apply = process.argv.includes("--apply");
+/** Leaves the OCC and OSC shared-amount rules for their own run, so a listed correction can go in alone. */
+const listedOnly = process.argv.includes("--listed-only");
 const here = dirname(fileURLToPath(import.meta.url));
 const splitData = JSON.parse(readFileSync(join(here, "data", "amfRespondentSplits.json"), "utf8")) as {
   splits: Array<{ originalId: string; expectedAmount: number; decisionDate: string; noticeUrl: string; parts: Array<{ firm: string; category: string; amount: number }> }>;
@@ -27,7 +29,7 @@ const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrectio
   nameCorrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedName: string; newName: string; reason: string }>;
   quarantines?: Array<{ sourceRowId: string; evidenceUrl: string; reason: string }>;
   /** Open amount reviews resolved by fresh official text (matched figure or a correction above). */
-  reviewReleases?: Array<{ sourceRowId: string; evidenceUrl: string; quote: string }>;
+  reviewReleases?: Array<{ sourceRowId: string; evidenceUrl: string; quote: string; reviewedBy?: string }>;
   suppressions: Array<{ sourceRowId: string; regulator: string; replacementSourceRowId: string | null; reason: string; sourceDeleted?: boolean }>;
   /** Per-URL verified amount overrides: they survive re-ingest because the canonical view joins them by notice URL. */
   amountOverrides?: Array<{ regulator: string; evidenceUrl: string; amount: number | null; currency: string; qualityStatus: "verified_override" | "not_disclosed"; reason: string }>;
@@ -159,8 +161,8 @@ async function main() {
       if (status !== "required") continue;
       if (apply) {
         const res = await sql.unsafe(
-          `UPDATE public.regulatory_case_amount_reviews SET review_status = 'approved', reason = reason || ' | released: ' || $2::text, evidence_url = $3, reviewed_by = 'fresh-dnb-run', reviewed_at = now(), updated_at = now() WHERE source_row_id = $1 AND review_status = 'required'`,
-          [r.sourceRowId, r.quote.slice(0, 500), r.evidenceUrl],
+          `UPDATE public.regulatory_case_amount_reviews SET review_status = 'approved', reason = reason || ' | released: ' || $2::text, evidence_url = $3, reviewed_by = $4, reviewed_at = now(), updated_at = now() WHERE source_row_id = $1 AND review_status = 'required'`,
+          [r.sourceRowId, r.quote.slice(0, 500), r.evidenceUrl, r.reviewedBy ?? "fresh-dnb-run"],
         );
         if (res.count !== 1) { failures.push(`${r.sourceRowId}: review release matched ${res.count} rows`); continue; }
       }
@@ -246,7 +248,7 @@ async function main() {
         AND NOT EXISTS (SELECT 1 FROM public.regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)
         AND NOT EXISTS (SELECT 1 FROM public.regulatory_case_amount_reviews r WHERE r.source_row_id = e.id::text)`)) as unknown as RuleRow[];
     const listed = new Set([...data.corrections.map((c) => c.id), ...data.suppressions.map((x) => x.sourceRowId)]);
-    const plan = planSharedAmountRules(ruleRows.filter((row) => !listed.has(row.id)));
+    const plan = planSharedAmountRules(listedOnly ? [] : ruleRows.filter((row) => !listed.has(row.id)));
     console.log(JSON.stringify({ sharedAmountRules: { updates: plan.updates.length, suppressions: plan.suppressions.length } }));
     for (const u of plan.updates) {
       console.log(JSON.stringify({ rule: u.id, regulator: u.regulator, firm: u.firm, before: u.from, after: u.to }));

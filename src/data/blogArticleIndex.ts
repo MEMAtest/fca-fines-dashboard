@@ -281,7 +281,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "bafin-fines-enforcement-guide",
     "title": "Federal Financial Supervisory Authority (BaFin) Fines & Enforcement Guide",
-    "excerpt": "Federal Financial Supervisory Authority (BaFin) enforcement analysis covering 420 tracked actions across 2021-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
+    "excerpt": "Federal Financial Supervisory Authority (BaFin) enforcement analysis covering 403 tracked actions across 2021-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -371,7 +371,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "twfsc-fines-enforcement-guide",
     "title": "Financial Supervisory Commission (TWFSC) Fines & Enforcement Guide",
-    "excerpt": "Financial Supervisory Commission (TWFSC) enforcement analysis covering 999 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Supervisory Commission (TWFSC) enforcement analysis covering 981 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -407,7 +407,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "asic-fines-enforcement-guide",
     "title": "Australian Securities and Investments Commission (ASIC) Fines & Enforcement Guide",
-    "excerpt": "Australian Securities and Investments Commission (ASIC) enforcement analysis covering 196 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Australian Securities and Investments Commission (ASIC) enforcement analysis covering 177 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -443,7 +443,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "ofac-fines-enforcement-guide",
     "title": "Office of Foreign Assets Control (OFAC) Fines & Enforcement Guide",
-    "excerpt": "Office of Foreign Assets Control (OFAC) enforcement analysis covering 19 tracked actions across 2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Office of Foreign Assets Control (OFAC) enforcement analysis covering 10 tracked actions across 2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",

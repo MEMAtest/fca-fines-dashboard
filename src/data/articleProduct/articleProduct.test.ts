@@ -146,6 +146,20 @@ describe("what an article says matches the record beside it", () => {
     }
   });
 
+  it("writes the same count in a guide's text as in the record", () => {
+    for (const article of getPublicBlogArticles()) {
+      const code = guideCode(article.slug);
+      if (!code || !article.structuredArticle) continue;
+      const count = articleEvidence.counts[code][0].toLocaleString("en-GB");
+      const own = article.structuredArticle;
+      for (const [text, written] of JSON.stringify(own).matchAll(/([\d,]+)\+? (?:of its actions|tracked (?:enforcement )?actions|entries across)/g)) expect(written, `${code}: ${text}`).toBe(count);
+    }
+  });
+
+  it("puts the largest OFAC case we hold first", () => {
+    expect(articleEvidence.regulators.OFAC[0]).toMatchObject({ name: "Adani Enterprises Limited", penalty: "$275m" });
+  });
+
   it("links to a case page only where one exists, and lists every FCA action of the month", () => {
     const all = [...articleEvidence.fca.largest, ...Object.values(articleEvidence.months).flatMap((month) => month.fca)];
     for (const { href } of all) if (href.startsWith("/fca-fines/")) expect(href).toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
