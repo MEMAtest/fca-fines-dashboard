@@ -9,6 +9,20 @@ function euro(snippet: string) {
   return extractAmountFromText(snippet, EURO).amount;
 }
 
+const WORDS: Record<string, number> = { un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10 };
+
+/** "une sanction pécuniaire de 1,5 million d'euros", "d'un million d'euros", "de sept cent mille (700 000) euros". */
+function ruledAmount(ruling: string): number | null {
+  const said = ruling.match(/sanction (?:pécuniaire|financière)\s+(?:d['’]un montant )?(?:de |d['’])([^;]{1,90}?(?:euros?|€)(?:\s*\([^)]*\))?)/i)?.[1];
+  if (!said) return null;
+  const word = said.match(/^(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+millions?\b/i);
+  if (word) return WORDS[word[1].toLowerCase()] * 1_000_000;
+  const figure = said.match(/(\d[\d ]*(?:,\d+)?)\s*(?:\([^)]*\)|\))?\s*(millions?)?/i);
+  if (!figure) return null;
+  const value = Number(figure[1].replace(/ /g, "").replace(",", ".")) * (figure[2] ? 1_000_000 : 1);
+  return Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : null;
+}
+
 /**
  * The amount IMPOSED by the ACPR Commission des sanctions.
  *
@@ -23,6 +37,10 @@ function euro(snippet: string) {
  */
 export function extractAcprSanctionAmount(text: string): number | null {
   const normalized = text.replace(/\s+/g, " ");
+  // The ruling itself comes last, after "DÉCIDE :". What it orders is the answer, including nothing:
+  // some decisions clear the party, drop the case or put it off, and quote plenty of other sums.
+  const ruling = normalized.split(/D\s?É\s?CIDE\s*:/).slice(1).pop();
+  if (ruling && /^\s*(?:A\s?R\s?T\s?I\s?C\s?L\s?E|Article)\s*1/i.test(ruling)) return ruledAmount(ruling);
   const amount = "((?:\\d[\\d\\s.,]*\\d|\\d)\\s*(?:million|millions|milliard|milliards|mille)?\\s*(?:d['’]\\s?euros?|euros?|€))";
 
   const operative = new RegExp(`(?:il est prononcé|est prononcée|inflige)[^.]{0,200}?sanction pécuniaire\\s+(?:de|d['’]un montant de)\\s+${amount}`, "i");

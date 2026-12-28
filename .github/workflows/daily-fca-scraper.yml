@@ -2,6 +2,11 @@ name: Daily Live Regulator Scrapers
 
 on:
   workflow_dispatch:
+    inputs:
+      cnbcz_pdfs:
+        description: "How many Czech decisions to read for their amount, newest first (blank: the usual 50; 3000 reads them all)"
+        required: false
+        default: ""
   schedule:
     - cron: "45 5 * * *" # 05:45 UTC daily stable live-regulator batch
 
@@ -41,6 +46,7 @@ jobs:
             script: scrape:amf
           - code: CNMV
             script: scrape:cnmv
+            pdf: poppler
           - code: CBI
             script: scrape:cbi
             pdf: poppler
@@ -57,11 +63,13 @@ jobs:
           #   script: scrape:bdi
           - code: ACPR
             script: scrape:acpr
+            pdf: poppler
           # CSSF runs on the Hetzner host only (see docs/ops/hetzner-scrapers.md).
           # - code: CSSF
           #   script: scrape:cssf
           - code: FSMA
             script: scrape:fsma
+            pdf: poppler
           # FISE runs on the Hetzner host only (see docs/ops/hetzner-scrapers.md).
           # - code: FISE
           #   script: scrape:fise
@@ -71,6 +79,7 @@ jobs:
             script: scrape:ftno
           - code: CNBCZ
             script: scrape:cnbcz
+            pdf: poppler
           - code: CYSEC
             script: scrape:cysec
           - code: FINFSA
@@ -223,7 +232,7 @@ jobs:
           SEBI_SINCE_YEAR: ${{ vars.SEBI_SINCE_YEAR }}
           SEBI_ENRICH_LIMIT: ${{ vars.SEBI_ENRICH_LIMIT }}
           CNBCZ_SINCE_YEAR: ${{ vars.CNBCZ_SINCE_YEAR }}
-          CNBCZ_PDF_ENRICH_LIMIT: ${{ vars.CNBCZ_PDF_ENRICH_LIMIT }}
+          CNBCZ_PDF_ENRICH_LIMIT: ${{ inputs.cnbcz_pdfs || vars.CNBCZ_PDF_ENRICH_LIMIT }}
           CYSEC_PDF_ENRICH_LIMIT: ${{ vars.CYSEC_PDF_ENRICH_LIMIT }}
           TS_NODE_PROJECT: tsconfig.json
           SCRAPER_RUN_SUMMARY_FILE: /tmp/${{ matrix.code }}-scrape-summary.json

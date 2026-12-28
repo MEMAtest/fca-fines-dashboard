@@ -146,21 +146,28 @@ function categorizeFsmaRecord(text: string) {
   return categories.length > 0 ? categories : ["MARKETS_SUPERVISION"];
 }
 
+const FSMA_SUM = String.raw`(?:€|EUR)\s*\d[\d., ]*|\d[\d., ]*\s*(?:€|EUR\b|euros?\b)`;
+
 /**
  * The settlement sum is stated once, in the auditor's proposal ("le paiement
- * d'une somme de 250.000 €", "de betaling van een som van € 75.000"). Other
- * euro figures in the decision (option volumes, investor totals) are not the
- * fine, and Belgian "250.000" uses a dot as thousands separator.
+ * d'une somme de 250.000 €", "de betaling voor van de som van € 75.000"), at
+ * times in words first: "quarante mille euros (40.000 EUR)". Other euro figures
+ * in the decision (option volumes, investor totals) are not the fine, and
+ * Belgian "250.000" uses a dot as thousands separator. When the proposal gives
+ * each party a sum ("120 000 € par A et de 35 000 € par B") the total is kept.
  */
-export function extractFsmaSettlementAmount(text: string) {
-  const normalized = normalizeWhitespace(text);
-  const proposal = normalized.match(
-    /(?:paiement\s+d['’]une\s+somme\s+de|betaling\s+van\s+een\s+som\s+van|payment\s+of\s+(?:a\s+)?(?:sum|amount)\s+of|zahlung\s+(?:einer\s+summe\s+)?von)\s*((?:€|EUR)?\s*\d[\d.,\s]{0,18}\d\s*(?:€|EUR)?)/i,
-  );
-  if (!proposal) {
-    return null;
-  }
-  return parseLargestAmountFromText(proposal[1], { currency: "EUR", symbols: ["€"], keywords: [] });
+export function extractFsmaSettlementAmount(text: string): number | null {
+  const proposal = normalizeWhitespace(text).match(
+    /(?:paiement(?:, ensemble,)?\s+d['’]une\s+somme(?:\s+respective)?\s+(?:de\s+|d['’])|betaling\s+(?:voor\s+)?van\s+(?:de|een)\s+(?:globale\s+)?som\s+(?:\([^)]{1,80}\)\s+)?van\s+|payment\s+of\s+(?:a\s+)?(?:sum|amount)\s+of\s+|zahlung\s+(?:einer\s+summe\s+)?von\s+)(.{0,260})/i,
+  )?.[1];
+  if (!proposal) return null;
+  const million = proposal.match(/^(\d+(?:,\d+)?)\s+millions?\s+d['’]euros/i);
+  if (million) return Math.round(Number(million[1].replace(",", ".")) * 1_000_000);
+  const first = proposal.match(new RegExp(String.raw`^(?:[a-zà-ÿ-]+\s+){0,8}?\(?(${FSMA_SUM})`, "i"));
+  if (!first) return null;
+  const read = (sum: string) => parseLargestAmountFromText(sum, { currency: "EUR", symbols: ["€"], keywords: [] }) ?? 0;
+  const each = [...proposal.matchAll(new RegExp(String.raw`\b(?:et|en)\s+(?:d['’]une\s+somme\s+de|de\s+som\s+van|de)\s+(${FSMA_SUM})`, "gi"))];
+  return [first[1], ...each.map((match) => match[1])].reduce((sum, value) => sum + read(value), 0) || null;
 }
 
 async function enrichFsmaRow(row: FsmaRow) {
@@ -172,19 +179,6 @@ async function enrichFsmaRow(row: FsmaRow) {
   }
 
   const amount = pdfText ? extractFsmaSettlementAmount(pdfText) : null;
-  const legacyAmountIdentity = pdfText
-    ? legacyIdentity(() => parseLargestAmountFromText(pdfText, {
-      currency: "EUR",
-      symbols: ["€"],
-      keywords: [
-        "amende administrative",
-        "amende",
-        "règlement transactionnel",
-        "reglement transactionnel",
-        "sanction",
-      ],
-    }))
-    : null;
 
   const fsmaParty = finalizeFsmaName(row.firmIndividual);
 
@@ -195,9 +189,10 @@ async function enrichFsmaRow(row: FsmaRow) {
     countryName: "Belgium",
     firmIndividual: fsmaParty.name,
     identityFirm: row.firmIndividual,
+    // Records are matched without the amount, which only the PDF gives.
+    legacyAmountIdentity: null,
     firmCategory: fsmaParty.named ? "Firm or Individual" : UNNAMED_PARTY_CATEGORY,
     amount,
-    legacyAmountIdentity,
     currency: "EUR",
     dateIssued: row.dateIssued,
     breachType: row.title,
@@ -224,6 +219,10 @@ export async function main() {
   await runScraper({
     name: "🇧🇪 FSMA Administrative Sanctions Scraper",
     liveLoader: loadFsmaLiveRecords,
+    // Earlier runs left copies of many decisions; they take the same amount, or they would show as separate cases.
+    matchStoredByNotice: true,
+    // A night when a PDF cannot be read must not blank an amount already read from it.
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
     testLoader: loadFsmaLiveRecords,
   });
 }

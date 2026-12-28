@@ -55,7 +55,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     if (req.query.askWarm === "1" || req.query.ask !== undefined) {
       const { answerAsk, prepareCommon, readAsk } = await import("../../server/services/askService.js");
-      const run = ((text: string, params: never[]) => sql.unsafe(text, params)) as Parameters<typeof answerAsk>[0];
+      const { askRun } = await import("../../server/services/askRun.js");
+      const run = askRun(sql as never);
       if (req.query.askWarm === "1") {
         // Someone is about to ask: get the names and the usual broad questions ready while they type.
         const { askNameIndex } = await import("../../server/services/askNameIndex.js");

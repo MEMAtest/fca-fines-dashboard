@@ -171,7 +171,8 @@ async function enrichAcprEntry(entry: AcprArchiveEntry) {
   // The amount imposed by the Commission, never the rapporteur's proposal.
   const amount = extractAcprSanctionAmount(textCorpus);
   const legacyAmountIdentity = legacyIdentity(() =>
-    parseLargestAmountFromText(textCorpus, {
+    // Without the PDF, which some runs cannot read, so that a stored record is always found again.
+    parseLargestAmountFromText(`${detail.title} ${detail.summary} `, {
       currency: "EUR",
       symbols: ["€"],
       keywords: ["sanction pécuniaire", "amende", "sanction", "pénalité", "penalty"],
@@ -216,6 +217,10 @@ export async function main() {
   await runScraper({
     name: "🇫🇷 ACPR Sanctions Compendium Scraper",
     liveLoader: loadAcprLiveRecords,
+    // Earlier runs left copies of many decisions; they take the same amount, or they would show as separate cases.
+    matchStoredByNotice: true,
+    // A night when a PDF cannot be read must not blank an amount already read from it.
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
     testLoader: loadAcprLiveRecords,
   });
 }

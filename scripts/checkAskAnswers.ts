@@ -15,6 +15,7 @@ import { understand } from "../src/data/askUnderstanding.js";
 import { LEGAL_ENDINGS, nameTokens } from "../src/data/askNames.js";
 import { ASK_REGULATOR_CODES } from "../src/data/askRegulators.js";
 import { askNameIndex } from "../server/services/askNameIndex.js";
+import { askRun } from "../server/services/askRun.js";
 import { FINES_BY_SOURCE, REPEATED_NOTICE_SQL } from "../server/services/askFineSource.js";
 import { answerAsk, requestFor, type Run } from "../server/services/askService.js";
 
@@ -25,7 +26,7 @@ for (const [expected, found, what] of [[process.env.REGACTIONS_EXPECTED_DB_HOST,
 const AT_ONCE = 2;
 const SLOW_MS = 8000;
 const sql = postgres(process.env.DATABASE_URL, { max: AT_ONCE, connection: { default_transaction_read_only: true, statement_timeout: 30_000 } });
-const run = ((text: string, params: never[]) => sql.unsafe(text, params)) as unknown as Run;
+const run: Run = askRun(sql as never);
 const problems: string[] = [];
 const wrong = (what: string) => { problems.push(what); console.log("PROBLEM " + what); };
 const near = (a: number, b: number) => Math.abs(a - b) < 0.5;

@@ -382,11 +382,13 @@ async function enrichCnbczEntry(entry: CnbczListEntry, shouldExtractPdf: boolean
   // Only the anchored "pokuta ... ve výši X Kč" form. The generic fallback
   // picked up capital, payment totals and statutory ceilings from long
   // decisions (Zeus capital, 2026-03-30: CZK 8,000,000,000).
-  const amount = parseCnbczAmount(textCorpus);
-  // Hash identity keeps the pre-fix chain (anchored phrase, then the generic parser).
+  const register = `${detail.caseName} ${detail.participants} ${detail.verdictText} `;
+  const amount = parseCnbczAmount(register) ?? parseCnbczRuling(pdfText);
+  // Hash identity keeps the pre-fix chain (anchored phrase, then the generic parser), and leaves
+  // out the PDF, which some runs cannot read, so that a stored record is always found again.
   const legacyAmountIdentity =
-    parseCnbczAmount(textCorpus)
-    ?? legacyIdentity(() => parseLargestAmountFromText(textCorpus, {
+    parseCnbczAmount(register)
+    ?? legacyIdentity(() => parseLargestAmountFromText(register, {
       currency: "CZK",
       symbols: ["Kč", "CZK"],
       keywords: ["pokuta", "pokuty", "sankce", "penále", "penale"],
@@ -418,6 +420,19 @@ async function enrichCnbczEntry(entry: CnbczListEntry, shouldExtractPdf: boolean
   });
 }
 
+/**
+ * The fine a decision imposes. Only the ruling writes the figure out in words
+ * straight after it: "ukládá ... pokuta ve výši 100 000 Kč (slovy: sto tisíc ...)".
+ * Decisions also quote legal maximums, earlier fines and other companies' fines.
+ * Some rulings space the word out ("u k l á d á"), write "500 000,- Kč", or leave out "slovy" or "Kč".
+ */
+export function parseCnbczRuling(pdfText: string): number | null {
+  const found = [...normalizeWhitespace(pdfText).matchAll(/u ?k ?l ?[áa] ?d ?[áa](?!\p{L}).{0,300}?pokut[auy]\s+ve\s+v[ýy]ši\s+(\d[\d .]*)(?:,-)?\s*(?:Kč)?\s*\((?:slovy|[a-zá-ž ]{3,60}korun)/giu)]
+    .map((match) => Number(match[1].replace(/\D/g, ""))).filter((amount) => amount > 0);
+  // Two different fines may be on two parties, or one replaced on appeal.
+  return new Set(found).size === 1 ? found[0] : null;
+}
+
 export async function loadCnbczLiveRecords() {
   const flags = getCliFlags();
   const entries = await loadCnbczEntries(flags.limit && flags.limit > 0 ? flags.limit : null);
@@ -435,6 +450,10 @@ export async function main() {
   await runScraper({
     name: "🇨🇿 Czech National Bank Final Decisions Scraper",
     liveLoader: loadCnbczLiveRecords,
+    // Earlier runs left copies of many decisions; they take the same amount, or they would show as separate cases.
+    matchStoredByNotice: true,
+    // A night when a PDF cannot be read must not blank an amount already read from it.
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
     testLoader: loadCnbczLiveRecords,
   });
 }
