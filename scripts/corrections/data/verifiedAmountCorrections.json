@@ -489,7 +489,9 @@
       "newAmount": 475000000,
       "currency": "ZAR",
       "evidenceUrl": "https://www.fsca.co.za/_api/cr3ad_enforcementactions(f3130e11-3f3a-f111-88b4-000d3a64ff8b)/cr3ad_document/$value",
-      "quote": "57.1 An administrative penalty of R 475 million (Four Hundred and Seventy Five Million Rand)"
+      "quote": "57.1 An administrative penalty of R 475 million (Four Hundred and Seventy Five Million Rand)",
+      "stableUrl": "https://www.fsca.co.za/_api/cr3ad_enforcementactions(f3130e11-3f3a-f111-88b4-000d3a64ff8b)/cr3ad_document/$value",
+      "stableFirm": "markusjohannesjooste"
     },
     {
       "table": "eu_fines",
@@ -644,6 +646,204 @@
       "quote": "has paid four infringement notices totalling $180,000",
       "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-308mr-cba-pays-180-000-in-penalties-and-will-write-off-2-5-million-in-loan-balances",
       "stableFirm": "commonwealthbankofaustralia"
+    },
+    {
+      "table": "eu_fines",
+      "id": "be2c198c-20f6-4c44-9b33-8617a12eb478",
+      "expectedAmount": null,
+      "newAmount": 75000,
+      "currency": "NOK",
+      "evidenceUrl": "https://www.finanstilsynet.no/contentassets/e22312a717d1484f808eb5cd45868996/vedtak-om-overtredelsesgebyr-07.04.2022.pdf",
+      "quote": "et overtredelsesgebyr på 75 000 kroner",
+      "stableUrl": "https://www.finanstilsynet.no/contentassets/e22312a717d1484f808eb5cd45868996/vedtak-om-overtredelsesgebyr-07.04.2022.pdf",
+      "stableFirm": "rhindustrias"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3f636be7-0b56-4fcb-b4cb-b7cb58841633",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "NOK",
+      "evidenceUrl": "https://www.finanstilsynet.no/contentassets/d68912abad0c474a846c3c3ed8fc42b7/vedtak-om-overtredelsesgebyr-24.04.2023.pdf",
+      "quote": "plikter å betale et overtredelsesgebyr på kroner 100 000 (hundretusen)",
+      "stableUrl": "https://www.finanstilsynet.no/contentassets/d68912abad0c474a846c3c3ed8fc42b7/vedtak-om-overtredelsesgebyr-24.04.2023.pdf",
+      "stableFirm": "arribainvestas"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7657a4c7-baa6-42cd-92e6-cf0ca2bc7ac2",
+      "expectedAmount": null,
+      "newAmount": 75000,
+      "currency": "NOK",
+      "evidenceUrl": "https://www.finanstilsynet.no/contentassets/56d9c7a6fdf040d1bdfb4b692cd960e2/decision-on-violation-penalty-june-12-2023.pdf",
+      "quote": "is required to pay a violation penalty of NOK 75,000",
+      "stableUrl": "https://www.finanstilsynet.no/contentassets/56d9c7a6fdf040d1bdfb4b692cd960e2/decision-on-violation-penalty-june-12-2023.pdf",
+      "stableFirm": "nordeafundsltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6df9d97b-00a3-42b7-9a2f-4c86edf89320",
+      "expectedAmount": null,
+      "newAmount": 300000,
+      "currency": "NOK",
+      "evidenceUrl": "https://www.finanstilsynet.no/contentassets/9d89190979e740f5a994e355ec992c42/decision-regarding-violation-penalty-june-19-2023.pdf",
+      "quote": "has decided to impose Navig8 a violation penalty of NOK 300,000",
+      "stableUrl": "https://www.finanstilsynet.no/contentassets/9d89190979e740f5a994e355ec992c42/decision-regarding-violation-penalty-june-19-2023.pdf",
+      "stableFirm": "navig8riskmanagementpteltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4fb86acb-d8fe-4ee0-bce6-3d6fb1b2610d",
+      "expectedAmount": null,
+      "newAmount": 200000,
+      "currency": "NOK",
+      "evidenceUrl": "https://www.finanstilsynet.no/contentassets/6aa59f4ff0714b97a6fb89adb57ac644/decision-regarding-violation-penalty-june-23-2023.pdf",
+      "quote": "imposes a violation penalty on Condire in the amount of NOK 200 000",
+      "stableUrl": "https://www.finanstilsynet.no/contentassets/6aa59f4ff0714b97a6fb89adb57ac644/decision-regarding-violation-penalty-june-23-2023.pdf",
+      "stableFirm": "condiremanagementlp"
+    },
+    {
+      "table": "eu_fines",
+      "id": "d2ca10e1-2cc9-4d9e-9cda-fe4ea9de7941",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "NOK",
+      "evidenceUrl": "https://www.finanstilsynet.no/contentassets/fdce532e49e7402399188ead09fb3122/decision-on-violation-penalty.pdf",
+      "quote": "is required to pay a violation penalty of NOK 100,000 (upheld by the Ministry of Finance, 31 March 2025)",
+      "stableUrl": "https://www.finanstilsynet.no/contentassets/fdce532e49e7402399188ead09fb3122/decision-on-violation-penalty.pdf",
+      "stableFirm": "qvtfinanciallp"
+    },
+    {
+      "table": "eu_fines",
+      "id": "48ee5519-74f9-41f7-8ac6-d7e18ab9c6af",
+      "expectedAmount": null,
+      "newAmount": 450000,
+      "currency": "NOK",
+      "evidenceUrl": "https://www.finanstilsynet.no/contentassets/b40d0e71603441adb5b2576788cc0f93/vedtak-om-ileggelse-av-overtredelsesgebyr-meldeplikt.pdf",
+      "quote": "et overtredelsesgebyr på NOK 450 000 (upheld by the Ministry of Finance, 23 January 2025)",
+      "stableUrl": "https://www.finanstilsynet.no/contentassets/b40d0e71603441adb5b2576788cc0f93/vedtak-om-ileggelse-av-overtredelsesgebyr-meldeplikt.pdf",
+      "stableFirm": "proximarseafoodas"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7b1992eb-976b-4281-9e71-cd92ca15191d",
+      "expectedAmount": 1000000,
+      "newAmount": 800000,
+      "currency": "NOK",
+      "evidenceUrl": "https://www.finanstilsynet.no/contentassets/744fe4a1d9554e2eb1546bb5757632f3/vedtak-om-ileggelse-av-overtredelsesgebyr.pdf",
+      "quote": "overtredelsesgebyret ble satt ned fra NOK 1 000 000 til NOK 800 000",
+      "stableUrl": "https://www.finanstilsynet.no/contentassets/744fe4a1d9554e2eb1546bb5757632f3/vedtak-om-ileggelse-av-overtredelsesgebyr.pdf",
+      "stableFirm": "apolloassetlimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "8dcc593c-ddac-42d7-bfe5-31f3572d053a",
+      "expectedAmount": 10000000,
+      "newAmount": 35000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/en/publications/press-releases/2016/paatos_investors_house_22112016.pdf",
+      "quote": "has imposed a penalty payment of EUR 35,000 on Investors House Oyj",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/en/publications/press-releases/2016/paatos_investors_house_22112016.pdf",
+      "stableFirm": "investorshouseoyj"
+    },
+    {
+      "table": "eu_fines",
+      "id": "49178022-f96f-4e75-8df5-be6b4d7c4766",
+      "expectedAmount": 10000000,
+      "newAmount": 80000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/fi/liitteet-lehdistotiedotteet/2014/paatos_navi_051114.pdf",
+      "quote": "the Market Court ... reduced the penalty payment imposed on Navi Group Ltd to EUR 80,000; the Supreme Administrative Court did not change the ruling",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/liitteet-lehdistotiedotteet/2014/paatos_navi_051114.pdf",
+      "stableFirm": "navigroupltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "99b0559e-5346-40f8-8f3e-ca2f4788d58b",
+      "expectedAmount": 3966000,
+      "newAmount": null,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/en/publications/press-releases/2016/paatos_fitbiotech_07062016.pdf",
+      "quote": "has issued a public warning; EUR 3,966,000 is the value of the shares offered, not a penalty",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/en/publications/press-releases/2016/paatos_fitbiotech_07062016.pdf",
+      "stableFirm": "fitbiotechltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "80a7c4f6-6903-438b-ad68-dbc6ec069f6e",
+      "expectedAmount": null,
+      "newAmount": 40000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/fi/liitteet-lehdistotiedotteet/2018/en/fin_fsa_decision_koncar_090718_public_en.pdf",
+      "quote": "the base amount of the conditional fine of 40,000,000 euro (the EUR 10,000,000 supplement was later repealed by the court)",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/liitteet-lehdistotiedotteet/2018/en/fin_fsa_decision_koncar_090718_public_en.pdf",
+      "stableFirm": "dankokoncar"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3671cba9-c3ba-434f-9fd6-55f69fd7dc66",
+      "expectedAmount": 40000000,
+      "newAmount": 110000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/fi/liitteet-lehdistotiedotteet/2019/fin-fsa_decision_koncar_140619.pdf",
+      "quote": "the accrued supplementary amounts of the conditional fine, totalling 110,000,000 euro",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/liitteet-lehdistotiedotteet/2019/fin-fsa_decision_koncar_140619.pdf",
+      "stableFirm": "dankokoncar"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3e68a958-9e67-4443-853b-10187eda377f",
+      "expectedAmount": 40000000,
+      "newAmount": 120000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/en/publications/press-releases/2020/fin-fsa-decision-koncar-210820.pdf",
+      "quote": "amounting to a hundred and twenty million (120,000,000) euro",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/en/publications/press-releases/2020/fin-fsa-decision-koncar-210820.pdf",
+      "stableFirm": "dankokoncar"
+    },
+    {
+      "table": "eu_fines",
+      "id": "83d86f51-d743-4ff8-960a-a3a86c237c3e",
+      "expectedAmount": null,
+      "newAmount": 120000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/fin-fsa-decision-koncar-051125-public.pdf",
+      "quote": "accrued from 17 September 2020 until 16 September 2021, amounting to 120,000,000 euro",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/fin-fsa-decision-koncar-051125-public.pdf",
+      "stableFirm": "dankokoncar"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9b273554-0e30-4f39-8ce4-db7308bd1954",
+      "expectedAmount": 10000000,
+      "newAmount": 10000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/en/publications/press-releases/2016/paatos_ixonos_22112016.pdf",
+      "quote": "a penalty payment of EUR 5,000 to Ixonos Plc and a penalty payment of EUR 5,000 to Takoma Oyj",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/en/publications/press-releases/2016/paatos_ixonos_22112016.pdf",
+      "stableFirm": "ixonosplctakomaoyj"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a96a4a35-6a52-4b74-819c-99f4929ff9c9",
+      "expectedAmount": 66700035,
+      "newAmount": 20000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2019-11-06/414659",
+      "quote": "La sanction pécuniaire de trente-cinq millions d'euros ... est ramenée à vingt millions d'euros (Conseil d'Etat, 6 November 2019, no. 414659)",
+      "stableUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-natixis-asset-management-eu35-million",
+      "stableFirm": "natixisassetmanagement"
+    },
+    {
+      "table": "eu_fines",
+      "id": "45500ccb-bfef-4c49-a6b8-fe824789a237",
+      "expectedAmount": 500000,
+      "newAmount": null,
+      "currency": "DKK",
+      "evidenceUrl": "https://www.finanstilsynet.dk/tilsyn/inspektionsredegoerelser-og-afgoerelser/2019/sep/insiderhandel_200919",
+      "quote": "idømt 60 dages ubetinget fængsel; the 500.000 kr. was the share purchase, not a fine",
+      "stableUrl": "https://www.finanstilsynet.dk/tilsyn/inspektionsredegoerelser-og-afgoerelser/2019/sep/insiderhandel_200919",
+      "stableFirm": "unnamedindividualftdk"
     }
   ],
   "nameCorrections": [
@@ -688,6 +888,13 @@
       "expectedName": "Aktuelles & Presse - Geschäftsleiter",
       "newName": "Geschäftsleiter",
       "reason": "Site heading removed from the name."
+    },
+    {
+      "table": "eu_fines",
+      "id": "a0d5e808-b4f6-4c4d-a12b-8db2b3fe2d7a",
+      "expectedName": "Preventing Money Laundering; Terrorist Financing",
+      "newName": "Nada express osk",
+      "reason": "The notice title names Nada express osk; the subject had been stored as the name."
     }
   ],
   "suppressions": [
@@ -4714,6 +4921,552 @@
       "regulator": "AUSTRAC",
       "replacementSourceRowId": "b627194a-ab59-4385-a382-d035ec1d88b7",
       "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "ec10c1b6-48b1-456d-a3a4-3f591ed031db",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "7d3d1349-b9d8-41e7-bc90-0d66cf2341e1",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "07aa7e9c-b9d0-4e03-9133-10327e11b9f4",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "7d3d1349-b9d8-41e7-bc90-0d66cf2341e1",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "bbf9b709-009b-4b15-b363-cb5919b1bc6f",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "2b5d0cd7-601e-4d11-a4e8-5cec8aecd704",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "16bc0a8b-cfde-4779-acee-19376ef0da4e",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "2b5d0cd7-601e-4d11-a4e8-5cec8aecd704",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "8a9e551b-0fc8-4b85-b17c-411d1eda8544",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "7b1992eb-976b-4281-9e71-cd92ca15191d",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "17b6706d-3afd-4af9-9736-849e20416733",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "7b1992eb-976b-4281-9e71-cd92ca15191d",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "058a6815-1c16-4a5b-9f2c-f6a7c0ab9916",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "0df14ad9-5068-4160-8027-23614fe4cbab",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "ce6679cb-a74b-47f0-8b16-f992b32fb2a3",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "0df14ad9-5068-4160-8027-23614fe4cbab",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "a9c2b8d9-931e-48f0-8138-5a6637259f06",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "e520ce1b-6b89-4ca4-95a0-d207ff7878fa",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "31ffd755-a479-4b3e-997d-c922a3a096d6",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "e520ce1b-6b89-4ca4-95a0-d207ff7878fa",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "9bdcade2-9363-4313-ad01-8dbd7ac444d5",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "a34dc4e3-d06a-4fd4-9b5b-dad09dd67304",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "3172f409-b7eb-4e05-b0d4-f5732a1f8eb8",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "a34dc4e3-d06a-4fd4-9b5b-dad09dd67304",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "4d2290d2-fe30-4114-997f-7073266ee388",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "be2c198c-20f6-4c44-9b33-8617a12eb478",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "20b392e5-ca56-454d-afed-b34ae9b1d8cb",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "be2c198c-20f6-4c44-9b33-8617a12eb478",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "a2569573-1865-4b69-a169-90a03c29a8fe",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "be2c198c-20f6-4c44-9b33-8617a12eb478",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "310b46f5-a3fb-4016-abb1-46964818203f",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "4c17840c-df54-49db-9bf7-948a81c6b5ce",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "6e3c1915-4da8-40aa-9817-e25d72e971e6",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "4c17840c-df54-49db-9bf7-948a81c6b5ce",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "c3ab7442-401f-4c7a-ad6b-ebf4c6ba93cd",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "241f0958-67b9-4535-9965-e323b68f4dae",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "85507c98-2fde-484b-88fe-50dd748f4de7",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "241f0958-67b9-4535-9965-e323b68f4dae",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "6ce24002-64c3-4480-9c2e-25ccf8f7d667",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "60bdf1e0-aae3-48be-977b-c4a3aafe7bdf",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "88aff16c-eac4-4161-b5c4-89aa454010db",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "60bdf1e0-aae3-48be-977b-c4a3aafe7bdf",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "a40906e3-793f-4499-85fc-fd1d028d3493",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "9deb91b5-18fa-4716-b8d4-696dfa9ae2c3",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "4ddf4fb2-3b28-450e-af52-8419e68d79b1",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "9deb91b5-18fa-4716-b8d4-696dfa9ae2c3",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "48fcb930-efdd-41dc-8465-48f749a3aa8f",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "d312ef1f-3e9e-4db7-b5d3-8083832c1196",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "e8b33008-426d-4845-8305-3b379c2c1707",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "d312ef1f-3e9e-4db7-b5d3-8083832c1196",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "5fd245fe-31f1-4927-95f9-86950a2d92d2",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "e7875490-09f7-42f2-abfa-ff2a916c0cbe",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "397ad8fe-3a8a-4ab6-b7d3-027c7eb88e14",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "3f636be7-0b56-4fcb-b4cb-b7cb58841633",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "79da9b79-5319-44b4-9b99-7c6f93267255",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "3f636be7-0b56-4fcb-b4cb-b7cb58841633",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "62362b5f-d9f0-498f-9187-a82317c931da",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "3f636be7-0b56-4fcb-b4cb-b7cb58841633",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "e181407b-fad6-4d71-9b2a-6d34d901ece6",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "55f6ce0e-3b8a-493e-bf99-eb2bd3c4666c",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "7a7f0651-5c77-4e47-af38-d85c71d0e7de",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "55f6ce0e-3b8a-493e-bf99-eb2bd3c4666c",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "a1f96b4d-b7c8-45f1-9c43-9aa022818e15",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "5272e5b0-a8e4-46ab-90db-fdf02e21c1ba",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "48e1e2ca-a591-495b-bc88-5e6cff358ae4",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "5272e5b0-a8e4-46ab-90db-fdf02e21c1ba",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "1e9bd560-b8ef-4be7-b513-1334ee9c7797",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "8ea3df19-159b-44aa-ac94-1343e844b720",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "3f0e4d6f-8968-46c5-bdcf-2bcabe08cd48",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "8ea3df19-159b-44aa-ac94-1343e844b720",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "a2fc40e3-3fa2-4d51-93d4-071a8e6a3123",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "e827805d-dbb4-459c-a408-3fe245758dd7",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "9fb87dc3-b5f9-41d0-be3f-f6e12468cfb0",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "e827805d-dbb4-459c-a408-3fe245758dd7",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "7edfc176-36ee-4718-b512-a6f9a6f9b34e",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "82afa374-0ca9-4c40-bdb9-aa3b787b6767",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "3c96da6d-6a4a-456c-ae04-44a978f23176",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "82afa374-0ca9-4c40-bdb9-aa3b787b6767",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "76cbf716-2317-40cf-90ce-53f22a3ca18a",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "7657a4c7-baa6-42cd-92e6-cf0ca2bc7ac2",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "4fd934ac-9e65-4dce-9d17-9889c847807a",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "7657a4c7-baa6-42cd-92e6-cf0ca2bc7ac2",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "77a82f83-9702-4dc6-bf82-eaf1379db389",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "6df9d97b-00a3-42b7-9a2f-4c86edf89320",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "d7560381-d19e-48e6-a6fa-0b9991bb7d2c",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "6df9d97b-00a3-42b7-9a2f-4c86edf89320",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "44e01cf3-3a0a-4393-9815-9b50ecfced37",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "4fb86acb-d8fe-4ee0-bce6-3d6fb1b2610d",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "5b9ffd1a-ef5a-47de-8bda-6e1f3fa9d1e4",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "4fb86acb-d8fe-4ee0-bce6-3d6fb1b2610d",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "a7844c37-2255-46f5-9ad9-74a1afce81bd",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "d2ca10e1-2cc9-4d9e-9cda-fe4ea9de7941",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "7c985a71-a0df-4d52-a0ac-0e34accdc2f8",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "d2ca10e1-2cc9-4d9e-9cda-fe4ea9de7941",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "71ad7883-8ff9-4ea3-a208-94e5585db72b",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "071456c9-2a05-45b6-aba7-31388b7ab5ed",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "274ff9ed-8334-4a4c-b14e-f96f7fb65fc9",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "071456c9-2a05-45b6-aba7-31388b7ab5ed",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "497c0bc9-d44f-40e4-a72a-019b54077fec",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "071456c9-2a05-45b6-aba7-31388b7ab5ed",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "e9948ea5-4b47-46b2-b069-9d4bb2caae6c",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "43ee8ab4-5616-4aa8-ba09-323186116f2d",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "7fd7c74b-5767-4349-ba95-91c519812eb2",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "43ee8ab4-5616-4aa8-ba09-323186116f2d",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "61a07af4-c49a-405c-8d79-fed4669c2664",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "23608ac4-6f56-4c95-bd58-7a1977f544aa",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "90698370-a68c-4ece-a46f-64ff97c5d253",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "a23b49a7-4001-4e4a-94d3-ed019f617729",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "3dba583d-6ea4-4753-ad32-26012118bd31",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "a23b49a7-4001-4e4a-94d3-ed019f617729",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "6576b4ee-a3ed-4521-a121-967f68947396",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "a23b49a7-4001-4e4a-94d3-ed019f617729",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "33da9c6d-1e74-481e-855f-ce585732547c",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "f5185bea-0b53-4447-9bcd-0f0e9e1a557d",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "5c5960f6-7028-47c3-989b-7e577e737957",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "f5185bea-0b53-4447-9bcd-0f0e9e1a557d",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "a4e4e24f-dd48-4f1d-b672-edc578fddcfc",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "48ee5519-74f9-41f7-8ac6-d7e18ab9c6af",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "4a1daa7c-8507-43a5-a6d0-22962ca1cb7a",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "48ee5519-74f9-41f7-8ac6-d7e18ab9c6af",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "644860f6-e05d-492e-85dc-2e366d301308",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "8d9c2b76-adcf-4094-ba33-50b34a240a1b",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "f1acb2ad-9926-437c-ad6b-65df683fd052",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "8d9c2b76-adcf-4094-ba33-50b34a240a1b",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "f1bed803-7225-4a36-8e6b-b9d18223ce90",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "17167f6b-fe31-461f-a2bc-fae5703aa8fc",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "b6708073-e93b-4cd2-944b-0494ae8e39d3",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "17167f6b-fe31-461f-a2bc-fae5703aa8fc",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "1d1a6615-15eb-433f-8963-1d717d6967f1",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "bcb783de-8407-442f-82d2-efe4bdb97384",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "e90a389c-b740-48a3-89d8-900f2dfa0913",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "bcb783de-8407-442f-82d2-efe4bdb97384",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "2c536d11-8cc2-4233-bd63-068d374fcd9f",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "d7de8f4f-c455-4118-b9d8-15f26eee3186",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "9b53a50f-8229-4346-8d55-3f6cb12edab1",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "d7de8f4f-c455-4118-b9d8-15f26eee3186",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "a305adac-9f45-4d4b-a24a-bc4d62dc3237",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "0c84fd17-7902-4070-8a40-14b9998ec870",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "40d7ada0-8ce2-43ad-9371-e451375b882f",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "0c84fd17-7902-4070-8a40-14b9998ec870",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "58815ccd-8017-4211-9e5c-9708a9c0136f",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "f502d62b-274d-4359-88a1-90bfce46d81a",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "846bb158-d9b6-4374-bf44-597ee552155c",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "f502d62b-274d-4359-88a1-90bfce46d81a",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "0951e77d-2c89-41d8-ab4a-1a0dce576e66",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "02090505-7194-4d4e-9684-3e8ff1e54466",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "5086f7f5-5116-438c-b8e1-7e0116e2d3e4",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "02090505-7194-4d4e-9684-3e8ff1e54466",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "9f790fcb-9126-4ba6-8fb1-1bd2254096b8",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "11a4f922-5fbd-41a5-bbf7-a5aca3bc9a81",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "5baecb1b-6296-43d7-b17f-a9b0825e8bff",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "11a4f922-5fbd-41a5-bbf7-a5aca3bc9a81",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "562cde46-ddf5-4cdd-99ed-7fa79e41a413",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "28fd7859-2eee-4109-ac24-7985d3b3e0ab",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "b64df07c-6078-487c-a138-a21d65cbc2b5",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "28fd7859-2eee-4109-ac24-7985d3b3e0ab",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "c0353a3c-a413-4552-9179-7964a08b5566",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "832fbc7f-b517-4044-b257-5cf42e23ba39",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "df23f9fe-9476-4523-8ef8-9e0a09359c5c",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "832fbc7f-b517-4044-b257-5cf42e23ba39",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "80bbb7f4-e5d0-4634-943c-47808f1fd379",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "832fbc7f-b517-4044-b257-5cf42e23ba39",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "343f3e21-85a5-4705-acdf-229b593fdaa2",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "77c2bbab-277f-4d9e-8b66-cdd781eec98c",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "60ffe3a2-404e-402a-99a5-801b094e274a",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "77c2bbab-277f-4d9e-8b66-cdd781eec98c",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "65e8e424-47c8-44db-a656-0142b93c6b24",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "b7258004-7e43-4398-bc45-0ba3c474c431",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "50fb8596-f2a3-4ea6-be0b-c5d5aac15ec0",
+      "regulator": "FTNO",
+      "replacementSourceRowId": "5f46e16c-c8a2-4e3d-9810-616932f07475",
+      "reason": "Older copy of the same Finanstilsynet decision, stored under an earlier page address or amount."
+    },
+    {
+      "sourceRowId": "dfc013c8-bb6b-4615-b842-68772ca4894c",
+      "regulator": "FINFSA",
+      "replacementSourceRowId": "49178022-f96f-4e75-8df5-be6b4d7c4766",
+      "reason": "Later court ruling on the same penalty, which is already recorded."
+    },
+    {
+      "sourceRowId": "96076f21-1478-4afc-91b3-852d4612eaa8",
+      "regulator": "FINFSA",
+      "replacementSourceRowId": "38dc6a37-ffe8-4956-87ed-59638f715a3c",
+      "reason": "Later court ruling on the same penalty, which is already recorded."
+    },
+    {
+      "sourceRowId": "33a8891b-3c80-40e9-82cc-3351ebe6f88e",
+      "regulator": "FINFSA",
+      "replacementSourceRowId": "ad20cece-0a8d-4c66-bfcc-ab8b059d44fd",
+      "reason": "Later court ruling on the same penalty, which is already recorded."
+    },
+    {
+      "sourceRowId": "aa680aa2-ec66-4635-a02c-3f5447f455e2",
+      "regulator": "FTDK",
+      "replacementSourceRowId": "45500ccb-bfef-4c49-a6b8-fe824789a237",
+      "reason": "Older copy of the same judgment; its amount was the length of a prison sentence in days."
+    },
+    {
+      "sourceRowId": "15a14009-151a-4732-9188-594e84df6787",
+      "regulator": "FTDK",
+      "replacementSourceRowId": "45500ccb-bfef-4c49-a6b8-fe824789a237",
+      "reason": "Older copy of the same judgment; its amount was the length of a prison sentence in days."
+    },
+    {
+      "sourceRowId": "70226ff1-81d4-4ffc-9450-6d0811565134",
+      "regulator": "FTDK",
+      "replacementSourceRowId": "45500ccb-bfef-4c49-a6b8-fe824789a237",
+      "reason": "Older copy of the same judgment; its amount was the length of a prison sentence in days."
     }
   ],
   "quarantines": [],
@@ -4933,6 +5686,14 @@
       "currency": "USD",
       "qualityStatus": "verified_override",
       "reason": "Order: civil money penalty, $3 million. The word million had been dropped."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-natixis-asset-management-eu35-million",
+      "amount": 20000000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF fine of EUR 35 million, reduced to EUR 20 million by the Conseil d'Etat on 6 November 2019 (no. 414659)."
     }
   ],
   "additionalRespondents": [

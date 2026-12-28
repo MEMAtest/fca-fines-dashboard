@@ -94,4 +94,9 @@ describe("adjacent amounts", () => {
     expect(parseLargestAmountFromText("Personen blev idømt 60 dages ubetinget fængsel og fik konfiskeret ca. 7.300 kr.", opts)).toBeNull();
     expect(parseLargestAmountFromText("selskabet blev idømt en bøde på 70.000 kr. Den fysiske person blev idømt 30 dages fængsel", opts)).toBe(70000);
   });
+
+  it("does not read the value of the shares bought as the fine (FTDK, insider dealing)", () => {
+    const opts = { ...DKK, keywords: ["bøde", "idømt"], excludeContext: ["købe aktier"] };
+    expect(parseLargestAmountFromText("Den fysiske person kontaktede sin bank for at købe aktier i et børsnoteret selskab for ca. 500.000 kr., få dage før. Den ene blev idømt 60 dages ubetinget fængsel.", opts)).toBeNull();
+  });
 });

@@ -13,6 +13,7 @@ import {
   legacyIdentity,
   parseMonthNameDate,
 } from "./lib/euFineHelpers.js";
+import { unnamedParty } from "./lib/entityName.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const FINFSA_BASE_URL = "https://www.finanssivalvonta.fi";
@@ -199,6 +200,11 @@ export function extractFinfsaFirm(title: string, body = "") {
   return null;
 }
 
+/** "One natural person and a combined penalty payment of EUR 5,000 on another natural person" is not a name. */
+export function finfsaPartyName(firm: string) {
+  return /\bnatural persons?\b/i.test(firm) ? unnamedParty("FINFSA", /another|persons/i.test(firm) ? "individuals" : "individual").name : firm;
+}
+
 export function parseFinfsaArchiveHtml(html: string) {
   const $ = cheerio.load(html);
   const entries = new Map<string, FinfsaArchiveEntry>();
@@ -337,7 +343,8 @@ async function enrichFinfsaEntry(entry: FinfsaArchiveEntry) {
     regulatorFullName: "Finnish Financial Supervisory Authority",
     countryCode: "FI",
     countryName: "Finland",
-    firmIndividual,
+    firmIndividual: finfsaPartyName(firmIndividual),
+    identityFirm: firmIndividual,
     firmCategory: "Firm or Individual",
     amount,
     legacyAmountIdentity,

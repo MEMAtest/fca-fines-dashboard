@@ -32,6 +32,7 @@ import {
 } from "../scrapeCysec.js";
 import {
   extractFinfsaFirm,
+  finfsaPartyName,
   parseFinfsaArchiveHtml,
   parseFinfsaDetailHtml,
 } from "../scrapeFinfsa.js";
@@ -478,6 +479,8 @@ describe("europe phase 2 scrapers", () => {
     expect(detail.pdfUrl).toBe(
       "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/finanssivalvonta_paatos_06052022.pdf",
     );
+    expect(finfsaPartyName("one natural person and a combined penalty payment of EUR 5,000 on another natural person")).toBe("Unnamed individuals (FINFSA)");
+    expect(finfsaPartyName("S-Bank Plc")).toBe("S-Bank Plc");
     expect(extractFinfsaFirm(archiveEntries[0]?.title || "")).toBe(
       "LocalBitcoins Oy",
     );

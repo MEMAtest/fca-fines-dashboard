@@ -424,8 +424,8 @@ async function enrichFtdkEntry(entry: FtdkEntry) {
       "penalty",
       "fine",
     ],
-    // Confiscated proceeds and compensation are not the fine.
-    excludeContext: ["konfisker", "konfiskation", "inddrag", "erstatning"],
+    // Confiscated proceeds, compensation and the value of the shares bought are not the fine.
+    excludeContext: ["konfisker", "konfiskation", "inddrag", "erstatning", "købe aktier", "køb af aktier"],
   });
   const legacyAmountIdentity = legacyIdentity(() =>
     parseLargestAmountFromText(textCorpus, {

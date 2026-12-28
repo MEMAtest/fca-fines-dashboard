@@ -12,8 +12,8 @@ const text = "concat_ws(' ',breach_type,summary)";
 const SAYS: Record<string, string> = {
   // "Zwangsgeld angedroht" is only a threat, often against someone other than the company named.
   BaFin: `${text} ~* 'bu(ß|ss)geld|geldbu(ß|ss)e|ordnungsgeld|(administrative|disciplinary) fines?'`,
-  // The figure has to be the one in the notice: some stored ones were misread.
-  FINFSA: `${text} ~* ('penalty payments? of EUR ' || replace(to_char(amount_original,'FM999,999,999,999'),',','[, ]') || '([^0-9,]|$)') AND breach_type !~* 'appeal'`,
+  // A later court ruling on a penalty repeats it.
+  FINFSA: `${text} ~* 'penalty payments?' AND breach_type !~* 'appeal'`,
   FTNO: `amount_original >= 1000 AND ${text} ~* 'overtredelsesgebyr'`,
   // A "bødeforelæg" is an offer until it is accepted or paid.
   FTDK: `${text} ~* 'bødeforelæg' AND ${text} ~* 'accepteret|vedtaget|vedtog|betalte'`,
