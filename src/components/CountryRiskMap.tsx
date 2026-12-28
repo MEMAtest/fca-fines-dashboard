@@ -16,7 +16,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { geoNaturalEarth1, geoPath } from "d3-geo";
+import { geoNaturalEarth1, geoPath, type GeoProjection } from "d3-geo";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { CountryFlag } from "./CountryFlag.js";
 import "../styles/country-map.css";
@@ -31,6 +31,8 @@ import {
 } from "./mapShared.js";
 import { useRiskTopology } from "./worldShapes.js";
 import { unscoredStatusLabel, hasLegalStatus } from "../data/unscoredStatus.js";
+import { SMALL_PLACE_COORDS } from "../data/smallPlaceCoords.js";
+import type { MapLayer } from "../pages/countries/mapLayers.js";
 
 interface HoverState {
   x: number;
@@ -44,6 +46,8 @@ interface Transform {
   y: number; // translate y
 }
 
+/** Every place that is not on the chosen list. */
+const OFF_LIST = "#e3e6df";
 const IDENTITY: Transform = { k: 1, x: 0, y: 0 };
 const MIN_SCALE = 1;
 const MAX_SCALE = 8;
@@ -80,6 +84,8 @@ export interface CountryRiskMapProps {
   selectedIso2?: string;
   /** Return true for a country that should be dimmed (filtered out). */
   dimUnmatched?: (iso2: string) => boolean;
+  /** Colour the map by an official list instead of the score. */
+  layer?: MapLayer | null;
   /** Render larger (used inside the expand-to-overlay dialog). */
   variant?: "inline" | "overlay";
 }
@@ -88,6 +94,7 @@ export function CountryRiskMap({
   onSelect,
   selectedIso2,
   dimUnmatched,
+  layer = null,
   variant = "inline",
 }: CountryRiskMapProps) {
   const navigate = useNavigate();
@@ -120,16 +127,26 @@ export function CountryRiskMap({
 
   const height = Math.round(width / 2);
 
-  const pathGen = useMemo(() => {
+  const projection = useMemo<GeoProjection | null>(() => {
     if (!width || features.length === 0) return null;
-    const projection = geoNaturalEarth1().fitSize([width, height], {
-      type: "FeatureCollection",
-      features,
-    } as any);
-    return geoPath(projection);
+    return geoNaturalEarth1().fitSize([width, height], { type: "FeatureCollection", features } as any);
   }, [width, height, features]);
+  const pathGen = useMemo(() => (projection ? geoPath(projection) : null), [projection]);
 
   const meta = useMemo(() => buildFeatureMeta(features), [features]);
+
+  const groupOf = useMemo(() => new Map(layer?.groups.flatMap((group) => group.codes.map((code) => [code, group] as const))), [layer]);
+  /** Listed places too small to have a shape are marked with a dot. */
+  const dots = useMemo(() => {
+    if (!layer || !projection) return [];
+    const drawn = new Set([...meta.values()].map((item) => item.iso2));
+    return [...groupOf].flatMap(([iso2, group]) => {
+      const place = SMALL_PLACE_COORDS[iso2];
+      const at = !drawn.has(iso2) && place ? projection([place.lng, place.lat]) : null;
+      const country = at && resolveCountry(iso2);
+      return at && country ? [{ at, group, fm: { iso2, name: country.name, band: null, score: null } as FeatureMeta }] : [];
+    });
+  }, [layer, projection, meta, groupOf]);
 
   const { k, x: tx, y: ty } = transform;
   const zoomed = k > 1.001;
@@ -290,7 +307,7 @@ export function CountryRiskMap({
             height={height}
             viewBox={`0 0 ${width} ${height}`}
             role="img"
-            aria-label="World map coloured by RegActions country risk score"
+            aria-label={layer ? `World map: ${layer.title}` : "World map coloured by RegActions country risk score"}
             style={{
               cursor: zoomed ? (dragging ? "grabbing" : "grab") : "default",
               touchAction: zoomed ? "none" : "auto",
@@ -301,7 +318,8 @@ export function CountryRiskMap({
               {features.map((f, i) => {
                 const fm = meta.get(f)!;
                 const d = pathGen(f) ?? undefined;
-                const live = Boolean(fm.iso2 && fm.band);
+                const group = fm.iso2 ? groupOf.get(fm.iso2) : undefined;
+                const live = Boolean(fm.iso2 && (layer || fm.band));
                 const selected = fm.iso2 && fm.iso2 === selectedIso2;
                 const dim = fm.iso2 && dimUnmatched ? dimUnmatched(fm.iso2) : false;
                 return (
@@ -309,7 +327,7 @@ export function CountryRiskMap({
                     key={fm.iso2 ?? `x-${i}`}
                     data-iso2={fm.iso2 ?? undefined}
                     d={d}
-                    fill={fm.band ? BAND_COLOUR[fm.band] : NO_DATA}
+                    fill={layer ? group?.colour ?? OFF_LIST : fm.band ? BAND_COLOUR[fm.band] : NO_DATA}
                     stroke={selected ? "#0b1f2a" : "#ffffff"}
                     strokeWidth={selected ? selStroke : baseStroke}
                     className={`cx-map__country${live ? " cx-map__country--live" : ""}${
@@ -322,7 +340,7 @@ export function CountryRiskMap({
                   >
                     {fm.name && (
                       <title>
-                        {live
+                        {layer && fm.iso2 ? `${fm.name}: ${group?.label ?? layer.rest}` : live
                           ? `${fm.name} — ${fm.score?.toFixed(1)}/10 (${countryRiskV3BandLabel(fm.band!)})`
                           : fm.iso2
                             ? `${fm.name} — not scored (${unscoredStatusLabel(fm.iso2)})`
@@ -332,6 +350,25 @@ export function CountryRiskMap({
                   </path>
                 );
               })}
+              {dots.map(({ at, group, fm }) => (
+                <circle
+                  key={fm.iso2}
+                  data-iso2={fm.iso2}
+                  cx={at[0]}
+                  cy={at[1]}
+                  r={(fm.iso2 === selectedIso2 ? 5.5 : 4) / k}
+                  fill={group.colour}
+                  stroke={fm.iso2 === selectedIso2 ? "#0b1f2a" : "#ffffff"}
+                  strokeWidth={1.2 / k}
+                  className={`cx-map__country cx-map__country--live${dimUnmatched?.(fm.iso2!) ? " cx-map__country--dim" : ""}`}
+                  onMouseEnter={(e) => onEnterMove(e, fm)}
+                  onMouseMove={(e) => onEnterMove(e, fm)}
+                  onMouseLeave={() => setHover(null)}
+                  onClick={() => handleClick(fm)}
+                >
+                  <title>{`${fm.name}: ${group.label}`}</title>
+                </circle>
+              ))}
             </g>
           </svg>
 
@@ -383,13 +420,13 @@ export function CountryRiskMap({
           <div className="cx-map__pop-head">
             <CountryFlag iso2={hover.meta.iso2!} size="sm" />
             <span className="cx-map__pop-name">{hover.meta.name}</span>
-            <span
+            {!layer && <span
               className={`cx-map__pop-score cx-map__pop-score--${hover.meta.band ?? "insufficient"}`}
             >
               {hover.meta.band ? hover.meta.score?.toFixed(1) : "—"}
-            </span>
+            </span>}
           </div>
-          <span
+          {layer ? <span className="cx-map__pop-band">{groupOf.get(hover.meta.iso2)?.label ?? layer.rest}</span> : <><span
             className={`cx-map__pop-band${
               !hover.meta.band && hasLegalStatus(hover.meta.iso2) ? " cx-map__pop-band--legal" : ""
             }`}
@@ -416,7 +453,7 @@ export function CountryRiskMap({
                 </li>
               );
             })}
-          </ul>
+          </ul></>}
           <span className="cx-map__pop-cta">
             {onSelect ? "Click to select →" : "Open report →"}
           </span>
@@ -424,16 +461,29 @@ export function CountryRiskMap({
       )}
 
       <div className="cx-map__legend">
-        {(["low", "moderate", "high", "very-high"] as RiskBand[]).map((b) => (
+        {layer ? (
+          <>
+            {layer.groups.map((group) => (
+              <span key={group.label} className="cx-map__legend-item">
+                <span className="cx-map__legend-swatch" style={{ background: group.colour }} />
+                {group.label} <b>{group.codes.length}</b>
+              </span>
+            ))}
+            <span className="cx-map__legend-item">
+              <span className="cx-map__legend-swatch" style={{ background: OFF_LIST }} />
+              {layer.rest}
+            </span>
+          </>
+        ) : (["low", "moderate", "high", "very-high"] as RiskBand[]).map((b) => (
           <span key={b} className="cx-map__legend-item">
             <span className="cx-map__legend-swatch" style={{ background: BAND_COLOUR[b] }} />
             {countryRiskV3BandLabel(b)}
           </span>
         ))}
-        <span className="cx-map__legend-item">
+        {!layer && <span className="cx-map__legend-item">
           <span className="cx-map__legend-swatch" style={{ background: NO_DATA }} />
           Not scored
-        </span>
+        </span>}
       </div>
     </div>
   );

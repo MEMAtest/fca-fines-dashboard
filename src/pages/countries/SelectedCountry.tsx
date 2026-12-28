@@ -5,7 +5,7 @@ import { CountryFlag } from "../../components/CountryFlag.js";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { buildCountryView, type CountryIndexEntry } from "../../data/countryView.js";
 import { publicCountryRiskStatusLabel } from "../../data/countryRiskPresentation.js";
-import { fatfLabel } from "../../data/fatfStatus.js";
+import { officialListNames } from "../../data/officialLists.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import { countryPath } from "./data.js";
 
@@ -16,6 +16,7 @@ export function SelectedCountry({ entry, compared, onCompare }: {
   onCompare: () => void;
 }) {
   const { country } = entry;
+  const lists = useMemo(() => officialListNames(country.iso2), [country]);
   const decision = useMemo(() => buildCountryView(country).decision, [country]);
   return (
     <aside className="co-selected" aria-label={`Selected country: ${country.name}`}>
@@ -34,7 +35,7 @@ export function SelectedCountry({ entry, compared, onCompare }: {
       </div>
       <p className="co-selected__treatment">{decision.treatment}</p>
       <ul className="co-selected__facts">
-        <li>{entry.fatf ? `FATF ${fatfLabel(entry.fatf.listing).toLowerCase()}` : "Not on a FATF list"}</li>
+        <li>{lists.length ? `Official lists: ${lists.join(", ")}` : "On none of the six official lists we check"}. <Link to={`${countryPath(country)}?tab=evidence&view=lists`}>See each list</Link></li>
         {entry.status !== "complete" && <li className="co-selected__warn">{publicCountryRiskStatusLabel(entry.status)}. Do not read this as low risk.</li>}
       </ul>
       <div className="co-selected__actions">
