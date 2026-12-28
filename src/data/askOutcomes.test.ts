@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { askQuery, everyAction } from "../../server/services/ask.js";
+import { askQuery, everyAction, outcomeElsewhere } from "../../server/services/ask.js";
+import { BANS_SQL } from "../../server/services/askOutcomeSql.js";
 import { directAnswer } from "./askAnswer.js";
 import type { Answer } from "./ask.js";
 import { NameIndex } from "./askNames.js";
@@ -7,7 +8,7 @@ import { kindAsked, outcomeNotHeld } from "./askOutcomes.js";
 import { understand } from "./askUnderstanding.js";
 
 const record = (reason: string) => ({ id: "1", firm: "Alex Example", day: "2026-07-23", amount: null, regulator: "FCA", url: "", reason, warning: null });
-const answer = (n: number, reason = "", wider = 0) => ({ n, priced: 0, total: 0, regulators: [], years: [], names: [], themes: [], records: n ? [record(reason)] : [], ...(wider ? { wider: { n: wider, priced: 0, total: 0, q: "" } } : {}) }) as unknown as Answer;
+const answer = (n: number, reason = "", wider = 0, more = {}) => ({ n, priced: 0, total: 0, regulators: [], years: [], names: [], themes: [], records: n ? [record(reason)] : [], ...(wider ? { wider: { n: wider, priced: 0, total: 0, q: "", same: 0, words: 0, ...more } } : {}) }) as unknown as Answer;
 const options = { firm: "Alex Example", fines: false, byValue: false, kind: "bans" as const };
 const rows = ["Robin Crispin William Odey", "Upper Tribunal upholds Crispin Odey ban", "James Edward Staley", "JAMES STANLEY GOSSETT", "National Westminster Bank Plc",
   "The Royal Bank of Scotland plc and National Westminster Bank plc", "HSBC UK Bank plc, HSBC Bank plc, and Marks and Spencer Financial Services plc", "Monzo Bank Limited", "Barclays Bank PLC", "Deutsche Bank AG", "Goldman Sachs & Co. LLC"]
@@ -22,6 +23,9 @@ const ask = (...turns: string[]) => {
 it("never says yes to a ban that the records do not show", () => {
   expect(directAnswer("whether", answer(0, "", 84), options)).toBe("None of the 84 enforcement records we hold for Alex Example mentions a ban or prohibition. That does not prove there has been none.");
   expect(directAnswer("whether", answer(0, "", 1), options)).toContain("does not mention a ban");
+  // A ban from another year, or wording the rule is unsure about, must never become "none".
+  expect(directAnswer("whether", answer(0, "", 3, { same: 1, words: 1 }), options)).toBe("Not for what you asked, but we hold 1 ban or prohibition record for Alex Example from other years or regulators.");
+  for (const words of [2, null]) expect(directAnswer("whether", answer(0, "", 3, { words }), options)).toMatch(/no confirmed ban .* Open the records to be sure/);
   const held = directAnswer("whether", answer(1, "We imposed a prohibition."), options);
   expect(held).toContain("1 record for Alex Example that mentions a ban or prohibition (FCA, 23 July 2026)");
   expect(held).not.toMatch(/^yes/i);
@@ -70,4 +74,14 @@ it("says when a question reaches back before our UK records, and asks about uncl
   expect(ask("why was barclays fined in 2012").notes?.join()).toContain("start in 2013");
   expect(everyAction({ ask: '"Barclays PLC" fines', askKind: "fines" })).toMatchObject({ askKind: "actions", askRecords: "1" });
   expect(everyAction({ ask: "FCA fines", askKind: "fines" })).toBeNull();
+});
+it("knows how regulators word a ban, and what is not one", () => {
+  // The same patterns the database runs, tried on wording from real records.
+  const [quick, banned, not] = [...BANS_SQL.matchAll(/~\* '([^']+)'/g)].map((match) => new RegExp(match[1].replaceAll("\\y", "\\b"), "i"));
+  const isBan = (text: string) => quick.test(text) && banned.test(text) && !not.test(text);
+  for (const text of ["We have prohibited Mr Example from performing any function", "We imposed a prohibition.", "imposed a temporary five-year ban on both", "Respondent is barred from associating with any member firm", "SFC bans Alex Example for life",
+    "The FCA has decided to ban a father and son", "Tribunal upholds FCA ban on pair involved in pension advice", "Debarment order", "The SFC has also prohibited Mr Example, a former director", "imposed a permanent ban"]) expect(isBan(text), text).toBe(true);
+  for (const text of ["FCA proposes ban on debt packager referral fees", "watchdog proposes to ban debt packager referral fees", "in the retail bank sector", "the Act, which prohibits holding out as a provider", "a licence to cultivate a prohibited plant"]) expect(isBan(text), text).toBe(false);
+  expect(BANS_SQL).not.toContain("LICENCE_OR_PROHIBITION");
+  expect(outcomeElsewhere({ ask: "x", askKind: "bans", askYear: "2020" }, { ask: "y", askYear: "" })).toMatchObject({ same: { askKind: "bans", askYear: "", ask: "y" }, words: { askKind: "ban-words" } });
 });

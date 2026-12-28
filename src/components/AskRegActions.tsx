@@ -58,11 +58,13 @@ export function AskRegActions() {
   // The box keeps the question that was asked; focusing it selects the lot, ready for the next one.
   // Words being typed while an answer arrives are never replaced.
   const typing = useRef(false);
-  useEffect(() => { if (!typing.current) write(question); }, [question]);
+  const put = (text: string) => { if (!typing.current) write(text); };
+  useEffect(() => put(question), [question]);
   const [view, look] = useState<View>("regulator");
   const [reply, answerWith] = useState<{ key: string; about: Reply }>();
   const [behind, open] = useState<Behind>();
   function reset() {
+    typing.current = false;
     turnNumber.current++;
     setReading(false);
     offer([]);
@@ -147,11 +149,12 @@ export function AskRegActions() {
   async function submit(text: string, replace = false) {
     const asked = text.trim();
     if (/^(start over|reset|new question|clear all)[.!]?$/i.test(asked)) return reset();
-    const turn = ++turnNumber.current;
     typing.current = false;
-    const context = replace || asTyped ? "" : params.toString();
+    // Pointing at the answer on screen does not cancel a question still being read.
     const focus = q && !asTyped && !replace ? focusFor(asked) : undefined;
     if (focus) return show(focus);
+    const turn = ++turnNumber.current;
+    const context = replace || asTyped ? "" : params.toString();
     setReading(true);
     say("");
     offer([]);
@@ -168,13 +171,13 @@ export function AskRegActions() {
         go(replace ? carry(read.next) : read.next, asked, read.notes, replace);
       }
       else {
-        write(asked);
+        put(asked);
         say(read.error || "I couldn’t read that question. Try naming a firm, regulator or year.");
         offer(read.choices ?? []);
       }
     } catch {
       if (turn === turnNumber.current) {
-        write(asked);
+        put(asked);
         say("I couldn’t check that question just now. Please try again.");
       }
     } finally {
@@ -250,7 +253,7 @@ export function AskRegActions() {
     period,
   ].filter(Boolean);
   const known = scope === "group" ? (profile?.family.brand ?? p.firm) : p.firm;
-  const direct = a ? directAnswer(want, a, { firm: known, fines: kind === "fines", byValue: p.byValue, kind, years: p.years }) : "";
+  const direct = a ? directAnswer(want, a, { firm: known, fines: kind === "fines", byValue: p.byValue, kind, years: year ? [Number(year)] : p.years }) : "";
   // A new question leaves no window open, and starts from a chart that has something to compare.
   useEffect(() => open(undefined), [key]);
   useEffect(() => {
@@ -325,7 +328,7 @@ export function AskRegActions() {
           {choices.length > 0 && (
             <div className="ask-chips">
               {choices.map((choice) => (
-                <button type="button" className="px-button" key={choice.next} onClick={() => go(asTyped ? carry(choice.next) : choice.next, new URLSearchParams(choice.next).get("q") || choice.label, choice.notes)}>
+                <button type="button" className="px-button" key={choice.next} onClick={() => { typing.current = false; go(asTyped ? carry(choice.next) : choice.next, new URLSearchParams(choice.next).get("q") || choice.label, choice.notes); }}>
                   {choice.label} · {choice.n.toLocaleString("en-GB")} {choice.n === 1 ? "record" : "records"}
                 </button>
               ))}
@@ -347,6 +350,7 @@ export function AskRegActions() {
                   key={t.url + i}
                   onClick={() => {
                     say("");
+                    typing.current = false;
                     showPrompt(t);
                     set(new URLSearchParams(t.url));
                     remember(history.slice(0, i));
@@ -368,7 +372,7 @@ export function AskRegActions() {
           </p>
           <div className="ask-examples">
             {examples.map((s) => (
-              <Link className="px-row" key={s} to={askPath(s)}>
+              <Link className="px-row" key={s} to={askPath(s)} onClick={() => { typing.current = false; }}>
                 <span className="px-row__text"><strong>{s}</strong></span>
                 <ArrowUpRight size={18} aria-hidden="true" />
               </Link>

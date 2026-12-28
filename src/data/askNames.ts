@@ -162,7 +162,7 @@ const CARRIES_ON = new Set("of as for by in at de da do del e y formerly fka nka
 /** Where a second company starts in a joint record, such as "HSBC Bank plc, and Marks and Spencer Financial Services plc". */
 function jointStarts(tokens: string[]): number[] {
   const starts: number[] = [];
-  for (let at = 1; at < tokens.length - 1; at++) {
+  for (let at = 2; at < tokens.length - 1; at++) {
     if (!LEGAL_ENDINGS.has(tokens[at - 1])) continue;
     let from = at;
     while (["and", "the"].includes(tokens[from])) from++;

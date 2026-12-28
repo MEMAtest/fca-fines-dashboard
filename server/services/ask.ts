@@ -8,7 +8,7 @@ import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { NON_THEME_CATEGORIES } from "../../src/utils/labelConversion.js";
 import { sectorSql } from "./sectorSql.js";
-import { BANS_SQL, WARNINGS_SQL } from "./askOutcomeSql.js";
+import { BANS_SQL, BAN_WORDS_SQL, WARNINGS_SQL, WARNING_WORDS_SQL } from "./askOutcomeSql.js";
 import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
 
 // “Mexico” finds “México”: the same letters are swapped in the search and in the records.
@@ -86,6 +86,8 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
   const kind = query.askKind || (p.allActions ? "actions" : "fines");
   if (kind === "bans") rules.push(BANS_SQL);
   else if (kind === "warnings") rules.push(WARNINGS_SQL);
+  else if (kind === "ban-words") rules.push(BAN_WORDS_SQL);
+  else if (kind === "warning-words") rules.push(WARNING_WORDS_SQL);
   else if (kind !== "actions") {
     // One firm has few records, so reading their wording beats fetching every answer.
     const wording = fineIndex && !p.firm && !p.controlCodes.length ? FINE_WORDING_IDS_SQL : FINE_WORDING_SQL;
@@ -192,6 +194,15 @@ export function everyAction(query: Record<string, string>) {
   const p = parseAsk(query.ask);
   if (p.error || !p.firm || p.controlCodes.length || p.minimum || p.maximum || (query.askKind ? query.askKind !== "fines" : p.allActions)) return null;
   return { ...query, askKind: "actions", askRecords: "1", askLimit: "1", askPage: "1" };
+}
+
+/**
+ * Before saying that no record for a firm mentions a ban, look again without the
+ * year, place and topic, and for any wording to do with bans.
+ */
+export function outcomeElsewhere(query: Record<string, string>, wider: Record<string, string>) {
+  if (query.askKind !== "bans" && query.askKind !== "warnings") return null;
+  return { same: { ...query, ...wider, askKind: query.askKind }, words: { ...query, ...wider, askKind: query.askKind === "bans" ? "ban-words" : "warning-words" } };
 }
 
 /** The same firm with every other filter removed, or null when nothing was filtered. */

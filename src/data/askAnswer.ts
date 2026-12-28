@@ -13,7 +13,13 @@ const plural = (n: number, noun: string) => n.toLocaleString("en-GB") + " " + no
 function whether(kind: "bans" | "warnings", a: Answer, firm: string) {
   const what = kind === "bans" ? "a ban or prohibition" : "a warning or censure";
   const held = a.wider?.n ?? 0;
-  if (!a.n) return (held === 1 ? `The one enforcement record we hold for ${firm} does not mention ${what}.` : held ? `None of the ${plural(held, "enforcement record")} we hold for ${firm} mentions ${what}.` : `We hold no ${KINDS[kind].noun}s for ${firm}.`) + " That does not prove there has been none.";
+  if (!a.n) {
+    const same = a.wider?.same ?? 0, words = a.wider?.words;
+    if (same) return `Not for what you asked, but we hold ${plural(same, KINDS[kind].noun)} for ${firm} from other years or regulators.`;
+    // Unsure is not the same as no.
+    if (held && words !== 0) return `We hold no confirmed ${KINDS[kind].noun} for ${firm}, but ${words ? `${plural(words, "record")} ${words === 1 ? "uses" : "use"} similar wording` : "we could not check every record"}. Open the records to be sure.`;
+    return (held === 1 ? `The one enforcement record we hold for ${firm} does not mention ${what}.` : held ? `None of the ${plural(held, "enforcement record")} we hold for ${firm} mentions ${what}.` : `We hold no ${KINDS[kind].noun}s for ${firm}.`) + " That does not prove there has been none.";
+  }
   const listed = a.records.slice(0, 3).filter((record) => hasDate(record.day)).map((record) => `${record.regulator}, ${fullDate(record.day)}`);
   const referred = a.records.filter((record) => isReferred(record.reason ?? "")).length;
   const status = referred && referred === a.n
