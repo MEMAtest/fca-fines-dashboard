@@ -99,7 +99,7 @@ import { firstToFit, listingDescription, listingTitle } from "../src/utils/searc
 import { countryBrief } from "../src/data/countryBrief.js";
 import { buildSanctionsStatement } from "../src/data/countrySanctionsStatement.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";
-import { isEuTaxListed } from "../src/data/euTaxList.js";
+import { officialListsHtml } from "./lib/officialListsHtml.js";
 import { getEgmontMember } from "../src/data/egmontMembership.js";
 import { getFatfAssessmentLink } from "../src/data/fatfAssessmentLinks.js";
 import { getBoRegister, boRegisterSignal } from "../src/data/boRegisters.js";
@@ -1392,9 +1392,6 @@ function renderCountryFatfBody(
           .join("")}</ul>`
       : `<p>Regulator profiles not yet available on RegActions.</p>`;
   const ruleOfLawDomain = breakdown.domains.find((d) => d.key === "ruleOfLaw");
-  const euTaxLi = isEuTaxListed(country.iso2)
-    ? `<li>${escapeHtml("EU tax list: Listed (Annex I)")}</li>`
-    : "";
   // Beneficial-ownership register availability (Open Ownership, CC BY 4.0) —
   // one line where the source confirms a live register. Mirrors CountryHub.tsx.
   const boLi = getBoRegister(country.iso2)
@@ -1404,7 +1401,7 @@ function renderCountryFatfBody(
     `FATF listing: ${statusHeading}`,
   )}</li><li>${escapeHtml(
     `International sanctions: ${sanctionsStatement.short}`,
-  )}</li>${euTaxLi}${boLi}<li>${escapeHtml(
+  )}</li>${boLi}<li>${escapeHtml(
     cpi
       ? `Corruption (CPI ${CPI_YEAR}): ${cpi.score}/100, rank #${cpi.rank} of ${CPI_TOTAL}`
       : "Corruption (CPI): no score",
@@ -1429,7 +1426,7 @@ function renderCountryFatfBody(
     : "";
   const regulatoryHtml = `<h2>Regulators and legal framework</h2><h3>FATF network</h3><p>${escapeHtml(
     fatfNetworkLine,
-  )}.</p>${fsrbListHtml}${meHtml}<h3>National regulators</h3>${regulatorsHtml}${fiuHtml}<h3>Framework signals</h3>${frameworkSignalsHtml}`;
+  )}.</p>${fsrbListHtml}${meHtml}<h3>National regulators</h3>${regulatorsHtml}${fiuHtml}<h3>Framework signals</h3>${frameworkSignalsHtml}${officialListsHtml(country)}`;
   // Sector exposure: which sectors carry elevated financial-crime risk, derived
   // from the same sourced modules as the React card (mirrors CountryHub.tsx).
   const sectorHtml = `<h2>Sector exposure</h2><ul>${view.sectorExposure

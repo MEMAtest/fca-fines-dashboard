@@ -11,26 +11,28 @@ import type { OpenDetail } from "./details.js";
 import { EnforcementSources, sources as localRegisters } from "./EnforcementSources.js";
 import { Fact, SubTabs, TabPanel, type TabItem } from "./kit.js";
 import type { HubModel } from "./model.js";
+import { OfficialLists } from "./OfficialLists.js";
 import { searchSources, sourceLibrary, SOURCE_USE_LABEL, type SourceUse } from "./sourceLibrary.js";
 import type { Go } from "./useProfileTabs.js";
 
 const CountryRegionalMap = lazy(() => import("../../components/CountryRegionalMap.js").then((mod) => ({ default: mod.CountryRegionalMap })));
 
-type View = "library" | "regulators" | "methodology" | "comparison" | "context" | "enforcement";
+type View = "library" | "lists" | "regulators" | "methodology" | "comparison" | "context" | "enforcement";
 const VIEWS: Array<TabItem<View>> = [
   { id: "library", label: "Source library", icon: Layers },
+  { id: "lists", label: "Official lists", icon: ListChecks },
   { id: "regulators", label: "Regulators", icon: Landmark },
   { id: "methodology", label: "Methodology", icon: Settings2 },
-  { id: "comparison", label: "Regional comparison", icon: ChartColumn },
+  { id: "comparison", label: "Comparison", icon: ChartColumn },
   { id: "context", label: "Context", icon: MapPin },
-  { id: "enforcement", label: "Enforcement records", icon: Gavel },
+  { id: "enforcement", label: "Enforcement", icon: Gavel },
 ];
 const SOURCE_ICON: Record<string, typeof Scale> = {
   "fatf-assessment": FileText, governance: Landmark, "fatf-list": Layers, sanctions: ShieldCheck, "beneficial-ownership-register": Users,
 };
 
 export function EvidenceView({ m, view: asked, go, open, active }: { m: HubModel; view: string | null; go: Go; open: OpenDetail; active: boolean }) {
-  const { country, publishedScore, publishedBand, statusHeading, decision, publicExplanation, lists } = m;
+  const { country, publishedScore, publishedBand, decision, publicExplanation, listNames } = m;
   const views = localRegisters.has(country.iso2) ? VIEWS : VIEWS.filter((item) => item.id !== "enforcement");
   const view = views.find((item) => item.id === asked)?.id ?? "library";
   const show = (next: View) => go("evidence", next === "library" ? undefined : next);
@@ -41,7 +43,7 @@ export function EvidenceView({ m, view: asked, go, open, active }: { m: HubModel
           <dt>Country risk score</dt>
           <dd>{publishedScore === null ? "Not scored" : <><b>{publishedScore.toFixed(1)}</b> / 10</>} <RiskPill band={publishedBand} missing={unscoredStatusLabel(country.iso2)} /></dd>
         </div>
-        <Fact icon={Layers} label="FATF and EU lists" tone={lists.length ? "alert" : undefined}>{lists.join(", ") || statusHeading}</Fact>
+        <Fact icon={Layers} label="Official lists" tone={listNames.length ? "alert" : undefined}>{listNames.join(", ") || "On none of the six we check"}</Fact>
         <Fact icon={ShieldCheck} label="Recommended treatment">{decision.treatmentHeadline}</Fact>
         <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
       </dl>
@@ -54,6 +56,7 @@ export function EvidenceView({ m, view: asked, go, open, active }: { m: HubModel
       <SubTabs id="cv-evidence" label="Kinds of evidence" items={views} value={view} onChange={show} />
       <TabPanel id="cv-evidence" value={view} className="cv-evidence">
         {view === "library" && <Library m={m} open={open} show={show} />}
+        {view === "lists" && <OfficialLists m={m} />}
         {view === "regulators" && <Regulators m={m} open={open} />}
         {view === "methodology" && <Methodology m={m} open={open} />}
         {view === "comparison" && (

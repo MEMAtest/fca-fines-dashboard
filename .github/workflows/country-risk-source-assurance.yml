@@ -55,6 +55,26 @@ jobs:
             /tmp/country-risk-sanctions-review.json
             src/data/euSanctionsRegimeData.ts
 
+  sanctioned-names-daily:
+    # How many names on each sanctions list are linked to each country. Shown only, never scored.
+    # Waits for the other daily writer, but does not depend on it passing.
+    needs: sanctions-daily
+    if: always() && ((github.event_name == 'schedule' && github.event.schedule == '17 5 * * *') || inputs.lane == 'daily')
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest is now 26.04 which Playwright does not support; see server/workflowRunnerPin.test.ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Count the names on the UN, UK, EU and US sanctions lists
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
+          REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
+        run: npm run country-risk:refresh-sanctioned-names
+
   sanctions-weekly-fragile-evidence:
     # Ordered after the FATF lane (it may merge a refreshed evidence PR first) but
     # NOT dependent on it succeeding: FATF sits behind a Cloudflare challenge that
@@ -281,6 +301,31 @@ jobs:
             const title = '[Country Risk] EU high-risk list needs updating';
             const { data: issues } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'country-risk', per_page: 100 });
             const body = `The weekly check found a change in the EU high-risk list, or could not read it. This list sets minimum country scores. See workflow run ${context.runId}, then update src/data/euHighRiskList.ts.`;
+            const existing = issues.find((issue) => !issue.pull_request && issue.title === title);
+            if (existing) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
+            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['country-risk'] });
+
+  official-lists-weekly:
+    # The US drug and terrorism lists and the French tax list. Shown on every country page.
+    if: (github.event_name == 'schedule' && github.event.schedule == '23 6 * * 0') || inputs.lane == 'weekly' || inputs.lane == 'all'
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest is now 26.04 which Playwright does not support; see server/workflowRunnerPin.test.ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Look for newer editions of the US and French lists
+        run: npm run country-risk:check-official-lists
+      - name: Open an issue when a list changed or could not be read
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '[Country Risk] A US or French country list needs updating';
+            const { data: issues } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'country-risk', per_page: 100 });
+            const body = `The weekly check found a newer edition of the US drug list, the US terrorism list or the French tax list, or could not read one. See workflow run ${context.runId} for which file to update.`;
             const existing = issues.find((issue) => !issue.pull_request && issue.title === title);
             if (existing) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
             else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['country-risk'] });
