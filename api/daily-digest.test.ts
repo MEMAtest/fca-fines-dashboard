@@ -89,7 +89,7 @@ describe('daily digest endpoint controls', () => {
     }));
     expect(send.mock.calls[0]?.[0]).toMatchObject({
       input: {
-        Source: 'alerts@example.com',
+        Source: 'RegActions <alerts@example.com>',
         Destination: { ToAddresses: ['owner@example.com'] },
         Message: {
           Subject: { Data: 'RegActions – daily summary', Charset: 'UTF-8' },

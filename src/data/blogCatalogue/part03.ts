@@ -231,7 +231,7 @@ For an interactive view of FCA enforcement activity by firm category, year and b
 | ---- | ------------ | --------- | ------------ | --------------------- |
 | 2020 | 13 | £193m | 120 | £7.8bn |
 | 2021 | 10 | £568m | 96 | £3.1bn |
-| 2022 | 26 | £215m | 108 | £14.1bn |
+| 2022 | 25 | £215m | 108 | £14.1bn |
 | 2023 | 12 | £53m | 140 | £2.4bn |
 | 2024 | 27 | £176m | 152 | £11.3bn |
 | 2025 | 23 | £124m | 30 | £620m |
@@ -423,7 +423,7 @@ For an interactive view of FCA enforcement by sector, firm category and year —
     content: `
 ## Wealth Managers and Consumer Duty: Structural Exposure to the First Wave
 
-**The FCA has imposed personal fines on advisers, directors and senior managers of UK wealth and advisory businesses, much of it for failings in pension transfer advice and the surrounding consumer-outcomes governance.** The Consumer Duty introduces a more general framework around the same underlying risks: are clients receiving products that meet their needs, at prices that represent fair value, with information they can understand, and with support that genuinely helps? Wealth managers carry pre-existing concentrations of risk against each of those four tests. When the first Consumer Duty Final Notice arrives — likely within the next twelve to eighteen months — it is more likely to land in wealth management than in any other sector.
+**The FCA has imposed personal fines on advisers, directors and senior managers of UK wealth and advisory businesses, much of it for failings in pension transfer advice and the surrounding consumer-outcomes governance.** The Consumer Duty introduces a more general framework around the same underlying risks: are clients receiving products that meet their needs, at prices that represent fair value, with information they can understand, and with support that genuinely helps? Wealth managers carry pre-existing concentrations of risk against each of those four tests. As at 28 December 2026 the FCA had published no Consumer Duty fine, although in July 2026 it reported 11 open Duty investigations, including one into a wealth management firm. Our view is that wealth management is more likely than any other sector to receive the first Consumer Duty Final Notice.
 
 ## The Four Outcomes Map Directly Onto Wealth-Manager Pressure Points
 
@@ -431,19 +431,19 @@ The Consumer Duty's four outcomes are products and services, price and value, co
 
 ### Price and value: where the fee structure breaks down
 
-Wealth-management fee structures combine product charges, platform fees, and advice fees. Adding all-in costs of 1.5–2.5% per annum is normal, and in some cases the total cost of ownership exceeds 3% before tax. The FCA's fair-value framework asks a direct question: does the benefit delivered to the client justify the price charged? For a £1m portfolio, a 2% all-in cost is £20,000 per year. The fair-value defence requires the firm to demonstrate the £20,000 buys something — financial planning value, portfolio construction skill, behavioural coaching, vulnerable-client support — that the client could not obtain more cheaply elsewhere. For many client segments, that demonstration is difficult.
+Wealth-management fee structures combine product charges, platform fees, and advice fees. Each layer adds to the all-in annual cost the client pays. The FCA's fair-value framework asks a direct question: does the benefit delivered to the client justify the price charged? For a £1m portfolio, a 2% all-in cost is £20,000 per year. The fair-value defence requires the firm to demonstrate the £20,000 buys something — financial planning value, portfolio construction skill, behavioural coaching, vulnerable-client support — that the client could not obtain more cheaply elsewhere. For many client segments, that demonstration is difficult.
 
 ### Products and services: legacy suitability under retrospective scrutiny
 
-The FCA's existing enforcement record against advisers is dominated by suitability failings under MIFID-era rules. The Consumer Duty raises the bar: suitability of products at the point of sale is necessary but not sufficient. Firms must also evidence that the product continues to meet the client's needs across the ownership period. For wealth managers running long-duration advice relationships — typical client tenure is twelve to twenty years — the volume of ongoing suitability evidence required is significant. Where it does not exist, the FCA's retrospective view of pre-2023 advice books will read like the British Steel Pension Scheme cases that produced the Lighthouse Advisory censure (May 2023), the Reynolds £2.04m personal fine (January 2026), Lewis and Jones bans (November 2023), and the Pembrokeshire Mortgage Centre £2.4m fine (December 2022).
+The FCA's existing enforcement record against advisers is dominated by suitability failings under MIFID-era rules. The Consumer Duty raises the bar: suitability of products at the point of sale is necessary but not sufficient. Firms must also evidence that the product continues to meet the client's needs across the ownership period. For wealth managers running long-duration advice relationships the volume of ongoing suitability evidence required is significant. The Duty does not apply retrospectively: past advice is judged against the rules in force at the time. The British Steel Pension Scheme cases show where unsuitable advice under those rules has led, including the Pembrokeshire Mortgage Centre £2.35m fine (December 2022), the Lighthouse Advisory censure (May 2023), bans for Nigel Lewis and Susan Jones (November 2023) and Darren Reynolds' £2.04m fine, upheld by the Upper Tribunal (January 2026).
 
 ### Consumer understanding: complex products and ageing client bases
 
-Wealth-management client bases skew materially older than retail bank or general insurance client bases. The FCA's vulnerable-customer framework explicitly requires firms to identify and adapt for cognitive decline, sensory impairment, and life events that affect a client's ability to engage with complex financial decisions. Wealth managers offering structured products, alternative investments, or income-drawdown strategies to clients in their seventies and eighties have a structurally high consumer-understanding evidential burden. The Frank Breuer May 2026 case — pension transfer advice misconduct — is one example of what happens when that burden is not met.
+Wealth managers often advise older clients. The FCA's vulnerable-customer framework explicitly requires firms to identify and adapt for cognitive decline, sensory impairment, and life events that affect a client's ability to engage with complex financial decisions. Wealth managers offering structured products, alternative investments, or income-drawdown strategies to clients in their seventies and eighties have a structurally high consumer-understanding evidential burden.
 
 ### Consumer support: the ongoing-advice question
 
-Wealth managers typically charge ongoing advice fees of 0.5–1.0% of assets per year. The Consumer Duty requires firms to demonstrate that the support delivered against that fee is genuine — annual review meetings actually taking place, advice actually being given when client circumstances change, and proactive engagement on material market or regulatory changes.
+Wealth managers typically charge an ongoing advice fee, often set as a percentage of assets each year. The Consumer Duty requires firms to demonstrate that the support delivered against that fee is genuine — annual review meetings actually taking place, advice actually being given when client circumstances change, and proactive engagement on material market or regulatory changes.
 
 ## The Existing Enforcement Record Already Tells You Where the Pressure Is
 
@@ -451,42 +451,41 @@ Looking at the past four years of FCA enforcement against wealth-related defenda
 
 | Year | Case | Penalty | Pattern |
 | ---- | ---- | ------- | ------- |
-| 2022 | Five individuals (pension customer losses) | £1.0m | Personal accountability for adviser misconduct |
-| 2022 | Pembrokeshire Mortgage Centre Ltd | £2.4m | BSPS pension transfer firm-level |
-| 2023 | Lighthouse Advisory Services Ltd | Censure + £23m redress | BSPS firm-level (no fine; firm in run-off) |
-| 2023 | Lee Morgan (BSPS advice) | £2.35m | Personal BSPS |
+| 2022 | Five individuals (pension customer losses) | £1.05m | Personal accountability for adviser misconduct |
+| 2022 | Pembrokeshire Mortgage Centre Ltd | £2.35m | BSPS pension transfer firm-level |
+| 2023 | Lighthouse Advisory Services Ltd | Censure; about £23m redress paid | Pension transfer advice, firm-level (no fine) |
+| 2023 | Denis Lee Morgan (BSPS advice) | Ban, no fine | Personal BSPS |
 | 2023 | Andrew Deeney | £397,400 | Personal |
-| 2023 | Lewis & Jones (BSPS) | £9.77m combined | Personal BSPS — largest single |
-| 2024 | Mr Burdett (pension business integrity) | £312k | Personal |
-| 2024 | Adrian Doolan et al (4 individuals) | £591k | Personal reckless pension transfer |
-| 2024 | Hodgson & Adams (pension transfer) | £33k + bans | Personal |
-| 2024 | Director + financial adviser | £271k | Personal pension transfer |
+| 2023 | Nigel Lewis and Susan Jones (BSPS) | Bans; £67,688 to the FSCS | Personal BSPS (payments to the compensation scheme, not fines) |
+| 2024 | Oxberry, Martin, Douglas and Cuthbert | £590,544 decided | Reckless pension transfer advice (three referred to the Upper Tribunal) |
+| 2024 | Steven Hodgson and Paul Adams (pension transfer) | Bans; £85,900 to the FSCS | Personal (payments to the compensation scheme) |
 | 2025 | Toni Fox | £567,584 | Personal pension transfer |
 | 2026 | Darren Reynolds | £2.04m | Personal |
 | 2026 | Frank Breuer (Bluesky Wealth Mgmt) | £755k + ban | Personal pension transfer + integrity |
+| 2026 | Stephen Burdett (pension business integrity) | £265,071 | Personal; set by the Upper Tribunal |
 
-Two patterns stand out. First, almost every monetary penalty against the wealth segment has been personal, not firm-level — the SM&CR mechanism doing the work. Second, the conduct underlying each case is precisely the kind of "outcome failure" the Consumer Duty would now reach at the firm level: clients receiving advice that did not meet their needs, at fees that did not reflect value, with information they did not understand, and inadequate ongoing support. Consumer Duty enforcement against wealth managers will not be a new category of risk — it will be a more direct route to addressing the same harms that have already produced personal fines.
+Two patterns stand out. First, most monetary penalties in this table are personal, not firm-level. Second, the conduct underlying each case is precisely the kind of "outcome failure" the Consumer Duty would now reach at the firm level: clients receiving advice that did not meet their needs, at fees that did not reflect value, with information they did not understand, and inadequate ongoing support. Consumer Duty enforcement against wealth managers will not be a new category of risk — it will be a more direct route to addressing the same harms that have already produced personal fines.
 
 ## What the First Wealth-Manager Consumer Duty Case Will Look Like
 
 Synthesising the FCA's enforcement patterns and the Year 1–Year 2 Consumer Duty Board Report supervisory work:
 
-- **The defendant will probably be a mid-tier wealth manager**, not a tier-1 institution. Firms with £5bn–£25bn AUM, vertically integrated advice-platform-DFM structures, and a fair-value framework that struggles to defend the all-in cost. Several such firms have featured in the FCA's 2024–2025 thematic reviews of vertical integration.
+- **The defendant will probably be a mid-tier wealth manager**, not a tier-1 institution. Firms with £5bn–£25bn AUM, vertically integrated advice-platform-DFM structures, and a fair-value framework that struggles to defend the all-in cost. The FCA's October 2025 review of consolidation in advice and wealth management examined conflicts in vertically integrated groups.
 - **The case will combine multiple Duty outcomes** — likely price and value plus consumer support — rather than citing one in isolation. This makes the case harder for the firm to litigate.
-- **A senior manager will be named personally** alongside the firm. The most exposed SMF is the Head of Wealth or the CEO with personal responsibility for the Consumer Duty outcomes. The FCA's pattern is to publish individual Decision Notices in parallel with the firm-level Final Notice.
-- **Redress will be required** in addition to the penalty. The Consumer Duty allows the FCA to order specific consumer-outcomes remediation, and a wealth-management case will almost certainly include a multi-year redress programme for clients who can demonstrate poor outcomes.
+- **A senior manager will be named personally** alongside the firm. The most exposed SMF is the Head of Wealth or the CEO with personal responsibility for the Consumer Duty outcomes.
+- **Redress is likely** as well as any penalty. The Duty expects firms to put right foreseeable harm they have caused, and the FCA has separate statutory powers to require compensation.
 
 ## What Wealth-Firm Boards Should Be Doing Now
 
-For Heads of Compliance and Heads of Wealth: the Year 3 Board Report due July 2026 is your most important Consumer Duty document. The FCA's Year 2 supervisory review (April 2026) flagged areas where firms must demonstrably do more. Year 3 has to evidence that you have done it. Three specific operational priorities. (1) Refresh your fair-value framework with current data — last year's analysis at last year's price points is not adequate. (2) Audit your vulnerable-customer identification rate against industry benchmarks; if you're identifying less than 15–25% of your client base as having a vulnerability characteristic, the FCA will ask why. (3) Document genuine ongoing-advice delivery, with meeting records and advice content not just calendar invites.
+For Heads of Compliance and Heads of Wealth: the third annual board report was due by the end of July 2026. The FCA's April 2026 review of second-year reports found that many boards had not recorded the challenge they gave, so check that yours does. Three specific operational priorities. (1) Refresh your fair-value framework with current data — last year's analysis at last year's price points is not adequate. (2) Check your vulnerable-customer identification rate. The FCA's 2025 advice firm survey found about 12% of retail clients identified as having characteristics of vulnerability, so be ready to explain your own figure. (3) Document genuine ongoing-advice delivery, with meeting records and advice content not just calendar invites.
 
-For boards and NEDs at wealth firms: four questions for the next risk committee. (1) What is our defensible answer to "what does this client get for the 2% they pay us each year"? (2) Where in our business do we have legacy advice books that pre-date the Consumer Duty — and what is our exposure if those books are examined under the new framework? (3) Have we challenged management's fair-value analysis, with documented push-back where the cohort analysis was thin? (4) If a Final Notice landed on us next quarter, which named senior manager would carry the personal element — and have we discussed that explicitly with them?
+For boards and NEDs at wealth firms: four questions for the next risk committee. (1) What is our defensible answer to "what does this client get for what they pay us each year"? (2) Where in our business do we have legacy advice books that pre-date the Consumer Duty — and what is our exposure if those books are examined under the new framework? (3) Have we challenged management's fair-value analysis, with documented push-back where the cohort analysis was thin? (4) If a Final Notice landed on us next quarter, which named senior manager would carry the personal element — and have we discussed that explicitly with them?
 
 For consultants and law firms advising wealth managers: the next twelve to eighteen months are the highest-stakes window. Once the first wealth-manager Consumer Duty case lands, firms will respond defensively and the available planning capacity will collapse into reactive remediation. Practical engagements: fair-value framework reviews paired with cohort-level outcomes analysis, vulnerable-customer identification audits, and personal-conduct preparation for the senior managers who will be named alongside firm-level cases.
 
 ## What's Next
 
-The remainder of 2026 will likely see continued thematic-review work on wealth-management vertical integration, fair-value evidence, and vulnerable-customer treatment. The Year 3 Consumer Duty Board Reports due in July 2026 will be the regulator's next major data collection. The first Final Notice against a wealth manager citing the Consumer Duty is realistically a late-2026 or early-2027 event — meaning the firms that have not already started repositioning have a single Board Report cycle in which to do so.
+As at 28 December 2026, we have found no Final Notice against a wealth manager citing the Consumer Duty. Our view is that one could follow from 2027, so firms should expect continued FCA attention to vertical integration, fair value evidence and vulnerable clients.
 
 For an interactive view of FCA enforcement against the wealth and advisory sector — including the full case-by-case record behind the table above — explore our dashboard.
     `,

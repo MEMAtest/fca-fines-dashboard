@@ -1,3 +1,4 @@
+import { emailSender } from "../server/services/emailSender.js";
 import { timingSafeEqual } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { SendEmailCommand, SESClient } from '@aws-sdk/client-ses';
@@ -21,7 +22,7 @@ async function sendEmail(subject: string, text: string, html?: string) {
     maxAttempts: 1,
   });
   await ses.send(new SendEmailCommand({
-    Source: process.env.SES_FROM_EMAIL?.trim() || 'alerts@memaconsultants.com',
+    Source: emailSender(),
     Destination: { ToAddresses: [to] },
     Message: {
       Subject: { Data: subject, Charset: 'UTF-8' },

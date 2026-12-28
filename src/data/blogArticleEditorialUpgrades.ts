@@ -103,7 +103,7 @@ export const blogArticleEditorialUpgrades: Record<
       enforcementSignals: [
         "The first signal is theme rotation. Enforcement focus moves, but the underlying control expectations repeat: governance, escalation, evidence, resourcing, remediation and management information.",
         "The second signal is penalty concentration. A year with a few large cases can distort aggregate fines, so compliance teams should review count, amount, breach type and conduct period separately.",
-        "The third signal is evidence maturity. More recent cases increasingly expect firms to show data lineage, model validation, issue closure testing, customer outcome evidence and senior manager challenge.",
+        "The third signal is evidence maturity. Firms should be able to show data lineage, model validation, issue closure testing, customer outcome evidence and senior manager challenge.",
       ],
       boardUse: [
         "A trends board pack should show a five-year and ten-year FCA view, then connect it to the firm's top risks. It should not present a chart without naming the control owners and current evidence.",
@@ -260,7 +260,7 @@ export const blogArticleEditorialUpgrades: Record<
       enforcementSignals: [
         "The first AML signal is customer-risk evidence. Boards should ask whether high-risk customers, beneficial owners, politically exposed persons and source-of-wealth files are complete and recently refreshed.",
         "The second signal is monitoring effectiveness. Alert quality, rule tuning, typology coverage, investigation standards, closure reasons and backlog ageing should be visible to senior committees.",
-        "The third signal is remediation credibility. Repeated audit findings, delayed technology fixes and optimistic closure reporting are common aggravating features in financial crime cases.",
+        "The third signal is remediation credibility. Repeated audit findings, delayed technology fixes and optimistic closure reporting are warning signs to act on.",
       ],
       boardUse: [
         "An AML board pack should show the top relevant FCA cases, the matching internal controls, current assurance, open issues, aged remediation, owner and target date.",

@@ -1,3 +1,4 @@
+import { emailSender } from "../server/services/emailSender.js";
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 import { contactNotificationEmail } from '../server/services/emailTemplates/internal.js';
@@ -10,7 +11,7 @@ const ses = new SESClient({
   },
 });
 
-const FROM_EMAIL = process.env.SES_FROM_EMAIL?.trim() || 'alerts@memaconsultants.com';
+const FROM_EMAIL = emailSender();
 const TO_EMAIL = 'contact@memaconsultants.com';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

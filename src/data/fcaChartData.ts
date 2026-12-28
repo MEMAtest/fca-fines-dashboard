@@ -3,9 +3,9 @@ export const fcaChartData = {
  "yearly": {
   "2013": {
    "year": 2013,
-   "totalFines": 46,
-   "totalAmount": 473213738,
-   "avgFine": 10287255,
+   "totalFines": 47,
+   "totalAmount": 474113738,
+   "avgFine": 10087526,
    "largestFine": {
     "firm": "JP Morgan Chase Bank NA",
     "amount": 137610000,
@@ -15,8 +15,8 @@ export const fcaChartData = {
    "monthlyData": [
     {
      "month": "Jan",
-     "amount": 1035537,
-     "count": 5
+     "amount": 1935537,
+     "count": 6
     },
     {
      "month": "Feb",
@@ -107,8 +107,8 @@ export const fcaChartData = {
     },
     {
      "category": "Market Abuse",
-     "amount": 6984224,
-     "count": 5
+     "amount": 7884224,
+     "count": 6
     },
     {
      "category": "Payments",
@@ -354,9 +354,9 @@ export const fcaChartData = {
   },
   "2015": {
    "year": 2015,
-   "totalFines": 40,
-   "totalAmount": 905219078,
-   "avgFine": 22630477,
+   "totalFines": 38,
+   "totalAmount": 904959378,
+   "avgFine": 23814720,
    "largestFine": {
     "firm": "Barclays Bank Plc",
     "amount": 284432000,
@@ -376,8 +376,8 @@ export const fcaChartData = {
     },
     {
      "month": "Mar",
-     "amount": 6292312,
-     "count": 10
+     "amount": 6198512,
+     "count": 9
     },
     {
      "month": "Apr",
@@ -401,8 +401,8 @@ export const fcaChartData = {
     },
     {
      "month": "Aug",
-     "amount": 7735900,
-     "count": 6
+     "amount": 7570000,
+     "count": 5
     },
     {
      "month": "Sep",
@@ -458,8 +458,8 @@ export const fcaChartData = {
     },
     {
      "category": "Not classified",
-     "amount": 490700,
-     "count": 3
+     "amount": 231000,
+     "count": 1
     },
     {
      "category": "Systems & Controls",
@@ -1415,9 +1415,9 @@ export const fcaChartData = {
   },
   "2022": {
    "year": 2022,
-   "totalFines": 26,
-   "totalAmount": 215427838,
-   "avgFine": 8285686,
+   "totalFines": 25,
+   "totalAmount": 215351438,
+   "avgFine": 8614058,
    "largestFine": {
     "firm": "Santander UK Plc",
     "amount": 107793300,
@@ -1477,8 +1477,8 @@ export const fcaChartData = {
     },
     {
      "month": "Nov",
-     "amount": 76400,
-     "count": 1
+     "amount": 0,
+     "count": 0
     },
     {
      "month": "Dec",
@@ -1489,8 +1489,8 @@ export const fcaChartData = {
    "breachData": [
     {
      "category": "AML",
-     "amount": 125987900,
-     "count": 7
+     "amount": 125911500,
+     "count": 6
     },
     {
      "category": "Systems & Controls",
@@ -2258,8 +2258,8 @@ export const fcaChartData = {
   },
   {
    "year": "2022",
-   "amount": 125987900,
-   "count": 7
+   "amount": 125911500,
+   "count": 6
   },
   {
    "year": "2023",
@@ -2394,7 +2394,7 @@ export const fcaChartData = {
  "peopleAndFirms": [
   {
    "year": "2013",
-   "individuals": 18,
+   "individuals": 19,
    "firms": 28
   },
   {
@@ -2404,7 +2404,7 @@ export const fcaChartData = {
   },
   {
    "year": "2015",
-   "individuals": 22,
+   "individuals": 20,
    "firms": 18
   },
   {
@@ -2439,7 +2439,7 @@ export const fcaChartData = {
   },
   {
    "year": "2022",
-   "individuals": 10,
+   "individuals": 9,
    "firms": 16
   },
   {

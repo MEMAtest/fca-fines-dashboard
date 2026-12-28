@@ -1,3 +1,4 @@
+import { emailSender } from "./emailSender.js";
 import { SESClient, SendEmailCommand, SendRawEmailCommand } from "@aws-sdk/client-ses";
 import type { SqlClient } from "../db.js";
 import {
@@ -88,7 +89,7 @@ export async function dispatchEmailDigests(options: {
       const delivery = attachments.length
         ? await ses.send(new SendRawEmailCommand({ RawMessage: { Data: Buffer.from(buildRawDigest(recipient, digest, attachments)) } }))
         : await ses.send(new SendEmailCommand({
-          Source: process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com",
+          Source: emailSender(),
           Destination: { ToAddresses: [recipient] },
           Message: {
             Subject: { Data: digest.subject, Charset: "UTF-8" },
@@ -110,7 +111,7 @@ export async function dispatchEmailDigests(options: {
 function buildRawDigest(recipient: string, digest: { subject: string; html: string }, attachments: PendingDigestItem[]) {
   const boundary = `regactions_${Date.now()}`;
   const lines = [
-    `From: ${process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com"}`,
+    `From: ${emailSender()}`,
     `To: ${recipient}`,
     `Subject: ${digest.subject}`,
     "MIME-Version: 1.0",

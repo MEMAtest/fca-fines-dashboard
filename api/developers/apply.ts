@@ -1,3 +1,4 @@
+import { emailSender } from "../../server/services/emailSender.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { SendEmailCommand, SESClient } from "@aws-sdk/client-ses";
 import { z } from "zod";
@@ -28,7 +29,7 @@ async function notifyTeam(applicationId: number, application: z.infer<typeof app
     || process.env.OPS_ALERT_EMAIL?.trim()
     || process.env.CONTACT_EMAIL?.trim()
     || "contact@memaconsultants.com";
-  const fromEmail = process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com";
+  const fromEmail = emailSender();
   const built = developerApplicationEmail({ applicationId, ...application });
   await ses.send(new SendEmailCommand({
     Source: fromEmail,

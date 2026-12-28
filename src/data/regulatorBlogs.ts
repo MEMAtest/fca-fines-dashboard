@@ -515,7 +515,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             heading: "How Public Enforcement Appears",
             intro:
-              "The SFC publishes through press releases, enforcement pages, and statistics, which makes the source more legible than many other APAC regulators.",
+              "The SFC publishes through press releases, enforcement pages, and statistics.",
             paragraphs: [
               "That makes it practical to monitor without extraordinary manual effort.",
             ],
@@ -532,7 +532,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             bullets: [
               "Use it to benchmark Hong Kong intermediary and market-conduct risk against UK and EU expectations.",
               "Track how sponsor, surveillance, and market-misconduct themes evolve across cycles.",
-              "Treat it as one of the clearer public APAC enforcement sources.",
+              "Use it as a regular public source of Hong Kong enforcement news.",
             ],
           },
         ],
@@ -603,13 +603,13 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             heading: "How Public Enforcement Appears",
             intro:
-              "The AFM sanctions and enforcement-decision registers are the right public starting point, but the cases covered here are a selective slice rather than a full-history archive.",
+              "The AFM publishes fines and other measures as news items on its website, which are the right public starting point, but the cases covered here are a selective slice rather than a full-history archive.",
             paragraphs: [
               "That distinction matters. The guide should help teams interpret what is present, not imply that every Dutch conduct action is already captured.",
             ],
             bullets: [
               "Read the coverage as a partial, selected picture.",
-              "Use the register structure as the long-term source architecture.",
+              "Check the AFM news item and attached decision for each case.",
               "Avoid overreading count-based conclusions from the current small sample.",
             ],
           },
@@ -675,7 +675,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
         introduction:
           "DNB gives the site a Dutch prudential counterpart to AFM’s conduct lens, but the coverage here is still narrow. It is a prudential signal set, not yet a deep Dutch archive.",
         executiveSummary: [
-          "DNB is worth tracking because it brings **banking, insurance, and prudential governance themes** into the Dutch view of enforcement.",
+          "DNB is worth tracking because it brings **banking, insurance, governance and anti-money laundering themes** into the Dutch view of enforcement.",
           "At the same time, the current sample is limited, so the guide is best read as **targeted prudential intelligence rather than exhaustive national coverage**.",
         ],
         sections: [
@@ -685,6 +685,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
               "A Dutch prudential lens matters whenever the Netherlands is part of the firm’s banking, insurance, or group-governance footprint.",
             bullets: [
               "Relevant for prudentially regulated businesses and governance-heavy control reviews.",
+              "DNB also enforces the Dutch anti-money laundering law (Wwft), including for banks and payment institutions.",
               "Helpful where conduct-only monitoring would miss bank or stability-oriented supervisory pressure.",
               "Useful as the Dutch counterpart to AFM, not as a substitute for it.",
             ],
@@ -692,12 +693,12 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             heading: "How Public Enforcement Appears",
             intro:
-              "DNB’s public enforcement picture comes through supervision and enforcement pages rather than a simple sanctions ledger, and the current site coverage intentionally focuses on a small number of notable actions.",
+              "DNB publishes fines and orders as individual notices on its website, grouped by year. The coverage here may not include every notice.",
             paragraphs: [
               "That means the guide should inform judgement and watchlists, not imply a level of completeness the present sample does not support.",
             ],
             bullets: [
-              "Treat the current set as a curated prudential sample.",
+              "Treat the current set as a partial sample that includes anti-money laundering cases as well as prudential ones.",
               "Use enforcement pages first and annual reports for supervisory backdrop only.",
               "Expect the monetary story to matter less than the governance and prudential context around the action.",
             ],
@@ -762,31 +763,30 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Swiss wealth management supervisory intelligence",
         introduction:
-          "Switzerland's role as the global leader in cross-border wealth management—managing $2.2 trillion (21% of international wealth)—makes FINMA uniquely relevant for firms monitoring governance, AML standards, and operational resilience beyond Swiss borders. FINMA operates as an integrated supervisor covering banking, insurance, and securities markets under a unified framework, providing a holistic view of financial services regulation that few peers match. The regulator's enforcement approach emphasizes early intervention and reputational discipline over pure monetary penalties, reflecting Switzerland's strategic positioning as a premium financial center. For compliance teams tracking global wealth management risks, AML enforcement patterns, or systemically important bank governance, FINMA's public enforcement trail is a useful comparator.",
+          "Switzerland is a major centre for cross-border wealth management, which makes FINMA relevant for firms monitoring governance, AML standards, and operational resilience beyond Swiss borders. FINMA operates as an integrated supervisor covering banking, insurance, and securities markets under a unified framework, providing a holistic view of financial services regulation that few peers match. The regulator's enforcement approach emphasizes early intervention and reputational discipline over pure monetary penalties, reflecting Switzerland's strategic positioning as a premium financial center. For compliance teams tracking global wealth management risks, AML enforcement patterns, or systemically important bank governance, FINMA's public enforcement trail is a useful comparator.",
         executiveSummary: [
-          "**Integrated Supervision:** FINMA oversees banking, insurance, securities, and asset management (CHF 3.1 trillion AUM, third-largest in Europe) under unified regulatory framework, employing 583 staff with CHF 142 million operating costs as of 2023.",
-          "**Wealth Management Dominance:** Switzerland manages $2.2 trillion in cross-border wealth (21% global market share).",
+          "**Integrated Supervision:** FINMA oversees banking, insurance, securities, and asset management under a unified regulatory framework. In 2023 it averaged 583 full-time positions, with CHF 142 million operating costs.",
           "**Enforcement Philosophy:** FINMA separates preventive supervision from repressive enforcement, conducting 732 investigations in 2023 with 27 concluded proceedings. No statutory fining power—uses profit disgorgement (CHF 3.9-12.7 million recent cases), activity bans, and license revocation instead.",
-          "**AML Priority:** Anti-money laundering represents core enforcement focus, with recent AML Act revisions (January 2023) imposing stricter beneficial ownership, client data updating, and suspicious activity reporting. FATF fourth-round evaluation (October 2024) scored Switzerland 8 'compliant', 29 'largely compliant'.",
+          "**AML Priority:** Anti-money laundering represents core enforcement focus, with AML Act revisions in January 2023 imposing stricter beneficial ownership, client data updating, and suspicious activity reporting. A further revision and a federal beneficial ownership register took effect on 1 October 2026. The FATF follow-up report of October 2023 rated Switzerland 'compliant' on 8 and 'largely compliant' on 29 of its 40 Recommendations.",
         ],
         sections: [
           {
             heading: "Why FINMA Matters & Enforcement Approach",
             intro:
-              "Switzerland's $2.2T cross-border wealth (21% global market share) and FINMA's integrated supervision make it a useful comparator for UK, Singapore and Luxembourg firms.",
+              "Switzerland's role in cross-border wealth management and FINMA's integrated supervision make it a useful comparator for UK, Singapore and Luxembourg firms.",
             paragraphs: [
-              "**Wealth Management Hub & AML Leadership:** CHF 3.1T asset management AUM (Europe's third-largest). 2023 enforcement: Banque Audi CHF 3.9M disgorgement + CHF 19M capital surcharge (AML breaches), Mirabaud CHF 12.7M confiscation (prolonged AML/governance violations), Leonteq CHF 9.3M (risk management failures 2018-2022). Revised AML Act (January 2023): stricter beneficial ownership, client data updating, suspicious activity reporting. FATF fourth-round (October 2024): 8 'compliant', 29 'largely compliant' of 40 recommendations.",
-              "**Enforcement Philosophy & Statistics:** 732 investigations 2023, 27 concluded proceedings, courts upheld all rulings. Systemically important banks (Categories 1-2) account for 20% of proceedings despite 2% of supervised institutions—demonstrates risk-based focus. FINMA lacks statutory fines; uses profit disgorgement (CHF 3.9-12.7M range), capital surcharges (CHF 19M Banque Audi), activity bans, industry bans (max 5 years), license revocation. Early intervention via Section 32 FINMASA supervisory measures compel remediation before public proceedings—public database shows 'tip of iceberg'.",
-              "**Post-Credit Suisse Context:** March 2023 resolution: CHF 16B AT1 bond write-down during UBS merger. Federal Administrative Court (2024): FINMA decree lacked legal basis, Emergency Ordinance unconstitutional. Enhanced recovery/resolution framework (January 2023), UBS recovery/emergency plans suspended pending Credit Suisse integration. FINMA requires multiple resolution strategies beyond single point of entry. Berne Financial Services Agreement with UK (entered force January 1, 2026): Swiss wealth managers serve UK high-net-worth clients (>£2M); reciprocal UK access. FINMA-FCA-PRA MoU (September 22, 2025).",
+              "**Wealth Management Hub & AML Leadership:** Decisions published in 2024: Banque Audi CHF 3.9M disgorgement + CHF 19M capital surcharge (AML breaches), Mirabaud CHF 12.7M confiscation (prolonged AML/governance violations), Leonteq CHF 9.3M disgorgement (risk management and suitability breaches). Revised AML Act (January 2023): stricter beneficial ownership, client data updating, suspicious activity reporting. FATF follow-up report (October 2023): 8 'compliant', 29 'largely compliant' of 40 Recommendations.",
+              "**Enforcement Philosophy & Statistics:** 732 investigations 2023, 27 concluded proceedings; in 2023 the courts upheld FINMA's enforcement rulings in all contested cases. Over the ten years to 2024, banks in Categories 1 and 2 accounted for 20% of FINMA's investigations and proceedings despite being 2% of supervised institutions. FINMA lacks statutory fines; uses profit disgorgement (CHF 3.9-12.7M range), capital surcharges (CHF 19M Banque Audi), activity bans, industry bans (max 5 years), license revocation. Article 31 FINMASA requires FINMA to restore compliance with the law, and most tip-offs are resolved at the investigation stage, before any formal proceedings.",
+              "**Post-Credit Suisse Context:** March 2023 resolution: CHF 16B AT1 bond write-down during UBS merger. On 1 October 2025 the Federal Administrative Court held in a partial decision that the write-down lacked a sufficient legal basis. The ruling is not final: FINMA has appealed to the Federal Supreme Court. Berne Financial Services Agreement with UK (entered force January 1, 2026): Swiss wealth managers serve UK high-net-worth clients (>£2M); reciprocal UK access. FINMA-FCA-PRA MoU (September 22, 2025).",
             ],
           },
           {
             heading: "Priorities & Practical Monitoring",
             bullets: [
-              "**AML/Sanctions Priority:** Beneficial ownership verification, sanctions screening, correspondent banking due diligence, cash transaction monitoring. Recent cases: Banque Audi (CHF 3.9M + CHF 19M), Mirabaud (CHF 12.7M). Revised AML Act January 2023. Watch for: real estate, art, precious metals, virtual currency (CHF 1,000 threshold).",
-              "**Governance Post-Credit Suisse:** Systemically important banks (UBS, Raiffeisen, ZKB, PostFinance) under heightened scrutiny. Leonteq CHF 9.3M (2018-2022 risk management/governance failures). Recovery planning, resolvability, multiple resolution strategies emphasized. Board oversight, independent control functions, effective challenge critical.",
-              "**Operational Resilience & Cyber:** FINMA Circular 2023/1 on operational risks sets expectations: incident management, business continuity testing, ICT third-party risk, recovery capabilities. Expect enforcement against delayed incident reporting, inadequate cyber controls, insufficient testing.",
-              "**Quarterly Monitoring:** finma.ch/en/enforcement (updates monthly), Annual Report (March/April) for strategic priorities. Compare against FCA/BaFin for universal themes (beneficial ownership, operational resilience), jurisdiction-specific (Swiss wealth management model).",
+              "**AML/Sanctions Priority:** Beneficial ownership verification, sanctions screening, correspondent banking due diligence, cash transaction monitoring. Recent cases: Banque Audi (CHF 3.9M + CHF 19M), Mirabaud (CHF 12.7M). Revised AML Act January 2023, with a further revision in force from 1 October 2026. Watch for: real estate, art, precious metals, virtual currency (CHF 1,000 threshold).",
+              "**Governance Post-Credit Suisse:** Systemically important banks (UBS, Raiffeisen, ZKB, PostFinance) under heightened scrutiny. Leonteq CHF 9.3M (risk management and suitability breaches). Recovery planning and resolvability matter. Board oversight, independent control functions, effective challenge critical.",
+              "**Operational Resilience & Cyber:** FINMA Circular 2023/1 on operational risks sets expectations: incident management, business continuity testing, ICT third-party risk, recovery capabilities.",
+              "**Quarterly Monitoring:** finma.ch/en/enforcement, Annual Report (March/April) for strategic priorities. Compare against FCA/BaFin for universal themes (beneficial ownership, operational resilience), jurisdiction-specific (Swiss wealth management model).",
               "**Cross-Border Distribution:** Financial Services Act/Financial Institutions Act (in force 2020): suitability assessments, advice documentation, conflicts disclosure. BFSA UK framework (January 1, 2026): Swiss firms serving UK high-net-worth (>£2M). Watch for: complex structured products, alternative investments, ESG claims, cross-border suitability.",
             ],
           },
@@ -795,12 +795,12 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "AML/Sanctions Enforcement & Further Reforms",
             detail:
-              "Beneficial ownership verification, sanctions screening, correspondent banking due diligence central to enforcement. Banque Audi CHF 3.9M disgorgement + CHF 19M capital surcharge, Mirabaud CHF 12.7M confiscation (prolonged AML violations). Revised AML Act (January 2023): stricter due diligence, client data updating, suspicious activity reporting. FATF fourth-round (October 2024): 37 of 40 'compliant'/'largely compliant'. Watch for: real estate, art, precious metals, virtual currency (CHF 1,000 threshold), professional enablers (lawyers, notaries, trust companies).",
+              "Beneficial ownership verification, sanctions screening, correspondent banking due diligence central to enforcement. Banque Audi CHF 3.9M disgorgement + CHF 19M capital surcharge, Mirabaud CHF 12.7M confiscation (prolonged AML violations). Revised AML Act (January 2023): stricter due diligence, client data updating, suspicious activity reporting. FATF follow-up report (October 2023): 37 of 40 'compliant' or 'largely compliant'. Watch for: real estate, art, precious metals, virtual currency (CHF 1,000 threshold), professional enablers (lawyers, notaries, trust companies).",
           },
           {
             title: "Post-Credit Suisse Governance & Systemic Bank Scrutiny",
             detail:
-              "Systemically important banks (UBS, Raiffeisen, ZKB, PostFinance) account for 20% enforcement despite 2% of institutions. Leonteq CHF 9.3M (2018-2022 risk management/governance failures). March 2023 Credit Suisse resolution: CHF 16B AT1 write-down, Federal Court 2024 ruled decree lacked legal basis. Enhanced recovery/resolution framework, UBS plans suspended pending integration, multiple resolution strategies required. Watch for: board oversight inadequacy, non-independent directors, insufficient management challenge, recovery planning gaps, resolvability failures.",
+              "Banks in Categories 1 and 2 accounted for 20% of FINMA investigations and proceedings over the ten years to 2024, despite being 2% of supervised institutions. Leonteq CHF 9.3M (risk management and suitability breaches). March 2023 Credit Suisse resolution: CHF 16B AT1 write-down; the Federal Administrative Court ruled in October 2025 that it lacked a sufficient legal basis, and the ruling is under appeal. Watch for: board oversight inadequacy, non-independent directors, insufficient management challenge, recovery planning gaps, resolvability failures.",
           },
           {
             title: "Cross-Border Distribution & Operational Resilience",
@@ -815,27 +815,27 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           "Can firm demonstrate operational resilience per FINMA Circular 2023/1—cyber incident response, business continuity testing, third-party risk management, critical function continuity after severe disruption?",
         ],
         takeaways: [
-          "Wealth Comparator: 21% of global cross-border wealth makes FINMA relevant to UK, Singapore and Luxembourg firms—monitor quarterly",
-          "AML High-Water Mark: Zero-tolerance on beneficial ownership, sanctions, correspondent banking—aspirational benchmark for global programs",
+          "Wealth Comparator: Switzerland's cross-border wealth business makes FINMA relevant to UK, Singapore and Luxembourg firms—monitor quarterly",
+          "AML Focus: Beneficial ownership, sanctions and correspondent banking are useful benchmarks for global programmes",
           "Governance Intensified: Post-Credit Suisse, board oversight, independent challenge, effective controls are priorities—expect similar themes across major regulators",
-          "Operational Resilience Priority: 2024-2026 strategy elevates cybersecurity, ICT third-party risk",
+          "Operational Resilience Priority: FINMA's 2025-2028 strategic goals cover resilience, including cyber and outsourcing risk",
         ],
         faqs: [
           {
             question:
               "Why monitor FINMA if my firm isn't licensed in Switzerland?",
             answer:
-              "Switzerland's 21% share of global cross-border wealth makes its client protection, AML and governance cases useful comparators. Direct relevance: correspondent banking with Swiss banks, third-party Swiss service providers, clients with Swiss accounts/beneficial ownership, UK BFSA operations (effective January 1, 2026). Benchmark value: integrated supervision (banking + insurance + securities) demonstrates prudential/conduct risk intersection at diversified financial groups.",
+              "Switzerland's large cross-border wealth business makes its client protection, AML and governance cases useful comparators. Direct relevance: correspondent banking with Swiss banks, third-party Swiss service providers, clients with Swiss accounts/beneficial ownership, UK BFSA operations (effective January 1, 2026). Benchmark value: integrated supervision (banking + insurance + securities) demonstrates prudential/conduct risk intersection at diversified financial groups.",
           },
           {
             question: "How does FINMA compare to FCA and BaFin?",
             answer:
-              "**FINMA vs FCA:** More early intervention/non-public measures; FCA publishes detailed Final Notices. FINMA lacks statutory fines (disgorgement, activity bans, capital surcharges); FCA imposes monetary penalties. FINMA deeper wealth management focus; FCA broader retail lens. Both principles-based. **FINMA vs BaFin:** Both integrated supervisors, but FINMA: 21% global offshore wealth jurisdiction; BaFin: Germany's €8T banking market. BaFin has fining powers; FINMA administrative measures. FINMA enforcement concentrates systemically important institutions (20% proceedings at 2% entities); BaFin more evenly distributed.",
+              "**FINMA vs FCA:** More early intervention/non-public measures; FCA publishes detailed Final Notices. FINMA lacks statutory fines (disgorgement, activity bans, capital surcharges); FCA imposes monetary penalties. FINMA deeper wealth management focus; FCA broader retail lens. Both principles-based. **FINMA vs BaFin:** Both integrated supervisors, but BaFin has fining powers while FINMA relies on administrative measures.",
           },
           {
             question: "What's the best way to access FINMA enforcement data?",
             answer:
-              "Three channels: (1) **Enforcement Database (finma.ch/en/enforcement):** Searchable by year, type, legal basis—anonymized case summaries since 2014, selective institutional naming. Updates monthly. (2) **Annual Report (March/April):** 732 investigations, 27 proceedings 2023, strategic priorities, thematic analysis. (3) **Press Releases (finma.ch/en/news):** High-profile cases with institution names, penalty details (Banque Audi CHF 3.9M + CHF 19M, Mirabaud CHF 12.7M). Effective coverage: quarterly database checks + annual report review (March/April).",
+              "Three channels: (1) **Case report database (finma.ch/en/documentation/enforcement-reporting):** anonymised case summaries, filterable by topic, category and year; some final rulings are published with names. (2) **Annual Report (March/April):** 732 investigations, 27 proceedings 2023, strategic priorities, thematic analysis. (3) **Press Releases (finma.ch/en/news):** High-profile cases with institution names, penalty details (Banque Audi CHF 3.9M + CHF 19M, Mirabaud CHF 12.7M). Effective coverage: quarterly database checks + annual report review (March/April).",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -943,30 +943,30 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Australian securities and corporate enforcement intelligence",
         introduction:
-          "Australia's USD$12.6T financial market with A$4.1T superannuation (world's 6th-largest pension, 150% GDP) makes ASIC essential for consumer protection, greenwashing, and governance trends. Integrated regulator covering corporate, financial services, markets, consumer credit. 2023-24: 170 investigations (+25%), Major consumer cases: NAB $15.5M (345 hardship applications ignored), Westpac proceedings (229 failures), reportable situations regime (12,298 reports, $92.1M compensation to 494K customers). Greenwashing leader: Vanguard $12.9M record penalty, 47 interventions, three Federal Court proceedings (all succeeded). DDO regime (88 stop orders), mandatory climate disclosures 2025.",
+          "Australia had A$4.7T in superannuation assets at 30 September 2026, and ASIC is essential reading for consumer protection, greenwashing and governance trends. Integrated regulator covering corporate, financial services, markets, consumer credit. 2025-26: 260 formal investigations commenced. Major consumer cases: NAB and AFSH $15.5M (2025, 345 hardship applications), Westpac $26M (2026, late hardship responses). Reportable situations in 2023-24: 12,298 reports and $92.1M compensation to 494K customers. Greenwashing: Vanguard $12.9M penalty (a record when imposed in 2024), 47 interventions in 15 months to June 2024, and Federal Court penalties against Mercer, Vanguard and Active Super. DDO regime (88 interim stop orders to September 2024), mandatory climate reporting phased in from 2025.",
         executiveSummary: [
-          "**Scale:** USD$12.6T market, A$4.1T superannuation (150% GDP), A$1.6T ASX. Integrated mandate: corporate, financial services, markets, consumer credit",
-          "**2023-24:** 170 investigations (+25%), 32 civil proceedings",
-          "**Consumer Protection:** NAB $15.5M (345 hardship failures), Westpac proceedings (229 failures). Reportable situations: 12,298 reports, 79% customer impact, $92.1M compensation",
-          "**Greenwashing:** Vanguard $12.9M record, 47 interventions (15 months), three Federal Court proceedings succeeded. Mandatory climate disclosures 2025",
+          "**Scale:** A$4.7T superannuation (September 2026). Integrated mandate: corporate, financial services, markets, consumer credit",
+          "**2025-26:** 260 formal investigations commenced, 32 civil proceedings, $830M in civil penalties imposed",
+          "**Consumer Protection:** NAB and AFSH $15.5M (345 hardship applications), Westpac $26M (2026). Reportable situations in 2023-24: 12,298 reports, 79% customer impact, $92.1M compensation",
+          "**Greenwashing:** Vanguard $12.9M (2024), 47 interventions (15 months to June 2024), Federal Court penalties against Mercer, Vanguard and Active Super. Mandatory climate reporting phased in from 2025",
         ],
         sections: [
           {
-            heading: "Why ASIC Matters & 2024 Enforcement Priorities",
+            heading: "Why ASIC Matters & Recent Enforcement Priorities",
             intro:
-              "Australia's A$4.1T superannuation sector (world's 6th-largest pension, 150% GDP) and ASIC's consumer protection innovations make it globally influential despite regional focus.",
+              "Australia's A$4.7T superannuation sector (September 2026) and ASIC's consumer protection work make it relevant beyond the region.",
             paragraphs: [
-              "**Superannuation Sector & Consumer Protection Leadership:** Cbus $23.5M penalty (exceeding trustee revenue) for death benefits failures affecting 7,000+ members signals ASIC's zero-tolerance for operational execution gaps in retirement sector. ASIC pioneered frameworks UK/EU regulators now study: Design & Distribution Obligations (88 stop orders, American Express $8M penalty), reportable situations regime (12,298 reports, $92.1M compensation to 494K customers), greenwashing enforcement (Vanguard $12.9M record, 47 interventions). These innovations inform global consumer protection thinking, particularly FCA Consumer Duty and EU product governance.",
-              "**2024 Enforcement Intensity & Major Cases:** 170 investigations (+25%), NAB $15.5M (345 ignored hardship applications), Westpac proceedings pending (229 customer failures). Priorities: financial hardship under cost-of-living pressure, greenwashing (mandatory climate disclosures 2025), superannuation accountability, technology/operational resilience, market integrity (insider trading prosecutions: Duncan Stewart $65K profit conviction, Gabriel Govinda 2.5 years imprisonment for manipulation).",
-              "**Cross-Border Relevance:** ASIC-FCA fintech cooperation (world's first, March 2016), IOSCO leadership (130+ jurisdictions), EU benchmarks equivalence. Asset managers with Australian funds, UK/EU firms with subsidiaries, cross-listed companies (ASX + LSE/Euronext) face direct ASIC jurisdiction.",
+              "**Superannuation Sector & Consumer Protection Leadership:** Cbus $23.5M penalty (exceeding trustee revenue) for death benefits failures affecting 7,000+ members signals ASIC's zero-tolerance for operational execution gaps in retirement sector. Key frameworks include Design & Distribution Obligations (88 interim stop orders to September 2024, American Express $8M penalty), reportable situations regime (12,298 reports, $92.1M compensation to 494K customers), greenwashing enforcement (Vanguard $12.9M record, 47 interventions).",
+              "**Recent Intensity & Major Cases:** 260 formal investigations commenced in 2025-26, NAB and AFSH $15.5M (2025, 345 hardship applications), Westpac $26M (2026, late hardship responses). Priorities: financial hardship under cost-of-living pressure, greenwashing (mandatory climate disclosures 2025), superannuation accountability, technology/operational resilience, market integrity (insider trading prosecutions: Duncan Stewart $65K profit conviction, Gabriel Govinda 2.5 years imprisonment for manipulation).",
+              "**Cross-Border Relevance:** ASIC-FCA fintech cooperation (world's first, March 2016), IOSCO membership (130+ jurisdictions), EU benchmarks equivalence. Asset managers with Australian funds, UK/EU firms with subsidiaries, cross-listed companies (ASX + LSE/Euronext) face direct ASIC jurisdiction.",
             ],
           },
           {
             heading: "Practical Monitoring & Compliance Integration",
             bullets: [
-              "**Quarterly Enforcement Review:** Monitor asic.gov.au/enforcement-outcomes for civil penalties, criminal prosecutions. Review six-monthly REP reports (January/July) for statistics, trends. Track media releases (MR series) for significant cases and annual priorities (November).",
-              "**Consumer Protection Benchmarking:** Compare NAB/Westpac hardship failures ($15.5M, 345 applications ignored) against FCA Consumer Duty obligations. Reportable situations data (12,298 reports, 79% customer impact) reveals systemic harm—use as proactive monitoring benchmark.",
-              "**Greenwashing Risk Assessment:** Vanguard $12.9M establishes high substantiation bar. ASIC scrutinizing exclusionary screens, ESG ratings disclosure, sustainability claims evidence. Prepare for mandatory climate disclosures 2025 (Scope 1-3 emissions accuracy reviews).",
+              "**Quarterly Enforcement Review:** Monitor ASIC's enforcement outcomes pages for civil penalties and criminal prosecutions. Review the six-monthly enforcement reports (usually February and August) for statistics and trends. Track media releases (MR series) for significant cases and annual priorities (November).",
+              "**Consumer Protection Benchmarking:** Compare the NAB ($15.5M, 345 applications) and Westpac ($26M) hardship failures against FCA Consumer Duty obligations. Reportable situations data (12,298 reports, 79% customer impact) reveals systemic harm—use as proactive monitoring benchmark.",
+              "**Greenwashing Risk Assessment:** Vanguard $12.9M establishes high substantiation bar. ASIC scrutinizing exclusionary screens, ESG ratings disclosure, sustainability claims evidence. Prepare for mandatory climate reporting, phased in from 2025, with scope 3 emissions from an entity's second year.",
               "**Superannuation Lessons for Pension Sector:** Cbus penalty (exceeding revenue) demonstrates financially material sanctions when operational execution fails. UK pension providers, EU IORPs: monitor claims processing timelines, member services metrics, third-party administrator oversight.",
               "**Escalation Triggers:** Consumer protection metrics trending negative, sustainability claims lacking substantiation, product governance inadequate (DDO standards), reportable situations not escalated, corporate governance weaknesses (directors' duties elevated to enduring priority).",
             ],
@@ -976,28 +976,28 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "Consumer Protection Under Cost-of-Living Pressure",
             detail:
-              "NAB $15.5M (345 ignored hardship applications), Westpac proceedings (229 failures), reportable situations $92.1M compensation to 494K customers signal ASIC prioritizing vulnerable customer protection. Watch for: hardship processing delays, inadequate vulnerable customer identification, unfair contract terms exploiting stress. ASIC expects proactive harm prevention, not reactive remediation after supervisory intervention—parallels FCA Consumer Duty foreseeable harm obligations.",
+              "NAB $15.5M (345 ignored hardship applications), Westpac $26M (late hardship responses), reportable situations $92.1M compensation to 494K customers signal ASIC prioritizing vulnerable customer protection. Watch for: hardship processing delays, inadequate vulnerable customer identification, unfair contract terms exploiting stress. ASIC expects proactive harm prevention, not reactive remediation after supervisory intervention—parallels FCA Consumer Duty foreseeable harm obligations.",
           },
           {
             title: "Greenwashing Enforcement & Mandatory Climate Disclosures",
             detail:
-              "Vanguard $12.9M record penalty, 47 interventions (15 months), three Federal Court proceedings succeeded. Mandatory climate disclosures 2025 (ISSB standards, Scope 1-3 emissions, transition planning) for banks, insurers, asset managers. ASIC targeting managed funds, superannuation, green bonds across mining, metals, energy. Watch for: ESG ratings misrepresentation, exclusionary screen inaccuracies, sustainability claim substantiation failures, climate disclosure completeness/accuracy reviews. ASIC's aggression signals Asia-Pacific ESG momentum despite Western slowdown.",
+              "Vanguard $12.9M penalty (2024), 47 interventions (15 months to June 2024), Federal Court penalties against Mercer, Vanguard and Active Super. Mandatory climate reporting (AASB S2, based on ISSB standards) is phased in from 2025 for large entities, with scope 3 emissions from the second year. ASIC targeting managed funds, superannuation, green bonds across mining, metals, energy. Watch for: ESG ratings misrepresentation, exclusionary screen inaccuracies, sustainability claim substantiation failures, climate disclosure completeness/accuracy reviews.",
           },
           {
             title: "Superannuation Accountability & Product Governance",
             detail:
-              "Cbus $23.5M (exceeding trustee revenue) for death benefits failures affecting 7,000+ members elevates superannuation (A$4.1T, 150% GDP) to enforcement priority. DDO regime: 88 stop orders, American Express $8M penalty for inadequate consumer questionnaires. Watch for: death benefit/insurance claims timeline breaches, member communication failures, target market definitions too broad, distribution reaching consumers outside target market. ASIC expects operational excellence matching sector importance—governance frameworks insufficient without demonstrable execution.",
+              "Cbus $23.5M (exceeding trustee revenue) for death benefits failures affecting 7,000+ members elevates superannuation (A$4.7T) to enforcement priority. DDO regime: 88 interim stop orders to September 2024, American Express $8M penalty for failing to review card target markets despite high cancellation rates. Watch for: death benefit/insurance claims timeline breaches, member communication failures, target market definitions too broad, distribution reaching consumers outside target market. ASIC expects operational excellence matching sector importance—governance frameworks insufficient without demonstrable execution.",
           },
         ],
         boardQuestions: [
           "Do our hardship application processes meet 21-day response timeframes (NAB $15.5M for 345 failures)? Are vulnerable customer protections operationalized with second-line monitoring?",
           "How robust is ESG claim substantiation given Vanguard $12.9M greenwashing penalty? Are we prepared for mandatory climate disclosures 2025 (Scope 1-3 emissions, transition planning)?",
           "For retirement products: Are death benefit/insurance claims timelines monitored with escalation protocols (Cbus $23.5M affecting 7,000+ members)? Do committees see member services metrics?",
-          "Are target market definitions specific enough, and do we detect distribution outside target market (DDO: 88 stop orders, American Express $8M penalty)?",
+          "Are target market definitions specific enough, and do we detect distribution outside target market (DDO: 88 interim stop orders to September 2024, American Express $8M penalty)?",
         ],
         takeaways: [
-          "Consumer Protection Innovator: DDO regime, reportable situations (12,298 reports, $92.1M compensation), hardship obligations—UK/EU regulators studying these frameworks, particularly FCA Consumer Duty alignment",
-          "Greenwashing Leadership: Vanguard $12.9M, 47 interventions, mandatory climate disclosures 2025 signal aggressive stance—FCA, SEC, ESMA adopting similar approaches informed by ASIC precedents",
+          "Consumer Protection Innovator: DDO regime, reportable situations (12,298 reports, $92.1M compensation), hardship obligations—useful comparisons for FCA Consumer Duty work",
+          "Greenwashing Leadership: Vanguard $12.9M, 47 interventions, mandatory climate reporting from 2025 keep sustainability claims under scrutiny",
           "Superannuation Accountability: Cbus $23.5M (exceeding revenue) shows willingness for financially material pension sector sanctions—supervisory focus shifting from governance design to operational execution delivery",
           "Integrated Supervision: Corporate + markets + financial services + credit mandate shows how risk can compound across domains—relevant for universal banks navigating multi-domain expectations",
         ],
@@ -1006,18 +1006,18 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             question:
               "Why monitor ASIC if my firm doesn't operate in Australia?",
             answer:
-              "ASIC pioneered consumer protection frameworks UK/EU regulators now study: DDO product governance (FCA, SEC, ESMA examining), reportable situations (12,298 reports, 79% customer impact), greenwashing enforcement (Vanguard $12.9M record). Australia's A$4.1T superannuation sector (world's 6th-largest pension) creates retirement savings precedents. Direct relevance: UK/EU firms with Australian subsidiaries face ASIC jurisdiction; cross-listed companies (ASX + LSE/Euronext) have dual obligations; asset managers with Australian funds need ASIC licensing; IOSCO cooperation (130+ jurisdictions) enables cross-border information sharing.",
+              "ASIC's consumer protection frameworks offer useful comparisons: DDO product governance, reportable situations (12,298 reports, 79% customer impact), greenwashing enforcement (Vanguard $12.9M). Australia's A$4.7T superannuation sector creates retirement savings precedents. Direct relevance: UK/EU firms with Australian subsidiaries face ASIC jurisdiction; cross-listed companies (ASX + LSE/Euronext) have dual obligations; asset managers with Australian funds need ASIC licensing; IOSCO cooperation (130+ jurisdictions) enables cross-border information sharing.",
           },
           {
             question: "How does ASIC compare to UK FCA and US SEC?",
             answer:
-              "**ASIC vs FCA:** ASIC broader mandate (corporate + financial services + consumer credit) vs FCA conduct focus (PRA handles prudential). ASIC superannuation focus (A$4.1T) exceeds FCA pensions scope. Both principles-based, but ASIC pioneered DDO product governance FCA now studies. ASIC greenwashing ahead (mandatory climate 2025). **ASIC vs SEC:** ASIC includes superannuation, general insurance vs SEC's securities/public company focus. ASIC's DDO more prescriptive than SEC Regulation Best Interest. ASIC reportable situations (12,298 reports) more comprehensive than SEC disclosure. Geography: ASIC regulates A$1.6T ASX (top 20 global); SEC regulates $50T+ US equity markets (world's largest).",
+              "**ASIC vs FCA:** ASIC broader mandate (corporate + financial services + consumer credit) vs FCA conduct focus (PRA handles prudential). ASIC has a large superannuation workload (A$4.7T sector). FCA product governance rules (PROD) predate Australia's DDO, which began in October 2021. **ASIC vs SEC:** ASIC includes superannuation, general insurance vs SEC's securities/public company focus. ASIC's reportable situations regime requires licensees to report significant breaches to it (12,298 reports in 2023-24).",
           },
           {
             question:
               "What's the best way to access ASIC enforcement information?",
             answer:
-              "Three primary channels: (1) **Enforcement Outcomes Page (asic.gov.au/enforcement-outcomes):** Searchable database updated as cases conclude—best for case-by-case monitoring. (2) **Six-Monthly REP Reports (January/July):** Comprehensive statistics (170 investigations, 32 proceedings in 2023-24), case examples, thematic analysis—best for priorities and trends. (3) **Media Releases (MR series):** Individual case announcements (NAB $15.5M, Vanguard $12.9M), annual priorities (November)—subscribe for real-time notifications. Effective coverage: quarterly Enforcement Outcomes review + biannual REP analysis + media release subscription.",
+              "Three primary channels: (1) **Enforcement outcomes pages:** Half-yearly summaries of outcomes—best for a periodic review. (2) **Six-monthly enforcement reports (usually February and August):** Statistics (260 formal investigations and 32 civil proceedings in the 2025-26 year, per the annual report), case examples, thematic analysis—best for priorities and trends. (3) **Media Releases (MR series):** Individual case announcements (NAB $15.5M, Vanguard $12.9M), annual priorities (November)—subscribe for real-time notifications. Effective coverage: quarterly Enforcement Outcomes review + biannual REP analysis + media release subscription.",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -1030,27 +1030,27 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "US national bank supervisory intelligence",
         introduction:
-          "OCC supervises 1,040 national banks holding $16 trillion assets (66% US commercial banking). Major 2024 cases were led by TD Bank $450M OCC portion ($3.1B total—largest BSA penalty in history: 92% of transactions unmonitored 2018-2024, $671M laundered, first bank guilty plea to felony conspiracy, asset cap until remediation). Other major cases: JPMorgan Chase $250M (trade surveillance), Citibank $75M (governance), City National Bank $65M (risk management). Priorities: BSA/AML zero-tolerance, cybersecurity preventative controls, third-party fintech risk (May 2024 guidance), CRE stress (office vacancy 19%, values -35%).",
+          "At 30 September 2025 the OCC supervised 961 national banks and federal savings associations, plus 49 federal branches and agencies of foreign banks, holding $16.7 trillion (67% of all US bank assets). The largest single OCC penalty on our record is $750M on Bank of America in October 2026, over BSA/AML. The major 2024 cases were led by TD Bank, with a $450M OCC penalty within about $3.1B in total: 92% of transaction volume went unmonitored from January 2018 to April 2024, three laundering networks moved more than $670M through the bank, and it was the first time a national bank pleaded guilty to conspiring to launder money. The OCC also capped the bank's growth. Other major cases: JPMorgan Chase $250M (trade surveillance), Citibank $75M (remediation failures), City National Bank $65M (risk management). Recurring themes: BSA/AML, cybersecurity and fraud, third-party arrangements and commercial property.",
         executiveSummary: [
-          "**Scope:** 1,040 national banks, $16T assets (66% US commercial banking). Tiered: Large/Global ($500B+), Regional/Midsize ($30-500B), Community (<$30B)",
-          "**Major 2024 Cases:** TD Bank $450M OCC ($3.1B total—largest BSA), JPMorgan $250M, Citibank $75M, City National $65M",
-          "**BSA/AML Zero-Tolerance:** TD Bank: 92% transactions ($18.3T) unmonitored 2018-2024, $671M laundered, first felony conspiracy guilty plea, asset cap $434B until remediation",
-          "**Operational Risk:** Cybersecurity top priority (preventative controls emphasis), fraud/payments elevated, third-party fintech (May 2024 guidance), CRE stress (office vacancy 19%, values -35%)",
+          "**Scope:** 961 banks and 49 foreign bank branches and agencies, $16.7T assets (67% of all US bank assets) at September 2025. Tiered: Large/Global ($500B+), Regional/Midsize ($30-500B), Community (<$30B)",
+          "**Major Cases:** Bank of America $750M (October 2026, BSA/AML, the largest single OCC penalty on our record), TD Bank $450M OCC in 2024 (about $3.1B total), JPMorgan $250M, Citibank $75M, City National $65M",
+          "**BSA/AML:** TD Bank: 92% of transaction volume unmonitored from January 2018 to April 2024 (about $18.3T of activity), more than $670M moved by laundering networks, first guilty plea by a national bank to conspiring to launder money, US$434B asset cap on its US banks",
+          "**Operational Risk:** Cyber threats and fraud, third-party deposit arrangements (July 2024 joint statement), commercial property (office vacancy 13.5% at end 2023, per the OCC)",
         ],
         sections: [
           {
             heading: "Why OCC Matters Internationally",
             intro:
-              "OCC's $16T supervised assets (66% US commercial banking), Basel Committee role, and enforcement precedents ($3.1B TD Bank BSA penalty) make it essential monitoring for UK/EU banks with US operations or benchmarking against US regulatory standards.",
+              "OCC's $16.7T of supervised assets (September 2025), Basel Committee role, and enforcement precedents (the TD Bank BSA case) make it essential monitoring for UK/EU banks with US operations or benchmarking against US regulatory standards.",
             paragraphs: [
-              "**Global Reach:** OCC supervises 49 federal branches of foreign banks, creating direct touchpoints for UK/EU institutions. Three largest US banks (JPMorgan, BofA, Wells Fargo) rank top 10 globally. TD Bank $3.1B penalty (largest BSA in history: $18.3T unmonitored, $671M laundered, felony guilty plea, $434B asset cap) establishes AML expectations impacting FCA, ECB, FINMA enforcement intensity.",
-              "**Basel III Leadership:** OCC serves on Basel Committee alongside Federal Reserve, FDIC. July 2023 'Basel III Endgame' proposed rulemaking affects international banks with US operations. Risk Governance Framework (formal risk appetite, capital/liquidity buffers, board oversight) influences UK/EU enterprise risk management approaches.",
+              "**Global Reach:** OCC supervises 49 federal branches of foreign banks, creating direct touchpoints for UK/EU institutions. TD Bank paid about $3.1B in total, including a record FinCEN penalty for a depository institution, pleaded guilty and accepted a US$434B asset cap on its US banks.",
+              "**Basel III Leadership:** OCC serves on Basel Committee alongside Federal Reserve, FDIC. In March 2026 US agencies replaced the July 2023 'Basel III Endgame' proposal with a new one. The Risk Governance Framework (formal risk appetite, capital/liquidity buffers, board oversight) influences UK/EU enterprise risk management approaches.",
             ],
             bullets: [
-              "UK/EU banks with US federal branches: Direct OCC supervision for BSA/AML, operational resilience, third-party risk—TD Bank case ($3.1B) demonstrates enforcement severity",
+              "UK/EU banks with US federal branches: Direct OCC supervision for BSA/AML, operational resilience, third-party risk—the TD Bank case demonstrates enforcement severity",
               "Basel III monitoring: OCC implementation guidance previews international capital standards affecting globally active banks",
               "Correspondent banking: US correspondents under OCC face heightened scrutiny—ensure counterparty AML adequacy",
-              "Fintech partnerships: May 2024 OCC guidance on bank-fintech arrangements signals digital banking regulatory direction",
+              "Fintech partnerships: the July 2024 joint statement on third-party deposit arrangements applies to bank-fintech models",
             ],
           },
           {
@@ -1058,17 +1058,17 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             intro:
               "Intensified focus on BSA/AML, operational risk, CRE, third-party relationships.",
             paragraphs: [
-              "**BSA/AML Zero-Tolerance:** TD Bank $3.1B total ($450M OCC): 92% transactions ($18.3T) unmonitored 2018-2024, $671M laundered, felony guilty plea, $434B asset cap until remediation. OCC Semiannual Risk Perspective highlights data governance gaps, transaction exclusions increasing SAR noncompliance. Message: systemic AML failures trigger criminal referrals, asset caps, growth restrictions.",
-              "**Operational Risk Elevation:** Cybersecurity top priority with first-time preventative controls emphasis (not just incident response). Fraud/payments third priority. JPMorgan $250M trade surveillance deficiency demonstrates expectations for technology controls, automated monitoring accuracy.",
-              "**Third-Party Fintech Risk:** May 2024 guidance, Bulletin 2024-20 emphasize banks cannot outsource compliance accountability. Elevated risks: operational, compliance, liquidity, concentration, deposit insurance misrepresentation. Enhanced due diligence, ongoing monitoring, contingency planning required.",
-              "**CRE Stress:** Office vacancy 19% (Q1 2024), values -35%, multifamily -30%, 69% of maturing office loans unpaid in 2023, 76% high refinancing risk. Banks hold 50% CRE debt. Focus: concentration risk, stress testing, loan workouts, appraisals.",
+              "**BSA/AML:** TD Bank, about $3.1B total ($450M OCC): 92% of transaction volume unmonitored from January 2018 to April 2024 (about $18.3T of activity), more than $670M moved by laundering networks, guilty plea, US$434B asset cap. The Fall 2024 Semiannual Risk Perspective highlighted data governance gaps, transaction exclusions increasing SAR noncompliance. Message: systemic AML failures trigger criminal referrals, asset caps, growth restrictions.",
+              "**Operational Risk:** The Fall 2026 Semiannual Risk Perspective says advanced AI (which it calls Super Intelligence) used by threat actors amplifies cyber and fraud concerns. JPMorgan $250M trade surveillance deficiency demonstrates expectations for technology controls, automated monitoring accuracy.",
+              "**Third-Party Fintech Risk:** A July 2024 joint statement (OCC Bulletin 2024-20) says using third parties does not diminish a bank's responsibility to comply with the law. Risks include operational, compliance, liquidity, concentration and deposit insurance misrepresentation. It points to due diligence, ongoing monitoring and contingency planning.",
+              "**Commercial Property:** The Spring 2024 Semiannual Risk Perspective put office vacancy at 13.5% at end 2023 and the national average office price about 13% below its late 2021 peak. The Fall 2026 edition expects markets to keep stabilising, with vacancy still elevated in office and multifamily.",
             ],
             bullets: [
-              "BSA/AML monitoring must cover 100% in-scope transactions—TD Bank's 92% gap ($18.3T unmonitored) demonstrates supervisory intolerance for exclusions",
-              "Cyber preventative controls required (ransomware, DDoS, data exfiltration)—not just detection/remediation",
+              "Review BSA/AML monitoring exclusions regularly: TD Bank left 92% of transaction volume unmonitored",
+              "Cyber controls: multifactor authentication, hardened configurations, timely patching and segregated backups",
               "Bank-fintech partnerships: enhanced due diligence, cannot outsource accountability despite innovation goals",
-              "CRE concentration approaching thresholds (100% capital construction, 300% total CRE) triggers scrutiny",
-              "Governance failures: Citibank $75M for remediation slippage, City National $65M for board oversight gaps",
+              "Commercial property screening criteria: construction loans at 100% of total risk-based capital, or total CRE at 300% with 50% or more growth over 36 months",
+              "Governance failures: Citibank $75M for remediation slippage, City National $65M for risk management and internal control failings",
             ],
           },
           {
@@ -1076,74 +1076,74 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             intro:
               "Tiered supervision (Large/Global $500B+, Regional/Midsize $30-500B, Community <$30B), Basel Committee role, and supervision of 49 foreign bank federal branches create international touchpoints.",
             paragraphs: [
-              "**Risk-Based Approach:** Large institutions ($500B+): continuous supervision, quarterly CAMELS. Midsize ($30-500B): periodic exams, targeted reviews. Community (<$30B): 12-18 month statutory exams, tailored scope. Risk Governance Framework for $50B+ assets requires formal risk appetite, capital/liquidity buffers, board oversight. 2024 Semiannual Risk Perspective top risks: CRE (office vacancy 19%, values -35%), operational (cybersecurity, fraud), compliance (BSA/AML), market (interest rate, liquidity).",
-              "**Basel III & Cross-Border Coordination:** OCC serves on Basel Committee with Federal Reserve, FDIC. July 2023 'Basel III Endgame' proposed rulemaking affects international banks with US operations. OCC supervises 49 foreign bank federal branches—TD Bank $3.1B demonstrates BSA/AML expectations apply equally. UK-US Financial Regulatory Working Group addresses stablecoin regulation, resolution planning (G-SIBs across US/UK/EU jurisdictions).",
+              "**Risk-Based Approach:** Banks generally receive a full-scope on-site examination every 12 months, extendable to 18 months for eligible community banks with up to $6B in assets. Heightened risk governance standards apply from $50B in assets; in December 2025 the OCC proposed raising this to $700B. The 2024 Semiannual Risk Perspectives covered credit (including commercial property), market, operational and compliance risks.",
+              "**Basel III & Cross-Border Coordination:** OCC serves on Basel Committee with Federal Reserve, FDIC. A March 2026 proposal replaced the July 2023 'Basel III Endgame' proposal. OCC supervises 49 federal branches and agencies of foreign banks.",
             ],
           },
           {
             heading: "How to Use OCC Intelligence",
             bullets: [
               "**Quarterly Enforcement Review:** Monitor apps.occ.gov/EASearch (updated January 2025 with subject search since 2012) and monthly press releases.",
-              "**Semiannual Risk Perspective:** Fall 2024 identified credit (CRE), operational (cybersecurity, fraud), compliance (BSA/AML), market (interest rate) risks. Use as 6-month forward indicator for control investments, board reporting.",
-              "**BSA/AML Benchmarking:** TD Bank $3.1B establishes floor: 100% transaction monitoring coverage (not 92%), SAR processes with human oversight, quarterly OFAC testing, board metrics on coverage/SAR filings/alerts.",
-              "**Third-Party Risk (May 2024 guidance):** Due diligence (financial condition, compliance), contract terms (roles, performance, audit rights), ongoing monitoring (metrics, complaints), contingency planning (service transition).",
-              "**CRE Concentration:** Office vacancy 19%, values -35%, 69% unpaid 2023 maturities, 76% high refinancing risk. Thresholds: 100% capital construction, 300% total CRE trigger scrutiny. Stress test property declines, tenant defaults, refinancing challenges.",
-              "**Escalation Triggers:** BSA/AML exclusions without risk assessment; inadequate cyber preventative controls; fintech partnerships lacking due diligence; CRE office concentration; remediation slippage (Citibank $75M).",
+              "**Semiannual Risk Perspective:** The latest edition (Fall 2026, published November 2026) covers credit, market, operational and compliance risks. Use as 6-month forward indicator for control investments, board reporting.",
+              "**BSA/AML Benchmarking:** Test the lessons of TD Bank: monitoring coverage with justified exclusions, SAR processes with human oversight, quarterly OFAC testing, board metrics on coverage/SAR filings/alerts.",
+              "**Third-Party Risk (July 2024 joint statement):** Due diligence (financial condition, compliance), contract terms (roles, performance, audit rights), ongoing monitoring (metrics, complaints), contingency planning (service transition).",
+              "**CRE Concentration:** Screening criteria are construction loans at 100% of total risk-based capital, or total CRE at 300% with 50% or more growth over 36 months. Stress test property declines, tenant defaults, refinancing challenges.",
+              "**Escalation Triggers:** BSA/AML exclusions without risk assessment; weak cyber controls; fintech partnerships lacking due diligence; CRE office concentration; remediation slippage (Citibank $75M).",
             ],
           },
         ],
         signals: [
           {
-            title: "BSA/AML Zero-Tolerance for Systemic Failures",
+            title: "BSA/AML Systemic Failures",
             detail:
-              "TD Bank $3.1B (largest BSA in history, OCC $450M): 92% transactions ($18.3T) unmonitored 2018-2024, $671M laundered, felony guilty plea, $434B asset cap. Demonstrates criminal referrals, growth restrictions when AML failures systemic. OCC Semiannual Risk Perspective: data governance gaps, transaction exclusions increase SAR noncompliance. Watch: incomplete monitoring coverage, SAR process inadequacies, OFAC screening gaps, board oversight failures. International: largest BSA penalty globally influences UK/EU enforcement intensity.",
+              "TD Bank, about $3.1B total (OCC $450M): 92% of transaction volume unmonitored from January 2018 to April 2024, more than $670M moved by laundering networks, guilty plea, US$434B asset cap. Demonstrates criminal referrals, growth restrictions when AML failures systemic. OCC Semiannual Risk Perspective: data governance gaps, transaction exclusions increase SAR noncompliance. Watch: incomplete monitoring coverage, SAR process inadequacies, OFAC screening gaps, board oversight failures.",
           },
           {
-            title: "Cybersecurity Preventative Controls Priority",
+            title: "Cybersecurity and Fraud",
             detail:
-              "Top operational risk (2024 Semiannual Risk Perspective). First-time preventative controls emphasis (not just incident response): ransomware prevention, DDoS mitigation, data exfiltration controls, access management, vulnerability patching. Fraud/payments third priority. Watch: inadequate preventative cyber controls, delayed incident response, insufficient backup testing, fraud monitoring gaps. Relevant for UK/EU: previews DORA, FCA operational resilience enforcement.",
+              "Cyber threats and fraud remain concerns in the 2026 Semiannual Risk Perspectives. Controls to check: access management, identity verification, multifactor authentication and patching. Watch: inadequate cyber controls, delayed incident response, insufficient backup testing, fraud monitoring gaps. Relevant for UK/EU: previews DORA, FCA operational resilience enforcement.",
           },
           {
             title: "Third-Party Bank-Fintech Arrangements Scrutiny",
             detail:
-              "May 2024 guidance, Bulletin 2024-20 establish expectations for deposit products via third parties. Elevated risks: operational (technology failures), compliance (deposit insurance misrepresentation), strategic (reputational), liquidity (volatility), concentration (single-channel). Separate examination priority. Watch: inadequate vendor due diligence, insufficient ongoing monitoring, lack of contingency plans, FDIC coverage confusion. International: FCA, ECB, BaFin intensifying third-party risk—OCC previews themes.",
+              "The July 2024 joint statement (Bulletin 2024-20) restates existing expectations for deposit products offered through third parties. Elevated risks: operational (technology failures), compliance (deposit insurance misrepresentation), strategic (reputational), liquidity (volatility), concentration (single-channel). Watch: inadequate vendor due diligence, insufficient ongoing monitoring, lack of contingency plans, FDIC coverage confusion.",
           },
           {
             title: "CRE Stress—Office/Multifamily Concentrations",
             detail:
-              "Office vacancy 19% (Q1 2024, exceeding Great Recession/COVID), values -35%, multifamily -30%, 69% of maturing loans unpaid 2023, 76% high refinancing risk. Banks hold 50% CRE debt. Watch: CRE approaching thresholds (100% capital construction, 300% total CRE), stress testing property declines/defaults/refinancing challenges, appraisal quality, loan workouts. Relevant for UK/EU with US CRE or European office portfolios facing remote work pressures.",
+              "Office vacancy reached 13.5% at end 2023 (Spring 2024 Semiannual Risk Perspective) and remained elevated in office and multifamily in Fall 2026. Watch: concentrations near the screening criteria (100% of capital for construction; 300% for total CRE with 50% growth over 36 months), stress testing property declines/defaults/refinancing challenges, appraisal quality, loan workouts. Relevant for UK/EU with US CRE or European office portfolios facing remote work pressures.",
           },
         ],
         boardQuestions: [
-          "Does BSA/AML monitoring cover 100% in-scope transactions (not 92% like TD Bank $3.1B case) with documented risk rationale for exclusions? Do SAR processes include investigation, escalation, senior review beyond automated alerts? Does board receive quarterly metrics on coverage, SAR volumes, OFAC alerts?",
-          "For US operations/correspondent banking: Are cyber preventative controls adequate per OCC emphasis (ransomware, DDoS, data exfiltration, access management, patching)? Is operational resilience testing validating critical function continuity under severe scenarios?",
-          "For fintech partnerships/BaaS: Does third-party risk framework meet OCC May 2024 guidance (due diligence, contract terms, ongoing monitoring, contingency planning)? Are elevated risks addressed: deposit insurance misrepresentation, consumer confusion, liquidity/concentration from single-channel dependency?",
-          "For CRE exposures: Are concentrations approaching thresholds (100% capital construction, 300% total CRE)? Does stress testing model office value declines (35%), tenant defaults, refinancing challenges (76% high risk)? Are loan workout capabilities adequate—staffing, appraisals, collateral monitoring?",
+          "Does BSA/AML monitoring cover 100% in-scope transactions (TD Bank left 92% of transaction volume unmonitored) with documented risk rationale for exclusions? Do SAR processes include investigation, escalation, senior review beyond automated alerts? Does board receive quarterly metrics on coverage, SAR volumes, OFAC alerts?",
+          "For US operations/correspondent banking: Are cyber controls adequate (access management, multifactor authentication, patching, backups)? Is operational resilience testing validating critical function continuity under severe scenarios?",
+          "For fintech partnerships/BaaS: Does third-party risk framework reflect the OCC's third-party guidance and the July 2024 joint statement (due diligence, contract terms, ongoing monitoring, contingency planning)? Are elevated risks addressed: deposit insurance misrepresentation, consumer confusion, liquidity/concentration from single-channel dependency?",
+          "For CRE exposures: Are concentrations approaching thresholds (100% capital construction, 300% total CRE)? Does stress testing model office value declines, tenant defaults and refinancing challenges? Are loan workout capabilities adequate—staffing, appraisals, collateral monitoring?",
         ],
         takeaways: [
-          "OCC as US Benchmark: $16T assets (66% US commercial banking), Basel III leadership, TD Bank $3.1B BSA precedent establish global expectations—monitor quarterly for US regulatory direction",
-          "BSA/AML Zero-Tolerance: TD Bank first felony guilty plea, asset cap demonstrates systemic AML failures trigger criminal referrals, growth restrictions, multi-billion penalties when laundering occurs",
-          "Operational Risk Priority: Cyber preventative controls, fraud/payments, bank-fintech scrutiny signal top-tier focus—relevant for UK/EU as DORA, FCA operational resilience intensify",
-          "CRE Stress: Office vacancy 19%, values -35%, 69% unpaid maturities preview global stress—London, Paris, Frankfurt office portfolios face similar remote work pressures",
+          "OCC as US Benchmark: $16.7T assets (September 2025), Basel Committee membership and the TD Bank BSA case shape global expectations—monitor quarterly for US regulatory direction",
+          "BSA/AML: TD Bank's guilty plea and asset cap show systemic AML failures trigger criminal referrals, growth restrictions, multi-billion penalties when laundering occurs",
+          "Operational Risk: Cyber threats, fraud and bank-fintech arrangements remain in focus—relevant for UK/EU as DORA, FCA operational resilience intensify",
+          "Commercial Property: The OCC still reports elevated office and multifamily vacancy (Fall 2026), so test office concentrations and refinancing risk",
         ],
         faqs: [
           {
             question:
               "Why monitor OCC if my firm doesn't have US national bank charter?",
             answer:
-              "**US Banking Dominance:** OCC-supervised institutions hold $16T assets—world's largest supervised banking concentration, establishing de facto global benchmarks for risk management, BSA/AML, operational resilience. **Basel III:** OCC serves on Basel Committee; July 2023 'Basel III Endgame' affects international banks with US operations and influences G20 capital adequacy interpretation. **Cross-Border:** UK/EU banks with US federal branches (49 supervised) face direct OCC oversight. **Enforcement Precedents:** TD Bank $3.1B BSA (largest in history) signals global AML enforcement direction—FCA, ECB, FINMA studying for lessons. **Correspondent Banking:** International banks using US correspondents must ensure counterparty AML adequacy. **Forward View:** Semiannual Risk Perspectives set out the risks the OCC is watching.",
+              "**Scale:** OCC-supervised institutions held $16.7T of assets at September 2025, 67% of all US bank assets. **Basel III:** OCC serves on the Basel Committee; a March 2026 proposal replaced the July 2023 'Basel III Endgame' proposal. **Cross-Border:** UK/EU banks with US federal branches (49 supervised) face direct OCC oversight. **Enforcement Precedents:** The TD Bank case (about $3.1B in total) shows how severe US BSA enforcement can be. **Correspondent Banking:** International banks using US correspondents must ensure counterparty AML adequacy. **Forward View:** Semiannual Risk Perspectives set out the risks the OCC is watching.",
           },
           {
             question:
               "How does OCC compare to UK PRA and EU ECB Banking Supervision?",
             answer:
-              "**OCC vs PRA:** OCC combines prudential + conduct (BSA/AML, consumer protection); PRA focuses prudential (FCA handles conduct). OCC: 1,040 institutions, $16T; PRA: all UK deposit-takers. OCC has chartering authority; PRA does not. Both risk-based with tiers (OCC: Large/Global, Regional, Community; PRA: Cat 1-4). **OCC vs ECB:** ECB supervises significant institutions >€30B (117 SIs, ~€26T); OCC all national banks regardless of size. ECB uses Joint Supervisory Teams; OCC dedicated exam teams (large) or periodic exams. ECB prioritizes NPL reduction, climate, digitalization; OCC prioritizes BSA/AML, CRE, cybersecurity, third-party risk. **Geography:** OCC covers US federal banks; PRA covers UK; ECB covers 21 Euro Area countries.",
+              "**OCC vs PRA:** OCC combines prudential + conduct (BSA/AML, consumer protection); PRA focuses prudential (FCA handles conduct). OCC: 1,010 institutions, $16.7T (September 2025); PRA: UK deposit-takers, insurers and major investment firms. OCC charters national banks; PRA authorises firms. Both risk-based with tiers (OCC: Large/Global, Regional, Community; PRA: Cat 1-4). **OCC vs ECB:** ECB directly supervises significant institutions (112 from January 2026); OCC all national banks regardless of size. ECB uses Joint Supervisory Teams; OCC dedicated exam teams (large) or periodic exams. ECB priorities centre on financial and operational resilience; OCC themes include BSA/AML, commercial property, cybersecurity and third-party risk. **Geography:** OCC covers US federal banks; PRA covers UK; ECB covers 21 Euro Area countries.",
           },
           {
             question:
               "What's the best way to access OCC enforcement and regulatory guidance?",
             answer:
-              "**Primary channels:** (1) **Enforcement Actions Database** (apps.occ.gov/EASearch): Searchable archive, updated January 2025 with subject search since 2012. Monthly press releases. (2) **Semiannual Risk Perspective** (Spring/Fall): Top risks to federal banking. Fall 2024: CRE, cybersecurity, BSA/AML, fraud. Best for 6-12 month forward priorities. (3) **Comptroller's Handbook**: Supervisory guidance on Corporate/Risk Governance, BSA/AML, Cybersecurity, Fair Lending. (4) **OCC Bulletins**: Policy updates (Bulletin 2024-20: bank-fintech). Subscribe for notifications. (5) **Annual Report**: Statistics (1,040 banks, $16T assets), strategic priorities. **Effective monitoring:** Quarterly enforcement + biannual Risk Perspective + annual report + Bulletin subscription.",
+              "**Primary channels:** (1) **Enforcement Actions Database** (apps.occ.gov/EASearch): Searchable archive, updated January 2025 with subject search since 2012. Monthly press releases. (2) **Semiannual Risk Perspective** (Spring/Fall): Top risks to federal banking. The latest is Fall 2026, published November 2026. Best for 6-12 month forward priorities. (3) **Comptroller's Handbook**: Supervisory guidance on Corporate/Risk Governance, BSA/AML, Cybersecurity, Fair Lending. (4) **OCC Bulletins**: Policy updates (for example Bulletin 2024-20 on third-party deposit arrangements). Subscribe for notifications. (5) **Annual Report**: Statistics (961 banks and 49 foreign branches and agencies, $16.7T assets at September 2025), strategic priorities. **Effective monitoring:** Quarterly enforcement + biannual Risk Perspective + annual report + Bulletin subscription.",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -1156,61 +1156,61 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Hong Kong Asian financial hub intelligence",
         introduction:
-          "Hong Kong ranks third globally in Global Financial Centers Index (one point behind London, 764 vs 765) with HK$24 trillion banking assets under HKMA supervision. The regulator combines monetary policy (US dollar peg) with banking supervision of 176 authorized institutions including 8 virtual banks. 2024 enforcement concentrated on AML/CFT continuous monitoring (HK$27M+ penalties: DBS HK$10M, Hua Nan HK$9M, China CITIC HK$4M, Fubon HK$4M), while pioneering stablecoin licensing (effective August 2025), AI governance, and Greater Bay Area financial connectivity.",
+          "Hong Kong ranks third globally in the Global Financial Centres Index (GFCI 40, September 2026) with about HK$30.6 trillion in banking assets (end-2025). The regulator combines monetary policy (US dollar peg) with banking supervision of 176 authorized institutions including 8 virtual banks. 2024 enforcement concentrated on AML/CFT continuous monitoring (HK$27M+ penalties: DBS HK$10M, Hua Nan HK$9M, China CITIC HK$4M, Fubon HK$4M), alongside stablecoin licensing (effective August 2025), AI governance, and Greater Bay Area financial connectivity.",
         executiveSummary: [
-          "**Asian Financial Hub:** Third globally in GFCI, first in Asia-Pacific. HK$24T banking assets, 176 institutions (149 licensed banks, 8 virtual banks), HK$35T assets under management",
-          "**AML/CFT Enforcement:** HK$27M+ penalties 2024 targeting continuous monitoring failures spanning 2012-2022—transaction monitoring configuration errors, inadequate CDD refresh, delayed SAR filing",
-          "**Innovation Leadership:** Stablecoin licensing August 2025 (HK$25M capital, reserve assets at par value). Eight virtual banks: HK$64B deposits (74% growth), 2.2M depositors, 97%+ satisfaction. GenAI Sandbox, AI board accountability",
-          "**Greater Bay Area Gateway:** Wealth Management Connect quota RMB 3M, Bond/Stock Connect expansion. GBA: 127M people, RMB 14.5T GDP—Hong Kong 'super connector' to Mainland China market",
+          "**Asian Financial Hub:** Third globally in GFCI 40, first in Asia-Pacific. HK$30.6T banking assets and 176 institutions (149 licensed banks, including 8 virtual banks) at end-2025, HK$42.2T assets under management",
+          "**AML/CFT Enforcement:** HK$27M+ penalties 2024 targeting continuous monitoring failures spanning 2012-2022—transaction monitoring errors, weak due diligence and record keeping",
+          "**Innovation Leadership:** Stablecoin licensing August 2025 (HK$25M capital, reserve assets at par value). Eight virtual banks: HK$37.5B customer deposits (up 23%) and 2.2M depositors at end-2023. GenAI Sandbox, AI board accountability",
+          "**Greater Bay Area Gateway:** Wealth Management Connect quota RMB 3M, Bond/Stock Connect expansion. GBA: about 87M people, GDP over US$2 trillion—Hong Kong 'super connector' to Mainland China market",
         ],
         sections: [
           {
             heading: "Why HKMA Matters: Asia-Pacific Gateway",
             intro:
-              "HKMA's relevance extends beyond Hong Kong through three dimensions: London-Hong Kong financial center rivalry (#2 vs #3, one-point GFCI gap), Greater Bay Area integration creating China market access, and regulatory innovation in virtual banking, stablecoins, AI governance.",
+              "HKMA's relevance extends beyond Hong Kong through three dimensions: London-Hong Kong financial centre rivalry (#2 and #3 in GFCI 40), Greater Bay Area integration creating China market access, and regulatory innovation in virtual banking, stablecoins, AI governance.",
             paragraphs: [
-              "**Hong Kong-London Competition:** GFCI September 2025 positions Hong Kong third (764 points), one point behind London (765). Over 70 of world's largest 100 banks operate in Hong Kong; 15 of 29 G-SIBs maintain regional headquarters. HKMA regulatory standards directly impact UK banks' Hong Kong subsidiaries, wealth management operations, capital markets activities. Hong Kong manages HK$35T assets under management (13% growth), competing with London, Singapore, Switzerland for Asian UHNW wealth.",
-              "**Greater Bay Area—China Access:** GBA: 127M people, RMB 14.5T GDP across 11 cities. Wealth Management Connect quota increased to RMB 3M (January 2024), scheme expanded to securities firms. Bond Connect expanded to fund companies, insurance companies, wealth managers. Stock Connect added 91 ETFs (July 2024). Provides UK/EU asset managers structured access to Mainland China's wealth management market while maintaining international AML/CFT controls.",
-              "**Regulatory Innovation:** (1) Virtual banking—8 licensed digital banks serve 2.2M depositors, HK$64B deposits (74% growth), 97%+ satisfaction; none profitable yet but solid deposit/lending growth. (2) Stablecoin licensing (August 2025)—HK$25M capital, reserve assets at par value, monthly attestation. Sandbox participants: JINGDONG, RD InnoTech, Standard Chartered-Animoca. (3) AI governance—GenAI guidance (August 2024), board accountability for AI decisions.",
+              "**Hong Kong-London Competition:** GFCI 40 (September 2026) positions Hong Kong third (756 points), behind New York and London. Over 70 of world's largest 100 banks operate in Hong Kong. HKMA regulatory standards directly impact UK banks' Hong Kong subsidiaries, wealth management operations, capital markets activities. Hong Kong managed HK$42.2T in assets at end-2025 (20% growth), competing with London, Singapore, Switzerland for Asian UHNW wealth.",
+              "**Greater Bay Area—China Access:** GBA: about 87M people and GDP over US$2 trillion across 11 cities. Wealth Management Connect quota increased to RMB 3M (February 2024), scheme expanded to securities firms. Bond Connect expanded to fund companies, insurance companies, wealth managers. Stock Connect added 91 ETFs (July 2024). Provides UK/EU asset managers structured access to Mainland China's wealth management market while maintaining international AML/CFT controls.",
+              "**Regulatory Innovation:** (1) Virtual banking—8 licensed digital banks had 2.2M depositors and HK$37.5B deposits (up 23%) at end-2023; none was profitable by then. (2) Stablecoin licensing (August 2025)—HK$25M capital, reserve assets at least at par, regular independent attestation. First licences granted 10 April 2026 to HSBC and Anchorpoint Financial. (3) AI governance—GenAI guidance (August 2024), board accountability for AI decisions.",
             ],
             bullets: [
-              "UK/EU banks with Hong Kong operations: Direct HKMA supervision for continuous monitoring (DBS HK$10M penalty), operational resilience (SPM OR-2 May 2026 deadline), cyber risk",
-              "Asset managers accessing China: Wealth Management Connect, mutual recognition of funds require HKMA approval for cross-border product distribution",
+              "UK/EU banks with Hong Kong operations: Direct HKMA supervision for continuous monitoring (DBS HK$10M penalty), operational resilience (SPM OR-2, in force since the May 2026 deadline), cyber risk",
+              "Asset managers accessing China: Wealth Management Connect and mutual recognition of funds offer cross-border distribution routes, with HKMA or SFC requirements depending on the firm and product",
               "Stablecoin issuers: August 2025 licensing establishes Asia-Pacific template for fiat-referenced stablecoins alongside UK/EU frameworks",
-              "RMB internationalization: Hong Kong largest offshore RMB center—RMB 175T processed ($24.7T, 43% increase), critical for UK/EU China trade financing",
+              "RMB internationalization: Hong Kong is the largest offshore RMB centre, relevant for UK/EU China trade financing",
             ],
           },
           {
             heading: "2024 AML/CFT Enforcement—Continuous Monitoring Focus",
             intro:
-              "HK$27M+ 2024 penalties concentrated on continuous monitoring failures spanning 2012-2022—transaction monitoring configuration errors, inadequate CDD refresh, delayed SAR filing.",
+              "HK$27M+ 2024 penalties concentrated on continuous monitoring failures spanning 2012-2022—transaction monitoring errors, weak due diligence and record keeping.",
             paragraphs: [
-              "**Major Cases:** DBS HK$10M (April 2012-April 2019): inadequate ongoing monitoring, insufficient enhanced due diligence for higher-risk customers, delayed SAR reporting. Hua Nan HK$9M (April 2012-July 2018): systematic CDD update gaps, inadequate transaction monitoring, delayed escalation. China CITIC HK$4M (November 2015-July 2018): automated monitoring detection rule errors, transactions escaping scrutiny. Fubon HK$4M (April 2019-July 2022): ineffective continuous monitoring procedures, inadequate CDD refresh, delayed risk profile updates.",
-              "**Supervisory Intensification:** HKMA doubled on-site AML examinations (2024). Enhanced FINEST collaboration with Hong Kong Police for real-time SAR reporting. Guidance on high-end money laundering and PEPs. The HKMA required AI feasibility studies by March 2025, expecting technology to help detection and reduce false positives. AML/CFT RegTech Lab sandbox for AI/ML tools.",
+              "**Major Cases:** DBS HK$10M (April 2012-April 2019): inadequate ongoing monitoring, insufficient enhanced due diligence in higher-risk situations, record-keeping gaps. Hua Nan HK$9M (April 2012-July 2018): failures to monitor customer relationships and, in 2018, missing recipient details on some wire transfers. China CITIC HK$4M (November 2015-July 2018): automated monitoring detection rule errors, transactions escaping scrutiny. Fubon HK$4M (April 2019-July 2022): ineffective continuous monitoring procedures, no effective process for changes to its monitoring system, and no customer due diligence updates after trigger events.",
+              "**Supervisory Intensification:** FINEST, a bank-to-bank information-sharing platform supported by Hong Kong Police, launched in June 2023. The HKMA required AI feasibility studies by March 2025, expecting technology to help detection and reduce false positives. AML/CFT RegTech Lab sandbox for AI/ML tools.",
             ],
             bullets: [
               "Continuous monitoring system configuration must be correct (China CITIC HK$4M for detection rule errors)—control failure sanctionable even when money laundering not proven",
               "Risk-based enhanced due diligence for higher-risk customers (PEPs, cross-border, cash-intensive)—standardized monitoring insufficient (DBS HK$10M)",
-              "CDD refresh triggered by time intervals (2-3 years) and events (pattern changes, adverse media)—reliance on stale information triggers enforcement (Fubon HK$4M)",
-              "Prompt SAR filing when suspicion threshold met—multi-month delays demonstrate control weaknesses (Hua Nan HK$9M)",
+              "CDD reviews triggered by time and by events—failure to update after trigger events featured in the Fubon case (HK$4M)",
+              "Wire transfers must carry the required recipient information (part of the Hua Nan HK$9M case)",
             ],
           },
           {
             heading: "Operational Resilience & Technology Governance",
             intro:
-              "SPM OR-2 operational resilience framework (May 2026 deadline), updated cyber risk approach (November 2024), and AI governance guidance align with UK FCA/PRA PS21/3 and EU DORA.",
+              "SPM OR-2 operational resilience framework (May 2026 deadline), updated cyber risk approach (November 2024) and AI governance guidance cover similar ground to UK FCA/PRA PS21/3 and EU DORA.",
             paragraphs: [
-              "**SPM OR-2 Framework:** Deadline May 31, 2026. Requirements: critical business operations identified with impact tolerances, scenario testing for severe disruptions (cyber, pandemic, vendor failure), recovery plans documented/tested, board oversight with quarterly metrics. Comparable to UK FCA/PRA operational resilience rules (PS21/3 March 2022).",
-              "**Cyber Risk & AI Governance:** November 2024 cyber framework emphasizes preventative controls, incident management playbooks (ransomware, DDoS, data breach), cyber resilience testing, third-party risk. AI governance (August 2024): board accountability for AI decisions, explainability requirements, bias monitoring, customer disclosure. AI for AML/CFT feasibility studies were due by March 2025.",
+              "**SPM OR-2 Framework:** Deadline May 31, 2026. Requirements: critical business operations identified with impact tolerances, scenario testing for severe disruptions (cyber, pandemic, vendor failure), recovery plans documented/tested, board oversight with quarterly metrics. Comparable to UK FCA/PRA operational resilience rules (PS21/3, published March 2021, in force March 2022).",
+              "**Cyber Risk & AI Governance:** SPM module TM-C-1 (November 2024) sets out the HKMA's risk-based supervisory approach to cyber risk. AI governance (August 2024): board accountability for AI decisions, explainability requirements, bias monitoring, customer disclosure. AI for AML/CFT feasibility studies were due by March 2025.",
             ],
           },
           {
             heading: "Virtual Banking & Stablecoin Licensing",
             intro:
-              "Eight virtual banks (2.2M depositors, HK$64B deposits, 74% growth) and stablecoin licensing regime (August 2025) position Hong Kong as Asia-Pacific digital finance leader.",
+              "Eight virtual banks (2.2M depositors, HK$37.5B deposits at end-2023) and stablecoin licensing regime (August 2025) position Hong Kong as Asia-Pacific digital finance leader.",
             paragraphs: [
-              "**Virtual Banking:** Review (August 2024): solid deposit/lending/NIM growth (0.36% in 2021 to 2.54% in 2023), none profitable yet, 97%+ customer satisfaction. HKMA requires enhanced operational resilience for digital-only banks lacking branch fallback.",
-              "**Stablecoin Licensing (August 2025):** HK$25M capital, reserve assets at par (segregated accounts, monthly attestation), AML/CFT standards, SPM OR-2 operational resilience, consumer protection disclosures. Sandbox participants: JINGDONG, RD InnoTech, Standard Chartered-Animoca. Runs parallel to UK FSM Act 2023 and EU MiCA (June 2024).",
+              "**Virtual Banking:** Review (August 2024): moderate business growth, net interest margin up from 0.36% in 2021 to 2.54% in 2023, and none profitable by the end of 2023.",
+              "**Stablecoin Licensing (August 2025):** HK$25M capital, reserve assets at least at par (segregated, with regular independent attestation), AML/CFT standards, risk management and consumer protection disclosures. First licences were granted on 10 April 2026 to HSBC and Anchorpoint Financial. Sandbox participants: JINGDONG, RD InnoTech, Standard Chartered-Animoca. Runs parallel to UK FSM Act 2023 and EU MiCA (June 2024).",
             ],
           },
           {
@@ -1219,9 +1219,9 @@ function getRegulatorProfile(code: string): RegulatorProfile {
               "Monitor HKMA for continuous monitoring benchmarks, operational resilience alignment, Greater Bay Area expansion planning, stablecoin strategy.",
             bullets: [
               "Quarterly enforcement review (hkma.gov.hk/eng/news-and-media/press-releases/enforcement/)—track penalty themes, assess AML/CFT program gaps vs HKMA cases",
-              "Continuous monitoring benchmarks: automated systems configured correctly, risk-based enhanced due diligence, CDD refresh on time intervals + events, prompt SAR filing",
-              "SPM OR-2 alignment (May 2026 deadline): critical operations identified, impact tolerances, scenario testing, recovery plans, board oversight",
-              "GBA expansion: Wealth Management Connect (RMB 3M quota), Bond/Stock Connect require HKMA approval, cross-border regulatory coordination with Mainland authorities",
+              "Continuous monitoring benchmarks: automated systems configured correctly, risk-based enhanced due diligence, CDD refresh on time intervals + events, complete records",
+              "SPM OR-2 alignment (deadline passed May 2026): critical operations identified, impact tolerances, scenario testing, recovery plans, board oversight",
+              "GBA expansion: Wealth Management Connect (RMB 3M quota), Bond/Stock Connect carry their own eligibility rules, cross-border regulatory coordination with Mainland authorities",
               "Stablecoin licensing: August 2025 regime for fiat-referenced stablecoins targeting Hong Kong market—assess HKMA requirements vs home-country regulation",
             ],
           },
@@ -1231,53 +1231,53 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             title:
               "AML/CFT Continuous Monitoring—Zero Tolerance for Multi-Year Gaps",
             detail:
-              "HK$27M+ 2024 penalties: DBS HK$10M (2012-2019), Hua Nan HK$9M (2012-2018), China CITIC HK$4M (2015-2018 detection rule errors), Fubon HK$4M (2019-2022). Supervisory intolerance for systematic monitoring gaps spanning multi-year periods. Key themes: transaction monitoring configuration errors sanctionable even when money laundering not proven (China CITIC), risk-based enhanced due diligence required for PEPs/cross-border (DBS), CDD refresh on time intervals + events (Fubon), prompt SAR filing (Hua Nan). HKMA doubled on-site AML examinations in 2024. Watch for escalating penalties when gaps persist 3+ years.",
+              "HK$27M+ 2024 penalties: DBS HK$10M (2012-2019), Hua Nan HK$9M (2012-2018), China CITIC HK$4M (2015-2018 detection rule errors), Fubon HK$4M (2019-2022). The gaps ran over several years. Key themes: transaction monitoring configuration errors sanctionable even when money laundering not proven (China CITIC), risk-based enhanced due diligence required for PEPs/cross-border (DBS), CDD updates after trigger events (Fubon), complete wire transfer information (Hua Nan).",
           },
           {
             title: "Operational Resilience—SPM OR-2 May 2026 Deadline",
             detail:
-              "SPM OR-2 deadline May 31, 2026. Aligns with UK FCA/PRA PS21/3, EU DORA: critical operations identified with impact tolerances, scenario testing (cyber, pandemic, vendor failure), recovery plans documented/tested, board oversight. November 2024 cyber approach emphasizes preventative controls. Virtual banking Review (August 2024): operational resilience more critical for digital-only banks lacking branch fallback. Watch for post-May 2026 enforcement against incomplete frameworks.",
+              "SPM OR-2 deadline May 31, 2026. Similar themes to UK FCA/PRA PS21/3 and EU DORA: critical operations identified with impact tolerances, scenario testing (cyber, pandemic, vendor failure), recovery plans documented/tested, board oversight. SPM TM-C-1 (November 2024) covers cyber risk supervision. The HKMA's focus since the deadline is keeping resilience in place.",
           },
           {
             title: "Stablecoin Licensing—August 2025 Asia-Pacific Template",
             detail:
-              "August 1, 2025 licensing effective: HK$25M capital, reserve assets at par (monthly attestation), AML/CFT standards, SPM OR-2 operational resilience, consumer protection. Sandbox participants: JINGDONG, RD InnoTech, Standard Chartered-Animoca. Runs parallel to UK FSM Act 2023, EU MiCA (June 2024). Watch for enforcement against unlicensed distribution post-August 2025, reserve adequacy scrutiny, cross-border GBA usage requiring Mainland coordination.",
+              "August 1, 2025 licensing effective: HK$25M capital, reserve assets at least at par (regular independent attestation), AML/CFT standards, risk management, consumer protection. First licences went to HSBC and Anchorpoint Financial on 10 April 2026. Runs parallel to UK FSM Act 2023, EU MiCA (June 2024). Watch for enforcement against unlicensed distribution post-August 2025, reserve adequacy scrutiny, cross-border GBA usage requiring Mainland coordination.",
           },
           {
             title: "Greater Bay Area—China Market Access Pathway",
             detail:
-              "Wealth Management Connect RMB 3M quota (January 2024), expanded to securities firms. Bond Connect to fund companies, insurance, wealth managers. Stock Connect added 91 ETFs (July 2024). GBA: 127M people, RMB 14.5T GDP. RMB Internationalization Index +22.9% to 6.27; Cross-border Interbank Payment System RMB 175T ($24.7T, +43%). Hong Kong largest offshore RMB center. Watch for UK/EU wealth managers, asset managers using GBA schemes for China entry.",
+              "Wealth Management Connect RMB 3M quota (February 2024), expanded to securities firms. Bond Connect to fund companies, insurance, wealth managers. Stock Connect added 91 ETFs (July 2024). GBA: about 87M people, GDP over US$2 trillion. Hong Kong largest offshore RMB center. Watch for UK/EU wealth managers, asset managers using GBA schemes for China entry.",
           },
         ],
         boardQuestions: [
-          "Does AML/CFT continuous monitoring align with HKMA expectations: transaction monitoring configured correctly (China CITIC HK$4M), risk-based enhanced due diligence for higher-risk customers (DBS HK$10M), CDD refresh on time intervals + events (Fubon HK$4M), prompt SAR filing (Hua Nan HK$9M)?",
-          "For Hong Kong operations or GBA expansion: Is SPM OR-2 compliant (May 2026 deadline)—critical operations identified, impact tolerances, scenario testing, recovery plans, board oversight? Does cyber risk align with November 2024 approach?",
-          "For stablecoin issuance/distribution in Hong Kong (August 2025): HKMA licensing required? How do requirements (HK$25M capital, reserve at par, monthly attestation) compare to home-country regulation? Stablecoin Sandbox participation?",
+          "Does AML/CFT continuous monitoring align with HKMA expectations: transaction monitoring configured correctly (China CITIC HK$4M), risk-based enhanced due diligence for higher-risk customers (DBS HK$10M), CDD refresh on time intervals + events (Fubon HK$4M), complete wire transfer information (Hua Nan HK$9M)?",
+          "For Hong Kong operations or GBA expansion: Does the framework still meet SPM OR-2 (deadline May 2026)—critical operations identified, impact tolerances, scenario testing, recovery plans, board oversight? Does cyber risk align with November 2024 approach?",
+          "For stablecoin issuance/distribution in Hong Kong (August 2025): HKMA licensing required? How do requirements (HK$25M capital, reserve at least at par, regular attestation) compare to home-country regulation? Stablecoin Sandbox participation?",
           "For China market access: Do GBA schemes (Wealth Management Connect RMB 3M, Bond/Stock Connect) align with strategy? Cross-border regulatory coordination understood? Technology infrastructure adequate?",
         ],
         takeaways: [
-          "London-Hong Kong Rivalry: GFCI one-point gap (#2 vs #3)—HKMA regulatory standards directly impact London-based institutions' Asia-Pacific operations",
-          "Continuous Monitoring Non-Negotiable: HK$27M+ 2024 penalties for multi-year gaps (2012-2022) demonstrate zero-tolerance. Expect escalating enforcement when deficiencies span 3+ years",
+          "London-Hong Kong Rivalry: GFCI 40 ranks them #2 and #3—HKMA regulatory standards directly impact London-based institutions' Asia-Pacific operations",
+          "Continuous Monitoring Non-Negotiable: HK$27M+ 2024 penalties for multi-year gaps (2012-2022) show the cost of long-running weaknesses",
           "Operational Resilience & Stablecoin Leadership: SPM OR-2 (May 2026) aligns with UK/EU; stablecoin licensing (August 2025) runs parallel to UK/EU—Asia-Pacific regulatory template",
-          "GBA China Gateway: Wealth Management Connect (RMB 3M), Bond/Stock Connect create structured China access for UK/EU institutions. Hong Kong 'super connector' to 127M people, RMB 14.5T GDP",
+          "GBA China Gateway: Wealth Management Connect (RMB 3M), Bond/Stock Connect create structured China access for UK/EU institutions. Hong Kong 'super connector' to about 87M people, GDP over US$2 trillion",
         ],
         faqs: [
           {
             question:
               "Why monitor HKMA if my firm doesn't have Hong Kong operations?",
             answer:
-              "HKMA's enforcement patterns and regulatory innovations inform global financial center supervision despite direct jurisdiction limited to Hong Kong. Reasons to monitor: (1) **London-Hong Kong Competition:** GFCI rankings separate Hong Kong (#3) from London (#2) by one point—regulatory standards in both centers directly comparable for institutions competing for Asian mandates. HKMA enforcement on continuous monitoring, operational resilience, cyber risk influence London-based banks' Asia-Pacific strategies; (2) **Greater Bay Area Gateway:** GBA connectivity schemes (Wealth Management Connect, Bond Connect, Stock Connect, mutual recognition of funds) provide structured China market access—UK/EU wealth managers, asset managers, insurance companies require HKMA approval for China expansion via Hong Kong; (3) **Regulatory Innovation Leadership:** HKMA pioneered virtual banking (8 licensed), stablecoin licensing (August 2025), AI governance frameworks that UK/EU regulators study for own frameworks. FCA, ECB, MAS analyze HKMA's digital banking supervision, stablecoin reserve asset requirements, GenAI governance principles when designing home-country rules; (4) **RMB Internationalization:** Hong Kong is world's largest offshore RMB clearing center—RMB 175T ($24.7T) processed via Cross-border Interbank Payment System (43% increase). UK/EU firms managing RMB exposure, China trade financing, offshore RMB bond issuance require understanding of Hong Kong's RMB clearing infrastructure under HKMA oversight; (5) **AML/CFT Benchmarking:** HKMA's continuous monitoring enforcement (HK$27M+ 2024 penalties, multi-year monitoring gap intolerance) establishes Asia-Pacific AML/CFT standards. UK/EU banks with Asian operations benchmark against HKMA expectations—inadequate continuous monitoring triggering enforcement in Hong Kong signals similar risk elsewhere.",
+              "HKMA's enforcement patterns and regulatory innovations inform global financial center supervision despite direct jurisdiction limited to Hong Kong. Reasons to monitor: (1) **London-Hong Kong Competition:** GFCI 40 ranks London second and Hong Kong third—regulatory standards in both centers directly comparable for institutions competing for Asian mandates. HKMA enforcement on continuous monitoring, operational resilience, cyber risk influence London-based banks' Asia-Pacific strategies; (2) **Greater Bay Area Gateway:** GBA connectivity schemes (Wealth Management Connect, Bond Connect, Stock Connect, mutual recognition of funds) provide structured China market access—UK/EU wealth managers, asset managers and insurers need to check which Hong Kong regulator's requirements apply; (3) **Regulatory Innovation Leadership:** The HKMA supervises 8 virtual banks, runs a stablecoin licensing regime (from August 2025) and has issued AI guidance, all useful comparisons for home-country work; (4) **RMB Internationalization:** Hong Kong is the world's largest offshore RMB centre. UK/EU firms managing RMB exposure, China trade financing, offshore RMB bond issuance require understanding of Hong Kong's RMB clearing infrastructure under HKMA oversight; (5) **AML/CFT Benchmarking:** HKMA's continuous monitoring enforcement (HK$27M+ 2024 penalties, multi-year monitoring gap intolerance) establishes Asia-Pacific AML/CFT standards. UK/EU banks with Asian operations benchmark against HKMA expectations—inadequate continuous monitoring triggering enforcement in Hong Kong signals similar risk elsewhere.",
           },
           {
             question: "How does HKMA compare to Singapore MAS and UK FCA?",
             answer:
-              "**HKMA vs MAS:** Both integrate central banking with financial supervision (HKMA: 176 institutions, HK$24T assets; MAS: broader scope with insurance/securities, S$6T AUM). Both pioneered virtual banking (HKMA: 8 licensed, MAS: 5 digital banks) and stablecoin regulation (HKMA: August 2025, MAS: Payment Services Act). HKMA emphasizes Greater Bay Area integration (Wealth Management Connect, Bond Connect); MAS focuses on ASEAN. Both enforce aggressively on AML/CFT (HKMA: HK$27M+ 2024). **HKMA vs FCA:** HKMA integrates prudential + conduct supervision; FCA separates (FCA conduct, PRA prudential). HKMA focuses on banking; FCA covers broader financial services. Both prioritize operational resilience (HKMA: SPM OR-2 May 2026, FCA: PS21/3). GFCI rankings: Hong Kong #3, Singapore #6, London #2.",
+              "**HKMA vs MAS:** Both integrate central banking with financial supervision (HKMA: 176 institutions, HK$30.6T assets at end-2025; MAS: broader scope with insurance/securities, Singapore AUM S$6.7T in 2025). Both have licensed digital banks (HKMA: 8) and stablecoin regulation (HKMA: August 2025, MAS: Payment Services Act). HKMA emphasizes Greater Bay Area integration (Wealth Management Connect, Bond Connect); MAS focuses on ASEAN. Both enforce aggressively on AML/CFT (HKMA: HK$27M+ 2024). **HKMA vs FCA:** HKMA integrates prudential + conduct supervision; FCA separates (FCA conduct, PRA prudential). HKMA focuses on banking; FCA covers broader financial services. Both prioritize operational resilience (HKMA: SPM OR-2 May 2026, FCA: PS21/3). GFCI 40 rankings: London #2, Hong Kong #3, Singapore #4.",
           },
           {
             question:
               "What's the best way to access HKMA enforcement and regulatory guidance?",
             answer:
-              "**Primary channels:** (1) **HKMA Press Releases—Enforcement** (hkma.gov.hk/eng/news-and-media/press-releases/enforcement/): Chronological enforcement actions with penalty details, violation descriptions, legal basis. Best for case-by-case monitoring. (2) **Supervisory Policy Manual (SPM)**: Comprehensive guidance on capital adequacy, AML/CFT, operational resilience (OR series), cyber risk. SPM OR-2 deadline: May 31, 2026. (3) **HKMA Annual Report**: Banking statistics (176 institutions, HK$24T assets), enforcement totals (2024: HK$27M+), strategic priorities. Best for annual planning. (4) **Circulars & Guidelines**: AI governance (August 2024), stablecoin licensing, virtual banking reviews. **Effective monitoring:** Quarterly enforcement reviews + biannual SPM updates + annual report + circular subscription.",
+              "**Primary channels:** (1) **HKMA Press Releases—Enforcement** (hkma.gov.hk/eng/news-and-media/press-releases/enforcement/): Chronological enforcement actions with penalty details, violation descriptions, legal basis. Best for case-by-case monitoring. (2) **Supervisory Policy Manual (SPM)**: Comprehensive guidance on capital adequacy, AML/CFT, operational resilience (OR series), cyber risk. SPM OR-2 deadline: May 31, 2026. (3) **HKMA Annual Report**: Banking statistics (176 institutions, HK$30.6T assets at end-2025), enforcement totals (2024: HK$27M+), strategic priorities. Best for annual planning. (4) **Circulars & Guidelines**: AI governance (August 2024), stablecoin licensing, virtual banking reviews. **Effective monitoring:** Quarterly enforcement reviews + biannual SPM updates + annual report + circular subscription.",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -1433,29 +1433,29 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Japanese securities enforcement intelligence",
         introduction:
-          "The Securities and Exchange Surveillance Commission (SESC) operates as Japan's specialized securities watchdog within the Financial Services Agency (FSA), investigating market misconduct across Asia Pacific's largest exchange by market capitalization (¥996.3 trillion as of December 2024, approximately $7 trillion USD). Unlike integrated regulators with direct penalty powers, SESC investigates violations and recommends enforcement actions to the FSA Commissioner, who conducts administrative trials and issues final orders. This unique two-stage architecture—SESC investigates, FSA punishes—creates transparency through published recommendations while maintaining investigative independence. For firms with Tokyo market exposure, SESC enforcement patterns reveal supervisory priorities: insider trading dominates (77% of 2024 cases), particularly M&A-related violations involving tender offers and corporate transactions. In September 2025 the FSA announced a move to bring crypto-assets into insider trading regulation.",
+          "The Securities and Exchange Surveillance Commission (SESC) operates as Japan's specialized securities watchdog within the Financial Services Agency (FSA), investigating misconduct in Japan's securities markets. Unlike integrated regulators with direct penalty powers, SESC investigates violations and recommends enforcement actions to the FSA Commissioner, who conducts administrative trials and issues final orders. This unique two-stage architecture—SESC investigates, FSA punishes—creates transparency through published recommendations while maintaining investigative independence. For firms with Tokyo market exposure, SESC enforcement patterns reveal supervisory priorities: insider trading dominates (12 of 14 market misconduct penalty recommendations in FY2024), particularly M&A-related violations involving tender offers and corporate transactions. In July 2026 Japan enacted a ban on insider trading in crypto-assets.",
         executiveSummary: [
-          "**Insider Trading Enforcement Dominance:** 10 of 13 enforcement actions in 2024 (77%) involved insider trading violations, with three of seven criminal cases targeting tender offer-related misconduct—signals aggressive prosecution of M&A information flows and zero tolerance for trading on material non-public information during corporate transactions",
+          "**Insider Trading Enforcement Dominance:** 12 of 14 market misconduct penalty recommendations in FY2024 concerned insider trading, and three of seven criminal cases concerned tender offers—signals aggressive prosecution of M&A information flows and zero tolerance for trading on material non-public information during corporate transactions",
           "**Two-Stage Enforcement Model:** SESC investigates and recommends, FSA decides and punishes—SESC has no direct penalty authority but possesses criminal investigation powers (court-authorized search and seizure under FIEA Article 211), with recommendations publicly disclosed before FSA administrative trials commence",
-          "**Crypto Insider Trading (2025):** A September 2025 FSA announcement set out a move to bring crypto-assets under the Financial Instruments and Exchange Act, covering insider trading, tipping and front-running in digital asset markets, following DMM Bitcoin ¥48 billion ($305M) hack and exchange security failures",
+          "**Crypto Insider Trading (2026):** An amendment enacted on 15 July 2026 and promulgated on 23 July (Act No. 64) brings crypto-assets under the Financial Instruments and Exchange Act, including a ban on insider trading",
         ],
         sections: [
           {
-            heading: "Why SESC Matters & 2024 Enforcement Priorities",
+            heading: "Why SESC Matters & Recent Enforcement",
             intro:
-              "¥996.3T market cap (world's 4th-largest, Asia Pacific's largest exchange), IOSCO cross-border cooperation (130+ authorities), and its crypto regulation plans make SESC relevant beyond Tokyo-listed firms.",
+              "IOSCO cross-border cooperation (130+ authorities) and Japan's new crypto rules make SESC relevant beyond Tokyo-listed firms.",
             paragraphs: [
-              "**Insider Trading Dominance & M&A Focus:** 77% of 2024 actions involved insider trading, with 3 of 7 criminal cases targeting tender offer violations. December 2024 criminal charges against FSA official and Tokyo Stock Exchange employee signal zero tolerance extends to regulatory insiders. 2023 extraterritorial cases (ZOZO stock, Pacific Metals—individuals abroad trading on Japanese material non-public information) demonstrate IOSCO information-sharing frameworks enable cross-border investigations. Firms acquiring Japanese targets or partnering with Japanese companies need robust information barriers—SESC prosecutes tippees and secondary recipients aggressively.",
-              "**Crypto Insider Trading:** A September 2025 FSA announcement set out a move to bring crypto-assets under the Financial Instruments and Exchange Act, so that SESC could investigate token listings, protocol governance and exchange employee trading where an information advantage exists.",
+              "**Insider Trading Dominance & M&A Focus:** 12 of 14 market misconduct penalty recommendations in FY2024 concerned insider trading, with 3 of 7 criminal cases concerning tender offers. December 2024 criminal charges against FSA official and Tokyo Stock Exchange employee signal zero tolerance extends to regulatory insiders. 2023 cases against individuals living in China (insider trading in ZOZO stock; manipulation involving Pacific Metals CFDs) show the SESC pursuing cross-border conduct with help from foreign regulators. Firms acquiring Japanese targets or partnering with Japanese companies need robust information barriers—SESC pursues those who receive inside information directly from insiders, as well as insiders.",
+              "**Crypto Insider Trading:** The July 2026 amendment (Act No. 64) adds insider trading rules for crypto-assets to the Financial Instruments and Exchange Act. Check the commencement date and scope before relying on them.",
               "**Two-Stage Enforcement Model:** SESC investigates and recommends, FSA decides and punishes—no direct penalty authority but possesses criminal investigation powers (court-authorized search/seizure under FIEA Article 211). Recommendations publicly disclosed before FSA administrative trials commence, creating transparency. Fixed income oversight: September 2024 Nomura ¥21.76M JGB futures manipulation penalty demonstrates multi-asset market conduct scrutiny.",
             ],
           },
           {
             heading: "Monitoring & Compliance Integration",
             bullets: [
-              "**Quarterly Review:** Monitor SESC English press releases (www.fsa.go.jp/sesc/english/aboutsesc/actions.html) for recommendations, criminal referrals. February annual report (covers prior fiscal year April-March) provides comprehensive statistics. Note: Not all press releases translated—English coverage subset of total enforcement.",
-              "**M&A Compliance Lessons:** Tippee liability extends to secondary recipients; SESC prosecutes small trading profits when material non-public information identified; FSA/TSE employees subject to same standards (insider status no defense). Use SESC tender offer cases to validate information barriers, disclosure timing, blackout periods for Japan transactions.",
-              "**Crypto Regime Preparation:** Japan's 2025 FIEA proposal would bring digital assets under SESC insider trading enforcement. Watch for guidance on: material non-public information in decentralized protocols, 'insider' definition (developers, exchange employees, token foundations), cross-border crypto trading jurisdiction.",
+              "**Quarterly Review:** Monitor SESC English press releases (www.fsa.go.jp/sesc/english/news/reco.html) for recommendations and criminal complaints. The annual report (usually around June, covering April to March) provides statistics. Note: Not all press releases translated—English coverage subset of total enforcement.",
+              "**M&A Compliance Lessons:** Liability reaches people who receive inside information directly from insiders; SESC prosecutes small trading profits when material non-public information identified; FSA/TSE employees subject to same standards (insider status no defense). Use SESC tender offer cases to validate information barriers, disclosure timing, blackout periods for Japan transactions.",
+              "**Crypto Regime Preparation:** Japan's July 2026 FIEA amendment adds insider trading rules for crypto-assets. Watch for the commencement date and guidance on what counts as material information and who is an insider.",
               "**IOSCO Cross-Border Cooperation:** SESC participates in multilateral frameworks with 130+ authorities—can share information with FCA, SEC, MAS for coordinated investigations. Extraterritorial reach demonstrated in 2023 cases against non-residents.",
             ],
           },
@@ -1465,22 +1465,22 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             title:
               "M&A Insider Trading Crackdown & Regulatory Insider Prosecutions",
             detail:
-              "3 of 7 criminal cases in FY2024 involved tender offer violations—corporate officers, negotiating parties, tippees prosecuted. December 2024 criminal charges against FSA official and Tokyo Stock Exchange employee demonstrate zero tolerance extends to regulatory insiders. Pattern: SESC aggressively investigates information flows during Japanese corporate transactions, particularly tender offers. Compliance implication: Enhanced information barriers, trading restrictions required for Japan-related M&A. 2023 extraterritorial cases (ZOZO, Pacific Metals) show IOSCO cooperation enables cross-border investigations.",
+              "3 of 7 criminal cases in FY2024 involved tender offer violations—the cases involved an FSA official, a Tokyo Stock Exchange employee and a relative, and a trust bank employee. December 2024 criminal charges against FSA official and Tokyo Stock Exchange employee demonstrate zero tolerance extends to regulatory insiders. Pattern: SESC aggressively investigates information flows during Japanese corporate transactions, particularly tender offers. Compliance implication: Enhanced information barriers, trading restrictions required for Japan-related M&A. 2023 cases involving individuals in China (ZOZO, Pacific Metals) show cooperation with foreign regulators in cross-border investigations.",
           },
           {
-            title: "Crypto Insider Trading Regime (2025)",
+            title: "Crypto Insider Trading Regime (2026)",
             detail:
-              "A September 2025 FSA announcement set out a move to bring crypto under the Financial Instruments and Exchange Act, covering insider trading, tipping and front-running in digital assets. It followed the DMM Bitcoin ¥48B ($305M) hack (May 2024) and concerns about exchange employee trading. Watch for guidance on decentralized protocol governance, token listing material information and cross-border crypto trading jurisdiction.",
+              "An amendment enacted on 15 July 2026 (Act No. 64) brings crypto-assets under the Financial Instruments and Exchange Act, including a ban on insider trading. Watch for the commencement date and supporting rules.",
           },
         ],
         boardQuestions: [
           "Japan M&A transactions: Adequate information barriers, trading restrictions, tippee liability controls (SESC prosecuted 3 of 7 FY2024 criminal cases for tender offer violations)?",
           "Understand SESC two-stage model (investigates/recommends → FSA decides/punishes) and criminal investigation powers (court-authorized search/seizure)?",
-          "Crypto trading with Japan nexus: Prepared for SESC digital asset insider trading enforcement (2025 FIEA proposal)—token listings, protocol governance, exchange operations?",
+          "Crypto trading with Japan nexus: Prepared for SESC digital asset insider trading enforcement (July 2026 amendment)—token listings, exchange operations?",
         ],
         takeaways: [
-          "M&A insider trading focus—77% of 2024 actions, 3 of 7 criminal cases tender offer violations; benchmark information barriers for Japan transactions",
-          "Crypto regulation—a September 2025 announcement set out plans to bring digital assets under insider trading rules; watch for implementation",
+          "M&A insider trading focus—12 of 14 FY2024 market misconduct penalty recommendations were insider trading, and 3 of 7 criminal cases concerned tender offers; benchmark information barriers for Japan transactions",
+          "Crypto regulation—a July 2026 amendment brings crypto-assets under insider trading rules; watch for commencement",
           "Two-stage transparency—SESC recommendations public before FSA trials, enabling advance tracking of enforcement initiated vs final penalties",
         ],
         faqs: [
@@ -1493,13 +1493,13 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             question: "Why monitor SESC without Tokyo Stock Exchange listings?",
             answer:
-              "Three cross-border exposures: (1) **M&A Transactions**: Acquiring Japanese targets or partnering with Japanese companies requires information barriers aligned with SESC tender offer enforcement (3 of 7 FY2024 criminal cases). (2) **IOSCO Cooperation**: SESC shares information with 130+ authorities including FCA, SEC, MAS—2023 extraterritorial cases (individuals abroad trading Japanese stocks) demonstrate coordinated cross-border investigations. (3) **Crypto Regulation**: the September 2025 announcement on insider trading rules for digital assets is relevant to crypto firms with a Japan nexus.",
+              "Three cross-border exposures: (1) **M&A Transactions**: Acquiring Japanese targets or partnering with Japanese companies requires information barriers aligned with SESC tender offer enforcement (3 of 7 FY2024 criminal cases). (2) **IOSCO Cooperation**: SESC shares information with 130+ authorities including FCA, SEC, MAS—2023 cases (individuals abroad trading Japanese stocks and CFDs) show cross-border cooperation. (3) **Crypto Regulation**: the July 2026 amendment adding insider trading rules for crypto-assets is relevant to crypto firms with a Japan nexus.",
           },
         ],
         sourceLinks: [
           {
             label: "SESC Enforcement Actions (English)",
-            url: "https://www.fsa.go.jp/sesc/english/aboutsesc/actions.html",
+            url: "https://www.fsa.go.jp/sesc/english/news/reco.html",
             description:
               "Official SESC administrative actions and criminal investigation archive—primary source for recommendations and charges filed (note: subset of total enforcement, not all press releases translated to English)",
           },
@@ -1507,7 +1507,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             label: "SESC Annual Reports",
             url: "https://www.fsa.go.jp/sesc/english/reports/reports.html",
             description:
-              "Comprehensive annual statistics and thematic analysis published each February covering prior fiscal year (April-March)—includes aggregate enforcement data, strategic priorities, emerging trends not visible in individual press releases",
+              "Comprehensive annual statistics and thematic analysis, usually published around June, covering the prior fiscal year (April-March)—includes aggregate enforcement data, strategic priorities, emerging trends not visible in individual press releases",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -1520,67 +1520,67 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Taiwan integrated financial supervision intelligence",
         introduction:
-          "Taiwan's Financial Supervisory Commission (FSC) operates as an integrated regulator overseeing banking, securities, insurance, and futures markets through specialized bureaus. Established in 2004, the FSC supervises approximately 2,400 financial entities with enforcement activity reflecting strategic refinement rather than volume escalation—2024 penalties (Jan-Aug) totaled NT$129.02 million, down from NT$254 million in 2023 despite intensified regulatory guidance on climate risk and digital assets. The FSC accelerated virtual asset service provider (VASP) registration requirements to November 30, 2024 (two months ahead of schedule), with criminal penalties up to NT$5 million for non-compliance, positioning Taiwan as Asia Pacific's fintech innovation leader with over 1,000 fintech providers. Mandatory ESG reporting for all listed companies was scheduled to begin in 2025, with TCFD-aligned climate disclosure frameworks requiring annual GHG emissions data—making Taiwan's sustainability reporting scope broader than most regional peers.",
+          "Taiwan's Financial Supervisory Commission (FSC) is an integrated regulator of banking, securities, futures and insurance, working through four bureaus. In March 2025 the FSC fined Bank of Taiwan NT$22 million over off-site account opening, deposit and remittance transactions, ongoing customer due diligence, account monitoring and the handling of unusual staff behaviour. Offering virtual asset services without anti-money laundering registration has been a criminal offence since 30 November 2024. The Virtual Asset Services Act, promulgated in July 2026, will replace registration with FSC licensing. Its commencement date is to be set by the Executive Yuan. All TWSE-listed companies have had to file sustainability reports since 2025.",
         executiveSummary: [
-          "**Integrated Supervision Model:** FSC oversees banking (23 institutions), securities (1,900+ entities), insurance (50 companies), and futures through four specialized bureaus—Banking Bureau, Securities and Futures Bureau, Insurance Bureau, Financial Examination Bureau—creating consolidated regulatory view across Taiwan's financial sector",
-          "**Digital Asset Enforcement Acceleration:** VASP registration deadline moved from January 1, 2025 to November 30, 2024 with criminal sanctions; July 2024 Money Laundering Control Act amendments mandate offshore operators establish local presence, require enhanced cross-border due diligence—Bank of Taiwan fined NT$22 million for AML deficiencies (largest 2024 penalty)",
-          "**Climate Risk & ESG Mandates:** All listed companies must file ESG reports with GHG emissions data from 2025; banks and insurers disclose TCFD-aligned climate financial risks from June 2023 under 'comply or explain' framework; Fourth Green Finance Action Plan (October 2024) focuses on transition finance and net-zero funding",
+          "**Integrated Supervision Model:** The FSC oversees banking, securities, futures and insurance through four bureaus: Banking, Securities and Futures, Insurance, and Financial Examination",
+          "**Virtual Assets:** July 2024 amendments to the Money Laundering Control Act require virtual asset service providers to register before operating, and overseas providers to set up a Taiwan company or branch. In force from 30 November 2024. The Virtual Asset Services Act, promulgated in July 2026, will replace registration with FSC licensing. Its commencement date is to be set by the Executive Yuan",
+          "**Sustainability Reporting:** All TWSE-listed companies must file sustainability reports from 2025, by 31 August each year. Greenhouse gas inventory disclosure is phased in under the FSC roadmap, reaching all listed companies by 2027. The FSC published its Green and Transition Finance Action Plan in October 2024",
         ],
         sections: [
           {
             heading: "Why FSC Taiwan Matters & 2024-2025 Priorities",
             intro:
-              "VASP regulation leadership (local presence mandate, criminal sanctions), comprehensive climate disclosure (all listed companies 2025), and IOSCO cooperation make FSC relevant beyond Taiwan as Asia Pacific regulatory innovation preview.",
+              "Virtual asset licensing, sustainability reporting and IOSCO cooperation make the FSC relevant beyond Taiwan.",
             paragraphs: [
-              "**VASP Registration & Criminal Enforcement:** Accelerated deadline November 30, 2024 (vs January 2025). July 2024 MLCA amendments: offshore VASPs must establish Taiwan local presence or cease operations. Criminal penalties NT$5M + imprisonment for unregistered activity. Zero tolerance vs UK's phased FCA authorization. Creates jurisdictional precedent for crypto AML enforcement—relevant as UK, Singapore, Hong Kong refine perimeters. UK firms with crypto trading/custody/exchange services + Taiwan nexus must verify offshore VASP registration.",
-              "**Climate Disclosure Comprehensive Scope & Bank of Taiwan AML:** ALL listed companies (not just financial institutions) must file ESG reports with GHG emissions from 2025 (August 31 deadline). TCFD-aligned with 'comply or explain' flexibility vs UK's mandatory regime. Exceeds regional peers: Hong Kong >HK$500M cap, Singapore Phase 2 non-listed, Taiwan entire listed market. NT$22M Bank of Taiwan AML penalty (largest 2024): inadequate joint defense system alert response (7 alerts 2023-2024, only examined 2), weak customer due diligence, employee conduct lapses. State-linked institution enforcement enhances IOSCO cross-border credibility.",
-              "**Integrated Supervision & Enforcement Trends:** 2,400+ entities across banking (23 institutions), securities (1,900+), insurance (50), futures. 2024 Jan-Aug penalties NT$129.02M (down from NT$254M 2023)—signals preventive supervision shift vs escalating enforcement. IOSCO APRC member enabling information sharing with 130+ authorities.",
+              "**Virtual Asset Registration and Licensing:** Since 30 November 2024, providing virtual asset services without registration can bring up to two years' imprisonment, a fine of up to NT$5 million, or both, and a company can be fined up to ten times that amount. Overseas providers must set up a Taiwan company or branch and register. The Virtual Asset Services Act, promulgated in July 2026, will replace registration with FSC licensing. Its commencement date is to be set by the Executive Yuan. Providers already registered must apply for a licence within 12 months of commencement and obtain it within 21 months, with one possible three-month extension. Firms offering crypto services to Taiwan customers should check their position now.",
+              "**Sustainability Reporting and Bank of Taiwan:** All TWSE-listed companies file sustainability reports by 31 August, with greenhouse gas disclosure phased in to 2027. In March 2025 the FSC fined Bank of Taiwan NT$22 million over off-site account opening, deposit and remittance transactions, ongoing customer due diligence, account monitoring and the handling of unusual staff behaviour. According to the FSC, staff at two branches had improper fund dealings with customers between April 2021 and July 2024, and alerts on related accounts were not substantively checked because the account holder was a colleague.",
+              "**Integrated Supervision:** The FSC's four bureaus cover banking, securities and futures, insurance and financial examination. The FSC is a signatory to the IOSCO MMoU on cooperation and information exchange.",
             ],
           },
           {
             heading: "Monitoring & Compliance Integration",
             bullets: [
-              "**Quarterly Review:** www.fsc.gov.tw/en for press releases across Banking, Securities/Futures, Insurance Bureaus. January-February: annual statistics (penalties, violations). October: Green Finance Action Plan updates. Q4: regulatory plans. English covers major penalties; Mandarin granular detail. Banking Bureau: www.banking.gov.tw/en",
-              "**VASP Compliance (November 2024 Deadline):** Criminal penalties for unregistered operations. UK firms with Taiwan crypto services: verify offshore registration, local presence requirements. MaiCoin, BitoPro enforcement demonstrates willingness to sanction.",
-              "**ESG Reporting (2025 Effective):** All listed companies + Taiwan subsidiaries: August 31 GHG emissions deadline. 'Comply or explain' allows phased quality improvement. Use Taiwan implementation for UK TCFD scope 3 emissions strategies.",
-              "**AML Benchmarking:** Bank of Taiwan NT$22M demonstrates joint defense system alert response scrutiny, employee conduct oversight. Cross-institutional alert tracking, customer due diligence, conduct monitoring signal priorities.",
+              "**Quarterly Review:** Check FSC press releases and penalty notices from the Banking, Securities and Futures, and Insurance bureaus. The Chinese pages carry more detail than the English site.",
+              "**Virtual Asset Compliance:** Confirm that any group entity serving Taiwan customers is registered, and prepare a licence application under the Virtual Asset Services Act. Track the commencement date.",
+              "**Sustainability Reporting:** TWSE-listed companies, including listed Taiwan subsidiaries, file sustainability reports by 31 August. Check the phase of the greenhouse gas roadmap that applies to each company.",
+              "**AML Benchmarking:** The Bank of Taiwan case shows the need to test alerts substantively, including where a colleague is involved, and to have head office review suspicious transaction judgements.",
             ],
           },
         ],
         signals: [
           {
             title:
-              "VASP Local Presence & Criminal Penalties (Nov 30, 2024 Deadline)",
+              "Virtual Assets: Registration Now, Licensing Next",
             detail:
-              "FSC accelerated VASP registration to November 30, 2024 (from January 2025). July 2024 MLCA amendments: offshore operators must establish Taiwan local presence or cease operations. Criminal penalties NT$5M + imprisonment for unregistered activity. Hard jurisdictional enforcement vs voluntary registration (UK FCA phased authorization). MaiCoin, BitoPro enforcement demonstrates willingness to sanction non-compliant exchanges.",
+              "Since 30 November 2024, virtual asset service providers must be registered, and overseas providers need a Taiwan company or branch. Unregistered operation is a criminal offence. The Virtual Asset Services Act, promulgated in July 2026, moves the sector to FSC licensing once it takes effect. Registered providers then have 12 months to apply and 21 months to obtain a licence.",
           },
           {
-            title: "Bank of Taiwan NT$22M AML—State Institution Enforcement",
+            title: "Bank of Taiwan NT$22M Fine (March 2025)",
             detail:
-              "FSC's largest 2024 banking penalty: Bank of Taiwan AML deficiencies—failure to investigate joint defense system alerts (corporate account triggered 7 alerts 2023-2024, only examined 2), inadequate customer due diligence, out-of-branch account opening violations, employee conduct oversight lapses. Major state-linked institution enforcement demonstrates FSC credibility—political considerations won't shield systemically important firms. Signals enhanced scrutiny: cross-institutional alert response systems, employee trading/conduct monitoring. IOSCO cooperation credibility enhanced for cross-border AML investigations.",
+              "In March 2025 the FSC fined Bank of Taiwan NT$22 million over off-site account opening, deposit and remittance transactions, ongoing customer due diligence, account monitoring and the handling of unusual staff behaviour. Staff at the Songshan and Renai branches had improper fund dealings with customers between April 2021 and July 2024. Related accounts had triggered anti-money laundering alerts, which branch staff and managers did not substantively check because the account holder was a colleague. The FSC required head office to take over the review of suspected money laundering transactions.",
           },
         ],
         boardQuestions: [
-          "Taiwan operations/clients/payments: Subject to July 2024 enhanced AML due diligence—particularly virtual assets with November 30, 2024 VASP registration obligations?",
-          "Crypto trading/custody/exchange with Taiwan nexus: Verified FSC VASP registration + local presence compliance to avoid criminal penalties (NT$5M, imprisonment)?",
-          "Taiwan-listed securities/subsidiaries: Prepared for mandatory ESG reporting 2025 (August 31 GHG emissions deadline, TCFD-aligned)?",
+          "Taiwan operations, clients or payments: do our alert reviews work when the account holder is a member of staff, and do we meet Taiwan's virtual asset registration rules?",
+          "Crypto services with a Taiwan link: are we registered with a Taiwan company or branch, and ready to apply for a licence under the 2026 Act?",
+          "Taiwan-listed subsidiaries: are sustainability reports filed by 31 August, and is greenhouse gas work on the right phase of the roadmap?",
         ],
         takeaways: [
-          "VASP precedent—November 2024 deadline + criminal sanctions + local presence mandates sets Asia Pacific crypto enforcement standard; likely influences FCA, MAS, HKMA",
-          "Comprehensive ESG scope—ALL listed companies (not just financial institutions) 2025 exceeds regional peers; 'comply or explain' offers phased implementation template",
-          "State institution enforcement—NT$22M Bank of Taiwan demonstrates FSC won't shield systemically important firms; enhances IOSCO cross-border credibility",
+          "Virtual assets: registration has been compulsory since 30 November 2024, and the Virtual Asset Services Act of July 2026 will require licences",
+          "All TWSE-listed companies file sustainability reports from 2025, with greenhouse gas disclosure phased in",
+          "The March 2025 NT$22M Bank of Taiwan fine shows that state ownership does not remove enforcement risk",
         ],
         faqs: [
           {
             question: "Why monitor Taiwan's FSC without major Taiwan exposure?",
             answer:
-              "Three cross-border exposures: (1) **VASP Jurisdiction**: November 2024 deadline + criminal penalties + local presence applies to ANY offshore crypto operator serving Taiwan customers—UK firms with Asia Pacific crypto services must verify registration. (2) **IOSCO Cooperation**: FSC participates in multilateral MoU with 130+ authorities; information can be shared across borders in market abuse cases. (3) **Regulatory Preview**: Taiwan's compressed VASP timeline, full-market ESG reporting show rapid implementation of frameworks other jurisdictions have debated.",
+              "Three reasons: (1) **Virtual assets**: overseas providers need a Taiwan company or branch and registration, and licensing follows under the 2026 Act. (2) **IOSCO cooperation**: the FSC is a signatory to the IOSCO MMoU, so information can be shared across borders in securities cases. (3) **Sustainability reporting**: all TWSE-listed companies file reports, which matters to investors and groups with listed Taiwan entities.",
           },
           {
             question:
-              "How do Taiwan's and UK's climate disclosure frameworks differ?",
+              "What sustainability reporting does Taiwan require from listed companies?",
             answer:
-              "Taiwan: TCFD-aligned for ALL listed companies (2025) with 'comply or explain'—phased quality improvement vs UK's binary mandatory compliance. Key differences: (1) **Scope**: Taiwan ALL listed companies; UK premium-listed commercial, banks, insurers. (2) **Enforcement**: Taiwan progressive strengthening; UK full compliance day one. (3) **GHG**: Taiwan annual emissions (August 31); UK emissions under existing frameworks, no specific TCFD deadline. Taiwan offers pragmatic template for ambitious scope without prohibitive burden—watch FSC enforcement for lessons from the phased rollout.",
+              "All TWSE-listed companies must file a sustainability report from 2025, by 31 August each year. Greenhouse gas inventory disclosure is phased in under the FSC roadmap, reaching all listed companies by 2027, with assurance following later. Check the TWSE rules for the content and assurance requirements that apply to a company's industry and size.",
           },
         ],
         sourceLinks: [
@@ -1594,43 +1594,43 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             label: "Banking Bureau Enforcement Archive",
             url: "https://www.banking.gov.tw/en/",
             description:
-              "Specialized bureau for banking sector enforcement including NT$22M Bank of Taiwan AML penalty; quarterly supervisory highlights; Basel III implementation updates",
+              "Banking Bureau pages with banking sector notices and rules",
           },
         ],
         crossLinks: buildCrossLinks(
           "TWFSC",
           "Financial Supervisory Commission",
-          "Compare FSC's VASP local presence mandate, comprehensive ESG reporting scope, and integrated supervision model with the UK baseline.",
+          "Compare FSC's virtual asset rules, sustainability reporting and integrated supervision model with the UK baseline.",
         ),
       };
     case "CVM":
       return {
         eyebrow: "Brazil securities market enforcement intelligence",
         introduction:
-          "Brazil's Comissão de Valores Mobiliários (CVM) operates as the country's autonomous securities regulator, supervising Latin America's largest capital market with investigative and sanctioning powers spanning stock exchanges, public companies, investment funds, and financial intermediaries. In 2025, CVM opened 448 investigations (4% increase from 2024) with 828 ongoing enforcement processes, issuing 48 sanctions totaling R$472 million despite lower sanction volume—reflecting higher-value enforcement targeting major corporate fraud. The October 2024 Americanas scandal enforcement (R$340,000 fine, eight former executives accused of insider trading following R$20 billion undisclosed liability revelation) demonstrates CVM's pursuit of senior executives for disclosure failures at systemically important companies. Brazil adopted ISSB sustainability standards in October 2023 with mandatory climate disclosure effective January 1, 2026 for all publicly held companies, positioning CVM as global ESG reporting leader alongside ESMA.",
+          "Brazil's Comissão de Valores Mobiliários (CVM) is the country's securities regulator, with investigative and sanctioning powers over listed companies, investment funds and market intermediaries. In 2025 its board decided 49 sanctioning cases, sanctioning 65 people and acquitting 67, with fines totalling R$511.5 million. On the Americanas scandal, the CVM accused eight former directors and employees of insider trading in October 2024 and fined a former investor relations director R$340,000 for a disclosure failure in December 2024. Sustainability reporting under ISSB-based standards is voluntary: Resolution CVM 244 of May 2026 removed the planned mandatory requirement.",
         executiveSummary: [
-          "**Enforcement Intensity Rising:** 448 investigations opened in 2025 (up 4% YoY), 828 ongoing processes as of September 2025; 48 sanctions issued with R$472 million aggregate fines despite lower volume—signals shift toward high-value cases targeting systemic violations vs. routine breaches",
-          "**Corporate Fraud & Disclosure Focus:** Americanas scandal enforcement (October 2024) accused eight former executives of insider trading following R$20 billion accounting irregularities disclosure; R$340,000 fine against João Guerra for conference call disclosure failures—demonstrates multi-year investigation persistence and willingness to pursue C-suite accountability",
-          "**ISSB Climate Disclosure Leadership (January 2026):** Brazil among first jurisdictions globally embedding ISSB standards in capital markets regulation; Resolution CVM 193 (October 2023) requires mandatory IFRS S1/S2 sustainability reporting from January 1, 2026 for all publicly held companies, investment funds, securitization vehicles—non-compliance exposes firms to CVM enforcement action starting 2026",
+          "**2025 Sanctioning Record:** 49 cases decided, 65 people sanctioned and 67 acquitted, with R$511.5 million in fines against 45 people. In 2024 the figures were 94 cases and about R$1.05 billion. 804 administrative processes with sanctioning potential were open at the end of 2025",
+          "**Corporate Fraud & Disclosure Focus:** In October 2024 the CVM accused eight former Americanas directors and employees of insider trading before the company disclosed accounting inconsistencies estimated at R$20 billion. In December 2024 it fined former investor relations director João Guerra R$340,000 for failing to disclose a material fact promptly, and acquitted former chief executive Sergio Rial",
+          "**Sustainability Reporting Now Voluntary:** Resolution CVM 193 (October 2023) had made ISSB-based reporting mandatory for publicly held companies from 2026. Resolution CVM 244 (29 May 2026) removed that requirement. From 1 January 2027 a publicly held company that does not file a sustainability report must explain why in a market announcement",
         ],
         sections: [
           {
             heading: "Why CVM Matters & 2025 Enforcement Priorities",
             intro:
-              "IOSCO Enhanced MMoU cooperation (information sharing with 130+ authorities), ISSB sustainability standard adoption (global ESG precedent), and security token framework (Opinion No. 40/2022) make CVM relevant beyond Brazil.",
+              "IOSCO cooperation, the voluntary ISSB-based reporting regime and the CVM's cryptoasset guidance (Opinion No. 40/2022) make the CVM relevant beyond Brazil.",
             paragraphs: [
-              "**ISSB Climate Disclosure Global First:** Mandatory IFRS S1/S2 from January 2026 (all publicly held companies, funds, securitization vehicles) makes Brazil first major jurisdiction enforcing ISSB standards. CVM Resolutions 217, 218, 219 (October 2024): governance, strategy, climate risks, GHG emissions, targets, third-party assurance required. Non-EU firms face dual reporting: EU CSRD + CVM ISSB (Brazil).",
-              "**Americanas Scandal & Corporate Fraud Enforcement:** 448 investigations 2025 (up 4%), 828 ongoing processes, 48 sanctions totaling R$472M (despite lower volume, shift to high-value). Americanas R$20B undisclosed liabilities: October 2024 insider trading accusations against eight executives including Miguel Gutierrez, December 2024 R$340,000 fine against João Guerra for disclosure failures. Multi-year investigation demonstrates persistence for systemic violations, C-suite accountability. Foreign companies listing B3 or raising capital from Brazilian investors fall under CVM jurisdiction—IOSCO MMoU enables cross-border coordination with FCA, SEC, CSRC.",
-              "**Security Token Jurisdiction:** CVM Opinion No. 40/2022 distinguishes security tokens (CVM oversight, full registration required) from payment/utility tokens. September 2025 public consultation on tokenization frameworks: modernizing crowdfunding for digital assets, FÁCIL regime (SME capital access). May clarify DeFi protocol tokens, governance rights, staking rewards. International crypto firms offering tokens qualifying as securities to Brazilian investors must comply regardless of issuer location.",
+              "**Sustainability Reporting:** Publicly held companies, investment funds and securitisation companies may report under ISSB-based standards. CVM Resolutions 217 and 218 (October 2024) approved the Brazilian standards CBPS 01 (general requirements) and CBPS 02 (climate). Resolution CVM 244 (May 2026) removed the mandatory requirement for publicly held companies. Those that choose to report must do so for at least three consecutive financial years.",
+              "**Americanas Scandal & Corporate Fraud Enforcement:** Americanas disclosed accounting inconsistencies estimated at R$20 billion in January 2023. In October 2024 the CVM accused eight former directors and employees, including former chief executive Miguel Gutierrez, of insider trading. In December 2024 it fined João Guerra R$340,000 for a disclosure failure and acquitted Sergio Rial. Further Americanas inquiries were opened in 2026. Foreign companies that list on B3 or raise capital from Brazilian investors can fall under CVM jurisdiction.",
+              "**Cryptoasset Jurisdiction:** CVM Opinion No. 40/2022 groups tokens into payment, utility and asset-referenced tokens, which can overlap. An asset-referenced token may or may not be a security, depending on the rights it gives. Where a token is a security offered to the public, issuers and the offer are subject to securities rules. In September 2025 the CVM opened a consultation on reforming Resolution 88, which governs crowdfunding.",
             ],
           },
           {
             heading: "Monitoring & Compliance Integration",
             bullets: [
-              "**Quarterly Review:** www.gov.br/cvm/en/news for English press releases. January-February: annual statistics (investigations, sanctions, penalties). December regulatory agenda for upcoming priorities (2025: tokenization consultation, FÁCIL regime, FIPs governance). Major enforcement English; routine Portuguese-only—engage local counsel for granular tracking.",
-              "**ISSB Preparation (January 2026):** Resolutions 217, 218, 219 (October 2024) establish detailed IFRS S1/S2 obligations. Third-party assurance is required.",
-              "**Security Token Monitoring:** September 2025 tokenization consultation—participate to shape perimeter definition. Opinion No. 40/2022: current framework, but consultation may refine DeFi, governance tokens, staking treatment. Global token issuances: assess whether qualify as securities under Brazilian law triggering registration.",
-              "**Cross-Border Coordination:** IOSCO Enhanced MMoU enables information sharing with FCA, SEC. Americanas case demonstrates multi-year corporate fraud pursuit—benchmark disclosure controls, insider trading prevention for material events.",
+              "**Quarterly Review:** Check the CVM's Portuguese news pages and its quarterly sanctioning activity report (Relatório de Atividade Sancionadora), which includes an annual consolidation. Engage local counsel for detailed tracking.",
+              "**Sustainability Reporting Decision:** Decide whether a Brazilian publicly held company will file an ISSB-based report. Those that file need independent assurance, which is reasonable assurance for financial years from 1 January 2026. From 2027 those that do not file must explain why.",
+              "**Cryptoasset Monitoring:** Opinion No. 40/2022 is the CVM's guidance on when a cryptoasset is a security. Assess token offers to Brazilian investors against it and follow the outcome of the Resolution 88 reform.",
+              "**Cross-Border Coordination:** The CVM is a signatory to the IOSCO MMoU, which supports information sharing between securities regulators. Use the Americanas case to test disclosure controls and insider dealing restrictions around material events.",
             ],
           },
         ],
@@ -1639,36 +1639,36 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             title:
               "Americanas R$20B Scandal—Multi-Year Corporate Fraud Pursuit",
             detail:
-              "CVM investigation into R$20B (~$4B USD) undisclosed liabilities at retailer Americanas: October 2024 insider trading accusations against eight executives including Miguel Gutierrez, December 2024 R$340,000 fine against João Guerra for conference call disclosure failures. Scandal triggered 90%+ market collapse, bankruptcy. Multi-year investigation demonstrates persistence for complex accounting fraud. Signals priorities: disclosure accuracy at systemically important companies, insider trading during corporate distress, C-suite accountability for misstatements. Administrative proceedings ongoing—watch for final sanctions 2025-2026.",
+              "Americanas disclosed accounting inconsistencies estimated at R$20 billion in January 2023 and entered judicial reorganisation. In October 2024 the CVM accused eight former directors and employees, including former chief executive Miguel Gutierrez, of insider trading. In December 2024 it fined former investor relations director João Guerra R$340,000 for failing to disclose a material fact promptly after the company's January 2023 conference call. Other Americanas proceedings and inquiries remain open, so check their status before relying on any outcome.",
           },
           {
             title:
-              "ISSB IFRS S1/S2—Mandatory January 2026, First Major Jurisdiction",
+              "ISSB-Based Reporting Now Voluntary",
             detail:
-              "CVM Resolution 193 (October 2023) adopted ISSB IFRS S1 (general sustainability), S2 (climate) with mandatory compliance January 2026 for publicly held companies, investment funds, securitization companies. October 2024 Resolutions 217, 218, 219: governance, strategy, climate risks, GHG emissions, targets, third-party assurance detailed. Non-compliance exposes firms to enforcement—first test of ISSB standards in major jurisdiction.",
+              "CVM Resolution 193 (October 2023) introduced voluntary ISSB-based reporting and planned to make it mandatory for publicly held companies from 2026. Resolution CVM 244 (29 May 2026) removed the mandatory requirement. Companies that do not report must explain their choice from 2027.",
           },
         ],
         boardQuestions: [
-          "B3 listings/Brazilian capital raising: Prepared for mandatory ISSB IFRS S1/S2 (January 2026)—third-party assurance arranged, GHG emissions quantification ready?",
-          "Understand CVM security token jurisdiction (Opinion No. 40/2022)—assessed whether global token issuances qualify as securities under Brazilian law requiring registration?",
-          "Validated disclosure controls, insider trading prevention using Americanas lessons (multi-year corporate fraud pursuit, C-suite accountability)?",
+          "B3 listings or Brazilian capital raising: have we decided whether to report under ISSB-based standards, and can we explain that choice from 2027 if we do not?",
+          "Have we assessed whether any token offered to Brazilian investors is a security under CVM Opinion No. 40/2022?",
+          "Have we tested disclosure controls and insider trading restrictions against the lessons of the Americanas case?",
         ],
         takeaways: [
-          "ISSB global first—Brazil's January 2026 mandatory IFRS S1/S2 provides early implementation lessons",
-          "Security token precedent—Opinion No. 40/2022 distinguishes security vs utility tokens; September 2025 consultation may refine DeFi/governance/staking, influencing LATAM approaches",
-          "IOSCO cross-border coordination—Enhanced MMoU enables information sharing with FCA, SEC; Americanas demonstrates multi-year corporate fraud persistence",
+          "Sustainability reporting under ISSB-based standards is voluntary since Resolution CVM 244 (May 2026), with explanations required from 2027 for companies that do not file",
+          "Cryptoasset guidance: Opinion No. 40/2022 looks at the rights a token gives to decide whether it is a security",
+          "IOSCO cross-border coordination: the CVM is an MMoU signatory",
         ],
         faqs: [
           {
             question: "Why monitor CVM without Brazil operations?",
             answer:
-              "Three cross-border implications: (1) **ISSB Precedent**: Brazil's January 2026 mandatory IFRS S1/S2 makes CVM first major regulator enforcing ISSB standards—implementation lessons applicable to UK, Singapore, Hong Kong considering ISSB frameworks. (2) **IOSCO Cooperation**: CVM Enhanced MMoU enables coordination with 130+ authorities including FCA; cross-border market abuse investigations can trigger parallel UK enforcement. (3) **Emerging Market Benchmark**: Brazil corporate governance, disclosure, insider trading trends preview regional LATAM approaches—CVM provides benchmark for LATAM exposure beyond Brazil.",
+              "Three reasons: (1) **Cooperation**: the CVM is a signatory to the IOSCO MMoU, so it can share information with other securities regulators. (2) **Jurisdiction**: listing in Brazil or raising capital from Brazilian investors can bring a foreign firm within CVM rules. (3) **Disclosure lessons**: the Americanas proceedings show how the CVM examines disclosure and insider trading during a corporate crisis.",
           },
           {
             question:
-              "How do CVM's ISSB and ESMA's CSRD sustainability reporting differ?",
+              "How does Brazil's sustainability reporting differ from the EU's CSRD?",
             answer:
-              "CVM: IFRS S1/S2 (ISSB international standards). ESMA: CSRD with ESRS (EU-specific standards). Key differences: (1) **Standard**: CVM international ISSB; ESMA EU double materiality ESRS. (2) **Scope**: CVM all publicly held companies/funds/securitization (January 2026); ESMA phases large 2024, SMEs 2026. (3) **Design**: ISSB global convergence; ESRS EU policy (taxonomy, Just Transition). Firms in both jurisdictions: dual reporting requires mapping ISSB ↔ ESRS frameworks.",
+              "Brazil: ISSB-based standards, voluntary for publicly held companies since Resolution CVM 244 (May 2026), with an explanation required from 2027 from those that do not file. EU: the Corporate Sustainability Reporting Directive uses the European Sustainability Reporting Standards and double materiality. Following the 2026 amendments it applies to companies with more than 1,000 employees and net annual turnover above €450 million, with separate tests for non-EU groups.",
           },
         ],
         sourceLinks: [
@@ -1682,43 +1682,43 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             label: "CVM Enforcement Archive (Portuguese)",
             url: "https://www.gov.br/cvm/pt-br/assuntos/noticias",
             description:
-              "Comprehensive Portuguese-language news archive with monthly enforcement bulletins, investigation announcements, sanction decisions—more granular than English site",
+              "Portuguese-language news pages with investigation announcements and sanction decisions",
           },
         ],
         crossLinks: buildCrossLinks(
           "CVM",
           "Comissão de Valores Mobiliários",
-          "Compare CVM's ISSB sustainability reporting leadership, security token framework, and emerging market enforcement with the UK baseline.",
+          "Compare CVM's sustainability reporting rules, cryptoasset guidance and enforcement with the UK baseline.",
         ),
       };
     case "CNBV":
       return {
         eyebrow: "Mexico integrated banking and securities intelligence",
         introduction:
-          "Mexico's Comisión Nacional Bancaria y de Valores (CNBV) operates as an integrated banking and securities regulator with technical autonomy under the Secretariat of Finance and Public Credit, supervising all financial entities including banks, brokerage firms, investment funds, and fintech institutions since its 1995 establishment. In 2025, CNBV imposed MXN 185 million (US$9.8M) in fines against three financial firms for AML compliance failures following U.S. Treasury sanctions, assuming temporary management of CIBanco and Intercam—extraordinary measures signaling intensified cooperation with international regulators (FinCEN, Treasury). As Latin America's fintech leader with 1,000+ fintech providers, Mexico's regulatory framework influences regional financial innovation, with CNBV's June 2024 fraud prevention regulations mandating implementation deadlines (fraud management plans within 180 days, transaction controls within 16 months) creating urgent compliance timelines across the banking sector.",
+          "Mexico's Comisión Nacional Bancaria y de Valores (CNBV) is the banking and securities regulator, a body of the Ministry of Finance (SHCP) with technical autonomy, established in 1995. It supervises banks, brokerage firms, investment funds and fintech institutions, but not insurers or pension fund managers. The Ministry reported MXN 185 million of CNBV fines on CI Banco, Intercam and Vector for failures in administrative processes found in regular reviews. After U.S. Treasury measures against the three firms, the CNBV took temporary management of CI Banco and Intercam Banco in June 2025. CNBV fraud rules published in June 2024, with deadlines amended in March 2025, apply to banks.",
         executiveSummary: [
-          "**Major AML Enforcement (2025):** MXN 185 million ($9.8M USD) aggregate penalties against Intercam (MXN 92.15M, 26 fines), CIBanco (MXN 66.61M, 20 fines), Vector Casa de Bolsa (MXN 26.46M, 6 fines) for 'non-compliance in administrative processes' related to anti-money laundering obligations—followed U.S. Treasury sanctions and triggered CNBV assumption of temporary management at CIBanco/Intercam",
-          "**License Revocation for Capital Inadequacy:** December 2024 operating license revocation of SOFIPO (Financiera Auxi) following 15 consecutive months of non-compliance with capitalization requirements—demonstrates strict capital adequacy enforcement and willingness to shutter institutions despite extended remediation period",
-          "**New Fraud Prevention Framework (June 2024):** Comprehensive fraud prevention regulation effective June 15, 2024 with compressed timelines—fraud management plan submission within 180 days, implementation within 10 months, user transaction amount controls within 16 months—requires immediate resource allocation and system upgrades across Mexico banking sector",
+          "**2025 Fines:** The Ministry of Finance reported MXN 185 million of fines on CI Banco, Intercam and Vector, a total cut at the end of June 2025. In July 2025 the sanctions register published anti-money laundering fines of about MXN 86.2M on Intercam's bank and brokerage and MXN 52.2M on CI Banco's bank, and MXN 26.5M of fines on Vector for investment fund rule breaches. The CNBV took temporary management of CI Banco and Intercam Banco on 26 June 2025, after measures announced by the U.S. Treasury",
+          "**Licence Revocation:** In December 2024 the CNBV revoked the authorisation of Financiera Auxi, a popular finance company (SOFIPO), under article 37(V) of the Popular Savings and Credit Law. The entity was placed into dissolution and liquidation",
+          "**Fraud Prevention Rules (June 2024):** In force from 15 June 2024 and amended on 31 March 2025. The first fraud management plan was due within 180 days. After the amendment, commercial banks had until 1 April 2025 to meet most rules, 1 October 2025 to have the infrastructure for user transaction limits, and 1 January 2026 to set limits on accounts contracted up to 30 September 2025. From 1 January 2027 the plan must include further evaluation and fraud data",
         ],
         sections: [
           {
             heading: "Why CNBV Matters & 2025 Enforcement Priorities",
             intro:
-              "USMCA Chapter 17 harmonization, fintech leadership (1,000+ providers), and U.S.-Mexico AML coordination make CNBV relevant beyond Mexico for North American regulatory convergence and LATAM fintech innovation.",
+              "Its sanctions register, its intervention powers and the 2025 U.S. measures against Mexican firms make the CNBV relevant to firms with Mexican counterparties.",
             paragraphs: [
-              "**U.S.-Mexico AML Coordination & Temporary Management:** 2025 MXN 185M penalties (Intercam MXN 92.15M/26 fines, CIBanco MXN 66.61M/20 fines, Vector MXN 26.46M/6 fines) followed U.S. Treasury sanctions—demonstrates FinCEN-CNBV coordination. CNBV assumed temporary management CIBanco/Intercam (extraordinary measure) signaling zero tolerance for U.S. sanctions exposure. UK firms with correspondent banking to Mexican institutions, cross-border payment corridors face heightened AML due diligence. Firms should review: (1) U.S. sanctions screening integration, (2) beneficial ownership verification, (3) SAR thresholds, (4) CNBV administrative process compliance (timely responses, examination cooperation). Temporary management represents escalation beyond fines—operational intervention risk for severe AML failures.",
-              "**Fintech Leadership & Fraud Prevention Framework:** 1,000+ fintech providers under Ley Fintech (2018)—specialized licenses for crypto exchanges, crowdfunding, payments. CNBV innovation (sandbox, open banking, crypto licensing) influences regional CVM (Brazil), CMF (Chile), Superfinanciera (Colombia). June 2024 fraud prevention regulations: fraud management plan submission 180 days (December 2024), implementation 10 months (April 2025), transaction controls 16 months (October 2025). Prescriptive requirements: fraud typologies, internal controls, information sharing, complaint processes.",
-              "**USMCA Spillover & Capital Adequacy:** USMCA Chapter 17 harmonizes financial services treatment, equal treatment across U.S.-Mexico-Canada. CNBV priorities (AML, fraud, capital) create cross-border spillover. USMCA financial services committee coordinates approaches—CNBV enforcement visible to Federal Reserve, OCC. December 2024 SOFIPO (Financiera Auxi) license revocation after 15 months capital non-compliance demonstrates strict capital enforcement. Basel III implementation: SIBs face higher ratios phasing 2025.",
+              "**Temporary Management and Fines:** On 26 June 2025 the CNBV took temporary management of CI Banco and Intercam Banco to protect savers and creditors, given the possible effects of measures announced by the U.S. Treasury. In July 2025 the sanctions register published anti-money laundering fines of about MXN 86.2M on Intercam's bank and brokerage and MXN 52.2M on CI Banco's bank, and MXN 26.5M of fines on Vector for investment fund rule breaches. The Ministry of Finance said the fines arose from regular reviews and that it then had no information proving illicit activity. CI Banco's banking licence was revoked in October 2025 at its shareholders' request, and Vector's brokerage licence in December 2025, also on request. Firms with correspondent banking or payment corridors into Mexico should review sanctions screening, beneficial ownership checks and reporting thresholds.",
+              "**Fraud Prevention Rules:** The June 2024 amendments require banks to manage fraud through a plan, internal controls and user transaction limits. Following the March 2025 amendment, commercial banks had until 1 April 2025 to meet most rules, 1 October 2025 to have the infrastructure for user transaction limits, and 1 January 2026 to set limits on accounts contracted up to 30 September 2025. Development banks have later dates, running to 1 January 2027.",
+              "**Capital and Licensing:** The CNBV can revoke authorisations. In December 2024 it revoked Financiera Auxi's authorisation as a popular finance company.",
             ],
           },
           {
             heading: "Monitoring & Compliance Integration",
             bullets: [
-              "**Quarterly Review:** www.gob.mx/cnbv/prensa for major enforcement (Spanish). Q1 annual reports: enforcement volume, penalty aggregates, categories. Subscribe to Comunicados for real-time regulatory updates. Major cases may receive English summaries (Bloomberg, Reuters)—engage local counsel for granular Spanish tracking.",
-              "**AML Enhancement:** MXN 185M penalties signal FinCEN-CNBV coordination. Correspondent banking/payment processing/remittance operations: validate U.S. sanctions integration, beneficial ownership processes, SAR thresholds, CNBV administrative compliance. Temporary management (CIBanco/Intercam) demonstrates operational intervention risk beyond fines.",
-              "**Fraud Prevention Implementation:** June 2024 regulations: fraud plans December 2024 (deadline passed), implementation April 2025, transaction controls October 2025. Benchmark: fraud typologies, internal control integration, information sharing, complaint processes.",
-              "**USMCA Coordination:** CNBV enforcement visible to Federal Reserve, OCC—North American supervisory convergence on AML, capital, fraud.",
+              "**Quarterly Review:** Check the CNBV sanctions register and its Spanish press releases. Engage local counsel for detailed tracking.",
+              "**AML Controls:** For correspondent banking, payment processing or remittance links, check sanctions screening, beneficial ownership processes, reporting thresholds and responses to CNBV requests. Temporary management shows that the CNBV can intervene as well as fine.",
+              "**Fraud Prevention Implementation:** Confirm that the fraud plan, controls and transaction limit dates of April 2025, October 2025 and January 2026 have been met, and plan for the added plan content due from 1 January 2027.",
+              
             ],
           },
         ],
@@ -1726,36 +1726,36 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "U.S.-Mexico AML Coordination & Temporary Management (2025)",
             detail:
-              "CNBV imposed MXN 185M ($9.8M) fines: Intercam MXN 92.15M (26 fines), CIBanco MXN 66.61M (20 fines), Vector MXN 26.46M (6 fines) for AML administrative process failures following U.S. Treasury sanctions. CNBV assumed temporary management CIBanco and Intercam—extraordinary intervention demonstrating zero tolerance for U.S. sanctions exposure. Signals: (1) FinCEN-CNBV information sharing operational, (2) U.S. sanctions trigger Mexican regulatory action, (3) correspondent banking/cross-border payment AML heightened scrutiny. Temporary management escalation beyond monetary penalties—operational intervention risk. Watch additional enforcement against institutions with U.S. sanctions red flags 2025-2026.",
+              "The CNBV took temporary management of CI Banco and Intercam Banco on 26 June 2025, after measures announced by the U.S. Treasury. In July 2025 the sanctions register published anti-money laundering fines of about MXN 86.2M on Intercam's bank and brokerage and MXN 52.2M on CI Banco's bank, and MXN 26.5M of fines on Vector for investment fund rule breaches. The Ministry of Finance put fines on the three groups at MXN 185M and described them as arising from regular reviews of administrative processes. Signal: foreign measures against a counterparty can be followed quickly by intervention in Mexico.",
           },
           {
             title:
-              "License Revocation for Persistent Capital Deficiency (Dec 2024)",
+              "Licence Revocation: Financiera Auxi (December 2024)",
             detail:
-              "CNBV revoked SOFIPO (Financiera Auxi) operating license after 15 consecutive months capitalization non-compliance. Most severe sanction—operational shutdown. 15-month tolerance demonstrates remediation opportunity, but ultimate unwillingness to accept persistent non-compliance. Systemically Important Banks face higher capital ratios phasing 2025. Signals: capital management top supervisory priority, persistent adequacy issues = existential risk.",
+              "The CNBV revoked Financiera Auxi's authorisation as a popular finance company in December 2024, and the entity was placed into dissolution and liquidation. The sanctions register also published fines on it in 2025, including for failing to hold the minimum capital. Signal: capital shortfalls and related party lending can sit alongside loss of authorisation.",
           },
         ],
         boardQuestions: [
-          "Mexico operations/correspondent banking: Assessed AML control integration with U.S. sanctions screening (CNBV-FinCEN coordination, MXN 185M penalties, temporary management)?",
-          "Mexico operations: Compliant with June 2024 fraud prevention regulations (April 2025 implementation, October 2025 transaction controls)—resources allocated for mandatory plans?",
-          "Understand CNBV capital adequacy approach (15-month tolerance, ultimate license revocation)—Mexico subsidiaries maintain capital ratios with adequate buffer?",
+          "Mexico operations or correspondent banking: have we checked that AML controls take account of U.S. sanctions and FinCEN measures, and what we would do if a counterparty were placed under temporary management?",
+          "Mexico operations: have we met the fraud prevention dates up to January 2026 and prepared for the plan content due from January 2027?",
+          "Do our Mexican subsidiaries hold capital with an adequate buffer, and who escalates a shortfall?",
         ],
         takeaways: [
-          "U.S.-Mexico AML coordination—MXN 185M penalties + temporary management demonstrate FinCEN information sharing; cross-border payment corridors face heightened due diligence",
-          "Fintech innovation leadership—1,000+ providers under specialized frameworks (crypto, crowdfunding, open banking) influence regional CVM, CMF, Superfinanciera",
-          "Fraud prevention timelines—June 2024 regulations: 180-day plans, 10-month implementation, 16-month transaction controls",
+          "2025 showed that U.S. measures against a Mexican counterparty can be followed by CNBV intervention, so correspondent and payment corridors need close due diligence",
+          "Fintech institutions are within CNBV supervision under Mexico's 2018 Fintech Law",
+          "Fraud prevention dates for commercial banks: first plan within 180 days of June 2024, then April 2025, October 2025 and January 2026, with added plan content from January 2027",
         ],
         faqs: [
           {
             question: "Why monitor CNBV without Mexico operations?",
             answer:
-              "Four cross-border exposures: (1) **USMCA**: Chapter 17 covers financial services across the U.S., Mexico and Canada. (2) **Fintech Leadership**: 1,000+ providers pioneer frameworks (crypto licensing, open banking, sandbox) influencing UK FCA, Brazil CVM digital financial services approaches. (3) **U.S. AML Cooperation**: MXN 185M penalties + temporary management demonstrate FinCEN-CNBV coordination—correspondent banking/payment corridors face joint U.S.-Mexico AML enforcement exposure. (4) **Regional Preview**: CNBV frameworks signal LATAM supervisory direction given Mexico's economic/regulatory leadership.",
+              "Three reasons: (1) **USMCA**: Chapter 17 covers financial services across the U.S., Mexico and Canada. (2) **Counterparty risk**: the 2025 temporary management of CI Banco and Intercam Banco affects anyone with correspondent or payment links to Mexico. (3) **AML controls**: the fines published in July 2025 show what the CNBV penalises.",
           },
           {
             question:
               "How does CNBV's temporary management differ from standard enforcement?",
             answer:
-              "Temporary management represents extraordinary intervention beyond monetary penalties—CNBV assumes operational control of institution (CIBanco, Intercam 2025 for AML failures following U.S. Treasury sanctions). Standard enforcement: fines, remediation orders, activity restrictions while institution maintains management. Temporary management: CNBV appoints administrators, directs operations, suspends board/executives until deficiencies resolved or orderly wind-down completed. Signals: zero tolerance for severe AML/sanctions exposure, operational intervention risk beyond fines, escalation pathway if monetary penalties insufficient. Watch for application to capital adequacy failures (SOFIPO license revocation demonstrates similar existential enforcement approach).",
+              "Temporary management goes beyond a fine: the CNBV replaces the institution's administrative bodies and legal representatives to protect savers and creditors, as it did at CI Banco and Intercam Banco in June 2025. A fine leaves existing management in place. In CI Banco's case the intervention ended in October 2025, when its licence was revoked at the shareholders' request.",
           },
         ],
         sourceLinks: [
@@ -1763,13 +1763,13 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             label: "CNBV Official Website",
             url: "https://www.gob.mx/cnbv",
             description:
-              "Primary source for enforcement communications, regulatory resolutions, annual reports (Spanish)—English availability limited to major announcements",
+              "CNBV communications, rules and reports (Spanish)",
           },
         ],
         crossLinks: buildCrossLinks(
           "CNBV",
           "Comisión Nacional Bancaria y de Valores",
-          "Compare CNBV's U.S.-Mexico AML coordination, fintech regulatory leadership, and integrated supervision model with the UK baseline.",
+          "Compare CNBV's anti-money laundering fines, temporary management powers and supervision model with the UK baseline.",
         ),
       };
     case "CMF":
@@ -1950,11 +1950,11 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "US Federal Reserve banking supervision intelligence",
         introduction:
-          "The Federal Reserve Board operates as primary regulator of bank holding companies and state-chartered banks that are Federal Reserve members, serving as consolidated supervisor for the nation's largest financial institutions through exclusive federal jurisdiction over holding company structures. In 2024, the Federal Reserve completed 58 formal enforcement actions with $372 million in civil money penalties, emphasizing AML/BSA compliance (multiple cease and desist orders against state banks for deficiencies), operational resilience (Citigroup $60.6 million penalty for violating 2020 enforcement action on data quality management failures), and liquidity risk management (horizontal reviews identified weaknesses at large institutions, approximately two-thirds rated less-than-satisfactory in at least one LFI rating component). Late 2025 supervisory focus shifts toward material financial risks affecting safety and soundness, complementing OCC's national bank oversight and FDIC's state non-member supervision.",
+          "The Federal Reserve Board operates as primary regulator of bank holding companies and state-chartered banks that are Federal Reserve members, serving as consolidated supervisor for the nation's largest financial institutions through exclusive federal jurisdiction over holding company structures. In 2024, the Federal Reserve completed 58 formal enforcement actions with $372 million in civil money penalties, with AML/BSA compliance among the issues (including cease and desist orders against state banks), operational resilience (Citigroup $60.6 million penalty for violating 2020 enforcement action on data quality management failures), and supervisory ratings (about two-thirds of large institutions were less than satisfactory in at least one LFI component in 2023 and 2024, though by end 2025 most were satisfactory across all three). Late 2025 supervisory focus shifts toward material financial risks affecting safety and soundness, complementing OCC's national bank oversight and FDIC's state non-member supervision.",
         executiveSummary: [
           "**Enforcement Volume & Penalties:** 58 formal enforcement actions and 113 informal actions in 2024; $372,065,956 in civil money penalties assessed; 316 state member bank examinations, 2,894 bank holding company inspections, 120 savings and loan holding company inspections completed",
           "**Major Institution Operational Resilience:** July 2024 Citigroup $60.6 million penalty for violating 2020 enforcement action following 2023 Federal Reserve Bank of New York examination identifying ongoing data quality management deficiencies and ineffective compensating controls—concurrent with OCC $75 million penalty against Citibank demonstrates Federal Reserve willingness to escalate enforcement against systemically important institutions failing remediation",
-          "**AML/BSA Compliance Priority:** Multiple November 2024 cease and desist orders against Kansas and Pennsylvania state-chartered banks for BSA/AML deficiencies including inadequate monitoring systems and OFAC compliance gaps; enhanced board oversight and training initiatives mandated; more than three dozen BSA/AML actions announced across federal regulators during 2024",
+          "**AML/BSA Compliance:** A November 2024 cease and desist order against Small Business Bank of Lenexa, Kansas, cited new and continuing BSA/AML deficiencies and required work on the compliance officer role, independent testing and suspicious activity monitoring",
         ],
         sections: [
           {
@@ -1963,15 +1963,15 @@ function getRegulatorProfile(code: string): RegulatorProfile {
               "Exclusive jurisdiction over ALL bank holding companies (regardless of subsidiary charter) and 8 U.S. G-SIBs creates consolidated supervisory view with group-wide control expectations.",
             paragraphs: [
               "**Holding Company & G-SIB Supervision:** Federal Reserve supervises all holding companies regardless of subsidiary charter (national bank→OCC, state member→FRB, state non-member→FDIC, but holding company always FRB). 8 G-SIBs: JPMorgan Chase, Bank of America, Citigroup, Wells Fargo, Goldman Sachs, Morgan Stanley, BNY Mellon, State Street. Enhanced prudential standards: higher capital/liquidity buffers, resolution planning (living wills), stress testing (CCAR/DFAST), single-counterparty limits. Citigroup $60.6M (July 2024) for violating 2020 enforcement action demonstrates escalation against G-SIBs failing multi-year remediation.",
-              "**2024 Priorities:** 58 formal actions, $372M penalties. Citigroup $60.6M (data quality/risk governance—concurrent with OCC $75M against Citibank). Multiple November 2024 BSA/AML cease and desist orders (Kansas, Pennsylvania state banks: inadequate monitoring, OFAC gaps). Liquidity weaknesses: 2024 horizontal reviews found two-thirds of large institutions less-than-satisfactory in at least one LFI component (deposit monitoring, funding contingencies, stress testing). Post-SVB reforms emphasize uninsured deposit concentrations, interest rate risk, social media-driven flight.",
+              "**2024 Priorities:** 58 formal actions, $372M penalties. Citigroup $60.6M (data quality/risk governance—concurrent with OCC $75M against Citibank). A November 2024 BSA/AML cease and desist order against a Kansas state member bank. Ratings: about two-thirds of large institutions were less than satisfactory in at least one LFI component in 2023 and 2024; by end 2025 most were satisfactory across all three. Post-SVB reforms emphasize uninsured deposit concentrations, interest rate risk, social media-driven flight.",
             ],
           },
           {
             heading: "Monitoring & Compliance Integration",
             bullets: [
-              "**Quarterly Database Review:** www.federalreserve.gov/supervisionreg/enforcementactions.htm for holding company capital planning, state member BSA/AML, G-SIB operational resilience violations. Spring: annual Supervision & Regulation Report (comprehensive stats, themes). November: semi-annual update.",
+              "**Quarterly Database Review:** www.federalreserve.gov/supervisionreg/enforcementactions.htm for holding company capital planning, state member BSA/AML, G-SIB operational resilience violations. Supervision and Regulation Report: published twice a year (for example December 2025 and June 2026).",
               "**Citigroup Escalation Model:** Initial 2020 consent order → 2023 NY Fed exam finds ongoing deficiencies → July 2024 $60.6M penalty. Lessons: remediation must address root causes (compensating controls insufficient), consent order violations trigger monetary penalties at G-SIBs.",
-              "**Capital/Liquidity Benchmarking:** Two-thirds less-than-satisfactory LFI ratings signal heightened G-SIB/large regional bank standards. CCAR/DFAST stress testing evaluates capital adequacy. Monitor for enforcement against repeat stress testing deficiencies (post-SVB liquidity/interest rate risk focus).",
+              "**Capital/Liquidity Benchmarking:** By end 2025 most large institutions were satisfactory across all three LFI components, after about two-thirds fell short on at least one in 2023 and 2024. CCAR/DFAST stress testing evaluates capital adequacy. Monitor for enforcement against repeat stress testing deficiencies (post-SVB liquidity/interest rate risk focus).",
               "**Complement OCC/FDIC:** Federal Reserve (holding companies + state member banks) + OCC (national banks) + FDIC (state non-member) provides complete U.S. banking enforcement picture. Holding company consolidated view reveals group-wide expectations vs bank-level focus.",
             ],
           },
@@ -1980,36 +1980,36 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "Citigroup $60.6M Escalation & G-SIB Operational Resilience",
             detail:
-              "July 2024 Citigroup $60.6M penalty for violating 2020 enforcement action (data quality/risk governance). 2023 NY Fed exam found ongoing deficiencies, ineffective compensating controls. Concurrent OCC $75M against Citibank. Demonstrates: Federal Reserve escalates against G-SIBs failing multi-year remediation, compensating controls insufficient if root causes unresolved, holding company + bank parallel penalties. Operational resilience, data governance, technology risk top G-SIB priorities. Watch for 2025 exam enforcement if deficiencies persist.",
+              "July 2024 Citigroup $60.6M penalty for violating 2020 enforcement action (data quality/risk governance). 2023 NY Fed exam found ongoing deficiencies, ineffective compensating controls. Concurrent OCC $75M against Citibank. Demonstrates: Federal Reserve escalates against G-SIBs failing multi-year remediation, compensating controls insufficient if root causes unresolved, holding company + bank parallel penalties. Watch for further action if remediation stalls.",
           },
           {
-            title: "BSA/AML Priority & Liquidity Weaknesses",
+            title: "BSA/AML Orders & Large Bank Ratings",
             detail:
-              "November 2024 multiple cease and desist orders (Kansas, Pennsylvania state banks): inadequate AML monitoring, OFAC gaps, weak SAR. Enhanced board oversight, training, independent testing mandated. 36+ BSA/AML actions across federal regulators 2024. 2024 horizontal reviews: two-thirds large institutions less-than-satisfactory in at least one LFI component (deposit monitoring, funding contingencies, stress testing). Post-SVB focus: uninsured deposits, interest rate risk, social media deposit flight. Watch for BSA/AML intensity continuing 2025, liquidity enforcement escalation if weaknesses persist.",
+              "A November 2024 order against Small Business Bank (Kansas) cited new and continuing BSA/AML deficiencies. In June 2026 the Federal Reserve reported that most large institutions were satisfactory across all three LFI components at end 2025, with remaining weaknesses including capital planning and liquidity, operational resilience and BSA/AML. Watch uninsured deposits, interest rate risk and fast deposit flight.",
           },
         ],
         boardQuestions: [
           "For U.S. bank holding company/G-SIB operations: Do operational resilience, data quality, technology risk controls meet Federal Reserve expectations (Citigroup $60.6M for violating multi-year remediation)?",
           "Understand Federal Reserve escalation (consent order → exam → penalty if non-compliance)? Do remediation processes address root causes vs compensating controls (proved insufficient at Citigroup)?",
-          "For CCAR/DFAST firms: Validated capital planning, liquidity risk management, governance adequacy given two-thirds large institutions less-than-satisfactory in at least one LFI component?",
+          "For CCAR/DFAST firms: Validated capital planning, liquidity risk management, governance adequacy, given the weaknesses supervisors still report at some large institutions?",
         ],
         takeaways: [
           "Monitor Federal Reserve for holding company consolidated supervision—ALL bank holding companies under FRB jurisdiction regardless of subsidiary charter (complements OCC/FDIC bank-level oversight)",
           "Citigroup $60.6M escalation demonstrates Federal Reserve imposes monetary penalties on G-SIBs failing multi-year remediation (concurrent with OCC $75M against Citibank subsidiary)",
-          "Post-SVB liquidity focus—two-thirds large institutions less-than-satisfactory in at least one LFI component; expect enforcement if weaknesses persist",
+          "Most large institutions were satisfactory across all three LFI components at end 2025, but supervisors still report liquidity, resilience and BSA/AML weaknesses at some",
         ],
         faqs: [
           {
             question:
               "How do Federal Reserve, OCC, and FDIC supervision differ?",
             answer:
-              "U.S. banking divides by charter and structure: **OCC** supervises nationally-chartered banks (~1,000 institutions with 'N.A.' in name). **FDIC** supervises state non-member banks (~3,200 institutions) plus deposit insurance. **Federal Reserve** supervises state member banks PLUS ALL bank holding companies regardless of subsidiary charter. Large banks face multiple regulators: subsidiary examined by OCC/FDIC for safety/soundness, holding company by Federal Reserve for consolidated supervision. Federal Reserve's unique holding company authority makes it consolidated supervisor for 8 G-SIBs (JPMorgan Chase, Bank of America, Citigroup, Wells Fargo, Goldman Sachs, Morgan Stanley, BNY Mellon, State Street) conducting capital planning, stress testing, resolution planning at enterprise level.",
+              "U.S. banking divides by charter and structure: **OCC** supervises national banks and federal savings associations (961 at September 2025). **FDIC** supervises state non-member institutions (2,772 at September 2025) and runs deposit insurance. **Federal Reserve** supervises state member banks PLUS ALL bank holding companies regardless of subsidiary charter. Large banks face multiple regulators: subsidiary examined by OCC/FDIC for safety/soundness, holding company by Federal Reserve for consolidated supervision. Federal Reserve's unique holding company authority makes it consolidated supervisor for 8 G-SIBs (JPMorgan Chase, Bank of America, Citigroup, Wells Fargo, Goldman Sachs, Morgan Stanley, BNY Mellon, State Street) conducting capital planning, stress testing, resolution planning at enterprise level.",
           },
           {
             question:
               "Why monitor Federal Reserve if my firm isn't a U.S. bank?",
             answer:
-              "Federal Reserve enforcement reveals group-wide control expectations at G-SIBs with UK operations. Citigroup $60.6M (data quality/risk governance) concurrent with OCC $75M against Citibank demonstrates parent holding company + subsidiary parallel enforcement. JPMorgan, Bank of America, Goldman Sachs, Morgan Stanley operate in London—Federal Reserve operational resilience, capital planning, liquidity standards apply enterprise-wide. UK firms with U.S. intermediate holding companies (IHC requirement for foreign banks >$50B assets) face direct Federal Reserve supervision. BSA/AML, capital stress testing and technology risk themes are useful comparators.",
+              "Federal Reserve enforcement reveals group-wide control expectations at G-SIBs with UK operations. Citigroup $60.6M (data quality/risk governance) concurrent with OCC $75M against Citibank demonstrates parent holding company + subsidiary parallel enforcement. JPMorgan, Bank of America, Goldman Sachs, Morgan Stanley operate in London—Federal Reserve operational resilience, capital planning, liquidity standards apply enterprise-wide. UK firms with U.S. intermediate holding companies (IHC requirement for foreign banks with $50B or more in US non-branch assets) face direct Federal Reserve supervision. BSA/AML, capital stress testing and technology risk themes are useful comparators.",
           },
         ],
         sourceLinks: [
@@ -2020,10 +2020,10 @@ function getRegulatorProfile(code: string): RegulatorProfile {
               "Chronological archive of formal actions (cease and desist orders, civil money penalties, prohibition orders) with full-text documents—real-time updated, freely accessible",
           },
           {
-            label: "Federal Reserve Supervision and Regulation Annual Report",
-            url: "https://www.federalreserve.gov/publications/annual-report.htm",
+            label: "Federal Reserve Supervision and Regulation Report",
+            url: "https://www.federalreserve.gov/publications/supervision-and-regulation-report.htm",
             description:
-              "Comprehensive annual statistics (published spring) covering enforcement volume, examination/inspection counts, supervisory themes, emerging risks, policy initiatives—November semi-annual updates available",
+              "Twice-yearly report on banking system conditions and supervisory developments; annual enforcement and examination counts are in the Board's Annual Report",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -2119,45 +2119,45 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "South African conduct supervisory intelligence",
         introduction:
-          "The Financial Sector Conduct Authority (FSCA) serves as South Africa's market conduct regulator under the Twin Peaks model implemented in April 2018, separating prudential oversight (South African Reserve Bank) from conduct supervision (FSCA). The JSE Limited, Africa's largest stock exchange with R24.22 trillion market capitalization as of December 2023, positions South Africa as the continent's primary financial gateway, making FSCA enforcement patterns relevant for firms with African market exposure or cross-border asset management operations. In 2023/24, the FSCA imposed R943 million in administrative penalties—an 843% increase from the prior year—with enforcement concentrated on market abuse (Markus Jooste/Steinhoff R475 million penalty for JSE listing rule contraventions in March 2024), financial crime compliance (Ashburton Fund Managers R16 million FICA penalty in February 2024), and crypto asset service provider regulation (248 licenses approved since October 2023 regulatory framework took effect). The FSCA's intensified enforcement reflects South Africa's urgency to exit the FATF grey list, driving heightened scrutiny of anti-money laundering controls and beneficial ownership verification across financial services.",
+          "The Financial Sector Conduct Authority (FSCA) is South Africa's market conduct regulator under the Twin Peaks model introduced in April 2018, with prudential supervision handled by the Prudential Authority at the South African Reserve Bank. Its administrative penalties were R943 million in 2023/24, R119.8 million in 2024/25 and R2.8 billion in 2025/26. On 19 March 2024 the FSCA fined the late Markus Jooste, former Steinhoff chief executive, R475 million for publishing false financial statements between 2014 and the 2017 half year. In 2025/26 the Banxso case alone produced penalties of more than R2 billion. As at 1 December 2026 the FSCA had approved 350 of 595 crypto asset service provider licence applications.",
         executiveSummary: [
-          "**Twin Peaks Conduct Mandate:** FSCA oversees market conduct across banking, insurance, capital markets, collective investment schemes, and retirement funds—while South African Reserve Bank (SARB) handles prudential supervision—creating integrated conduct supervision model similar to UK's FCA post-2013 split from FSA",
-          "**2023/24 Enforcement Escalation:** R943 million in administrative penalties represent 843% increase from prior year, driven by landmark Jooste/Steinhoff R475M market abuse penalty (largest JSE enforcement action), signaling shift from advisory to punitive regulatory stance under 2017 Financial Sector Regulation Act powers",
-          "**FATF Grey List Exit Urgency:** South Africa's February 2023-October 2025 FATF grey listing creates compliance imperative: FSCA enforcement prioritizes AML/CFT compliance (Ashburton R16M FICA penalty for client verification failures), beneficial ownership transparency, sanctions screening, politically exposed persons monitoring—watch for continued intensity through 2026 FATF mutual evaluation",
+          "**Twin Peaks Conduct Mandate:** The FSCA oversees market conduct in financial services, including capital markets, collective investment schemes and retirement funds, while the Prudential Authority at the South African Reserve Bank handles prudential supervision",
+          "**Penalty Totals:** R943 million in 2023/24, R119.8 million in 2024/25 and R2.8 billion in 2025/26. The 2023/24 total included R475 million on Markus Jooste; more than R2 billion of the 2025/26 total arose from the Banxso case",
+          "**After the Grey List:** South Africa was on the FATF grey list from February 2023 until 24 October 2025. Its next FATF mutual evaluation was expected to start in the first half of 2026 and conclude in October 2027, so anti-money laundering controls still matter",
         ],
         sections: [
           {
-            heading: "Why FSCA Matters: Africa's Financial Gateway",
+            heading: "Why FSCA Matters",
             intro:
-              "South Africa's position as sub-Saharan Africa's most developed financial market—combined with JSE's role as regional listing venue and Johannesburg's concentration of pan-African asset managers—makes FSCA enforcement indicative of regulatory standards spreading across the continent.",
+              "South Africa hosts the JSE and a large asset management sector, so FSCA enforcement matters to firms with South African clients, listings or investments.",
             paragraphs: [
-              "**JSE as Africa's Primary Exchange:** JSE Limited's R24.22 trillion market capitalization (December 2023) represents 77% of African stock market value, hosting 279 listed companies including pan-African heavyweights (MTN Group, Naspers, Standard Bank, FirstRand). FSCA supervises JSE compliance and listed company disclosure, with March 2024's R475 million Jooste/Steinhoff penalty demonstrating enforcement teeth for market abuse. UK and European firms with JSE dual-listings or considering African market entry should monitor FSCA disclosure standards, which increasingly align with IOSCO principles despite South Africa's emerging market classification.",
-              "**Cross-Border Asset Management Hub:** South African asset managers (Allan Gray, Investec Asset Management, Coronation Fund Managers) manage substantial pan-African and offshore portfolios, creating cross-border conduct risk. FSCA's February 2024 Ashburton Fund Managers R16 million penalty for FICA client verification failures signals heightened expectations for know-your-client processes, beneficial ownership documentation, and source of wealth verification—particularly relevant given South Africa's FATF grey list status demanding demonstrable AML/CFT remediation.",
-              "**Crypto Asset Regulation Leadership:** South Africa became among first African nations to implement comprehensive crypto licensing regime (October 2023 Crypto Assets Regulatory Framework), with FSCA approving 248 crypto asset service provider licenses by end-2024. This positions FSCA as bellwether for African crypto regulation: mandatory registration, custody requirements, financial soundness standards, market abuse prohibitions. UK firms offering crypto services to South African clients must comply with FSCA rules or face enforcement—relevant precedent for emerging African regulatory approaches.",
+              "**The JSE:** Companies listed on the JSE had a market capitalisation of R19 trillion at 31 December 2023, and there were 284 listed companies. The FSCA's R475 million penalty on Markus Jooste shows that publishing false financial statements can carry very large penalties.",
+              "**Anti-Money Laundering in Asset Management:** The FSCA fined Ashburton Fund Managers R16 million, of which R6 million was suspended for three years, for a deficient risk management programme, customer due diligence failures and failure to screen clients against the targeted financial sanctions list. Asset managers should test their risk management and compliance programme, client due diligence and sanctions screening.",
+              "**Crypto Asset Licensing:** The FSCA declared crypto assets financial products on 19 October 2022 and began licensing crypto asset service providers on 1 June 2023. As at 1 December 2026 it had received 595 applications, approved 350 and declined 24, and 145 had been withdrawn. Unlicensed activity is subject to enforcement.",
             ],
             bullets: [
-              "Monitor FSCA when your firm has South African clients, JSE dual-listings, or pan-African asset management operations—largest market on continent creates regulatory benchmark for region",
-              "Use for FATF grey list compliance benchmarking: FSCA's AML/CFT enforcement intensity (Ashburton R16M FICA penalty) signals global FATF expectations for beneficial ownership, client verification, sanctions screening",
-              "Track crypto regulation evolution: South Africa's crypto licensing regime (248 CASPs approved) provides early indicator for African regulatory approaches to digital assets",
-              "Africa market entry due diligence: FSCA supervisory priorities and enforcement themes reveal conduct expectations for firms expanding into sub-Saharan African markets",
+              "Monitor the FSCA when your firm has South African clients, a JSE listing or South African asset management operations",
+              "Use FSCA anti-money laundering cases to check your own controls: the Ashburton penalty covered the risk management programme, customer due diligence and sanctions screening",
+              "Track crypto licensing: 350 crypto asset service provider applications had been approved as at 1 December 2026",
+              "For Africa market entry, treat FSCA themes as South African expectations and check each other country separately",
             ],
           },
           {
             heading: "Enforcement Philosophy & Publication Structure",
             intro:
-              "FSCA enforcement operates under Financial Sector Regulation Act 2017 powers, with administrative penalties, debarment orders, and license suspensions published via press releases and enforcement register. The regulator's 2023/24 shift toward substantial penalties (R943M vs R100M prior year) signals transition from developmental to enforcement-focused supervision.",
+              "The FSCA can impose administrative penalties, debar individuals and suspend or withdraw licences under the Financial Sector Regulation Act 2017 and other financial sector laws. It publishes outcomes in press releases and an annual Regulatory Actions Report. Penalty totals move sharply with individual cases: R943 million in 2023/24, R119.8 million in 2024/25 and R2.8 billion in 2025/26.",
             paragraphs: [
-              "**Publication Model:** FSCA publishes enforcement outcomes through press releases (www.fsca.co.za/News), enforcement register (searchable database of penalties, debarments, license suspensions), and annual reports (comprehensive statistics and thematic trends released September each year). Major cases receive detailed press releases with violation summaries and penalty rationale. Unlike UK FCA's Final Notices system, FSCA typically announces enforcement after conclusion vs during investigation.",
-              "**2023/24 Enforcement Themes:** 418 investigations finalized, 1,061 licenses suspended (predominantly unauthorized financial services providers), 156 debarments issued. Priorities include: (1) Market abuse and insider trading (Jooste/Steinhoff R475M for JSE listing rule contraventions), (2) AML/CFT compliance (Ashburton R16M for FICA client verification failures, linked to FATF grey list remediation urgency), (3) Unauthorized financial services (aggressive suspension campaign against unlicensed providers), (4) Retirement fund governance and member protection. The 843% penalty increase year-over-year demonstrates escalation from advisory warnings to monetary discipline.",
+              "**Publication Model:** The FSCA publishes press releases, enforcement matters and an annual Regulatory Actions Report covering April to March. Its annual report is tabled in Parliament in September and published online in October.",
+              "**Recent Activity:** In 2025/26 the FSCA finalised 678 investigations, imposed R2.8 billion in penalties on 76 persons and entities, debarred 68 individuals, suspended 31 licences and withdrew 14. In 2023/24 it finalised 418 investigations, suspended 1,061 licences, 97% of them for missing statutory returns or unpaid levies, and debarred 156 individuals.",
             ],
           },
           {
             heading: "How to Use FSCA Intelligence Strategically",
             intro:
-              "FSCA monitoring provides early warning for African regulatory trends (crypto licensing, conduct standards, AML/CFT expectations), JSE dual-listing compliance benchmarks, and FATF grey list remediation signals applicable to other grey-listed jurisdictions.",
+              "FSCA monitoring shows South African conduct, crypto licensing and anti-money laundering priorities.",
             paragraphs: [
-              "**Quarterly Review Cadence:** Check FSCA website press releases (www.fsca.co.za/News) quarterly for major enforcement announcements. Annual review: FSCA Annual Report (published September) for comprehensive statistics, supervisory priorities, thematic trends. Focus areas: market abuse penalties (JSE-related), AML/CFT compliance actions (FICA violations), crypto regulation enforcement, retirement fund governance issues.",
-              "**FATF Grey List Compliance Benchmarking:** South Africa's grey list status (February 2023-October 2025) creates natural experiment in FATF remediation enforcement. FSCA's intensified AML/CFT supervision—demonstrated by Ashburton R16M FICA penalty for client verification failures—reveals practical FATF expectations: enhanced beneficial ownership verification, politically exposed persons screening, sanctions compliance, suspicious transaction reporting. Firms in other grey-listed jurisdictions (or anticipating FATF mutual evaluation) can benchmark FSCA's enforcement themes against their own AML/CFT programs to identify gaps FATF assessors likely to scrutinize.",
+              "**Quarterly Review:** Check FSCA press releases each quarter and read the annual Regulatory Actions Report for penalties, debarments and licence actions. Focus on market abuse, anti-money laundering, crypto licensing and unlicensed activity.",
+              "**After the Grey List:** South Africa left the FATF grey list on 24 October 2025 and faces a further mutual evaluation concluding in 2027. Keep testing beneficial ownership checks, sanctions screening and suspicious transaction reporting.",
             ],
           },
         ],
@@ -2166,75 +2166,75 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             title:
               "Jooste/Steinhoff Market Abuse Penalty R475 Million (March 2024)",
             detail:
-              "FSCA imposed R475 million administrative penalty on Markus Jooste, former Steinhoff International CEO, for JSE Listings Requirements contraventions between December 2014 and December 2017. This represents South Africa's largest individual market abuse penalty, demonstrating FSCA's willingness to pursue senior executives for conduct violations even years after the underlying events. Jooste also debarred from financial services sector. The case arose from Steinhoff's 2017 accounting scandal (€6.5 billion overstatement of assets), which triggered JSE delisting and massive investor losses. Signal: FSCA will pursue market abuse retrospectively with substantial penalties, relevant for firms assessing JSE disclosure standards and executive accountability frameworks. The penalty amount (roughly £20 million GBP equivalent) approaches UK FCA scale for senior individual misconduct.",
+              "On 19 March 2024 the FSCA fined the late Markus Jooste, former Steinhoff chief executive, R475 million for publishing false financial statements from 2014 to the 2017 half year, in breach of section 81(1)(a) and (b) of the Financial Markets Act. He had separately been fined R20 million for insider trading. On 24 February 2026 the FSCA also fined Stehan Grobler, a former Steinhoff executive, R358.75 million over the false statements; he has applied for reconsideration. Signal: senior individuals can be penalised years after the events.",
           },
           {
             title:
               "Ashburton FICA Penalty R16 Million for AML Failures (February 2024)",
             detail:
-              "FSCA fined Ashburton Fund Managers (part of FirstRand Group) R16 million for Financial Intelligence Centre Act (FICA) contraventions, specifically failures in client verification and beneficial ownership identification. The enforcement action reflects FSCA's heightened AML/CFT supervision driven by South Africa's FATF grey list status (February 2023-October 2025), with regulator prioritizing know-your-client compliance, beneficial ownership transparency, and risk-based verification procedures. Signal: Asset managers and collective investment scheme operators face intensified scrutiny of AML controls, particularly client onboarding, ongoing due diligence, and beneficial ownership registers. FSCA expects institutions to exceed minimum FICA compliance, applying risk-based enhancements for high-risk clients, complex ownership structures, and cross-border relationships.",
+              "The FSCA fined Ashburton Fund Managers R16 million, of which R6 million was suspended for three years, for a deficient risk management programme, customer due diligence failures and failure to screen clients against the targeted financial sanctions list. Signal: asset managers should check that due diligence, including on legal persons and trusts, and sanctions screening work in practice.",
           },
           {
             title:
-              "Crypto Asset Service Provider Licensing (248 Licenses, 2024)",
+              "Crypto Asset Service Provider Licensing (350 Approvals at December 2026)",
             detail:
-              "FSCA approved 248 crypto asset service provider (CASP) licenses by end-2024 following October 2023 implementation of Crypto Assets Regulatory Framework. This positions South Africa among first African jurisdictions with comprehensive crypto licensing, requiring mandatory registration, financial soundness standards, custody requirements, and market abuse prohibitions. FSCA enforcement priorities for crypto sector include: (1) unauthorized CASP operations (warnings issued to unlicensed platforms), (2) custody failures and client asset protection, (3) misleading advertising and financial promotions. Signal: African crypto regulation maturing rapidly, with South Africa providing template for regional approaches. Firms offering crypto services to African clients should expect licensing requirements to spread across continent, modeled on FSCA framework.",
+              "The FSCA began licensing crypto asset service providers on 1 June 2023. By 1 December 2026 it had approved 350 of 595 applications, opened 111 investigations into possible unlicensed businesses and, from April to November 2026, inspected 20 licensed providers with a focus on the Travel Rule, sanctions and customer due diligence. Signal: confirm that any crypto service to South African clients is licensed.",
           },
         ],
         boardQuestions: [
-          "If the firm has South African operations, JSE dual-listings, or cross-border asset management clients: Are we monitoring FSCA enforcement for regulatory tone shifts, particularly given 843% penalty increase in 2023/24 and landmark R475M Jooste/Steinhoff market abuse action?",
-          "Given South Africa's FATF grey list status (exited October 2025): How do FSCA's AML/CFT enforcement priorities (Ashburton R16M FICA penalty for client verification failures) compare to our beneficial ownership verification, politically exposed persons screening, and sanctions compliance processes?",
-          "For firms with Africa market expansion plans: Does FSCA's supervisory approach (conduct-focused Twin Peaks model, crypto licensing leadership, JSE disclosure standards) provide useful benchmark for regulatory expectations across sub-Saharan Africa?",
+          "If the firm has South African operations, a JSE listing or South African clients: are we following FSCA penalties and licence actions, not just a single year's total?",
+          "How do our due diligence, beneficial ownership checks and sanctions screening compare with the failures in the Ashburton case?",
+          "For firms expanding in Africa: which expectations come from South African law alone, and which apply in the other countries we plan to enter?",
         ],
         takeaways: [
-          "FSCA Enforcement Escalation Signals Regulatory Maturity—R943M penalties in 2023/24 (843% increase) including R475M Jooste/Steinhoff market abuse penalty demonstrate shift from developmental to punitive supervision, approaching UK FCA penalty scales for major misconduct",
-          "FATF Grey List Exit Drives AML/CFT Intensity—Ashburton R16M FICA penalty for client verification failures reflects heightened expectations for beneficial ownership transparency, sanctions screening, politically exposed persons monitoring; relevant benchmark for grey-listed jurisdictions",
-          "Africa's Crypto Regulation Frontrunner—248 CASP licenses approved under October 2023 framework positions South Africa as regional regulatory leader; expect licensing model to spread across continent as template for crypto supervision",
+          "Penalty totals swing with large cases: R943 million in 2023/24, R119.8 million in 2024/25 and R2.8 billion in 2025/26",
+          "The Ashburton R16M penalty shows what anti-money laundering failures look like: the risk programme, due diligence and sanctions screening",
+          "Crypto providers serving South African clients need an FSCA licence; 350 applications had been approved by 1 December 2026",
         ],
         faqs: [
           {
             question:
               "How does South Africa's Twin Peaks model affect FSCA's enforcement approach compared to integrated regulators?",
             answer:
-              "Twin Peaks separates prudential supervision (South African Reserve Bank focuses on capital adequacy, liquidity, solvency) from market conduct supervision (FSCA focuses on treating customers fairly, disclosure, market abuse, financial crime). This creates conduct-focused enforcement lens similar to UK FCA post-2013: FSCA prioritizes consumer protection, market integrity, financial inclusion vs banking stability. In practice, FSCA pursues market abuse (Jooste R475M), AML/CFT compliance (Ashburton R16M FICA penalty), retirement fund governance, disclosure standards—while SARB handles bank capital requirements, stress testing, resolution planning. For firms with South African operations, this means separate supervisory relationships: SARB for prudential matters, FSCA for conduct. The model allows FSCA to develop conduct expertise without prudential supervision distractions, potentially explaining 843% penalty increase as regulator matures into enforcement role.",
+              "Twin Peaks splits regulation in two: the Prudential Authority at the South African Reserve Bank supervises safety and soundness, while the FSCA supervises market conduct, including fair treatment of customers. Firms may therefore deal with both. FSCA enforcement has included market abuse (the R475 million Jooste penalty) and anti-money laundering failures (the R16 million Ashburton penalty).",
           },
           {
             question:
               "Why monitor FSCA if firm has no direct South African operations?",
             answer:
-              "FSCA relevance extends beyond direct South African exposure through four channels: (1) **African market entry benchmark**—South Africa's regulatory sophistication (Twin Peaks model, crypto licensing, IOSCO membership) signals conduct expectations spreading across sub-Saharan Africa as financial markets develop; firms planning Nigeria, Kenya, Ghana expansion can preview likely regulatory evolution. (2) **FATF grey list compliance lessons**—FSCA's AML/CFT enforcement intensity during grey list period (February 2023-October 2025) reveals practical FATF expectations for beneficial ownership, sanctions screening, suspicious activity reporting applicable to other grey-listed jurisdictions or firms facing FATF mutual evaluations. (3) **JSE dual-listing benchmarks**—UK firms with JSE secondary listings must meet FSCA disclosure standards and JSE Listings Requirements; enforcement against Steinhoff provides guidance on accountability for disclosure failures. (4) **Cross-border asset management**—South African asset managers operate pan-African funds accessible to UK investors; FSCA enforcement (Ashburton FICA penalty) signals conduct standards for African-focused investment products.",
+              "Mainly for indirect exposure: (1) investments in JSE-listed companies, where the Steinhoff case shows the consequences of false financial statements; (2) South African clients or counterparties, whose licence and debarment status should be checked; (3) crypto services to South African clients, which need a licence; (4) anti-money laundering controls, where the Ashburton case is a useful test.",
           },
         ],
         sourceLinks: [
           {
             label: "FSCA Press Releases and Enforcement Announcements",
-            url: "https://www.fsca.co.za/News",
+            url: "https://www.fsca.co.za/Latest-News/",
             description:
-              "Primary source for major enforcement actions, regulatory updates, crypto asset licensing developments—press releases include penalty amounts, violation summaries, enforcement rationale",
+              "FSCA news and press releases on enforcement and licensing",
           },
           {
-            label: "FSCA Annual Report",
+            label: "FSCA Regulatory Actions Reports",
             url: "https://www.fsca.co.za/",
             description:
-              "Comprehensive enforcement statistics, supervisory themes, strategic priorities published annually (September release)—2023/24 report details R943M penalty escalation and investigation volumes",
+              "Annual enforcement statistics on penalties, debarments, licence actions and investigations, listed under Publications and Resources",
           },
         ],
         crossLinks: buildCrossLinks(
           "FSCA",
           "Financial Sector Conduct Authority",
-          "Compare FSCA's market abuse enforcement intensity, FATF-driven AML/CFT supervision, and crypto licensing leadership with the UK baseline.",
+          "Compare FSCA's market abuse penalties, anti-money laundering supervision and crypto licensing with the UK baseline.",
         ),
       };
     case "FMANZ":
       return {
         eyebrow: "New Zealand conduct and climate disclosure leader",
         introduction:
-          "New Zealand's Financial Markets Authority delivered significant enforcement in 2023-24, imposing NZ$13M+ in penalties including penalties on Oceania Natural (NZ$2.17M, market manipulation) and Cigna (NZ$3.5M, fair dealing). With 77 financial institutions newly licensed under Conduct of Financial Institutions (CoFI) regime (March 2025), FMA oversees NZ$123.1B in KiwiSaver assets and ~200 climate reporting entities—demonstrating outsized influence despite NZ$184.6B market cap. For compliance teams tracking APAC conduct regulation, climate disclosure leadership, and trans-Tasman cooperation with ASIC, FMA provides early regulatory signals particularly relevant as UK/EU firms assess proportionate supervision models.",
+          "New Zealand's Financial Markets Authority has secured significant penalties, including NZ$2.09M against two Oceania Natural defendants (July 2023, market manipulation) and NZ$3.6M against Cigna (December 2022, fair dealing). With 77 financial institutions newly licensed under Conduct of Financial Institutions (CoFI) regime (March 2025), FMA oversees NZ$123.1B in KiwiSaver assets and ~200 climate reporting entities—a broad remit for a small market. For compliance teams tracking APAC conduct regulation, climate disclosure leadership, and trans-Tasman cooperation with ASIC, FMA provides early regulatory signals particularly relevant as UK/EU firms assess proportionate supervision models.",
         executiveSummary: [
-          "**Enforcement:** NZ$13M+ penalties 2023-24 including Cigna NZ$3.5M (fair dealing), Vero NZ$3.9M, MAS NZ$2.1M (consumer harm), Oceania Natural NZ$2.17M (market manipulation). NZ$215M customer remediation via FMA-RBNZ joint activity",
-          "**CoFI Regime Launch:** 77 institutions licensed March 2025 (17 banks, 46 insurers, 14 non-bank deposit takers). Fair Conduct Programmes require treating consumers fairly—largest NZ regulatory reform since 2013 FMCA",
+          "**Enforcement:** Cigna NZ$3.6M (December 2022), Vero NZ$3.9M and MAS NZ$2.1M (2023) for fair dealing; NZ$2.09M on two Oceania Natural defendants (2023, market manipulation). About NZ$215M in customer remediation from the FMA-RBNZ conduct and culture work (to June 2024)",
+          "**CoFI Regime Launch:** 77 institutions licensed March 2025 (17 banks, 46 insurers, 14 non-bank deposit takers). Fair Conduct Programmes require treating consumers fairly—a significant change to conduct rules",
           "**Climate Disclosure Leadership:** ~200 Climate Reporting Entities filing annual statements with mandatory GHG emissions assurance (October 2024). First in Australasia, among first globally—FMA enforcing XRB Climate Standards",
-          "**KiwiSaver & Twin Peaks:** NZ$123.1B retirement savings (3.39M members, 10.1% annual growth), 1,410 Financial Advice Providers, Twin Peaks model (FMA conduct, RBNZ prudential). Trans-Tasman cooperation with ASIC via MoU",
+          "**KiwiSaver & Twin Peaks:** NZ$123.1B in KiwiSaver at 31 March 2025 (3.39M members, 10.1% annual growth), 1,553 Financial Advice Providers at June 2025, Twin Peaks model (FMA conduct, RBNZ prudential). Trans-Tasman cooperation with ASIC via MoU",
         ],
         sections: [
           {
@@ -2242,18 +2242,18 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             intro:
               "FMA's regulatory innovation, climate disclosure leadership, and trans-Tasman cooperation create cross-border relevance despite modest market size.",
             paragraphs: [
-              "**Conduct Regulation Innovation:** CoFI regime (March 2025) parallels UK FCA Consumer Duty (July 2023)—NZ's Fair Conduct Programme outcomes-focused supervision provides case studies for navigating similar obligations. FMA's proportionate regulation philosophy explicitly rejected Australian ASIC-style heavy compliance, offering insights for firms advocating regulatory reform. 2023-24 fair dealing surge (NZ$9.5M penalties: Cigna, Vero, MAS) mirrors UK pricing practices reviews and insurance value measures—signals zero-tolerance consumer harm trend.",
-              "**Climate Disclosure Precedent:** Mandatory climate statements (XRB standards, ISSB-aligned) with GHG emissions assurance from October 2024 make FMA early enforcer as EU CSRD and UK TCFD requirements roll out. ~200 large financial institutions filing provides enforcement case law/precedent. FMA-XRB joint guidance demonstrates supervisory approach to scope 3 emissions, greenwashing claims, transition planning—relevant for UK/EU firms preparing similar disclosures.",
-              "**Trans-Tasman Integration:** FMA-ASIC MoU (2012), Trans-Tasman Council on Banking Supervision, mutual recognition framework streamline regulation across Australia-New Zealand. Regulatory Guide 190 allows cross-border financial product offers. Divergent enforcement priorities (NZ fair dealing vs Australia DDO) create complexity for firms operating both jurisdictions. KiwiSaver's NZ$123.1B global investment footprint affects UK fund managers marketing to NZ institutions.",
+              "**Conduct Regulation Innovation:** CoFI regime (March 2025) parallels UK FCA Consumer Duty (July 2023)—NZ's Fair Conduct Programme outcomes-focused supervision provides case studies for navigating similar obligations. Fair dealing penalties of NZ$9.6M (Cigna, Vero, MAS; December 2022 to November 2023) raise similar questions to UK pricing practices reviews and insurance value measures.",
+              "**Climate Disclosure Precedent:** Mandatory climate statements (XRB standards, ISSB-aligned) with GHG emissions assurance from October 2024 make New Zealand an early adopter as EU CSRD and UK TCFD requirements roll out. About 200 entities were expected to report, and a bill before Parliament would narrow that group. The regime is relevant for UK/EU firms preparing similar disclosures.",
+              "**Trans-Tasman Integration:** FMA-ASIC cooperation, Trans-Tasman Council on Banking Supervision, mutual recognition framework streamline regulation across Australia-New Zealand. ASIC Regulatory Guide 190 explains cross-border offers under mutual recognition. Divergent enforcement priorities (NZ fair dealing vs Australia DDO) create complexity for firms operating both jurisdictions. KiwiSaver's NZ$123.1B global investment footprint affects UK fund managers marketing to NZ institutions.",
             ],
           },
           {
             heading: "CoFI Regime & Strategic Priorities",
             bullets: [
-              "**77 Licensed Institutions (March 2025):** Banks, insurers, non-bank deposit takers now subject to Fair Conduct Programmes. Active regulator producing ongoing guidance, engagement meetings, review publications—largest reform surface area since 2013",
-              "**Financial Advice Access:** 8,472 advisers serving 5M population creates accessibility barriers. FMA reviewing innovation, consumer outcomes, friction reduction. 48% provide KiwiSaver advice (NZ$123.1B sector, 10.1% annual growth)",
+              "**77 Licensed Institutions (March 2025):** Banks, insurers, non-bank deposit takers now subject to Fair Conduct Programmes. Active regulator producing ongoing guidance, engagement meetings, review publications",
+              "**Financial Advice Access:** 9,197 financial advisers at June 2025. The FMA has opened a review into access to financial advice.",
               "**FinTech Sandbox Expansion:** On-ramp licensing supports innovation. Tokenisation insights published 2024. AI supervision (credit underwriting, pricing algorithms), digital advice/robo-advice framework development",
-              "**Climate Enforcement:** First climate statements filed 2023, mandatory assurance October 2024. Scope 3 extension granted (third reporting year). FMA monitoring XRB Standards compliance, joint user guides—expect greenwashing/scope 3 enforcement as regime matures",
+              "**Climate Enforcement:** Reporting began for periods starting from 1 January 2023, with mandatory emissions assurance from October 2024. Relief from scope 3 assurance runs to accounting periods ending before 31 December 2027. A bill before Parliament would narrow who must report",
               "**Sustainable Finance:** Class exemption for green/social/sustainability bonds eases market access. Parallels UK green taxonomy, EU SFDR frameworks—NZ implementation signals APAC ESG momentum",
             ],
           },
@@ -2262,46 +2262,46 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "Fair Dealing Enforcement Surge",
             detail:
-              "NZ$9.5M in 2023 penalties (Cigna NZ$3.5M premium/cover misrepresentations, Vero NZ$3.9M multi-policy discount failures, MAS NZ$2.1M) demonstrate FMA prioritizing retail customer outcomes. NZ$215M joint remediation with RBNZ shows systemic focus over punitive fines. CoFI March 2025 expands conduct jurisdiction to 77 previously less-regulated institutions—creates enforcement surface area. Watch for: Fair Conduct Programme breaches, unfair pressure/tactics, products not meeting consumer requirements.",
+              "NZ$9.6M in penalties from December 2022 to November 2023 (Cigna NZ$3.6M premium/cover misrepresentations, Vero NZ$3.9M multi-policy discount failures, MAS NZ$2.1M) demonstrate FMA prioritizing retail customer outcomes. NZ$215M joint remediation with RBNZ shows systemic focus over punitive fines. CoFI (March 2025) brought 77 licensed institutions under new conduct duties. Watch for: Fair Conduct Programme breaches, unfair pressure/tactics, products not meeting consumer requirements.",
           },
           {
-            title: "Climate Disclosure Enforcement Leadership",
+            title: "Climate Disclosure Regime Changes",
             detail:
-              "~200 CREs filing climate statements, mandatory assurance October 2024 position FMA as APAC ESG enforcement leader. XRB Climate Standards (ISSB-aligned) enforcement provides case law as EU CSRD is implemented. Watch for: scope 3 emissions verification failures, greenwashing asset management/banking products, transition planning inadequacy, assurance gaps. Strategic differentiation from larger APAC markets.",
+              "Climate statements under XRB Climate Standards (ISSB-aligned) need emissions assurance from October 2024. A bill before Parliament would narrow who must report, and the FMA has given no-action relief to some entities due to leave the regime. Watch for: scope 3 emissions verification failures, greenwashing asset management/banking products, transition planning inadequacy, assurance gaps.",
           },
           {
-            title: "Market Manipulation & Insider Trading Uptick",
+            title: "Market Manipulation & Insider Trading",
             detail:
-              "Oceania Natural NZ$2.17M—market manipulation penalties. Pushpay insider trading conviction (NZ$200K fine), Heartland criminal proceedings filed. CBL Corporation NZ$5.78M + Peter Harris NZ$1.4M (continuous disclosure, banned from listed issuer roles). Uptick suggests enhanced market surveillance or deterrence strategy shift. Watch for: continuous disclosure breaches, insider trading prosecutions, director ban enforceable undertakings.",
+              "Oceania Natural: NZ$2.09M on two defendants (2023) for market manipulation. Pushpay insider trading conviction (fine raised to NZ$200K on appeal, 2025). A former Heartland Bank accountant was sentenced for insider trading in April 2025. CBL Corporation NZ$5.78M + Peter Harris NZ$1.4M (continuous disclosure, Harris also undertook not to hold listed issuer or licensed insurer management roles). Watch for: continuous disclosure breaches, insider trading prosecutions, director ban enforceable undertakings.",
           },
         ],
         boardQuestions: [
           "If operations include APAC conduct frameworks, how does CoFI Fair Conduct Programme compare to UK Consumer Duty? Are consumer outcome metrics proactively monitored vs reactive complaint-driven?",
-          "For climate reporting entities: Is firm prepared for mandatory GHG emissions assurance (FMA's October 2024 requirement preview of UK/EU expectations)? Scope 3 emissions methodology robust?",
+          "For climate reporting entities: Is the firm still within the regime, and prepared for mandatory GHG emissions assurance (from October 2024)? Scope 3 emissions methodology robust?",
           "Trans-Tasman exposure: Understand divergent FMA (fair dealing) vs ASIC (DDO product governance) priorities? Mutual recognition framework implications for cross-border products?",
-          "KiwiSaver exposure: Do governance committees receive member services metrics (parallels FMA supervision of 1,410 FAPs, NZ$123.1B sector)?",
+          "KiwiSaver exposure: Do governance committees receive member services metrics (FMA supervises 1,553 advice providers and a NZ$123.1B KiwiSaver sector)?",
         ],
         takeaways: [
           "Conduct Innovation Testing Ground: CoFI Fair Conduct Programme (March 2025) parallels FCA Consumer Duty—NZ outcomes-focused supervision provides UK implementation case studies",
-          "Climate Disclosure Precedent: Mandatory assurance October 2024 makes FMA early APAC enforcer—enforcement patterns are relevant to EU CSRD and UK TCFD implementation",
-          "Proportionate Regulation Model: FMA rejected ASIC heavy compliance—NZ's regulatory philosophy offers alternative model for firms assessing jurisdiction attractiveness",
+          "Climate Disclosure Precedent: Mandatory assurance October 2024 made New Zealand an early adopter; watch the bill that would narrow who reports",
+          "Consumer Credit: the FMA took over credit regulation on 1 July 2026",
           "Trans-Tasman Complexity: FMA-ASIC divergent priorities (fair dealing vs DDO) create compliance complexity requiring monitoring of both regulators for Australia-NZ operations",
         ],
         faqs: [
           {
             question: "Why monitor FMA without New Zealand operations?",
             answer:
-              "FMA functions as low-friction regulatory laboratory testing conduct frameworks before larger market adoption. CoFI Fair Conduct Programme (March 2025) parallels UK FCA Consumer Duty (July 2023)—NZ outcomes provide insights. Climate disclosure leadership (mandatory assurance October 2024) is relevant to EU CSRD and UK TCFD implementation. Trans-Tasman MoU means Australia ASIC exposure creates NZ regulatory risk via mutual recognition. KiwiSaver NZ$123.1B flows into UK equities/bonds/funds—FMA supervision affects UK fund managers. IOSCO participation feeds international standards. Fair dealing enforcement surge (NZ$9.5M) signals global zero-tolerance consumer harm trend.",
+              "FMA offers a useful comparison for conduct frameworks. CoFI Fair Conduct Programme (March 2025) parallels UK FCA Consumer Duty (July 2023)—NZ outcomes provide insights. Climate disclosure leadership (mandatory assurance October 2024) is relevant to EU CSRD and UK TCFD implementation. Firms offering products across the Tasman should check both regimes. KiwiSaver held NZ$123.1B at 31 March 2025. IOSCO participation feeds international standards. Fair dealing penalties of NZ$9.6M (December 2022 to November 2023) show the focus on consumer harm.",
           },
           {
             question: "How does FMA compare to ASIC and FCA?",
             answer:
-              "**vs ASIC:** FMA proportionate regulation vs ASIC heavy compliance (NZ rejected Australian securities trading facility model as disproportionate). Both Twin Peaks (conduct vs prudential separation). FMA fair dealing focus; ASIC DDO product governance. Trans-Tasman MoU creates regulatory arbitrage. **vs FCA:** Both principles-based conduct regulators. FMA CoFI parallels FCA Consumer Duty (similar timing). FMA climate disclosure ahead (mandatory assurance October 2024). FCA larger retail market scope; FMA concentrated KiwiSaver focus (NZ$123.1B, 3.39M members). FMA's NZ$184.6B market vs UK much larger, but per-capita enforcement intensity comparable.",
+              "**vs ASIC:** Both Twin Peaks (conduct vs prudential separation). FMA fair dealing focus; ASIC DDO product governance. **vs FCA:** Both principles-based conduct regulators. FMA CoFI parallels FCA Consumer Duty (similar timing). FMA climate reporting has required emissions assurance since October 2024, though its scope is being narrowed. FCA larger retail market scope; FMA concentrated KiwiSaver focus (NZ$123.1B, 3.39M members). The UK market is much larger.",
           },
           {
             question: "Best way to access FMA enforcement data?",
             answer:
-              "Three channels: (1) **Enforcement Cases (fma.govt.nz/about-us/enforcement/cases):** Searchable database with case summaries, outcomes, penalties. (2) **Media Releases (fma.govt.nz/news/all-releases/media-releases):** Individual case announcements (Cigna NZ$3.5M, Vero NZ$3.9M, Oceania Natural NZ$2.17M). (3) **FMA Outlook (annual):** Strategic priorities, enforcement themes. Effective coverage: quarterly Enforcement Cases review + annual Outlook analysis. CoFI regime (March 2025) creates new guidance publications—monitor for Fair Conduct Programme interpretation.",
+              "Three channels: (1) **Enforcement Cases (fma.govt.nz/about-us/enforcement/cases):** Searchable database with case summaries, outcomes, penalties. (2) **Media Releases (fma.govt.nz/news/all-releases/media-releases):** Individual case announcements (Cigna NZ$3.6M, Vero NZ$3.9M, Oceania Natural NZ$2.09M). (3) **Financial Conduct Report (annual):** Strategic priorities, enforcement themes. Effective coverage: quarterly Enforcement Cases review + annual Financial Conduct Report review. CoFI regime (March 2025) creates new guidance publications—monitor for Fair Conduct Programme interpretation.",
           },
         ],
         sourceLinks: [
@@ -2309,13 +2309,13 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             label: "FMA Enforcement Cases Database",
             url: "https://www.fma.govt.nz/about-us/enforcement/cases/",
             description:
-              "Searchable enforcement outcomes with case summaries, penalties, violation types—includes the NZ$2.17M Oceania Natural market manipulation and NZ$3.5M Cigna fair dealing penalties",
+              "Searchable enforcement outcomes with case summaries, penalties, violation types—includes the Oceania Natural market manipulation penalties and the NZ$3.5M Cigna fair dealing penalty",
           },
           {
-            label: "FMA Outlook 2024-2025",
-            url: "https://www.fma.govt.nz/assets/Corporate-Publications/FMA-Outlook-2024.pdf",
+            label: "FMA Financial Conduct Report 2026",
+            url: "https://www.fma.govt.nz/assets/Reports/FMA-2026-Financial-Conduct-Report.pdf",
             description:
-              "Strategic priorities including CoFI implementation (77 licensed institutions March 2025), climate disclosure enforcement, fintech sandbox expansion, financial advice access review",
+              "The FMA's regulatory priorities for 2026/27",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -2427,11 +2427,11 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "US securities enforcement intelligence",
         introduction:
-          `The SEC is the world's largest securities enforcement agency, with ${recordOf(REGULATOR_COVERAGE.SEC).actions} tracked actions spanning fraud, insider trading, market manipulation, and registration violations. For any firm with US securities exposure, SEC enforcement patterns are essential monitoring — and increasingly relevant to UK firms as cross-border cooperation intensifies.`,
+          `The SEC is the main US federal securities enforcement agency, with ${recordOf(REGULATOR_COVERAGE.SEC).actions} tracked actions spanning fraud, insider trading, market manipulation, and registration violations. For any firm with US securities exposure, SEC enforcement patterns are essential monitoring — and increasingly relevant to UK firms as cross-border cooperation intensifies.`,
         executiveSummary: [
-          "**Enforcement Scale:** The SEC Division of Enforcement employs over 1,300 staff and pursues 700+ standalone actions annually, with total monetary remedies frequently exceeding $4 billion per year.",
-          "**Cross-Border Relevance:** Parallel investigations between SEC and FCA have become standard for major cross-border cases.",
-          "**Unique Powers:** Unlike the FCA, the SEC pursues both civil court actions and administrative proceedings, and refers criminal matters to the DOJ — creating a three-tier enforcement threat.",
+          "**Enforcement Scale:** In fiscal year 2026 (to 30 September 2026) the SEC filed 348 enforcement actions, 235 of them standalone, with $1.1 billion in monetary relief ordered. The figures were 456 actions in fiscal year 2025 and $8.2 billion of relief in fiscal year 2024.",
+          "**Cross-Border Relevance:** The SEC and FCA can investigate the same cross-border conduct in parallel.",
+          "**Enforcement Routes:** The SEC brings civil court actions and administrative proceedings, and can refer criminal matters to the DOJ.",
         ],
         sections: [
           {
@@ -2460,9 +2460,9 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             intro:
               "Understanding key differences helps calibrate dual-jurisdiction compliance programmes.",
             bullets: [
-              "SEC penalties regularly exceed $100 million; FCA penalties are typically lower but significant relative to UK market size.",
+              "SEC penalties can exceed $100 million.",
               "SEC refers criminal cases to DOJ; the FCA has its own criminal prosecution powers.",
-              "Both incentivise cooperation, but the SEC's credit programme is more formalised.",
+              "Both give credit for cooperation.",
               "The SEC focuses on securities markets; the FCA covers banking, insurance, and investment under one roof.",
             ],
           },
@@ -2471,7 +2471,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "Whistleblower-Driven Cases",
             detail:
-              "The SEC Whistleblower Program has awarded over $1 billion, creating a powerful referral pipeline. Cases originating from whistleblowers often involve cross-border conduct.",
+              "In fiscal year 2026 the SEC made 65 whistleblower awards totalling more than $158 million and received about 26,000 tips.",
           },
         ],
         boardQuestions: [
@@ -2488,13 +2488,13 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             question:
               "Why should UK firms monitor SEC enforcement?",
             answer:
-              "Cross-border cooperation means SEC intelligence reaches the FCA. UK firms with any US nexus — listings, ADRs, US investors, or US-dollar transactions — face direct SEC jurisdictional exposure.",
+              "Cross-border cooperation means SEC intelligence reaches the FCA. UK firms with US listings, ADRs or US investors can face SEC jurisdiction.",
           },
           {
             question:
               "How does the SEC enforcement model differ from the FCA?",
             answer:
-              "The SEC pursues both civil court actions and administrative proceedings, and refers criminal matters to the DOJ — creating three enforcement tiers. The FCA has its own criminal powers but typically uses civil penalties. SEC penalties are frequently larger in absolute terms.",
+              "The SEC pursues both civil court actions and administrative proceedings, and can refer criminal matters to the DOJ. The FCA has its own criminal powers as well as civil and regulatory ones.",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -2507,9 +2507,9 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Indian securities enforcement intelligence",
         introduction:
-          `SEBI is one of the highest-volume securities enforcers globally, with ${recordOf(REGULATOR_COVERAGE.SEBI).actions} tracked actions targeting insider trading, market manipulation, and corporate governance failures across India's rapidly growing capital markets. India's retail investor participation boom makes SEBI enforcement increasingly relevant for international firms with Indian exposure.`,
+          `SEBI is India's securities regulator, with ${recordOf(REGULATOR_COVERAGE.SEBI).actions} tracked actions covering insider trading, market manipulation, and corporate governance failures across India's capital markets. India's retail investor participation boom makes SEBI enforcement increasingly relevant for international firms with Indian exposure.`,
         executiveSummary: [
-          `**High Enforcement Volume:** SEBI pursues ${recordOf(REGULATOR_COVERAGE.SEBI).actions} tracked actions across insider trading, market manipulation, intermediary misconduct, and corporate governance failures — one of the highest volumes in APAC.`,
+          `**Enforcement Record:** SEBI has ${recordOf(REGULATOR_COVERAGE.SEBI).actions} tracked actions across insider trading, market manipulation, intermediary misconduct, and corporate governance failures.`,
           "**Broad Powers:** SEBI can impose monetary penalties, debarment orders, disgorgement of unlawful gains, and directions to stock exchanges — combining administrative and quasi-judicial authority.",
           "**Growth Market:** India's capital market growth (NSE is the world's largest derivatives exchange by volume) is expanding SEBI's enforcement mandate and international relevance.",
         ],
@@ -2519,8 +2519,8 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             intro:
               "SEBI's enforcement patterns offer valuable intelligence for firms with Indian market exposure or considering entry.",
             bullets: [
-              "India's capital market capitalisation exceeds $4 trillion, making SEBI supervision globally significant.",
-              "SEBI pursues insider trading more aggressively than many APAC peers, with substantial penalty volumes.",
+              "India's listed market was worth ₹411.6 lakh crore at 31 March 2026, the world's fifth largest according to SEBI.",
+              "Insider trading accounted for 221 of the 402 cases SEBI took up for investigation in 2025-26.",
               "SEBI's IOSCO membership enables cross-border cooperation with the FCA, SEC, and other major regulators.",
               "Corporate governance enforcement at Indian listed companies creates compliance benchmarks for international investors.",
             ],
@@ -2541,12 +2541,12 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "Retail Investor Protection",
             detail:
-              "India's retail investor participation has surged, driving SEBI enforcement focus on mis-selling, unsuitable recommendations, and retail fraud. Watch for themes relevant to Consumer Duty-style expectations.",
+              "SEBI reports that India's unique investor base grew by 13.2% in 2025-26, and unregistered investment advice is a recurring subject of its orders. Watch for themes relevant to Consumer Duty-style expectations.",
           },
           {
             title: "Algorithmic Trading Oversight",
             detail:
-              "SEBI is developing enforcement capability around algorithmic and high-frequency trading, with implications for international firms operating on Indian exchanges.",
+              "SEBI issued a circular on 4 February 2025 on safer participation of retail investors in algorithmic trading, relevant to firms operating on Indian exchanges.",
           },
           {
             title: "Cross-Border Cooperation",
@@ -2560,7 +2560,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           "How do SEBI corporate governance expectations compare to our standards for investee companies?",
         ],
         takeaways: [
-          "Monitor SEBI when Indian capital market exposure matters — insider trading enforcement is particularly aggressive",
+          "Monitor SEBI when Indian capital market exposure matters; insider trading is a large share of its investigations",
           "Use SEBI enforcement as a benchmark for APAC compliance standards alongside MAS, SFC, and ASIC",
           "Track SEBI's evolving approach to algorithmic trading and retail investor protection for early signals",
         ],
@@ -2569,13 +2569,13 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             question:
               "Why monitor SEBI if we don't operate in India?",
             answer:
-              "SEBI enforcement provides valuable intelligence for firms with Indian investment exposure, portfolio allocations, or considering Indian market entry. India's capital market capitalisation exceeds $4 trillion, making SEBI enforcement globally relevant. SEBI also participates in IOSCO cross-border cooperation.",
+              "SEBI enforcement provides valuable intelligence for firms with Indian investment exposure, portfolio allocations, or considering Indian market entry. India's listed market was worth ₹411.6 lakh crore at 31 March 2026, which makes SEBI enforcement globally relevant. SEBI also participates in IOSCO cross-border cooperation.",
           },
           {
             question:
               "How does SEBI compare to other APAC securities regulators?",
             answer:
-              `SEBI has one of the highest enforcement volumes in APAC (${recordOf(REGULATOR_COVERAGE.SEBI).actions} tracked actions), particularly for insider trading. ASIC focuses more on consumer protection, MAS on AML, and the SFC on market misconduct. SEBI's administrative model differs from ASIC's litigation approach.`,
+              `RegActions tracks ${recordOf(REGULATOR_COVERAGE.SEBI).actions} SEBI actions. In 2025-26, insider trading made up 221 of the 402 cases SEBI took up for investigation. SEBI can act through its own administrative and adjudication proceedings as well as through criminal prosecution.`,
           },
         ],
         crossLinks: buildCrossLinks(
@@ -2600,8 +2600,6 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             intro:
               "CIRO's enforcement is relevant for firms operating in Canadian capital markets or benchmarking North American compliance standards.",
             bullets: [
-              "Canada's capital markets are the world's 8th largest, with significant cross-border linkage to US markets.",
-              "CIRO's merger of IIROC and MFDA created enforcement precedent for SRO consolidation that other jurisdictions are studying.",
               "Canadian enforcement coordination with the OSC (Ontario) and other provincial regulators creates multi-layered compliance requirements.",
               "Many decisions involve non-monetary outcomes (suspensions, conditions) that provide granular conduct intelligence.",
             ],
@@ -2622,7 +2620,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "Post-Merger Enforcement Evolution",
             detail:
-              "CIRO's merger is still evolving — watch for enforcement policy changes as the unified SRO establishes its approach, potentially diverging from pre-merger IIROC and MFDA patterns.",
+              "CIRO's Rule Consolidation Project will bring the two inherited member rule sets together. Proposed consolidated rules were published for comment in February 2026.",
           },
           {
             title: "Crypto and Digital Asset Dealers",
@@ -2650,7 +2648,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             question:
               "How does CIRO compare to FINRA?",
             answer:
-              "Both are SROs overseeing dealers, but FINRA supervises approximately 3,400 US broker-dealers versus CIRO's smaller Canadian population. FINRA penalties tend to be larger, reflecting US market scale.",
+              "Both are SROs overseeing dealers. FINRA reported 3,184 US member firms at the end of 2025, covering a much larger market than CIRO.",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -2824,7 +2822,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "Unpaid is the filter",
             detail:
-              "The register shows who still owes money, so it leaves out sanctions that have been settled.",
+              "The register shows who still owes money, so it leaves out sanctions that have been paid.",
           },
           {
             title: "Source dates",
@@ -2851,7 +2849,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             question: "Where do the dates and orders come from?",
             answer:
-              "From Capital Markets Tribunal proceeding pages linked from the register, with a small number of older entries using list dates.",
+              "From the Capital Markets Tribunal proceeding pages linked from the register.",
           },
         ],
         crossLinks: buildCrossLinks(
@@ -3134,7 +3132,7 @@ No. Monetary fines are central, but FCA enforcement intelligence should also inc
 
 #### Which FCA themes matter most for UK firms?
 
-AML and financial crime remain the most material by penalty value, but Consumer Duty, payments, individual accountability, market abuse, operational resilience, and systems and controls failures are all important monitoring areas.
+AML and financial crime are among the most material by penalty value, although the record since 2013 also includes very large foreign exchange and benchmark conduct fines. Consumer Duty, payments, individual accountability, market abuse, operational resilience, and systems and controls failures are all important monitoring areas.
 
 #### How should compliance teams use FCA enforcement data?
 

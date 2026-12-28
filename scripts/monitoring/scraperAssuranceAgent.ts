@@ -1,3 +1,4 @@
+import { emailSender } from "../../server/services/emailSender.js";
 import { applyVerifiedQuietSources } from "./verifiedQuietSources.js";
 import "dotenv/config";
 import { writeFile } from "node:fs/promises";
@@ -820,7 +821,7 @@ export function buildSesEmailInput(report: AssuranceReport, toAddress: string, o
     .join("\n");
 
   return {
-    Source: process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com",
+    Source: emailSender(),
     Destination: {
       ToAddresses: [toAddress],
     },
