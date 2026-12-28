@@ -94,9 +94,9 @@ export function reviewCmvmTables(html: string) {
   return { source: CMVM_DECISIONS_URL, reviewOnly: true, tables, rows, held, candidates };
 }
 
-export async function loadCmvmDecisionReview() {
+export async function loadCmvmRegisterHtml() {
   const { default: puppeteer } = await import("puppeteer");
-  const browser = await puppeteer.launch({ headless: true });
+  const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   try {
     const page = await browser.newPage();
     const response = await page.goto(CMVM_DECISIONS_URL, { waitUntil: "domcontentloaded", timeout: 45_000 });
@@ -106,10 +106,14 @@ export async function loadCmvmDecisionReview() {
     if (![CMVM_DECISIONS_URL, CMVM_DECISIONS_URL.replace("/Content?", "/ContentDynamic?")].includes(page.url())) {
       throw new Error("CMVM archive redirected away from the decisions page");
     }
-    return reviewCmvmTables(await page.content());
+    return await page.content();
   } finally {
     await browser.close();
   }
+}
+
+export async function loadCmvmDecisionReview() {
+  return reviewCmvmTables(await loadCmvmRegisterHtml());
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

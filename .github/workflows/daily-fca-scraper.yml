@@ -117,6 +117,7 @@ jobs:
             script: scrape:sesc
           - code: SEBI
             script: scrape:sebi
+            pdf: poppler
           - code: ASIC
             script: scrape:asic
           - code: HKMA

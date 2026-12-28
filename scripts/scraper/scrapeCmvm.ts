@@ -1,14 +1,13 @@
 import "dotenv/config";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import type postgres from "postgres";
 import {
   buildEuFineRecord,
-  getCliFlags,
+  type DbReadyRecord,
   normalizeWhitespace,
-  parseLargestAmountFromText,
-  legacyIdentity,
 } from "./lib/euFineHelpers.js";
+import { buildCmvmRegisterRecords, cmvmProceedings, parseCmvmRegister } from "./lib/cmvmRegister.js";
+import { loadCmvmRegisterHtml } from "./reviewCmvmDecisions.js";
 import { runScraper } from "./lib/runScraper.js";
 import { assessEntityName, cleanEntityName } from "./lib/entityName.js";
 import {
@@ -17,21 +16,6 @@ import {
   type CmvmReviewedDecision,
 } from "./data/cmvmReviewedDecisions.js";
 
-const CMVM_PORTAL_URL = "https://www.cmvm.pt/PInstitucional/PortalInstitucional";
-const CMVM_CONTENT_URL = "https://www.cmvm.pt/PInstitucional/Content?Input=";
-const CMVM_USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36";
-
-const CMVM_QUERIES = ["contraordenacao", "coima"];
-// Bound the nested browser process as well as each network wait. A CMVM
-// request that never produces its search response must quarantine this run,
-// not leave a GitHub job running until its outer timeout.
-export const CMVM_RESPONSE_TIMEOUT_MS = 60_000;
-// Results are newest-first 10 per page; a bounded page budget keeps the browser
-// worker inside CMVM_PROCESS_TIMEOUT_MS. Raise CMVM_MAX_PAGES for a backfill.
-export const CMVM_MAX_PAGES = Number.parseInt(process.env.CMVM_MAX_PAGES || "25", 10);
-export const CMVM_NAVIGATION_TIMEOUT_MS = 90_000;
-export const CMVM_PROCESS_TIMEOUT_MS = 6 * 60_000;
 const CMVM_GENERIC_TITLE_PATTERN =
   /^(CMVM divulgou hoje|Contraordenações graves e muito graves)/i;
 const CMVM_CATEGORY_LABELS = [
@@ -46,37 +30,6 @@ const CMVM_CATEGORY_LABELS = [
   "Auditores",
 ];
 
-const CMVM_STOPPED_EARLY = "CMVM pagination stopped";
-
-const execFileAsync = promisify(execFile);
-
-export interface CmvmSearchResult {
-  title: string;
-  dateIssued: string;
-  area: string;
-  encrypted: string;
-  highlights: string[];
-  sourceUrl: string;
-}
-
-interface CmvmElasticResponse {
-  data?: {
-    Results?: {
-      List?: Array<{
-        Titulo?: string;
-        DataPublicacao?: string;
-        Encrypted?: string;
-        Ambito?: string;
-        Highlight?: {
-          Textos?: {
-            List?: string[];
-          };
-        };
-      }>;
-    };
-  };
-}
-
 function stripCmvmHtml(input: string) {
   return normalizeWhitespace(
     input
@@ -85,11 +38,6 @@ function stripCmvmHtml(input: string) {
       .replace(/&amp;/gi, "&")
       .replace(/\s+/g, " "),
   );
-}
-
-function parseCmvmIsoDate(input: string) {
-  const match = normalizeWhitespace(input).match(/^(\d{4}-\d{2}-\d{2})/);
-  return match?.[1] || null;
 }
 
 function isGenericCmvmTitle(title: string) {
@@ -303,351 +251,6 @@ export function extractCmvmFirm(title: string, highlights: string[] = []) {
   return extractCmvmParty(title, highlights);
 }
 
-export function parseCmvmAmount(text: string) {
-  const normalized = normalizeWhitespace(text).replace(
-    /(\d[\d.,\s]*)\s+euros?\b/gi,
-    "€$1",
-  );
-
-  return parseLargestAmountFromText(normalized, {
-    currency: "EUR",
-    symbols: ["€"],
-    keywords: ["coima", "coimas", "multa", "sanção", "sanções"],
-  });
-}
-
-function categorizeCmvmRecord(text: string) {
-  const normalized = stripCmvmHtml(text).toLowerCase();
-  const categories: string[] = [];
-
-  if (
-    normalized.includes("branqueamento de capitais")
-    || normalized.includes("financiamento do terrorismo")
-    || normalized.includes("money laundering")
-  ) {
-    categories.push("AML");
-  }
-  if (
-    normalized.includes("difusão de informação")
-    || normalized.includes("divulgação")
-    || normalized.includes("informação")
-  ) {
-    categories.push("DISCLOSURE");
-  }
-  if (
-    normalized.includes("intermediários financeiros")
-    || normalized.includes("investimento colectivo")
-    || normalized.includes("investimento coletivo")
-    || normalized.includes("mercado")
-  ) {
-    categories.push("MARKETS_SUPERVISION");
-  }
-  if (
-    normalized.includes("auditores")
-    || normalized.includes("dever de documentação")
-    || normalized.includes("ceticismo profissional")
-  ) {
-    categories.push("GOVERNANCE");
-  }
-
-  return categories.length > 0 ? [...new Set(categories)] : ["MARKETS_SUPERVISION"];
-}
-
-export function parseCmvmElasticResponse(
-  json: CmvmElasticResponse,
-): CmvmSearchResult[] {
-  const list = json.data?.Results?.List || [];
-  const entries = new Map<string, CmvmSearchResult>();
-
-  for (const item of list) {
-    const encrypted = normalizeWhitespace(item.Encrypted || "");
-    const title = normalizeWhitespace(item.Titulo || "");
-    const dateIssued = parseCmvmIsoDate(item.DataPublicacao || "");
-    if (!encrypted || !title || !dateIssued) {
-      continue;
-    }
-
-    const highlights = (item.Highlight?.Textos?.List || [])
-      .map((entry) => stripCmvmHtml(entry))
-      .filter(Boolean);
-
-    entries.set(encrypted, {
-      title,
-      dateIssued,
-      area: normalizeWhitespace(item.Ambito || ""),
-      encrypted,
-      highlights,
-      sourceUrl: `${CMVM_CONTENT_URL}${encrypted}`,
-    });
-  }
-
-  return [...entries.values()];
-}
-
-/** What one browser session brought back, and whether it gave up before the last page. */
-export interface CmvmWorkerRun {
-  stdout: string;
-  stoppedEarly: boolean;
-}
-
-async function runCmvmWorker(query: string, limit: number | null): Promise<CmvmWorkerRun> {
-  const browserScript = `
-    const puppeteer = require("puppeteer");
-    const portalUrl = ${JSON.stringify(CMVM_PORTAL_URL)};
-    const userAgent = ${JSON.stringify(CMVM_USER_AGENT)};
-    const query = process.argv[1];
-    const limit = process.argv[2] ? Number.parseInt(process.argv[2], 10) : null;
-    const maxPages = ${CMVM_MAX_PAGES};
-
-    async function waitForElasticResponse(page) {
-      const response = await page.waitForResponse(
-        (candidate) => candidate.url().includes("DataActionGetElastic"),
-        { timeout: ${CMVM_RESPONSE_TIMEOUT_MS} },
-      );
-      return response.text();
-    }
-
-    async function submitSearch(page, searchQuery) {
-      await page.focus("#b2-Search");
-      await page.keyboard.down("Control");
-      await page.keyboard.press("A");
-      await page.keyboard.up("Control");
-      await page.keyboard.press("Backspace");
-      await page.keyboard.type(searchQuery);
-
-      for (let attempt = 1; attempt <= 3; attempt += 1) {
-        const responseTextPromise = waitForElasticResponse(page);
-        await page.keyboard.press("Enter");
-        try {
-          const responseText = await responseTextPromise;
-          await new Promise((resolve) => setTimeout(resolve, 800));
-          return responseText;
-        } catch (error) {
-          if (attempt === 3) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 3000 * attempt));
-          await page.focus("#b2-Search");
-          // A stalled Elastic call leaves the search box unsubmitted; clear and retype.
-          await page.keyboard.down("Control");
-          await page.keyboard.press("A");
-          await page.keyboard.up("Control");
-          await page.keyboard.press("Backspace");
-          await page.keyboard.type(searchQuery);
-        }
-      }
-
-      throw new Error("CMVM search did not return a response");
-    }
-
-    async function advancePage(page) {
-      const canAdvance = await page.evaluate(() => {
-        const nextButton = document.querySelector(
-          '#b2-b13-PaginationContainer button[aria-label*="seguinte"]',
-        );
-        return Boolean(nextButton && !nextButton.disabled && nextButton.getAttribute("aria-disabled") !== "true");
-      });
-      if (!canAdvance) return null;
-
-      const responseTextPromise = waitForElasticResponse(page);
-      await page.evaluate(() => {
-        const nextButton = document.querySelector(
-          '#b2-b13-PaginationContainer button[aria-label*="seguinte"]',
-        );
-        if (nextButton && !nextButton.disabled) {
-          nextButton.click();
-        }
-      });
-      const responseText = await responseTextPromise;
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      return responseText;
-    }
-
-    (async () => {
-      const browser = await puppeteer.launch({
-        headless: true,
-        args: [
-          "--no-sandbox",
-          "--disable-setuid-sandbox",
-          "--disable-dev-shm-usage",
-          "--disable-gpu",
-        ],
-      });
-
-      try {
-        const page = await browser.newPage();
-        await page.setUserAgent(userAgent);
-        await page.setExtraHTTPHeaders({ "accept-language": "pt-PT,pt;q=0.9,en;q=0.8" });
-        await page.goto(portalUrl, { waitUntil: "domcontentloaded", timeout: ${CMVM_NAVIGATION_TIMEOUT_MS} });
-        await page.waitForSelector("#b2-Search", { visible: true, timeout: ${CMVM_RESPONSE_TIMEOUT_MS} });
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-
-        // Stream one JSON-encoded payload per line so a later timeout or kill
-        // still leaves the parent every page fetched so far (newest first).
-        let pages = 0;
-        process.stdout.write(JSON.stringify(await submitSearch(page, query)) + "\\n");
-        pages += 1;
-
-        while (pages < maxPages) {
-          if (limit && pages * 10 >= limit) {
-            break;
-          }
-          let nextPayload = null;
-          try {
-            nextPayload = await advancePage(page);
-          } catch (error) {
-            console.error(${JSON.stringify(CMVM_STOPPED_EARLY)} + " after " + pages + " page(s): " + (error && error.message));
-            break;
-          }
-          if (!nextPayload) break;
-          process.stdout.write(JSON.stringify(nextPayload) + "\\n");
-          pages += 1;
-        }
-      } finally {
-        await browser.close();
-      }
-    })().catch((error) => {
-      console.error(error);
-      process.exit(1);
-    });
-  `;
-
-  const args = ["-e", browserScript, query];
-  if (limit) {
-    args.push(String(limit));
-  }
-
-  try {
-    const { stdout, stderr } = await execFileAsync(process.execPath, args, {
-      cwd: process.cwd(),
-      maxBuffer: 20 * 1024 * 1024,
-      timeout: CMVM_PROCESS_TIMEOUT_MS,
-      killSignal: "SIGTERM",
-    });
-    if (stderr.trim()) console.warn(`⚠️ "${query}": ${stderr.trim().split("\n")[0]}`);
-    return { stdout, stoppedEarly: stderr.includes(CMVM_STOPPED_EARLY) };
-  } catch (error) {
-    // The worker streams pages as it goes; keep whatever arrived before the
-    // timeout instead of discarding the run.
-    const partial = (error as { stdout?: string | Buffer }).stdout?.toString() ?? "";
-    if (!partial.trim()) throw error;
-    console.warn(
-      `⚠️ CMVM browser worker ended early (${error instanceof Error ? error.message.split("\n")[0] : String(error)}); using the pages already fetched.`,
-    );
-    // Already spent the whole time budget, so it is not repeated.
-    return { stdout: partial, stoppedEarly: false };
-  }
-}
-
-/**
- * Every page of one search. The CMVM's search sometimes stalls after the first page. That used to end
- * the search without a word, so a run read 20 documents where a healthy one reads over 100. A stalled
- * search is now repeated once in a fresh session, and the pages from both are kept.
- */
-export async function collectCmvmSearchResults(
-  query: string,
-  limit: number | null,
-  worker: (query: string, limit: number | null) => Promise<CmvmWorkerRun> = runCmvmWorker,
-) {
-  const first = await worker(query, limit);
-  let stdout = first.stdout;
-  if (first.stoppedEarly) {
-    console.warn(`   Repeating the search for "${query}" once`);
-    try {
-      stdout += `\n${(await worker(query, limit)).stdout}`;
-    } catch (error) {
-      console.warn(`⚠️ The repeat also failed (${error instanceof Error ? error.message.split("\n")[0] : String(error)}); using the pages already fetched.`);
-    }
-  }
-
-  const payloads = stdout
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .flatMap((line) => {
-      try {
-        return [JSON.parse(line) as string];
-      } catch {
-        return []; // truncated final line from a killed worker
-      }
-    });
-  const entries = new Map<string, CmvmSearchResult>();
-  for (const payloadText of payloads) {
-    const parsed = parseCmvmElasticResponse(
-      JSON.parse(payloadText) as CmvmElasticResponse,
-    );
-    for (const entry of parsed) {
-      entries.set(entry.encrypted, entry);
-      if (limit && entries.size >= limit) {
-        return [...entries.values()];
-      }
-    }
-  }
-
-  return [...entries.values()];
-}
-
-export async function loadCmvmLiveRecords() {
-  const flags = getCliFlags();
-  const limit = flags.limit && flags.limit > 0 ? flags.limit : null;
-  const entries = new Map<string, CmvmSearchResult>();
-
-  for (const query of CMVM_QUERIES) {
-    const results = await collectCmvmSearchResults(query, limit);
-    for (const result of results) {
-      entries.set(result.encrypted, result);
-      if (limit && entries.size >= limit) {
-        break;
-      }
-    }
-    if (limit && entries.size >= limit) {
-      break;
-    }
-  }
-
-  const all = [...entries.values()];
-  const sanctions = all.filter((entry) =>
-    isCmvmSanctionRecord(entry.title, entry.area, entry.highlights),
-  );
-  const dropped = all.length - sanctions.length;
-  if (dropped > 0) {
-    console.log(
-      `   Filtered out ${dropped} non-sanction document(s); ${sanctions.length} enforcement action(s) remain`,
-    );
-  }
-
-  const named = sanctions.flatMap((entry) => {
-    const party = extractCmvmParty(entry.title, entry.highlights);
-    return party === null ? [] : [{ entry, party }];
-  });
-  if (named.length < sanctions.length) {
-    console.log(`   Dropped ${sanctions.length - named.length} sanction document(s) with no readable party (no headline fallback)`);
-  }
-
-  return named.map(({ entry, party }) => {
-    const summary = entry.highlights[0] || entry.title;
-    const textCorpus = `${entry.title} ${entry.area} ${entry.highlights.join(" ")}`;
-
-    return buildEuFineRecord({
-      regulator: "CMVM",
-      regulatorFullName: "Comissão do Mercado de Valores Mobiliários",
-      countryCode: "PT",
-      countryName: "Portugal",
-      firmIndividual: party,
-      identityFirm: legacyExtractCmvmFirm(entry.title, entry.highlights),
-      firmCategory: isGenericCmvmTitle(entry.title) ? "Anonymous Decision Bulletin" : "Financial Entity",
-      amount: parseCmvmAmount(textCorpus),
-      legacyAmountIdentity: legacyIdentity(() => parseCmvmAmount(textCorpus)),
-      currency: "EUR",
-      dateIssued: entry.dateIssued,
-      breachType: entry.title,
-      breachCategories: categorizeCmvmRecord(textCorpus),
-      summary,
-      finalNoticeUrl: entry.sourceUrl,
-      sourceUrl: entry.sourceUrl,
-      rawPayload: entry,
-    });
-  });
-}
-
 const CMVM_DUTIES: Record<CmvmReviewedDecision["duties"], { breach: string; text: string; categories: string[] }> = {
   aml: {
     breach: "Anti-money laundering duties",
@@ -667,8 +270,8 @@ const CMVM_DUTIES: Record<CmvmReviewedDecision["duties"], { breach: string; text
 };
 
 /** Approved register decisions, as records. No network: the list is checked in. */
-export function buildCmvmReviewedRecords() {
-  return CMVM_REVIEWED_DECISIONS.map((decision) => {
+export function buildCmvmReviewedRecords(decisions = CMVM_REVIEWED_DECISIONS) {
+  return decisions.map((decision) => {
     const duties = CMVM_DUTIES[decision.duties];
     const action = decision.amountEur === null
       ? `The CMVM reprimanded ${decision.party}`
@@ -694,23 +297,55 @@ export function buildCmvmReviewedRecords() {
   });
 }
 
+/** Records from the register page, under the identity of the ten cases stored before it was read automatically. */
+export function cmvmRecordsFrom(html: string) {
+  const listed = cmvmProceedings(html);
+  const cases = parseCmvmRegister(html);
+  const records = buildCmvmRegisterRecords(cases, CMVM_REGISTER_URL);
+  CMVM_REVIEWED_DECISIONS.forEach((decision, n) => {
+    const at = cases.findIndex((item) => item.proceeding === decision.proceeding && item.date === decision.decisionDate);
+    if (at >= 0) records[at].contentHash = buildCmvmReviewedRecords()[n].contentHash;
+  });
+  // Reviewed cases that have since left the register are kept. One still on it is shown only as it reads now.
+  return { listed, records: [...records, ...buildCmvmReviewedRecords(CMVM_REVIEWED_DECISIONS.filter((item) => !listed.has(item.proceeding)))] };
+}
+
+let onRegister = new Set<string>();
 async function loadCmvmRecords() {
-  return [...(await loadCmvmLiveRecords()), ...buildCmvmReviewedRecords()];
+  const { listed, records } = cmvmRecordsFrom(await loadCmvmRegisterHtml());
+  onRegister = listed;
+  return records;
+}
+
+const WITHDRAWN = "The CMVM's register still lists this case, but no longer shows this sanction for this party.";
+
+/** Stored sanctions the register has taken back, for example because a court cleared the party. */
+export function withdrawnCmvmRows(stored: Array<{ id: string; hash: string; proceeding: string | null }>, current: Set<string>, listed: Set<string>) {
+  return stored.filter((row) => row.proceeding !== null && listed.has(row.proceeding) && !current.has(row.hash)).map((row) => row.id);
+}
+
+/** Hides withdrawn sanctions, and shows one again if the register brings it back. */
+async function hideWithdrawn(sql: postgres.Sql, records: DbReadyRecord[]) {
+  const rows = await sql<{ id: string; hash: string; proceeding: string | null }[]>`
+    SELECT id::text AS id, content_hash AS hash, raw_payload->>'proceeding' AS proceeding FROM eu_fines WHERE regulator = 'CMVM' AND source_url = ${CMVM_REGISTER_URL}`;
+  const current = new Set(records.map((record) => record.contentHash));
+  const gone = withdrawnCmvmRows(rows, current, onRegister);
+  if (gone.length) console.log(`🙈 ${gone.length} stored sanction(s) no longer on the register are hidden`);
+  await sql`INSERT INTO regulatory_case_suppressions (source_row_id, regulator, reason, reviewed_at)
+    SELECT id, 'CMVM', ${WITHDRAWN}, now() FROM unnest(${gone}::text[]) AS id
+    WHERE NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = id)`;
+  const back = rows.filter((row) => current.has(row.hash)).map((row) => row.id);
+  await sql`DELETE FROM regulatory_case_suppressions WHERE regulator = 'CMVM' AND reason = ${WITHDRAWN} AND source_row_id = ANY(${back})`;
 }
 
 export async function main() {
   await runScraper({
-    name: "🇵🇹 CMVM Sanctions Search Scraper",
+    name: "🇵🇹 CMVM Decisions Register Scraper",
     liveLoader: loadCmvmRecords,
     testLoader: loadCmvmRecords,
-    // The browser worker has its own bounded retry and process timeout. An
-    // additional runner retry only repeats a multi-minute browser hang.
-    retryOnTransientFailure: false,
-    // Most CMVM decisions are published without a party and are dropped on purpose, so a healthy run
-    // now yields about six named cases (119 before that rule). Judge it as a small, additive feed.
-    // The checked-in register decisions are always present, so they must not count towards the minimum:
-    // four live cases are still required.
-    qualityContract: { minimumPreparedRecords: 4 + CMVM_REVIEWED_DECISIONS.length, preparedBatchScope: 'incremental' },
+    // The register held about 130 cases in December 2026. Far fewer means the page did not load fully.
+    qualityContract: { minimumPreparedRecords: 90, preparedBatchScope: 'incremental' },
+    matchStored: hideWithdrawn,
   });
 }
 

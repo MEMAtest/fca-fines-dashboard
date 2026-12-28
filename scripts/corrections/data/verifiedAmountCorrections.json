@@ -5564,6 +5564,30 @@
       "regulator": "FSMA",
       "replacementSourceRowId": "a2c2deb6-7c6e-4b4d-8f65-96661df9ab54",
       "reason": "The same settlement of April 2017, stored earlier under a longer form of the name."
+    },
+    {
+      "sourceRowId": "8e9c4484-274a-4e85-b77b-da5069354d12",
+      "regulator": "CMVM",
+      "replacementSourceRowId": "aa9dd539-6eab-40d4-8c07-99c8e313c92d",
+      "reason": "The same fine of October 2006, listed again under the date its page was moved in 2014."
+    },
+    {
+      "sourceRowId": "4a5a9748-4de5-482f-af1f-8d36ca9e51cf",
+      "regulator": "CMVM",
+      "replacementSourceRowId": "aa9dd539-6eab-40d4-8c07-99c8e313c92d",
+      "reason": "The same fine of October 2006, listed again under the date its page was moved in 2014."
+    },
+    {
+      "sourceRowId": "510fca6a-c784-4bb9-aa8e-a7bf19cc7797",
+      "regulator": "CMVM",
+      "replacementSourceRowId": "1c560aae-bf06-49de-98f4-3fdea9d2d48d",
+      "reason": "The same fine of October 2006, listed again under the date its page was moved in 2014."
+    },
+    {
+      "sourceRowId": "3466a81a-343f-4915-949e-76053f9cfc97",
+      "regulator": "CMVM",
+      "replacementSourceRowId": "1c560aae-bf06-49de-98f4-3fdea9d2d48d",
+      "reason": "The same fine of October 2006, listed again under the date its page was moved in 2014."
     }
   ],
   "quarantines": [],
@@ -5848,6 +5872,76 @@
       "breachType": "Criminal Complaint Filed in Insider Trading Case Involving Shares of Seiko PMC Corporation",
       "summary": "On 21 December 2026 the SESC filed a criminal complaint against two suspects for alleged insider trading in shares of Seiko PMC Corporation.",
       "reason": "The stored date was the day the English translation was posted, not the day of the complaint."
+    }
+  ],
+  "subjectCorrections": [
+    {
+      "id": "e326286e-e8f3-4ede-a271-99b7c7d5ef9b",
+      "regulator": "ACPR",
+      "expected": [
+        "PRUDENTIAL_SUPERVISION"
+      ],
+      "categories": [
+        "CONSUMER_PROTECTION"
+      ],
+      "reason": "The decision's own title says it was about protecting customers."
+    },
+    {
+      "id": "d577c3dc-262b-4487-94e0-b78294ceb32b",
+      "regulator": "ACPR",
+      "expected": [
+        "AML",
+        "INSURANCE"
+      ],
+      "categories": [
+        "CONSUMER_PROTECTION"
+      ],
+      "reason": "The decision's own title says it was about protecting customers."
+    },
+    {
+      "id": "67f14f17-29bf-4860-b10d-1d13443ccb29",
+      "regulator": "ACPR",
+      "expected": [
+        "INSURANCE"
+      ],
+      "categories": [
+        "AML"
+      ],
+      "reason": "The decision was about freezing assets; the party being an insurer is not the subject."
+    },
+    {
+      "id": "9abd6d0a-42d8-48a7-ace8-2d890287471c",
+      "regulator": "ACPR",
+      "expected": [
+        "AML",
+        "INSURANCE"
+      ],
+      "categories": [
+        "AML"
+      ],
+      "reason": "The decision was about freezing assets; the party being an insurer is not the subject."
+    },
+    {
+      "id": "c4c9bc3f-fdaa-4cba-ba3c-a76220137ebe",
+      "regulator": "CNBCZ",
+      "expected": [
+        "BANKING"
+      ],
+      "categories": [
+        "SUPERVISORY_SANCTION"
+      ],
+      "reason": "The subject came from the word bank in the names of the party and the regulator."
+    },
+    {
+      "id": "bd2a13e2-e5a0-4c89-94e9-a33105cb1995",
+      "regulator": "CNBCZ",
+      "expected": [
+        "BANKING"
+      ],
+      "categories": [
+        "SUPERVISORY_SANCTION"
+      ],
+      "reason": "The subject came from the word bank in the names of the party and the regulator."
     }
   ]
 }
