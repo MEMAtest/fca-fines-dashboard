@@ -292,7 +292,7 @@ test.describe('Enforcement Explorer', () => {
   test('opens the evidence record inside RegActions', async ({ page }) => {
     await openExplorer(page);
 
-    await page.getByRole('button', { name: 'Open full case' }).click();
+    await page.getByRole('button', { name: 'Case details' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.getByRole('dialog').getByRole('heading', { name: 'Barclays Bank plc' })).toBeVisible();
   });

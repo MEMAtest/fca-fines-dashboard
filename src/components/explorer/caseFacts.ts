@@ -69,8 +69,12 @@ export function splitSummary(summary: string): { headline: string | null; rest: 
   return { headline, rest };
 }
 
+/** A label inside a sentence: small letters, but AML stays AML. */
+export const inSentence = (label: string) =>
+  label.split(" ").map((word) => (/^[^a-z]{2,}$/.test(word) ? word : word.toLowerCase())).join(" ");
+
 export function fallbackHeadline(record: FineRecord): string {
-  const subjects = subjectTags(record).slice(0, 2).map((tag) => tag.label.toLowerCase());
+  const subjects = subjectTags(record).slice(0, 2).map((tag) => inSentence(tag.label));
   const who = record.regulator_full_name || record.regulator;
   return subjects.length ? `A case about ${subjects.join(" and ")}, published by ${who}.` : `A case published by ${who}.`;
 }

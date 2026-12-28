@@ -1,3 +1,4 @@
+import { postForm } from '../utils/postForm.js';
 import { useState, FormEvent, ChangeEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Bell, CheckCircle, AlertCircle, Check } from 'lucide-react';
@@ -46,22 +47,12 @@ export function AlertSubscribeModal({ isOpen, onClose }: AlertSubscribeModalProp
     setStatus('submitting');
 
     try {
-      const response = await fetch('/api/alerts/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email,
-          minAmount: minAmount ? parseFloat(minAmount) * 1000000 : null,
-          breachTypes: breachTypes.length > 0 ? breachTypes : null,
-          frequency,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to subscribe');
-      }
+      await postForm('/api/alerts/subscribe', {
+        email,
+        minAmount: minAmount ? parseFloat(minAmount) * 1000000 : null,
+        breachTypes: breachTypes.length > 0 ? breachTypes : null,
+        frequency,
+      }, 'Something went wrong and you are not signed up yet. Please try again in a minute.');
 
       setStatus('success');
     } catch (error) {
