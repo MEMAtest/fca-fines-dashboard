@@ -692,6 +692,18 @@
   ],
   "suppressions": [
     {
+      "sourceRowId": "f24a09b1-75c5-4c37-bcd7-d6f99bf6562b",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "637aeeb3-18c2-4408-bcd0-55b25077e68c",
+      "reason": "Older copy of the Vero penalty with the wrong date and the overcharge added to the amount."
+    },
+    {
+      "sourceRowId": "9a450fad-7880-4719-8aaa-3e19b631d1c5",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "637aeeb3-18c2-4408-bcd0-55b25077e68c",
+      "reason": "Older copy of the Vero penalty with the wrong date and the overcharge added to the amount."
+    },
+    {
       "sourceRowId": "d90666c2-204d-44ce-b39a-cb54a62002f1",
       "regulator": "DNB",
       "replacementSourceRowId": "072fc8c0-8ecd-4914-9fe1-7923466728f7",
