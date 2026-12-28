@@ -2,6 +2,7 @@ import type { Answer } from "./ask.js";
 import { isOutcome, isReferred, KINDS, type Kind, type Outcome } from "./askOutcomes.js";
 import type { Want } from "./askUnderstanding.js";
 import { fullDate, hasDate } from "./askInsights.js";
+import { BANK_OF_ENGLAND } from "./askRegulators.js";
 import { reasonFor, saysWhy, sentencesOf, themeWords, tidy } from "./askReason.js";
 
 const money = (n: number) => n.toLocaleString("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 0, maximumFractionDigits: Math.abs(n) < 1000 ? 2 : 0 });
@@ -9,10 +10,14 @@ const dated = (value: string) => (hasDate(value) ? fullDate(value) : "date not g
 const list = (items: string[]) => new Intl.ListFormat("en-GB").format(items);
 const plural = (n: number, noun: string) => n.toLocaleString("en-GB") + " " + noun + (n === 1 ? "" : "s");
 
-/** The sentence in a record that says someone was banned, suspended and so on, in the regulator's own words. */
-export function ownWords(kind: Outcome, a: Answer): { id: string; text: string; source: string }[] {
+/** Records from these are lines from a table that we put into a sentence, so quoting one adds nothing and could mislead. */
+const TABLES = new Set(["FSS", "FDIC", "FRB", "BCB", "CMF", "GHSEC", "OCC", "UAF", "FIC", "SARBPA", "CNV", BANK_OF_ENGLAND]);
+
+/** The sentence in a record that says someone was banned, suspended and so on, so a reader can see who it was. */
+export function recordWords(kind: Outcome, a: Answer): { id: string; text: string; source: string }[] {
   if (a.n > 3) return [];
   return a.records.slice(0, 3).flatMap((record) => {
+    if (TABLES.has(record.regulator)) return [];
     const { said } = KINDS[kind];
     // A fine that is suspended is not a suspension.
     const fits = (text: string) => said.test(text) && !(kind === "suspensions" && /suspended on|(?:penalty|fine|amount|which|\d\)?) (?:is |was )?(?:partly |wholly )?suspended/i.test(text));
@@ -37,10 +42,10 @@ function outcomeAnswer(kind: Outcome, a: Answer, firm: string, want: Want, byVal
   }
   const listed = a.records.slice(0, 3).filter((record) => hasDate(record.day)).map((record) => `${record.regulator}, ${fullDate(record.day)}`);
   const referred = a.records.filter((record) => isReferred(record.reason ?? "")).length;
-  const quoted = ownWords(kind, a).length === a.n;
+  const quoted = recordWords(kind, a).length === a.n;
   const status = (referred && referred === a.n
     ? ` ${a.n === 1 ? "The decision was" : "The decisions were"} referred to the Upper Tribunal, so ${a.n === 1 ? "it is" : "they are"} not final on ${a.n === 1 ? "this record" : "these records"}.`
-    : quoted ? ` The regulator’s own words are below. Open the ${a.n === 1 ? "record" : "records"} to check whether ${a.n === 1 ? "it still stands" : "they still stand"}.`
+    : quoted ? ` The wording on the record is below. Open the ${a.n === 1 ? "record" : "records"} to check whether ${a.n === 1 ? "it still stands" : "they still stand"}.`
     : ` Open ${a.n === 1 ? "the record" : "each one"} to see who it applies to and whether it still stands.`)
     + (kind === "licences" ? " Firms sometimes give up a licence themselves, so check the reason too." : "");
   const all = a.n <= 3 && listed.length === a.n;

@@ -5,7 +5,10 @@ on:
   schedule:
     # Sundays, after the overnight refresh of the records.
     - cron: "17 8 * * 0"
-  pull_request:
+  # After a release that touches Ask. Never on a pull request: this job can reach the records,
+  # so it only runs code that has been reviewed and merged.
+  push:
+    branches: [main]
     paths:
       - "src/data/ask*"
       - "src/data/askQuestions/**"
@@ -21,8 +24,6 @@ permissions:
 jobs:
   ask-answers:
     name: Check Ask against the records
-    # A copy of the repository has no access to the records.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04 # pinned: ubuntu-latest is now 26.04 which Playwright does not support; see server/workflowRunnerPin.test.ts
     timeout-minutes: 25
     concurrency:
@@ -46,10 +47,12 @@ jobs:
       - name: Ask every rehearsed question, read-only
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
+          REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
         run: npx tsx scripts/checkAskAnswers.ts
 
       - name: Open or update failure issue
-        if: failure() && github.event_name != 'pull_request'
+        if: failure()
         uses: actions/github-script@v8
         with:
           script: |

@@ -2,7 +2,7 @@ import { KeyInsights, Lessons, Ownership, RecurringThemes, RegulatorComparison, 
 import { AskExplore, type View } from "./ask/AskExplore.js";
 import { AskRecords, RecordDetail } from "./ask/AskRecords.js";
 import { describe, focusFor } from "../data/askDialogue.js";
-import { directAnswer, ownWords } from "../data/askAnswer.js";
+import { directAnswer, recordWords } from "../data/askAnswer.js";
 import { count, followUps, money, type Behind } from "../data/askInsights.js";
 import { isKind, KINDS, type Kind, isOutcome } from "../data/askOutcomes.js";
 import type { Choice, Understanding, Want } from "../data/askUnderstanding.js";
@@ -329,7 +329,7 @@ export function AskRegActions() {
             <div className="ask-chips">
               {choices.map((choice) => (
                 <button type="button" className="px-button" key={choice.next} onClick={() => { typing.current = false; go(asTyped ? carry(choice.next) : choice.next, new URLSearchParams(choice.next).get("q") || choice.label, choice.notes); }}>
-                  {choice.label} · {choice.n.toLocaleString("en-GB")} {choice.n === 1 ? "record" : "records"}
+                  {choice.label}{choice.n > 0 && ` · ${choice.n.toLocaleString("en-GB")} ${choice.n === 1 ? "record" : "records"}`}
                 </button>
               ))}
             </div>
@@ -410,7 +410,7 @@ export function AskRegActions() {
             ) : (
               <>
                 {direct && <p className="ask-direct"><strong>{direct}</strong></p>}
-                {direct && a && isOutcome(kind) && ownWords(kind, a).map((said) => (
+                {direct && a && isOutcome(kind) && recordWords(kind, a).map((said) => (
                   <blockquote className="ask-said" key={said.id}>
                     <p>“{said.text}”</p>
                     <footer>{said.source}</footer>

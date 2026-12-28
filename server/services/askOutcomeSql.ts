@@ -24,7 +24,7 @@ export const WARNING_WORDS_SQL = `(${TAGGED_WARNINGS} OR ${wording} ~* '\\y(warn
 
 // A suspended fine is one that need not be paid yet: nobody was suspended. Nor is a halt in share trading.
 const SUSPENDED = "\\y(suspends|with a suspension|suspended (for|from|in all|in any|until|pending|indefinitely|mr|mrs|ms|miss|dr|him|her)|(has|have|had|is|was|were|been) suspended|suspension orders?|temporary suspension|(business|licen[cs]e|registration|partial|full|total) suspension|suspension (from|of|for|and)|fined [^.]{0,40}suspended|suspended the [^.]{0,90}(licen[cs]e|authori[sz]ation|registration of|membership|permission)|(licen[cs]e|authori[sz]ation|membership|permission)s? [^.]{0,40}suspended)\\y";
-const NOT_SUSPENDED = "(penalt(y|ies)|fines?|amount|which|sanctions?|[0-9][0-9 .,]*( million| billion)?\\)?) (of [^.;]{0,30} )?((is|was|are|were|be) )?(wholly |partly |conditionally )?suspended|suspended (on|subject to)|suspend(ed|s) (the )?(registration statements?|trading|dealings?)|suspended (prison )?sentence|suspension of (the )?(trading|dealings?)";
+const NOT_SUSPENDED = "(penalt(y|ies)|fines?|amount|which|sanctions?|[0-9][0-9 .,]*( million| billion)?\\)?) (of [^.;]{0,30} )?((is|was|are|were|be) )?(wholly |partly |conditionally )?suspended|trading suspensions?( orders?)?|suspended (on|subject to)|suspend(ed|s) (the )?(registration statements?|trading|dealings?)|suspended (prison )?sentence|suspension of (the )?(trading|dealings?)";
 const suspendedWords = `regexp_replace(${wording},'${NOT_SUSPENDED}',' ','gi')`;
 export const SUSPENSIONS_SQL = `(regulator<>'BCB' AND ${wording} ~* 'suspen' AND ${suspendedWords} ~* '${SUSPENDED}')`;
 export const SUSPENSION_WORDS_SQL = `(regulator<>'BCB' AND ${wording} ~* 'suspen' AND ${suspendedWords} ~* '\\ysuspen(d|ds|ded|sion|sions)\\y')`;
@@ -40,14 +40,18 @@ export const LICENCE_WORDS_SQL = `(${TAGGED_LICENCES} OR (${wording} ~* '(revo[k
 // Some notices quote the longest sentence the law allows. That is not a sentence anyone was given.
 const CONVICTED = "\\y(convicted|convicts|(criminal|his|her|their|its|the) convictions?|conviction (for|of|on)|(pleaded|pled|pleads|plead|found) guilty|guilty pleas?|(was|were|been|has|today|court) sentenced|sentenced (to|mr|mrs|ms|miss)|jailed|imprisoned for|sentence of imprisonment)\\y";
 const NOT_CONVICTED = "statutory penalt|penalties: for corporations|criminal convictions? (data|check|record)|acquitted|not guilty";
-export const CONVICTIONS_SQL = `(${wording} ~* '(convict|guilty|sentence|jail|prison)' AND ${wording} ~* '${CONVICTED}' AND ${wording} !~* '${NOT_CONVICTED}')`;
+// "Twice-convicted fraudster" is about an earlier case, and often about only one of the people named.
+const earlierCase = `regexp_replace(${wording},'(twice-|previously |once-)?convicted (fraudster|felon|swindler|con man)s?',' ','gi')`;
+export const CONVICTIONS_SQL = `(${wording} ~* '(convict|guilty|sentence|jail|prison)' AND ${earlierCase} ~* '${CONVICTED}' AND ${wording} !~* '${NOT_CONVICTED}')`;
 export const CONVICTION_WORDS_SQL = `(${wording} ~* '\\y(convict(ed|s|ion|ions)|guilty|jailed|imprison(ed|ment)|prison)\\y' AND ${wording} !~* 'statutory penalt|penalties: for corporations')`;
 
+// One Korean notice lists what happened to a firm and to each of its agents, without saying whose outcome is whose.
+const sure = (rule: string) => `(regulator<>'FSS' AND ${rule})`;
 /** For each outcome, the rule that is sure and the wider one that is not. */
 export const OUTCOME_SQL: Record<Outcome, { sure: string; words: string }> = {
-  bans: { sure: BANS_SQL, words: BAN_WORDS_SQL },
-  suspensions: { sure: SUSPENSIONS_SQL, words: SUSPENSION_WORDS_SQL },
-  licences: { sure: LICENCES_SQL, words: LICENCE_WORDS_SQL },
-  convictions: { sure: CONVICTIONS_SQL, words: CONVICTION_WORDS_SQL },
-  warnings: { sure: WARNINGS_SQL, words: WARNING_WORDS_SQL },
+  bans: { sure: sure(BANS_SQL), words: BAN_WORDS_SQL },
+  suspensions: { sure: sure(SUSPENSIONS_SQL), words: SUSPENSION_WORDS_SQL },
+  licences: { sure: sure(LICENCES_SQL), words: LICENCE_WORDS_SQL },
+  convictions: { sure: sure(CONVICTIONS_SQL), words: CONVICTION_WORDS_SQL },
+  warnings: { sure: sure(WARNINGS_SQL), words: WARNING_WORDS_SQL },
 };

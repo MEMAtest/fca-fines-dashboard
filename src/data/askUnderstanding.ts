@@ -303,6 +303,12 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     return next ? [{ ...(said?.length ? { notes: said } : {}), label: option.scope === "group" && !relationship(option.label) ? option.label + " (all names)" : option.scope === "group" ? relationship(option.label)!.family.brand + " (all names)" : option.label, n: option.n, next }] : [];
   }) });
 
+  // The Bank of England fines firms here, and an American bank of the same name has been penalised.
+  if (/\b(?:(?:has|have|had) (?:the )?(?:bank of england|boe) (?:ever )?(?:been|got)|(?:was|were|is) (?:the )?(?:bank of england|boe) (?:ever )?(?:fined|banned|penali[sz]ed|sanctioned|suspended|warned)|did (?:the )?(?:bank of england|boe) (?:ever )?get)\b/.test(lower)) {
+    const bank = names.resolve("Bank of England"), by = new URLSearchParams({ ask: "1", q: "PRA fines" }).toString();
+    return { error: "The Bank of England fines firms in the UK. A US bank with the same name is also on our records. Which did you mean?", choices: [{ label: "Fines by the Bank of England", n: 0, next: by }, ...(bank.kind === "match" ? [{ label: "The US bank called Bank of England", n: bank.n, next: new URLSearchParams({ ask: "1", q: '"Bank of England" fines' }).toString() }] : [])] };
+  }
+
   // "Has Capital One been fined?": where a sentence puts its subject, ordinary words are a name too.
   const subject = quoted.length ? undefined : subjectOf(runs, !alone);
   if (subject && !(chosen && chosen.run === subject.run && chosen.from < subject.to && chosen.to > subject.from && (chosen.strong || chosen.to - chosen.from >= subject.to - subject.from))) chosen = subject;

@@ -16,6 +16,9 @@ import { askNameIndex } from "../server/services/askNameIndex.js";
 import { answerAsk, requestFor, type Run } from "../server/services/askService.js";
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is needed");
+const target = new URL(process.env.DATABASE_URL);
+for (const [expected, found, what] of [[process.env.REGACTIONS_EXPECTED_DB_HOST, target.hostname, "server"], [process.env.REGACTIONS_EXPECTED_DB_NAME, target.pathname.slice(1), "database"]])
+  if (expected?.trim() && expected.trim().toLowerCase() !== found?.toLowerCase()) throw new Error(`This is not the expected ${what}`);
 const AT_ONCE = 2;
 const SLOW_MS = 8000;
 const sql = postgres(process.env.DATABASE_URL, { max: AT_ONCE, connection: { default_transaction_read_only: true, statement_timeout: 30_000 } });
@@ -47,7 +50,10 @@ for (const talk of talks) {
 
 // 2. Does each answer add up, and match a plain count made without Ask's own query?
 let asked = 0, slowest = { ms: 0, q: "" };
-await each([...addresses], async ([address, q]) => {
+// Questions about one firm are quick, so all are asked. Broad ones read everything, so a fifth are asked each week.
+const week = Math.floor(Date.now() / 604_800_000);
+const due = [...addresses].filter(([address], at) => parseAsk(JSON.parse(address).ask).firm || at % 5 === week % 5);
+await each(due, async ([address, q]) => {
   const request = JSON.parse(address) as Record<string, string>, started = Date.now();
   const { status, body } = await answerAsk(run, request).catch((error: Error) => ({ status: 500, body: { error: error.message } }));
   const ms = Date.now() - started;
@@ -74,7 +80,6 @@ await each([...addresses], async ([address, q]) => {
 });
 
 // 3. Bans, suspensions, lost licences, convictions and warnings: different parties each week.
-const week = Math.floor(Date.now() / 604_800_000);
 let parties = 0;
 for (const [kind, { said, what }] of Object.entries(KINDS).filter(([, about]) => "said" in about) as [Outcome, { said: RegExp; what: string }][]) {
   const pick = (match: boolean) => sql`SELECT min(trim(firm_individual)) name FROM public.all_regulatory_fines_trusted
