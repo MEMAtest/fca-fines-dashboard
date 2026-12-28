@@ -10,6 +10,8 @@ const dated = (value: string) => (hasDate(value) ? fullDate(value) : "date not g
 const list = (items: string[]) => new Intl.ListFormat("en-GB").format(items);
 const plural = (n: number, noun: string) => n.toLocaleString("en-GB") + " " + noun + (n === 1 ? "" : "s");
 
+/** Our own lead-in on records that had no fine at all. */
+const NO_FINE = /^.{2,200}? fined [€£$]?0 by [A-Za-z ]{2,12} for\s+/i;
 /** Records from these are lines from a table that we put into a sentence, so quoting one adds nothing and could mislead. */
 const TABLES = new Set(["FSS", "FDIC", "FRB", "BCB", "CMF", "GHSEC", "OCC", "UAF", "FIC", "SARBPA", "CNV", BANK_OF_ENGLAND]);
 
@@ -21,7 +23,7 @@ export function recordWords(kind: Outcome, a: Answer): { id: string; text: strin
     const { said } = KINDS[kind];
     // A fine that is suspended is not a suspension.
     const fits = (text: string) => said.test(text) && !(kind === "suspensions" && /suspended on|(?:penalty|fine|amount|which|\d\)?) (?:is |was )?(?:partly |wholly )?suspended/i.test(text));
-    const found = sentencesOf(tidy(record.reason ?? "")).find((sentence) => fits(sentence) && sentence.split(" ").length > 3) ?? [record.headline ?? ""].find(fits);
+    const found = sentencesOf(tidy(record.reason ?? "").replace(NO_FINE, "")).find((sentence) => fits(sentence) && sentence.split(" ").length > 3) ?? [record.headline ?? ""].find(fits);
     if (!found) return [];
     const at = Math.max(0, found.search(said) - 170), end = at + 300;
     const text = (at ? "…" + found.slice(at).replace(/^\S*\s/, "").slice(0, 300) : found.slice(0, end)).trim();

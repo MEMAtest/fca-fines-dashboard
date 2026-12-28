@@ -158,5 +158,12 @@ it("asks which Bank of England is meant when it is the one that was fined", () =
   const read = understand("has the Bank of England been fined?", new URLSearchParams(), new NameIndex([{ raw: "bank of england", name: "Bank of England", n: 3 }]), 2026, 12);
   expect(read.next).toBeUndefined();
   expect(read.choices?.map((choice) => [choice.label, new URLSearchParams(choice.next).get("q")])).toEqual([["Fines by the Bank of England", "PRA fines"], ["The US bank called Bank of England", '"Bank of England" fines']]);
+  const banned = understand("was the Bank of England banned?", new URLSearchParams(), names, 2026, 12);
+  expect(new URLSearchParams(banned.choices![0].next).get("kind")).toBe("bans");
+  expect(ask("has the Bank of England ever received a fine?").next).toBeUndefined();
   expect(ask("who has the Bank of England fined").params.get("q")).toContain("PRA");
+});
+it("does not quote our own “fined €0” lead-in", () => {
+  const dnb = { ...answer(1), records: [{ ...record("Example B.V. fined €0 by DNB for De Nederlandsche Bank (DNB) revoked the trust office licence of Example B.V. on 5 May 2021."), regulator: "DNB" }] } as unknown as Answer;
+  expect(recordWords("licences", dnb)[0].text).toBe("De Nederlandsche Bank (DNB) revoked the trust office licence of Example B.V. on 5 May 2021.");
 });

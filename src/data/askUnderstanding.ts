@@ -304,9 +304,10 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   }) });
 
   // The Bank of England fines firms here, and an American bank of the same name has been penalised.
-  if (/\b(?:(?:has|have|had) (?:the )?(?:bank of england|boe) (?:ever )?(?:been|got)|(?:was|were|is) (?:the )?(?:bank of england|boe) (?:ever )?(?:fined|banned|penali[sz]ed|sanctioned|suspended|warned)|did (?:the )?(?:bank of england|boe) (?:ever )?get)\b/.test(lower)) {
-    const bank = names.resolve("Bank of England"), by = new URLSearchParams({ ask: "1", q: "PRA fines" }).toString();
-    return { error: "The Bank of England fines firms in the UK. A US bank with the same name is also on our records. Which did you mean?", choices: [{ label: "Fines by the Bank of England", n: 0, next: by }, ...(bank.kind === "match" ? [{ label: "The US bank called Bank of England", n: bank.n, next: new URLSearchParams({ ask: "1", q: '"Bank of England" fines' }).toString() }] : [])] };
+  if (/\b(?:(?:has|have|had) (?:the )?(?:bank of england|boe) (?:ever )?(?:been|got|received)|(?:was|were|is) (?:the )?(?:bank of england|boe) (?:ever )?(?:fined|banned|penali[sz]ed|sanctioned|suspended|warned)|did (?:the )?(?:bank of england|boe) (?:ever )?(?:get|receive))\b/.test(lower)) {
+    const bank = names.resolve("Bank of England"), outcome = kindAsked(lower);
+    const about = (who: string) => new URLSearchParams({ ask: "1", q: `${who} ${outcome ? "actions" : "fines"}`, ...(isOutcome(outcome) ? { kind: outcome } : {}) }).toString();
+    return { error: "The Bank of England fines firms in the UK. A US bank with the same name is also on our records. Which did you mean?", choices: [{ label: outcome ? "Action by the Bank of England" : "Fines by the Bank of England", n: 0, next: about("PRA") }, ...(bank.kind === "match" ? [{ label: "The US bank called Bank of England", n: bank.n, next: about('"Bank of England"') }] : [])] };
   }
 
   // "Has Capital One been fined?": where a sentence puts its subject, ordinary words are a name too.
