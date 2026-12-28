@@ -106,9 +106,15 @@ describe("country changes surface", () => {
 });
 
 describe("score-snapshot deltas", () => {
-  it("emits NOTHING with a single snapshot (today's state)", () => {
-    // The live scoreSnapshots.json holds one snapshot, so no trend exists yet.
-    expect(scoreDeltaEvents().length).toBe(0);
+  it("reports only real moves of half a point or more from the live snapshots", () => {
+    // A new snapshot is added every week, so this holds whatever that week brought.
+    for (const event of scoreDeltaEvents()) {
+      const [, before, after] = event.title.match(/ (\d+\.\d) to (\d+\.\d)$/) ?? [];
+      expect(Math.abs(Number(after) - Number(before)), event.title).toBeGreaterThanOrEqual(0.45);
+      expect(event.date > "2026-11-02", event.title).toBe(true);
+    }
+    // Russia and Monaco moved because our rules changed, which is announced separately.
+    expect(scoreDeltaEvents().filter((event) => event.date === "2026-12-28").map((event) => event.iso2)).toEqual(["BI"]);
   });
 
   it("emits nothing for an explicit single-snapshot fixture", () => {

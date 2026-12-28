@@ -1,16 +1,11 @@
-import { formatBreachCategory } from "../utils/labelConversion.js";
+import { Building2, CalendarDays, Coins, FileQuestion, Landmark, Layers, type LucideIcon } from "lucide-react";
 import type { Answer, Bucket, Plan } from "../data/ask.js";
+import { count, keyInsights, lessons, money, type Behind, type InsightKind } from "../data/askInsights.js";
+import { saysWhy, themeWords } from "../data/askReason.js";
 import { relationship } from "../data/askRelationships.js";
-import { currentNoticeUrl } from "../utils/sourceLinks.js";
-const money = (v: number) =>
-  v.toLocaleString("en-GB", {
-    currency: "GBP",
-    style: "currency",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: Math.abs(v) < 1000 ? 2 : 0,
-  });
-const count = (n: number) =>
-  n.toLocaleString("en-GB") + " record" + (n === 1 ? "" : "s");
+import { IconTile } from "./premium/Layout.js";
+
+const ICONS: Record<InsightKind, LucideIcon> = { largest: Coins, regulator: Landmark, theme: Layers, time: CalendarDays, entity: Building2, unthemed: FileQuestion };
 
 function leaders(rows: Bucket[], metric: "n" | "total") {
   const max = Math.max(...rows.map(row=>row[metric]));
@@ -31,11 +26,11 @@ export function RegulatorComparison({a}: {a: Answer}) {
 }
 
 export function WithoutLargest({a}: {a: Answer}) {
-  const top = a.largest;
+  const top = Math.max(a.highest ?? 0, a.largest?.amount ?? 0);
   return <p id="ask-without-largest" tabIndex={-1}>
     {!top || !a.priced ? "No confirmed amounts are available for this calculation."
       : a.priced === 1 ? "Only one record has a disclosed amount. Removing it leaves no amounts to compare."
-      : <>Without the largest amount, the remaining {count(a.priced - 1)} with disclosed amounts total <strong>{money(a.total - top.amount)}</strong>.</>}
+      : <>Without the largest amount, the remaining {count(a.priced - 1)} with disclosed amounts total <strong>{money(a.total - top)}</strong>.</>}
     {a.priced < a.n && <> {count(a.n - a.priced)} without a confirmed amount {a.n-a.priced === 1 ? "is" : "are"} excluded from these sums.</>}
   </p>;
 }
@@ -88,112 +83,53 @@ export function Ownership({ firm, scope }: { firm: string; scope: string }) {
     </div>
   );
 }
-export function AskAnalysis({
-  a,
-  p,
-  year,
-}: {
-  a: Answer;
-  p: Plan;
-  year: string;
-}) {
-  const top = a.largest;
-  const entries = a.years
-    .filter((b) => b.label)
-    .slice()
-    .reverse();
-  const [old, recent] = entries.slice(-2);
-  const first = a.themes[0];
-  const lastYear = new Date().getUTCFullYear();
-  const comparison = !year && p.years.length === 2 ? p.years : null;
-  const missing = p.codes.filter(
-    (c) => !a.regulators.some((r) => r.label === c),
-  );
+/** The recurring subjects, in words, each opening its records. */
+export function RecurringThemes({ a, open }: { a: Answer; open: (pick: Behind) => void }) {
+  const themes = a.themes.filter((theme) => saysWhy(theme.label)).slice(0, 4);
+  if (!themes.length) return <p>The regulators did not state a subject on these records. The official notices have the detail.</p>;
+  return <>
+    <ul className="ask-points">
+      {themes.map((theme) => <li key={theme.label}><button type="button" className="px-link" onClick={() => open({ theme: theme.label })}>{themeWords(theme.label)}</button>, on {count(theme.n)}</li>)}
+    </ul>
+    {!!a.unthemed && <p className="px-note">{count(a.unthemed)} {a.unthemed === 1 ? "has" : "have"} no subject recorded, so the true picture may differ.</p>}
+  </>;
+}
+
+export function Lessons({ a, open }: { a: Answer; open: (pick: Behind) => void }) {
+  const points = lessons(a);
+  if (!points.length) return <p>These records do not state enough about what went wrong to draw lessons from.</p>;
+  return <>
+    <p>The subjects on these records point to these questions for your own firm:</p>
+    <ul className="ask-points">
+      {points.map((point) => <li key={point.theme}><strong>{point.subject}.</strong> {point.check} <button type="button" className="px-link" onClick={() => open({ theme: point.theme })}>See {count(point.n)}</button></li>)}
+    </ul>
+    <p className="px-note">General prompts drawn from the recorded subjects, not advice on your firm.</p>
+  </>;
+}
+
+/** The few findings that matter, each with the records that show it. */
+export function KeyInsights({ a, p, year, open }: { a: Answer; p: Plan; year: string; open: (pick: Behind) => void }) {
+  const found = keyInsights(a, p, year);
+  const missing = p.codes.filter((code) => !a.regulators.some((row) => row.label === code));
+  if (!found.length && !missing.length) return null;
   return (
-    <section id="ask-analysis" tabIndex={-1}>
-      <h2>What stands out</h2>
-      {typeof a.companyCount === "number" && (
-        <p>
-          {count(a.companyCount)} matched {p.firm} itself. The other{" "}
-          {a.n - a.companyCount} matched separately named entities in the
-          documented group. <a href="#ask-ownership">Check the relationships</a>
-          .
-        </p>
-      )}
-      {comparison ? (
-        <p>
-          {comparison
-            .map(
-              (y) =>
-                y +
-                ": " +
-                count(
-                  a.years.find((b) => String(b.label) === String(y))?.n ?? 0,
-                ),
-            )
-            .join(" · ")}
-          .{" "}
-          {comparison.includes(lastYear)
-            ? "The current year is incomplete."
-            : ""}{" "}
-          <a href="#ask-breakdown">Compare the figures</a>.
-        </p>
-      ) : (
-        old &&
-        recent && (
-          <p>
-            The latest two years with matches show {count(old.n)} in {old.label}{" "}
-            and {count(recent.n)} in {recent.label}.{" "}
-            {Number(recent.label) === lastYear
-              ? "This year is incomplete."
-              : ""}{" "}
-            <a href="#ask-breakdown">See the annual figures</a>.
-          </p>
-        )
-      )}
-      {missing.length > 0 && (
-        <p>
-          No matching records for {missing.join(", ")}. That does not prove no
-          action was taken.
-        </p>
-      )}
-      {first && (
-        <p>
-          {formatBreachCategory(first.label)} appears on {first.n} of {a.n}{" "}
-          records.{" "}
-          {a.themes[1] && a.themes[1].n === first.n
-            ? "Several themes share the highest count."
-            : "It is the most frequent specific theme shown."}{" "}
-          Themes can overlap and do not by themselves establish the reason for a
-          penalty. <a href="#ask-breakdown">See themes</a>.
-        </p>
-      )}
-      {top && (
-        <p>
-          The largest disclosed amount was <strong>{money(top.amount)}</strong>{" "}
-          for {top.firm} ({top.regulator}, {top.day}).{" "}
-          {a.priced > 1 &&
-            "This represents " +
-              ((100 * top.amount) / a.total).toFixed(1) +
-              "% of the disclosed total. "}{" "}
-          {top.url && /^https?:\/\//i.test(top.url) && (
-            <a
-              href={currentNoticeUrl(top.url)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Regulator source ↗
-            </a>
-          )}
-        </p>
-      )}
-      {!a.priced && (
-        <p>
-          None of these records has a usable GBP amount. A comparison by value
-          would be misleading.
-        </p>
-      )}
-      <a href="#ask-records">Review the matching records and sources ↓</a>
+    <section id="ask-analysis" className="ask-insights" tabIndex={-1} aria-labelledby="ask-insights-title">
+      <h2 id="ask-insights-title">Key insights</h2>
+      <ul>
+        {found.map((item) => {
+          const Icon = ICONS[item.kind];
+          return (
+            <li key={item.kind}>
+              <IconTile icon={Icon} size="sm" />
+              <div>
+                <strong>{item.title}</strong>
+                <p>{item.detail} <button type="button" className="px-link" onClick={() => open(item.pick)}>{item.link}</button></p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {missing.length > 0 && <p className="px-note">No matching records for {missing.join(", ")}. That does not prove no action was taken.</p>}
     </section>
   );
 }

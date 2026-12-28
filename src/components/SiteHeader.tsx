@@ -56,7 +56,7 @@ export function humanizeSegment(segment: string) {
     .join(" ");
 }
 
-function getBreadcrumbs(pathname: string) {
+function getBreadcrumbs(pathname: string, asking = false) {
   const crumbs: Array<{ to: string; label: string }> = [
     { to: "/", label: "Home" },
   ];
@@ -75,7 +75,7 @@ function getBreadcrumbs(pathname: string) {
     let label = seg;
     if (seg === "dashboard") label = "Data";
     else if (seg === "board-pack") label = "Board Pack";
-    else if (seg === "search") label = "Enforcement Explorer";
+    else if (seg === "search") label = asking ? "Ask RegActions" : "Enforcement Explorer";
     else if (seg === "fines") label = "Fines";
     else if (seg === "uk-enforcement") label = "UK Enforcement";
     else if (seg === "blog") label = "Research";
@@ -139,7 +139,9 @@ export function SiteHeader() {
   );
   const regulatorCloseTimerRef = useRef<number | null>(null);
   const moreCloseTimerRef = useRef<number | null>(null);
-  const breadcrumbs = getBreadcrumbs(location.pathname);
+  // Ask shares an address with the Explorer but is its own page to a visitor.
+  const asking = location.pathname === "/search" && new URLSearchParams(location.search).has("ask");
+  const breadcrumbs = getBreadcrumbs(location.pathname, asking);
   const isFcaFineCasePage = /^\/fca-fines\/\d{4}\/[^/]+\/[0-9a-f-]{36}\/?$/i.test(
     location.pathname,
   );
@@ -381,7 +383,7 @@ export function SiteHeader() {
             <Link
               key={link.to}
               to={link.to}
-              className={`site-header__link${isNavActive(link.to, location.pathname) ? " site-header__link--active" : ""}`}
+              className={`site-header__link${(isNavActive(link.to, location.pathname) && !(asking && link.to === "/search")) ? " site-header__link--active" : ""}`}
             >
               {link.label}
             </Link>
@@ -613,7 +615,7 @@ export function SiteHeader() {
           >
             <Search size={16} strokeWidth={2.4} />
           </Link>
-          <Link to="/search?ask=1" className="site-header__search-btn">
+          <Link to="/search?ask=1" className="site-header__search-btn" aria-current={asking ? "page" : undefined}>
             Ask<span className="ask-header-long"> RegActions</span>
             <ChevronRight size={14} strokeWidth={2.6} />
           </Link>
@@ -678,7 +680,7 @@ export function SiteHeader() {
                   <Link
                     key={link.to}
                     to={link.to}
-                    className={`site-header__mobile-link${isNavActive(link.to, location.pathname) ? " site-header__mobile-link--active" : ""}`}
+                    className={`site-header__mobile-link${(isNavActive(link.to, location.pathname) && !(asking && link.to === "/search")) ? " site-header__mobile-link--active" : ""}`}
                     onClick={closeMobile}
                   >
                     {link.label}

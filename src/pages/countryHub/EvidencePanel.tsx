@@ -81,7 +81,7 @@ function PublicEvidence({ m }: { m: HubModel }) {
 }
 
 /** Every figure on the report in one place, for the reader who wants the table. */
-function AllFigures({ m }: { m: HubModel }) {
+export function AllFigures({ m, open }: { m: HubModel; open?: boolean }) {
   const { publishedScore, publishedBand, rank, globalAverage, publicExplanation, governanceEvidenceRows, frameworkSignals, country } = m;
   const rows: Array<[string, string]> = [
     ["Score", publishedScore === null ? "Not scored" : `${publishedScore.toFixed(1)} / 10`],
@@ -93,7 +93,7 @@ function AllFigures({ m }: { m: HubModel }) {
     ...frameworkSignals.map((signal): [string, string] => [signal.label, signal.value]),
   ];
   return (
-    <details className="cx-card cp-allfigures">
+    <details className="cx-card cp-allfigures" open={open}>
       <summary>All figures for {country.name} in one table</summary>
       <table className="cp-table">
         <thead><tr><th scope="col">Measure</th><th scope="col">Value</th></tr></thead>
