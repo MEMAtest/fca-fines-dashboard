@@ -188,7 +188,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
       const body = rootHtml(html);
       expect(body.trim().length).toBeGreaterThan(1000);
       expect(h1Count(body)).toBe(1);
-      expect(body).toContain('Understanding regulatory action');
+      expect(body).toContain('What regulators did, why it matters');
       expect(body).toContain('/blog/fca-fines-november-2026');
       expect(body).not.toContain('/blog/biggest-fine-h1-2026-forensic');
       expect(body).not.toContain('DekaBank Deutsche Girozentrale');
@@ -340,6 +340,22 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
     }
   });
 
+  test.describe('Research articles are complete before any script runs', () => {
+    for (const slug of ['fca-fines-november-2026', 'fatf-grey-list-exits-october-2026-country-risk', 'monzo-fca-fine-financial-crime-controls-case-study', 'bafin-fines-enforcement-guide', 'fca-fines-2025-annual-review']) {
+      test(`${slug} has its text, figures, links and questions in the HTML`, () => {
+        const html = readFileSync(join(DIST, 'blog', slug, 'index.html'), 'utf-8');
+        const body = rootHtml(html);
+        expect(h1Count(body)).toBe(1);
+        for (const id of ['takeaway', 'evidence', 'why-it-matters', 'what-to-consider', 'explore']) expect(body).toContain(`id="${id}"`);
+        expect(body.replace(/<[^>]+>/g, ' ').split(/\s+/).length).toBeGreaterThan(900);
+        expect(body).toMatch(/<table[\s\S]*<caption/);
+        expect(body).toMatch(/<figcaption/);
+        expect(crawlableInternalLinks(body).length).toBeGreaterThan(5);
+        expect(html).toMatch(/<link rel="stylesheet" href="\/assets\/BlogPost-[^"]+\.css"/);
+      });
+    }
+  });
+
   test.describe('Yearly review articles have unique meta', () => {
     const yearlyArticles = [
       { slug: 'fca-fines-2025-annual-review', year: 2025 },
@@ -361,9 +377,9 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
         expect(match![1]).toBe(`${BASE_URL}/blog/${slug}`);
       });
 
-      test(`${slug} should have article:section "Annual Analysis"`, () => {
+      test(`${slug} should have article:section "Annual fines review"`, () => {
         const html = readFileSync(join(DIST, 'blog', slug, 'index.html'), 'utf-8');
-        expect(html).toContain('<meta property="article:section" content="Annual Analysis"');
+        expect(html).toContain('<meta property="article:section" content="Annual fines review"');
       });
     }
   });

@@ -36,7 +36,7 @@ test.describe('Blog Page - Global Messaging Consistency', () => {
   });
 
   test('MUST NOT frame the blog page as the old FCA Fines Database product', async ({ page }) => {
-    const framingText = (await page.locator('.rj-masthead, .rj-section__head, footer').allTextContents()).join(' ');
+    const framingText = (await page.locator('.px-head, .rj-section__head, footer').allTextContents()).join(' ');
     expect(framingText.toLowerCase()).not.toContain('fca fines database');
   });
 

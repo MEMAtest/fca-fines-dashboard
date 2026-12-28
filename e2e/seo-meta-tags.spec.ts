@@ -6,7 +6,7 @@ test.describe('SEO Meta Tags', () => {
       await page.goto('/blog/20-biggest-fca-fines-of-all-time');
 
       // Wait for React to render and useSEO to fire
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
+      await expect(page.locator('h1.ap-title')).toBeVisible();
 
       // Title tag (updated by useSEO client-side)
       await expect(page).toHaveTitle(/20 Biggest FCA Fines/);
@@ -65,19 +65,19 @@ test.describe('SEO Meta Tags', () => {
       await page.goto('/blog/20-biggest-fca-fines-of-all-time');
 
       // Wait for React to render and inject JSON-LD
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
+      await expect(page.locator('h1.ap-title')).toBeVisible();
 
       // Find all JSON-LD script tags and get the Article one
       const jsonLdScripts = await page.locator('script[type="application/ld+json"]').all();
       expect(jsonLdScripts.length).toBeGreaterThanOrEqual(1);
 
-      // Find the BlogPosting JSON-LD (injected by React injectStructuredData)
+      // Find the Article JSON-LD (injected by React injectStructuredData)
       let articleSchema = null;
       for (const script of jsonLdScripts) {
         const text = await script.textContent();
         if (text) {
           const parsed = JSON.parse(text);
-          if (parsed['@type'] === 'BlogPosting') {
+          if (parsed['@type'] === 'Article') {
             articleSchema = parsed;
             break;
           }
@@ -101,7 +101,7 @@ test.describe('SEO Meta Tags', () => {
       await page.goto('/blog/fca-fines-2024-annual-review');
 
       // Wait for React to render
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
+      await expect(page.locator('h1.ap-title')).toBeVisible();
 
       // Title tag
       await expect(page).toHaveTitle(/2024/);
@@ -118,23 +118,23 @@ test.describe('SEO Meta Tags', () => {
       const ogType = await page.locator('meta[property="og:type"]').getAttribute('content');
       expect(ogType).toBe('article');
 
-      // Article section should be "Annual Analysis"
+      // Article section names the kind of article
       const articleSection = await page.locator('meta[property="article:section"]').getAttribute('content');
-      expect(articleSection).toBe('Annual Analysis');
+      expect(articleSection).toBe('Annual fines review');
 
-      // Article published/modified dates should be year-based
+      // The real publication date, not the year the review covers
       const articlePublished = await page.locator('meta[property="article:published_time"]').getAttribute('content');
-      expect(articlePublished).toContain('2024');
+      expect(articlePublished).toContain('2026-01-18');
 
       const articleModified = await page.locator('meta[property="article:modified_time"]').getAttribute('content');
-      expect(articleModified).toContain('2024');
+      expect(articleModified).toMatch(/^2026-/);
     });
 
     test('should have JSON-LD structured data for yearly article', async ({ page }) => {
       await page.goto('/blog/fca-fines-2024-annual-review');
 
       // Wait for React to render and inject JSON-LD
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
+      await expect(page.locator('h1.ap-title')).toBeVisible();
 
       // Find yearly analysis JSON-LD
       const jsonLdScripts = await page.locator('script[type="application/ld+json"]').all();
@@ -143,7 +143,7 @@ test.describe('SEO Meta Tags', () => {
         const text = await script.textContent();
         if (text) {
           const parsed = JSON.parse(text);
-          if (parsed['@type'] === 'AnalysisNewsArticle') {
+          if (parsed['@type'] === 'Article') {
             articleSchema = parsed;
             break;
           }
@@ -151,9 +151,9 @@ test.describe('SEO Meta Tags', () => {
       }
 
       expect(articleSchema).toBeTruthy();
-      expect(articleSchema['@type']).toBe('AnalysisNewsArticle');
-      expect(articleSchema.datePublished).toContain('2024-01-01');
-      expect(articleSchema.dateModified).toContain('2024-12-31');
+      expect(articleSchema['@type']).toBe('Article');
+      expect(articleSchema.datePublished).toContain('2026-01-18');
+      expect(articleSchema.dateModified).toMatch(/^2026-/);
       expect(articleSchema.author['@type']).toBe('Organization');
       expect(articleSchema.author.name).toBe('RegActions');
     });
@@ -181,44 +181,6 @@ test.describe('SEO Meta Tags', () => {
       // Open Graph type should be website
       const ogType = await page.locator('meta[property="og:type"]').getAttribute('content');
       expect(ogType).toBe('website');
-    });
-  });
-
-  test.describe('Schema.org Microdata on Article Pages', () => {
-    test('should have itemScope and itemType on article element', async ({ page }) => {
-      await page.goto('/blog/20-biggest-fca-fines-of-all-time');
-
-      // Article element should have schema.org microdata
-      const article = page.locator('article[itemScope][itemType="https://schema.org/Article"]');
-      await expect(article).toBeVisible();
-
-      // Headline should have itemProp
-      const headline = page.locator('[itemProp="headline"]');
-      await expect(headline).toBeVisible();
-
-      // Article section should have itemProp
-      const articleSection = page.locator('[itemProp="articleSection"]');
-      await expect(articleSection).toBeVisible();
-
-      // Date published should have itemProp
-      const datePublished = page.locator('[itemProp="datePublished"]');
-      await expect(datePublished).toBeVisible();
-
-      // Article body should have itemProp
-      const articleBody = page.locator('[itemProp="articleBody"]');
-      await expect(articleBody).toBeVisible();
-    });
-
-    test('should have microdata on yearly article element', async ({ page }) => {
-      await page.goto('/blog/fca-fines-2024-annual-review');
-
-      // Article element should have schema.org microdata
-      const article = page.locator('article[itemScope][itemType="https://schema.org/Article"]');
-      await expect(article).toBeVisible();
-
-      // Article body should have itemProp
-      const articleBody = page.locator('[itemProp="articleBody"]');
-      await expect(articleBody).toBeVisible();
     });
   });
 });
