@@ -27,6 +27,8 @@ async function exportCases(records: FineRecord[]) {
   if (grant) await exportData({ grant, filename: "regactions-enforcement-evidence", format: "csv", records });
 }
 
+const PHONE_FIRST = 10;
+
 export function EnforcementExplorer() {
   const search = useExplorerSearch();
   const {
@@ -39,6 +41,10 @@ export function EnforcementExplorer() {
   const wide = useMediaQuery("(min-width: 1024px)");
   const [queryDraft, setQueryDraft] = useState(q);
   const [currentId, setCurrentId] = useState<string | null>(null);
+  const phone = useMediaQuery("(max-width: 640px)");
+  // On a phone half the page shows first. Pages stay the same size, so a shared link means the same cases.
+  const [wholePage, setWholePage] = useState(false);
+  useEffect(() => setWholePage(false), [records]);
   useEffect(() => setQueryDraft(q), [q]);
 
   const themeOptions = overview.data?.themes.map((item) => item.label) ?? [];
@@ -125,7 +131,7 @@ export function EnforcementExplorer() {
             </div>
           ) : (
             <section className="enforcement-explorer__results" aria-label="Enforcement results">
-              {cases.map((item) => (
+              {(phone && !wholePage ? cases.slice(0, PHONE_FIRST) : cases).map((item) => (
                 <ResultCard
                   key={item.evidence.id}
                   record={item.record}
@@ -136,6 +142,11 @@ export function EnforcementExplorer() {
                   onOpen={() => (wide ? setCurrentId(item.evidence.id) : openEvidence(item.evidence))}
                 />
               ))}
+              {phone && !wholePage && cases.length > PHONE_FIRST ? (
+                <button type="button" className="px-button enforcement-explorer__rest" onClick={() => setWholePage(true)}>
+                  Show {cases.length - PHONE_FIRST} more on this page
+                </button>
+              ) : null}
             </section>
           )}
 

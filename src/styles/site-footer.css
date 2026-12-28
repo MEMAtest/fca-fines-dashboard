@@ -8,7 +8,7 @@
 .site-footer__top {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 3rem 2rem 2.2rem;
+  padding: 2rem 2rem 1.4rem;
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr 1fr;
   gap: 2.5rem;
@@ -50,7 +50,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.4rem;
 }
 
 .site-footer__col a {
@@ -69,11 +69,11 @@
 .site-footer__inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 2rem 2rem;
+  padding: 0 2rem 1.2rem;
 }
 
 .site-footer__col--wide .site-footer__heading {
-  padding-top: 1.5rem;
+  padding-top: 1.1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -83,14 +83,14 @@
    the footer empty. Qualifying the selector is enough to win the cascade. */
 .site-footer__col .site-footer__countries {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 0.55rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.4rem 1rem;
 }
 
 .site-footer__bottom {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.2rem 2rem 2.4rem;
+  padding: 0.9rem 2rem 1.2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-wrap: wrap;
@@ -135,13 +135,25 @@
   }
 }
 
+/* On a phone each group is one line that opens. */
 @media (max-width: 640px) {
-  .site-footer__top {
-    grid-template-columns: 1fr;
-  }
-
-  .site-footer__brand,
-  .site-footer__col:last-child {
-    grid-column: auto;
-  }
+  .site-footer { margin-top: 1.5rem; }
+  .site-footer__top { display: block; padding: 1.4rem 1.25rem 0; }
+  .site-footer__brand { padding-bottom: 1rem; }
+  .site-footer__tagline { max-width: none; margin-top: 0.4rem; }
+  .site-footer__inner { padding: 0 1.25rem; }
+  .site-footer__col,
+  .site-footer__col--wide { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  .site-footer__col .site-footer__heading { margin: 0; padding: 0; border: 0; }
+  .site-footer__toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.9); font: 600 0.92rem/1.2 var(--ra-font-sans, inherit); letter-spacing: 0; text-align: left; text-transform: none; cursor: pointer; }
+  .site-footer__toggle::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 4px 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+  .site-footer__toggle[aria-expanded="true"]::after { margin-bottom: -4px; transform: rotate(225deg); }
+  .site-footer__toggle:focus-visible { outline: 2px solid var(--ra-accent, #0fa77d); outline-offset: 2px; }
+  .site-footer__col ul,
+  .site-footer__col .site-footer__countries { display: none; }
+  .site-footer .site-footer__col[data-open] ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; padding-bottom: 0.8rem; }
+  .site-footer__col a { display: flex; align-items: center; min-height: 44px; font-size: 0.92rem; }
+  /* The line under the name already says where the records come from. */
+  .site-footer__bottom-mono { display: none; }
+  .site-footer__bottom { padding: 1rem 1.25rem 1.4rem; font-size: 0.8125rem; }
 }

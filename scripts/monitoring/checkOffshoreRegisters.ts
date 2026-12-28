@@ -40,4 +40,12 @@ console.log(JSON.stringify({
   comparison: "Dated offshore register indexes only; never evidence of ingestion or promotion.",
   reports,
 }, null, 2));
-if (reports.some(result => result.status !== "matched")) process.exitCode = 1;
+// A register that refuses automated reading was not checked. It is named as a warning on every run, never
+// counted as matched. The job fails when a register changed or could not be read for any other reason.
+for (const report of reports) {
+  if (report.status === "matched") continue;
+  const blocked = report.status === "blocked";
+  console.log(`::${blocked ? "warning" : "error"} title=${report.code} register ${blocked ? "not checked" : report.status}::${report.source} ${"reason" in report ? report.reason : "differs from the saved copy"}`);
+  if (!blocked) process.exitCode = 1;
+}
+if (reports.every(report => report.status === "blocked")) process.exitCode = 1;

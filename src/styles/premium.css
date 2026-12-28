@@ -131,3 +131,5 @@
 .px-table .is-number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .px-table tbody tr:hover { background: #f3f5ee; }
 @media (max-width: 640px) { .px-pager .px-button { min-height: 44px; } }
+
+@media (max-width: 640px) { .px-page { padding-bottom: 16px; } }

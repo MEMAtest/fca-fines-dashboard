@@ -1,4 +1,6 @@
+import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useMediaQuery } from "./explorer/useMediaQuery.js";
 import { getCountryByIso2, countrySlug } from "../data/countries.js";
 import { MeridianMark } from "./RegActionsLogo.js";
 import "../styles/site-footer.css";
@@ -44,6 +46,33 @@ function footerCountries() {
   }).filter((c): c is { name: string; slug: string } => Boolean(c));
 }
 
+/** One group of links. On a phone the heading opens and closes it, so the footer stays short. */
+function FooterGroup({ label, title, wide = false, children }: { label: string; title: string; wide?: boolean; children: ReactNode }) {
+  const phone = useMediaQuery("(max-width: 640px)");
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  return (
+    <nav className={`site-footer__col${wide ? " site-footer__col--wide" : ""}`} aria-label={label} data-open={open || undefined}>
+      <h2 className="site-footer__heading">
+        {phone ? (
+          <button type="button" className="site-footer__toggle" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+            {title}
+          </button>
+        ) : title}
+      </h2>
+      <ul id={listId} className={wide ? "site-footer__countries" : undefined}>{children}</ul>
+    </nav>
+  );
+}
+
+function footerLinks(links: Array<[string, string]>) {
+  return links.map(([label, href]) => (
+    <li key={href}>
+      <Link to={href}>{label}</Link>
+    </li>
+  ));
+}
+
 export function SiteFooter() {
   const countries = footerCountries();
   const year = new Date().getFullYear();
@@ -60,51 +89,14 @@ export function SiteFooter() {
             regulator publications.
           </p>
         </div>
-        <nav className="site-footer__col" aria-label="Explore RegActions">
-          <h2 className="site-footer__heading">Explore</h2>
-          <ul>
-            {EXPLORE_LINKS.map(([label, href]) => (
-              <li key={href}>
-                <Link to={href}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav className="site-footer__col" aria-label="Data">
-          <h2 className="site-footer__heading">Data</h2>
-          <ul>
-            {DATA_LINKS.map(([label, href]) => (
-              <li key={href}>
-                <Link to={href}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav className="site-footer__col" aria-label="Company">
-          <h2 className="site-footer__heading">Company</h2>
-          <ul>
-            {COMPANY_LINKS.map(([label, href]) => (
-              <li key={href}>
-                <Link to={href}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <FooterGroup label="Explore RegActions" title="Explore">{footerLinks(EXPLORE_LINKS)}</FooterGroup>
+        <FooterGroup label="Data" title="Data">{footerLinks(DATA_LINKS)}</FooterGroup>
+        <FooterGroup label="Company" title="Company">{footerLinks(COMPANY_LINKS)}</FooterGroup>
       </div>
       <div className="site-footer__inner">
-        <nav
-          className="site-footer__col site-footer__col--wide"
-          aria-label="Popular country risk reports"
-        >
-          <h2 className="site-footer__heading">Popular country risk reports</h2>
-          <ul className="site-footer__countries">
-            {countries.map((c) => (
-              <li key={c.slug}>
-                <Link to={`/countries/${c.slug}`}>{c.name}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <FooterGroup label="Popular country risk reports" title="Popular country risk reports" wide>
+          {footerLinks(countries.map((c) => [c.name, `/countries/${c.slug}`]))}
+        </FooterGroup>
       </div>
       <div className="site-footer__bottom">
         <span>© {year} RegActions. All rights reserved.</span>
