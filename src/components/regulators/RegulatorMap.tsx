@@ -3,7 +3,7 @@ import { geoNaturalEarth1, geoPath } from "d3-geo";
 import type { RegulatorCoverage } from "../../data/regulatorCoverage.js";
 import { LIVE_REGULATOR_NAV_ITEMS } from "../../data/regulatorCoverage.js";
 import { COUNTRY_COORDS } from "../../data/globeCoverage.js";
-import { useRiskTopology } from "../mapShared.js";
+import { useRiskTopology } from "../worldShapes.js";
 import { countOf, sortRegulators, type ActionCounts } from "./model.js";
 
 const WIDTH = 800;

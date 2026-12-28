@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { geoMercator, geoPath } from "d3-geo";
-import { useRiskTopology } from "./mapShared.js";
+import { useRiskTopology } from "./worldShapes.js";
 import { iso2ForFeature } from "../data/atlasResolve.js";
 import { smallJurisdictionPaths } from "../data/smallJurisdictionPaths.js";
 

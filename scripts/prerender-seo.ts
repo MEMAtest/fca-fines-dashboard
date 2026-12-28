@@ -90,7 +90,8 @@ import {
   type CountryView,
 } from "../src/data/countryView.js";
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
-import { countrySeo, fatfListSeo, fcaSeo, regulatorSeo } from "../src/data/pageSeo.js";
+import { countrySeo, fatfListSeo } from "../src/data/pageSeo.js";
+import { fcaSeo, regulatorSeo } from "../src/data/regulatorSeo.js";
 import { countryBrief } from "../src/data/countryBrief.js";
 import { buildSanctionsStatement } from "../src/data/countrySanctionsStatement.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";

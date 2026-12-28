@@ -9,14 +9,16 @@ import "../styles/premium.css";
 import "../styles/countries.css";
 import "../styles/risk.css";
 import { countCountries, TABS, type Tab } from "./countries/data.js";
-import { FatfList } from "./countries/FatfList.js";
 import { MapTab } from "./countries/MapTab.js";
-import { MatrixTab } from "./countries/MatrixTab.js";
 import { OverviewTab } from "./countries/OverviewTab.js";
 import { RatingsTab, type Selection } from "./countries/RatingsTab.js";
-import { OffshoreCentres } from "./countryHub/OffshoreCentres.js";
 
+// Opened by fewer readers, and each brings its own charts or evidence, so they load when asked for.
 const CountryMovers = lazy(() => import("../components/CountryMovers.js"));
+const MatrixTab = lazy(() => import("./countries/MatrixTab.js").then((module) => ({ default: module.MatrixTab })));
+const FatfList = lazy(() => import("./countries/FatfList.js").then((module) => ({ default: module.FatfList })));
+const OffshoreCentres = lazy(() => import("./countryHub/OffshoreCentres.js").then((module) => ({ default: module.OffshoreCentres })));
+const opening = <p className="co-opening" role="status">Opening…</p>;
 
 /** The default /countries page: one header, five views of the same 214 ratings. */
 function GlobalIndex() {
@@ -114,12 +116,12 @@ function GlobalIndex() {
       <div id="co-panel" role="tabpanel" aria-labelledby={`co-tab-${tab}`} className="co-panel">
         {tab === "overview" && <OverviewTab index={index} counts={counts} />}
         {tab === "map" && <MapTab index={index} regions={regions} sanctionsReady={sanctionsReady} onSelect={select} {...selection} />}
-        {tab === "matrix" && <MatrixTab index={index} />}
+        {tab === "matrix" && <Suspense fallback={opening}><MatrixTab index={index} /></Suspense>}
         {tab === "ratings" && <RatingsTab index={index} counts={counts} regions={regions} sanctionsReady={sanctionsReady} {...selection} />}
-        {tab === "movers" && <Suspense fallback={null}><CountryMovers /></Suspense>}
+        {tab === "movers" && <Suspense fallback={opening}><CountryMovers /></Suspense>}
       </div>
 
-      <footer className="co-foot">
+      <div className="co-foot">
         <nav aria-label="More on country risk">
           <Link to="/countries/methodology">How scores are calculated</Link>
           <Link to="/countries/changes">See what changed</Link>
@@ -133,15 +135,15 @@ function GlobalIndex() {
           {" "}· World Bank WGI (CC BY 4.0) · UN, UK, EU and US sanctions · Transparency International CPI (context only)
         </p>
         <p>{COUNTRY_LICENCE_LINE} <Link to="/terms">See the terms</Link></p>
-      </footer>
+      </div>
     </div>
   );
 }
 
 export function Countries() {
   const { pathname, search } = useLocation();
-  if (pathname === "/countries" && new URLSearchParams(search).get("view") === "offshore") return <OffshoreCentres />;
-  return pathname.endsWith("/fatf-grey-list") ? <FatfList /> : <GlobalIndex />;
+  if (pathname === "/countries" && new URLSearchParams(search).get("view") === "offshore") return <Suspense fallback={opening}><OffshoreCentres /></Suspense>;
+  return pathname.endsWith("/fatf-grey-list") ? <Suspense fallback={opening}><FatfList /></Suspense> : <GlobalIndex />;
 }
 
 export default Countries;

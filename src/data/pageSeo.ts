@@ -47,22 +47,3 @@ export function fatfListSeo(): PageSeo {
     description: `The ${count("increased-monitoring")} countries on the FATF grey list and ${count("call-for-action")} on the black list after the ${month} meeting.${added.length ? ` Added: ${names(added)}.` : ""}${removed.length ? ` Removed: ${names(removed)}.` : ""}`,
   };
 }
-
-/** Totals leave out court fines, as the FCA's own page does. Omitted until they are known. */
-export function fcaSeo(year: number, totals?: { count: number; amount: number } | null): PageSeo {
-  return {
-    title: `FCA Fines ${year}: Latest Fines, Total and Full List | RegActions`,
-    description: `${totals?.count
-      ? `The FCA has issued ${totals.count} ${totals.count === 1 ? "fine" : "fines"} worth £${totals.amount.toLocaleString("en-GB", { maximumFractionDigits: 0 })} in ${year}.`
-      : `Every FCA fine in ${year}, with the running total.`} See who was fined, how much and why, with links to each Final Notice and every year since 2013.`,
-  };
-}
-
-/** Every other regulator page. */
-export function regulatorSeo(code: string, coverage: { fullName: string; years: string; seoTitle?: string; seoDescription?: string }): PageSeo {
-  return {
-    title: coverage.seoTitle ?? `${code} Fines Database | ${coverage.fullName} Enforcement Actions`,
-    description: coverage.seoDescription
-      ?? `Track ${coverage.fullName} (${code}) fines and enforcement actions from ${coverage.years}: who was fined, how much and why, with links to the official notices.`,
-  };
-}

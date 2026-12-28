@@ -25,10 +25,10 @@ import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
 import {
   BAND_COLOUR,
   NO_DATA,
-  useRiskTopology,
   buildFeatureMeta,
   type FeatureMeta,
 } from "./mapShared.js";
+import { useRiskTopology } from "./worldShapes.js";
 import { unscoredStatusLabel, hasLegalStatus } from "../data/unscoredStatus.js";
 
 interface HoverState {
