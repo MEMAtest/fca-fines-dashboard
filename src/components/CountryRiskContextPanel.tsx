@@ -54,7 +54,7 @@ function ContextCard({ item }: { item: CountryRiskContextEvidence }) {
   );
 }
 
-export function CountryRiskContextPanel({ context }: { context: CountryRiskContextCountry }) {
+export function CountryRiskContextPanel({ context, open }: { context: CountryRiskContextCountry; open?: boolean }) {
   const available = context.factors.filter((item) => item.availability === "available");
   const missing = context.factors.filter((item) => item.availability !== "available");
   const notices = context.publications.filter((item) => ["eu", "notice", "fin"].includes(item.id));
@@ -88,7 +88,7 @@ export function CountryRiskContextPanel({ context }: { context: CountryRiskConte
         </div>
       ))}
       {other.length > 0 && (
-        <details className="cx-context__sources">
+        <details className="cx-context__sources" open={open}>
           <summary>Reports and additional sources ({other.length})</summary>
           {other.map((row) => (
             <div key={row.id}>

@@ -16,11 +16,23 @@ const answer: Answer = {
 };
 const ROLE = "searchbox";
 let reads: string[] = [];
+let held: Answer = answer;
+const evidence: URLSearchParams[] = [];
+const group: Answer = {
+  n: 5, priced: 4, total: 1000000, held: 0, repeats: 1, sharing: 2, highest: 600000, unthemed: 1, latest: "2025-07-08",
+  regulators: [{ label: "SEC", n: 4, total: 400000 }, { label: "FCA", n: 1, total: 600000 }], years: [{ label: "2025", n: 3, total: 400000 }, { label: "2022", n: 2, total: 600000 }],
+  themes: [{ label: "AML", n: 3, total: 900000 }], names: [{ label: "Monzo Bank Limited", n: 5, total: 1000000 }],
+  largest: { day: "2022-07-08", firm: "Monzo Bank Limited", amount: 600000, regulator: "FCA", url: null },
+  records: [{ id: "1", firm: "Monzo Bank Limited", day: "2025-07-08", regulator: "SEC", amount: 400000, url: "https://www.sec.gov/x", reason: "The firm failed to keep records of its customer checks for three years.", topics: ["AML"], warning: null }],
+};
 beforeEach(() => {
   reads = [];
+  held = answer;
+  evidence.length = 0;
   fetchJSON.mockReset().mockImplementation(async (url: string) => {
     const query = new URL(url, "https://example.com").searchParams;
-    if (!query.has("askRead")) return answer;
+    if (query.has("askRecords")) { evidence.push(query); return { n: 1, records: held.records.slice(0, 1) }; }
+    if (!query.has("askRead")) return held;
     reads.push(query.get("ask")!);
     return understand(query.get("ask")!, new URLSearchParams(query.get("askRead")!), names, 2026);
   });
@@ -75,4 +87,41 @@ it("says so when the question could not be checked", async () => {
   type("has monzo been fined");
   expect(await screen.findByText(/couldn’t check that question just now/)).toBeTruthy();
   expect((screen.getByRole(ROLE) as HTMLInputElement).value).toBe("has monzo been fined");
+});
+it("leads with what the answer means, then the findings and the records behind them", async () => {
+  held = group;
+  open("?" + new URLSearchParams({ ask: "1", q: '"Monzo Bank Limited" fines' }));
+  expect(await screen.findByText(/2 records share a regulator, date and amount with another, so there may be nearer 4 separate cases/)).toBeTruthy();
+  expect(screen.getByText("One record is 60% of the disclosed total")).toBeTruthy();
+  expect(screen.getByText("SEC accounts for 4 of the 5 records")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "See SEC records" }));
+  expect(await screen.findByRole("dialog", { name: "Matching enforcement records" })).toBeTruthy();
+  expect(await screen.findByText("The firm failed to keep records of its customer checks for three years.")).toBeTruthy();
+  expect(evidence[0].get("askRegulator")).toBe("SEC");
+  expect(evidence[0].get("ask")).toBe('"Monzo Bank Limited" fines');
+});
+it("opens the records behind a bar, and filters by it", async () => {
+  held = group;
+  open("?" + new URLSearchParams({ ask: "1", q: '"Monzo Bank Limited" fines' }));
+  fireEvent.click(await screen.findByRole("button", { name: "Year" }));
+  fireEvent.click(screen.getByRole("button", { name: /^2022: 2 records/ }));
+  await screen.findByRole("dialog");
+  expect(evidence[0].get("askOnYear")).toBe("2022");
+  // A quiet year stays on the chart but has nothing to open.
+  expect((screen.getByRole("button", { name: "2023: 0 records", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
+});
+it("answers a suggested follow-up without leaving the answer", async () => {
+  held = group;
+  open("?" + new URLSearchParams({ ask: "1", q: '"Monzo Bank Limited" fines' }));
+  const before = address;
+  fireEvent.click(await screen.findByRole("button", { name: "What could compliance teams learn from these cases?" }));
+  expect(await screen.findByText(/customer checks, transaction monitoring and escalation work in practice/)).toBeTruthy();
+  expect(address).toBe(before);
+  expect(reads).toHaveLength(0);
+});
+it("never labels an answer as plain English", async () => {
+  held = group;
+  open("?" + new URLSearchParams({ ask: "1", q: '"Monzo Bank Limited" fines' }));
+  await screen.findByText("Key insights");
+  expect(document.body.textContent).not.toMatch(/plain english/i);
 });

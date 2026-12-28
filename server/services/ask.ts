@@ -1,7 +1,7 @@
 import { FCA_COURT_OUTCOME_SOURCE_PATHS } from "../../src/data/fcaFineReportScope.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 import { relationship } from "../../src/data/askRelationships.js";
-import { parseAsk, regionCountries, topicLabels } from "../../src/data/ask.js";
+import { parseAsk, regionCountries, topicLabels, UNTHEMED } from "../../src/data/ask.js";
 import { describe } from "../../src/data/askDialogue.js";
 import type { NameIndex } from "../../src/data/askNames.js";
 import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
@@ -9,6 +9,11 @@ import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { NON_THEME_CATEGORIES } from "../../src/utils/labelConversion.js";
 import { sectorSql } from "./sectorSql.js";
 import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
+
+// “Mexico” finds “México”: the same letters are swapped in the search and in the records.
+const ACCENTED = "áàâãäåçéèêëíìîïñóòôõöúùûüýžšőűčřěğışł";
+const PLAIN = "aaaaaaceeeeiiiinooooouuuuyzsoucregisl";
+const unaccented = (text: string) => [...text.toLowerCase()].map((letter) => PLAIN[ACCENTED.indexOf(letter)] ?? letter).join("");
 
 // Read-only, bounded answers. Never count a mention of the company in a summary.
 // Use the same public IDs for every breakdown and every evidence page.
@@ -105,39 +110,77 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
       alias: "c",
     });
   }
+  const size = query.askRecords ? Math.min(Math.max(parseInt(query.askLimit) || 20, 1), 100) : 20;
   const offset = bind(
-    Math.min(Math.max(parseInt(query.askPage) || 1, 1), 10000) * 20 - 20,
+    (Math.min(Math.max(parseInt(query.askPage) || 1, 1), 10000) - 1) * size,
   );
+  // Narrow the evidence list to one bar of a chart, or to words typed over it. The answer itself is unchanged.
+  const picked: string[] = [];
+  if (query.askRecords) {
+    if (query.askRegulator) picked.push("regulator=" + bind(query.askRegulator));
+    if (query.askOnYear) {
+      if (!/^\d{4}$/.test(query.askOnYear)) return null;
+      picked.push("year_issued=" + bind(Number(query.askOnYear)) + "::int");
+    }
+    if (query.askTheme) picked.push(query.askTheme === UNTHEMED
+      ? `NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(topics) v WHERE v <> ALL(${bind([...NON_THEME_CATEGORIES])}::text[]))`
+      : "topics ? " + bind(query.askTheme) + "::text");
+    if (query.askName) picked.push("lower(trim(firm))=lower(trim(" + bind(query.askName.slice(0, 300)) + "::text))");
+    if (query.askFind?.trim()) picked.push("position(" + bind(unaccented(query.askFind.trim().slice(0, 120))) + "::text in translate(lower(concat_ws(' ',firm,regulator,headline,reason,day::text)),'" + ACCENTED + "','" + PLAIN + "'))>0");
+  }
+  const byAmount = query.askRecords ? query.askSort === "amount" : p.byValue;
   const buckets = (
     label: string,
     limit: number,
     sort = p.byValue ? "total DESC,n DESC,label" : "n DESC,total DESC,label",
     by = "1",
+    where = "",
   ) =>
-    `(SELECT coalesce(json_agg(b),'[]') FROM (SELECT ${label} label,count(*)::int n,coalesce(sum(amount),0) total FROM cases GROUP BY ${by} ORDER BY ${sort} LIMIT ${limit}) b)`;
+    // The leaders by count and by amount, so either way of ranking them is right.
+    `(SELECT coalesce(json_agg(b),'[]') FROM (SELECT label,n,total FROM (SELECT *,row_number() OVER (ORDER BY n DESC,total DESC,label) most,row_number() OVER (ORDER BY total DESC,n DESC,label) highest
+ FROM (SELECT ${label} label,count(*)::int n,coalesce(sum(amount),0) total FROM cases ${where} GROUP BY ${by}) g) s WHERE most<=${limit} OR highest<=${limit} ORDER BY ${sort}) b)`;
+  const records = (from: string) =>
+    `(SELECT coalesce(json_agg(r),'[]') FROM (SELECT id,firm,day,amount,regulator,url,reason,headline,topics,warning FROM ${from} ORDER BY ${byAmount ? "amount DESC NULLS LAST," : ""}day DESC NULLS LAST,regulator,id LIMIT ${size} OFFSET ${offset}) r)`;
+  /** Only the records behind part of an answer. */
+  const evidence = () => `, picked AS (SELECT * FROM cases${picked.length ? " WHERE " + picked.join(" AND ") : ""})
+ SELECT json_build_object('n',count(*),'records',${records("picked")}) answer FROM picked`;
+  const overview = () => {
+    const themeless = bind([...NON_THEME_CATEGORIES]);
+    return ` SELECT json_build_object('n',count(*),'priced',count(amount),'total',coalesce(sum(amount),0),
+ 'companyCount',${profile && scope === "verified" ? "(SELECT count(*) FROM cases WHERE lower(trim(firm))=ANY(" + bind(profile.company) + "::text[]))" : "NULL::int"},
+ 'largest',(SELECT row_to_json(l) FROM (SELECT day,regulator,firm,amount,url,reason,headline,topics FROM cases WHERE amount IS NOT NULL ORDER BY (firm ~* '^unnamed'),amount DESC,day DESC NULLS LAST,regulator,id LIMIT 1) l),
+ 'highest',max(amount),
+ 'latest',max(day) FILTER (WHERE year_issued>1900),
+ 'sharing',${p.firm ? "(SELECT coalesce(sum(same),0)::int FROM (SELECT count(*) same FROM cases WHERE amount IS NOT NULL AND year_issued>1900 GROUP BY regulator,day,amount HAVING count(*)>1) s)" : "0"},
+ 'nameCount',count(DISTINCT lower(trim(firm))),
+ 'repeats',${p.firm ? "(SELECT coalesce(sum(same-1),0)::int FROM (SELECT count(*) same FROM cases WHERE amount IS NOT NULL AND year_issued>1900 GROUP BY regulator,day,amount) s)" : "0"},
+ 'unthemed',(SELECT count(*) FROM cases c WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.topics) v WHERE v <> ALL(${themeless}::text[]))),
+ 'held',(SELECT count(*) FROM base WHERE held),
+ 'regulators',${buckets("regulator", 65)},'years',${buckets("year_issued::text", 100, "label DESC")},
+ 'names',${buckets("max(firm)", p.firm ? 60 : 12, undefined, "lower(trim(firm))", p.firm ? "" : "WHERE firm !~* '^(unnamed|unknown|not named)'")},
+ 'themes',(SELECT coalesce(json_agg(t),'[]') FROM (SELECT label,count(*)::int n,coalesce(sum(amount),0) total FROM cases CROSS JOIN LATERAL (SELECT DISTINCT value label FROM jsonb_array_elements_text(topics)) labels WHERE label <> ALL(${themeless}::text[]) GROUP BY label ORDER BY n DESC,label)t),
+ 'records',${records("cases")}) answer FROM cases`;
+  };
+  const amounts = (p.minimum ? (p.atLeast ? "AND amount>=" : "AND amount>") + bind(p.minimum) : "") + (p.maximum ? " AND amount<=" + bind(p.maximum) : "");
+  const answer = query.askRecords ? evidence() : overview();
   // The Fed's May 2017 notice says $41 million, not $41. Its July 2023
   // announcement matches a second entry dated 2024. Hold the suspect entry
   // until reviewed, without altering the canonical records.
   const text = `WITH base AS MATERIALIZED (
  SELECT DISTINCT ON (regulator,coalesce(public_case_id::text,id::text))
  coalesce(public_case_id::text,id::text) id,regulator,firm_individual firm,date_issued::date AS day,year_issued,
- coalesce(nullif(notice_url,''),source_url) url, left(summary,380) reason,
- CASE WHEN jsonb_typeof(breach_categories)='array' THEN breach_categories ELSE '[]'::jsonb END topics,
+ coalesce(nullif(notice_url,''),source_url) url, left(summary,900) reason, left(breach_type,200) headline,
+ CASE WHEN jsonb_typeof(breach_categories) IS DISTINCT FROM 'array' THEN '[]'::jsonb
+ WHEN breach_categories ?| ARRAY['SYSTEMS_CONTROLS','INSIDER_DEALING','AUTHORISATION'] THEN replace(replace(replace(breach_categories::text,'"SYSTEMS_CONTROLS"','"SYSTEMS_AND_CONTROLS"'),'"INSIDER_DEALING"','"INSIDER_TRADING"'),'"AUTHORISATION"','"AUTHORIZATION"')::jsonb
+ ELSE breach_categories END topics,
  CASE WHEN public_case_id::text='cd4b2a73-d88c-480c-b85b-7438229f3c37' AND trusted_amount_gbp=31.98 THEN 'Amount excluded: the US notice reports $41 million.' END warning,
  CASE WHEN trusted_amount_gbp>0 AND NOT coalesce(requires_amount_review,false)
  AND NOT (coalesce(public_case_id::text,'')='cd4b2a73-d88c-480c-b85b-7438229f3c37' AND trusted_amount_gbp=31.98) THEN trusted_amount_gbp END amount,
  coalesce(public_case_id::text='0ac07e21-63d8-4050-8d32-a57698306c46' AND year_issued=2024,false) held
  FROM ${source} WHERE ${rules.join(" AND ")}
  ORDER BY regulator,coalesce(public_case_id::text,id::text),canonical_case_id,id
- ), cases AS MATERIALIZED (SELECT * FROM base WHERE NOT held ${p.minimum ? (p.atLeast ? "AND amount>=" : "AND amount>") + bind(p.minimum) : ""} ${p.maximum ? "AND amount<=" + bind(p.maximum) : ""})
- SELECT json_build_object('n',count(*),'priced',count(amount),'total',coalesce(sum(amount),0),
- 'companyCount',${profile && scope === "verified" ? "(SELECT count(*) FROM cases WHERE lower(trim(firm))=ANY(" + bind(profile.company) + "::text[]))" : "NULL::int"},
- 'largest',(SELECT row_to_json(l) FROM (SELECT day,regulator,firm,amount,url FROM cases WHERE amount IS NOT NULL ORDER BY (firm ~* '^unnamed'),amount DESC,day DESC NULLS LAST,regulator,id LIMIT 1) l),
- 'held',(SELECT count(*) FROM base WHERE held),
- 'regulators',${buckets("regulator", 65)},'years',${buckets("year_issued::text", 100, "label DESC")},
- 'names',${p.firm || query.askWant === "firms" ? buckets("max(firm)", p.firm ? 60 : 12, undefined, "lower(trim(firm))") : "'[]'::json"},
- 'themes',(SELECT coalesce(json_agg(t),'[]') FROM (SELECT label,count(*)::int n,coalesce(sum(amount),0) total FROM cases CROSS JOIN LATERAL (SELECT DISTINCT value label FROM jsonb_array_elements_text(topics)) labels WHERE label <> ALL(${bind([...NON_THEME_CATEGORIES])}::text[]) GROUP BY label ORDER BY n DESC,label LIMIT 6)t),
- 'records',(SELECT coalesce(json_agg(r),'[]') FROM (SELECT id,firm,day,amount,regulator,url,reason,warning FROM cases ORDER BY ${p.byValue ? "amount DESC NULLS LAST," : ""}day DESC NULLS LAST,regulator,id LIMIT 20 OFFSET ${offset}) r)) answer FROM cases`;
+ ), cases AS MATERIALIZED (SELECT * FROM base WHERE NOT held ${amounts})
+${answer}`;
   return { text, params, controls: p.controlCodes.length > 0 };
 }
 

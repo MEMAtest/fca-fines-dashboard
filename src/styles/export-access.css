@@ -1,5 +1,5 @@
 /* The free sign-up before an export: one calm column. */
-.export-access .insight-dialog__panel { width: min(468px, 100%); }
+.insight-dialog__panel.export-access { width: min(468px, 100%); }
 .export-access .insight-dialog__head { padding: 1.75rem 1.75rem 1.1rem; }
 .export-access .insight-dialog__head h2 { font-family: var(--ra-font-serif); font-weight: 700; font-size: 1.7rem; }
 .export-access .insight-dialog__head p { line-height: 1.6; overflow-wrap: anywhere; }
@@ -42,8 +42,8 @@
 .action-drawer__panel > .export-account { padding: 8px 22px 0; }
 
 @media (max-width: 768px) {
-  .export-access.insight-dialog { padding: 0; place-items: end stretch; }
-  .export-access .insight-dialog__panel { width: 100%; }
+  .insight-dialog:has(> .export-access) { padding: 0; place-items: end stretch; }
+  .insight-dialog__panel.export-access { width: 100%; }
   .export-access .insight-dialog__head { padding: 1.4rem 1.15rem 1rem; }
   .export-access .insight-dialog__body { padding: 0 1.15rem 1.4rem; }
   .export-account button { min-height: 44px; }
