@@ -70,3 +70,22 @@ describe("matching a record to the row already stored for its notice", () => {
     ]) expect([old, isCopy(now, old)]).toEqual([old, false]);
   });
 });
+
+describe("Belgium, where a notice has one line whoever it names", () => {
+  const belgian = (hash: string, name: string, notice = "https://fsma.test/n") => ({ ...record(hash, notice, "2025-12-02", name), regulator: "FSMA" }) as DbReadyRecord;
+  const rows = [stored("old", "https://fsma.test/n", "2026-04-16", "2025-12-02", "Example Person"), stored("newer", "https://fsma.test/n", "2026-12-03", "2025-12-02", "A et B")];
+  it("does not store the case again when a name is removed, and brings the named copy into line", () => {
+    const row = belgian("new", "Unnamed party (FSMA)");
+    expect(adoptStoredRows([row], rows)).toBe(1);
+    expect(row.contentHash).toBe("newer");
+    expect(findStoredCopies([row], rows)).toEqual([{ kept: "newer", copy: "old" }]);
+  });
+  it("leaves two lines that share a notice alone, and other regulators as they were", () => {
+    const pair = [belgian("x", "Bank A"), belgian("y", "Bank B")];
+    expect(adoptStoredRows(pair, rows)).toBe(0);
+    expect(findStoredCopies(pair, rows)).toEqual([]);
+    const other = { ...belgian("z", "Unnamed party"), regulator: "AMF" } as DbReadyRecord;
+    expect(adoptStoredRows([other], rows)).toBe(0);
+    expect(findStoredCopies([other], rows)).toEqual([]);
+  });
+});

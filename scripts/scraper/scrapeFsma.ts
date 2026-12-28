@@ -107,6 +107,8 @@ export function finalizeFsmaName(raw: string): { name: string; named: boolean } 
   let name = cleanEntityName(raw)
     .replace(/\s*[-–—]\s*Version (?:anglaise|française|néerlandaise)\s*$/i, '')
     .replace(/\s*\((?:Seulement disponible en [^)]*)\)\s*$/i, '');
+  name = name.replace(/\s+(?:en raison|pour cause)\s+d.*$/i, '');
+  if (/^(?:monsieur\s+)?[A-Z]\s+et\s+(?:de\s+|du\s+)?(?:(?:la|le)\s+)?(?:(?:cabinet|société|SRL|BV|SA)\s+)?(?:de révision\s+)?[A-Z]$/.test(name)) return { name: unnamedParty('FSMA', 'party').name, named: false };
   // "la SCRL Ecopower" is a company; "la loi du ..." and "la vente d'actions ..." are what the case is about.
   name = name.replace(/^la\s+(?:société\s+)?(?=(?:SPRL|SCRL|SRL|SA|SC|ASBL|NV|BV|CVBA)\b)/, '');
   if (/^(?:la\s+(?:loi|réglementation|vente)|l['’]arrêté)\b/i.test(name)) return { name: unnamedParty('FSMA', 'party').name, named: false };
