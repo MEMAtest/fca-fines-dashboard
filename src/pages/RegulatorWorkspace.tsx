@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ColumnChart } from "../components/insight/ColumnChart.js";
 import "../styles/fines-premium.css";
+import "../styles/flat.css";
 import {
   ArrowRight,
   BookOpenCheck,

@@ -50,6 +50,7 @@ import { FinesStats, MonthlyPanel, SectorPanel } from "./fines/FinesActivity.js"
 import { FinesAnalytics } from "./fines/FinesAnalytics.js";
 import { FinesOverview } from "./fines/FinesOverview.js";
 import "../styles/fines-premium.css";
+import "../styles/flat.css";
 import { exportData } from "../utils/export.js";
 import { trackEvent } from "../utils/analytics.js";
 
