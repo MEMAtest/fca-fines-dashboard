@@ -7,13 +7,17 @@
  * level, not inside it: Cuba scores as moderate and is still under full US sanctions.
  */
 import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL, isEuHighRiskListed } from "./euHighRiskList.js";
-import { NARROW_MEASURE } from "./countryDecision.js";
+import type { EnhancedScope } from "./countryDecision.js";
+import { buildCountryView } from "./countryView.js";
 import { computeCountryRiskV3, COUNTRY_RISK_V3_METHODOLOGY_VERSION, type CountryRiskV3Result } from "./countryRiskV3.js";
 import { countrySlug, getCountryByIso2, type Country } from "./countries.js";
 import { FATF_SOURCE_URL, FATF_VERIFIED_AT } from "./fatfStatus.js";
+import type { ApprovedSanctionsProgram } from "./sanctionsApprovedData.js";
 
-export const CUSTOMER_CHECK_VERSION = "1.0.0";
+export const CUSTOMER_CHECK_VERSION = "1.1.0";
 export const MAX_LINKS = 20;
+/** How many countries the first sentence names before it says "and N more". */
+const MAX_NAMED = 3;
 
 interface LinkRule {
   label: string;
@@ -21,25 +25,26 @@ interface LinkRule {
   where: string;
   /** False for a link that prompts a question but can never raise the level. */
   setsLevel: boolean;
-  /** What to do when this link is the one that matters. */
+  /** What to do when this link matters. `country` may be several, joined with "and". */
   check: (country: string) => string;
 }
 
 export const LINK_TYPES = {
-  incorporation: { label: "Company registered in", where: "where the company is registered", setsLevel: true, check: (c) => `Get the company's record from the official register in ${c}, and confirm who owns and controls it.` },
+  incorporation: { label: "Company registered in", where: "where the company is registered", setsLevel: true, check: (c) => `Get the company record from the official register in ${c}, and confirm who owns and controls it.` },
   tax_residence: { label: "Pays tax in", where: "where the customer pays tax", setsLevel: true, check: (c) => `Ask for proof of tax residence in ${c}, and why the customer pays tax there.` },
   owner_residence: { label: "Owner lives in", where: "where the owner lives", setsLevel: true, check: (c) => `Confirm the owner's identity and address in ${c}, and how they made their wealth.` },
   owner_nationality: { label: "Owner's nationality", where: "the owner's nationality", setsLevel: false, check: (c) => `Screen the owner against sanctions lists, because of the sanctions linked to ${c}. Nationality does not raise the risk level.` },
   source_of_funds: { label: "Money comes from", where: "where the money comes from", setsLevel: true, check: (c) => `Get evidence of how the money from ${c} was earned, and which banks it passed through.` },
   payment_destination: { label: "Sends payments to", where: "where payments go", setsLevel: true, check: (c) => `Ask who is paid in ${c} and why, and screen them and their bank.` },
   operating_market: { label: "Does business in", where: "where the customer does business", setsLevel: true, check: (c) => `Ask what the customer does in ${c}, with whom, and how much of the business it is.` },
-  bank_location: { label: "Banks in", where: "where the customer banks", setsLevel: true, check: (c) => `Confirm the bank in ${c} is licensed and properly supervised, and that the account is in the customer's name.` },
+  bank_location: { label: "Banks in", where: "where the customer banks", setsLevel: true, check: (c) => `Confirm that any bank in ${c} is licensed and properly supervised, and that the account is in the customer's name.` },
 } as const satisfies Record<string, LinkRule>;
 
 export type LinkType = keyof typeof LINK_TYPES;
 export type CheckLevel = "low" | "moderate" | "high" | "very-high";
-export type Restriction = "broad-sanctions" | "partial-sanctions" | "named-targets" | "not-confirmed" | "none";
-export type HumanReview = "required" | "recommended" | "not-indicated";
+/** From most to least restrictive. "old-claims" bars settling certain old claims and leaves ordinary business alone. */
+export type Restriction = "broad-sanctions" | "partial-sanctions" | "not-confirmed" | "arms-embargo" | "named-targets" | "old-claims" | "none";
+export type HumanReview = "required" | "recommended" | "not-indicated" | "more-information-needed";
 
 export interface CustomerLink { type: LinkType; country: string }
 
@@ -85,6 +90,7 @@ export const NEXT_STEPS: Record<HumanReview, string> = {
   required: "A person should review this customer before you go ahead.",
   recommended: "A person should look at this customer.",
   "not-indicated": "Nothing here calls for an extra review.",
+  "more-information-needed": "Add where the customer is based, does business or gets its money.",
 };
 
 export class CustomerCheckInputError extends Error {}
@@ -119,32 +125,64 @@ export function readCustomerLinks(body: unknown): CustomerLink[] {
   });
 }
 
-function restrictionFor(result: CountryRiskV3Result): { restriction: Restriction; by: string[] } {
-  const { programs, coverageComplete } = result.overlays.sanctions;
-  const by = (items: typeof programs) => Object.keys(IMPOSERS).filter((key) => items.some((item) => item.imposer === key)).map((key) => IMPOSERS[key]);
-  const full = programs.filter((item) => item.tier === "comprehensive");
-  if (full.length) return { restriction: "broad-sanctions", by: by(full) };
-  const sectoral = programs.filter((item) => item.tier === "sectoral" && !NARROW_MEASURE.test(item.program));
-  if (sectoral.length) return { restriction: "partial-sanctions", by: by(sectoral) };
-  if (!coverageComplete) return { restriction: "not-confirmed", by: [] };
-  return programs.length ? { restriction: "named-targets", by: by(programs) } : { restriction: "none", by: [] };
+type Measure = Exclude<Restriction, "not-confirmed" | "none">;
+const SEVERITY: Restriction[] = ["broad-sanctions", "partial-sanctions", "not-confirmed", "arms-embargo", "named-targets", "old-claims", "none"];
+const PHRASES: Record<Measure, (by: string) => string> = {
+  "broad-sanctions": (by) => `broad sanctions from the ${by}`,
+  "partial-sanctions": (by) => `sanctions from the ${by} that restrict some kinds of business`,
+  "arms-embargo": (by) => `an arms embargo from the ${by}`,
+  "named-targets": (by) => `sanctions from the ${by} on named people or companies`,
+  "old-claims": (by) => `a bar from the ${by} on settling certain old claims`,
+};
+const ACTIONS: Record<Measure, string> = {
+  "broad-sanctions": "Get legal or sanctions advice before going ahead, and screen everyone involved.",
+  "partial-sanctions": "Check whether this business, payment or bank is covered, and screen everyone involved.",
+  "arms-embargo": "Check for military or related goods, and screen everyone involved.",
+  "named-targets": "Screen everyone involved.",
+  "old-claims": "This does not restrict ordinary business.",
+};
+
+/** What a programme does, read from its recorded measures. The catalogue files arms embargoes and claims clauses as "sectoral". */
+function measureOf({ tier, program, measures }: ApprovedSanctionsProgram): Measure {
+  if (tier === "comprehensive") return "broad-sanctions";
+  if (/satisfying of certain claims/i.test(program)) return "old-claims";
+  if (tier === "targeted") return "named-targets";
+  const wider = measures.some((measure) => ["asset-freeze", "commodity-restriction", "import-restriction"].includes(measure));
+  return measures.includes("arms-embargo") && !wider ? "arms-embargo" : "partial-sanctions";
 }
 
-function restrictionSummary(country: string, restriction: Restriction, by: string[]): string {
-  if (restriction === "broad-sanctions") return `${capital(country)} is under broad sanctions from the ${list(by)}. Get legal or sanctions advice before going ahead.`;
-  if (restriction === "partial-sanctions") return `${capital(country)} is under sanctions from the ${list(by)} on parts of its economy. Check whether this business, payment or bank is covered.`;
-  if (restriction === "named-targets") return `The ${list(by)} sanction${by.length === 1 ? "s" : ""} named people, companies or goods linked to ${country}. Screen everyone involved.`;
-  return `We have not finished checking sanctions on ${country}. Check the official lists before relying on this result.`;
+/** Names everyone who imposes something, each once, under the most restrictive thing it does. */
+function restrictionFor(country: string, result: CountryRiskV3Result): { restriction: Restriction; by: string[]; summary: string } {
+  const { programs, coverageComplete } = result.overlays.sanctions;
+  const strongest = Object.keys(IMPOSERS).flatMap((key) => {
+    const measures = programs.filter((item) => item.imposer === key).map(measureOf).sort((a, b) => SEVERITY.indexOf(a) - SEVERITY.indexOf(b));
+    return measures.length ? [{ by: IMPOSERS[key], measure: measures[0] }] : [];
+  });
+  const kinds = (Object.keys(PHRASES) as Measure[]).filter((kind) => strongest.some((item) => item.measure === kind));
+  const top = kinds[0];
+  if (!coverageComplete && top !== "broad-sanctions" && top !== "partial-sanctions") {
+    return { restriction: "not-confirmed", by: strongest.map((item) => item.by), summary: `We have not finished checking sanctions on ${country}. Check the official lists before relying on this result.` };
+  }
+  if (!top) return { restriction: "none", by: [], summary: "" };
+  const phrases = kinds.map((kind) => PHRASES[kind](list(strongest.filter((item) => item.measure === kind).map((item) => item.by))));
+  return { restriction: top, by: strongest.map((item) => item.by), summary: `${capital(country)} is under ${phrases.join(", plus ")}. ${ACTIONS[top]}` };
 }
 
 export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date()): CustomerCheckResult {
   const results = new Map<string, CountryRiskV3Result>();
+  const scopes = new Map<string, EnhancedScope>();
+  const summaries = new Map<string, string>();
   const checked: CheckedLink[] = unique(links.map((link) => `${link.type}:${link.country}`)).map((key) => {
     const [type, iso2] = key.split(":") as [LinkType, string];
     const country = getCountryByIso2(iso2) as Country;
     const result = results.get(iso2) ?? computeCountryRiskV3(iso2, { asOf });
-    results.set(iso2, result);
-    const { restriction, by } = restrictionFor(result);
+    const { restriction, by, summary } = restrictionFor(the(country.name), result);
+    if (!results.has(iso2)) {
+      results.set(iso2, result);
+      summaries.set(iso2, summary);
+      // The published country report decides who needs enhanced checks, so the two can never disagree.
+      scopes.set(iso2, buildCountryView(country).decision.enhancedScope);
+    }
     const listing = result.overlays.fatf.listing;
     return {
       type, label: LINK_TYPES[type].label, where: LINK_TYPES[type].where, setsLevel: LINK_TYPES[type].setsLevel,
@@ -163,50 +201,71 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date())
 
   // One entry per country, the most restrictive first. Nationality is left out: a passport
   // is a reason to screen a person, not a legal restriction on the customer.
-  const severity: Restriction[] = ["broad-sanctions", "partial-sanctions", "not-confirmed", "named-targets"];
   const countries = [...new Map(deciding.map((link) => [link.country.iso2, link])).values()];
   const legalRestrictions = countries
     .filter((link) => link.restriction !== "none")
-    .sort((a, b) => severity.indexOf(a.restriction) - severity.indexOf(b.restriction))
-    .map((link) => ({ country: link.country.iso2, restriction: link.restriction as Exclude<Restriction, "none">, summary: restrictionSummary(the(link.country.name), link.restriction, link.sanctionsBy) }));
+    .sort((a, b) => SEVERITY.indexOf(a.restriction) - SEVERITY.indexOf(b.restriction))
+    .map((link) => ({ country: link.country.iso2, restriction: link.restriction as Exclude<Restriction, "none">, summary: summaries.get(link.country.iso2)! }));
+  const names = (links: CheckedLink[]) => list(unique(links.map((link) => the(link.country.name))));
+  const areOn = (links: CheckedLink[]) => `${capital(names(links))} ${links.length === 1 ? "is" : "are"} on`;
 
   const reasons: string[] = [];
-  if (level) {
-    const names = drivers.map((link) => `${the(link.country.name)}, ${link.where} (${link.score!.toFixed(1)} out of 10)`);
-    reasons.push(level === "low" ? "Every country that counts towards the level has a low score." : `The level is ${WORDS[level]} because of ${names.join("; and ")}.`);
+  if (level === "low") {
+    reasons.push("Every country that counts towards the level has a low score.");
+  } else if (level) {
+    const shown = drivers.slice(0, MAX_NAMED).map((link) => `${the(link.country.name)}, ${link.where} (${link.score!.toFixed(1)} out of 10)`);
+    if (drivers.length > MAX_NAMED) shown.push(`${drivers.length - MAX_NAMED} more, listed under the countries checked`);
+    reasons.push(`The level is ${WORDS[level]} because of ${shown.length > 1 ? `${shown.slice(0, -1).join("; ")}; and ${shown[shown.length - 1]}` : shown[0]}.`);
   } else if (deciding.length === 0) {
     reasons.push("Nationality alone does not set a risk level. Add where the customer is based, does business or gets its money.");
   } else {
-    reasons.push(`We cannot give an overall level, because we have no score for ${list(unique(deciding.filter((link) => !link.level).map((link) => the(link.country.name))))}.`);
+    reasons.push(`We cannot give an overall level, because we have no score for ${names(deciding.filter((link) => !link.level))}.`);
   }
-  for (const link of countries) {
-    if (link.fatf === "black-list") reasons.push(`${capital(the(link.country.name))} is on the FATF black list.`);
-    if (link.fatf === "grey-list") reasons.push(`${capital(the(link.country.name))} is on the FATF grey list.`);
-    if (link.euHighRiskList) reasons.push(`${capital(the(link.country.name))} is on the EU list of high-risk countries for money laundering.`);
-    if (link.provisional) reasons.push(`The score for ${the(link.country.name)} is provisional, because less data is available.`);
-  }
+  const black = countries.filter((link) => link.fatf === "black-list");
+  const grey = countries.filter((link) => link.fatf === "grey-list");
+  const euListed = countries.filter((link) => link.euHighRiskList);
+  const provisional = countries.filter((link) => link.provisional);
+  if (black.length) reasons.push(`${areOn(black)} the FATF black list.`);
+  if (grey.length) reasons.push(`${areOn(grey)} the FATF grey list.`);
+  if (euListed.length) reasons.push(`${areOn(euListed)} the EU list of high-risk countries for money laundering.`);
+  if (provisional.length) reasons.push(`Less data is available for ${names(provisional)}, so ${provisional.length === 1 ? "that score is" : "those scores are"} provisional.`);
+  reasons.push(...legalRestrictions.filter((item) => item.restriction === "old-claims").map((item) => item.summary));
 
   const legal = (kinds: Restriction[]) => deciding.some((link) => kinds.includes(link.restriction));
-  const needsReview = level === null || level === "very-high" || legal(["broad-sanctions", "partial-sanctions", "not-confirmed"]) || deciding.some((link) => link.fatf === "black-list");
-  const worthReview = level === "high" || legal(["named-targets"]) || deciding.some((link) => link.fatf === "grey-list" || link.euHighRiskList || link.provisional)
-    || checked.some((link) => !link.setsLevel && link.restriction !== "none");
+  const screenOwner = checked.filter((link) => !link.setsLevel && link.restriction !== "none" && link.restriction !== "old-claims");
+  const needsReview = level === null || level === "very-high" || black.length > 0 || legal(["broad-sanctions", "partial-sanctions", "not-confirmed"]);
+  const worthReview = level === "high" || grey.length + euListed.length + provisional.length + screenOwner.length > 0 || legal(["arms-embargo", "named-targets"]);
+
+  const checks = legalRestrictions.filter((item) => item.restriction !== "old-claims").map((item) => item.summary);
+  const enhanced = countries.filter((link) => scopes.get(link.country.iso2) === "every");
+  if (enhanced.length) checks.push(`Carry out enhanced due diligence, because of ${names(enhanced)}.`);
+  else if (level === "high") checks.push("Decide whether this customer needs enhanced due diligence, and record why.");
+  if (black.length) checks.push(`FATF calls for enhanced due diligence on ${names(black)}, and UK rules require it when the customer or the other party is based there.`);
+  const countermeasures = black.filter((link) => results.get(link.country.iso2)!.overlays.fatf.requiredAction === "countermeasures");
+  if (countermeasures.length) checks.push(`FATF also calls for countermeasures against ${names(countermeasures)}, so check whether you can deal with this customer at all.`);
+  if (euListed.length) checks.push(`EU firms must apply enhanced checks because of ${names(euListed)}.`);
 
   const matters = (link: CheckedLink) =>
-    link.restriction !== "none" || (link.setsLevel && (link.level === null || link.level === "high" || link.level === "very-high" || link.fatf !== "not-listed" || link.euHighRiskList));
-  const checks = legalRestrictions.map((item) => item.summary);
-  checks.push(...checked.filter(matters).sort((a, b) => (b.score ?? 11) - (a.score ?? 11)).map((link) => LINK_TYPES[link.type].check(the(link.country.name))));
-  if (new Set(deciding.map((link) => link.country.iso2)).size >= 3) checks.push("Ask why the customer is spread across these countries, and check that the answer makes business sense.");
-  if (checks.length === 0) checks.push("Carry out your normal customer checks.");
+    link.level === null || link.level === "high" || link.level === "very-high" || link.fatf !== "not-listed" || link.euHighRiskList || !["none", "old-claims"].includes(link.restriction);
+  // One line for each kind of link, starting with the riskiest country, however many countries were sent.
+  const worst = [...deciding].filter(matters).concat(screenOwner).sort((a, b) => (b.score ?? 11) - (a.score ?? 11));
+  checks.push(...unique(worst.map((link) => link.type)).map((type) => LINK_TYPES[type].check(names(worst.filter((link) => link.type === type)))));
+  if (countries.length >= 3) checks.push("Ask why the customer is spread across these countries, and check that the answer makes business sense.");
+  if (deciding.length && !checks.length) checks.push(level === "low" ? "Carry out your normal customer checks." : "Carry out your normal customer checks, and go further if anything looks unusual.");
 
   const programmes = [...results.values()].flatMap((result) => result.overlays.sanctions.programs);
   const sources = [
     { name: "RegActions country risk method", url: "https://regactions.com/countries/methodology", checkedAt: asOf.toISOString().slice(0, 10) as string | null },
     { name: "FATF black and grey lists", url: FATF_SOURCE_URL, checkedAt: FATF_VERIFIED_AT },
     { name: "EU list of high-risk countries", url: EU_HIGH_RISK_SOURCE_URL, checkedAt: EU_HIGH_RISK_CHECKED_AT },
-    ...programmes.map((item) => ({ name: `${IMPOSERS[item.imposer] ?? item.imposer}: ${item.program}`, url: item.sourceUrl, checkedAt: item.reviewed ?? null })),
+    ...programmes.map((item) => ({
+      name: `${IMPOSERS[item.imposer] ?? item.imposer}: ${item.program}`,
+      // The UN records share one general source page; the committee page is the one about this country.
+      url: (item.imposer === "UN" && item.officialGuidanceUrl) || item.sourceUrl, checkedAt: item.reviewed ?? null,
+    })),
   ];
 
-  const humanReview: HumanReview = needsReview ? "required" : worthReview ? "recommended" : "not-indicated";
+  const humanReview: HumanReview = !deciding.length && !screenOwner.length ? "more-information-needed" : !deciding.length ? "recommended" : needsReview ? "required" : worthReview ? "recommended" : "not-indicated";
   return {
     checkVersion: CUSTOMER_CHECK_VERSION,
     methodologyVersion: COUNTRY_RISK_V3_METHODOLOGY_VERSION,
@@ -219,7 +278,7 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date())
     reasons,
     checks: unique(checks),
     links: checked,
-    sources: [...new Map(sources.map((source) => [source.url, source])).values()],
+    sources: [...new Map(sources.map((source) => [`${source.name} ${source.url}`, source])).values()],
     limits: CUSTOMER_CHECK_LIMITS,
   };
 }

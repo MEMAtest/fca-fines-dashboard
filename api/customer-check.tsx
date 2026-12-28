@@ -73,7 +73,7 @@ function CustomerCheckPdf({ result }: { result: CustomerCheckResult }) {
         </View>
         <Text style={styles.heading}>Why</Text>
         <Bullets items={result.reasons} />
-        <Text style={styles.heading}>What to check</Text>
+        {result.checks.length > 0 && <Text style={styles.heading}>What to check</Text>}
         <Bullets items={result.checks} />
         <Text style={styles.heading}>Countries checked</Text>
         {result.links.map((link) => (
@@ -87,7 +87,7 @@ function CustomerCheckPdf({ result }: { result: CustomerCheckResult }) {
         <View style={styles.limits} wrap={false}><Text>{result.limits}</Text></View>
         <Text style={styles.heading}>Sources</Text>
         {result.sources.map((source) => (
-          <Link key={source.url} src={source.url} style={styles.source}>{source.name}{source.checkedAt ? ` (checked ${dateInWords(source.checkedAt)})` : ""}</Link>
+          <Link key={`${source.name}-${source.url}`} src={source.url} style={styles.source}>{source.name}{source.checkedAt ? ` (checked ${dateInWords(source.checkedAt)})` : ""}</Link>
         ))}
         <Text style={styles.footerLeft} fixed>Data: RegActions, regactions.com</Text>
         <Text style={styles.footerRight} fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
@@ -105,6 +105,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   const format = String(req.query?.format ?? "json").toLowerCase();
   if (format !== "json" && format !== "pdf") return res.status(400).json({ error: "Unsupported format. Use json or pdf." });
+  // Sent as a form by default from curl and some tools, which would otherwise be refused for a confusing reason.
+  if (req.body !== undefined && !/json/i.test(String(req.headers?.["content-type"] ?? ""))) {
+    return res.status(400).json({ error: "Send the request as JSON, with the header Content-Type: application/json." });
+  }
   let links;
   try {
     links = readCustomerLinks(typeof req.body === "string" ? JSON.parse(req.body) : req.body);
