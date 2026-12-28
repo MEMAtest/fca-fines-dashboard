@@ -11,7 +11,7 @@ import {
   normalizeWhitespace,
   parseSebiDate,
 } from "./lib/euFineHelpers.js";
-import { readSebiPenalty, type SebiPenalty } from "./lib/sebiPenalty.js";
+import { orderIsAgainst, readSebiPenalty, type SebiPenalty } from "./lib/sebiPenalty.js";
 import { runScraper } from "./lib/runScraper.js";
 import { assessEntityName, cleanEntityName, unnamedParty, UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
 
@@ -171,7 +171,7 @@ export function legacyExtractSebiFirm(title: string) {
 }
 
 const SEBI_SUBJECT_MATTER =
-  /\b(?:front[- ]?running|insider trading|in the scrip|scrip of|trading activities|unregistered|misstatements|routing of funds|non-payment|illegal profiting|enquiry proceedings|investigation of|cancellation of|application submitted|pledge of|activities of certain)\b/i;
+  /\b(?:front[- ]?running|insider trading|in the scrip|scrip of|trading activities|unregistered|misstatements|routing of funds|non-payment|illegal profiting|enquiry proceedings|investigation of|cancellation of|application submitted|pledge of|activities of certain|(?:GDR|IPO) issue)\b/i;
 
 /**
  * Party named in a SEBI order title ("Order in respect of X in the matter of ...",
@@ -187,6 +187,8 @@ export function extractSebiParty(title: string): string | null {
   if (party && assessEntityName(party).ok && !SEBI_SUBJECT_MATTER.test(party) && party.split(/\s+/).length <= 16) return party;
   // An order about something only alleged or suspected is shown under its own title, never as a finding on a name.
   if (/\b(?:alleged|suspected)\b/i.test(title)) return null;
+  // A case about a share issue is often against the bankers or buyers, not the company that issued.
+  if (/\b(?:GDR|IPO) issue\b/i.test(title)) return null;
 
   const legacy = legacyExtractSebiFirm(title);
   if (assessEntityName(legacy).ok && !SEBI_SUBJECT_MATTER.test(legacy)) return legacy;
@@ -308,12 +310,13 @@ async function fetchSebiDetailDocument(url: string): Promise<SebiDetailDocument>
 
 async function enrichSebiRow(row: SebiRow, shouldEnrichAmount: boolean) {
   let penalty: SebiPenalty | null = null;
-  let failed = false;
+  let failed = false, text = "";
 
   if (shouldEnrichAmount) {
     try {
       const detailDocument = await fetchSebiDetailDocument(row.detailUrl);
-      penalty = readSebiPenalty(detailDocument.text);
+      text = detailDocument.text;
+      penalty = readSebiPenalty(text);
     } catch {
       failed = true;
     }
@@ -323,7 +326,7 @@ async function enrichSebiRow(row: SebiRow, shouldEnrichAmount: boolean) {
   const sebiName = sebiParty ?? unnamedParty("SEBI").name;
   const read = penalty?.kind === "read" ? penalty : null;
   // A sum owed by, or shared with, anyone else is never shown as the fine of the one party the record names.
-  const others = read?.several || /\bothers?\b|\bentities\b/i.test(row.title);
+  const others = read?.several || /\bothers?\b|\bentities\b/i.test(row.title) || (sebiParty !== null && !orderIsAgainst(text, sebiParty));
   const amount = read && !(others && sebiParty) ? read.amount : null;
   const rupees = read?.amount.toLocaleString("en-GB");
   const outcome = !read ? "" : others ? ` SEBI imposed penalties of ₹${rupees} in total in this case.` : ` SEBI imposed a penalty of ₹${rupees}.`;

@@ -4,6 +4,7 @@ import { extractSebiParty } from '../scrapeSebi.js';
 describe('SEBI order titles', () => {
   it('files an order under the party it is against, not the company the case is about', () => {
     expect(extractSebiParty('Final Order in respect of Mr. Jyotiranjan Panda in the matter of Magnox Infraprojects Limited')).toBe('Mr. Jyotiranjan Panda');
+    expect(extractSebiParty('Final Order in the matter of GDR Issue by Sample Textile Industries Ltd')).toBeNull();
     expect(extractSebiParty('Order in respect of GRD Commodities Limited in the matter of NSEL')).toBe('GRD Commodities Limited');
     expect(extractSebiParty('Order in respect of Mr. Satyanarayana Murthy Karuturi and two others in the matter of insider trading in the scrip of Apex Frozen Foods Ltd.')).toBe('Mr. Satyanarayana Murthy Karuturi');
   });

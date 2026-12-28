@@ -119,3 +119,17 @@ export function readSebiPenalty(raw: string): SebiPenalty {
   if (!clauses) return /penalt/i.test(D) ? { kind: "unclear", why: "penalty mentioned only" } : { kind: "none" };
   return { kind: "read", amount: sums.reduce((sum, value) => sum + value, 0), sums, several: several || clauses > 1 };
 }
+
+/**
+ * Whether the order is against the party the case is named after. Titles often name the company
+ * whose shares were traded, while the order defines somebody else: "against A. Person (the "Noticee")".
+ */
+export function orderIsAgainst(raw: string, party: string): boolean {
+  const text = raw.replace(/\s+/g, " ");
+  const at = text.search(/\(\s*[^()]{0,90}["“”‘’']\s*(?:the )?Noticee/i);
+  if (at < 0) return true;
+  const near = text.slice(Math.max(0, at - 220), at).toLowerCase();
+  const before = near.slice(near.lastIndexOf(" against ") + 1);
+  const words = (party.match(/[\p{L}\d]{4,}/gu) ?? []).filter((word) => !/^(?:Limited|Private|Proprietor|Services|Research|Industries|India|Owner|Director)$/i.test(word));
+  return !words.length || words.some((word) => before.includes(word.toLowerCase()));
+}

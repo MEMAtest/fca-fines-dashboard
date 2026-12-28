@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readSebiPenalty, rupeesInWords } from "../lib/sebiPenalty.js";
+import { orderIsAgainst, readSebiPenalty, rupeesInWords } from "../lib/sebiPenalty.js";
 
 const order = (directions: string) => "The matter was heard at length. ".repeat(60) + "In view of the foregoing, I, in exercise of the powers conferred upon me under Section 19 of the SEBI Act, hereby issue the following directions: " + directions;
 const read = (directions: string) => readSebiPenalty(order(directions));
@@ -35,6 +35,11 @@ describe("the penalty in an Indian order", () => {
     expect(read("Noticee Nos. 1 & 2 are hereby imposed with penalty of Rs.5,00,000/- (Rupees Five Lakhs Only), each, under Section 15HA." + PAY).kind).toBe("unclear");
     expect(read("The Noticees 1 to 3 are hereby imposed with penalty of Rs.5,00,000/- (Rupees Five Lakhs Only) to be paid jointly and severally." + PAY)).toMatchObject({ amount: 500_000, several: true });
     expect(read("Noticee No. 2 is hereby imposed with penalty of Rs.5,00,000/- (Rupees Five Lakhs Only) under Section 15HA." + PAY)).toMatchObject({ amount: 500_000, several: true });
+  });
+  it("notices when the order is against somebody other than the company in its title", () => {
+    const text = 'In the matter of Sample Textile Industries Ltd, SEBI made an order against Mr Ravi Example (hereinafter referred to as the “Noticee”) in the matter of shares of Sample Textile Industries Ltd';
+    expect(orderIsAgainst(text, "Sample Textile Industries Ltd")).toBe(false);
+    expect(orderIsAgainst(text, "Mr. Ravi Example")).toBe(true);
   });
   it("ignores penalties the judge only discusses, and orders with none", () => {
     expect(read("I note that penalties imposed in similar cases range between Rs.1 lakh to Rs 5 lakh. The matter is closed.").kind).not.toBe("read");
