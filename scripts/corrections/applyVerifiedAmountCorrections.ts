@@ -241,7 +241,7 @@ async function main() {
       else changed += res.count;
     }
     // OCC restitution and joint orders, OSC joint sums and stale snapshots (see lib/sharedAmounts.ts).
-    const ruleRows = (await sql.unsafe(`SELECT e.id::text AS id, e.regulator, e.firm_individual AS firm, e.amount::float AS amount, e.currency, e.summary,
+    const ruleRows = (await sql.unsafe(`SELECT e.id::text AS id, e.regulator, e.firm_individual AS firm, e.raw_payload->>'Institution' AS institution, e.amount::float AS amount, e.currency, e.summary,
         COALESCE(e.updated_at, e.created_at)::text AS "updatedAt", e.raw_payload->>'TypeCode' AS "typeCode", e.raw_payload->>'DocketNumber' AS docket,
         e.raw_payload->>'proceedingUrl' AS proceeding, (e.raw_payload->>'amountOwingIndividually')::float AS individual, (e.raw_payload->>'amountOwingJointly')::float AS joint
       FROM eu_fines e WHERE e.regulator IN ('OCC', 'OSC')

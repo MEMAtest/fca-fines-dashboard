@@ -8,6 +8,8 @@ export interface RuleRow {
   id: string;
   regulator: "OCC" | "OSC";
   firm: string;
+  /** OCC only: the bank on the register line, which is not always the party. */
+  institution?: string | null;
   amount: number | null;
   currency: string;
   summary: string;
@@ -35,7 +37,7 @@ export function planSharedAmountRules(rows: RuleRow[]): RulePlan {
   };
 
   for (const row of rows.filter((item) => item.regulator === "OCC")) {
-    const share = occShare({ typeCode: row.typeCode, docket: row.docket, institution: row.firm, amount: row.amount });
+    const share = occShare({ typeCode: row.typeCode, docket: row.docket, institution: row.institution || row.firm, amount: row.amount });
     // A restitution row already cleared keeps its note.
     if (row.typeCode === "REST" && row.amount === null) continue;
     if (share.note || share.amount !== row.amount) change(row, share);

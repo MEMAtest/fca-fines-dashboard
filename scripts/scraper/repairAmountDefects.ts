@@ -56,7 +56,6 @@ const REPAIRERS: Record<string, { stored: string; load: Loader }> = {
   IVASS: { stored: 'IVASS', load: async () => (await import('./scrapeIvass.js')).loadIvassLiveRecords() },
   FSMA: { stored: 'FSMA', load: async () => (await import('./scrapeFsma.js')).loadFsmaLiveRecords() as Promise<DbReadyRecord[]> },
   ACPR: { stored: 'ACPR', load: async () => (await import('./scrapeAcpr.js')).loadAcprLiveRecords() as Promise<DbReadyRecord[]> },
-  OCC: { stored: 'OCC', load: async () => (await import('./scrapeOcc.js')).loadOccLiveRecords() as Promise<DbReadyRecord[]> },
   CNBCZ: { stored: 'CNBCZ', load: async () => (await import('./scrapeCnbcz.js')).loadCnbczLiveRecords() as Promise<DbReadyRecord[]> },
   SFC: { stored: 'SFC', load: async () => (await import('./scrapeSfc.js')).loadSfcLiveRecords() },
   NGSEC: { stored: 'NGSEC', load: async () => (await import('./scrapeNgsec.js')).loadNgsecLiveRecords() },
