@@ -27,9 +27,10 @@ export function PageWatchButton({ path }: { path: string }) {
       type="button"
       className={`cx-btn${state === "on" ? " cx-btn--on" : ""}`}
       onClick={() => {
-        const card = revealSection("email-me");
-        card?.scrollIntoView?.({ behavior: "smooth", block: "center" });
-        card?.querySelector<HTMLElement>("input, button, a")?.focus({ preventScroll: true });
+        revealSection("email-me", (card) => {
+          card.scrollIntoView?.({ behavior: "smooth", block: "center" });
+          card.querySelector<HTMLElement>("input, button, a")?.focus({ preventScroll: true });
+        });
       }}
     >
       {state === "on" ? <BellRing size={14} aria-hidden="true" /> : <Bell size={14} aria-hidden="true" />} {label}
