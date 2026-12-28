@@ -439,6 +439,7 @@ export function AskRegActions() {
                         <button type="button" className="px-link" onClick={() => {
                           const next = new URLSearchParams({ ask: "1", q: a.wider!.q });
                           if (scope !== "company") next.set("scope", scope);
+                          typing.current = false;
                           go(next.toString(), "All records for " + known);
                         }}>
                           See {a.wider.n === 1 ? "it" : "them"}

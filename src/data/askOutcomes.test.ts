@@ -24,7 +24,7 @@ it("never says yes to a ban that the records do not show", () => {
   expect(directAnswer("whether", answer(0, "", 84), options)).toBe("None of the 84 enforcement records we hold for Alex Example mentions a ban or prohibition. That does not prove there has been none.");
   expect(directAnswer("whether", answer(0, "", 1), options)).toContain("does not mention a ban");
   // A ban from another year, or wording the rule is unsure about, must never become "none".
-  expect(directAnswer("whether", answer(0, "", 3, { same: 1, words: 1 }), options)).toBe("Not for what you asked, but we hold 1 ban or prohibition record for Alex Example from other years or regulators.");
+  expect(directAnswer("whether", answer(0, "", 3, { same: 1, words: 1 }), options)).toBe("We found none for exactly that, but we hold 1 ban or prohibition record for Alex Example outside what you asked for.");
   for (const words of [2, null]) expect(directAnswer("whether", answer(0, "", 3, { words }), options)).toMatch(/no confirmed ban .* Open the records to be sure/);
   const held = directAnswer("whether", answer(1, "We imposed a prohibition."), options);
   expect(held).toContain("1 record for Alex Example that mentions a ban or prohibition (FCA, 23 July 2026)");
@@ -81,7 +81,7 @@ it("knows how regulators word a ban, and what is not one", () => {
   const isBan = (text: string) => quick.test(text) && banned.test(text) && !not.test(text);
   for (const text of ["We have prohibited Mr Example from performing any function", "We imposed a prohibition.", "imposed a temporary five-year ban on both", "Respondent is barred from associating with any member firm", "SFC bans Alex Example for life",
     "The FCA has decided to ban a father and son", "Tribunal upholds FCA ban on pair involved in pension advice", "Debarment order", "The SFC has also prohibited Mr Example, a former director", "imposed a permanent ban"]) expect(isBan(text), text).toBe(true);
-  for (const text of ["FCA proposes ban on debt packager referral fees", "watchdog proposes to ban debt packager referral fees", "in the retail bank sector", "the Act, which prohibits holding out as a provider", "a licence to cultivate a prohibited plant"]) expect(isBan(text), text).toBe(false);
+  for (const text of ["FCA proposes ban on debt packager referral fees", "watchdog proposes to ban debt packager referral fees", "in the retail bank sector", "the Act, which prohibits holding out as a provider", "a licence to cultivate a prohibited plant", "FCA bans CMC's misleading adverts", "agreements with candidates that prohibited them from disclosing", "associating while suspended and statutorily disqualified", "the Act prohibits a business operator from providing services"]) expect(isBan(text), text).toBe(false);
   expect(BANS_SQL).not.toContain("LICENCE_OR_PROHIBITION");
   expect(outcomeElsewhere({ ask: "x", askKind: "bans", askYear: "2020" }, { ask: "y", askYear: "" })).toMatchObject({ same: { askKind: "bans", askYear: "", ask: "y" }, words: { askKind: "ban-words" } });
 });
