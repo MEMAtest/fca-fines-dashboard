@@ -31,7 +31,7 @@
 
   /* Keep content blocks intact across pages */
   table { break-inside: auto; }
-  tr, .cx-card, .mon-panel, .workspace-card, .reg-hub-sources__card, figure { break-inside: avoid; }
+  tr, .cx-card, .workspace-card, .reg-hub-sources__card, figure { break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
   *, *::before, *::after { box-shadow: none !important; animation: none !important; }

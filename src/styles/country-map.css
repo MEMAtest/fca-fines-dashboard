@@ -1,0 +1,182 @@
+/* The world map, wherever it is shown. Loaded by CountryRiskMap itself. */
+/* Flat SVG choropleth */
+.cx-map {
+  position: relative;
+  width: 100%;
+}
+.cx-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cx-map__ph {
+  width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #eef2f7, #f8fafc, #eef2f7);
+  background-size: 200% 100%;
+  animation: cx-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes cx-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.cx-map__country {
+  transition: opacity 0.12s ease;
+}
+.cx-map__country--live {
+  cursor: pointer;
+}
+.cx-map__country--live:hover {
+  opacity: 0.82;
+  stroke: #0b1f2a;
+  stroke-width: 0.8;
+}
+.cx-map__pop {
+  position: absolute;
+  z-index: 20;
+  width: 214px;
+  pointer-events: none;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 16px 34px rgba(11, 31, 42, 0.18);
+  padding: 0.7rem 0.8rem;
+}
+.cx-map__pop-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.cx-map__pop-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #0b1f2a;
+  flex: 1;
+}
+.cx-map__pop-score {
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #fff;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+}
+.cx-map__pop-score--very-high { background: #9b1b30; }
+.cx-map__pop-score--high { background: #cf5a28; }
+.cx-map__pop-score--moderate { background: #dba535; color: #0b1f2a; }
+.cx-map__pop-score--low { background: #0f7a5c; }
+.cx-map__pop-band {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #6b7280;
+  margin: 0.15rem 0 0.5rem;
+}
+.cx-map__pop-bars {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  display: grid;
+  gap: 0.28rem;
+}
+.cx-map__pop-bars li {
+  display: grid;
+  grid-template-columns: 4.4rem 1fr 1.6rem;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+.cx-map__pop-bar-track {
+  height: 6px;
+  background: #eef2f7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cx-map__pop-bar-fill {
+  display: block;
+  height: 100%;
+  background: #0b1f2a;
+  border-radius: 999px;
+}
+.cx-map__pop-bar-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums; font-family: var(--ra-font-mono);
+  color: #0b1f2a;
+  font-weight: 600;
+}
+.cx-map__pop-cta {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ra-accent-text);
+}
+.cx-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  padding: 0.5rem 0 0.25rem;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+.cx-map__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.cx-map__legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+/* Keep the hover outline hairline at every zoom level (the <g> is scaled). */
+.cx-map__svg g[transform] .cx-map__country--live:hover {
+  stroke-width: 0.8px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* --- Map zoom controls (unique prefix .cx-mapzoom, grep-verified) --------- */
+.cx-mapzoom {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.cx-mapzoom__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #334155;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(11, 31, 42, 0.12);
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.cx-mapzoom__btn:hover:not(:disabled) {
+  color: #0b7f66;
+  border-color: #0b7f66;
+  background: #fff;
+}
+.cx-mapzoom__btn:focus-visible {
+  outline: 2px solid #0b7f66;
+  outline-offset: 2px;
+}
+.cx-mapzoom__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* Larger controls + a taller frame when the map is expanded into the overlay. */
+.cx-map--overlay .cx-mapzoom__btn {
+  width: 36px;
+  height: 36px;
+}
+.cx-map__country--dim {
+  opacity: 0.22;
+}

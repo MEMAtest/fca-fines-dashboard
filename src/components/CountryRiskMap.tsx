@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { CountryFlag } from "./CountryFlag.js";
+import "../styles/country-map.css";
 import { resolveCountry, countrySlug } from "../data/countries.js";
 import { type RiskBand, type RiskDomains } from "../data/countryRiskScore.js";
 import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";

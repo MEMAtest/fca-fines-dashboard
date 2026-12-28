@@ -1,33 +1,78 @@
-.ofc {max-width:1240px;margin:auto;padding:clamp(16px,3vw,40px);color:#123044;line-height:1.55;overflow-wrap:anywhere}
-.ofc a {color:#006651;font-weight:650;text-underline-offset:3px}
-.ofc header {background:linear-gradient(120deg,#092638,#075849);color:white;border-radius:18px;margin:16px 0;padding:clamp(18px,3vw,36px)}
-.ofc header h1 {font:700 clamp(1.7rem,4vw,2.8rem) Georgia,serif;margin:0;color:white}
-.ofc header p {max-width:70ch;color:#def5ee;margin-bottom:0}
-.ofc-tools,.ofc fieldset,.ofc footer {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0;border:none;margin:16px 0;min-width:0}
-.ofc legend {padding:0;margin-bottom:8px;font-weight:bold}
-.ofc button,.ofc select {min-height:44px;max-width:100%;padding:8px 12px;border:1px solid #b4d1ca;background:white;color:#005945;border-radius:10px;font:inherit;cursor:pointer}
-.ofc button[aria-pressed=true],.ofc-tools button {background:#006651;color:white}
-.ofc-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
-.ofc article {display:flex;flex-direction:column;min-width:0;background:white;border:1px solid #cbdedb;border-radius:16px;padding:18px;box-shadow:0 4px 14px #1230440a}
-.ofc article:first-child {border-top:4px solid #007759}
-.ofc article h2 {font:700 1.35rem Georgia,serif;margin:0}
-.ofc dl {margin:16px 0}
-.ofc dt {border-top:1px solid #e3edeb;color:#465d64;font-size:.85rem;padding-top:6px}
-.ofc dd {margin:0 0 6px;font-weight:650}
-.ofc footer {margin:auto 0 0;background:none;justify-content:space-between;font-size:.92rem}
-.ofc-search {background:#f1faf7;padding:14px 18px;border:1px solid #b4d1ca;border-radius:14px}
-.ofc-search summary {cursor:pointer;color:#005945;font-weight:700;padding:6px 0}
-.ofc-search label {display:grid;min-width:0;font-weight:600;gap:4px}
-.ofc-search input {font:inherit;color:#123044;border-radius:9px;max-width:100%;min-width:0;box-sizing:border-box;background:white;border:1px solid #b4d1ca;min-height:44px;padding:8px 12px}
-.ofc-search .ofc-tools {align-items:flex-end}
-.ofc-matches {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
-.ofc-matches>div {background:white;border:1px solid #cbdedb;border-radius:10px;padding:12px}
-.ofc-matches a {display:block;font-size:.9rem;padding:10px 0;border-top:1px solid #e3edeb}
+/* /countries?view=offshore: eight centres, one row each. */
+.ofc > * + * { margin-top: 16px; }
+.ofc a { color: var(--ra-accent-text); text-underline-offset: 3px; }
+.ofc a:focus-visible, .ofc button:focus-visible, .ofc summary:focus-visible { outline: 2px solid var(--ra-accent); outline-offset: 2px; }
+.ofc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.co-page .ofc-tools .px-select { flex: 0 1 auto; }
+.ofc fieldset { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin-inline: 0; margin-bottom: 0; padding: 0; border: 0; }
+.ofc legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.ofc fieldset button { min-height: 38px; padding: 0 13px; border: 1px solid var(--px-line); border-radius: 999px; background: none; color: var(--ra-ink); font: inherit; font-size: .9rem; cursor: pointer; }
+.ofc fieldset button:hover { border-color: var(--ra-accent-fill); }
+.ofc fieldset button[aria-pressed="true"] { border-color: var(--ra-accent-text); background: #e1eee7; font-weight: 600; }
+
+.ofc-list { border-bottom: 1px solid var(--px-line); }
+.ofc article { display: grid; gap: 4px 24px; grid-template-columns: 220px minmax(0, 1fr) 190px; padding: 12px 14px; border-top: 1px solid var(--px-line); }
+.ofc article:first-child { border-top-color: transparent; border-radius: 12px; background: #edf1e6; }
+.ofc-name { display: flex; gap: 12px; }
+.ofc-name .country-flag { flex: none; margin-top: 5px; }
+.co-page .ofc-name h2 { font-size: 1.12rem; }
+.ofc-name h2 a { color: var(--ra-ink); text-decoration: none; }
+.ofc-name h2 a:hover { text-decoration: underline; }
+.ofc-name p { margin: 3px 0 0; color: var(--ra-text-secondary); font-size: .875rem; }
+.ofc-name b { color: var(--ra-ink); font: 700 1.25rem/1 var(--ra-font-serif); }
+.ofc dl { display: grid; gap: 8px 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.ofc dt { color: var(--ra-text-secondary); font-size: .8125rem; }
+.ofc dd { margin: 2px 0 0; font-size: .9rem; line-height: 1.4; }
+.ofc dd.is-flagged { color: #8c360f; font-weight: 600; }
+.ofc-links { grid-row: span 2; display: flex; flex-direction: column; gap: 5px; font-size: .875rem; font-weight: 600; }
+.ofc-links i { font-style: normal; }
+.ofc-links a::first-letter { text-transform: uppercase; }
+.ofc-links a { display: inline-block; width: fit-content; }
+.ofc article > details { grid-column: 2; font-size: .875rem; }
+.ofc article summary { width: fit-content; min-height: 24px; color: var(--ra-text-secondary); cursor: pointer; }
+.ofc article details p { max-width: 90ch; margin: 4px 0 6px; line-height: 1.5; }
+
+.ofc-search > summary { min-height: 44px; display: list-item; padding: 10px 0; box-sizing: border-box; color: var(--ra-accent-text); font-weight: 600; cursor: pointer; }
+.ofc-search p { max-width: 100ch; margin: 0 0 12px; color: var(--ra-text-secondary); font-size: .9rem; }
+.ofc-search .ofc-tools { align-items: flex-end; margin-bottom: 14px; }
+.ofc-search label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
+.ofc-search :is(input, select, button) { min-height: 44px; padding: 0 12px; border: 1px solid #c3d2cd; border-radius: 10px; background: var(--ra-surface); color: var(--ra-ink); font: inherit; }
+.ofc-search button { color: var(--ra-accent-text); font-weight: 600; cursor: pointer; }
+.ofc-matches { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; margin-bottom: 12px; }
+.ofc-matches > div { padding-top: 10px; border-top: 1px solid var(--px-line); }
+.ofc-matches button { margin-top: 8px; font-size: .875rem; }
+.ofc-matches a { display: block; padding: 9px 0; border-top: 1px solid var(--px-line); font-size: .9rem; overflow-wrap: anywhere; }
+
+@media (max-width: 1100px) {
+  .ofc article { grid-template-columns: 210px minmax(0, 1fr); }
+  .ofc dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ofc-links { grid-column: 2; grid-row: auto; flex-flow: row wrap; gap: 4px 18px; }
+}
+@media (max-width: 768px) {
+  .ofc article { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 4px 4px; }
+  .ofc article:first-child { padding-inline: 14px; }
+  .ofc article > :is(.ofc-links, details) { grid-column: 1; }
+  .ofc-name > div { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+  .ofc-name { align-items: center; }
+  .ofc-name p { margin: 0; }
+  .ofc-name h2 a { display: inline-flex; align-items: center; min-height: 40px; }
+  .ofc-name .country-flag { margin-top: 0; }
+  .ofc dl { gap: 3px; grid-template-columns: minmax(0, 1fr); }
+  .ofc dl > div { display: flex; justify-content: space-between; gap: 14px; font-size: .875rem; }
+  .ofc dt { flex: none; font-size: .875rem; }
+  .ofc dd { margin: 0; font-size: .875rem; text-align: right; }
+  .ofc-links { justify-content: space-between; }
+  .ofc-links a { padding: 12px 0; }
+  .ofc-links i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ofc article summary { min-height: 44px; padding: 11px 0; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+  .ofc fieldset { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .ofc fieldset button { flex: none; min-height: 44px; }
+  .ofc-tools, .ofc-tools > * { width: 100%; box-sizing: border-box; }
+  .co-page .ofc-tools .px-select { display: flex; flex: 1 1 100%; flex-wrap: nowrap; }
+}
 @media print {
-  .ofc-search:not([open]) {display:none}
-  .ofc .ofc-tools,.ofc fieldset,.ofc footer,.ofc>a {display:none}
-  .ofc header,.ofc header h1,.ofc header p {background:white;color:black;padding:0}
-  .ofc-grid {display:block}
-  .ofc article {break-inside:avoid;margin-bottom:8px;box-shadow:none;font-size:10pt}
-  .ofc article a[href^="https"]::after {content:" " attr(href);font-weight:normal}
+  .ofc-search:not([open]), .ofc .ofc-tools, .ofc fieldset, .ofc-links, .ofc .co-foot nav { display: none; }
+  .ofc article { break-inside: avoid; font-size: 10pt; }
+  .ofc article details::details-content { content-visibility: visible; display: block; }
+  .ofc article a[href^="https"]::after { content: " " attr(href); font-weight: normal; }
 }
