@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { understand } from "./askUnderstanding.js";
 import { coreTokens, distance, NameIndex, nameTokens } from "./askNames.js";
 
 const names = new NameIndex(([
@@ -44,4 +45,28 @@ it("offers an everyday name the records only hold in full", () => {
 it("finds the Bank of Ireland under its formal name", () => {
   const held = new NameIndex([{ raw: "the governor and company of the bank of ireland", name: "The Governor and Company of the Bank of Ireland", n: 3 }, { raw: "bank of ireland mortgage bank", name: "Bank of Ireland Mortgage Bank", n: 1 }]);
   expect(held.raws("Bank of Ireland", "group")).toHaveLength(2);
+});
+it.each([
+  ["AIB", "Allied Irish Banks, p.l.c."], ["PTSB", "Permanent TSB p.l.c."], ["CSOB", "Československá obchodní banka, a. s."], ["ČSOB", "Československá obchodní banka, a. s."],
+  ["RBC", "Royal Bank of Canada"], ["NAB", "National Australia Bank Limited"], ["GTBank", "Guaranty Trust Bank (UK) Limited"], ["BNY Mellon", "Bank of New York Mellon"],
+])("finds %s under its full name", (short, full) => {
+  const held = new NameIndex([full, "NAB Bank, Chicago, IL", "TSB Bank plc", "CCB Financial Corporation"].map((name) => ({ raw: name.toLowerCase(), name, n: 1 })));
+  const match = held.resolve(short);
+  expect(match.kind === "match" && held.raws(match.label, match.scope)).toEqual([full.toLowerCase()]);
+});
+
+describe("bank names that hold a place or an ordinary word", () => {
+  const held = new NameIndex(["Allied Irish Banks, p.l.c.", "Bank of Ireland", "Bank of Ireland Mortgage Bank", "National Australia Bank Limited"].map((name) => ({ raw: name.toLowerCase(), name, n: 2 })));
+  const read = (question: string) => understand(question, new URLSearchParams(), held, 2026, 12);
+  it("offers both banks, and does not search in Ireland", () => {
+    for (const question of ["compare AIB and Bank of Ireland", "Bank of Ireland vs AIB", "AIB and Bank of Ireland fines"]) {
+      const choices = read(question).choices ?? [];
+      expect(choices.map(({ next }) => new URLSearchParams(next).get("q")).sort(), question).toEqual(['"AIB" fines', '"Bank of Ireland" fines'].map((q) => q.replace('"AIB"', choices.some(({ next }) => next.includes("AIB")) ? '"AIB"' : '"Allied Irish Banks, p.l.c."')).sort());
+      expect(choices.flatMap(({ notes }) => notes ?? []), question).toEqual([]);
+    }
+  });
+  it("tells the bank from the verb", () => {
+    expect(new URLSearchParams(read("who did the FCA nab in 2024").next).get("q")).toBe("FCA fines 2024");
+    for (const question of ["has NAB been fined", "which fines has NAB had", "NAB fines"]) expect(read(question).next, question).toContain("National+Australia+Bank");
+  });
 });
