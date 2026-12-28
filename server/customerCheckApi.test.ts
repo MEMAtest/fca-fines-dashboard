@@ -17,10 +17,10 @@ const { default: handler } = await import("../api/customer-check.js");
 const KEY = `ra_live_${"a".repeat(43)}`;
 const LINKS = { links: [{ type: "incorporation", country: "GB" }, { type: "source_of_funds", country: "RU" }] };
 
-async function send(options: { method?: string; body?: unknown; key?: string | null; query?: Record<string, string> } = {}) {
+async function send(options: { method?: string; body?: unknown; key?: string | null; query?: Record<string, string>; type?: string } = {}) {
   const state = { code: 200, body: undefined as any, headers: new Map<string, string>() };
   const key = options.key === undefined ? KEY : options.key;
-  const req = { method: options.method ?? "POST", query: options.query ?? {}, body: "body" in options ? options.body : LINKS, headers: key ? { "x-regactions-key": key } : {}, socket: {} } as unknown as VercelRequest;
+  const req = { method: options.method ?? "POST", query: options.query ?? {}, body: "body" in options ? options.body : LINKS, headers: { "content-type": options.type ?? "application/json", ...(key ? { "x-regactions-key": key } : {}) }, socket: {} } as unknown as VercelRequest;
   const res = {
     setHeader(name: string, value: string) { state.headers.set(name, value); return this; },
     status(code: number) { state.code = code; return this; },
@@ -57,6 +57,7 @@ describe("customer check API", () => {
       expect(response.code).toBe(400);
       expect(response.body.error).toMatch(/\.$/);
     }
+    expect((await send({ type: "application/x-www-form-urlencoded" })).body.error).toMatch(/Content-Type: application\/json/);
     expect((await send({ query: { format: "xml" } })).code).toBe(400);
     expect((await send({ method: "GET" })).code).toBe(405);
     expect(calls).toEqual([]);

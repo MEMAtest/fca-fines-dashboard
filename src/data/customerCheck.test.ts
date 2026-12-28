@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CustomerCheckInputError, LINK_TYPES, readCustomerLinks, runCustomerCheck, type CustomerLink, type LinkType } from "./customerCheck.js";
 import { computeCountryRiskV3 } from "./countryRiskV3.js";
-import { pageCountries } from "./countryView.js";
+import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
+import { buildCountryView, pageCountries } from "./countryView.js";
 
 const asOf = new Date("2026-12-28T12:00:00Z");
 const check = (...links: Array<[LinkType, string]>) => runCustomerCheck(links.map(([type, country]) => ({ type, country })), asOf);
@@ -58,6 +59,43 @@ describe("customer check", () => {
       expect(reversed.level).toBe(all.level);
       expect(reversed.humanReview).toBe(all.humanReview);
     }
+  });
+
+  it("says the same about sanctions and enhanced checks as the published country report", () => {
+    for (const country of pageCountries()) {
+      const view = buildCountryView(country);
+      const statement = buildSanctionsStatement({ name: country.name, iso2: country.iso2, sanctions: view.sanctions, coverageComplete: view.sanctionsCoverageComplete });
+      const result = check(["incorporation", country.iso2]);
+      const summary = result.legalRestrictions[0]?.summary ?? "";
+      const imposers = ["US", "UK", "EU", "UN"].filter((name) => new RegExp(`\\b${name}\\b`).test(statement.imposers));
+      expect(result.links[0].sanctionsBy, country.name).toEqual(imposers);
+      for (const name of imposers) expect(summary, country.name).toMatch(new RegExp(`\\b${name}\\b`));
+      const text = result.checks.join(" ");
+      expect(text.includes("Carry out enhanced due diligence"), country.name).toBe(view.decision.enhancedScope === "every");
+      expect(text.includes("UK rules require it"), country.name).toBe(view.fatf?.listing === "call-for-action");
+      if (view.sanctions?.programs.some((item) => !/satisfying of certain claims/i.test(item.program))) expect(text, country.name).toMatch(/screen everyone involved/i);
+    }
+  });
+
+  it("does not turn an arms embargo or an old claims clause into something wider", () => {
+    expect(check(["incorporation", "CN"]).legalRestrictions[0]).toMatchObject({ restriction: "arms-embargo", summary: expect.stringContaining("an arms embargo from the UK and EU") });
+    expect(check(["incorporation", "RS"])).toMatchObject({ humanReview: "not-indicated", legalRestrictions: [{ restriction: "old-claims" }] });
+  });
+
+  it("asks for more when only a nationality is given, instead of saying the usual checks are enough", () => {
+    expect(check(["owner_nationality", "GB"])).toMatchObject({ level: null, humanReview: "more-information-needed", checks: [] });
+  });
+
+  it("stays short with twenty links, and keeps every UN source", () => {
+    const risky = pageCountries().filter((country) => computeCountryRiskV3(country.iso2, { asOf }).band === "very-high").slice(0, 20);
+    const result = check(...risky.map((country): [LinkType, string] => ["operating_market", country.iso2]));
+    expect(result.reasons[0]).toMatch(/and 17 more, listed under the countries checked/);
+    const scores = result.drivenBy.map((driver) => result.links.find((link) => link.country.iso2 === driver.country)!.score!);
+    expect(scores).toEqual([...scores].sort((x, y) => y - x));
+    expect(result.reasons.length).toBeLessThanOrEqual(6);
+    expect(result.checks.filter((line) => line.startsWith("Ask what the customer does"))).toHaveLength(1);
+    const un = check(["incorporation", "CF"], ["operating_market", "SD"], ["bank_location", "YE"]).sources.filter((source) => source.name.startsWith("UN:"));
+    expect(new Set(un.map((source) => source.url)).size).toBe(3);
   });
 
   it("keeps a safe customer simple and says what it does not cover", () => {

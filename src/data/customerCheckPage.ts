@@ -6,7 +6,7 @@ export const CUSTOMER_CHECK_DESCRIPTION =
 export const CUSTOMER_CHECK_HEADING = "Check a customer’s country risk";
 export const CUSTOMER_CHECK_INTRO =
   "Add the countries linked to a customer. You’ll see the risk level, which country is behind it, and what to check next.";
-export const CUSTOMER_CHECK_PRIVACY = "Countries only, no names. The check runs in your browser and nothing you choose is sent to us.";
+export const CUSTOMER_CHECK_PRIVACY = "Countries only, no names. The check runs in your browser, and the countries you choose are not sent to us.";
 
 export const CUSTOMER_CHECK_RULES: Array<{ heading: string; body: string }> = [
   { heading: "The riskiest country counts", body: "We never average. Three low-risk countries can’t hide one that matters." },
