@@ -26,8 +26,9 @@ import { Waiting } from "../components/Waiting.js";
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useState, Suspense, lazy, type FormEvent, type KeyboardEvent } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowRight, Search as SearchIcon } from 'lucide-react';
+import { ArrowRight, Globe2, Search as SearchIcon } from 'lucide-react';
 import { useHomepageVisit } from '../hooks/useHomepageVisit.js';
+import { useMediaQuery } from '../components/explorer/useMediaQuery.js';
 import { useFirmSuggestions } from '../hooks/useFirmSuggestions.js';
 import { useWorkspaceOverview } from '../hooks/useWorkspaceOverview.js';
 import { fetchUnifiedSearch, type UnifiedSearchResponse } from '../api.js';
@@ -70,6 +71,7 @@ const TOTAL_ARTICLE_COUNT = BLOG_ARTICLE_COUNT;
 const COVERAGE_RAIL_ITEMS = [...PUBLIC_REGULATOR_NAV_ITEMS].sort((a, b) => a.code.localeCompare(b.code));
 const MONTHLY_TOP_FINES_LIMIT = 5;
 const MONTHLY_TOP_FINES_FETCH_LIMIT = 12;
+const MONTHLY_COUNTING_NOTE = 'Amounts still being checked are left out. Other currencies are converted to pounds at the rate on the notice date, and money credited between regulators is counted once.';
 
 // Lazy load globe components (unchanged — GlobeHero.tsx is out of scope for this stage)
 const GlobeHero = lazy(() => import('../components/GlobeHero.js').then(m => ({ default: m.GlobeHero })));
@@ -253,6 +255,7 @@ function monthlyFineSource(record: SearchResult): string | null {
 function MonthlyTopFinesSection() {
   const { results, error, month, year, now } = useMonthlyTopFines();
   const [showMonth, setShowMonth] = useState(false);
+  const phone = useMediaQuery('(max-width: 640px)');
   const insights = useMemo(
     () => (results ? buildMonthlyFineInsights(results) : null),
     [results],
@@ -326,10 +329,9 @@ function MonthlyTopFinesSection() {
                         : ` ${insights.regulatorCount} regulators across ${insights.countryCount} jurisdictions feature.`}
                       {' '}The largest represents {insights.largestSharePct}% of the displayed value.
                     </span>
-                    <small>
-                      Amounts still being checked are left out. Other currencies are converted to pounds at the rate on the
-                      notice date, and money credited between regulators is counted once.
-                    </small>
+                    {phone
+                      ? <details className="ra-monthly__notes"><summary>How these are counted</summary><small>{MONTHLY_COUNTING_NOTE}</small></details>
+                      : <small>{MONTHLY_COUNTING_NOTE}</small>}
                   </span>
                   <button type="button" className="ra-monthly__analysis-link" onClick={() => setShowMonth(true)}>
                     See the whole month <ArrowRight size={16} aria-hidden="true" />
@@ -431,6 +433,8 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
   const nothingElse = regulatorMatches.length === 0 && themeMatches.length === 0;
 
   const [showYear, setShowYear] = useState(false);
+  const [showGlobe, setShowGlobe] = useState(false);
+  const phone = useMediaQuery('(max-width: 640px)');
   const thisYear = new Date().getUTCFullYear();
 
   const chips = useMemo(() => {
@@ -462,6 +466,21 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
     goExplorer();
   }
 
+  const globe = (
+    <Suspense fallback={<div className="ra-hero__globe-loading">Loading globe…</div>}>
+      <GlobeHero
+        visualOnly
+        onCountryClick={(iso2) => { setShowGlobe(false); onCountryClick(iso2); }}
+        figures={{
+          actions: data ? data.metrics.count : null,
+          countries: typeof countries === 'number' ? countries : null,
+          penalties: data ? gbpCompact(data.metrics.total) : null,
+          regulatorFeeds: PUBLIC_REGULATOR_COUNT,
+        }}
+      />
+    </Suspense>
+  );
+
   return (
     <section className="ra-hero">
       <div className="ra-hero__inner">
@@ -471,7 +490,7 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
             Updated daily from official sources
           </span>
           <h1 className="ra-hero__title">
-            Every enforcement action,
+            Every enforcement action,{' '}
             <br />
             in one searchable record.
           </h1>
@@ -604,24 +623,23 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
           </div>
         </div>
 
-        <div className="ra-hero__side">
-          {/* The globe lives IN the hero. It used to sit in its own section
-              further down, which left this column empty and gave the page a
-              second heading and a second, contradictory set of figures. */}
-          <Suspense fallback={<div className="ra-hero__globe-loading">Loading globe…</div>}>
-            <GlobeHero
-              visualOnly
-              onCountryClick={onCountryClick}
-              figures={{
-                actions: data ? data.metrics.count : null,
-                countries: typeof countries === 'number' ? countries : null,
-                penalties: data ? gbpCompact(data.metrics.total) : null,
-                regulatorFeeds: PUBLIC_REGULATOR_COUNT,
-              }}
-            />
-          </Suspense>
-        </div>
+        {/* The globe lives IN the hero. It used to sit in its own section
+            further down, which left this column empty and gave the page a
+            second heading and a second, contradictory set of figures.
+            On a phone it opens in a window, and is only downloaded then. */}
+        {phone ? (
+          <button type="button" className="ra-hero__globe-open" aria-haspopup="dialog" onClick={() => setShowGlobe(true)}>
+            <Globe2 size={18} aria-hidden="true" /> See coverage on the globe
+          </button>
+        ) : (
+          <div className="ra-hero__side">{globe}</div>
+        )}
       </div>
+      {phone && showGlobe && (
+        <InsightDialog className="ra-globe-dialog" title="Coverage on the globe" onClose={() => setShowGlobe(false)}>
+          <div className="ra-hero__side">{globe}</div>
+        </InsightDialog>
+      )}
       {showYear && (
         <Suspense fallback={null}>
           <PeriodInsightDialog year={thisYear} onClose={() => setShowYear(false)} />
@@ -698,7 +716,7 @@ function FourWaysInSection() {
             <Link key={item.tag} to={item.to} className="ra-tour__card">
               <div className="ra-tour__card-title">{item.title}</div>
               <div className="ra-tour__card-body">{item.body}</div>
-              <div className="ra-tour__card-cta">{item.cta} →</div>
+              <div className="ra-tour__card-cta">{item.cta}<span aria-hidden="true"> →</span></div>
             </Link>
           ))}
         </div>
@@ -771,8 +789,8 @@ function ResearchSection() {
  * ==========================================================================*/
 
 function CoverageRailSection() {
-  const rail = COVERAGE_RAIL_ITEMS.map((r) => (
-    <a key={r.code} href={r.overviewPath} className="ra-rail__item">
+  const rail = (copy: boolean) => COVERAGE_RAIL_ITEMS.map((r) => (
+    <a key={r.code} href={r.overviewPath} className="ra-rail__item" tabIndex={copy ? -1 : undefined}>
       <RegulatorMark regulator={r.code} size="small" decorative />
       {r.code}
     </a>
@@ -792,8 +810,9 @@ function CoverageRailSection() {
       </div>
       <div className="ra-rail-section__track-wrap">
         <div className="ra-rail-section__track">
-          {rail}
-          {rail}
+          <div className="ra-loop">{rail(false)}</div>
+          {/* The second copy only keeps the strip moving, so it is not read out or reached by Tab. */}
+          <div className="ra-loop" aria-hidden="true">{rail(true)}</div>
         </div>
       </div>
     </section>

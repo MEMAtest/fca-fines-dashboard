@@ -46,6 +46,8 @@ const CMVM_CATEGORY_LABELS = [
   "Auditores",
 ];
 
+const CMVM_STOPPED_EARLY = "CMVM pagination stopped";
+
 const execFileAsync = promisify(execFile);
 
 export interface CmvmSearchResult {
@@ -382,7 +384,13 @@ export function parseCmvmElasticResponse(
   return [...entries.values()];
 }
 
-async function collectCmvmSearchResults(query: string, limit: number | null) {
+/** What one browser session brought back, and whether it gave up before the last page. */
+export interface CmvmWorkerRun {
+  stdout: string;
+  stoppedEarly: boolean;
+}
+
+async function runCmvmWorker(query: string, limit: number | null): Promise<CmvmWorkerRun> {
   const browserScript = `
     const puppeteer = require("puppeteer");
     const portalUrl = ${JSON.stringify(CMVM_PORTAL_URL)};
@@ -486,7 +494,7 @@ async function collectCmvmSearchResults(query: string, limit: number | null) {
           try {
             nextPayload = await advancePage(page);
           } catch (error) {
-            console.error("CMVM pagination stopped after " + pages + " page(s):", error && error.message);
+            console.error(${JSON.stringify(CMVM_STOPPED_EARLY)} + " after " + pages + " page(s): " + (error && error.message));
             break;
           }
           if (!nextPayload) break;
@@ -507,14 +515,15 @@ async function collectCmvmSearchResults(query: string, limit: number | null) {
     args.push(String(limit));
   }
 
-  let stdout: string;
   try {
-    ({ stdout } = await execFileAsync(process.execPath, args, {
+    const { stdout, stderr } = await execFileAsync(process.execPath, args, {
       cwd: process.cwd(),
       maxBuffer: 20 * 1024 * 1024,
       timeout: CMVM_PROCESS_TIMEOUT_MS,
       killSignal: "SIGTERM",
-    }));
+    });
+    if (stderr.trim()) console.warn(`⚠️ "${query}": ${stderr.trim().split("\n")[0]}`);
+    return { stdout, stoppedEarly: stderr.includes(CMVM_STOPPED_EARLY) };
   } catch (error) {
     // The worker streams pages as it goes; keep whatever arrived before the
     // timeout instead of discarding the run.
@@ -523,7 +532,30 @@ async function collectCmvmSearchResults(query: string, limit: number | null) {
     console.warn(
       `⚠️ CMVM browser worker ended early (${error instanceof Error ? error.message.split("\n")[0] : String(error)}); using the pages already fetched.`,
     );
-    stdout = partial;
+    // Already spent the whole time budget, so it is not repeated.
+    return { stdout: partial, stoppedEarly: false };
+  }
+}
+
+/**
+ * Every page of one search. The CMVM's search sometimes stalls after the first page. That used to end
+ * the search without a word, so a run read 20 documents where a healthy one reads over 100. A stalled
+ * search is now repeated once in a fresh session, and the pages from both are kept.
+ */
+export async function collectCmvmSearchResults(
+  query: string,
+  limit: number | null,
+  worker: (query: string, limit: number | null) => Promise<CmvmWorkerRun> = runCmvmWorker,
+) {
+  const first = await worker(query, limit);
+  let stdout = first.stdout;
+  if (first.stoppedEarly) {
+    console.warn(`   Repeating the search for "${query}" once`);
+    try {
+      stdout += `\n${(await worker(query, limit)).stdout}`;
+    } catch (error) {
+      console.warn(`⚠️ The repeat also failed (${error instanceof Error ? error.message.split("\n")[0] : String(error)}); using the pages already fetched.`);
+    }
   }
 
   const payloads = stdout

@@ -87,7 +87,9 @@ export function parsePanama(html: string) {
         carry[col++] = { left: span - 1, text };
       });
       const [year, name, value, narrative, ...outcomes] = fields;
-      if (!/^20\d\d$/.test(year) || !name || !value || !narrative) throw new Error("Incomplete SBP monetary row");
+      if (!/^20\d\d$/.test(year) || !name || !value || !narrative) {
+        throw new Error("Incomplete SBP monetary row: " + JSON.stringify([year, name, value, narrative].map(field => (field ?? "(none)").slice(0, 30))));
+      }
       const annulled = /\b(?:nula|anulada|anulaci[oó]n|devolver)\b/i.test([narrative, ...outcomes].join(" "));
       const amount = money(value);
       if (amount <= 5000) throw new Error("SBP register scope changed");

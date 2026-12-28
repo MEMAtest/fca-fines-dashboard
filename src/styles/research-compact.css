@@ -34,3 +34,16 @@
   .rj .rj-moving li a { grid-template-columns: minmax(0, 1fr); align-content: start; height: 100%; }
   .rj .rj-moving .rj-spark { display: none; }
 }
+/* Phones: subjects slide sideways on one line, and the three filters share a row. */
+@media (max-width: 640px) {
+  .rj .rj-topics { flex-wrap: nowrap; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
+  .rj .rj-topics button { flex: none; }
+  .rj .rj-lead__art .rj-art { height: 130px; }
+  .rj .rj-lead__text { padding: 14px 16px; }
+  .rj .rj-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+  .rj .rj-controls label { display: block; }
+  .rj .rj-controls select { width: 100%; max-width: none; }
+  .rj .rj-controls .rj-view { display: none; }
+  .rj .rj-controls > button { grid-column: 1 / -1; justify-self: start; }
+  .rj .rj-wrap { padding-bottom: 12px; }
+}
