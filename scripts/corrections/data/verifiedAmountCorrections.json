@@ -967,6 +967,13 @@
       "expectedName": "Person Responsible",
       "newName": "ANAX Technology Corp.",
       "reason": "The title names the company whose responsible person was fined; only the words Person Responsible had been stored."
+    },
+    {
+      "table": "eu_fines",
+      "id": "07aeb1bb-cb51-47e9-bb0a-51d13282f178",
+      "expectedName": "Responsible Person",
+      "newName": "IEI Integration Corp.",
+      "reason": "The title names the company whose responsible person was fined; only the words Responsible Person had been stored."
     }
   ],
   "suppressions": [

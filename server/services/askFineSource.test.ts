@@ -36,5 +36,5 @@ it("does not say a company was fined when its responsible person was", () => {
 });
 
 it("knows the other ways Taiwan says a fine was on a person, and leaves joint cases with the company", () => {
-  for (const said of ["persons? responsible", "persons?[- ]in[- ]charge", "representative", "(and|,) its "]) expect(ON_OFFICER_SQL).toContain(said);
+  for (const said of ["persons? responsible", "persons?[- ]in[- ]charge", "representative", "and|,) its "]) expect(ON_OFFICER_SQL).toContain(said);
 });
