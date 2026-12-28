@@ -6,7 +6,7 @@ import { cnmvHasMultipleRespondents, extractCnmvFineTotal } from "../lib/cnmvAmo
 import { locateIvassColumns, parseIvassWorkbookRows, parseItalianNumber } from "../scrapeIvass.js";
 import { extractFsmaSettlementAmount } from "../scrapeFsma.js";
 import { isNgsecCourtNews, parseNgsecAmount } from "../scrapeNgsec.js";
-import { legacyOccIdentityAmount, parseOccAmount } from "../scrapeOcc.js";
+import { parseOccAmount } from "../scrapeOcc.js";
 import { isCnbczProceedingNotice, parseCnbczAmount } from "../scrapeCnbcz.js";
 import { parseSfcAmount } from "../scrapeSfc.js";
 import { classifyCysecAction, isCysecNonMonetaryAction, parseCysecAmount } from "../scrapeCysec.js";
@@ -88,7 +88,6 @@ describe("OCC zero amounts", () => {
     expect(parseOccAmount("")).toBeNull();
     expect(parseOccAmount("0.00")).toBeNull();
     expect(parseOccAmount("1,250,000")).toBe(1250000);
-    expect(legacyOccIdentityAmount("0")).toBe(0);
     const zero = buildEuFineRecord({ ...baseRecord, amount: null, identityAmount: 0, currency: "USD" });
     const legacy = buildEuFineRecord({ ...baseRecord, amount: 0, currency: "USD" });
     expect(zero.amount).toBeNull();

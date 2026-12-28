@@ -1,13 +1,16 @@
 import "dotenv/config";
 import { fileURLToPath } from "node:url";
+import type postgres from "postgres";
 import {
   buildEuFineRecord,
   fetchText,
+  getCliFlags,
   normalizeWhitespace,
-  parseLargestAmountFromText,
+  type DbReadyRecord,
 } from "./lib/euFineHelpers.js";
+import { retireStaleRows } from "./lib/retireStaleRows.js";
 import { runScraper } from "./lib/runScraper.js";
-import { occShare, withNote } from "./lib/sharedAmounts.js";
+import { occShare, withNote, type Share } from "./lib/sharedAmounts.js";
 
 const OCC_SEARCH_URL = "https://apps.occ.gov/EASearch";
 const OCC_EXPORT_URL = `${OCC_SEARCH_URL}/Search/ExportToJSON?q=&cat=&srt=&pgsz=100`;
@@ -56,43 +59,54 @@ export function parseOccAmount(input: string) {
   return Number.isFinite(amount) && amount > 0 ? amount : null;
 }
 
-/** The amount the content hash was historically computed from (0 for no penalty). */
-export function legacyOccIdentityAmount(input: string) {
-  const amount = Number.parseFloat(String(input || "0").replace(/,/g, ""));
-  return Number.isFinite(amount) ? amount : null;
+const blank = (value: string | undefined) => {
+  const text = normalizeWhitespace(value || "");
+  return /^n\/a$/i.test(text) ? "" : text;
+};
+
+/** "Milligan, II, Gerald" and "Brown, Jr., Larry" become "Gerald Milligan II" and "Larry Brown Jr.". */
+export function occPersonName(listed: string) {
+  const parts = blank(listed).split(",").map((part) => part.trim()).filter(Boolean);
+  if (parts.length < 2) return parts[0] ?? "";
+  const given = parts[parts.length - 1]!;
+  return [given, parts[0], ...parts.slice(1, -1)].join(" ");
 }
 
-function buildOccEntity(row: OccExportRow) {
-  return (
-    normalizeWhitespace(row.Institution) ||
-    normalizeWhitespace(row.Company) ||
-    normalizeWhitespace(row.Individual)
-  );
+/**
+ * Who the order is against. The register gives the bank on every entry, but where it also names a
+ * person or a company the order is against them, not the bank.
+ */
+export function occParty(row: OccExportRow): { name: string; category: string; bank: string } {
+  const bank = blank(row.Institution);
+  if (blank(row.Individual)) return { name: occPersonName(row.Individual), category: "Individual", bank };
+  if (blank(row.Company)) return { name: blank(row.Company), category: "Financial Entity", bank };
+  return { name: bank, category: "Bank", bank };
 }
 
 function buildOccSourceUrl(row: OccExportRow) {
   const query = encodeURIComponent(
-    buildOccEntity(row) || normalizeWhitespace(row.DocketNumber) || "",
+    blank(row.Institution) || blank(row.Company) || blank(row.Individual) || normalizeWhitespace(row.DocketNumber) || "",
   );
   return query ? `${OCC_SEARCH_URL}?q=${query}&cat=&srt=&pgsz=100` : OCC_SEARCH_URL;
 }
 
-function buildOccFinalNoticeUrl(row: OccExportRow) {
+/**
+ * The order itself. Every published document from 2002 on, every docket-numbered one and every
+ * notice of charges opened when checked on 28 December 2026. Many earlier ones do not.
+ */
+const OCC_DOCUMENT = /^(?:\d{4}-\d{3}|20(?:0[2-9]|[1-9]\d)-\d{1,2}|AA-[A-Z]{2,3}-(?:\d{2}|\d{4})-\d{1,3}|N\d{2}-\d{3})$/;
+
+export function buildOccFinalNoticeUrl(row: OccExportRow) {
   const code = normalizeWhitespace(row.StartDocuments?.[0] || "");
-
-  if (/^\d{4}-\d{3}$/.test(code)) {
-    return `https://occ.gov/static/enforcement-actions/ea${code}.pdf`;
-  }
-
-  return null;
+  return OCC_DOCUMENT.test(code) ? `https://occ.gov/static/enforcement-actions/ea${code}.pdf` : null;
 }
 
 export function parseOccExportJson(json: string) {
   const rows = JSON.parse(json) as OccExportRow[];
   return rows.filter((row) => {
-    const entity = buildOccEntity(row);
+    const { name } = occParty(row);
     const dateIssued = parseUsSlashDate(row.StartDate);
-    return Boolean(entity && dateIssued && normalizeWhitespace(row.TypeDescription));
+    return Boolean(name && dateIssued && normalizeWhitespace(row.TypeDescription));
   });
 }
 
@@ -119,58 +133,158 @@ function categorizeOccRecord(row: OccExportRow) {
   return categories.length > 0 ? categories : ["SUPERVISORY_SANCTION"];
 }
 
-function buildOccSummary(row: OccExportRow, entity: string) {
-  const parts = [
-    `${entity} subject to OCC ${normalizeWhitespace(row.TypeDescription)}`,
-  ];
+/** Most serious first: this one names an order that the register lists under several headings. */
+const OCC_TYPE_ORDER = ["Prohibition", "Suspension", "1829", "CMP", "C&D", "SASO", "PCAD", "CD", "FA", "GLBA", "SEC", "Notice", "REST"];
+const typeRank = (row: OccExportRow) => {
+  const rank = OCC_TYPE_ORDER.indexOf(row.TypeCode);
+  return rank === -1 ? OCC_TYPE_ORDER.length : rank;
+};
 
-  const amount = parseOccAmount(row.Amount);
-  if (amount && amount > 0) {
-    parts.push(`Amount $${amount.toLocaleString("en-US")}`);
-  }
-
-  if (row.SubjectMatters?.length) {
-    parts.push(`Subject matters: ${row.SubjectMatters.join("; ")}`);
-  }
-
-  if (normalizeWhitespace(row.DocketNumber)) {
-    parts.push(`Docket ${normalizeWhitespace(row.DocketNumber)}`);
-  }
-
+function buildOccSummary(rows: OccExportRow[], amount: number | null, subjects: string[]) {
+  const [main] = rows;
+  const party = occParty(main!);
+  const who = party.bank && party.bank !== party.name ? `${party.name} (${party.bank})` : party.name;
+  const parts = [`${who} subject to OCC ${normalizeWhitespace(main!.TypeDescription)}`];
+  const others = [...new Set(rows.map((row) => normalizeWhitespace(row.TypeDescription)))].slice(1);
+  if (others.length) parts.push(`Also listed as: ${others.join("; ")}`);
+  if (amount) parts.push(`Amount $${amount.toLocaleString("en-US")}`);
+  if (subjects.length) parts.push(`Subject matters: ${subjects.join("; ")}`);
+  const dockets = [...new Set(rows.map((row) => normalizeWhitespace(row.DocketNumber)).filter(Boolean))];
+  if (dockets.length) parts.push(`Docket ${dockets.join(", ")}`);
   return parts.join(". ");
 }
 
-function buildOccRecords(rows: OccExportRow[]) {
-  return rows.map((row) => {
-    const entity = buildOccEntity(row);
-    const dateIssued = parseUsSlashDate(row.StartDate) || "1900-01-01";
+const nameWords = (value: string) =>
+  value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
+
+/** One line of the register. The order of a person's names does not matter: an old import turned them round. */
+export function occEntryKey(row: OccExportRow) {
+  return [
+    row.StartDate, row.TypeCode, nameWords(blank(row.Institution)).join(" "), nameWords(blank(row.Company)).join(" "),
+    nameWords(blank(row.Individual)).sort().join(" "), parseOccAmount(row.Amount) ?? 0,
+    normalizeWhitespace(row.DocketNumber).toLowerCase(), (row.StartDocuments ?? []).join("+").toLowerCase(),
+  ].join("|");
+}
+
+/** The parts of a line that stay the same when the OCC adds a docket, a document or an initial. */
+export function occLooseKey(row: OccExportRow) {
+  const person = nameWords(blank(row.Individual)).filter((word) => word.length > 1).sort().join(" ");
+  return [row.StartDate, row.TypeCode, nameWords(blank(row.Institution)).join(" "), nameWords(blank(row.Company)).join(" "), person].join("|");
+}
+
+export type OccPayload = OccExportRow & { AlsoListed?: OccExportRow[] };
+
+/**
+ * One record per order and party. The register repeats an order for each heading (a prohibition that
+ * also requires restitution) and each bank charter; those lines become one record.
+ */
+export function buildOccRecords(rows: OccExportRow[]): DbReadyRecord[] {
+  const orders = new Map<string, Array<{ row: OccExportRow; share: Share }>>();
+  for (const row of rows) {
     // Restitution is not a fine, and one order naming several banks is counted once.
-    const share = occShare({ typeCode: row.TypeCode, docket: row.DocketNumber, institution: entity, amount: parseOccAmount(row.Amount) });
-    const summary = withNote(buildOccSummary(row, entity), share.note);
+    const share = occShare({
+      typeCode: row.TypeCode, docket: row.DocketNumber, amount: parseOccAmount(row.Amount),
+      institution: blank(row.Institution) || occParty(row).name,
+    });
+    const key = [occParty(row).name.toLowerCase(), row.StartDate, buildOccFinalNoticeUrl(row) ?? "", share.amount ?? ""].join("|");
+    orders.set(key, [...(orders.get(key) ?? []), { row, share }]);
+  }
+
+  return [...orders.values()].map((entries) => {
+    entries.sort((a, b) => typeRank(a.row) - typeRank(b.row) || occEntryKey(a.row).localeCompare(occEntryKey(b.row)));
+    const lines = entries.map((entry) => entry.row);
+    const [main, ...others] = lines;
+    const { amount } = entries[0]!.share;
+    const party = occParty(main!);
+    const subjects = [...new Set(lines.flatMap((row) => row.SubjectMatters ?? []))];
+    const summary = [...new Set(entries.map((entry) => entry.share.note))]
+      .reduce<string>((text, note) => withNote(text, note), buildOccSummary(lines, amount, subjects));
+    const payload: OccPayload = { ...main!, SubjectMatters: subjects, ...(others.length ? { AlsoListed: others } : {}) };
 
     return buildEuFineRecord({
       regulator: "OCC",
       regulatorFullName: "Office of the Comptroller of the Currency",
       countryCode: "US",
       countryName: "United States",
-      firmIndividual: entity,
-      firmCategory: normalizeWhitespace(row.Institution) ? "Bank" : "Financial Entity",
-      amount: share.amount,
-      // Keeps the stored content_hash stable: it was computed from the raw 0.
-      identityAmount: legacyOccIdentityAmount(row.Amount),
+      firmIndividual: party.name,
+      firmCategory: party.category,
+      amount,
       currency: "USD",
-      dateIssued,
-      breachType: normalizeWhitespace(row.TypeDescription) || "OCC enforcement action",
-      breachCategories: categorizeOccRecord(row),
+      dateIssued: parseUsSlashDate(main!.StartDate) || "1900-01-01",
+      breachType: normalizeWhitespace(main!.TypeDescription) || "OCC enforcement action",
+      breachCategories: [...new Set(lines.flatMap(categorizeOccRecord))].filter((item, _, all) => item !== "SUPERVISORY_SANCTION" || all.length === 1),
       summary,
-      finalNoticeUrl: buildOccFinalNoticeUrl(row),
-      sourceUrl: buildOccSourceUrl(row),
-      rawPayload: row,
+      finalNoticeUrl: buildOccFinalNoticeUrl(main!),
+      sourceUrl: buildOccSourceUrl(main!),
+      // Two people at one bank with the same order and amount are two records.
+      dedupeKey: occEntryKey(main!),
+      rawPayload: payload,
     });
   });
 }
 
-export async function loadOccLiveRecords() {
+export interface StoredOccRow { id: string; contentHash: string; payload: OccPayload; updatedAt: string }
+
+/**
+ * Points each record at the row already stored for it, so an order keeps its row when the OCC adds a
+ * docket number or this file words it differently. Returns the stored rows that no record uses.
+ */
+export function matchOccRows(records: DbReadyRecord[], stored: StoredOccRow[]): { matched: number; unused: StoredOccRow[] } {
+  const newest = [...stored].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
+  const free = new Set(newest.map((row) => row.contentHash));
+  const index = (keyOf: (row: OccExportRow) => string, rows: StoredOccRow[]) => {
+    const map = new Map<string, StoredOccRow[]>();
+    for (const row of rows) map.set(keyOf(row.payload), [...(map.get(keyOf(row.payload)) ?? []), row]);
+    return map;
+  };
+  const waiting = new Set(records);
+  let matched = 0;
+  const take = (record: DbReadyRecord, row: StoredOccRow | undefined) => {
+    if (!row) return;
+    record.contentHash = row.contentHash;
+    free.delete(row.contentHash);
+    waiting.delete(record);
+    matched += 1;
+  };
+
+  const exact = index(occEntryKey, newest);
+  const payloads = new Map(records.map((record) => [record, JSON.parse(record.rawPayload) as OccPayload]));
+  const find = (line: OccExportRow) => exact.get(occEntryKey(line))?.find((row) => free.has(row.contentHash));
+  for (const record of records) take(record, find(payloads.get(record)!));
+  for (const record of [...waiting]) {
+    for (const line of payloads.get(record)!.AlsoListed ?? []) if (waiting.has(record)) take(record, find(line));
+  }
+
+  // The OCC changed the line since: accept only when one record and one spare row fit each other.
+  const looseRows = index(occLooseKey, newest.filter((row) => free.has(row.contentHash)));
+  const looseRecords = new Map<string, DbReadyRecord[]>();
+  for (const record of waiting) {
+    const key = occLooseKey(payloads.get(record)!);
+    looseRecords.set(key, [...(looseRecords.get(key) ?? []), record]);
+  }
+  for (const [key, group] of looseRecords) {
+    const rows = looseRows.get(key) ?? [];
+    if (group.length === 1 && rows.length === 1) take(group[0]!, rows[0]);
+  }
+  return { matched, unused: newest.filter((row) => free.has(row.contentHash)) };
+}
+
+export async function readStoredOccRows(sql: postgres.Sql): Promise<StoredOccRow[]> {
+  const rows = await sql`
+    SELECT id::text AS id, content_hash, raw_payload, COALESCE(updated_at, created_at)::text AS updated_at
+    FROM eu_fines e WHERE regulator = 'OCC' AND raw_payload ? 'TypeCode'
+      AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)`;
+  return rows.map((row) => ({
+    id: String(row.id), contentHash: String(row.content_hash), payload: row.raw_payload as OccPayload, updatedAt: String(row.updated_at ?? ""),
+  }));
+}
+
+async function matchStored(sql: postgres.Sql, records: DbReadyRecord[]) {
+  const { matched, unused } = matchOccRows(records, await readStoredOccRows(sql));
+  console.log(`🔗 ${matched} OCC orders matched to the row already stored; ${unused.length} stored rows are not on the register`);
+}
+
+export async function fetchOccRegister(): Promise<OccExportRow[]> {
   const json = await fetchText(OCC_EXPORT_URL, {
     timeout: OCC_TIMEOUT_MS,
     headers: {
@@ -180,7 +294,11 @@ export async function loadOccLiveRecords() {
 
   const rows = parseOccExportJson(json);
   console.log(`📊 OCC extracted ${rows.length} enforcement actions`);
-  return buildOccRecords(rows);
+  return rows;
+}
+
+export async function loadOccLiveRecords() {
+  return buildOccRecords(await fetchOccRegister());
 }
 
 export async function main() {
@@ -189,6 +307,14 @@ export async function main() {
     region: "North America",
     liveLoader: loadOccLiveRecords,
     testLoader: loadOccLiveRecords,
+    matchStored,
+    // The export is the whole register, so a row it no longer carries has been withdrawn or replaced.
+    afterUpsert: async (sql, records) => {
+      if (getCliFlags().limit) return;
+      await retireStaleRows({
+        sql, table: "eu_fines", regulators: ["OCC"], label: "OCC", keepKeys: new Set(records.map((record) => record.contentHash)),
+      });
+    },
   });
 }
 
