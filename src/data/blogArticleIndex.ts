@@ -465,7 +465,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "5 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "fsca-fines-enforcement-guide",

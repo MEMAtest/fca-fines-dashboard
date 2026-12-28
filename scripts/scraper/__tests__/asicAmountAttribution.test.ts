@@ -4,7 +4,7 @@ import {
   isPotentialAsicGroupAmountHeadline,
   resolveAsicAmountAttribution,
 } from "../asicAmountAttribution.js";
-import { buildAsicRecords, parseAsicAmount, type AsicRegisterRow } from "../scrapeAsic.js";
+import { buildAsicRecords, parseAsicAmount, sharesHeadlineAmount, type AsicRegisterRow } from "../scrapeAsic.js";
 import rules from "../data/asicAmountAttributionRules.json" with { type: "json" };
 import { buildAsicCanonicalCaseId } from "../../corrections/asicAmountAttributionPreviewHelpers.js";
 
@@ -258,5 +258,28 @@ describe("ASIC source-led amount attribution", () => {
     });
     expect(before).toBe("ffe5009f860fa5be48d95d423ec5ac78");
     expect(after).not.toBe(before);
+  });
+});
+
+describe("ASIC headline totals shared by several companies", () => {
+  const entry = (firmIndividual: string, code: string, title: string): AsicRegisterRow => ({
+    firmIndividual, licenceReference: null, dateIssued: "2026-04-30", noticeUrls: [], mediaReleaseCode: code,
+    mediaReleaseUrl: `https://www.asic.gov.au/${code.toLowerCase()}-x`, mediaReleaseTitle: title, legislation: "",
+  } as AsicRegisterRow);
+  const title = "Example Group pays $792,000 in infringement notices";
+
+  it("holds the group's total when the same release covers several companies", () => {
+    const rows = [entry("Example One Pty Ltd", "99-001MR", title), entry("Example Two Pty Ltd", "99-001MR", title)];
+    expect(rows.map((row) => sharesHeadlineAmount(row, rows))).toEqual([true, true]);
+    expect(buildAsicRecords(rows)[0]!.amountReviewReason).toMatch(/group-level amount/);
+  });
+
+  it("keeps the amount for one company, for an 'each' headline, and for an amount already checked", () => {
+    const each = [entry("A Pty Ltd", "99-002MR", "A and B each pay $20,400 penalty"), entry("B Pty Ltd", "99-002MR", "A and B each pay $20,400 penalty")];
+    expect(sharesHeadlineAmount(each[0]!, each)).toBe(false);
+    const one = [entry("Solo Pty Ltd", "99-003MR", title)];
+    expect(sharesHeadlineAmount(one[0]!, one)).toBe(false);
+    const canva = [entry("Canva Pty Ltd", "26-090MR", "Canva Group pays $792,000"), entry("Fusion Books Pty Ltd", "26-090MR", "Canva Group pays $792,000")];
+    expect(sharesHeadlineAmount(canva[0]!, canva)).toBe(false);
   });
 });

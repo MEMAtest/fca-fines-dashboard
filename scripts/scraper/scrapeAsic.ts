@@ -12,6 +12,7 @@ import {
   legacyIdentity,
   parseMonthNameDate,
 } from "./lib/euFineHelpers.js";
+import { loadVerifiedFile, stableFirm } from "./lib/protectVerifiedAmounts.js";
 import { runScraper } from "./lib/runScraper.js";
 import { isPotentialAsicGroupAmountHeadline, resolveAsicAmountAttribution } from "./asicAmountAttribution.js";
 
@@ -159,12 +160,28 @@ function buildAsicBreachType(row: AsicRegisterRow) {
   return cleanTitle || row.legislation || "ASIC infringement notice";
 }
 
+/**
+ * A release that covers several companies gives their total in the headline ("Canva Group pays
+ * $792,000"). Each company's own amount is in the text, so the headline figure is held until it
+ * has been checked, unless the headline says "each" or the row already has a verified amount.
+ */
+export function sharesHeadlineAmount(row: AsicRegisterRow, rows: AsicRegisterRow[]) {
+  const title = row.mediaReleaseTitle ?? "";
+  if (!row.mediaReleaseCode || !/\$\s*\d/.test(title) || /\beach\b/i.test(title)) return false;
+  const firms = new Set(rows.filter((item) => item.mediaReleaseCode === row.mediaReleaseCode).map((item) => stableFirm(item.firmIndividual)));
+  if (firms.size < 2) return false;
+  const release = row.mediaReleaseCode.toLowerCase();
+  return !loadVerifiedFile().corrections.some((item) =>
+    item.stableFirm === stableFirm(row.firmIndividual) && item.stableUrl?.includes(`/${release}-`));
+}
+
 export function buildAsicRecords(rows: AsicRegisterRow[]) {
   return rows.map((row) => {
     const title = row.mediaReleaseTitle || row.legislation;
     const summary = buildAsicSummary(row);
     const amountAttribution = resolveAsicAmountAttribution(row);
-    const possibleUnknownGroup = !amountAttribution.matchedGroupRule && isPotentialAsicGroupAmountHeadline(row.mediaReleaseTitle);
+    const possibleUnknownGroup = !amountAttribution.matchedGroupRule
+      && (isPotentialAsicGroupAmountHeadline(row.mediaReleaseTitle) || sharesHeadlineAmount(row, rows));
     const amountReviewReason = amountAttribution.matchedGroupRule
       ? amountAttribution.amountReviewReason
       : possibleUnknownGroup
