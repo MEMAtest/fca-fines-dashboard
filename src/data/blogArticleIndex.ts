@@ -11,6 +11,8 @@ export interface BlogArticleCard {
   category: string;
   date: string;
   dateISO: string;
+  /** As shown on the article itself. */
+  readTime: string;
 }
 
 /** Published articles, newest first. */
@@ -21,7 +23,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Four countries left the FATF grey list in October 2026. Three are still on the EU high-risk list, and all four still score high on our country risk ratings.",
     "category": "Country Risk",
     "date": "28 December 2026",
-    "dateISO": "2026-12-28"
+    "dateISO": "2026-12-28",
+    "readTime": "5 min read"
   },
   {
     "slug": "monzo-fca-fine-financial-crime-controls-case-study",
@@ -29,15 +32,17 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "How the FCA's Final Notice explains Monzo's £21,091,300 fine: weak account opening checks and a broken ban on high-risk customers.",
     "category": "Case Study",
     "date": "28 December 2026",
-    "dateISO": "2026-12-28"
+    "dateISO": "2026-12-28",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-november-2026",
     "title": "FCA Fines November 2026: Two Court Fines and 11 Cancellations",
     "excerpt": "The FCA imposed no fine of its own in November 2026. A court fined two finfluencers, 11 firms lost their permission or registration, and the FCA's own total for the year stayed at £19.8 million.",
     "category": "FCA Fines 2026",
-    "date": "December 2026",
-    "dateISO": "2026-12-23"
+    "date": "23 December 2026",
+    "dateISO": "2026-12-23",
+    "readTime": "7 min read"
   },
   {
     "slug": "board-guide-aml-controls",
@@ -45,71 +50,80 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Recent enforcement data highlights persistent Anti-Money Laundering (AML) control failures across global regulators. This analysis identifies common deficiencies in independent testing, risk-based procedures.",
     "category": "Board Governance",
     "date": "13 November 2026",
-    "dateISO": "2026-11-13"
+    "dateISO": "2026-11-13",
+    "readTime": "7 min read"
   },
   {
     "slug": "state-of-global-enforcement-q3-2026",
     "title": "State of Global Enforcement: Q3 2026 Data Study",
     "excerpt": "RegActions' Q3 2026 data study: 1,210 enforcement actions from 45 regulators and 689 counted monetary penalties. Free to reuse under CC BY-NC 4.0.",
     "category": "Data Studies",
-    "date": "November 2026",
-    "dateISO": "2026-11-06"
+    "date": "6 November 2026",
+    "dateISO": "2026-11-06",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-october-2026",
     "title": "FCA Fines October 2026: No New Fines, Two Bans and Three Cancellations",
     "excerpt": "The FCA published no new fine in October 2026. Two convicted individuals were banned, three firms lost their authorisation, and the year's total stayed at £19.8 million.",
     "category": "FCA Fines 2026",
-    "date": "November 2026",
-    "dateISO": "2026-11-06"
+    "date": "6 November 2026",
+    "dateISO": "2026-11-06",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-september-2026",
     "title": "FCA Fines September 2026: Odey £1.53m and Three Tribunal Outcomes",
     "excerpt": "September 2026 brought five FCA fines worth £1,875,883, led by £1,529,374 on Crispin Odey after the Upper Tribunal upheld every allegation of lack of integrity.",
     "category": "FCA Fines 2026",
-    "date": "November 2026",
-    "dateISO": "2026-11-06"
+    "date": "6 November 2026",
+    "dateISO": "2026-11-06",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-august-2026",
     "title": "FCA Fines August 2026: Five Personal Penalties, £1.1m in Total",
     "excerpt": "The FCA fined five individuals in August 2026, led by £489,000 against Paul Taylor of Blue Horizon Asset Management, and banned all five from regulated work.",
     "category": "FCA Fines 2026",
-    "date": "November 2026",
-    "dateISO": "2026-11-06"
+    "date": "6 November 2026",
+    "dateISO": "2026-11-06",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-july-2026",
     "title": "FCA Fines July 2026: No Fines, an EFG Censure and Six Cancellations",
     "excerpt": "The FCA published no fine in July 2026, the third month this year without one. It censured the insolvent firm Equity for Growth, banned one individual and cancelled six firms.",
     "category": "FCA Fines 2026",
-    "date": "November 2026",
-    "dateISO": "2026-11-06"
+    "date": "6 November 2026",
+    "dateISO": "2026-11-06",
+    "readTime": "6 min read"
   },
   {
     "slug": "fca-fines-june-2026",
     "title": "FCA Fines June 2026: No Fines, a CACEIS UK Censure and Three Bans",
     "excerpt": "No FCA fine was published in June 2026, but CACEIS UK was censured and agreed to pay £31.7 million to WealthTek clients, and the FCA banned three individuals.",
     "category": "FCA Fines 2026",
-    "date": "November 2026",
-    "dateISO": "2026-11-06"
+    "date": "6 November 2026",
+    "dateISO": "2026-11-06",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-may-2026",
     "title": "FCA Fines May 2026: Frank Breuer's £755,000 Pension Transfer Penalty",
     "excerpt": "The FCA fined former Bluesky Wealth Management director Frank Breuer £755,000 and banned him in May 2026, the month's only penalty, alongside four permission cancellations.",
     "category": "FCA Fines 2026",
-    "date": "November 2026",
-    "dateISO": "2026-11-06"
+    "date": "6 November 2026",
+    "dateISO": "2026-11-06",
+    "readTime": "6 min read"
   },
   {
     "slug": "fca-fines-april-2026",
     "title": "FCA Fines April 2026: No Penalties, One Censure, Seven Cancellations",
     "excerpt": "The FCA published no monetary penalty in April 2026. The month's weight sat in a public censure of Sapia Partners and a run of permission cancellations for unpaid fees.",
     "category": "FCA Fines 2026",
-    "date": "November 2026",
-    "dateISO": "2026-11-06"
+    "date": "6 November 2026",
+    "dateISO": "2026-11-06",
+    "readTime": "7 min read"
   },
   {
     "slug": "regulatory-roundup-october-2026",
@@ -117,7 +131,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Nine records from BaFin, the SEC and the Federal Reserve span 22 September to 2 October. This snapshot mixes complaints, settlements and supervisory action.",
     "category": "Enforcement Roundup",
     "date": "5 October 2026",
-    "dateISO": "2026-10-05"
+    "dateISO": "2026-10-05",
+    "readTime": "4 min read"
   },
   {
     "slug": "sanctions-compliance-enforcement",
@@ -125,7 +140,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Selected enforcement cases from CIRO, the ACPR, the Central Bank of Ireland, FINRA and the Central Bank of the UAE on anti-money laundering, client protection and supervision, not breaches of sanctions rules.",
     "category": "Enforcement Analysis",
     "date": "30 September 2026",
-    "dateISO": "2026-09-30"
+    "dateISO": "2026-09-30",
+    "readTime": "6 min read"
   },
   {
     "slug": "enforcement-spotlight-2026-w40",
@@ -133,7 +149,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Global enforcement actions from 14–23 September 2026 highlight regulatory focus on reporting failures, anti-money laundering (AML) control outsourcing, and investment fraud.",
     "category": "Enforcement Roundup",
     "date": "28 September 2026",
-    "dateISO": "2026-09-28"
+    "dateISO": "2026-09-28",
+    "readTime": "7 min read"
   },
   {
     "slug": "cyber-operational-resilience-enforcement",
@@ -141,7 +158,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Two SEC settlements test separate cyber duties: protect client assets during an intrusion and notify regulators on time. These cases do not establish a wider enforcement trend.",
     "category": "Enforcement Analysis",
     "date": "16 September 2026",
-    "dateISO": "2026-09-16"
+    "dateISO": "2026-09-16",
+    "readTime": "4 min read"
   },
   {
     "slug": "regulatory-roundup-september-2026",
@@ -149,7 +167,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "An analysis of 19 global enforcement actions from September 2026 reveals a focus on organisational failures, disclosure breaches, and supervisory defiance.",
     "category": "Enforcement Roundup",
     "date": "14 September 2026",
-    "dateISO": "2026-09-14"
+    "dateISO": "2026-09-14",
+    "readTime": "6 min read"
   },
   {
     "slug": "consumer-protection-conduct-risk",
@@ -157,7 +176,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Regulatory enforcement data reveals persistent conduct risk across banking, insurance, and brokerage sectors. Failures in fee transparency, suitability, and customer communications trigger penalties, cancellations.",
     "category": "Enforcement Analysis",
     "date": "2 September 2026",
-    "dateISO": "2026-09-02"
+    "dateISO": "2026-09-02",
+    "readTime": "7 min read"
   },
   {
     "slug": "enforcement-weekly-2026-w36",
@@ -165,7 +185,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Analysis of 23 enforcement actions from seven regulators reveals a focus on reporting failures, cross-border conduct, and individual accountability.",
     "category": "Enforcement Roundup",
     "date": "31 August 2026",
-    "dateISO": "2026-08-31"
+    "dateISO": "2026-08-31",
+    "readTime": "6 min read"
   },
   {
     "slug": "market-abuse-insider-dealing-analysis",
@@ -173,7 +194,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "An analysis of 30 recent enforcement actions reveals a global regulatory focus on market abuse, targeting individuals and firms for insider dealing, disclosure failures, and inadequate controls.",
     "category": "Enforcement Analysis",
     "date": "26 August 2026",
-    "dateISO": "2026-08-26"
+    "dateISO": "2026-08-26",
+    "readTime": "7 min read"
   },
   {
     "slug": "enforcement-spotlight-2026-w34",
@@ -181,7 +203,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Recent regulatory actions highlight a persistent focus on individual accountability, fraud in opaque markets, and procedural enforcement across multiple jurisdictions.",
     "category": "Enforcement Roundup",
     "date": "17 August 2026",
-    "dateISO": "2026-08-17"
+    "dateISO": "2026-08-17",
+    "readTime": "7 min read"
   },
   {
     "slug": "aml-kyc-enforcement-trends",
@@ -189,7 +212,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Six selected records from July 2025 to July 2026 suggest tests for monitoring, customer due diligence and independent AML testing. This dated sample is not a measure of global enforcement trends.",
     "category": "Enforcement Analysis",
     "date": "12 August 2026",
-    "dateISO": "2026-08-12"
+    "dateISO": "2026-08-12",
+    "readTime": "5 min read"
   },
   {
     "slug": "enforcement-weekly-2026-w33",
@@ -197,7 +221,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "This analysis covers 12 global enforcement actions from 27 July to 10 August 2026, including a USD 20 million AML fine for UBS, a German financial reporting penalty, and diverse sanctions from SEBI, BaFin, and CIRO.",
     "category": "Enforcement Roundup",
     "date": "10 August 2026",
-    "dateISO": "2026-08-10"
+    "dateISO": "2026-08-10",
+    "readTime": "7 min read"
   },
   {
     "slug": "regulatory-roundup-august-2026",
@@ -205,7 +230,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Global regulators issued 16 public enforcement actions in July 2026. This analysis examines key cases from FINRA, BaFin, and SEBI, highlighting critical compliance and operational failures across jurisdictions.",
     "category": "Enforcement Roundup",
     "date": "3 August 2026",
-    "dateISO": "2026-08-03"
+    "dateISO": "2026-08-03",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-july-2025",
@@ -213,271 +239,305 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "This report reviews nine FCA final notices from July 2025, covering governance, AML, reporting, and controls. The nine penalties total £67,021,982, led by Barclays Bank plc and Monzo Bank Limited.",
     "category": "FCA Fines 2025",
     "date": "24 July 2026",
-    "dateISO": "2026-07-24"
+    "dateISO": "2026-07-24",
+    "readTime": "7 min read"
   },
   {
     "slug": "state-of-global-aml-enforcement-h1-2026",
     "title": "State of Global AML Enforcement: H1 2026",
     "excerpt": "A data study built from RegActions' live enforcement and country-risk APIs: the H1 2026 regulator league table, breach trends, FCA fines up 41% year on year, and the June FATF plenary. Free to reuse under CC BY-NC 4.0.",
     "category": "Data Studies",
-    "date": "July 2026",
-    "dateISO": "2026-07-17"
+    "date": "17 July 2026",
+    "dateISO": "2026-07-17",
+    "readTime": "8 min read"
   },
   {
     "slug": "wealth-managers-consumer-duty-enforcement",
     "title": "Wealth Managers: Why You're at the Front of the Consumer Duty Queue",
     "excerpt": "Wealth managers carry four pre-existing risk concentrations that map directly onto the Consumer Duty's four outcomes — fees, complexity, ageing client demographics, and vertical integration. That alignment makes the sector the highest-probability source of the first wave of Consumer Duty enforcement. Here's why, what the existing enforcement record shows, and what wealth-firm boards should be doing now.",
     "category": "Sector Analysis",
-    "date": "July 2026",
-    "dateISO": "2026-07-05"
+    "date": "5 July 2026",
+    "dateISO": "2026-07-05",
+    "readTime": "8 min read"
   },
   {
     "slug": "consumer-duty-three-years-enforcement",
     "title": "Consumer Duty Enforcement: Three Years In, Where the FCA May Act Next",
     "excerpt": "Consumer Duty enforcement guide covering customer outcomes, fair value, advice, wealth management, board MI, vulnerability, remediation and FCA evidence expectations.",
     "category": "Thematic Analysis",
-    "date": "July 2026",
-    "dateISO": "2026-07-03"
+    "date": "3 July 2026",
+    "dateISO": "2026-07-03",
+    "readTime": "3 min read"
   },
   {
     "slug": "fca-fines-enforcement-guide",
     "title": "Financial Conduct Authority (FCA) Fines & Enforcement Guide",
     "excerpt": "Financial Conduct Authority (FCA) enforcement analysis covering 308 tracked actions across 2013-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "6 min read"
   },
   {
     "slug": "bafin-fines-enforcement-guide",
     "title": "Federal Financial Supervisory Authority (BaFin) Fines & Enforcement Guide",
     "excerpt": "Federal Financial Supervisory Authority (BaFin) enforcement analysis covering 246 tracked actions across 2021-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "4 min read"
   },
   {
     "slug": "amf-fines-enforcement-guide",
     "title": "Autorité des marchés financiers (AMF) Fines & Enforcement Guide",
     "excerpt": "Autorité des marchés financiers (AMF) enforcement analysis covering 112 tracked actions across 2023-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "cnmv-fines-enforcement-guide",
     "title": "Comisión Nacional del Mercado de Valores (CNMV) Fines & Enforcement Guide",
     "excerpt": "Comisión Nacional del Mercado de Valores (CNMV) enforcement analysis covering 102 tracked actions across 2021-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "cbi-fines-enforcement-guide",
     "title": "Central Bank of Ireland (CBI) Fines & Enforcement Guide",
     "excerpt": "Central Bank of Ireland (CBI) enforcement analysis covering 119 tracked actions across 2021-2025. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "sfc-fines-enforcement-guide",
     "title": "Securities and Futures Commission (SFC) Fines & Enforcement Guide",
     "excerpt": "Securities and Futures Commission (SFC) enforcement analysis covering 221 tracked actions across 2020-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "afm-fines-enforcement-guide",
     "title": "Authority for the Financial Markets (AFM) Fines & Enforcement Guide",
     "excerpt": "Authority for the Financial Markets (AFM) enforcement analysis covering 7 tracked actions across 2025-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "dnb-fines-enforcement-guide",
     "title": "De Nederlandsche Bank (DNB) Fines & Enforcement Guide",
     "excerpt": "De Nederlandsche Bank (DNB) enforcement analysis covering 48 tracked actions across 2023-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "ciro-fines-enforcement-guide",
     "title": "Canadian Investment Regulatory Organization (CIRO) Fines & Enforcement Guide",
     "excerpt": "Canadian Investment Regulatory Organization (CIRO) enforcement analysis covering 279 tracked actions across 2019-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "sec-fines-enforcement-guide",
     "title": "U.S. Securities and Exchange Commission (SEC) Fines & Enforcement Guide",
     "excerpt": "U.S. Securities and Exchange Commission (SEC) enforcement analysis covering 1797 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "sebi-fines-enforcement-guide",
     "title": "Securities and Exchange Board of India (SEBI) Fines & Enforcement Guide",
     "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 408 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "twfsc-fines-enforcement-guide",
     "title": "Financial Supervisory Commission (TWFSC) Fines & Enforcement Guide",
     "excerpt": "Financial Supervisory Commission (TWFSC) enforcement analysis covering 924 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "5 min read"
   },
   {
     "slug": "cvm-fines-enforcement-guide",
     "title": "Comissão de Valores Mobiliários (CVM) Fines & Enforcement Guide",
     "excerpt": "Comissão de Valores Mobiliários (CVM) enforcement analysis covering 557 tracked actions across 2021-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "5 min read"
   },
   {
     "slug": "cnbv-fines-enforcement-guide",
     "title": "Comisión Nacional Bancaria y de Valores (CNBV) Fines & Enforcement Guide",
     "excerpt": "Comisión Nacional Bancaria y de Valores (CNBV) enforcement analysis covering 11206 tracked actions across 2017-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "5 min read"
   },
   {
     "slug": "hkma-fines-enforcement-guide",
     "title": "Hong Kong Monetary Authority (HKMA) Fines & Enforcement Guide",
     "excerpt": "Hong Kong Monetary Authority (HKMA) enforcement analysis covering 23 tracked actions across 2015-2025. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "8 min read"
   },
   {
     "slug": "asic-fines-enforcement-guide",
     "title": "Australian Securities and Investments Commission (ASIC) Fines & Enforcement Guide",
     "excerpt": "Australian Securities and Investments Commission (ASIC) enforcement analysis covering 112 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "5 min read"
   },
   {
     "slug": "mas-fines-enforcement-guide",
     "title": "Monetary Authority of Singapore (MAS) Fines & Enforcement Guide",
     "excerpt": "Monetary Authority of Singapore (MAS) enforcement analysis covering 21 tracked actions across 2023-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "6 min read"
   },
   {
     "slug": "occ-fines-enforcement-guide",
     "title": "Office of the Comptroller of the Currency (OCC) Fines & Enforcement Guide",
     "excerpt": "Office of the Comptroller of the Currency (OCC) enforcement analysis covering 5579 tracked actions across 1987-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "8 min read"
   },
   {
     "slug": "fincen-fines-enforcement-guide",
     "title": "Financial Crimes Enforcement Network (FINCEN) Fines & Enforcement Guide",
     "excerpt": "Financial Crimes Enforcement Network (FINCEN) enforcement analysis covering 118 tracked actions across 1999-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "ofac-fines-enforcement-guide",
     "title": "Office of Foreign Assets Control (OFAC) Fines & Enforcement Guide",
     "excerpt": "Office of Foreign Assets Control (OFAC) enforcement analysis covering 9 tracked actions across 2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "finma-fines-enforcement-guide",
     "title": "Swiss Financial Market Supervisory Authority (FINMA) Fines & Enforcement Guide",
     "excerpt": "Swiss Financial Market Supervisory Authority (FINMA) enforcement analysis covering 26 tracked actions across 2018-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "6 min read"
   },
   {
     "slug": "sesc-fines-enforcement-guide",
     "title": "Securities and Exchange Surveillance Commission (SESC) Fines & Enforcement Guide",
     "excerpt": "Securities and Exchange Surveillance Commission (SESC) enforcement analysis covering 66 tracked actions across 2023-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "5 min read"
   },
   {
     "slug": "fsca-fines-enforcement-guide",
     "title": "Financial Sector Conduct Authority (FSCA) Fines & Enforcement Guide",
     "excerpt": "Financial Sector Conduct Authority (FSCA) enforcement analysis covering 576 tracked actions across 2006-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "8 min read"
   },
   {
     "slug": "fmanz-fines-enforcement-guide",
     "title": "Financial Markets Authority (FMANZ) Fines & Enforcement Guide",
     "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 99 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "5 min read"
   },
   {
     "slug": "frb-fines-enforcement-guide",
     "title": "Federal Reserve Board (FRB) Fines & Enforcement Guide",
     "excerpt": "Federal Reserve Board (FRB) enforcement analysis covering 2882 tracked actions across 1989-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "5 min read"
   },
   {
     "slug": "osc-fines-enforcement-guide",
     "title": "Ontario Securities Commission (OSC) Fines & Enforcement Guide",
     "excerpt": "Ontario Securities Commission (OSC) enforcement analysis covering 653 tracked actions across 2003-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "austrac-fines-enforcement-guide",
     "title": "Australian Transaction Reports and Analysis Centre (AUSTRAC) Fines & Enforcement Guide",
     "excerpt": "Australian Transaction Reports and Analysis Centre (AUSTRAC) enforcement analysis covering 70 tracked actions across 2009-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
-    "date": "March 2026",
-    "dateISO": "2026-03-27T00:00:00.000Z"
+    "date": "27 March 2026",
+    "dateISO": "2026-03-27T00:00:00.000Z",
+    "readTime": "3 min read"
   },
   {
     "slug": "fca-fines-insurance-sector",
     "title": "FCA Fines for Insurance Companies: Complete Sector Analysis",
     "excerpt": "Comprehensive analysis of FCA fines against insurance companies. Covers general insurers, life insurers, brokers, and Lloyd's market participants — including penalty amounts, breach types, and regulatory trends.",
     "category": "Sector Analysis",
-    "date": "March 2026",
-    "dateISO": "2026-03-16"
+    "date": "16 March 2026",
+    "dateISO": "2026-03-16",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-march-2026",
     "title": "FCA Fines March 2026: Market Disclosure and Controls",
     "excerpt": "March 2026 FCA fines guide covering John Wood Group, Dinosaur Merchant Bank, misleading information, market abuse systems and board control evidence.",
     "category": "FCA Fines 2026",
-    "date": "March 2026",
-    "dateISO": "2026-03-01"
+    "date": "1 March 2026",
+    "dateISO": "2026-03-01",
+    "readTime": "3 min read"
   },
   {
     "slug": "fca-fines-individuals-personal-accountability",
     "title": "FCA Fines for Individuals: Personal Accountability & Penalties",
     "excerpt": "Complete analysis of FCA fines against individuals. Covers personal liability under SM&CR, prohibition orders, financial penalties, and how the FCA holds individuals accountable.",
     "category": "Regulatory Guide",
-    "date": "February 2026",
-    "dateISO": "2026-02-16"
+    "date": "16 February 2026",
+    "dateISO": "2026-02-16",
+    "readTime": "6 min read"
   },
   {
     "slug": "fca-fines-february-2026",
@@ -485,7 +545,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "February 2026 FCA fines guide covering market disclosure, Carillion-related findings, governance evidence, final notice interpretation and board reporting.",
     "category": "FCA Fines 2026",
     "date": "15 February 2026",
-    "dateISO": "2026-02-15"
+    "dateISO": "2026-02-15",
+    "readTime": "4 min read"
   },
   {
     "slug": "fca-fines-january-2026",
@@ -493,7 +554,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "January 2026 FCA fines guide covering individual accountability, market abuse, insider dealing, Carillion-related findings, board evidence and senior manager read-across.",
     "category": "FCA Fines 2026",
     "date": "11 February 2026",
-    "dateISO": "2026-02-11"
+    "dateISO": "2026-02-11",
+    "readTime": "4 min read"
   },
   {
     "slug": "fca-enforcement-outlook-february-2026",
@@ -501,7 +563,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "FCA enforcement outlook for 2026 covering individual accountability, market disclosure, financial crime, operational resilience and board evidence.",
     "category": "Trends Analysis",
     "date": "11 February 2026",
-    "dateISO": "2026-02-11"
+    "dateISO": "2026-02-11",
+    "readTime": "4 min read"
   },
   {
     "slug": "20-biggest-fca-fines-of-all-time",
@@ -509,7 +572,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Guide to the 20 biggest FCA fines, with board-level lessons on AML, market abuse, FX, banking controls, remediation evidence and senior accountability.",
     "category": "FCA Fines List",
     "date": "18 January 2026",
-    "dateISO": "2026-01-18"
+    "dateISO": "2026-01-18",
+    "readTime": "4 min read"
   },
   {
     "slug": "fca-fines-2025-complete-list",
@@ -517,7 +581,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Every FCA fine issued in 2025, with dates, amounts and reasons: £124.2 million across 23 penalties, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m.",
     "category": "FCA Fines 2025",
     "date": "18 January 2026",
-    "dateISO": "2026-01-18"
+    "dateISO": "2026-01-18",
+    "readTime": "7 min read"
   },
   {
     "slug": "fca-fines-database-how-to-search",
@@ -525,7 +590,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "A practical guide to searching FCA enforcement actions by firm, year, breach and amount, with links to the live database and official final notices.",
     "category": "Database Guide",
     "date": "18 January 2026",
-    "dateISO": "2026-01-18"
+    "dateISO": "2026-01-18",
+    "readTime": "6 min read"
   },
   {
     "slug": "fca-aml-fines-anti-money-laundering",
@@ -533,7 +599,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "FCA AML fines guide covering financial crime controls, CDD, transaction monitoring, sanctions, SAR escalation, governance and board remediation evidence.",
     "category": "AML Fines",
     "date": "18 January 2026",
-    "dateISO": "2026-01-18"
+    "dateISO": "2026-01-18",
+    "readTime": "4 min read"
   },
   {
     "slug": "fca-fines-banks-complete-list",
@@ -541,7 +608,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Guide to FCA banking fines covering AML, financial crime, market conduct, operational controls, governance, senior manager evidence and board reporting.",
     "category": "Banking Fines",
     "date": "18 January 2026",
-    "dateISO": "2026-01-18"
+    "dateISO": "2026-01-18",
+    "readTime": "3 min read"
   },
   {
     "slug": "fca-enforcement-trends-2013-2025",
@@ -549,7 +617,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Long-run FCA enforcement trend guide covering fines, AML, market abuse, Consumer Duty, operational resilience, senior accountability and board monitoring.",
     "category": "Trends Analysis",
     "date": "18 January 2026",
-    "dateISO": "2026-01-18"
+    "dateISO": "2026-01-18",
+    "readTime": "4 min read"
   },
   {
     "slug": "fca-final-notices-explained",
@@ -557,7 +626,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Guide to FCA final notices, decision notices, warning notices, supervisory notices and how compliance teams should turn enforcement decisions into board evidence.",
     "category": "Regulatory Guide",
     "date": "18 January 2026",
-    "dateISO": "2026-01-18"
+    "dateISO": "2026-01-18",
+    "readTime": "4 min read"
   },
   {
     "slug": "senior-managers-regime-fca-fines",
@@ -565,7 +635,8 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "excerpt": "Guide to SMCR, FCA fines and senior manager accountability covering reasonable steps, conduct rules, certification, board evidence and enforcement read-across.",
     "category": "SM&CR",
     "date": "18 January 2026",
-    "dateISO": "2026-01-18"
+    "dateISO": "2026-01-18",
+    "readTime": "4 min read"
   }
 ];
 

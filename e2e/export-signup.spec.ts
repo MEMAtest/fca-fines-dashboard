@@ -27,7 +27,7 @@ async function mockAccount(page: Page, signedIn = false) {
   return state;
 }
 
-const exportButton = (page: Page) => page.getByRole("button", { name: "Download report" });
+const exportButton = (page: Page) => page.getByRole("button", { name: "Download list" });
 
 test.describe("sign-up before export", () => {
   test("signed out: the dialog leads to a download without pressing Export again", async ({ page }) => {
