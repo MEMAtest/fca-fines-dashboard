@@ -1,0 +1,54 @@
+/* Homepage kept short: tighter bands, one tabbed space, hairlines instead of boxes.
+   Every selector starts at .homepage so it wins over the older section rules whatever order they load in. */
+.homepage .ra-hero__inner { padding-top: 1.8rem; padding-bottom: 1.6rem; }
+
+.homepage .home-tabs__list { display: flex; justify-content: center; gap: 4px; max-width: 1200px; margin: 0 auto; padding: 8px 2rem 0; box-sizing: border-box; border-bottom: 1px solid var(--ra-border); }
+.homepage .home-tabs__list button { min-height: 46px; padding: 0 18px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ra-ink); font: 500 .98rem/1.2 var(--ra-font-sans); cursor: pointer; }
+.homepage .home-tabs__list button:hover { color: var(--ra-accent-text); }
+.homepage .home-tabs__list button[aria-selected="true"] { border-bottom-color: var(--ra-accent-text); color: var(--ra-accent-text); font-weight: 700; }
+.homepage .home-tabs__list button:focus-visible { outline: 2px solid var(--ra-accent); outline-offset: -2px; }
+
+.homepage .home-tabs :is(.ra-monthly, .ra-week, .ra-research) { background: transparent; border: 0; }
+.homepage .home-tabs .ra-monthly__inner { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.homepage .home-tabs .ra-monthly__title { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.homepage .home-tabs .ra-monthly__head { margin-bottom: 1rem; }
+.homepage .home-tabs .ra-week__inner { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.homepage .home-tabs .ra-research__inner { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+
+.homepage .ra-tour__inner { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.homepage .ra-tour__title { margin: 0 0 .8rem; font-size: 1.5rem; }
+.homepage .ra-tour__card { padding-top: .8rem; padding-bottom: .8rem; }
+
+.homepage .ra-briefing__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.homepage .ra-briefing__copy { flex: 1 1 420px; }
+.homepage .ra-briefing__title { margin: 0 0 .3rem; font-size: 1.5rem; }
+.homepage .ra-briefing__body { margin: 0; max-width: 70ch; }
+.homepage .ra-briefing__open { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 0; border-radius: 10px; background: #fff; color: var(--ra-ink); font: 700 .95rem/1 var(--ra-font-sans); cursor: pointer; }
+.homepage .ra-briefing__open:focus-visible { outline: 3px solid var(--ra-accent); outline-offset: 2px; }
+
+.homepage .ra-rail-section { padding-top: 1.2rem; padding-bottom: 1rem; }
+
+.homepage .homepage-faq__container { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.homepage .homepage-faq__title { margin: 0 0 .6rem; font-size: 1.5rem; }
+.homepage .homepage-faq .faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 2.5rem; max-width: none; }
+.homepage .faq-item { border: 0; border-bottom: 1px solid var(--ra-border); border-radius: 0; background: none; }
+.homepage .faq-item__question { min-height: 48px; padding: .7rem 0; font-size: .95rem; }
+.homepage .faq-item__answer { padding: 0 0 .9rem; }
+.homepage .homepage-faq .homepage-contact__actions { margin-top: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.homepage .homepage-faq .homepage-contact__actions > span { font-size: .95rem; }
+
+@media (min-width: 1025px) {
+  .homepage .ra-hero__title { font-size: 2.85rem; }
+}
+@media (max-width: 768px) {
+  .homepage .homepage-faq .faq-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .homepage .ra-tour__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .homepage .ra-tour__card { padding: .7rem .6rem; }
+  .homepage .ra-tour__card-body { display: none; }
+  .homepage .ra-tour__card-title { font-size: 1.05rem; }
+  .homepage .home-tabs__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px .75rem 0; }
+  .homepage .home-tabs__list button { padding: 6px 4px; font-size: .86rem; }
+  .homepage .home-tabs :is(.ra-monthly__inner, .ra-week__inner, .ra-research__inner) { padding-left: 1.25rem; padding-right: 1.25rem; }
+}
