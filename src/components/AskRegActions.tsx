@@ -431,7 +431,7 @@ export function AskRegActions() {
                 )}
                 {!!a.unclear && kind === "fines" && (
                   <p className="px-note">
-                    We also hold {count(a.unclear, "other record")} for {known} where a fine is not clearly stated.{" "}
+                    We also hold {count(a.unclear, "other record")} under this name that do not clearly state a fine on {known}.{" "}
                     <button type="button" className="px-link" onClick={() => refine("kind", "actions")}>See all {(a.n + a.unclear).toLocaleString("en-GB")}</button>
                   </p>
                 )}

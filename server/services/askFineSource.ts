@@ -26,7 +26,9 @@ export const FINE_BY_SOURCE_SQL = `(trusted_amount_gbp>0 AND requires_amount_rev
  ${Object.entries(SAYS).map(([code, rule]) => `WHEN regulator='${code}' THEN ${rule}`).join("\n ")}
  ELSE false END)`;
 
-/** The same notice stored twice: an ECB index line beside its PDF, or BaFin's English page beside the German one. */
+/** Some BaFin records carry the heading of its news page in front of the name. */
+const PRESS = "Aktuelles & Presse - ";
+/** The same notice stored twice: an ECB index line beside its PDF, BaFin's English page beside the German one, or a name with that heading. */
 const address = "coalesce(nullif(notice_url,''),source_url,'')";
 const page = `regexp_replace(${address},'^.*/|(_en|_1)?\\.html.*$','','g')`;
 export const REPEATED_NOTICE_SQL = `(CASE
@@ -34,4 +36,13 @@ export const REPEATED_NOTICE_SQL = `(CASE
  (SELECT lower(trim(firm_individual)),date_issued,amount_original FROM public.all_regulatory_fines_trusted WHERE regulator='ECB' AND notice_url LIKE '%.pdf' AND amount_original IS NOT NULL)
  WHEN regulator='BaFin' AND ${address} LIKE '%\\_en.html%' THEN (${page},amount_original) IN
  (SELECT ${page},amount_original FROM public.all_regulatory_fines_trusted WHERE regulator='BaFin' AND ${address} LIKE '%.html%' AND ${address} NOT LIKE '%\\_en.html%' AND amount_original IS NOT NULL)
+ WHEN regulator='BaFin' AND firm_individual LIKE '${PRESS}%' THEN (${page},amount_original) IN
+ (SELECT ${page},amount_original FROM public.all_regulatory_fines_trusted WHERE regulator='BaFin' AND firm_individual NOT LIKE '${PRESS}%' AND amount_original IS NOT NULL)
  ELSE false END) IS NOT TRUE`;
+
+/** Taiwan often fines a company's responsible person, and the record is filed under the company. */
+export const ON_OFFICER_SQL = `(regulator='TWFSC' AND breach_type ~* '(responsible persons?|persons? in charge) (who acts on behalf )?of ')`;
+/** Who a record is about, as a reader should see it. */
+export const PARTY_SQL = `CASE WHEN ${ON_OFFICER_SQL} AND firm_individual !~* 'responsible person|person in charge|^(associated|employee|former)' THEN 'Responsible person of ' || firm_individual
+ WHEN regulator='BaFin' AND firm_individual LIKE '${PRESS}%' THEN substr(firm_individual,${PRESS.length + 1})
+ ELSE firm_individual END`;
