@@ -14,6 +14,10 @@
 .hub-main .data-hub-cell__title { margin: .4rem 0 .3rem; }
 .hub-main .data-hub-cell__body { font-size: .92rem; line-height: 1.5; }
 .hub-main .data-hub-cell__meta { margin-top: .6rem; }
+@media (min-width: 1200px) {
+  .hub-main .data-hub-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hub-main .data-hub-cell { padding: 1.1rem 1rem; }
+}
 @media (max-width: 767px) {
   .hub-main { padding-bottom: 1rem; }
   .hub-main .data-hub-cell { padding: .7rem 0; }
