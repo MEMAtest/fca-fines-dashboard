@@ -168,6 +168,7 @@ async function scrapeCbiPage(): Promise<CBIRecord[]> {
 /** The listing carries titles only; the penalty is stated in the notice PDF. */
 async function enrichCbiAmounts(records: CBIRecord[]) {
   let filled = 0;
+  let unread = 0;
   for (let index = 0; index < records.length; index += 3) {
     await Promise.all(records.slice(index, index + 3).map(async (record) => {
       if (record.amount !== null || !record.link || !/\.pdf(?:$|\?)/i.test(record.link)) return;
@@ -176,10 +177,13 @@ async function enrichCbiAmounts(records: CBIRecord[]) {
         if (record.amount !== null) filled += 1;
       } catch {
         // Leave the amount undisclosed when the notice cannot be read.
+        unread += 1;
       }
     }));
   }
   console.log(`   Penalty amounts read from ${filled} notices`);
+  // One unreadable notice is normal. Most of them failing means the PDF reader is missing or blocked.
+  if (unread > records.length / 2) throw new Error(`${unread} of ${records.length} CBI notices could not be read. Is pdftotext installed?`);
 }
 
 function extractPublishedAppData(html: string) {

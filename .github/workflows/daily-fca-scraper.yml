@@ -43,6 +43,7 @@ jobs:
             script: scrape:cnmv
           - code: CBI
             script: scrape:cbi
+            pdf: poppler
           # SFC runs on the Hetzner host only (see docs/ops/hetzner-scrapers.md).
           # - code: SFC
           #   script: scrape:sfc

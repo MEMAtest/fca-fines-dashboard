@@ -22,7 +22,8 @@ function euro(text: string) {
  *     different firm) are never read.
  */
 export function extractCbiPenalty(pdfText: string): number | null {
-  const text = pdfText.replace(/\s+/g, " ");
+  // Older PDFs join "fi" into one character, and initials such as "H. & P." are not sentence ends.
+  const text = pdfText.replace(/ﬁ/g, "fi").replace(/\s+/g, " ").replace(/\b([A-Z])\. (?=[&A-Z])/g, "$1 ");
 
   const imposed = text.match(new RegExp(`monetary penalty being imposed is ${AMOUNT}`, "i"));
   if (imposed) return euro(imposed[1]);
@@ -30,11 +31,15 @@ export function extractCbiPenalty(pdfText: string): number | null {
   const reduced = text.match(new RegExp(`(?:monetary|financial) penalty (?:in the amount of|of) ${AMOUNT}\\s*\\(?(?:which was |and was )?reduced (?:by [^€]{0,60}?)?to ${AMOUNT}`, "i"));
   if (reduced) return euro(reduced[2]);
 
+  // Market abuse cases call it a sanction, beside any profit to be repaid.
+  const sanction = text.match(new RegExp(`monetary sanction of €\\s?[\\d.,]+[^€]{0,140}?reduced to ${AMOUNT}`, "i"));
+  if (sanction) return euro(sanction[1]);
+
   const opening = text.slice(0, 2500);
   const sentences = opening.split(/(?<=[.!?])\s+(?=[A-Z])/);
   for (const sentence of sentences) {
     if (NOT_IMPOSED_RE.test(sentence)) continue;
-    const match = sentence.match(new RegExp(`(?:fined|imposed a (?:fine|monetary penalty) of|monetary penalty of|monetary penalty in the amount of|fine of) ${AMOUNT}`, "i"));
+    const match = sentence.match(new RegExp(`(?:fined|imposed a (?:fine|monetary penalty) of|monetary penalty of|monetary penalty in the (?:amount|sum) of|fine of|\\bfine[sd] [^.€]{2,200}?|\\bfine on [^.€]{2,120}? of) ${AMOUNT}`, "i"));
     if (match) return euro(match[1]);
   }
   return null;
