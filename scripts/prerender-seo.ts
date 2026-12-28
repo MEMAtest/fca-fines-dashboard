@@ -94,6 +94,7 @@ import {
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
 import { countrySeo, fatfListSeo } from "../src/data/pageSeo.js";
 import { fcaFirmSeo, fcaSeo, firmSeo, regulatorSeo } from "../src/data/regulatorSeo.js";
+import rankedComparePairs from "../src/data/rankedComparePairs.json" with { type: "json" };
 import { firstToFit, listingDescription, listingTitle } from "../src/utils/searchListing.js";
 import { countryBrief } from "../src/data/countryBrief.js";
 import { buildSanctionsStatement } from "../src/data/countrySanctionsStatement.js";
@@ -3443,6 +3444,8 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       (pair) => `/countries/compare/${pair.slug}`,
     ),
   );
+  // Plus the ones Google showed at least ten times in December 2026; the list has the most seen first.
+  for (const slug of rankedComparePairs.slice(0, 135)) priorityComparePaths.add(`/countries/compare/${slug}`);
   for (const pair of emittedComparePairs()) {
     const compareView = buildCompareView(pair.a, pair.b);
     const path = compareView.canonicalPath;
