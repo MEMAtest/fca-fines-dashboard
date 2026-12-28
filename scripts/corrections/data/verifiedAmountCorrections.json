@@ -4755,6 +4755,14 @@
   ],
   "amountOverrides": [
     {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/vero/",
+      "amount": 3900000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: the Auckland High Court ordered Vero Insurance New Zealand Limited to pay a penalty of $3.9 million (12 October 2023). The $9.9 million on the page is the overcharge, not the penalty."
+    },
+    {
       "regulator": "DNB",
       "evidenceUrl": "https://www.dnb.nl/en/general-news/enforcement-measures-2026/fine-for-ccv-group-b-v-for-lack-of-sira/",
       "amount": 406125,

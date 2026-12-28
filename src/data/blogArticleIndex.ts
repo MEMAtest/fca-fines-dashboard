@@ -362,7 +362,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "sebi-fines-enforcement-guide",
     "title": "Securities and Exchange Board of India (SEBI) Fines & Enforcement Guide",
-    "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 523 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 452 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
