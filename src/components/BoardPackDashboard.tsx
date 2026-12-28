@@ -12,6 +12,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import RegulatorMark from "./RegulatorMark.js";
 import type {
   ControlChallengeSummary,
@@ -22,6 +23,7 @@ import type {
 import { getExposureBandLabel } from "../utils/boardIntelligence.js";
 import { BOARD_PACK_COUNTRY_EVIDENCE_SCOPE, getBoardPackCountryEvidence } from "../data/boardPackCountryEvidence.js";
 import "../styles/board-pack-dashboard.css";
+import "../styles/board-pack-tabs.css";
 
 interface BoardPackDashboardProps {
   pack: BoardPackResult;
@@ -39,7 +41,18 @@ interface BoardPackDashboardProps {
   controlChecklist: ControlChecklistItem[];
   controlStatuses: Record<string, ControlStatus>;
   onControlStatusChange: (controlId: string, status: ControlStatus) => void;
+  /** The owner's actions and decision notes, which live with the builder. */
+  record?: ReactNode;
 }
+
+const TABS = [
+  { id: "summary", label: "Summary" },
+  { id: "evidence", label: "Evidence" },
+  { id: "actions", label: "Controls and questions" },
+  { id: "record", label: "Committee record" },
+  { id: "sources", label: "Sources and method" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
 
 const DRIVER_COLOURS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6"];
 
@@ -96,7 +109,28 @@ export function BoardPackDashboard({
   controlChecklist,
   controlStatuses,
   onControlStatusChange,
+  record,
 }: BoardPackDashboardProps) {
+  // One section on screen at a time. The others are only hidden on screen, so printing gives the whole pack.
+  const [tab, setTab] = useState<TabId>("summary");
+  const tabsId = useId();
+  const tabs = TABS.filter((item) => item.id !== "record" || record);
+  const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = tabs.findIndex((item) => item.id === tab);
+    const to = event.key === "ArrowRight" ? at + 1 : event.key === "ArrowLeft" ? at - 1
+      : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
+    if (to === null) return;
+    event.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length].id;
+    setTab(next);
+    document.getElementById(`${tabsId}-${next}`)?.focus();
+  };
+  const panelProps = (id: TabId) => ({
+    id: `${tabsId}-${id}-panel`,
+    role: "tabpanel",
+    "aria-labelledby": `${tabsId}-${id}`,
+    className: `board-pack-panel${tab === id ? "" : " is-off"}`,
+  });
   const driverThemes = pack.topThemes.slice(0, 5);
   const driverTotal =
     driverThemes.reduce((sum, theme) => sum + theme.matchedActions, 0) || 1;
@@ -196,47 +230,16 @@ export function BoardPackDashboard({
         </div>
       )}
 
-      <section className="board-pack-dashboard__card" aria-labelledby="board-pack-country-evidence">
-        <div className="board-pack-dashboard__card-heading">
-          <FileSearch size={18} aria-hidden="true" />
-          <h2 id="board-pack-country-evidence">Country-risk source evidence</h2>
-        </div>
-        <p>{BOARD_PACK_COUNTRY_EVIDENCE_SCOPE}</p>
-        <div className="board-pack-dashboard__grid">
-          {getBoardPackCountryEvidence().map((entry) => (
-            <article key={entry.id} className="board-pack-dashboard__card">
-              <h3>{entry.title}</h3>
-              <p><strong>{entry.statusLabel}</strong></p>
-              <p>{entry.dates}</p>
-              {entry.check && <p>{entry.check}</p>}
-              <p>{entry.limitation}</p>
-              <ul>{entry.sources.map(({ label, url }) => (
-                <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>
-              ))}</ul>
-            </article>
-          ))}
-        </div>
-      </section>
+      <div className="board-pack-tabs" role="tablist" aria-label="Sections of the pack" onKeyDown={onTabKey}>
+        {tabs.map((item) => (
+          <button key={item.id} id={`${tabsId}-${item.id}`} type="button" role="tab" aria-selected={tab === item.id} aria-controls={`${tabsId}-${item.id}-panel`} tabIndex={tab === item.id ? 0 : -1} onClick={() => setTab(item.id)}>
+            {item.label}
+          </button>
+        ))}
+      </div>
 
-      <div className="board-pack-dashboard__grid">
-        {pack.selectedCases.length > 0 && (
-          <section className="board-pack-dashboard__card board-pack-dashboard__card--wide">
-            <div className="board-pack-dashboard__card-heading">
-              <FileSearch size={19} />
-              <h2>Cases selected for this pack</h2>
-            </div>
-            <div className="board-pack-dashboard__signals">
-              {pack.selectedCases.map((caseStudy) => (
-                <div key={caseStudy.id}>
-                  <i />
-                  <span><strong>{caseStudy.regulator}: {caseStudy.firm}</strong><small>{caseStudy.breachType ?? caseStudy.reason}</small></span>
-                  {caseStudy.controlMatches?.length ? <span className="board-pack-dashboard__selected-control-evidence">{caseStudy.controlMatches.map((match, index) => <span key={`${match.code}-${match.basis}-${index}`}><strong>{match.label}</strong> <small>{match.basis === "stored_summary" ? "Stored summary match" : "Approved official passage"}: {match.passage}</small>{match.sourceUrl ? <a href={match.sourceUrl} target="_blank" rel="noreferrer">Open official passage source</a> : null}{match.contentHash ? <small>Source content hash: {match.contentHash}</small> : null}</span>)}</span> : null}
-                  <time dateTime={caseStudy.dateIssued}>{formatDate(caseStudy.dateIssued)}</time>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+      <div {...panelProps("summary")}>
+        <div className="board-pack-dashboard__grid">
         <section className="board-pack-dashboard__card board-pack-dashboard__card--takeaways">
           <div className="board-pack-dashboard__card-heading">
             <Target size={19} />
@@ -255,7 +258,6 @@ export function BoardPackDashboard({
             <p>{pack.summaryHeadline}</p>
           </div>
         </section>
-
         <section className="board-pack-dashboard__card">
           <div className="board-pack-dashboard__card-heading">
             <BarChart3 size={19} />
@@ -291,7 +293,49 @@ export function BoardPackDashboard({
             </ol>
           </div>}
         </section>
+        <section className="board-pack-dashboard__card">
+          <div className="board-pack-dashboard__card-heading">
+            <TrendingUp size={19} />
+            <h2>Why this matters now</h2>
+          </div>
+          <ul className="board-pack-dashboard__plain-list">
+            {pack.whyNowBullets.slice(0, 4).map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
+          </ul>
+        </section>
+        {analystNote.trim() && (
+          <section className="board-pack-dashboard__card board-pack-dashboard__card--wide board-pack-dashboard__advisory">
+            <div className="board-pack-dashboard__card-heading">
+              <FileSearch size={19} />
+              <h2>MEMA advisory note</h2>
+            </div>
+            <p>{analystNote}</p>
+          </section>
+        )}
+        </div>
+      </div>
 
+      <div {...panelProps("evidence")}>
+        <div className="board-pack-dashboard__grid">
+        {pack.selectedCases.length > 0 && (
+          <section className="board-pack-dashboard__card board-pack-dashboard__card--wide">
+            <div className="board-pack-dashboard__card-heading">
+              <FileSearch size={19} />
+              <h2>Cases selected for this pack</h2>
+            </div>
+            <div className="board-pack-dashboard__signals">
+              {pack.selectedCases.map((caseStudy) => (
+                <div key={caseStudy.id}>
+                  <i />
+                  <span><strong>{caseStudy.regulator}: {caseStudy.firm}</strong><small>{caseStudy.breachType ?? caseStudy.reason}</small></span>
+                  {caseStudy.controlMatches?.length ? <span className="board-pack-dashboard__selected-control-evidence">{caseStudy.controlMatches.map((match, index) => <span key={`${match.code}-${match.basis}-${index}`}><strong>{match.label}</strong> <small>{match.basis === "stored_summary" ? "Stored summary match" : "Approved official passage"}: {match.passage}</small>{match.sourceUrl ? <a href={match.sourceUrl} target="_blank" rel="noreferrer">Open official passage source</a> : null}{match.contentHash ? <small>Source content hash: {match.contentHash}</small> : null}</span>)}</span> : null}
+                  <time dateTime={caseStudy.dateIssued}>{formatDate(caseStudy.dateIssued)}</time>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="board-pack-dashboard__card">
           <div className="board-pack-dashboard__card-heading">
             <Users size={19} />
@@ -312,7 +356,6 @@ export function BoardPackDashboard({
             ))}
           </div>
         </section>
-
         <section className="board-pack-dashboard__card">
           <div className="board-pack-dashboard__card-heading">
             <Landmark size={19} />
@@ -340,19 +383,28 @@ export function BoardPackDashboard({
             ))}
           </div>
         </section>
-
         <section className="board-pack-dashboard__card">
           <div className="board-pack-dashboard__card-heading">
             <TrendingUp size={19} />
-            <h2>Why this matters now</h2>
+            <h2>Selected enforcement comparators</h2>
           </div>
-          <ul className="board-pack-dashboard__plain-list">
-            {pack.whyNowBullets.slice(0, 4).map((bullet) => (
-              <li key={bullet}>{bullet}</li>
+          <div className="board-pack-dashboard__signals">
+            {pack.notableCases.slice(0, 5).map((caseStudy) => (
+              <div key={caseStudy.id}>
+                <i />
+                <span>
+                  <strong>
+                    {caseStudy.regulator}: {caseStudy.firm}
+                  </strong>
+                  <small>{caseStudy.breachType ?? caseStudy.reason}</small>
+                </span>
+                <time dateTime={caseStudy.dateIssued}>
+                  {formatDate(caseStudy.dateIssued)}
+                </time>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
-
         <section className="board-pack-dashboard__card">
           <div className="board-pack-dashboard__card-heading">
             <AlertCircle size={19} />
@@ -374,7 +426,35 @@ export function BoardPackDashboard({
             ))}
           </div>
         </section>
+        <section className="board-pack-dashboard__card">
+          <div className="board-pack-dashboard__card-heading">
+            <FileSearch size={19} />
+            <h2>Key evidence</h2>
+          </div>
+          <ul className="board-pack-dashboard__evidence">
+            <li>
+              <strong>{pack.relevantActionCount}</strong>
+              <span>matched enforcement actions analysed</span>
+            </li>
+            <li>
+              <strong>{pack.recentActionCount}</strong>
+              <span>actions in the recent analysis window</span>
+            </li>
+            <li>
+              <strong>{pack.activeRegulatorCount}</strong>
+              <span>regulators represented in scope</span>
+            </li>
+            <li>
+              <strong>{pack.notableCases.length}</strong>
+              <span>priority cases selected for board challenge</span>
+            </li>
+          </ul>
+        </section>
+        </div>
+      </div>
 
+      <div {...panelProps("actions")}>
+        <div className="board-pack-dashboard__grid">
         <section className="board-pack-dashboard__card">
           <div className="board-pack-dashboard__card-heading">
             <ClipboardCheck size={19} />
@@ -418,7 +498,6 @@ export function BoardPackDashboard({
             })}
           </div>
         </section>
-
         <section className="board-pack-dashboard__card">
           <div className="board-pack-dashboard__card-heading">
             <ListChecks size={19} />
@@ -434,7 +513,6 @@ export function BoardPackDashboard({
             ))}
           </ol>
         </section>
-
         <section className="board-pack-dashboard__card board-pack-dashboard__card--questions">
           <div className="board-pack-dashboard__card-heading">
             <CircleHelp size={19} />
@@ -446,7 +524,6 @@ export function BoardPackDashboard({
             ))}
           </ul>
         </section>
-
         <section className="board-pack-dashboard__card board-pack-dashboard__card--responses">
           <div className="board-pack-dashboard__card-heading">
             <ShieldCheck size={19} />
@@ -461,65 +538,35 @@ export function BoardPackDashboard({
             ))}
           </ul>
         </section>
+        </div>
+      </div>
 
-        <section className="board-pack-dashboard__card">
-          <div className="board-pack-dashboard__card-heading">
-            <TrendingUp size={19} />
-            <h2>Selected enforcement comparators</h2>
-          </div>
-          <div className="board-pack-dashboard__signals">
-            {pack.notableCases.slice(0, 5).map((caseStudy) => (
-              <div key={caseStudy.id}>
-                <i />
-                <span>
-                  <strong>
-                    {caseStudy.regulator}: {caseStudy.firm}
-                  </strong>
-                  <small>{caseStudy.breachType ?? caseStudy.reason}</small>
-                </span>
-                <time dateTime={caseStudy.dateIssued}>
-                  {formatDate(caseStudy.dateIssued)}
-                </time>
-              </div>
-            ))}
-          </div>
-        </section>
+      {record ? <div {...panelProps("record")}>{record}</div> : null}
 
-        <section className="board-pack-dashboard__card">
-          <div className="board-pack-dashboard__card-heading">
-            <FileSearch size={19} />
-            <h2>Key evidence</h2>
-          </div>
-          <ul className="board-pack-dashboard__evidence">
-            <li>
-              <strong>{pack.relevantActionCount}</strong>
-              <span>matched enforcement actions analysed</span>
-            </li>
-            <li>
-              <strong>{pack.recentActionCount}</strong>
-              <span>actions in the recent analysis window</span>
-            </li>
-            <li>
-              <strong>{pack.activeRegulatorCount}</strong>
-              <span>regulators represented in scope</span>
-            </li>
-            <li>
-              <strong>{pack.notableCases.length}</strong>
-              <span>priority cases selected for board challenge</span>
-            </li>
-          </ul>
-        </section>
+      <div {...panelProps("sources")}>
+      <section className="board-pack-dashboard__card" aria-labelledby="board-pack-country-evidence">
+        <div className="board-pack-dashboard__card-heading">
+          <FileSearch size={18} aria-hidden="true" />
+          <h2 id="board-pack-country-evidence">Country-risk source evidence</h2>
+        </div>
+        <p>{BOARD_PACK_COUNTRY_EVIDENCE_SCOPE}</p>
+        <div className="board-pack-dashboard__grid">
+          {getBoardPackCountryEvidence().map((entry) => (
+            <article key={entry.id} className="board-pack-dashboard__card">
+              <h3>{entry.title}</h3>
+              <p><strong>{entry.statusLabel}</strong></p>
+              <p>{entry.dates}</p>
+              {entry.check && <p>{entry.check}</p>}
+              <p>{entry.limitation}</p>
+              <ul>{entry.sources.map(({ label, url }) => (
+                <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>
+              ))}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
 
-        {analystNote.trim() && (
-          <section className="board-pack-dashboard__card board-pack-dashboard__card--wide board-pack-dashboard__advisory">
-            <div className="board-pack-dashboard__card-heading">
-              <FileSearch size={19} />
-              <h2>MEMA advisory note</h2>
-            </div>
-            <p>{analystNote}</p>
-          </section>
-        )}
-
+        <div className="board-pack-dashboard__grid">
         <section className="board-pack-dashboard__card board-pack-dashboard__card--wide board-pack-dashboard__appendix">
           <div className="board-pack-dashboard__card-heading">
             <ListChecks size={19} />
@@ -556,6 +603,7 @@ export function BoardPackDashboard({
             </details>
           </div>
         </section>
+        </div>
       </div>
 
       <div className="board-pack-dashboard__footer">
