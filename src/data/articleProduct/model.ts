@@ -222,7 +222,7 @@ function casesFor(article: AnyArticle, template: ArticleTemplate): CaseTable | n
   const cited = citedCases(article);
   if (cited.length) return table("The cases behind this article", cited, "These are the official records the article was written from. Amounts are shown only where the regulator's notice confirms them.");
   const code = guideCode(article.slug);
-  if (template === "guide" && code) return table(`The largest ${code} penalties on our record`, evidence.regulators[code]);
+  if (template === "guide" && code) return table(`The largest ${code} penalties on our record`, evidence.regulators[code], `${FROM_RECORD} Cases where we hold no confirmed amount are left out, so a larger penalty may be missing.`);
   const month = coveredMonth(article.slug);
   if (month && article.slug.startsWith("fca-fines")) return table(`FCA cases in ${monthLabel(month)}`, evidence.months[month]?.fca, `${FROM_RECORD} The list includes court outcomes and cancellations as well as fines.`);
   const own = CASES_BY_SLUG[article.slug];
@@ -325,6 +325,11 @@ const yearlySections = (article: YearlyArticleMeta): TextSection[] => [
   { part: "why", heading: "What followed", text: article.lookingAhead },
 ];
 
+/** Known faults in a regulator's record that a reader needs beside its counts. Remove a note once the record is fixed. */
+const COUNT_NOTES: Record<string, string> = {
+  "occ-fines-enforcement-guide": "Our OCC record holds many orders twice. The true number of actions is lower than the count shown here.",
+};
+
 export function buildArticleModel(article: AnyArticle) {
   const { slug } = article;
   const template = templateFor(article);
@@ -358,6 +363,7 @@ export function buildArticleModel(article: AnyArticle) {
     faqText: part("faq"), sourceText: part("sources"),
     visual, visualReading: readVisual(visual), visualWords: describeVisual(visual),
     recordDate: analysisSeries.updated,
+    countNote: COUNT_NOTES[slug] ?? null,
     charts: yearly ? yearCharts(article.year) : month && monthData ? monthCharts(month, monthData, slug.startsWith("fca-") ? "FCA" : null) : [],
     metrics: article.structuredArticle?.metrics.filter((metric) => !/currency/i.test(metric.label)).map((metric) => ({ label: metric.label, value: metric.value, note: metric.note ?? "" })) ?? (year ? [
       { label: "Total fines", value: formatValue(year.totalAmount, "pounds"), note: "" },

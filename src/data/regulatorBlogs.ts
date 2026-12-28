@@ -2728,6 +2728,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           `The Office of Foreign Assets Control (OFAC) enforces US economic sanctions. It publishes an annual table of civil penalties, settlements and findings of violation. RegActions tracks ${recordOf(REGULATOR_COVERAGE.OFAC).actions} actions for ${recordOf(REGULATOR_COVERAGE.OFAC).years}, so this is a small record.`,
         executiveSummary: [
           "**What OFAC does:** it administers and enforces US economic sanctions.",
+          "**The largest case on our record:** Adani Enterprises agreed on 18 May 2026 to pay $275,000,000 over apparent violations of US sanctions on Iran.",
           "**What is published:** civil penalties, settlements and findings of violation in an official annual table.",
           "**How to use it:** treat each case as an example to test sanctions controls against, not as evidence of a trend.",
         ],
@@ -2740,6 +2741,19 @@ function getRegulatorProfile(code: string): RegulatorProfile {
               "Check who owns US sanctions exposure across the business.",
               "Read each published outcome for the control gap behind it.",
               "Ask whether your screening would have caught the conduct described.",
+            ],
+          },
+          {
+            heading: "What the Adani Enterprises settlement shows",
+            intro:
+              "From November 2023 to June 2025 Adani Enterprises bought gas from a Dubai-based trader. The papers said it came from Oman and Iraq. OFAC said warning signs should have told the firm it came from Iran.",
+            bullets: [
+              "The firm checked vessels, operators and sellers against the US sanctions list and found no matches.",
+              "Its purchases caused US financial institutions to process 32 dollar payments worth about $192 million.",
+              "OFAC found the apparent violations egregious and not voluntarily disclosed. It also gave credit for cooperation and for the fixes made afterwards.",
+            ],
+            paragraphs: [
+              "Checking names against a list was not enough. [Read the OFAC enforcement release](https://ofac.treasury.gov/system/files/2026-05/20260518_ael.pdf).",
             ],
           },
         ],
@@ -2758,6 +2772,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
         boardQuestions: [
           "Where is the firm exposed to US sanctions?",
           "Has sanctions screening been tested against recent OFAC cases?",
+          "What do we check beyond names, such as where goods really came from?",
           "Who reviews new OFAC outcomes and records the decision?",
         ],
         takeaways: [

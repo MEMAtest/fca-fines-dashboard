@@ -18,6 +18,8 @@ import { refreshViewsStandalone } from "../scraper/lib/refreshViews.js";
 import { planSharedAmountRules, type RuleRow } from "./sharedAmountRules.js";
 
 const apply = process.argv.includes("--apply");
+/** Leaves the OCC and OSC shared-amount rules for their own run, so a listed correction can go in alone. */
+const listedOnly = process.argv.includes("--listed-only");
 const here = dirname(fileURLToPath(import.meta.url));
 const splitData = JSON.parse(readFileSync(join(here, "data", "amfRespondentSplits.json"), "utf8")) as {
   splits: Array<{ originalId: string; expectedAmount: number; decisionDate: string; noticeUrl: string; parts: Array<{ firm: string; category: string; amount: number }> }>;
@@ -246,7 +248,7 @@ async function main() {
         AND NOT EXISTS (SELECT 1 FROM public.regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)
         AND NOT EXISTS (SELECT 1 FROM public.regulatory_case_amount_reviews r WHERE r.source_row_id = e.id::text)`)) as unknown as RuleRow[];
     const listed = new Set([...data.corrections.map((c) => c.id), ...data.suppressions.map((x) => x.sourceRowId)]);
-    const plan = planSharedAmountRules(ruleRows.filter((row) => !listed.has(row.id)));
+    const plan = planSharedAmountRules(listedOnly ? [] : ruleRows.filter((row) => !listed.has(row.id)));
     console.log(JSON.stringify({ sharedAmountRules: { updates: plan.updates.length, suppressions: plan.suppressions.length } }));
     for (const u of plan.updates) {
       console.log(JSON.stringify({ rule: u.id, regulator: u.regulator, firm: u.firm, before: u.from, after: u.to }));

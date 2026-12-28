@@ -229,6 +229,7 @@ export function ArticleDocument({ model, actions, after }: { model: ArticleModel
             <p className="ap-exhibit__lead">{model.visualReading}</p>
             {visual.partial && <p>The last month shown is still running, so its count will rise.</p>}
             <p>Counted from our enforcement record on {formatDay(model.recordDate)}. Figures in the text were counted when it was written, so they can differ. Early periods can look smaller where we hold less of the record.</p>
+            {model.countNote && <p>{model.countNote}</p>}
           </Exhibit>
         )}
         {model.charts.map((chart) => <BarExhibit key={chart.title} chart={chart} />)}

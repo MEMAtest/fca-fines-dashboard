@@ -12,6 +12,11 @@ on:
         required: false
         type: boolean
         default: false
+      listed_only:
+        description: "Only the entries in the JSON file, not the OCC and OSC shared-amount rules"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   repair:
@@ -32,9 +37,9 @@ jobs:
           REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
           REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
           APPLY: ${{ inputs.apply }}
+          LISTED_ONLY: ${{ inputs.listed_only }}
         run: |
-          if [ "$APPLY" = "true" ]; then
-            npx tsx scripts/corrections/applyVerifiedAmountCorrections.ts --apply
-          else
-            npx tsx scripts/corrections/applyVerifiedAmountCorrections.ts
-          fi
+          args=()
+          if [ "$APPLY" = "true" ]; then args+=(--apply); fi
+          if [ "$LISTED_ONLY" = "true" ]; then args+=(--listed-only); fi
+          npx tsx scripts/corrections/applyVerifiedAmountCorrections.ts "${args[@]}"
