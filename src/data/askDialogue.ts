@@ -44,3 +44,7 @@ export function focusFor(text: string): string | undefined {
   if (is(/^(?:what drove|explain|summari[sz]e|what does (?:this|that) mean|what stands out|what changed|show analysis|break (?:it|this|that) down|tell me more|what about the themes|what happened)\b/i)) return "ask-analysis";
   if (is(/^(?:who owns (?:it|them)|show (?:me )?(?:the )?(?:ownership|group structure|relationships))$/i)) return "ask-ownership";
 }
+
+/** "Why?" on its own is about something already named. With nothing named, it is not a question about every record. */
+export const pointsBack = (text: string) =>
+  /^(?:(?:ok|and|so|but) )?(?:why|when|how come|what for|who else|how much|by who|by whom|is that a lot|(?:why|when|how much) (?:was|were|is|did) (?:that|it|they|this))$/i.test(text.trim().replace(/[?.!\s]+$/, ""));

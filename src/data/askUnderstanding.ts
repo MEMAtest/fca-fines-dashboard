@@ -1,5 +1,5 @@
 import { COMMON_WORDS } from "./askCommonWords.js";
-import { describe, focusFor } from "./askDialogue.js";
+import { describe, focusFor, pointsBack } from "./askDialogue.js";
 import { parseAsk, type Plan } from "./ask.js";
 import { CUT, readAmounts, readDates, spokenYears } from "./askFigures.js";
 import { ASK_REGULATOR_CODES } from "./askRegulators.js";
@@ -162,6 +162,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const scrapped = /^(?:ok |no |actually )*(?:forget|scrap|ignore|never ?mind|drop) (?:that|it|this|all that|all of that)\b[ ,.]*/i;
   const turnsTo = /^(?:(?:ok|okay|now|right|so|and)[ ,]+)*(?:tell me about|let'?s talk about|moving on to|different question)\b(?! (?:it|that|this|them|those|these|the)\b)/i;
   const alone = !old || !!prior.error || [restart, scrapped, turnsTo].some((pattern) => pattern.test(raw));
+  if (alone && pointsBack(raw)) return { error: "Which firm or regulator do you mean? Type its name." };
   // "Show us" is a person speaking, not a country.
   const question = (raw.replace(restart, "").replace(scrapped, "") || raw).replace(/\b(show|tell|give|get|find|let|help|send) us\b/gi, "$1 me")
     // "Who did the FCA nab" is not about National Australia Bank.
@@ -326,7 +327,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   }) });
 
   // Asked for by its country, it is the American one.
-  if (/(?:\b(?:the|a|an|that) (?:us|u\.s\.|american) (?:bank )?(?:called |named )?|\b(?:us|american) bank (?:called |named )?|\bamerican )bank of england\b|\bbank of england\b.*\b(?:in the us|in america|arkansas)\b/.test(lower) && names.resolve("Bank of England").kind === "match") {
+  if (/(?:\b(?:the|a|an|that) (?:us|u\.s\.|american) (?:bank )?(?:called |named )?|\b(?:us|american) bank (?:called |named )?|\b(?:american|us|u\.s\.) )bank of england\b|\bbank of england\b.*\b(?:fdic|occ|frb|federal reserve)\b|\bbank of england\b.*\b(?:in the us|in america|arkansas)\b/.test(lower) && names.resolve("Bank of England").kind === "match") {
     const outcome = kindAsked(lower);
     return { next: new URLSearchParams({ ask: "1", q: `"Bank of England" ${outcome || /\b(?:actions?|records?)\b/.test(lower) || !/\bfine[ds]?\b/.test(lower) ? "actions" : "fines"}`, ...(isOutcome(outcome) ? { kind: outcome } : {}) }).toString() };
   }

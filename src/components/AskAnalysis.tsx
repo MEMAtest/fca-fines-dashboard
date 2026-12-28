@@ -1,6 +1,7 @@
 import { Building2, CalendarDays, Coins, FileQuestion, Landmark, Layers, type LucideIcon } from "lucide-react";
 import type { Answer, Bucket, Plan } from "../data/ask.js";
 import { count, keyInsights, lessons, money, type Behind, type InsightKind } from "../data/askInsights.js";
+import { BANK_OF_ENGLAND } from "../data/askRegulators.js";
 import { saysWhy, themeWords } from "../data/askReason.js";
 import { relationship } from "../data/askRelationships.js";
 import { IconTile } from "./premium/Layout.js";
@@ -110,7 +111,7 @@ export function Lessons({ a, open }: { a: Answer; open: (pick: Behind) => void }
 /** The few findings that matter, each with the records that show it. */
 export function KeyInsights({ a, p, year, open }: { a: Answer; p: Plan; year: string; open: (pick: Behind) => void }) {
   const found = keyInsights(a, p, year);
-  const missing = p.codes.filter((code) => !a.regulators.some((row) => row.label === code));
+  const missing = p.codes.filter((code) => !a.regulators.some((row) => row.label === (code === "PRA" ? BANK_OF_ENGLAND : code)));
   if (!found.length && !missing.length) return null;
   return (
     <section id="ask-analysis" className="ask-insights" tabIndex={-1} aria-labelledby="ask-insights-title">
