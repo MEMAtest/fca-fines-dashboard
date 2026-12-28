@@ -63,6 +63,14 @@ describe("customer check API", () => {
     expect(calls).toEqual([]);
   });
 
+  it("explains broken JSON the way the live server reports it, by throwing when the body is read", async () => {
+    const state = { code: 0, body: undefined as any };
+    const req = { method: "POST", query: {}, headers: { "content-type": "application/json" }, get body() { throw new Error("Invalid JSON"); } } as unknown as VercelRequest;
+    const res = { setHeader() { return this; }, status(code: number) { state.code = code; return this; }, json(body: unknown) { state.body = body; return this; } } as unknown as VercelResponse;
+    await handler(req, res);
+    expect(state).toEqual({ code: 400, body: { error: "The request is not valid JSON." } });
+  });
+
   it("returns a PDF record", async () => {
     const response = await send({ query: { format: "pdf" } });
     expect(response.headers.get("Content-Type")).toBe("application/pdf");
