@@ -257,7 +257,7 @@ test("390px tables on firm, year and breach pages fit the phone", async ({ brows
   // These tables fill from live data, so a local build cannot show the fault.
   for (const route of ["/firms", "/firms/monzo-bank-limited", "/years/2024", "/breaches/principles"]) {
     await mobilePage.goto(route, { waitUntil: "domcontentloaded" });
-    await expect(mobilePage.locator(".hub-table tbody tr").first(), route).toBeVisible({ timeout: 30_000 });
+    await expect(mobilePage.locator(".hub-table tbody tr, .firms-table tbody tr").first(), route).toBeVisible({ timeout: 30_000 });
     await expect.poll(
       () => mobilePage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
       { message: `${route} is wider than a phone` },

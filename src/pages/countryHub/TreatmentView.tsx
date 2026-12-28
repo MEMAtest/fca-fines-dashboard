@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ArrowRight, Bookmark, BookOpen, Check as Tick, ChevronRight, ClipboardCopy, Info, Layers, Scale, Settings2, TriangleAlert, Zap } from "lucide-react";
 import { RiskDial } from "../../components/risk/RiskDial.js";
 import { bandRiskLabel } from "../../components/risk/riskBands.js";
-import { isEuHighRiskListed } from "../../data/euHighRiskList.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import type { OpenDetail } from "./details.js";
@@ -29,23 +28,23 @@ function Flow({ activity, answers, country }: { activity: ActivityId; answers: A
 }
 
 export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: string | null; go: Go; open: OpenDetail; list: Checklist }) {
-  const { country, decision, publishedScore, publishedBand, sanctionsStatement, attribution, statusHeading, publicExplanation } = m;
+  const { country, decision, publishedScore, publishedBand, sanctionsStatement, attribution, statusHeading, publicExplanation, lists, euHighRisk } = m;
   const activity = activityById(view);
   const row = decision.businessImpact.find((item) => item.activity === activity.source);
   const work = list.workFor(activity.id);
   const answers = withDefaults(activity, work.answers);
-  const checks = checksFor(activity.id, answers, country.name);
+  const checks = checksFor(activity.id, answers, m.position);
   const [place, setPlace] = useState("");
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
   const note = firmPlaceNote(place, {
-    country: country.name, complete: m.view.sanctionsCoverageComplete, imposers: attribution.sanctions.imposers, euHighRisk: isEuHighRiskListed(country.iso2),
+    country: country.name, complete: m.view.sanctionsCoverageComplete, imposers: attribution.sanctions.imposers, euHighRisk,
   });
-  const done = checks.filter((item) => work.done.includes(item.id)).length;
+  const done = checks.filter((item) => work.done.includes(item.key)).length;
   const answer = (id: string, value: string) => list.update(activity.id, (current) => ({ answers: { ...current.answers, [id]: value } }));
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(checklistText({
-        country: country.name, activity: activity.title, level: row?.level ?? "Not set", date: formatDate(new Date().toISOString().slice(0, 10)), checks, work,
+        country: country.name, activity, sanctions: sanctionsStatement.headline, level: row?.level ?? "Not set", date: formatDate(new Date().toISOString().slice(0, 10)), checks, work,
         rating: publishedScore === null || !publishedBand ? "No score published" : `${publishedScore.toFixed(1)} out of 10, ${bandRiskLabel(publishedBand).toLowerCase()}`,
       }));
       setCopied("yes");
@@ -64,7 +63,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
         </div>
         <RiskDial score={publishedScore} band={publishedBand} missing={unscoredStatusLabel(country.iso2)} />
         <dl className="cv-facts">
-          <Fact icon={Layers} label="FATF" tone={m.view.fatf ? "alert" : undefined}>{statusHeading}</Fact>
+          <Fact icon={Layers} label="FATF and EU lists" tone={lists.length ? "alert" : undefined}>{lists.join(", ") || statusHeading}</Fact>
           <Fact icon={Scale} label="Sanctions" tone={sanctionsStatement.state === "none" ? undefined : "alert"}>
             {sanctionsStatement.state === "none" ? "No country sanctions" : sanctionsStatement.state === "incomplete" ? "Check not complete" : `${sanctionsStatement.state.charAt(0).toUpperCase()}${sanctionsStatement.state.slice(1)}`}
           </Fact>
@@ -92,15 +91,15 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
           <Flow activity={activity.id} answers={answers} country={country.name} />
           <ul className="cv-checks" aria-label={`Checks for ${activity.title.toLowerCase()}`}>
             {checks.map((item) => {
-              const ticked = work.points[item.id]?.length ?? 0;
-              const complete = work.done.includes(item.id);
+              const ticked = work.points[item.key]?.length ?? 0;
+              const complete = work.done.includes(item.key);
               return (
                 <li key={item.id} className={complete ? "is-done" : undefined}>
                   <input type="checkbox" checked={complete} aria-label={`${item.title}: done`}
-                    onChange={() => list.update(activity.id, (current) => ({ done: complete ? current.done.filter((id) => id !== item.id) : [...current.done, item.id] }))} />
+                    onChange={() => list.update(activity.id, (current) => ({ done: complete ? current.done.filter((key) => key !== item.key) : [...current.done, item.key] }))} />
                   <button type="button" onClick={() => open({ kind: "check", activity: activity.id, id: item.id })}>
                     <strong>{item.title}</strong>
-                    <small>{ticked ? `${ticked} of ${item.consider.length} points covered` : item.summary}{work.notes[item.id] ? " · note added" : ""}</small>
+                    <small>{ticked ? `${ticked} of ${item.consider.length} points covered` : item.summary}{work.notes[item.key] ? " · note added" : ""}</small>
                     <ChevronRight size={18} aria-hidden="true" />
                   </button>
                 </li>

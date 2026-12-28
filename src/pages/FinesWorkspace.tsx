@@ -181,7 +181,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   // Searching hits the server so firms older than the latest 500 rows are found; the client filter below only refines.
   const debouncedQuery = useDebounce(query, 300);
   const queryPending = query.trim() !== (debouncedQuery ?? "").trim();
-  const pageSize = 100;
+  const pageSize = view === "actions" ? 25 : 100;
   const { fines, loading, error, total: serverRecordTotal = 0 } = useUnifiedData({
     regulator, country, year: yearParam, currency: "GBP", q: debouncedQuery,
     sortBy: view !== "actions" ? "date_issued" : ordering === "name" ? "firm_individual" : ordering === "largest" ? "amount_gbp" : "date_issued",
@@ -627,7 +627,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
               <label className="workspace-sort">Sort by <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
                 <option value="newest">Newest first</option><option value="oldest">Oldest first</option>{!countOnly && <option value="largest">Largest fine first</option>}<option value="name">Entity A–Z</option>
               </select></label>
-              <EnforcementTable records={filtered} limit={100} themeFilter={theme} themeCounts={themeCounts} onCompare={handleThemeClick} />
+              <EnforcementTable records={filtered} limit={pageSize} themeFilter={theme} themeCounts={themeCounts} onCompare={handleThemeClick} />
               <nav className="workspace-pagination" aria-label="Enforcement result pages">
                 <button type="button" className="workspace-button" disabled={page === 0 || loading} onClick={() => setPage((current) => Math.max(0, current - 1))}>Previous</button>
                 <span>Page {displayedPage + 1} of {pageCount}</span>

@@ -49,6 +49,7 @@ import {
   BOARD_PACK_LOCAL_DRAFT_V1,
   migrateBoardPackLocalDraftV1,
   readBoardPackRemoteOwner,
+  storeLocal,
   writeBoardPackRemoteOwner,
   type BoardPackRemoteOwnerV1,
 } from "../utils/boardPackDraftStorage.js";
@@ -238,7 +239,7 @@ export function BoardIntelligence() {
   };
 
   useEffect(() => {
-    window.localStorage.setItem(
+    storeLocal(
       BOARD_PACK_LOCAL_DRAFT_V1,
       JSON.stringify(buildDraftPayload()),
     );
@@ -252,7 +253,7 @@ export function BoardIntelligence() {
     setStatus(null);
     try {
       const payload = buildDraftPayload();
-      window.localStorage.setItem(BOARD_PACK_LOCAL_DRAFT_V1, JSON.stringify(payload));
+      storeLocal(BOARD_PACK_LOCAL_DRAFT_V1, JSON.stringify(payload));
       const response = remoteOwner
         ? await fetch(`/api/board-pack/packs/${remoteOwner.packId}`, {
             method: "PATCH",

@@ -19,6 +19,16 @@ export interface BoardPackRemoteOwnerV1 {
   latestShare?: { shareId: string; shareToken: string };
 }
 
+/** A private window or a strict browser can refuse storage. The page must still work, without remembering. */
+export function storeLocal(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // Nothing is saved on this device.
+  }
+}
+
 function parseLocal<T>(key: string, fallback: T): T {
   try {
     const value = window.localStorage.getItem(key);
@@ -50,7 +60,7 @@ export function migrateBoardPackLocalDraftV1(): BoardPackDraftPayloadV1 {
     assuranceMode: Object.keys(controlStatuses).length > 0,
     controlStatuses,
   };
-  window.localStorage.setItem(BOARD_PACK_LOCAL_DRAFT_V1, JSON.stringify(migrated));
+  storeLocal(BOARD_PACK_LOCAL_DRAFT_V1, JSON.stringify(migrated));
   // Deliberately preserve all three legacy keys for rollback. Migration is
   // local-only and never triggers a network request.
   return migrated;
@@ -61,6 +71,5 @@ export function readBoardPackRemoteOwner(): BoardPackRemoteOwnerV1 | null {
 }
 
 export function writeBoardPackRemoteOwner(value: BoardPackRemoteOwnerV1 | null) {
-  if (value) window.localStorage.setItem(BOARD_PACK_REMOTE_OWNER_V1, JSON.stringify(value));
-  else window.localStorage.removeItem(BOARD_PACK_REMOTE_OWNER_V1);
+  storeLocal(BOARD_PACK_REMOTE_OWNER_V1, value ? JSON.stringify(value) : null);
 }

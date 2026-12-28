@@ -685,7 +685,9 @@
 .workspace-table__chevron--open { transform: rotate(90deg); }
 .workspace-table__row { cursor: pointer; }
 .workspace-table__row--open { background: #f8fafc; }
-.workspace-table__date { white-space: nowrap; color: #64748b; }
+.workspace-table__date { white-space: nowrap; color: var(--ra-text-secondary); }
+.workspace-table__open { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.workspace-table__open:focus-visible { outline: 3px solid var(--ra-accent); outline-offset: 2px; }
 .workspace-table__detail-row td { background: #f8fafc; }
 
 .workspace-detail { display: grid; gap: 0.6rem; padding: 0.4rem 0.2rem 0.8rem 1.6rem; }

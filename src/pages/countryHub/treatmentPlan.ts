@@ -1,15 +1,32 @@
 /**
  * The working checklist behind each activity on the Treatment tab.
  *
- * The checks are general good practice and are the same everywhere; what changes
- * with the country is the level, the reason for it and the sanctions position,
- * which all come from countryDecision.ts. Answers change which checks appear.
+ * Most checks are general good practice. The sanctions step, the enhanced checks
+ * and the ownership points follow the country, from the record behind the rest of
+ * the page. Answers change which checks appear.
  */
+import type { SanctionsStatement } from "../../data/countrySanctionsStatement.js";
+
+/** What the country's own record adds to a checklist. */
+export interface Position {
+  country: string;
+  sanctions: SanctionsStatement["state"];
+  /** Who imposes what, in one sentence. */
+  sanctionsLine: string;
+  /** How far enhanced checks reach, and why. */
+  enhanced: "every" | "triggers" | "standard";
+  enhancedReason: string;
+  /** Whether company owners can be looked up. */
+  register: "public" | "firms" | "closed" | "none";
+}
+
 export type ActivityId = "onboarding" | "payments" | "trade" | "corporate" | "monitoring";
 export type Art = "onboarding" | "payments" | "trade" | "corporate" | "monitoring" | "certificate" | "owners" | "purpose" | "globe" | "signpost" | "magnifier" | "blocks" | "firm" | "lighthouse" | "review" | "checklist";
 
 export interface Check {
   id: string;
+  /** Ties saved work to exactly these words, so a tick can never move to a different check. */
+  key: string;
   title: string;
   summary: string;
   consider: string[];
@@ -100,8 +117,72 @@ export function withDefaults(activity: Activity, answers: Answers = {}): Answers
   }));
 }
 
+function fingerprint(text: string): string {
+  let hash = 5381;
+  for (let at = 0; at < text.length; at += 1) hash = ((hash * 33) ^ text.charCodeAt(at)) >>> 0;
+  return hash.toString(36);
+}
 const check = (id: string, title: string, art: Art, summary: string, consider: string[], evidence: string[], caution: string): Check =>
-  ({ id, title, art, summary, consider, evidence, caution });
+  ({ id, key: `${id}:${fingerprint([title, ...consider].join("|"))}`, title, art, summary, consider, evidence, caution });
+
+const SUBJECT: Record<ActivityId, string> = {
+  onboarding: "this relationship", payments: "this payment", trade: "these goods and services", corporate: "what the company does", monitoring: "what the customer does now",
+};
+const PARTIES: Record<ActivityId, string> = {
+  onboarding: "the company, its directors and its owners", payments: "the sender, the recipient, their owners and every bank",
+  trade: "the buyer, seller, agents, final user, banks and vessels", corporate: "the group, its directors and its owners", monitoring: "the customer, its owners and anyone linked to it",
+};
+
+/** Nobody should reach the end of a checklist without a sanctions step, least of all for a country under sanctions. */
+function sanctionsCheck(id: ActivityId, answers: Answers, at: Position): Check {
+  const subject = SUBJECT[id];
+  const parties = id !== "onboarding" || answers.customer === "company" ? PARTIES[id]
+    : answers.customer === "trust" ? "the trustees, beneficiaries and anyone in control" : "the person and anyone acting for them";
+  const line = at.sanctionsLine;
+  switch (at.sanctions) {
+    case "comprehensive":
+      return check("sanctions", "Confirm it is allowed before anything else", "certificate", line,
+        ["List every sanctions regime that applies: your firm, its people, its banks and the currency", `Confirm that a licence or exemption covers ${subject}, and get legal advice`, `Screen ${parties}, and stop if there is a possible match`],
+        ["Licence or exemption", "Legal advice", "Screening result"], "Do not go ahead until someone with the authority has confirmed it is allowed.");
+    case "sectoral":
+      return check("sanctions", "Check the sanctions restrictions", "certificate", line,
+        [`Check whether any measure covers ${subject}`, "Confirm whether a licence or exemption is needed", `Screen ${parties}`],
+        ["Official sanctions guidance", "Licence check", "Screening result"], "Stop and get advice if a restriction might apply.");
+    case "incomplete":
+      return check("sanctions", "Check the sanctions position yourself", "certificate", line,
+        ["Read the official lists that apply to your firm", `Check whether any measure covers ${subject}`, `Screen ${parties}`],
+        ["Official sanctions list", "Screening result"], "Do not read the gap in our record as a clear result.");
+    default:
+      return check("sanctions", "Screen against sanctions lists", "magnifier", at.sanctions === "none" ? "No country sanctions, but people and companies can still be listed." : line,
+        [`Screen ${parties}`, "Check whether a listed person owns or controls any of them", "Record the lists you used and the date"],
+        ["Screening result", "Ownership chart"], "Stop activity while a possible match is open.");
+  }
+}
+
+const ENHANCED: Record<ActivityId, string[]> = {
+  onboarding: ["Get senior approval before you go ahead", "Get evidence of where the money and wealth came from", "Set closer monitoring and an earlier review date"],
+  payments: ["Have someone senior review the payment before release", "Get evidence of where the money came from", "Look at linked payments, not only this one"],
+  trade: ["Get senior approval for the deal", "Confirm the goods and final user from an independent source", "Get evidence of who is paying and how"],
+  corporate: ["Get senior approval before you go ahead", "Get evidence of where the money and wealth came from", "Set closer monitoring and an earlier review date"],
+  monitoring: ["Confirm that senior approval still stands", "Review activity more often than for other customers", "Refresh the evidence of where the money comes from"],
+};
+
+function enhancedCheck(id: ActivityId, at: Position): Check[] {
+  if (at.enhanced === "standard") return [];
+  if (at.enhanced === "every") {
+    return [check("enhanced", "Apply enhanced checks", "review", at.enhancedReason, ENHANCED[id], ["Approval record", "Source of funds evidence"], "Do not go ahead on standard checks alone.")];
+  }
+  return [check("enhanced", "Decide if enhanced checks are needed", "review", at.enhancedReason,
+    ["Look for a trigger: state ownership, political exposure, hidden owners, sensitive goods", "If one applies, get source of funds evidence and senior approval", "Record what you decided and why"],
+    ["Risk assessment", "Approval record"], "Look further if you cannot rule a trigger out.")];
+}
+
+const REGISTER_POINT: Record<Position["register"], (country: string) => string> = {
+  public: (country) => `Compare the answer with the public ownership register in ${country}`,
+  firms: (country) => `Compare the answer with the ownership register in ${country}, which regulated firms can ask to see`,
+  closed: (country) => `Ask for a register extract, as the ownership register in ${country} is not public`,
+  none: (country) => `Confirm owners from two independent sources, as we have no full ownership register on record for ${country}`,
+};
 
 const FIRM_CHECKS: Record<string, Check> = {
   bank: check("firm-bank", "Check use by other parties", "firm", "Accounts that move money for someone else.",
@@ -126,9 +207,18 @@ const CONNECTION: Record<string, string> = {
   business: "List the trading partners and expected payments there", assets: "Confirm what is held there and how it was paid for",
 };
 
-/** The checks for one activity, given the answers. */
-export function checksFor(id: ActivityId, given: Answers, country: string): Check[] {
+/** The checks for one activity, given the answers and the country's own record. */
+export function checksFor(id: ActivityId, given: Answers, at: Position): Check[] {
   const answers = withDefaults(activityById(id), given);
+  const general = generalChecks(id, answers, at);
+  const sanctions = sanctionsCheck(id, answers, at);
+  // Where the country itself is restricted the question is permission, so it comes before everything else.
+  const place = at.sanctions === "none" || at.sanctions === "targeted" ? (id === "onboarding" ? 2 : 1) : 0;
+  return [...general.slice(0, place), sanctions, ...general.slice(place), ...enhancedCheck(id, at)];
+}
+
+function generalChecks(id: ActivityId, answers: Answers, at: Position): Check[] {
+  const { country } = at;
   if (id === "onboarding") {
     const purpose = check("purpose", "Document purpose and expected activity", "purpose", "What the relationship is for and what normal looks like.",
       ["Record why the customer wants the relationship", "Set out expected products, amounts and countries", "Decide what would prompt a review"],
@@ -138,8 +228,8 @@ export function checksFor(id: ActivityId, given: Answers, country: string): Chec
       ["Proof of address", "Tax residency details", "Customer explanation"], "Look further if the link is unclear or has no business reason.");
     const first = answers.customer === "individual" ? [
       check("identity", "Verify the person", "certificate", "Name, date of birth and address from reliable sources.",
-        ["Confirm identity from a reliable document or service", "Confirm where they live", "Screen for sanctions and political exposure"],
-        ["Passport or national ID", "Proof of address", "Screening result"], "Look further if documents cannot be independently confirmed."),
+        ["Confirm identity from a reliable document or service", "Confirm where they live", "Check for political exposure"],
+        ["Passport or national ID", "Proof of address", "Political exposure check"], "Look further if documents cannot be independently confirmed."),
       check("funds", "Understand the source of funds", "payments", "Where the money comes from.",
         ["Ask how the money was earned", "Compare it with their job and history", "Ask for evidence where the risk is higher"],
         ["Payslips or accounts", "Sale agreement", "Bank statements"], "Look further if wealth does not fit what you know about them."),
@@ -155,7 +245,7 @@ export function checksFor(id: ActivityId, given: Answers, country: string): Chec
         ["Confirm the name, number and status", "Confirm the registered and trading addresses", "Identify the directors and check their authority"],
         ["Company register extract", "Certificate of incorporation", "Director list"], "Look further if the company is new, dormant or hard to trace."),
       check("ownership", "Understand ownership and control", "owners", "The real people at the top of the structure.",
-        ["Identify the direct owners and controllers", "Trace indirect ownership to real people", "Record how control is used in practice"],
+        ["Identify the direct owners and controllers", "Trace indirect ownership to real people, and who has control in practice", REGISTER_POINT[at.register](country)],
         ["Ownership chart", "Company records", "Customer explanation"], "Look further if ownership or control is unclear."),
     ];
     return [...first, purpose, connection, ...(FIRM_CHECKS[answers.firm] ? [FIRM_CHECKS[answers.firm]] : [])];
@@ -170,8 +260,8 @@ export function checksFor(id: ActivityId, given: Answers, country: string): Chec
         ["Match the payment to an invoice, contract or stated need", "Check the amount makes sense", "Ask when the description is vague"],
         ["Invoice", "Contract", "Customer explanation"], "Look further if the reason is unclear or changes."),
       check("route", "Check the parties and the route", "signpost", "Everyone who touches the money, start to finish.",
-        [party[answers.party], "Screen the parties, owners and banks", answers.direction === "intermediary" ? "Understand why the payment passes through you" : "Ask about any bank or country you did not expect"],
-        ["Payment message", "Screening result", "Bank details"], "Look further if intermediaries appear without a reason."),
+        [party[answers.party], "List every bank and payment firm in the chain", answers.direction === "intermediary" ? "Understand why the payment passes through you" : "Ask about any bank or country you did not expect"],
+        ["Payment message", "Bank details"], "Look further if intermediaries appear without a reason."),
       check("consistency", "Compare with normal activity", "blocks", "Whether it fits what you know about the customer.",
         ["Compare the amount and frequency with past activity", "Check it fits the expected countries", "Look for payments split into smaller amounts"],
         ["Account history", "Customer profile"], "Look further if the payment is out of character."),
@@ -180,11 +270,11 @@ export function checksFor(id: ActivityId, given: Answers, country: string): Chec
   if (id === "trade") {
     return [
       check("goods", "Identify the goods and their use", "blocks", "What is moving, and what it is for.",
-        ["Get a clear product description and tariff code", "Check whether an export licence is needed", "Ask how the goods will be used"],
+        ["Get a clear product description and tariff code", "Check whether the goods need an export licence anywhere they pass through", "Ask how the goods will be used"],
         ["Commercial invoice", "Product specification", "Licence check"], "Look further if the goods could have a military use."),
       check("parties", answers.role === "import" ? "Check the supplier and origin" : "Check the buyer and final user", "owners", "Every party named in the deal.",
-        [answers.role === "import" ? "Confirm where the goods were made and by whom" : "Identify who will finally use the goods", "Screen buyers, sellers, agents and vessels", "Check the business deals in these goods"],
-        [answers.role === "import" ? "Certificate of origin" : "End-user statement", "Company records", "Screening result"], "Look further if the final user is not named."),
+        [answers.role === "import" ? "Confirm where the goods were made and by whom" : "Identify who will finally use the goods", "Identify every agent, carrier and vessel", "Check the business deals in these goods"],
+        [answers.role === "import" ? "Certificate of origin" : "End-user statement", "Company records"], "Look further if the final user is not named."),
       check("documents", "Match the documents", "review", "Invoice, packing list and transport papers should agree.",
         ["Compare quantity, weight and value across documents", "Compare the price with the market", "Check payment comes from the buyer"],
         ["Bill of lading", "Packing list", "Payment record"], "Look further if documents differ or are amended late."),

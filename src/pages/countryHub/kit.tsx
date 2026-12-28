@@ -85,8 +85,8 @@ export function RiskScale({ score, band, missing }: { score: number | null; band
 export function Fact({ icon: Icon, label, children, tone }: { icon: LucideIcon; label: string; children: ReactNode; tone?: "alert" }) {
   return (
     <div className={tone ? `cv-fact cv-fact--${tone}` : "cv-fact"}>
-      <Icon size={26} strokeWidth={1.6} aria-hidden="true" />
-      <div><dt>{label}</dt><dd>{children}</dd></div>
+      <dt><Icon size={26} strokeWidth={1.6} aria-hidden="true" />{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }
