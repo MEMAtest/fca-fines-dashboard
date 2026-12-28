@@ -39,6 +39,9 @@ export function Sitemap() {
                 <Link to="/regulators">Data Hub</Link>
               </li>
               <li>
+                <Link to="/customer-check">Customer check</Link>
+              </li>
+              <li>
                 <Link to="/board-pack">Board Pack</Link>
               </li>
               <li>

@@ -9,6 +9,7 @@
  * Except for the public SVG badge, examples send the RegActions key server-side.
  */
 import { REGULATOR_COUNT } from "../constants/site.js";
+import { CUSTOMER_CHECK_CURL } from "./customerCheckPage.js";
 
 export interface ApiField {
   name: string;
@@ -17,7 +18,7 @@ export interface ApiField {
 }
 
 export interface ApiEndpoint {
-  method: "GET";
+  method: "GET" | "POST";
   path: string;
   title: string;
   summary: string;
@@ -54,6 +55,25 @@ export const BADGE_EMBED_HTML = `<a href="https://regactions.com/countries" titl
 </a>`;
 
 export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
+  {
+    method: "POST",
+    path: "/api/customer-check",
+    title: "Customer check",
+    summary:
+      "Send the countries linked to one customer and get one explained result: the level, the link behind it, what to check and the official sources. The riskiest link sets the level, and nationality alone never does. Send countries only: names and other personal details are refused. Add ?format=pdf for a dated PDF record to keep on file. A request we refuse with a 400 does not count towards your allowance. Try it at https://regactions.com/customer-check.",
+    example: CUSTOMER_CHECK_CURL,
+    fields: [
+      { name: "level", type: "string | null", description: "low | moderate | high | very-high. Null when a country that sets the level has no score, or when only a nationality was sent." },
+      { name: "drivenBy[]", type: "object[]", description: "The link or links that set the level, each with type and country." },
+      { name: "legalRestrictions[]", type: "object[]", description: "Sanctions linked to a country, with restriction (broad-sanctions | partial-sanctions | named-targets | not-confirmed) and a one-sentence summary. These are separate from the level." },
+      { name: "humanReview", type: "string", description: "required | recommended | not-indicated. nextStep says the same in one sentence." },
+      { name: "reasons[]", type: "string[]", description: "Why the result came out this way, ready to show to your staff." },
+      { name: "checks[]", type: "string[]", description: "What to do next, most important first." },
+      { name: "links[]", type: "object[]", description: "Every link you sent, with its country, score, level, FATF status, EU high-risk list status and sanctions." },
+      { name: "sources[]", type: "object[]", description: "Official sources used, with the date we last checked each one." },
+      { name: "checkedAt, methodologyVersion, checkVersion", type: "string", description: "When the check ran, and the versions of the scores and rules it used. Keep them with your record." },
+    ],
+  },
   {
     method: "GET",
     path: "/api/country-risk/list",
