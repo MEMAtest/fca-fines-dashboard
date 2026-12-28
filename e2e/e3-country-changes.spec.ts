@@ -8,9 +8,13 @@ test.describe("Country risk changes surface (Wave E3)", () => {
     await page.goto("/countries/changes");
     await expect(page.locator("h1.cx-chg__title")).toHaveText(/What changed in country risk/i);
 
+    // The list opens on the latest changes; older ones are one click away.
+    await expect(page.locator(".cx-chg-row")).toHaveCount(15);
+    await page.getByRole("button", { name: /^Show all \d+ changes$/ }).click();
+
     // Real derived events, not placeholders.
     await expect(page.getByText("Iraq added to the FATF grey list")).toBeVisible();
-    await expect(page.getByText(/on the EU tax blacklist/i).first()).toBeVisible();
+    await expect(page.getByText(/EU tax blacklist updated/i).first()).toBeVisible();
 
     // Grouped, reverse-chronological date headings exist.
     const dateGroups = page.locator(".cx-chg__group");
@@ -24,6 +28,7 @@ test.describe("Country risk changes surface (Wave E3)", () => {
     const rows = page.locator(".cx-chg-row");
     // Wait for hydration to render the timeline before counting.
     await expect(rows.first()).toBeVisible();
+    await page.getByRole("button", { name: /^Show all \d+ changes$/ }).click();
     const totalRows = await rows.count();
     expect(totalRows).toBeGreaterThan(0);
 
@@ -40,6 +45,7 @@ test.describe("Country risk changes surface (Wave E3)", () => {
 
     // Reset to all.
     await page.getByRole("button", { name: /^All/ }).click();
+    await page.getByRole("button", { name: /^Show all \d+ changes$/ }).click();
     expect(await page.locator(".cx-chg-row").count()).toBe(totalRows);
   });
 

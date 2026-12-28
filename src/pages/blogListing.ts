@@ -17,7 +17,7 @@ export interface TopicPathway {
 
 export const blogArticles: BlogArticle[] = getPublicBlogArticles();
 export const yearlyArticlesMeta = getPublicYearlyArticles();
-export const ITEMS_PER_PAGE = 12;
+export const ITEMS_PER_PAGE = 9;
 export const ALL_VALUE = "all";
 
 /** Newest first. Monthly notes published on one day run from the latest month covered. */

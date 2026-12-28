@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { NextSteps, TopicPathways, YearlyReviews } from "../components/research/LibraryFooter.js";
 import { PageHead } from "../components/premium/Layout.js";
+import { SectionTabs } from "../components/SectionTabs.js";
 import { MovingNow } from "../components/research/MovingNow.js";
 import { LeadStory, StoryCard } from "../components/research/ResearchCards.js";
 import { monthLabel } from "../components/research/articleSeries.js";
@@ -25,8 +26,7 @@ import {
 import "../styles/journal.css";
 import "../styles/research.css";
 import "../styles/research-charts.css";
-
-const LATEST = 3;
+import "../styles/research-compact.css";
 
 const NEWEST = [...blogArticles].sort(byNewestArticle);
 
@@ -94,12 +94,11 @@ export function Blog() {
 
   const browsing = !filtered && sort === "latest";
   const [lead, ...rest] = browsing ? list : [];
-  const latest = rest.slice(0, LATEST);
-  const library = browsing ? rest.slice(LATEST) : list;
+  const library = browsing ? rest : list;
   const visible = library.slice(0, page * ITEMS_PER_PAGE);
   const totalPages = Math.max(1, Math.ceil(library.length / ITEMS_PER_PAGE));
   // One run of pictures down the page, so neighbours never match.
-  const art = artForList([...latest, ...visible].map((article) => article.slug));
+  const art = artForList(visible.map((article) => article.slug));
   const focused = list.filter((article) => kinds.get(article.id) === "focused").length;
 
   useSEO({
@@ -154,16 +153,6 @@ export function Blog() {
         )}
 
         {lead && <LeadStory article={lead} saved={saved} onToggle={toggleSaved} />}
-        {latest.length > 0 && (
-          <section className="rj-latest" aria-labelledby="rj-latest-title">
-            <div className="rj-section__head"><h2 id="rj-latest-title">Latest research</h2></div>
-            <div className="rj-row">
-              {latest.map((article, index) => <StoryCard key={article.id} article={article} art={art[index]} saved={saved} onToggle={toggleSaved} summary />)}
-            </div>
-          </section>
-        )}
-        {browsing && <MovingNow />}
-
         <section className="rj-section rj-library" id="rj-library" aria-labelledby="rj-library-title">
           <div className="rj-section__head">
             <h2 id="rj-library-title">{filtered ? "Matching research" : "The library"}</h2>
@@ -224,7 +213,7 @@ export function Blog() {
                 const heading = kind && (index === 0 || kinds.get(visible[index - 1].id) !== kind);
                 return [
                   heading && <h3 key={`${kind}-heading`} className="rj-grid__group">{kind === "focused" ? "Focused analysis" : "Related mentions"}</h3>,
-                  <StoryCard key={article.id} article={article} art={art[latest.length + index]} level={query ? "h4" : "h3"} saved={saved} onToggle={toggleSaved} summary />,
+                  <StoryCard key={article.id} article={article} art={art[index]} level={query ? "h4" : "h3"} saved={saved} onToggle={toggleSaved} summary />,
                 ];
               })}
             </div>
@@ -239,9 +228,16 @@ export function Blog() {
           )}
         </section>
 
-        <YearlyReviews />
-        <TopicPathways />
-        <NextSteps />
+        <SectionTabs
+          name="rj-more"
+          label="More research"
+          tabs={[
+            ...(browsing ? [{ id: "moving", label: "Moving now", content: <MovingNow /> }] : []),
+            { id: "years", label: "FCA fines by year", content: <YearlyReviews /> },
+            { id: "themes", label: "Browse by theme", content: <TopicPathways /> },
+            { id: "next", label: "Data and email updates", content: <NextSteps /> },
+          ]}
+        />
       </div>
     </div>
   );

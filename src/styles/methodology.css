@@ -1,0 +1,27 @@
+/* /countries/methodology: the weights up top, everything else one question at a time. */
+.meth { max-width: 900px; }
+.meth > * + * { margin-top: 0; }
+.meth__back { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ra-accent-text); font-weight: 600; text-decoration: none; }
+.meth__header h1 { margin: 2px 0 0; font: 700 clamp(1.9rem, 3.1vw, 2.7rem)/1.12 var(--ra-font-serif); }
+.meth__header p { margin: 8px 0 0; color: var(--ra-text-secondary); font-size: 1rem; }
+.meth__header .meth__version { font-size: .84rem; }
+.meth__summary { margin-top: 20px; padding: 16px 20px; border-radius: 12px; background: var(--px-sage); }
+.meth__summary h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.meth__rows { display: grid; }
+.meth__row { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--px-line); }
+.meth__row:first-child { border-top: 0; }
+.meth__name, .meth__row strong { font-weight: 700; }
+.meth__desc, .meth__row span { color: var(--ra-text-secondary); font-size: .9rem; }
+.meth__row a { display: inline-flex; align-items: center; gap: 5px; justify-self: start; min-height: 28px; color: var(--ra-accent-text); font-size: .87rem; font-weight: 600; }
+.meth__section { border-bottom: 1px solid var(--px-line); scroll-margin-top: 90px; }
+.meth__section:first-of-type { margin-top: 12px; border-top: 1px solid var(--px-line); }
+.meth__section > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; list-style: none; }
+.meth__section > summary::-webkit-details-marker { display: none; }
+.meth__section > summary::after { content: "+"; margin-left: auto; color: var(--ra-text-secondary); font-size: 1.3rem; }
+.meth__section[open] > summary::after { content: "\2212"; }
+.meth__section > summary:focus-visible { outline: 2px solid var(--ra-accent); outline-offset: 2px; }
+.meth__section h2 { margin: 0; font-size: 1.12rem; }
+.meth__body { padding-bottom: 14px; }
+.meth__p { margin: 0 0 10px; font-size: .95rem; line-height: 1.6; }
+.meth__p a { color: var(--ra-accent-text); }
+@media print { .meth__section::details-content { content-visibility: visible; } }

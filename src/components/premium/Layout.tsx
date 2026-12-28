@@ -107,14 +107,14 @@ export interface Stat {
 
 export function StatStrip({ stats, label }: { stats: Stat[]; label: string }) {
   return (
-    <dl className="px-stats" aria-label={label}>
+    <div className="px-stats" role="group" aria-label={label}>
       {stats.map(({ key, icon, value, label: name, info, change }) => (
         <div key={key} className="px-stats__item">
           {icon && <IconTile icon={icon} />}
-          <div className="px-stats__figure">
-            <dd>{value}</dd>
+          <dl className="px-stats__figure">
             <dt>{name}{info && <InfoTip>{info}</InfoTip>}</dt>
-          </div>
+            <dd>{value}</dd>
+          </dl>
           {change && (
             <p className="px-stats__change">
               <b>
@@ -127,7 +127,7 @@ export function StatStrip({ stats, label }: { stats: Stat[]; label: string }) {
           )}
         </div>
       ))}
-    </dl>
+    </div>
   );
 }
 

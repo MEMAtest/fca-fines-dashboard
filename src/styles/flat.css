@@ -1,0 +1,55 @@
+/* Regulators and fines pages: content on the page, parted by hairlines, one sage area each. */
+:is(.reg-page, .workspace-page.px-page) :is(.px-panel, .workspace-card, .annual-finder, .px-stats, .px-skeleton) { border-width: 1px 0 0; border-radius: 0; box-shadow: none; }
+:is(.reg-page, .workspace-page.px-page) :is(.px-panel, .workspace-card, .annual-finder) { background: none; padding: 16px 0 0; }
+:is(.reg-page, .workspace-page.px-page) .px-stats { padding: 12px 0 0; background: none; }
+:is(.reg-page, .workspace-page.px-page) .px-panel.px-panel--mint { padding: 14px 16px; border: 0; border-radius: 12px; background: var(--px-sage, #eef1e6); }
+:is(.reg-page, .workspace-page.px-page) .px-row { padding: 10px 0; border-width: 1px 0 0; border-radius: 0; background: none; box-shadow: none; }
+:is(.reg-page, .workspace-page.px-page) .px-row:first-of-type { border-top: 0; }
+:is(.reg-page, .workspace-page.px-page) .px-row + .px-row { margin-top: 0; }
+@media (min-width: 1024px) { :is(.reg-page, .workspace-page.px-page) .px-grid { column-gap: 32px; } }
+
+/* Regulators */
+.reg-page .reg-uk .px-row { border-top: 1px solid var(--px-line); }
+.reg-page .reg-card__facts { gap: 0 16px; border-block: 1px solid var(--px-line); }
+.reg-page .reg-card__facts > div { border-radius: 0; background: none; padding: 10px 0; }
+.reg-page .reg-directory__group ul { gap: 0 16px; }
+.reg-page .reg-tile { border-width: 1px 0 0; border-radius: 0; background: none; box-shadow: none; }
+.reg-page .reg-tile.is-selected { border-color: #b98514; background: #fdf7e8; box-shadow: none; }
+.reg-page .reg-tile button { border-radius: 0; padding-block: 9px; }
+
+/* One regulator: the figures and tables as rows, not cards. */
+.jurisdiction-report.px-page .workspace-card { border-width: 1px 0 0; border-radius: 0; background: none; box-shadow: none; padding: 16px 0 0; }
+.jurisdiction-report.px-page .workspace-filterbar { padding: 0; border: 0; background: none; box-shadow: none; }
+.jurisdiction-report.px-page .regulator-figures { border-width: 1px 0; border-radius: 0; background: none; box-shadow: none; }
+.jurisdiction-report.px-page .regulator-figures .workspace-kpi { padding: 12px 14px; }
+.jurisdiction-report.px-page .regulator-figures .workspace-kpi svg { display: none; }
+.jurisdiction-report.px-page :is(.regulator-workspace__answer) { border: 0; border-radius: 12px; background: var(--px-sage, #eef1e6); box-shadow: none; }
+.jurisdiction-report.px-page :is(.reg-hub-sources, .page-watch-card, details) { border-width: 1px 0 0; border-radius: 0; background: none; box-shadow: none; padding-inline: 0; }
+.jurisdiction-report.px-page .reg-hub-sources__card { border-width: 1px 0 0; border-radius: 0; background: none; box-shadow: none; padding-inline: 0; }
+
+/* Phone section switcher. */
+.view-tabs__list { display: flex; overflow-x: auto; border-bottom: 1px solid var(--px-line); scrollbar-width: none; }
+.view-tabs__list button { flex: 1 0 auto; min-height: 44px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ra-ink); font: 500 .92rem var(--ra-font-sans); cursor: pointer; }
+.view-tabs__list button[aria-selected="true"] { border-bottom-color: var(--ra-ink); font-weight: 700; }
+.px-page .view-tabs [role="tabpanel"] .px-panel { border: 0; }
+
+@media (max-width: 640px) {
+  .reg-page .reg-map { max-height: 150px; }
+  .reg-page .reg-next .px-row { min-height: 52px; }
+  .reg-page :is(.reg-next, .reg-uk) .px-icon, .workspace-page.px-page .fines-further .px-row__text span { display: none; }
+  .reg-page .reg-next .px-row__text span { display: none; }
+  .reg-page .reg-tile button > :first-child:not(.reg-tile__text) { display: none; }
+  .workspace-page.px-page .fines-further { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .workspace-page.px-page .fines-further > .px-panel__head { grid-column: 1 / -1; }
+  .workspace-page.px-page .fines-further .px-row { border-top: 1px solid var(--px-line); }
+  .workspace-page.px-page .fines-further .px-row > :not(.px-row__text) { display: none; }
+  .px-page .workspace-table.workspace-table--regulator { min-width: 0; width: 100%; }
+  .px-page .workspace-table--regulator thead { display: none; }
+  .px-page .workspace-table--regulator tbody { display: block; }
+  .px-page .workspace-table--regulator tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--px-line); }
+  .px-page .workspace-table.workspace-table--regulator td { display: block; min-width: 0; width: auto; padding: 0; border: 0; white-space: normal; }
+  .px-page .workspace-table--regulator td:nth-child(2) { grid-area: 1 / 1; min-width: 0; }
+  .px-page .workspace-table--regulator td:nth-child(5) { grid-area: 1 / 2; text-align: right; }
+  .px-page .workspace-table--regulator td:nth-child(1) { grid-area: 2 / 1; color: var(--ra-text-secondary); }
+  .px-page .workspace-table.workspace-table--regulator td:is(:nth-child(3), :nth-child(4)) { display: none; }
+}

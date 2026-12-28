@@ -115,7 +115,7 @@ export function EnforcementExplorer() {
           ) : loading ? (
             <div className="explorer-loading" role="status">
               <span className="sr-only">Loading enforcement evidence...</span>
-              {[0, 1, 2, 3].map((key) => <div key={key} className="explorer-skeleton explorer-skeleton--card" aria-hidden="true"><i /><span><i /><i /><i /></span></div>)}
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((key) => <div key={key} className="explorer-skeleton explorer-skeleton--card" aria-hidden="true"><span><i /><i /></span></div>)}
             </div>
           ) : records.length === 0 ? (
             <div className="explorer-state">

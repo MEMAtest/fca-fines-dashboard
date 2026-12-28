@@ -18,7 +18,7 @@ export function SelectedCountry({ entry, compared, onCompare }: {
   const { country } = entry;
   const decision = useMemo(() => buildCountryView(country).decision, [country]);
   return (
-    <aside className="px-panel co-selected" aria-label={`Selected country: ${country.name}`}>
+    <aside className="co-selected" aria-label={`Selected country: ${country.name}`}>
       <div className="co-selected__head">
         <CountryFlag iso2={country.iso2} size="xl" />
         <div>

@@ -27,7 +27,7 @@ it("compares selected centres, distinguishes tax commitments and preserves print
   expect(screen.getByText(/UNIBANK/i).getAttribute("href")).toMatch(/^https:\/\//);
   fireEvent.click(screen.getByText("Clear search"));
   expect(screen.getAllByText("Annex II · Commitments pending")).toHaveLength(2);
-  expect(screen.getAllByText("Build decision pack")[0].getAttribute("href")).toBe("/countries/panama/decision-pack");
+  expect(screen.getAllByRole("link",{name:"Build decision pack"})[0].getAttribute("href")).toBe("/countries/panama/decision-pack");
   fireEvent.change(screen.getByLabelText("Sort other centres"), {target:{value:"score"}});
   expect(cards()[0].textContent).toContain("Panama");
   fireEvent.click(screen.getByText("Print / save PDF"));

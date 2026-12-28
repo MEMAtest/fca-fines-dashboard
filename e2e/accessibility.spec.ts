@@ -49,9 +49,9 @@ test.describe('Accessibility & Semantic HTML', () => {
       const cardHeading = firstCard.locator('h3');
       await expect(cardHeading).toBeVisible();
 
-      // Card should have excerpt
-      const cardExcerpt = firstCard.locator('.rj-card__summary');
-      await expect(cardExcerpt).toBeVisible();
+      // Compact rows show the date; the excerpt stays in the page text
+      await expect(firstCard.locator('time')).toBeVisible();
+      await expect(firstCard.locator('.rj-card__summary')).not.toBeEmpty();
     });
 
     test('should have keyboard navigation support', async ({ page }) => {
