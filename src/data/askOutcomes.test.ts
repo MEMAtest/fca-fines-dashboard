@@ -77,10 +77,11 @@ it("compares years, and does not answer for everyone when a follow-up is unclear
   expect(ask("has monzo been fined", "is that a lot?").error).toContain("can’t say whether");
   expect(ask("'; DROP TABLE fines;--").next).toBeUndefined();
 });
-it("says when a question reaches back before our UK records, and asks about unclear fines only for a firm", () => {
+it("says when a question reaches back before our UK records, and asks about unclear fines only for one firm or regulator", () => {
   expect(ask("why was barclays fined in 2012").notes?.join()).toContain("start in 2013");
   expect(everyAction({ ask: '"Barclays PLC" fines', askKind: "fines" })).toMatchObject({ askKind: "actions", askRecords: "1" });
-  expect(everyAction({ ask: "FCA fines", askKind: "fines" })).toBeNull();
+  expect(everyAction({ ask: "FCA fines", askKind: "fines" })).toMatchObject({ askKind: "actions" });
+  expect(everyAction({ ask: "UK fines", askKind: "fines" })).toBeNull();
 });
 it("knows how regulators word a ban, and what is not one", () => {
   // The same patterns the database runs, tried on wording from real records.
@@ -188,4 +189,16 @@ it("never swaps one person for another with a similar name", () => {
   expect(reply("has marcelo example moretti been banned")).toContain('"Marcelo Example Moretti"');
   expect(reply("has society for savings been fined")).toContain('"Society for Savings"');
   expect(reply("has robert sample generales been banned")).toContain("Mr. Robert Sample Generales");
+});
+
+it("says when a filter cannot be applied, instead of dropping it", () => {
+  expect(ask("", "who has been banned for life").notes?.join(" ")).toMatch(/can’t filter bans by how long/);
+  expect(ask("", "FCA bans in the last five years").notes?.join(" ") ?? "").not.toMatch(/how long/);
+  expect(ask("", "who was jailed in 2024").notes?.join(" ")).toMatch(/every kind, not only prison.*year is when the regulator acted/);
+});
+it("takes the American Bank of England only when the question names it that way", () => {
+  const us = new NameIndex([{ raw: "bank of england", name: "Bank of England", n: 3 }]);
+  const firm = (typed: string) => new URLSearchParams(understand(typed, new URLSearchParams(), us, 2026, 12).next ?? "").get("q") ?? "";
+  for (const typed of ["has the US bank Bank of England been fined?", "what about the US bank called Bank of England?"]) expect(firm(typed)).toContain('"Bank of England"');
+  for (const typed of ["show us Bank of England fines", "American firms fined by the Bank of England"]) expect(firm(typed)).not.toContain('"Bank of England"');
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { extractReferencedAmount, extractSanctionAmount, isStatutoryCapMention } from '../scrapeBafin.js';
+import { extractFirm, extractReferencedAmount, extractSanctionAmount, isStatutoryCapMention } from '../scrapeBafin.js';
 
 const headline = 'Die Finanzaufsicht Bafin hat am 1. Oktober 2026 eine Geldbuße in Höhe von 1,2 Millionen Euro gegen die VW AG festgesetzt. Sie hatte gegen die Marktmissbrauchsverordnung verstoßen.';
 const body = `${headline} Die Bafin kann dies mit einer Geldbuße ahnden. Diese beträgt maximal 2,5 Millionen Euro oder bis zu zwei Prozent des Gesamtumsatzes.`;
@@ -62,5 +62,14 @@ describe('BaFin amount extraction', () => {
       if (r.stored === 2_500_000 && next !== null && next < 2_500_000) continue; // the repaired cap rows
       expect(next, `${r.firm}: ${r.summary.slice(0, 80)}`).toBe(r.stored);
     }
+  });
+});
+
+describe('BaFin names', () => {
+  it('does not cut a name at the full stop after an initial, and keeps the first reading for matching stored records', () => {
+    const text = 'Die Finanzaufsicht Bafin hat am 30. Oktober 2025 gegen die J.P. Morgan SE eine Geldbuße in Höhe von 45 Millionen Euro festgesetzt.';
+    expect(extractFirm([text])).toBe('J.P. Morgan SE');
+    expect(extractFirm([text], true)).toBe('J.P');
+    expect(extractFirm([headline])).toBe('VW AG');
   });
 });

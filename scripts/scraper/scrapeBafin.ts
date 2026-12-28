@@ -143,9 +143,13 @@ function normalizeFirmName(value: string | null | undefined): string | null {
  * "Geschäftsleiter: BaFin verwarnt ...") carry no named entity and return null,
  * so the row is skipped rather than polluting the dataset with a sentence.
  */
-function extractFirm(...sources: string[]): string | null {
+// "J.P. Morgan SE": a full stop after an initial does not end the name.
+const INITIALS = /gegen\s+(?:die|den|das)\s+((?:[A-Z]\.\s?)+[A-ZÄÖÜ].+?)(?:\s+(?:wegen|in Höhe|mit Sitz|Bußgeld\w*|Geldbuße\w*|eine?|festgesetzt|verhängt)\b|[.,](?=\s+[A-ZÄÖÜ]|$)|$)/;
+
+export function extractFirm(sources: string[], stored = false): string | null {
   const patterns: RegExp[] = [
     /^(.+?):\s*BaFin\b/i,
+    ...(stored ? [] : [INITIALS]),
     // Terminate on a keyword, a sentence-ending dot/comma (followed by a capital
     // or end-of-string), or end. This keeps "pferdewetten.de AG" and
     // "IHS Nr. 2 GS GmbH" intact while still stopping at real sentence breaks.
@@ -381,7 +385,7 @@ function extractRows($: cheerio.CheerioAPI, pageUrl: string): BaFinRow[] {
     rows.push({
       date,
       title,
-      firm: extractFirm(title),
+      firm: extractFirm([title]),
       link,
       listingUrl: pageUrl,
     });
@@ -400,7 +404,7 @@ function extractRows($: cheerio.CheerioAPI, pageUrl: string): BaFinRow[] {
     const title = normalizeWhitespace(linkElement.text());
     const link = absoluteUrl(linkElement.attr('href'));
     if (!date || !title || !link) return;
-    rows.push({ date, title, link, firm: extractFirm(title), listingUrl: pageUrl });
+    rows.push({ date, title, link, firm: extractFirm([title]), listingUrl: pageUrl });
   });
 
   return rows;
@@ -430,11 +434,13 @@ async function enrichRow(row: BaFinRow): Promise<ParsedEnforcementRecord | null>
 
   // Prefer the og:title grammar; fall back to the listing title, then the
   // description sentence (strict validation rejects sentence fragments).
-  const firm = extractFirm(ogTitle, row.title, summary) || row.firm;
+  const firm = extractFirm([ogTitle, row.title, summary]) || row.firm;
   if (!firm) {
     return null;
   }
 
+  // Stored records are matched by the name as it was first read.
+  const identityFirm = extractFirm([ogTitle, row.title, summary], true) || row.firm || firm;
   const canonical = absoluteUrl($('link[rel="canonical"]').attr('href')) || row.link;
   const corpus = `${ogTitle} ${summary}`;
   const amountTexts = [metaDescription, bodyText, ogTitle, row.title];
@@ -447,6 +453,7 @@ async function enrichRow(row: BaFinRow): Promise<ParsedEnforcementRecord | null>
     countryCode: 'DE',
     countryName: 'Germany',
     firmIndividual: firm,
+    identityFirm,
     firmCategory: classifyFirm(`${firm} ${corpus}`),
     amount,
     identityAmount,
@@ -459,7 +466,7 @@ async function enrichRow(row: BaFinRow): Promise<ParsedEnforcementRecord | null>
     sourceUrl: row.listingUrl,
     // Dedupe on the action's identity, not the URL: BaFin republishes some
     // cases (e.g. BfJ reporting penalties) under multiple listing entries.
-    dedupeKey: `${firm}|${row.date}|${identityAmount ?? ''}`,
+    dedupeKey: `${identityFirm}|${row.date}|${identityAmount ?? ''}`,
     rawPayload: {
       ...row,
       ogTitle,

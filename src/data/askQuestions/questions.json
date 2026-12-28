@@ -1024,5 +1024,10 @@
 {"turns":[{"q":"bank of ireland fines","want":{"firm":"bank of ireland"}}]},
 {"turns":[{"q":"jp morgan london fines","want":{"firm":"jpmorgan"}}]},
 {"turns":[{"q":"how much has the bank of america paid","want":{"firm":"bank of america"}}]},
-{"turns":[{"q":"which firms lost their authorisation in cyprus","want":{"countries":["CY"]}}]}
+{"turns":[{"q":"which firms lost their authorisation in cyprus","want":{"countries":["CY"]}}]},
+{"turns":[{"q":"bans for life in 2025","want":{"years":[2025,2025]}}]},
+{"turns":[{"q":"Bank of England fines","want":{"codes":["PRA"]}},{"q":"what about the US bank called Bank of England?","want":{"firm":"bank of england"}}]},
+{"turns":[{"q":"has the US bank Bank of England been fined?","want":{"firm":"bank of england"}}]},
+{"turns":[{"q":"SPK fines on banks 2025","want":{"codes":["SPK"],"sector":"Banking","years":[2025,2025]}}]},
+{"turns":[{"q":"which firms did the ECB fine the most money","want":{"codes":["ECB"]}}]}
 ]

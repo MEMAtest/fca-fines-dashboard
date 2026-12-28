@@ -322,6 +322,11 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     return next ? [{ ...(said?.length ? { notes: said } : {}), label: option.scope === "group" && !relationship(option.label) ? option.label + " (all names)" : option.scope === "group" ? relationship(option.label)!.family.brand + " (all names)" : option.label, n: option.n, next }] : [];
   }) });
 
+  // Asked for by its country, it is the American one.
+  if (/(?:\b(?:the|a|an|that) (?:us|u\.s\.|american) (?:bank )?(?:called |named )?|\b(?:us|american) bank (?:called |named )?|\bamerican )bank of england\b|\bbank of england\b.*\b(?:in the us|in america|arkansas)\b/.test(lower) && names.resolve("Bank of England").kind === "match") {
+    const outcome = kindAsked(lower);
+    return { next: new URLSearchParams({ ask: "1", q: `"Bank of England" ${outcome || /\b(?:actions?|records?)\b/.test(lower) || !/\bfine[ds]?\b/.test(lower) ? "actions" : "fines"}`, ...(isOutcome(outcome) ? { kind: outcome } : {}) }).toString() };
+  }
   // The Bank of England fines firms here, and an American bank of the same name has been penalised.
   if (/\b(?:(?:has|have|had) (?:the )?(?:bank of england|boe) (?:ever )?(?:been|got|received)|(?:was|were|is) (?:the )?(?:bank of england|boe) (?:ever )?(?:fined|banned|penali[sz]ed|sanctioned|suspended|warned)|did (?:the )?(?:bank of england|boe) (?:ever )?(?:get|receive))\b/.test(lower)) {
     const bank = names.resolve("Bank of England"), outcome = kindAsked(lower);
@@ -390,7 +395,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     // "Lost its licence" is an outcome, not the topic of licensing.
     if (asksKind === "licences") p.topics = p.topics.filter((topic) => !["LICENSING", "AUTHORISATION", "AUTHORIZATION", "REGISTRATION"].includes(topic));
     p = { ...p, allActions: noun };
-    p.byValue = /\b(?:how much|value|amount|largest|biggest|highest|heaviest|total|most expensive|cost|paid|pay|sum|worth)\b/.test(lower);
+    p.byValue = /\b(?:how much|most money|value|amount|largest|biggest|highest|heaviest|total|most expensive|cost|paid|pay|sum|worth)\b/.test(lower);
     const continues = CONTINUES.test(lower);
     // A bare name after "FINRA fines for record keeping" narrows that answer; "is Revolut safe" is a new question.
     const narrows = !!p.firm && !saidMoney && lower.split(" ").length <= 5 && !/^(?:is|are|can|should)\b(?!.*\b(?:there|list|included)\b)/.test(lower);
@@ -453,8 +458,10 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (idle.length) said = [...said, `I didn’t use ${[...new Set(idle)].slice(0, 4).map((word) => `“${word}”`).join(", ")}${new Set(idle).size > 4 ? " and some other words" : ""}.`];
     if (p.years.length && p.years[0] < 2013 && (p.firm || p.codes.includes("FCA") || p.countries.includes("GB")) && (!p.codes.length || p.codes.includes("FCA")) && (!p.countries.length || p.countries.includes("GB"))) said = [...said, "Our UK records start in 2013, so fines by the Financial Services Authority before then are not included."];
     else if (/\b(?:fsa|financial services authority)\b/.test(lower) && p.codes.includes("FCA")) said = [...said, "Our UK records start in 2013, when the FCA replaced the Financial Services Authority."];
+    if (asksKind === "bans" && /\b(?:for life|lifetime|life(?:long)?|permanent(?:ly)?|forever|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twenty)[- ](?:years?|months?)|how long)\b/.test(lower.replace(/\b(?:last|past|previous|recent) (?:\w+ )?(?:years?|months?)\b/g, " "))) said = [...said, "I can’t filter bans by how long they last, so this covers every ban. The record or its official notice gives the length."];
+    if (asksKind === "convictions" && !p.firm) said = [...said, `This covers convictions and sentences of every kind, not only prison.${p.years.length ? " The year is when the regulator acted, which can be after the conviction." : ""}`];
     if (notHeld) said = [...said, `I can’t pick out “${notHeld}” as an outcome yet, so this covers every enforcement record. Open one to see what happened.`];
-    const judging = /\b(?:will|going to|gonna|likely to|should i|would you|recommend|safe|trust|trustworthy|legit|reputable|good|better|worst|predict|next year|reckon (?:gets|will)|(?:gets?|be) fined next|do you think|too soft|too harsh|too lenient|opinion)\b/.test(lower);
+    const judging = /\b(?:will|going to|gonna|likely to|should i|would you|recommend|safe|trustworthy|(?:can|could|should|do|would) (?:i|we|you) trust|legit|reputable|good|better|worst|predict|next year|reckon (?:gets|will)|(?:gets?|be) fined next|do you think|too soft|too harsh|too lenient|opinion)\b/.test(lower);
     if (judging) said = [...said, `I can’t judge a firm or predict what will happen. These are the past records${p.firm ? " for " + p.firm : ""}.`];
     if (!p.firm && !subject && !merge && !saidMoney && !wantFrom(asked) && !/\bregulators?\b/.test(lower)) return { error: "I didn’t catch a firm, regulator or topic. Try “Has Barclays been fined?” or “FCA fines last year”." };
     if (!p.firm && !subject && !merge && /[<>;{}\\]|--/.test(raw)) return { error: "I didn’t catch a firm, regulator or topic. Try “Has Barclays been fined?” or “FCA fines last year”." };

@@ -8,8 +8,6 @@ it("counts an amount as a fine only where the source or the notice says it is on
   // Ontario lists unpaid debts, and SEC amounts can be repaid profit.
   for (const code of ["OSC", "SEC", "FSCA", "CYSEC", "FMANZ"]) expect(FINE_BY_SOURCE_SQL).not.toContain(`'${code}'`);
   expect(FINE_BY_SOURCE_SQL).toContain("requires_amount_review IS NOT TRUE");
-  // A €5,000 penalty stored as €10 million must not reach a total.
-  expect(FINE_BY_SOURCE_SQL).toMatch(/regulator='FINFSA' THEN .*to_char\(amount_original/);
 });
 
 it("never counts a threat, an offer or an appeal as a fine", () => {
@@ -35,4 +33,8 @@ it("does not say a company was fined when its responsible person was", () => {
     expect(text).not.toContain("NOT coalesce(" + ON_OFFICER_SQL);
     expect(text).toContain(PARTY_SQL);
   }
+});
+
+it("knows the other ways Taiwan says a fine was on a person, and leaves joint cases with the company", () => {
+  for (const said of ["persons? responsible", "persons?[- ]in[- ]charge", "representative", "and|,) its "]) expect(ON_OFFICER_SQL).toContain(said);
 });

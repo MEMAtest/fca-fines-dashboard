@@ -265,7 +265,7 @@ export type Answer = {
   wider?: { n: number; priced: number; total: number; q: string;
     /** Of those, how many are of the kind asked about, and how many use any wording to do with it. */
     same?: number | null; words?: number | null };
-  /** Other records for the firm that do not clearly state a fine. */
+  /** Other records for the firm or regulator that do not clearly state a fine. */
   unclear?: number;
   largest?: (Pick<AskRecord, "day" | "regulator" | "firm" | "url"> & { amount: number } & Partial<Pick<AskRecord, "reason" | "headline" | "topics">>) | null;
   /** Date of the newest record, leaving out those with no date. */

@@ -184,7 +184,8 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  CASE WHEN jsonb_typeof(breach_categories) IS DISTINCT FROM 'array' THEN '[]'::jsonb
  WHEN breach_categories ?| ARRAY['SYSTEMS_CONTROLS','INSIDER_DEALING','AUTHORISATION'] THEN replace(replace(replace(breach_categories::text,'"SYSTEMS_CONTROLS"','"SYSTEMS_AND_CONTROLS"'),'"INSIDER_DEALING"','"INSIDER_TRADING"'),'"AUTHORISATION"','"AUTHORIZATION"')::jsonb
  ELSE breach_categories END topics,
- CASE WHEN public_case_id::text='cd4b2a73-d88c-480c-b85b-7438229f3c37' AND trusted_amount_gbp=31.98 THEN 'Amount excluded: the US notice reports $41 million.' END warning,
+ CASE WHEN public_case_id::text='cd4b2a73-d88c-480c-b85b-7438229f3c37' AND trusted_amount_gbp=31.98 THEN 'Amount excluded: the US notice reports $41 million.'
+ WHEN regulator='FINFSA' AND breach_type ~* 'conditional fine' THEN 'A conditional fine: it became payable because an order was not followed.' END warning,
  CASE WHEN trusted_amount_gbp>0 AND NOT coalesce(requires_amount_review,false)
  AND NOT (coalesce(public_case_id::text,'')='cd4b2a73-d88c-480c-b85b-7438229f3c37' AND trusted_amount_gbp=31.98) THEN trusted_amount_gbp END amount,
  coalesce(public_case_id::text='0ac07e21-63d8-4050-8d32-a57698306c46' AND year_issued=2024,false) held
@@ -195,10 +196,10 @@ ${answer}`;
   return { text, params, controls: p.controlCodes.length > 0 };
 }
 
-/** For a firm's fines, the same question over every action: some notices do not clearly state a fine. */
+/** For the fines of a firm or a regulator, the same question over every action: some notices do not clearly state a fine. */
 export function everyAction(query: Record<string, string>) {
   const p = parseAsk(query.ask);
-  if (p.error || !p.firm || p.controlCodes.length || p.minimum || p.maximum || (query.askKind ? query.askKind !== "fines" : p.allActions)) return null;
+  if (p.error || !(p.firm || p.codes.length === 1) || p.controlCodes.length || p.minimum || p.maximum || (query.askKind ? query.askKind !== "fines" : p.allActions)) return null;
   return { ...query, askKind: "actions", askRecords: "1", askLimit: "1", askPage: "1" };
 }
 

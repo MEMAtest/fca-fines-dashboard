@@ -106,8 +106,9 @@ export function directAnswer(want: Want, a: Answer, options: { firm: string; fin
     return [often, largest].filter(Boolean).join(" ") || "The regulators’ records give the outcomes but not the reasons. The official notices have the detail.";
   }
   if (want === "firms" && a.names.length) {
+    const richest = [...a.names].sort((x, y) => y.total - x.total).find((name) => name.total > 0);
     const top = a.names.filter((name) => (byValue ? name.total > 0 : name.n > 0)).slice(0, 5);
-    return top.length ? `${byValue ? "Highest disclosed totals" : "Most records"}: ${list(top.map((name) => `${name.label} (${byValue ? money(name.total) : name.n.toLocaleString("en-GB")})`))}. Names are counted as written on each record.` : "";
+    return top.length ? `${byValue ? "Highest disclosed totals" : "Most records"}: ${list(top.map((name) => `${name.label} (${byValue ? money(name.total) : name.n.toLocaleString("en-GB")})`))}. ${!byValue && richest && richest.label !== top[0].label ? `The highest total is ${money(richest.total)}, ${richest.label}. ` : ""}Names are counted as written on each record.` : "";
   }
   return "";
 }
