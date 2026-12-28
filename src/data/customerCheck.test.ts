@@ -90,6 +90,8 @@ describe("customer check", () => {
     const risky = pageCountries().filter((country) => computeCountryRiskV3(country.iso2, { asOf }).band === "very-high").slice(0, 20);
     const result = check(...risky.map((country): [LinkType, string] => ["operating_market", country.iso2]));
     expect(result.reasons[0]).toMatch(/and 17 more, listed under the countries checked/);
+    const scores = result.drivenBy.map((driver) => result.links.find((link) => link.country.iso2 === driver.country)!.score!);
+    expect(scores).toEqual([...scores].sort((x, y) => y - x));
     expect(result.reasons.length).toBeLessThanOrEqual(6);
     expect(result.checks.filter((line) => line.startsWith("Ask what the customer does"))).toHaveLength(1);
     const un = check(["incorporation", "CF"], ["operating_market", "SD"], ["bank_location", "YE"]).sources.filter((source) => source.name.startsWith("UN:"));

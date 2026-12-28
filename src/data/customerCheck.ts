@@ -197,7 +197,7 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date())
   const top = Math.max(-1, ...deciding.map((link) => (link.level ? ORDER.indexOf(link.level) : -1)));
   const unscored = deciding.some((link) => link.level === null);
   const level = top < 0 || (unscored && ORDER[top] !== "very-high") ? null : ORDER[top];
-  const drivers = level ? deciding.filter((link) => link.level === level) : [];
+  const drivers = level ? deciding.filter((link) => link.level === level).sort((x, y) => y.score! - x.score!) : [];
 
   // One entry per country, the most restrictive first. Nationality is left out: a passport
   // is a reason to screen a person, not a legal restriction on the customer.
