@@ -11,6 +11,7 @@ import { sectorSql } from "./sectorSql.js";
 import { OUTCOME_SQL } from "./askOutcomeSql.js";
 import { isOutcome } from "../../src/data/askOutcomes.js";
 import { ASK_REGULATOR_CODES, BANK_OF_ENGLAND } from "../../src/data/askRegulators.js";
+import { FINE_BY_SOURCE_SQL, ON_OFFICER_SQL, PARTY_SQL, REPEATED_NOTICE_SQL } from "./askFineSource.js";
 import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
 
 // “Mexico” finds “México”: the same letters are swapped in the search and in the records.
@@ -98,10 +99,14 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  AND rtrim(split_part(split_part(lower(coalesce(notice_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  ELSE breach_categories ? 'MONETARY_PENALTY'
  OR (regulator='PRA' AND trusted_amount_gbp>0)
+ OR ${FINE_BY_SOURCE_SQL}
  OR (regulator='SEC' AND trusted_amount_gbp>0 AND amount_quality='verified_override')
  OR (trusted_amount_gbp>0 AND summary ~* '(pays|paid|agreed to pay) (a )?[$£€][0-9.,]+ (million |billion |thousand )?penalty')
  OR ${wording} END)`);
+    // "Has X been fined?" is about X, not the person who ran it.
+    if (p.firm) rules.push("NOT coalesce(" + ON_OFFICER_SQL + ",false)");
   }
+  if (!p.controlCodes.length) rules.push(REPEATED_NOTICE_SQL);
   // Pick out the firm first: the wording checks for fines are slow over every record.
   let source = named ? `(SELECT * FROM public.all_regulatory_fines_trusted WHERE ${named} OFFSET 0) firm_records` : "public.all_regulatory_fines_trusted";
   if (p.controlCodes.length) {
@@ -174,7 +179,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
   // until reviewed, without altering the canonical records.
   const text = `WITH base AS MATERIALIZED (
  SELECT DISTINCT ON (regulator,coalesce(public_case_id::text,id::text))
- coalesce(public_case_id::text,id::text) id,CASE WHEN regulator='PRA' THEN '${BANK_OF_ENGLAND}' ELSE regulator END regulator,firm_individual firm,date_issued::date AS day,year_issued,
+ coalesce(public_case_id::text,id::text) id,CASE WHEN regulator='PRA' THEN '${BANK_OF_ENGLAND}' ELSE regulator END regulator,${PARTY_SQL} firm,date_issued::date AS day,year_issued,
  coalesce(nullif(notice_url,''),source_url) url, left(summary,${isOutcome(outcome) ? 4000 : 900}) reason, left(breach_type,200) headline,
  CASE WHEN jsonb_typeof(breach_categories) IS DISTINCT FROM 'array' THEN '[]'::jsonb
  WHEN breach_categories ?| ARRAY['SYSTEMS_CONTROLS','INSIDER_DEALING','AUTHORISATION'] THEN replace(replace(replace(breach_categories::text,'"SYSTEMS_CONTROLS"','"SYSTEMS_AND_CONTROLS"'),'"INSIDER_DEALING"','"INSIDER_TRADING"'),'"AUTHORISATION"','"AUTHORIZATION"')::jsonb
