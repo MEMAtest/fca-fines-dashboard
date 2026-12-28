@@ -1,4 +1,5 @@
 import type { Answer } from "./ask.js";
+import { isReferred, KINDS, type Kind } from "./askOutcomes.js";
 import type { Want } from "./askUnderstanding.js";
 import { fullDate, hasDate } from "./askInsights.js";
 import { reasonFor, saysWhy, themeWords } from "./askReason.js";
@@ -8,10 +9,38 @@ const dated = (value: string) => (hasDate(value) ? fullDate(value) : "date not g
 const list = (items: string[]) => new Intl.ListFormat("en-GB").format(items);
 const plural = (n: number, noun: string) => n.toLocaleString("en-GB") + " " + noun + (n === 1 ? "" : "s");
 
+/** Never a bare "yes": a record can mention a ban on someone else, or one that is not yet final. */
+function whether(kind: "bans" | "warnings", a: Answer, firm: string) {
+  const what = kind === "bans" ? "a ban or prohibition" : "a warning or censure";
+  const held = a.wider?.n ?? 0;
+  if (!a.n) return (held === 1 ? `The one enforcement record we hold for ${firm} does not mention ${what}.` : held ? `None of the ${plural(held, "enforcement record")} we hold for ${firm} mentions ${what}.` : `We hold no ${KINDS[kind].noun}s for ${firm}.`) + " That does not prove there has been none.";
+  const listed = a.records.slice(0, 3).filter((record) => hasDate(record.day)).map((record) => `${record.regulator}, ${fullDate(record.day)}`);
+  const referred = a.records.filter((record) => isReferred(record.reason ?? "")).length;
+  const status = referred && referred === a.n
+    ? ` ${a.n === 1 ? "The decision was" : "The decisions were"} referred to the Upper Tribunal, so ${a.n === 1 ? "it is" : "they are"} not final on ${a.n === 1 ? "this record" : "these records"}.`
+    : ` Open ${a.n === 1 ? "the record" : "each one"} to see who it applies to and whether it still stands.`;
+  return `We hold ${plural(a.n, "record")} for ${firm} that ${a.n === 1 ? "mentions" : "mention"} ${what}${a.n <= 3 && listed.length === a.n ? ` (${listed.join("; ")})` : ""}.${status}`;
+}
+
+/** Each year side by side, for "more than last year?" and "the trend". */
+function byYear(a: Answer, asked: number[]) {
+  const found = new Map(a.years.map((year) => [Number(year.label), year]));
+  const span = asked.length && asked.length <= 6 ? asked : [...found.keys()].filter((year) => year > 1900);
+  const years = [...span].sort((x, y) => x - y).slice(-6);
+  if (!years.length) return "None of these records has a date.";
+  const now = new Date().getUTCFullYear();
+  return years.map((year) => {
+    const row = found.get(year);
+    return `${year}${year === now ? " so far" : ""}: ${plural(row?.n ?? 0, "record")}${row?.total ? `, ${money(row.total)}` : ""}.`;
+  }).join(" ");
+}
+
 /** One plain sentence that answers what was asked, from the records already loaded. */
-export function directAnswer(want: Want, a: Answer, options: { firm: string; fines: boolean; byValue: boolean }): string {
+export function directAnswer(want: Want, a: Answer, options: { firm: string; fines: boolean; byValue: boolean; kind?: Kind; years?: number[] }): string {
   const { firm, fines, byValue } = options;
   const noun = fines ? "fine record" : "enforcement record";
+  if (want === "whether" && firm && (options.kind === "bans" || options.kind === "warnings")) return whether(options.kind, a, firm);
+  if (want === "years") return byYear(a, options.years ?? []);
   if (want === "whether" && firm)
     return a.n ? `Yes. We hold ${plural(a.n, noun)} for ${firm}${a.priced ? `, with ${money(a.total)} disclosed` : ""}.` : `We hold no matching ${noun}s for ${firm}. That does not prove there have been none.`;
   if (!a.n) return "";

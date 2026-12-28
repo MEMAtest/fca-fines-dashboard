@@ -263,6 +263,8 @@ export type Answer = {
   companyCount?: number | null;
   /** What is held for the firm when nothing matched every filter. */
   wider?: { n: number; priced: number; total: number; q: string };
+  /** Other records for the firm that do not clearly state a fine. */
+  unclear?: number;
   largest?: (Pick<AskRecord, "day" | "regulator" | "firm" | "url"> & { amount: number } & Partial<Pick<AskRecord, "reason" | "headline" | "topics">>) | null;
   /** Date of the newest record, leaving out those with no date. */
   latest?: string | null;

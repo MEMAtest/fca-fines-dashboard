@@ -8,6 +8,7 @@ import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { NON_THEME_CATEGORIES } from "../../src/utils/labelConversion.js";
 import { sectorSql } from "./sectorSql.js";
+import { BANS_SQL, WARNINGS_SQL } from "./askOutcomeSql.js";
 import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
 
 // “Mexico” finds “México”: the same letters are swapped in the search and in the records.
@@ -82,8 +83,10 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
           "::text[])",
       );
   }
-  const actions = query.askKind ? query.askKind === "actions" : p.allActions;
-  if (!actions) {
+  const kind = query.askKind || (p.allActions ? "actions" : "fines");
+  if (kind === "bans") rules.push(BANS_SQL);
+  else if (kind === "warnings") rules.push(WARNINGS_SQL);
+  else if (kind !== "actions") {
     // One firm has few records, so reading their wording beats fetching every answer.
     const wording = fineIndex && !p.firm && !p.controlCodes.length ? FINE_WORDING_IDS_SQL : FINE_WORDING_SQL;
     // Match the annual FCA report, not related news or court sentences.
@@ -182,6 +185,13 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  ), cases AS MATERIALIZED (SELECT * FROM base WHERE NOT held ${amounts})
 ${answer}`;
   return { text, params, controls: p.controlCodes.length > 0 };
+}
+
+/** For a firm's fines, the same question over every action: some notices do not clearly state a fine. */
+export function everyAction(query: Record<string, string>) {
+  const p = parseAsk(query.ask);
+  if (p.error || !p.firm || p.controlCodes.length || p.minimum || p.maximum || (query.askKind ? query.askKind !== "fines" : p.allActions)) return null;
+  return { ...query, askKind: "actions", askRecords: "1", askLimit: "1", askPage: "1" };
 }
 
 /** The same firm with every other filter removed, or null when nothing was filtered. */

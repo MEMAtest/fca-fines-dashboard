@@ -4,6 +4,7 @@ import { AskRecords, RecordDetail } from "./ask/AskRecords.js";
 import { describe, focusFor } from "../data/askDialogue.js";
 import { directAnswer } from "../data/askAnswer.js";
 import { count, followUps, money, type Behind } from "../data/askInsights.js";
+import { isKind, KINDS, type Kind } from "../data/askOutcomes.js";
 import type { Choice, Understanding, Want } from "../data/askUnderstanding.js";
 import { relationship } from "../data/askRelationships.js";
 import { useEffect, useRef, useState } from "react";
@@ -55,7 +56,9 @@ export function AskRegActions() {
   if (prompt.url) typed.current.set(prompt.url, prompt.question);
   const question = typed.current.get(params.toString()) ?? (describe(p) === q ? q.replaceAll('"', "") : q);
   // The box keeps the question that was asked; focusing it selects the lot, ready for the next one.
-  useEffect(() => write(question), [question]);
+  // Words being typed while an answer arrives are never replaced.
+  const typing = useRef(false);
+  useEffect(() => { if (!typing.current) write(question); }, [question]);
   const [view, look] = useState<View>("regulator");
   const [reply, answerWith] = useState<{ key: string; about: Reply }>();
   const [behind, open] = useState<Behind>();
@@ -145,7 +148,8 @@ export function AskRegActions() {
     const asked = text.trim();
     if (/^(start over|reset|new question|clear all)[.!]?$/i.test(asked)) return reset();
     const turn = ++turnNumber.current;
-    const context = replace ? "" : params.toString();
+    typing.current = false;
+    const context = replace || asTyped ? "" : params.toString();
     const focus = q && !asTyped && !replace ? focusFor(asked) : undefined;
     if (focus) return show(focus);
     setReading(true);
@@ -186,7 +190,8 @@ export function AskRegActions() {
     say("");
     if (asTyped) void submit(q, true);
   }, [params.toString()]);
-  const kind = params.get("kind") || (p.allActions ? "actions" : "fines");
+  const stated = params.get("kind");
+  const kind: Kind = isKind(stated) ? stated : p.allActions ? "actions" : "fines";
   const year = params.get("period") || "";
   const want = (params.get("want") || "") as Want;
   const key = new URLSearchParams({
@@ -245,16 +250,16 @@ export function AskRegActions() {
     period,
   ].filter(Boolean);
   const known = scope === "group" ? (profile?.family.brand ?? p.firm) : p.firm;
-  const direct = a ? directAnswer(want, a, { firm: known, fines: kind === "fines", byValue: p.byValue }) : "";
+  const direct = a ? directAnswer(want, a, { firm: known, fines: kind === "fines", byValue: p.byValue, kind, years: p.years }) : "";
   // A new question leaves no window open, and starts from a chart that has something to compare.
   useEffect(() => open(undefined), [key]);
   useEffect(() => {
     if (!a) return;
     const views: [View, number][] = [["regulator", a.regulators.length], ["name", a.names.length], ["theme", a.themes.length], ["year", a.years.length]];
-    const first: View = want === "when" || want === "latest" ? "year" : want === "why" ? "theme" : want === "firms" ? "name" : p.codes.length === 1 && !p.firm ? "year" : "regulator";
+    const first: View = want === "when" || want === "latest" || want === "years" ? "year" : want === "why" ? "theme" : want === "firms" ? "name" : p.codes.length === 1 && !p.firm ? "year" : "regulator";
     look(views.some(([name, rows]) => name === first && rows > 1) ? first : (views.find(([, rows]) => rows > 1)?.[0] ?? first));
   }, [a, want]);
-  const noun = (kind === "fines" ? "fine or penalty" : "enforcement") + (a?.n === 1 ? " record" : " records");
+  const noun = KINDS[kind].noun + (a?.n === 1 ? "" : "s");
   const answered = !!q && !asTyped;
   const checking = answered && !unavailable && response?.key !== key;
   const next = a ? followUps(a, p, { year, group: !!profile, want }) : [];
@@ -283,10 +288,10 @@ export function AskRegActions() {
               }}
               placeholder={q ? "Ask a follow-up, such as “What about 2024?”" : "Ask about a firm or regulator…"}
               value={draft}
-              onChange={(e) => write(e.target.value)}
+              onChange={(e) => { typing.current = true; write(e.target.value); }}
             />
-            {draft && <button type="button" className="ask-clear" aria-label="Clear the question" onClick={() => { write(""); box.current?.focus(); }}><X size={16} aria-hidden="true" /></button>}
-            <button className="px-button px-button--primary" disabled={reading} aria-busy={reading}>
+            {draft && <button type="button" className="ask-clear" aria-label="Clear the question" onClick={() => { typing.current = false; write(""); box.current?.focus(); }}><X size={16} aria-hidden="true" /></button>}
+            <button className="px-button px-button--primary" aria-busy={reading}>
               {reading ? "Reading…" : "Ask"}
             </button>
           </form>
@@ -304,8 +309,7 @@ export function AskRegActions() {
                 {Array.from({ length: date - 1999 }, (_, i) => <option key={i}>{date - i}</option>)}
               </SelectField>
               <SelectField icon={Gavel} label="Type" value={kind} onChange={(value) => refine("kind", value)}>
-                <option value="fines">Fines and penalties</option>
-                <option value="actions">All actions</option>
+                {Object.entries(KINDS).map(([value, { option }]) => <option key={value} value={value}>{option}</option>)}
               </SelectField>
             </div>
           )}
@@ -413,6 +417,12 @@ export function AskRegActions() {
                     {a.n > 1 && (a.repeats
                       ? `${count(a.sharing ?? a.repeats + 1)} share a regulator, date and amount with another, so there may be nearer ${(a.n - a.repeats).toLocaleString("en-GB")} separate cases.`
                       : "Each is one record per regulator and case, which is not always a separate event.")}
+                  </p>
+                )}
+                {!!a.unclear && kind === "fines" && (
+                  <p className="px-note">
+                    We also hold {count(a.unclear, "other record")} for {known} where a fine is not clearly stated.{" "}
+                    <button type="button" className="px-link" onClick={() => refine("kind", "actions")}>See all {(a.n + a.unclear).toLocaleString("en-GB")}</button>
                   </p>
                 )}
                 {!a.n && (

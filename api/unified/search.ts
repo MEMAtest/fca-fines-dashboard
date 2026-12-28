@@ -79,13 +79,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if(!index?.complete)return res.status(503).json({error:"Control evidence unavailable"});
       }
       const [row] = await sql.unsafe(request.text,request.params);
-      const { widerQuestion } = await import("../../server/services/ask.js");
+      const { everyAction, widerQuestion } = await import("../../server/services/ask.js");
       const wider = row.answer.n ? null : widerQuestion(asked);
       if (wider) {
         // Nothing matched every filter: say what is held for the firm itself.
         const all = askQuery({ ...asked, ...wider }, names);
         const [found] = all ? await sql.unsafe(all.text, all.params) : [];
         if (found?.answer.n) row.answer.wider = { n: found.answer.n, priced: found.answer.priced, total: found.answer.total, q: wider.ask };
+      }
+      const every = row.answer.n && !asked.askRecords ? everyAction(asked) : null;
+      if (every) {
+        const all = askQuery(every, names);
+        const [found] = all ? await sql.unsafe(all.text, all.params) : [];
+        row.answer.unclear = Math.max(0, (found?.answer.n ?? 0) - row.answer.n);
       }
       return res.status(200).json(row.answer);
     }

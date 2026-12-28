@@ -40,6 +40,11 @@ const COMMON_NAMES: Record<string, string[]> = {
   jpmorgan: ["jpmorgan"],
   citi: ["citi", "citigroup", "citibank", "citicorp"],
   bofa: ["bank of america", "bofa"],
+  boa: ["bank of america", "bofa"],
+  db: ["deutsche bank"],
+  coopbank: ["co operative bank"],
+  marksandspencer: ["marks and spencer"],
+  mands: ["marks and spencer"],
   amex: ["american express", "amex"],
   stanchart: ["standard chartered"],
   socgen: ["societe generale"],
@@ -57,7 +62,7 @@ const COMMON_NAMES: Record<string, string[]> = {
   ing: ["ing bank", "ing groep", "ing group", "ing direct", "ing financial", "ing luxembourg", "ing belgium", "ing belgie", "ing belgique", "ing nv", "ing nederland", "ing diba", "ing bsk"],
 };
 const COMMON_LABELS: Record<string, string> = {
-  natwest: "NatWest", rbs: "RBS", wise: "Wise", jpm: "JPM", jpmorgan: "JPMorgan", citi: "Citi", bofa: "BofA", amex: "Amex", stanchart: "StanChart", socgen: "SocGen",
+  natwest: "NatWest", rbs: "RBS", wise: "Wise", jpm: "JPM", jpmorgan: "JPMorgan", citi: "Citi", bofa: "BofA", boa: "Bank of America", db: "Deutsche Bank", coopbank: "Co-operative Bank", marksandspencer: "Marks and Spencer", mands: "Marks and Spencer", amex: "Amex", stanchart: "StanChart", socgen: "SocGen",
   pwc: "PwC", ey: "EY", schwab: "Schwab", anz: "ANZ", cba: "CBA", lloyds: "Lloyds", gs: "GS", goldman: "Goldman", natwestgroup: "NatWest Group", hl: "HL", ing: "ING",
 };
 const GENERIC = new Set("bank trust capital group finance financial insurance securities holdings partners investments".split(" "));
@@ -67,7 +72,8 @@ const PART_OF = new Set(`${[...GENERIC].join(" ")} banking markets management se
  uk us usa europe european eu ireland france germany deutschland spain espana italy italia netherlands nederland belgium luxembourg switzerland austria sweden danmark denmark norway poland polska malta cyprus asia pacific singapore
  hong australia japan china india canada mexico brasil brazil chile america american americas north south east west latin africa middle dubai london new york and de del of plc s a do`.split(/\s+/));
 /** Some records hold a headline or note where the name should be. */
-const isGarbageFirmName = (name: string) => isGarbage(name) || /^\S+(?: [a-z][\p{Ll}-]*){3,}$/u.test(name);
+const HEADLINE = /^\S.* (?:upholds|upheld|dismisses|fines|bans|charges|sentences|announces|issues|proposes|sets|secures|warns|wins|confirms|publishes|launches) \S/;
+const isGarbageFirmName = (name: string) => isGarbage(name) || HEADLINE.test(name) || /^\S+(?: [a-z][\p{Ll}-]*){3,}$/u.test(name);
 const isBusiness = (name: string) => nameTokens(name).some((word) => GENERIC.has(word) || LEGAL_ENDINGS.has(word));
 /** Drop a closing aside such as (f/k/a ...) or ("the Firm"), but keep a place such as (UK) or (China). */
 const withoutAside = (value: string) =>
@@ -151,6 +157,21 @@ const differing = (a: number, b: number) => {
   return count;
 };
 
+/** Words after a legal ending that carry on the same name instead of starting another. */
+const CARRIES_ON = new Set("of as for by in at de da do del e y formerly fka nka dba aka trading successor on its and".split(" "));
+/** Where a second company starts in a joint record, such as "HSBC Bank plc, and Marks and Spencer Financial Services plc". */
+function jointStarts(tokens: string[]): number[] {
+  const starts: number[] = [];
+  for (let at = 1; at < tokens.length - 1; at++) {
+    if (!LEGAL_ENDINGS.has(tokens[at - 1])) continue;
+    let from = at;
+    while (["and", "the"].includes(tokens[from])) from++;
+    if (!tokens[from] || LEGAL_ENDINGS.has(tokens[from]) || CARRIES_ON.has(tokens[from])) continue;
+    if (tokens.slice(from + 1).some((word) => LEGAL_ENDINGS.has(word))) starts.push(from);
+  }
+  return starts;
+}
+
 interface Entry extends NameRow { key: string }
 
 export class NameIndex {
@@ -177,6 +198,7 @@ export class NameIndex {
       const starts = [0];
       for (const lead of LEADING)
         if (lead.every((word, i) => tokens[i] === word) && tokens.length > lead.length && !["of", "for", "and", "de", "del", "do"].includes(tokens[lead.length]) && !LEGAL_ENDINGS.has(tokens[lead.length])) starts.push(lead.length);
+      starts.push(...jointStarts(tokens));
       for (const start of starts) {
         let phrase = "";
         for (const token of tokens.slice(start, start + 9)) add(this.prefixes, (phrase += token), id);
@@ -385,8 +407,24 @@ export class NameIndex {
     return lists[0].filter((id) => ` ${nameTokens(this.entries[id].name).join(" ")} `.includes(` ${wanted} `));
   }
 
+  /**
+   * People are recorded under full legal names: "Crispin Odey" is Robin Crispin William Odey.
+   * These are only ever offered, because two people can share a name.
+   */
+  people(phrase: string): NameOption[] {
+    const tokens = nameTokens(phrase);
+    const surname = tokens[tokens.length - 1];
+    if (tokens.length < 2 || tokens.length > 4 || surname.length < 3 || GENERIC.has(surname) || LEGAL_ENDINGS.has(surname)) return [];
+    const family = (this.words.get(surname) ?? []).map((id) => ({ id, words: nameTokens(this.entries[id].name) }))
+      .filter(({ id, words }) => words.length > 1 && words.length <= 6 && (words[words.length - 1] === surname || words[0] === surname) && !isBusiness(this.entries[id].name) && !isGarbageFirmName(this.entries[id].name));
+    const full = family.filter(({ words }) => tokens.every((token) => words.includes(token)));
+    // "Jes Staley" is James: the surname has to be a rare one, and the initial has to agree.
+    const alike = full.length || this.distinct(family.map(({ id }) => id)).size > 4 ? full : family.filter(({ words }) => words.some((word) => word !== surname && word[0] === tokens[0][0]));
+    return this.listed(alike.map(({ id }) => id), 4);
+  }
+
   resolve(typed: string): NameMatch {
-    const phrase = compactKey(typed) === "deutsche" ? "Deutsche Bank" : typed;
+    const phrase = ["deutsche", "db"].includes(compactKey(typed)) ? "Deutsche Bank" : typed;
     if (hasLegalEnding(phrase) && !this.isWholeName(phrase) && !relationship(phrase) && !(compactKey(phrase) in COMMON_NAMES)) {
       const near = this.listed(this.prefixIds(phrase), 6);
       if (near.length) return { kind: "choices", why: "related", options: near };
@@ -403,6 +441,8 @@ export class NameIndex {
       if (options.length === 1 && this.distinct(inside).size === 1 && coreTokens(phrase).length > 1) return { kind: "match", ...options[0] };
       if (options.length) return { kind: "choices", why: "contains", options };
     }
+    const people = this.people(phrase);
+    if (people.length) return { kind: "choices", why: "related", options: people };
     const options = this.suggest(phrase);
     return options.length ? { kind: "choices", why: "spelling", options } : { kind: "none" };
   }
