@@ -1,4 +1,5 @@
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
+import { SectionTabs } from "../components/SectionTabs.js";
 import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
 import { ScopePicker } from "../components/ScopePicker.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
@@ -471,6 +472,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
           </>
         ) : (
           <>
+            <SectionTabs name="view" label={`${code} records`} tabs={[
+              { id: "trends", label: "Trends", content: (
             <div className="workspace-grid workspace-grid--regulator regulator-overview">
               {trend.length > 0 && <section className="workspace-card workspace-card--wide regulator-trend">
                 <div className="workspace-card__heading">
@@ -496,7 +499,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
               <section className="workspace-card"><div className="workspace-card__heading"><h2>Top breach themes</h2><button type="button" className="workspace-card__action" onClick={()=>navigate(`/regulators/${regulatorCode}/actions?${searchParams.toString()}`)}>View actions <ArrowRight size={11}/></button></div><div className="workspace-bars">{!themes.length && <p className="workspace-detail__peers">The records we hold for {code} do not say what each case was about.</p>}{themes.map((item)=><button type="button" className="workspace-bar" key={item.label} onClick={()=>openSelection({theme:item.label},item.label)}><span>{formatBreachCategory(item.label)}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>
             </div>
-
+              ) },
+              { id: "cases", label: "Cases", content: (
             <div className="workspace-grid workspace-grid--regulator regulator-register">
               {top.length > 0 && <div className="regulator-register__switch" role="group" aria-label="Register view">
                 <button type="button" aria-pressed={registerView === "recent"} onClick={() => setRegisterView("recent")}>Recent actions</button>
@@ -505,27 +509,26 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
               <section data-current={registerView === "recent" || !top.length} className={`workspace-card ${top.length ? "workspace-card--half" : "workspace-card--full"}`}><div className="workspace-card__heading"><h2>Recent {code} enforcement actions</h2><Link to={`/regulators/${regulatorCode}/actions?${searchParams.toString()}`} className="workspace-card__action">View all <ArrowRight size={11}/></Link></div><RegulatorTable limit={view === "overview" ? 4 : 8} records={recent} onOpen={openCase}/></section>
               {top.length > 0 && <section data-current={registerView === "largest"} className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>Top penalties ({code})</h2><Link className="workspace-card__action" to={`/regulators/${regulatorCode}/actions?${new URLSearchParams({...Object.fromEntries(searchParams),sort:"fine",order:"desc",offset:"0"})}`}>View all <ArrowRight size={11}/></Link></div><RegulatorTable limit={view === "overview" ? 4 : 8} records={top} initialSort={largestFirst} onOpen={openCase}/></section>}
             </div>
-
-            <details className="regulator-details" open={view === "analytics"}>
-            <summary>Sectors, action types and themes</summary>
+              ) },
+              { id: "split", label: "Sectors and types", content: (
             <div className="workspace-grid workspace-grid--regulator">
               {code !== "BDI" && <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by sector</h2><span>Select to see actions</span></div><div className="workspace-bars">{sectors.map((item)=><button className="workspace-bar" type="button" key={item.label} onClick={()=>openSelection({sector:item.label},item.label)}><span>{item.label}</span><div className="workspace-bar__track"><div className="workspace-bar__fill" style={{width:`${Math.max(4,item.share)}%`}}/></div><strong>{sizeLabel(item)}</strong></button>)}</div></section>}
               <section className="workspace-card"><div className="workspace-card__heading"><h2>{money ? "Fines" : "Actions"} by action type</h2><span>Recent loaded actions only</span></div><div className="workspace-treemap">{actionTypes.slice(0,6).map((item)=><button className="workspace-tile" type="button" key={item.label} onClick={()=>setDrawer({title:formatBreachCategory(item.label),records:records.filter((record)=>(record.breach_type||"Not classified")===item.label)})}><span>{formatBreachCategory(item.label)}</span><strong>{sizeLabel(item)}</strong>{money && <small>{formatWorkspaceActionCount(item.count)}</small>}</button>)}</div></section>
               <section className="workspace-card"><div className="workspace-card__heading"><h2>Themes in these actions</h2></div><ul className="workspace-insights">{!themes.length && <li><CheckCircle2 size={14}/><span>No theme is recorded for these actions.</span></li>}{themes.slice(0,4).map((item)=><li key={item.label}><CheckCircle2 size={14}/><span>{formatBreachCategory(item.label)}: {formatWorkspaceActionCount(item.count)}{money && ` and ${sizeLabel(item)} in disclosed fines`}.</span></li>)}</ul></section>
             </div>
-
-            </details>
+              ) },
+              { id: "sources", label: "Sources and alerts", content: (
             <div className="workspace-grid workspace-grid--regulator">
               <section className="workspace-card workspace-card--half">
                 {view === "overview" && <div className="regulator-workspace__watch"><PageWatchCard path={`/regulators/${regulatorCode}`} /></div>}
                 {reportCountry && <Link className="regulator-country-link" to={`/countries/${countrySlug(reportCountry)}`}>Country risk report: {reportCountry.name} →</Link>}
-                <details className="regulator-details">
-                  <summary>About these records</summary>
+                <div className="regulator-details">
+                  <h2>About these records</h2>
                   <p>{coverage.fullName} · {coverage.country} · {coverage.years}</p>
                   <p>{formatWorkspaceActionCount(metrics.count)} in this view.{money && " Amounts are in British pounds (GBP)."}</p>
                   <p>{publicRegulatorScope(coverage)}</p>
                   <Link to="/methodology/enforcement">Read the methodology</Link>
-                </details>
+                </div>
               </section>
               {coverage.officialSources.length > 0 && (
                 <section className="workspace-card workspace-card--half reg-hub-sources" aria-labelledby="regulator-workspace-sources-title">
@@ -543,6 +546,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
                 </section>
               )}
             </div>
+              ) },
+            ]} />
           </>
         )}
         </>}

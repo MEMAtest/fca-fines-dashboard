@@ -49,7 +49,7 @@ export function Regulators() {
     if (card.current && card.current.getBoundingClientRect().top < 0) card.current.scrollIntoView?.({ block: "start" });
   };
 
-  const directory = <RegulatorDirectory counts={counts} region={region} selected={selected.code} onSelect={pick} />;
+  const directory = <RegulatorDirectory first={phone ? 4 : 6} counts={counts} region={region} selected={selected.code} onSelect={pick} />;
   const subjectsPanel = (
           <Panel className="reg-subjects" icon={BarChart3} title="What it fines firms for" sub={`${selected.code} actions by subject. One case can count under more than one.`}>
             {!data
@@ -156,41 +156,28 @@ export function Regulators() {
         </nav>
       </div>
 
-      {phone ? (
-        <SectionTabs name="view" label="Regulator information" tabs={[
-          { id: "directory", label: "Directory", content: directory },
-          { id: "subjects", label: "What it fines", content: subjectsPanel },
-          { id: "annual", label: "By year", content: <AnnualReportFinder /> },
-          { id: "coverage", label: "Coverage", content: <>{coveragePanel}{comingPanel}</> },
-        ]} />
-      ) : (
-        <>
-          <div className="px-grid reg-middle">
-            <div className="px-7">{directory}</div>
-            <div className="px-5 reg-side">
-              {subjectsPanel}
-              <AnnualReportFinder />
+      <SectionTabs name="view" label="Regulator information" tabs={[
+        { id: "directory", label: phone ? "Directory" : "Regulator directory", content: directory },
+        { id: "subjects", label: phone ? "What it fines" : `What ${selected.code} fines firms for`, content: subjectsPanel },
+        { id: "annual", label: phone ? "By year" : "Find by country and year", content: (
+          <div className="px-grid reg-annual">
+            <div className="px-7"><AnnualReportFinder /></div>
+            <div className="px-5 reg-uk">
+              <Link to={`/topics/fca-fines-${new Date().getUTCFullYear()}`} className="px-row">
+                <IconTile icon={Gavel} />
+                <span className="px-row__text"><strong>FCA fines this year</strong><span>How many fines, the total and the monthly breakdown.</span></span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </Link>
+              <Link to="/uk-enforcement" className="px-row">
+                <IconTile icon={Landmark} />
+                <span className="px-row__text"><strong>UK enforcement</strong><span>FCA, PRA, PSR, OFSI, ICO, CMA, FRC and TPR in one place.</span></span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </Link>
             </div>
           </div>
-          <div className="px-grid">
-            {coveragePanel}
-            {comingPanel}
-          </div>
-        </>
-      )}
-
-      <div className="px-grid reg-uk">
-        <Link to={`/topics/fca-fines-${new Date().getUTCFullYear()}`} className="px-row px-6">
-          <IconTile icon={Gavel} />
-          <span className="px-row__text"><strong>FCA fines this year</strong><span>How many fines, the total and the monthly breakdown.</span></span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-        <Link to="/uk-enforcement" className="px-row px-6">
-          <IconTile icon={Landmark} />
-          <span className="px-row__text"><strong>UK enforcement</strong><span>FCA, PRA, PSR, OFSI, ICO, CMA, FRC and TPR in one place.</span></span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      </div>
+        ) },
+        { id: "coverage", label: phone ? "Coverage" : "Coverage and what is next", content: <div className="px-grid">{coveragePanel}{comingPanel}</div> },
+      ]} />
 
       <p className="reg-foot">
         We’re adding more regulators. If you can’t find a decision here, check the regulator’s own website.{" "}

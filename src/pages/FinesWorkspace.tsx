@@ -1,4 +1,5 @@
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
+import { SectionTabs } from "../components/SectionTabs.js";
 import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
 import { ScopePicker } from "../components/ScopePicker.js";
 import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
@@ -182,7 +183,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   // Searching hits the server so firms older than the latest 500 rows are found; the client filter below only refines.
   const debouncedQuery = useDebounce(query, 300);
   const queryPending = query.trim() !== (debouncedQuery ?? "").trim();
-  const pageSize = view === "actions" ? 25 : 100;
+  const pageSize = view === "actions" ? 15 : 100;
   const { fines, loading, error, total: serverRecordTotal = 0 } = useUnifiedData({
     regulator, country, year: yearParam, currency: "GBP", q: debouncedQuery,
     sortBy: view !== "actions" ? "date_issued" : ordering === "name" ? "firm_individual" : ordering === "largest" ? "amount_gbp" : "date_issued",
@@ -607,37 +608,41 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
 
         {view === "actions" ? (
           <div className="workspace-actions-layout">
-            {activity.data && activityTotals(activity.data).count > 0 && (
-              <>
-                <FinesStats data={activity.data} years={periodYears} />
-                <div className="px-grid">
-                  <MonthlyPanel className="px-8" data={activity.data} measure={actionMeasure} years={periodYears} onSelect={openPeriod} />
-                  <SectorPanel className="px-4" data={activity.data} measure={actionMeasure} onSelect={setSector} />
-                </div>
-              </>
-            )}
-            <section className="workspace-card workspace-card--full">
-              <div className="workspace-card__heading"><h2>{metricCount === 1 ? "1 enforcement action" : `All ${metricCount.toLocaleString("en-GB")} enforcement actions`}{periodYears.length ? ` from ${periodYears.join(" and ")}` : " on record"}</h2><span>Showing {filtered.length ? `${(displayedPage * pageSize + 1).toLocaleString("en-GB")}–${(displayedPage * pageSize + filtered.length).toLocaleString("en-GB")}` : "0"}</span></div>
-              <div className="workspace-outcome-summary" aria-label="Outcome breakdown for the loaded evidence">
-                <span>{filtered.length < metricCount
-                  ? <>The <strong>{filtered.length.toLocaleString("en-GB")}</strong> records loaded here, out of <strong>{metricCount.toLocaleString("en-GB")}</strong>:</>
-                  : <>These <strong>{filtered.length.toLocaleString("en-GB")}</strong> records:</>}</span>
-                <span><strong>{outcomeBreakdown.disclosed.toLocaleString("en-GB")}</strong> disclosed fines</span>
-                <span><strong>{outcomeBreakdown.undisclosed.toLocaleString("en-GB")}</strong> fines with no published or confirmed amount</span>
-                <span><strong>{outcomeBreakdown.nonMonetary.toLocaleString("en-GB")}</strong> non-monetary sanctions</span>
-                <span><strong>{outcomeBreakdown.pendingAlerts.toLocaleString("en-GB")}</strong> pending cases or alerts</span>
-                <span><strong>{outcomeBreakdown.unknown.toLocaleString("en-GB")}</strong> with no fine details available</span>
-              </div>
-              <label className="workspace-sort">Sort by <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
-                <option value="newest">Newest first</option><option value="oldest">Oldest first</option>{!countOnly && <option value="largest">Largest fine first</option>}<option value="name">Entity A–Z</option>
-              </select></label>
-              <EnforcementTable records={filtered} limit={pageSize} themeFilter={theme} themeCounts={themeCounts} onCompare={handleThemeClick} />
-              <nav className="workspace-pagination" aria-label="Enforcement result pages">
-                <button type="button" className="workspace-button" disabled={page === 0 || loading} onClick={() => setPage((current) => Math.max(0, current - 1))}>Previous</button>
-                <span>Page {displayedPage + 1} of {pageCount}</span>
-                <button type="button" className="workspace-button" disabled={loading || (displayedPage + 1) * pageSize >= serverRecordTotal} onClick={() => setPage(displayedPage + 1)}>Next</button>
-              </nav>
-            </section>
+            <SectionTabs name="view" label="Enforcement actions" tabs={[
+              { id: "list", label: "The cases", content: (
+                <section className="workspace-card workspace-card--full">
+                  <div className="workspace-card__heading"><h2>{metricCount === 1 ? "1 enforcement action" : `All ${metricCount.toLocaleString("en-GB")} enforcement actions`}{periodYears.length ? ` from ${periodYears.join(" and ")}` : " on record"}</h2><span>Showing {filtered.length ? `${(displayedPage * pageSize + 1).toLocaleString("en-GB")}–${(displayedPage * pageSize + filtered.length).toLocaleString("en-GB")}` : "0"}</span></div>
+                  <div className="workspace-outcome-summary" aria-label="Outcome breakdown for the loaded evidence">
+                    <span>{filtered.length < metricCount
+                      ? <>The <strong>{filtered.length.toLocaleString("en-GB")}</strong> records loaded here, out of <strong>{metricCount.toLocaleString("en-GB")}</strong>:</>
+                      : <>These <strong>{filtered.length.toLocaleString("en-GB")}</strong> records:</>}</span>
+                    <span><strong>{outcomeBreakdown.disclosed.toLocaleString("en-GB")}</strong> disclosed fines</span>
+                    <span><strong>{outcomeBreakdown.undisclosed.toLocaleString("en-GB")}</strong> fines with no published or confirmed amount</span>
+                    <span><strong>{outcomeBreakdown.nonMonetary.toLocaleString("en-GB")}</strong> non-monetary sanctions</span>
+                    <span><strong>{outcomeBreakdown.pendingAlerts.toLocaleString("en-GB")}</strong> pending cases or alerts</span>
+                    <span><strong>{outcomeBreakdown.unknown.toLocaleString("en-GB")}</strong> with no fine details available</span>
+                  </div>
+                  <label className="workspace-sort">Sort by <select value={ordering} onChange={event => { setOrdering(event.target.value); setPage(0); }}>
+                    <option value="newest">Newest first</option><option value="oldest">Oldest first</option>{!countOnly && <option value="largest">Largest fine first</option>}<option value="name">Entity A–Z</option>
+                  </select></label>
+                  <EnforcementTable records={filtered} limit={pageSize} themeFilter={theme} themeCounts={themeCounts} onCompare={handleThemeClick} />
+                  <nav className="workspace-pagination" aria-label="Enforcement result pages">
+                    <button type="button" className="workspace-button" disabled={page === 0 || loading} onClick={() => setPage((current) => Math.max(0, current - 1))}>Previous</button>
+                    <span>Page {displayedPage + 1} of {pageCount}</span>
+                    <button type="button" className="workspace-button" disabled={loading || (displayedPage + 1) * pageSize >= serverRecordTotal} onClick={() => setPage(displayedPage + 1)}>Next</button>
+                  </nav>
+                </section>
+              ) },
+              ...(activity.data && activityTotals(activity.data).count > 0 ? [{ id: "charts", label: periodYears.length ? "Charts" : "Charts for the last 12 months", content: (
+                <>
+                  <FinesStats data={activity.data} years={periodYears} />
+                  <div className="px-grid">
+                    <MonthlyPanel className="px-8" data={activity.data} measure={actionMeasure} years={periodYears} onSelect={openPeriod} />
+                    <SectorPanel className="px-4" data={activity.data} measure={actionMeasure} onSelect={setSector} />
+                  </div>
+                </>
+              ) }] : []),
+            ]} />
           </div>
         ) : view === "compare" ? (
           <div className="workspace-grid">

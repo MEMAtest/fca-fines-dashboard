@@ -60,10 +60,35 @@
   .px-page .workspace-table:not(.workspace-table--enforcement, .workspace-table--regulator) td:is(:nth-child(4), :nth-child(5)) { display: none; }
  .px-page .workspace-filterbar label.workspace-filterbar__search { flex-basis: 100%; }
 }
-.px-page .workspace-table--enforcement .workspace-outcome { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+.px-page .workspace-table--enforcement .workspace-outcome { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
 @media (min-width: 1024px) { .workspace-frame__bar .px-tabs a:first-child { margin-left: -16px; } }
 .px-page .workspace-table--enforcement :is(th, td):first-child { width: 32%; }
-.px-page .workspace-table--enforcement :is(th, td):nth-child(5) { width: 22%; }
+.px-page .workspace-table--enforcement :is(th, td):nth-child(5) { width: 25%; }
+.px-page .workspace-table--enforcement .workspace-table__row td:first-child { position: relative; padding-left: 24px; }
+.px-page .workspace-table--enforcement .workspace-table__row .workspace-table__chevron { position: absolute; left: 5px; top: 50%; margin: -7px 0 0; }
+.px-page .workspace-table--enforcement .outcome-badge { white-space: nowrap; }
+/* The count and the sort sit on the heading's line. */
+@media (min-width: 900px) {
+  .px-page .workspace-actions-layout .view-tabs .workspace-card { position: relative; }
+  .px-page .workspace-actions-layout .workspace-sort { position: absolute; top: 10px; right: 120px; }
+  .px-page .workspace-actions-layout .workspace-outcome-summary { padding: 0; border: 0; background: none; }
+}
+/* On a phone each case is two lines: the name, then who, what and when. */
+@media (max-width: 640px) {
+  .px-page .workspace-table.workspace-table--enforcement { display: block; }
+  .px-page .workspace-table--enforcement thead { display: none; }
+  .px-page .workspace-table--enforcement tbody { display: block; }
+  .px-page .workspace-table--enforcement .workspace-table__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid var(--px-line); }
+  .px-page .workspace-table.workspace-table--enforcement .workspace-table__row td { width: auto; padding: 0; border: 0; }
+  .px-page .workspace-table.workspace-table--enforcement .workspace-table__row td:is(:nth-child(2), :nth-child(4)) { display: none; }
+  .px-page .workspace-table.workspace-table--enforcement .workspace-table__row td:first-child { grid-area: 1 / 1 / 2 / 3; padding-left: 20px; }
+  .px-page .workspace-table--enforcement .workspace-table__row .workspace-table__chevron { left: 0; }
+  .px-page .workspace-table--enforcement .workspace-table__row td:nth-child(3) { padding-left: 20px; }
+  .px-page .workspace-table--enforcement .workspace-table__row td:nth-child(5) { grid-column: 2 / -1; }
+  .px-page .workspace-table--enforcement .workspace-table__row .workspace-table__date { grid-area: 1 / 3; align-self: start; white-space: nowrap; }
+  .px-page .workspace-table--enforcement .workspace-table__detail-row { display: block; }
+  .px-page .workspace-table--enforcement .workspace-table__detail-row td { display: block; }
+}
 .px-page .workspace-actions-layout .workspace-outcome-summary { margin: 0 0 14px; }
 .px-page .workspace-card__heading h2 { font-size: 1.25rem; }
 

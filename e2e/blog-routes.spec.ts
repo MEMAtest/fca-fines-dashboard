@@ -70,11 +70,10 @@ test.describe('Research articles', () => {
     await expect(page.getByRole('checkbox').first()).toBeChecked();
   });
 
-  test('an unknown article says so and leads back to Research', async ({ page }) => {
+  // Live, the server answers with its own page and a real 404; locally the app says it.
+  test('an unknown article says so', async ({ page }) => {
     await page.goto('/blog/no-such-article');
-    await expect(page.getByRole('heading', { level: 1, name: 'Article not found' })).toBeVisible();
-    await page.getByRole('link', { name: 'Browse all research' }).click();
-    await expect(page).toHaveURL('/blog');
+    await expect(page.getByRole('heading', { level: 1, name: /Article not found|not available/ })).toBeVisible();
   });
 
   test('the retired Enforcement Briefing address opens Research', async ({ page }) => {

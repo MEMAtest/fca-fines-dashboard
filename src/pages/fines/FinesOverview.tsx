@@ -41,6 +41,12 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
   const largest = data?.largestActions.map((record) => transformUnifiedRecord(record, "GBP")).filter(hasFineAmount) ?? [];
   const priced = Boolean(totals?.priced);
   const phone = useMediaQuery("(max-width: 640px)");
+  const latest = (
+    <Panel icon={Clock} title="Latest enforcement actions" sub="Newest first. Select a case to see what happened."
+      aside={<Link className="px-button px-button--small" to={`/fines/actions${suffix}`}>View all <ArrowRight size={16} aria-hidden="true" /></Link>}>
+      <RecordTable records={recent} onOpen={onOpen} />
+    </Panel>
+  );
 
   return (
     <>
@@ -53,25 +59,28 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
             </p>
             {priced && <MeasureSwitch measure={measure} onChange={setPicked} />}
           </div>
-          <div className="px-grid">
-            {phone ? (
-              <div>
-                <SectionTabs name="view" label="Breakdowns" tabs={[
-                  { id: "month", label: "By month", content: <MonthlyPanel data={data} measure={measure} years={years} onSelect={onPeriod} /> },
-                  { id: "sector", label: "By sector", content: <SectorPanel data={data} measure={measure} onSelect={onSector} /> },
-                  { id: "subject", label: "Subjects", content: <BreachPanel data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} /> },
-                  ...(priced ? [{ id: "largest", label: "Largest", content: <LargestActions records={largest} /> }] : []),
-                ]} />
-              </div>
-            ) : (
-              <>
+          <SectionTabs name="view" label="Views of these fines" tabs={phone ? [
+            { id: "month", label: "By month", content: <MonthlyPanel data={data} measure={measure} years={years} onSelect={onPeriod} /> },
+            { id: "sector", label: "By sector", content: <SectorPanel data={data} measure={measure} onSelect={onSector} /> },
+            { id: "subject", label: "Subjects", content: <BreachPanel data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} /> },
+            ...(priced ? [{ id: "largest", label: "Largest", content: <LargestActions records={largest} /> }] : []),
+            { id: "latest", label: "Latest", content: latest },
+          ] : [
+            { id: "month", label: "When and which sector", content: (
+              <div className="px-grid">
                 <MonthlyPanel className="px-8" data={data} measure={measure} years={years} onSelect={onPeriod} />
                 <SectorPanel className="px-4" data={data} measure={measure} onSelect={onSector} />
-                <BreachPanel className={priced ? "px-4" : "px-8"} data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} />
-                {priced && <LargestActions className="px-5" records={largest} />}
-              </>
-            )}
-            <Panel className={`${priced ? "px-3" : "px-4"} fines-further`} tone="mint" icon={ListFilter} title="Go further">
+              </div>
+            ) },
+            { id: "subject", label: priced ? "Subjects and largest fines" : "Subjects", content: (
+              <div className="px-grid">
+                <BreachPanel className={priced ? "px-5" : undefined} data={data} measure={measure} onGroup={onGroup} onTheme={onTheme} />
+                {priced && <LargestActions className="px-7" records={largest} />}
+              </div>
+            ) },
+            { id: "latest", label: "Latest actions", content: latest },
+          ]} />
+            <nav className="px-panel px-panel--mint fines-further" aria-label="Go further">
               {[
                 { to: `/fines/actions${suffix}`, icon: ListFilter, title: "Read the cases", about: "Every action that matches your filters" },
                 { to: `/fines/analytics${suffix}`, icon: ChartLine, title: "See the long view", about: "Every year, regulator and firm" },
@@ -82,8 +91,7 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
                   <IconTile icon={icon} /><span className="px-row__text"><strong>{title}</strong><span>{about}</span></span><ChevronRight size={18} aria-hidden="true" />
                 </Link>
               ))}
-            </Panel>
-          </div>
+            </nav>
         </>
       ) : failed ? (
         <Panel><p className="px-empty">The charts could not load. The latest actions are below. <button type="button" className="px-link" onClick={() => window.location.reload()}>Try again</button></p></Panel>
@@ -93,10 +101,7 @@ export function FinesOverview({ data, failed, years, allTime, recent, query, onP
         <div className="px-grid" aria-busy="true"><div className="px-skeleton fines-skeleton--strip" /><div className="px-skeleton px-8" /><div className="px-skeleton px-4" /></div>
       )}
 
-      <Panel icon={Clock} title="Latest enforcement actions" sub="Newest first. Select a case to see what happened."
-        aside={<Link className="px-button px-button--small" to={`/fines/actions${suffix}`}>View all <ArrowRight size={16} aria-hidden="true" /></Link>}>
-        <RecordTable records={recent} onOpen={onOpen} />
-      </Panel>
+      {(!data || nothing) && latest}
     </>
   );
 }

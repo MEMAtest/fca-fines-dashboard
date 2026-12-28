@@ -231,7 +231,7 @@ function CheckDetail({ m, activity: id, check, close, list }: Shared & { activit
           <h3>Evidence that could help</h3>
           <ul className="cv-tags">{item.evidence.map((entry) => <li key={entry}>{entry}</li>)}</ul>
           <p className="cv-warn">{item.caution}</p>
-          <p className="cv-note">A general prompt, not a legal requirement.</p>
+          <p className="cv-note">General prompt, not legal advice. Some of these points are legal duties for regulated firms.</p>
         </div>
       </div>
     </InsightDialog>

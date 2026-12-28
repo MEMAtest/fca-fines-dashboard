@@ -66,16 +66,16 @@ describe("Fines search", () => {
     );
 
     await waitFor(() => expect(vi.mocked(useUnifiedData).mock.calls.some(([params]) => (
-      (params as { maximumRecords?: number; offset?: number; breachCategory?: string; sector?: string; outcome?: string })?.maximumRecords === 25 &&
-      (params as { offset?: number }).offset === 25 &&
+      (params as { maximumRecords?: number; offset?: number; breachCategory?: string; sector?: string; outcome?: string })?.maximumRecords === 15 &&
+      (params as { offset?: number }).offset === 15 &&
       (params as { breachCategory?: string }).breachCategory === "AML" &&
       (params as { sector?: string }).sector === "Banking" &&
       (params as { outcome?: string }).outcome === "Monetary"
     ))).toBe(true));
     expect(screen.getByRole("navigation", { name: "Enforcement result pages" })).toBeInTheDocument();
-    expect(screen.getByText("Page 2 of 10")).toBeInTheDocument();
+    expect(screen.getByText("Page 2 of 17")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    await waitFor(() => expect(vi.mocked(useUnifiedData).mock.calls.some(([params]) => (params as { offset?: number })?.offset === 50)).toBe(true));
+    await waitFor(() => expect(vi.mocked(useUnifiedData).mock.calls.some(([params]) => (params as { offset?: number })?.offset === 30)).toBe(true));
   });
 
   it.each(["Infinity", "-1", "1.5"])("normalizes invalid page=%s to the first result window", async (page) => {
@@ -89,7 +89,7 @@ describe("Fines search", () => {
     );
 
     await waitFor(() => expect(vi.mocked(useUnifiedData).mock.calls.some(([params]) => (params as { offset?: number })?.offset === 0)).toBe(true));
-    expect(screen.getByText("Page 1 of 10")).toBeInTheDocument();
+    expect(screen.getByText("Page 1 of 17")).toBeInTheDocument();
   });
 
   it("clamps an integer page beyond the exact result range to the last page", async () => {
@@ -102,8 +102,8 @@ describe("Fines search", () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => expect(screen.getByText("Page 10 of 10")).toBeInTheDocument());
-    expect(vi.mocked(useUnifiedData).mock.calls.some(([params]) => (params as { offset?: number })?.offset === 225)).toBe(true);
+    await waitFor(() => expect(screen.getByText("Page 17 of 17")).toBeInTheDocument());
+    expect(vi.mocked(useUnifiedData).mock.calls.some(([params]) => (params as { offset?: number })?.offset === 240)).toBe(true);
   });
 
   it("restores deep-linked filters and page when browser history moves back", async () => {
@@ -121,9 +121,9 @@ describe("Fines search", () => {
     await act(async () => { await router.navigate(-1); });
     await waitFor(() => expect(vi.mocked(useUnifiedData).mock.calls.some(([params]) => (
       (params as { breachCategory?: string; offset?: number })?.breachCategory === "AML" &&
-      (params as { offset?: number })?.offset === 25
+      (params as { offset?: number })?.offset === 15
     ))).toBe(true));
-    expect(screen.getByText("Page 2 of 10")).toBeInTheDocument();
+    expect(screen.getByText("Page 2 of 17")).toBeInTheDocument();
   });
 
   it("refuses exports above the safe bound before fetching any records", async () => {

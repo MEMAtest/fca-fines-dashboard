@@ -57,7 +57,7 @@ test.describe('Meridian B Logo Redesign', () => {
       expect(accentColor).not.toBe('rgb(11, 31, 42)'); // Not navy
     });
 
-    test('should render the SVG mark at 32px size in the header', async ({ page }) => {
+    test('should render the SVG mark at 26px size in the header', async ({ page }) => {
       await page.goto('/');
 
       const logoLink = page.locator('a.site-header__logo');
@@ -65,8 +65,8 @@ test.describe('Meridian B Logo Redesign', () => {
 
       const width = await svg.getAttribute('width');
       const height = await svg.getAttribute('height');
-      expect(width).toBe('32');
-      expect(height).toBe('32');
+      expect(width).toBe('26');
+      expect(height).toBe('26');
     });
 
     test('should render the mark with correct viewBox', async ({ page }) => {
@@ -433,17 +433,16 @@ test.describe('Meridian B Logo Redesign', () => {
   });
 
   test.describe('Brand Consistency', () => {
-    test('should use BRAND.navy (#0B1F2A) as the primary logo color', async ({ page }) => {
+    test('should use the site ink as the primary logo color', async ({ page }) => {
       await page.goto('/');
 
-      // The SVG mark strokes use BRAND.navy
       const svg = page.locator('a.site-header__logo svg');
       const outerCircle = svg.locator('circle').first();
       const stroke = await outerCircle.getAttribute('stroke');
-      expect(stroke).toBe('#0B1F2A');
+      expect(stroke).toBe('var(--ra-ink)');
     });
 
-    test('should use BRAND.teal (#0FA77D) as the accent dot color', async ({ page }) => {
+    test('should use the site accent as the dot color', async ({ page }) => {
       await page.goto('/');
 
       const svg = page.locator('a.site-header__logo svg');
@@ -454,7 +453,7 @@ test.describe('Meridian B Logo Redesign', () => {
       let foundTealFill = false;
       for (let i = 0; i < circleCount; i++) {
         const fill = await circles.nth(i).getAttribute('fill');
-        if (fill === '#0FA77D') {
+        if (fill === 'var(--ra-accent-text)') {
           foundTealFill = true;
           break;
         }

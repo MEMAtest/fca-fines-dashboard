@@ -16,6 +16,8 @@ export interface Position {
   /** How far enhanced checks reach, and why. */
   enhanced: "every" | "triggers" | "standard";
   enhancedReason: string;
+  /** On the FATF call for action list, where UK rules set out what enhanced checks must include. */
+  callForAction?: boolean;
   /** Whether company owners can be looked up. */
   register: "public" | "firms" | "closed" | "none";
 }
@@ -133,6 +135,9 @@ const PARTIES: Record<ActivityId, string> = {
   trade: "the buyer, seller, agents, final user, banks and vessels", corporate: "the group, its directors and its owners", monitoring: "the customer, its owners and anyone linked to it",
 };
 
+const UNFINISHED = " If you cannot complete these checks, do not go ahead, and consider whether you need to report it.";
+const MATCH = "If a match is confirmed, follow the freeze and report it to your sanctions authority.";
+
 /** Nobody should reach the end of a checklist without a sanctions step, least of all for a country under sanctions. */
 function sanctionsCheck(id: ActivityId, answers: Answers, at: Position): Check {
   const subject = SUBJECT[id];
@@ -155,25 +160,32 @@ function sanctionsCheck(id: ActivityId, answers: Answers, at: Position): Check {
     default:
       return check("sanctions", "Screen against sanctions lists", "magnifier", at.sanctions === "none" ? "No country sanctions, but people and companies can still be listed." : line,
         [`Screen ${parties}`, "Check whether a listed person owns or controls any of them", "Record the lists you used and the date"],
-        ["Screening result", "Ownership chart"], "Stop activity while a possible match is open.");
+        ["Screening result", "Ownership chart"], `Stop activity while a possible match is open. ${MATCH}`);
   }
 }
 
 const ENHANCED: Record<ActivityId, string[]> = {
   onboarding: ["Get senior approval before you go ahead", "Get evidence of where the money and wealth came from", "Set closer monitoring and an earlier review date"],
-  payments: ["Have someone senior review the payment before release", "Get evidence of where the money came from", "Look at linked payments, not only this one"],
+  payments: ["Have someone senior review the payment before release", "Get evidence of where the money and wealth came from", "Look at linked payments, not only this one"],
   trade: ["Get senior approval for the deal", "Confirm the goods and final user from an independent source", "Get evidence of who is paying and how"],
   corporate: ["Get senior approval before you go ahead", "Get evidence of where the money and wealth came from", "Set closer monitoring and an earlier review date"],
-  monitoring: ["Confirm that senior approval still stands", "Review activity more often than for other customers", "Refresh the evidence of where the money comes from"],
+  monitoring: ["Confirm that senior approval still stands", "Review activity more often than for other customers", "Refresh the evidence of where the money and wealth come from"],
 };
 
 function enhancedCheck(id: ActivityId, at: Position): Check[] {
   if (at.enhanced === "standard") return [];
+  if (at.callForAction) {
+    // Money Laundering Regulations 2017, reg 33(3A): each of these is required for this list.
+    return [check("enhanced", "Apply enhanced checks", "review", at.enhancedReason,
+      ["Get more information on the customer and its owners", "Record what the relationship is for and the reasons for the transactions", "Get evidence of funds and wealth for the customer and its owners",
+        "Get senior approval to start or continue", "Check activity more often, and pick out patterns to examine"],
+      ["Approval record", "Source of funds evidence", "Source of wealth evidence"], "UK rules require all of these when the customer, or a party to the transaction, is established there.")];
+  }
   if (at.enhanced === "every") {
     return [check("enhanced", "Apply enhanced checks", "review", at.enhancedReason, ENHANCED[id], ["Approval record", "Source of funds evidence"], "Do not go ahead on standard checks alone.")];
   }
   return [check("enhanced", "Decide if enhanced checks are needed", "review", at.enhancedReason,
-    ["Look for a trigger: state ownership, political exposure, hidden owners, sensitive goods", "If one applies, get source of funds evidence and senior approval", "Record what you decided and why"],
+    ["Look for a trigger: state ownership, political exposure, hidden owners, sensitive goods", "If one applies, get senior approval, evidence of funds and wealth, and monitor more closely", "Record what you decided and why"],
     ["Risk assessment", "Approval record"], "Look further if you cannot rule a trigger out.")];
 }
 
@@ -228,25 +240,25 @@ function generalChecks(id: ActivityId, answers: Answers, at: Position): Check[] 
       ["Proof of address", "Tax residency details", "Customer explanation"], "Look further if the link is unclear or has no business reason.");
     const first = answers.customer === "individual" ? [
       check("identity", "Verify the person", "certificate", "Name, date of birth and address from reliable sources.",
-        ["Confirm identity from a reliable document or service", "Confirm where they live", "Check for political exposure"],
-        ["Passport or national ID", "Proof of address", "Political exposure check"], "Look further if documents cannot be independently confirmed."),
+        ["Confirm identity from a reliable document or service", "Confirm where they live", "Check for political exposure", "Verify anyone acting for them, and their authority"],
+        ["Passport or national ID", "Proof of address", "Political exposure check"], `Look further if documents cannot be independently confirmed.${UNFINISHED}`),
       check("funds", "Understand the source of funds", "payments", "Where the money comes from.",
         ["Ask how the money was earned", "Compare it with their job and history", "Ask for evidence where the risk is higher"],
         ["Payslips or accounts", "Sale agreement", "Bank statements"], "Look further if wealth does not fit what you know about them."),
     ] : answers.customer === "trust" ? [
       check("trust", "Verify the trust", "certificate", "That it exists, and who runs it.",
-        ["Confirm the trust’s name, date and governing law", "Identify every trustee", "Check whether it is on a trust register"],
+        ["Confirm the trust’s name, date and governing law", "Identify every trustee, and verify anyone acting for the trust", "Check whether it is on a trust register"],
         ["Trust deed", "Trust register extract", "Trustee identity documents"], "Look further if the deed is withheld or only partly shared."),
       check("control", "Identify who is behind the trust", "owners", "The people who fund it, benefit from it or control it.",
-        ["Identify the person who set it up and any protector", "Identify beneficiaries, or the class they belong to", "Understand who can direct or remove the trustees"],
-        ["Letter of wishes", "Beneficiary list", "Trustee confirmation"], "Look further if control sits with someone who is not named."),
+        ["Identify the person who set it up and any protector", "Identify beneficiaries, or the class they belong to", "Understand who can direct or remove the trustees", "Verify who these people are, and check them for political exposure"],
+        ["Letter of wishes", "Beneficiary list", "Trustee confirmation"], `Look further if control sits with someone who is not named.${UNFINISHED}`),
     ] : [
       check("entity", "Verify the company", "certificate", "Name, number and status from the official register.",
-        ["Confirm the name, number and status", "Confirm the registered and trading addresses", "Identify the directors and check their authority"],
+        ["Confirm the name, number and status", "Confirm the registered and trading addresses", "Check the law it is formed under and its constitution", "Identify the directors, and verify anyone acting for it and their authority"],
         ["Company register extract", "Certificate of incorporation", "Director list"], "Look further if the company is new, dormant or hard to trace."),
       check("ownership", "Understand ownership and control", "owners", "The real people at the top of the structure.",
-        ["Identify the direct owners and controllers", "Trace indirect ownership to real people, and who has control in practice", REGISTER_POINT[at.register](country)],
-        ["Ownership chart", "Company records", "Customer explanation"], "Look further if ownership or control is unclear."),
+        ["Identify the direct owners and controllers, and verify who they are", "Trace indirect ownership to real people, and who has control in practice", REGISTER_POINT[at.register](country), "Check owners for political exposure", "If it is on a UK register, keep proof of the entry and report material differences"],
+        ["Ownership chart", "Company records", "Customer explanation"], `Look further if ownership or control is unclear.${UNFINISHED}`),
     ];
     return [...first, purpose, connection, ...(FIRM_CHECKS[answers.firm] ? [FIRM_CHECKS[answers.firm]] : [])];
   }
@@ -260,7 +272,7 @@ function generalChecks(id: ActivityId, answers: Answers, at: Position): Check[] 
         ["Match the payment to an invoice, contract or stated need", "Check the amount makes sense", "Ask when the description is vague"],
         ["Invoice", "Contract", "Customer explanation"], "Look further if the reason is unclear or changes."),
       check("route", "Check the parties and the route", "signpost", "Everyone who touches the money, start to finish.",
-        [party[answers.party], "List every bank and payment firm in the chain", answers.direction === "intermediary" ? "Understand why the payment passes through you" : "Ask about any bank or country you did not expect"],
+        [party[answers.party], "List every bank and payment firm in the chain", answers.direction === "intermediary" ? "Understand why the payment passes through you" : "Ask about any bank or country you did not expect", "Check the sender and recipient details are complete"],
         ["Payment message", "Bank details"], "Look further if intermediaries appear without a reason."),
       check("consistency", "Compare with normal activity", "blocks", "Whether it fits what you know about the customer.",
         ["Compare the amount and frequency with past activity", "Check it fits the expected countries", "Look for payments split into smaller amounts"],
@@ -309,14 +321,14 @@ function generalChecks(id: ActivityId, answers: Answers, at: Position): Check[] 
     ];
   }
   const changed: Record<string, [string, string[], string[]]> = {
-    ownership: ["Confirm who joined or left", ["Get the new ownership chart", "Identify and screen every new owner or controller", "Ask why the change was made"], ["Updated ownership chart", "Register extract"]],
+    ownership: ["Confirm who joined or left", ["Get the new ownership chart", "Identify, verify and screen every new owner or controller", "Ask why the change was made"], ["Updated ownership chart", "Register extract"]],
     activity: ["Establish what happened", ["List the transactions that stand out", "Ask the customer to explain them", "Compare with the expected activity on file"], ["Transaction list", "Customer explanation"]],
     screening: ["Decide if the match is real", ["Compare name, date of birth and location with the list entry", "Check owners and related parties too", "Stop activity while a possible sanctions match is open"], ["Screening alert", "List entry"]],
     periodic: ["Confirm what has changed", ["Ask the customer to confirm their details", "Compare activity with the last review", "Check for changes in the countries involved"], ["Last review", "Customer confirmation"]],
   };
   const [title, consider, evidence] = changed[answers.trigger];
   return [
-    check("change", title, "monitoring", "Start with the facts.", consider, evidence, "Look further if the customer cannot explain the change."),
+    check("change", title, "monitoring", "Start with the facts.", consider, evidence, answers.trigger === "screening" ? MATCH : "Look further if the customer cannot explain the change."),
     check("refresh", "Refresh customer information", "certificate", "Replace anything that is out of date.",
       ["Update identity, address and ownership details", "Re-screen everyone linked to the customer", "Update expected activity"],
       ["Identity documents", "Screening result"], "Look further if updates are delayed or refused."),

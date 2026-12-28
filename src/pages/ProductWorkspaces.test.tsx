@@ -153,6 +153,7 @@ describe("product workspaces", () => {
 
   it("loads the complete canonical evidence set when a sector tile is selected", async () => {
     render(<MemoryRouter initialEntries={["/fines/analytics"]}><EvidenceModalProvider><FinesWorkspace view="analytics" /></EvidenceModalProvider></MemoryRouter>);
+    fireEvent.click(screen.getByRole("tab", { name: "Regulators, breaches and sectors" }));
     fireEvent.click(screen.getByRole("button", { name: /Banking.*£12m/i }));
     expect(fetchWorkspaceRecords).toHaveBeenCalledWith(expect.objectContaining({ sector: "Banking" }));
   });
@@ -160,6 +161,8 @@ describe("product workspaces", () => {
   it("charts activity by month and sector, and a month opens its cases", async () => {
     render(<MemoryRouter initialEntries={["/fines/actions"]}><EvidenceModalProvider><FinesWorkspace view="actions" /></EvidenceModalProvider></MemoryRouter>);
 
+    expect(screen.getByRole("columnheader", { name: "Entity" })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("tab", { name: "Charts for the last 12 months" }));
     expect(await screen.findByRole("heading", { name: "Fines by month" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Fines by sector" })).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Chart series" })).toBeNull();
@@ -258,8 +261,14 @@ describe("product workspaces", () => {
 
   it("shows the size of fines, the concentration and the unusually large ones", () => {
     render(<MemoryRouter initialEntries={["/fines/analytics"]}><EvidenceModalProvider><FinesWorkspace view="analytics" /></EvidenceModalProvider></MemoryRouter>);
-    for (const name of ["How big fines are", "Fines by regulator", "Fines by breach type", "Fines by sector", "Largest fines", "Most fined firms"]) {
-      expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+    const tabs = {
+      "By year and size": ["How big fines are"],
+      "Regulators, breaches and sectors": ["Fines by regulator", "Fines by breach type", "Fines by sector"],
+      "Largest fines and firms": ["Largest fines", "Most fined firms"],
+    };
+    for (const [tab, headings] of Object.entries(tabs)) {
+      fireEvent.click(screen.getByRole("tab", { name: tab }));
+      for (const name of headings) expect(screen.getByRole("heading", { name })).toBeInTheDocument();
     }
   });
 });

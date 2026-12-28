@@ -33,6 +33,7 @@ const profileLinks = () => screen.getAllByRole("link", { hidden: true, name: /^O
 
 it("routes to annual reports or action lists and clears a regulator when changing country", () => {
   page();
+  fireEvent.click(screen.getByRole("tab", { name: "Find by country and year" }));
   const finder = within(screen.getByRole("region", { name: "Find fines by country and year" }));
   const country = finder.getByLabelText("Country or territory");
   const regulator = finder.getByLabelText("Regulator");
@@ -54,13 +55,15 @@ it("routes to annual reports or action lists and clears a regulator when changin
 
 it("lists the planned regulators once, without showing collection diagnostics", () => {
   page();
+  fireEvent.click(screen.getByRole("tab", { name: "Coverage and what is next" }));
   const upcoming = screen.getByRole("region", { name: "Coming next" });
   expect(within(upcoming).getAllByRole("listitem")).toHaveLength(UPCOMING_COVERAGE.length);
   expect(upcoming).toHaveTextContent("Mauritius");
   expect(upcoming).toHaveTextContent("CNBV (Mexico)");
   expect(screen.queryByText(/machine.readable|not machine.accessible|bot.protection/i)).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /FCA fines this year/i })).toHaveAttribute("href", `/topics/fca-fines-${new Date().getUTCFullYear()}`);
   expect(screen.getByRole("link", { name: /browse by country/i })).toHaveAttribute("href", "/countries");
+  fireEvent.click(screen.getByRole("tab", { name: "Find by country and year" }));
+  expect(screen.getByRole("link", { name: /FCA fines this year/i })).toHaveAttribute("href", `/topics/fca-fines-${new Date().getUTCFullYear()}`);
 });
 
 it("keeps a real link to every live regulator, even before Show all", () => {
@@ -81,6 +84,7 @@ it("shows live totals, adds up a regulator saved under two names, and sorts by t
 it("shows the chosen regulator's own figures and leaves notice types out of its subjects", async () => {
   page();
   expect(screen.getByRole("heading", { level: 2, name: "Financial Conduct Authority" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "What FCA fines firms for" }));
   const subjects = within(await screen.findByRole("list", { name: "FCA actions by subject" }));
   expect(subjects.getByText("AML")).toBeInTheDocument();
   expect(subjects.queryByText(/monetary penalty/i)).not.toBeInTheDocument();

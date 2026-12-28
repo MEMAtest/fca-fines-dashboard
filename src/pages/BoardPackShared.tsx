@@ -53,9 +53,9 @@ export function BoardPackShared() {
     [controls, snapshot],
   );
 
-  if (error) return <main className="board-quick"><section className="board-quick__empty board-quick__empty--message"><span className="board-quick__loading-eyebrow">Read-only Board Pack</span><h1>Shared pack unavailable</h1><p>{error}</p><Link to="/board-pack">Create a local Board Pack</Link></section></main>;
+  if (error) return <div className="board-quick"><section className="board-quick__empty board-quick__empty--message"><span className="board-quick__loading-eyebrow">Read-only Board Pack</span><h1>Shared pack unavailable</h1><p>{error}</p><Link to="/board-pack">Create a local Board Pack</Link></section></div>;
   if (!snapshot || !controlSummary) return (
-    <main className="board-quick" aria-busy="true">
+    <div className="board-quick" aria-busy="true">
       <section className="board-quick__empty board-quick__empty--loading" aria-live="polite">
         <span className="board-quick__loading-mark" aria-hidden="true">R</span>
         <div>
@@ -64,14 +64,14 @@ export function BoardPackShared() {
           <p>Loading the immutable pack and its control assurance summary.</p>
         </div>
       </section>
-    </main>
+    </div>
   );
 
   const archetype = BOARD_ARCHETYPES_BY_ID[snapshot.payload.firmProfile.archetypeId];
   const focus = BOARD_FOCUS_OPTIONS.find((item) => item.id === snapshot.payload.firmProfile.boardFocus)!;
   const settings = snapshot.payload.presentationSettings;
   return (
-    <main className="board-quick board-quick--shared">
+    <div className="board-quick board-quick--shared">
       <section className="board-quick__hero">
         <div>
           <span className="board-quick__eyebrow">Read-only shared snapshot</span>
@@ -98,6 +98,6 @@ export function BoardPackShared() {
           onControlStatusChange={() => undefined}
         />
       </section>
-    </main>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { Bell, BellRing } from "lucide-react";
 import { resolvePageWatch, WATCH_TOPICS, watchTopics, type WatchTopic } from "../data/pageWatch.js";
 import { setWatchState, watchState, WATCH_EVENT, type WatchState } from "../utils/pageWatchState.js";
+import { revealSection } from "./SectionTabs.js";
 import "../styles/page-watch.css";
 
 export function useWatchState(path: string): WatchState {
@@ -26,7 +27,7 @@ export function PageWatchButton({ path }: { path: string }) {
       type="button"
       className={`cx-btn${state === "on" ? " cx-btn--on" : ""}`}
       onClick={() => {
-        const card = document.getElementById("email-me");
+        const card = revealSection("email-me");
         card?.scrollIntoView?.({ behavior: "smooth", block: "center" });
         card?.querySelector<HTMLElement>("input, button, a")?.focus({ preventScroll: true });
       }}

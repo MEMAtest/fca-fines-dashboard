@@ -24,15 +24,13 @@ export function ordinal(n: number): string {
   return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
 }
 
-export function controlTiles(band: RiskBand | null): { name: string; blurb: string; priority: string }[] {
+export function controlTiles(band: RiskBand | null, headline: string): { name: string; blurb: string; priority: string }[] {
   const elevated = band === null || band === "very-high" || band === "high";
   return [
     {
       name: band === null
         ? "Complete Country Risk Assessment"
-        : band === "low"
-          ? "Standard Due Diligence"
-          : "Enhanced Due Diligence",
+        : headline,
       blurb: band === null
         ? "Obtain an approved alternative assessment before assigning a low-risk treatment."
         : "Apply risk-based due diligence to new counterparties and higher-risk transactions.",

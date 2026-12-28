@@ -118,9 +118,9 @@ test.describe('Country page item-14 signals + height', () => {
     await page.goto('/countries/malta');
     await page.waitForTimeout(4000);
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
-    for (const id of ['cx-sec-score', 'cx-sec-treatment', 'cx-sec-consider']) await expect(page.locator(`.cv-print #${id}`)).toBeAttached();
+    for (const part of ['Why this rating', 'What this means for a firm', 'Sources']) await expect(page.locator('.pr')).toContainText(part);
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-    await expect(page.locator('.cv-print')).toHaveCount(0);
+    await expect(page.locator('.pr')).toHaveCount(0);
   });
 });
 
@@ -152,12 +152,14 @@ test.describe('Email me when this changes', () => {
       await page.route('**/api/site/unified/search**', (route) => route.fulfill({ json: { results: [], pagination: { total: 0, limit: 100, offset: 0 } } }));
       await page.goto(path);
       const card = page.locator('#email-me');
+      // On a regulator page the form sits in a tab, and Watch opens it.
+      if (path.startsWith('/regulators')) await page.getByRole('button', { name: 'Watch', exact: true }).click();
       await expect(card).toContainText(promise);
       await card.getByLabel('Email address').fill('reader@example.com');
       await card.getByRole('button', { name: 'Email me' }).click();
       await expect(card.getByRole('status')).toContainText('Check your inbox');
       await expect(card).not.toContainText('Watching');
-      expect(sent).toEqual([{ kind: 'page_watch', email: 'reader@example.com', scope: { path: path.split('#')[0] } }]);
+      expect(sent).toEqual([{ kind: 'page_watch', email: 'reader@example.com', scope: { path: path.split('#')[0], ...(path.startsWith('/countries') ? { topics: ['fatf', 'sanctions', 'eu-tax', 'due-diligence', 'score'] } : {}) } }]);
     });
   }
 });

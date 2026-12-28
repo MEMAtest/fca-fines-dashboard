@@ -210,24 +210,39 @@ export function treatmentHeadline(input: DecisionInput): string {
   if (input.fatf?.requiredAction === "enhanced-due-diligence") return "Enhanced Due Diligence";
   if (!input.scoreAvailable) return input.fatf ? "Enhanced Due Diligence" : "More Information Needed";
   const band = input.riskResult.band;
-  if (input.fatf || hasBroadSectoralSanctions(input) || band === "very-high" || band === "high") return "Enhanced Due Diligence";
-  if (band === "moderate") return "Standard + Enhanced Checks";
+  if (hasBroadSectoralSanctions(input) || isEuHighRiskListed(input.iso2) || band === "very-high" || band === "high") return "Enhanced Due Diligence";
+  if (band === "moderate" || input.fatf) return "Standard + Enhanced Checks";
   return "Standard Due Diligence";
 }
 
-/** How far enhanced checks reach. The treatment sentence and the working checklists both follow this. */
+/**
+ * How far enhanced checks reach. The treatment sentence and the working checklists both follow this.
+ *
+ * A FATF grey listing alone does not mean "every". FATF does not call for enhanced checks on those
+ * countries, and since 30 June 2026 UK law requires them by country only for the FATF call for action
+ * list (Money Laundering Regulations 2017, reg 33(1)(b) and (3), as amended by SI 2026/621, reg 19).
+ * The EU high-risk list does require them, but of EU firms.
+ */
 function enhancedScope(input: DecisionInput): EnhancedScope {
   const band = input.riskResult.band;
   const sanctioned = input.sanctionsCoverageComplete && Boolean(input.sanctionsTier);
   if (
-    input.fatf || !input.scoreAvailable || isEuHighRiskListed(input.iso2) || hasBroadSectoralSanctions(input)
+    input.fatf?.listing === "call-for-action" || !input.scoreAvailable || isEuHighRiskListed(input.iso2) || hasBroadSectoralSanctions(input)
     || (input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions))
     || band === "very-high" || (band === "high" && sanctioned)
   ) return "every";
-  return band === "low" ? "standard" : "triggers";
+  return band === "low" && !input.fatf ? "standard" : "triggers";
 }
 
 function treatmentFor(input: DecisionInput): string {
+  const notes = [
+    isEuHighRiskListed(input.iso2) && "EU firms must apply enhanced checks because it is on the EU high-risk list.",
+    input.fatf?.listing === "increased-monitoring" && "FATF does not call for enhanced checks because of a grey listing alone, but it should count in your risk assessment.",
+  ].filter(Boolean);
+  return [baseTreatment(input), ...notes].join(" ");
+}
+
+function baseTreatment(input: DecisionInput): string {
   const countermeasures = input.fatf?.requiredAction === "countermeasures";
   const enhancedDueDiligence = input.fatf?.requiredAction === "enhanced-due-diligence";
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
@@ -257,7 +272,7 @@ function treatmentFor(input: DecisionInput): string {
       : "";
   if (band === "high")
     return "Enhanced due diligence where defined risk triggers are present, and documented justification for accepting the relationship.";
-  if (band === "moderate")
+  if (band === "moderate" || input.fatf)
     return `Standard due diligence for most relationships, with enhanced checks where defined risk triggers are present.${screening}`;
   return `Standard due diligence is appropriate for most relationships, with enhanced review where ownership, sector exposure or transaction patterns raise the risk.${screening}`;
 }
@@ -345,7 +360,7 @@ function treatmentOverlays(input: DecisionInput): string[] {
         : `FATF treatment overlay: ${action} (not a score input)`,
     );
   }
-  if (isEuHighRiskListed(input.iso2)) out.push("On the EU high-risk country list, which sets a minimum score and calls for enhanced checks");
+  if (isEuHighRiskListed(input.iso2)) out.push("On the EU high-risk country list, which sets a minimum score and requires EU firms to apply enhanced checks");
   if (isEuTaxListed(input.iso2)) out.push("On the EU tax blacklist (Annex I), which is context and not a score input");
   out.push(`Sanctions: ${statementFor(input).headline}`);
   return out;
@@ -495,7 +510,7 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
       }
     : {
         activity: "Payments and transactions",
-        level: sanctionsGap ? "Review" : (tier && !(narrowSectoral && !namedParties)) || fatfListed ? "Enhanced" : base,
+        level: sanctionsGap ? "Review" : (tier && !(narrowSectoral && !namedParties)) || input.fatf?.listing === "call-for-action" ? "Enhanced" : fatfListed && base === "Standard" ? "Elevated" : base,
         implication: "Review transaction purpose, counterparties and the full payment routing.",
         driver: sanctionsGap
           ? sanctionsGapDriver
@@ -641,7 +656,7 @@ function considerations(input: DecisionInput): ConsiderationRow[] {
       factor: "AML/CFT effectiveness",
       why: isEuHighRiskListed(input.iso2) ? `${fatfWhy} It is also on the EU high-risk country list.` : fatfWhy,
       mitigants: input.fatf
-        ? ["Apply enhanced due diligence proportionate to the listing.", "Monitor plenary outcomes for status changes."]
+        ? [input.fatf.listing === "call-for-action" ? "Apply enhanced due diligence proportionate to the listing." : "Weigh the listing in your risk assessment.", "Monitor plenary outcomes for status changes."]
         : ["Maintain risk-based AML/CFT controls and independent testing.", "Apply enhanced review where transaction patterns warrant it."],
     },
     {
@@ -664,6 +679,11 @@ function considerations(input: DecisionInput): ConsiderationRow[] {
 }
 
 const EDD_TRIGGERS = [
+  "FATF call for action country",
+  "Unusually large or complex transactions",
+  "Unusual pattern of transactions",
+  "No clear economic or legal purpose",
+  "False or stolen identity documents",
   "State ownership / control",
   "PEP involvement",
   "Sensitive / restricted sectors",

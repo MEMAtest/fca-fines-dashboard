@@ -14,7 +14,7 @@
 .page-watch__row button:hover { background: #096a55; }
 .page-watch__row button:disabled { opacity: 0.65; cursor: progress; }
 .page-watch__row :focus-visible { outline: 3px solid #0b7f66; outline-offset: 2px; }
-.page-watch p.page-watch__small { margin-top: 0.55rem; font-size: 0.78rem; color: #475569; }
+.page-watch p.page-watch__small { margin-top: 0.55rem; font-size: 0.8125rem; color: #475569; }
 .page-watch__small a { color: #0b6b56; }
 .page-watch p.page-watch__error { margin-top: 0.5rem; color: #b42318; font-weight: 600; }
 @media print { .page-watch { display: none; } }
