@@ -6,7 +6,7 @@ const STEPS: Array<[string, string]> = [
   ["Filter by year", "Pick a year to see the fines issued in that period."],
   ["Filter by subject", "Pick a subject such as anti-money laundering or market abuse."],
   ["Filter by amount", "Set a minimum and maximum amount to find the largest or smallest penalties."],
-  ["Export the results", "Sign in with your work email, then download the filtered results as a CSV file."],
+  ["Export the results", "Confirm your email (free), then download the filtered results as a CSV file."],
 ];
 
 /** For the "how to search" guide. */

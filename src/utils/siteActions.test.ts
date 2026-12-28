@@ -48,14 +48,39 @@ describe("site action tracking", () => {
     expect(press("<button>Hold exposure for Acme</button>", "/countries/iran/decision-pack")?.label).toBe("button");
   });
 
-  it("has no download on the site that is not counted", () => {
+  const sources = () => {
     const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
       entry.isDirectory() ? files(join(dir, entry.name)) : /\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name) ? [join(dir, entry.name)] : []);
-    // csvFile.ts only writes the file; its caller, export.ts, does the counting.
-    const uncounted = files("src").filter((file) => !file.endsWith("utils/csvFile.ts")).filter((file) => {
-      const source = readFileSync(file, "utf8");
-      return /createObjectURL|\.download\s*=|setAttribute\("download"|<a[^>]*\sdownload[\s=>]|downloadCsvFile\(/.test(source) && !source.includes("trackDownload(");
-    });
-    expect(uncounted).toEqual([]);
+    return files("src").map((file) => ({ file, source: readFileSync(file, "utf8") }));
+  };
+  const where = (pattern: RegExp, except: string[] = []) => sources()
+    .filter(({ file, source }) => !except.some((name) => file.endsWith(name)) && pattern.test(source))
+    .map(({ file }) => file);
+
+  // fileDownload.ts needs a sign-up grant and does the counting, so a download made anywhere else is neither.
+  it("creates downloads in one place only, so none can skip the sign-up or the count", () => {
+    expect(where(/createObjectURL|\.download\s*=|setAttribute\(["']download["']|<a[^>]*\sdownload[\s=>/]|\bwriteFile(Xlsx)?\(|\b(doc|pdf)\.save\(|saveAs\(|msSaveBlob/, ["utils/fileDownload.ts"])).toEqual([]);
+    const helper = readFileSync("src/utils/fileDownload.ts", "utf8");
+    expect(helper.indexOf("spendExportGrant(grant)")).toBeGreaterThan(-1);
+    expect(helper.indexOf("spendExportGrant(grant)")).toBeLessThan(helper.indexOf("createObjectURL("));
+    expect(helper).toContain("trackDownload(");
+  });
+
+  it("lets only requireExportAccess hand out permission", () => {
+    expect(where(/mintExportGrant/, ["account/exportGrant.ts", "account/exportAccess.ts"])).toEqual([]);
+    expect(where(/as (unknown as )?ExportGrant\b/, ["account/exportGrant.ts"])).toEqual([]);
+  });
+
+  // The browser's own print menu stays open to everyone; our "Print / save PDF" buttons do not.
+  it("opens the print window only after the sign-up", () => {
+    expect(where(/window\??\.print\b|\.print\(\)|\[["']print["']\]/, ["utils/fileDownload.ts", "utils/exportPdf.ts"])).toEqual([]);
+    const helper = readFileSync("src/utils/fileDownload.ts", "utf8");
+    expect(helper.indexOf("window.print()")).toBeGreaterThan(helper.indexOf("export function printPage(grant: ExportGrant) {\n  spendExportGrant(grant);"));
+  });
+
+  // The one other route to a file is the print window used for the records PDF.
+  it("opens the export print window only from the gated exporter", () => {
+    expect(where(/exportPdfDocument|["']\.\/exportPdf\.js["']/, ["utils/export.ts", "utils/exportPdf.ts"])).toEqual([]);
+    expect(where(/href=\{?[^>\n]*\/api\/(country-risk|regulatory-signal)\/evidence/)).toEqual([]);
   });
 });

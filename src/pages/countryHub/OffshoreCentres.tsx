@@ -1,4 +1,5 @@
 import { matchingEntries, publicationCount, rangeFor, scopeNotes } from "./LocalRegister.js";
+import { PrintButton } from "../../components/PrintBrand.js";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CountryFlag } from "../../components/CountryFlag.js";
@@ -71,7 +72,7 @@ export function OffshoreCentres() {
       <label>Sort other centres <select value={order} onChange={e => sort(e.target.value)}>
         <option value="name">A to Z</option><option value="score">Highest risk score first</option>
       </select></label>
-      <button onClick={() => window.print()}>Print / save PDF</button>
+      <PrintButton className="" />
     </div>
     <fieldset><legend>Choose centres to compare</legend>
       {rows.filter(r => r !== base).map(r => <button key={r.code} aria-pressed={selection.includes(r.code)}

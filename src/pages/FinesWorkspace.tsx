@@ -51,6 +51,7 @@ import { FinesAnalytics } from "./fines/FinesAnalytics.js";
 import { FinesOverview } from "./fines/FinesOverview.js";
 import "../styles/fines-premium.css";
 import { exportData } from "../utils/export.js";
+import { requireExportAccess } from "../account/exportAccess.js";
 import { trackEvent } from "../utils/analytics.js";
 
 export type FinesWorkspaceView = "overview" | "actions" | "analytics" | "compare";
@@ -437,6 +438,9 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       setExportError(`Export not created: ${exactCount.toLocaleString("en-GB")} actions match, above the safe 10,000-record export limit. Narrow the filters and try again.`);
       return;
     }
+    // Asked before the records are fetched: nobody signed out makes us load them.
+    const grant = await requireExportAccess({ what: "fines records", format: "csv", rows: exactCount ?? metricCount });
+    if (!grant) return;
     try {
       const result = await fetchWorkspaceRecords({
         regulator: regulator !== "All" ? regulator : undefined,
@@ -456,7 +460,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
         setExportError(`Export not created: ${result.total.toLocaleString("en-GB")} actions match, above the safe 10,000-record export limit. Narrow the filters and try again.`);
         return;
       }
-      exportData({ filename: "regactions-fines-evidence", format: "csv", records });
+      await exportData({ grant, filename: "regactions-fines-evidence", format: "csv", records });
     } catch {
       setExportError("Export not created because the complete matching evidence set could not be loaded. Please retry or narrow the filters.");
     }

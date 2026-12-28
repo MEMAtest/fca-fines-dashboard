@@ -196,3 +196,27 @@ export async function loadOpsSummary(sql: SqlClient = getSqlClient()) {
     },
   };
 }
+
+/** Who signed up to export and what they took. Personal data: only for the signed-in ops page, never alert emails. */
+export async function loadExportSignups(sql: SqlClient = getSqlClient()) {
+  try {
+    const [totals] = await sql("SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE created_at >= now() - interval '30 days')::int AS recent FROM export_members");
+    const members = await sql("SELECT name, organisation, email, weekly_digest, created_at FROM export_members ORDER BY created_at DESC LIMIT 25");
+    const exports = await sql(`
+      SELECT m.name, m.organisation, l.what, l.format, l.row_count, l.page_path, l.created_at
+      FROM export_log l JOIN export_members m ON m.id = l.member_id
+      ORDER BY l.created_at DESC LIMIT 25
+    `);
+    const when = (value: unknown) => new Date(String(value)).toISOString();
+    return {
+      total: numberValue(totals?.total),
+      last30Days: numberValue(totals?.recent),
+      members: members.map((row) => ({ name: String(row.name), organisation: String(row.organisation), email: String(row.email), weeklyDigest: Boolean(row.weekly_digest), createdAt: when(row.created_at) })),
+      exports: exports.map((row) => ({ name: String(row.name), organisation: String(row.organisation), what: String(row.what), format: String(row.format), rows: numberValue(row.row_count), page: String(row.page_path), createdAt: when(row.created_at) })),
+    };
+  } catch (error) {
+    // Unknown is not the same as none: the page says it could not read them.
+    console.warn("Export sign-ups unavailable", error instanceof Error ? error.message : error);
+    return null;
+  }
+}

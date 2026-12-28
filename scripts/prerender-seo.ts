@@ -2227,7 +2227,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
           workspace.description,
           [
             { heading: "Evidence-first analysis", body: "Open the actions behind every chart, table and comparison, then follow the available links to official regulator evidence." },
-            { heading: "Public working views", body: "Filters and guided comparisons are available without an account. Saved views remain on the user's device." },
+            { heading: "Public working views", body: "Filters and guided comparisons are open to everyone. Downloading records needs a free email sign-up. Saved views remain on the user's device." },
             ...(workspace.path === "/fines" ? [
               { heading: "FCA fines database", body: "Use the regulator page for the broad Financial Conduct Authority enforcement view, totals and official evidence.", href: "/regulators/fca", linkLabel: "Open the FCA fines database" },
               { heading: "FCA fines 2026", body: "Open the current-year report for monthly totals and source-linked monetary penalties.", href: "/topics/fca-fines-2026", linkLabel: "Read the FCA fines 2026 report" },
@@ -2265,13 +2265,14 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   pages.push({
     path: "/privacy",
     title: "Privacy Notice | RegActions",
-    description: "How RegActions and MEMA Consultants use personal information, including API registrations and Board Pack requests.",
+    description: "How RegActions and MEMA Consultants use personal information, including export sign-ups, API registrations and Board Pack requests.",
     keywords: "RegActions privacy, Board Pack privacy, MEMA Consultants",
     ogType: "website",
     bodyContent: renderStaticPageBody(
       "Privacy Notice",
       "How RegActions and MEMA Consultants use and protect personal information.",
       [
+        { heading: "Signing up to export data", body: "To download data you sign up free with your email, name and organisation. We email a 6-digit code to check the address. We keep your name, organisation, email, digest choice and a record of each export (what, format, number of rows, page and time), so we know who uses the data and can protect the service. We rely on our legitimate interest in that, and signing up is not marketing consent. We delete this after 24 months without an export. Email contact@memaconsultants.com to have it deleted sooner." },
         { heading: "Board Pack downloads", body: "Board Pack request details are used to provide the requested service, protect it from abuse and record consent choices." },
         { heading: "Developer API registration and use", body: "API applications record the organisation, responsible contact, work email, intended use, requested term, expected volume, submission time and a pseudonymised network fingerprint. Registered API usage records the key and organisation identifiers, endpoint, request time, outcome and proportionate technical information for metering and security; response contents are not written to the usage log." },
       ],
@@ -2362,7 +2363,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         },
         {
           heading: "Report And Escalate",
-          body: "Download records as a spreadsheet and build a board pack as a PDF, with links to the official sources.",
+          body: "Download records as a spreadsheet and build a board pack as a PDF, with links to the official sources. Downloads are free with a quick email sign-up.",
         },
       ],
     ),

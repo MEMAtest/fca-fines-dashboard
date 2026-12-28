@@ -30,7 +30,7 @@ npm run check:live-freshness  # Check scraper health
 - **Animations:** Framer Motion
 - **Email:** Resend API + AWS SES
 - **Scraping:** Cheerio (HTML) + Puppeteer (JS-heavy sites)
-- **No auth** — public dashboard
+- **Reading is public; exporting data needs a free sign-up** (emailed code, `api/account/*`). Get permission with `requireExportAccess` (`src/account/`) before loading export data; only `src/utils/fileDownload.ts` may create a download
 
 ## Directory Structure
 
@@ -88,6 +88,7 @@ npm run check:live-freshness  # Check scraper health
 **Alerts (4):** `/api/alerts/{subscribe,verify/[token],unsubscribe/[token],resend-verification}`
 **Digest (3):** `/api/digest/{subscribe,verify/[token],unsubscribe/[token]}`
 **Watchlist (3):** `/api/watchlist/{add,verify/[token],unsubscribe/[token]}`
+**Account (5):** `/api/account/{start,verify,session,sign-out,export}` — tables in `migrations/20261228_export_members.sql`
 **Other:** `/api/homepage/stats`, `/api/contact`, `/api/daily-digest`, `/api/search`, `/api/pageview`
 
 ## Environment Variables
@@ -117,6 +118,7 @@ FCA_YEARS=2026,2025         # Years to scrape
 
 - **`fca_fines.breach_categories` must be a real JSON list** — until 25 Dec 2026 the FCA scraper saved it as text holding a list, so theme filters skipped FCA cases. Write it with `sql.json(...)`, never `JSON.stringify(...)`. Older queries still wrap it in `CASE WHEN jsonb_typeof(col) = 'string' THEN (col #>> '{}')::jsonb ELSE col END`, which is harmless on real lists
 - **Article chart figures are generated, never typed** — `scripts/generate-fca-chart-data.ts --write` builds `src/data/fcaChartData.ts` from the record (also runs in the build). A test checks the yearly reviews' totals against it
+- **Research articles share one layout** — `src/data/articleProduct/model.ts` builds the page, `src/components/article/ArticleDocument.tsx` shows it, and `prerender-seo.ts` prints the same component as HTML. Every article needs an entry in `articleProduct/briefs.json` (takeaway, points, why, checks, headings); a test fails without one, or if a figure in it is not in the article or record. Case studies also need `caseStudies.json` and `articleTemplates.ts`. Cases and charts come from `scripts/generate-article-evidence.ts` (runs in the build)
 - **Ask's fine wording rule has an index** — broad questions read `idx_canonical_ask_fine_<fingerprint>`. After changing `enforcementFinesOnlyPredicate` or `FINE_WORDING_SQL`, run `npx tsx scripts/run-ask-fine-index-migration.ts --apply` (dry run without `--apply`) and update the name in `fineWordingIndex.test.ts`. Until then Ask is correct but slow. Never edit the database function in place
 - **Themes are filled in one place** — `scripts/scraper/lib/fillSubjects.ts` runs before every scraper saves: it reads the subject from the source's own words, and keeps a stored one when the page gives none. `fill-themes.yml` reads official notices nightly for regulators whose register omits the subject (FCA, FINRA, SEBI, FSCA). Which stored codes count as a theme is decided only by `isThemeCategory` in `src/utils/labelConversion.ts`
 - **Build has 3 steps:** `vite build` → `generate-og-images.ts` → `prerender-seo.ts`

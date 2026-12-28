@@ -1,4 +1,4 @@
-import { OpsSiteActivity, type SiteAction, type SiteDownload } from "../components/OpsSiteActivity.js";
+import { OpsExportSignups, OpsSiteActivity, type ExportSignups, type SiteAction, type SiteDownload } from "../components/OpsSiteActivity.js";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Activity,
@@ -49,6 +49,7 @@ interface OpsSummary {
     funnel: { status: OpsStatus; days: number; events: Array<{ event_name: string; event_count: number }>; downloads?: SiteDownload[]; actions?: SiteAction[] };
   };
   configuration: Record<string, boolean>;
+  signups?: ExportSignups | null;
 }
 
 interface DeveloperApiOperations {
@@ -226,6 +227,8 @@ export function OpsDashboard() {
     </section>
 
     <OpsSiteActivity days={summary.sections.funnel.days} downloads={summary.sections.funnel.downloads} actions={summary.sections.funnel.actions} />
+
+    <OpsExportSignups signups={summary.signups} />
 
     <section className="ops-runbooks"><span>Operator runbooks</span><h2>What to do next</h2><div><article><strong>Evidence review</strong><p>Open the affected regulator evidence, verify the official source, then clear or retain the review state with a reason.</p><code>npm run data-trust:check-sources</code></article><article><strong>Scraper quarantine</strong><p>Confirm source availability and selector integrity. Do not promote partial or fixture-derived results.</p><code>npm run check:scraper-assurance</code></article><article><strong>Delivery failure</strong><p>Check provider configuration and protected health routes, then use controlled certification records before restoring confidence.</p><code>npm run delivery:certify</code></article></div></section>
   </main>;

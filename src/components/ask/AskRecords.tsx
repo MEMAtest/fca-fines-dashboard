@@ -4,10 +4,11 @@ import { fetchJSON } from "../../api.js";
 import { UNTHEMED, type Answer, type AskRecord } from "../../data/ask.js";
 import { reasonFor } from "../../data/askReason.js";
 import { count, fullDate, hasDate, money, type Behind } from "../../data/askInsights.js";
-import { csvCell, csvFooterRow, downloadCsvFile } from "../../utils/csvFile.js";
+import { requireExportAccess } from "../../account/exportAccess.js";
+import { csvCell, csvFooterRow } from "../../utils/csvFile.js";
+import { saveCsvFile } from "../../utils/fileDownload.js";
 import { formatBreachCategory, isActionTypeCategory, isThemeCategory } from "../../utils/labelConversion.js";
 import { currentNoticeUrl } from "../../utils/sourceLinks.js";
-import { trackDownload } from "../../utils/siteActions.js";
 import { InsightDialog } from "../insight/InsightDialog.js";
 import { SelectField } from "../premium/Layout.js";
 import { themeName } from "./askLabels.js";
@@ -86,6 +87,8 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
   const record = ready?.records[chosen];
   const narrowed = pick.regulator || pick.year || pick.theme || pick.name || pick.find;
   async function save100() {
+    const grant = await requireExportAccess({ what: "ask records", format: "csv", rows: Math.min(ready?.n ?? 0, EXPORT) });
+    if (!grant) return;
     setSaving("busy");
     try {
       const { n, records } = await fetchJSON<Found>(address(EXPORT, 1));
@@ -94,8 +97,7 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
         ...records.map((item) => [hasDate(item.day) ? item.day.slice(0, 10) : "", item.firm, item.regulator, item.amount ?? "", reasonFor(item), (item.topics ?? []).filter(isThemeCategory).map(themeName).join("; "), link(item)]),
       ];
       const day = new Date().toISOString().slice(0, 10);
-      downloadCsvFile([...rows.map((row) => row.map(csvCell).join(",")), "", ...(n > records.length ? [csvCell(`The first ${records.length} of ${n.toLocaleString("en-GB")} matching records`)] : []), csvFooterRow("RegActions, from the regulators’ own publications", day, "https://regactions.com")].join("\r\n"), `regactions-records-${day}.csv`);
-      trackDownload("ask records", "csv");
+      saveCsvFile(grant, [...rows.map((row) => row.map(csvCell).join(",")), "", ...(n > records.length ? [csvCell(`The first ${records.length} of ${n.toLocaleString("en-GB")} matching records`)] : []), csvFooterRow("RegActions, from the regulators’ own publications", day, "https://regactions.com")].join("\r\n"), `regactions-records-${day}.csv`);
       setSaving("");
     } catch {
       setSaving("failed");
