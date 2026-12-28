@@ -1,132 +1,150 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { accountCall, checkSession, signedInEmail, subscribeAccount } from "../../account/accountApi.js";
+import { accountCall, checkSession, signedInEmail, subscribeAccount, timesSignedOut } from "../../account/accountApi.js";
 import { requireSignIn } from "../../account/exportAccess.js";
-import { withDefaults, type Activity, type ActivityId, type Answers, type Check } from "./treatmentPlan.js";
+import { mergeWork, readCopy, used, writeCopy, type ActivityWork, type Kept, type Saved, type Work } from "./checklistCopies.js";
+import { withDefaults, type Activity, type ActivityId, type Check } from "./treatmentPlan.js";
 
-export interface ActivityWork {
-  answers: Answers;
-  /** Checks ticked, by Check.key: the key belongs to the exact wording, not to its place in the list. */
-  done: string[];
-  /** Points ticked inside a check, by Check.key. */
-  points: Record<string, number[]>;
-  notes: Record<string, string>;
-}
-interface Saved { savedAt: string; work: Partial<Record<ActivityId, ActivityWork>> }
+export type { ActivityWork } from "./checklistCopies.js";
+export { checklistKey } from "./checklistCopies.js";
 
 export const EMPTY_WORK: ActivityWork = { answers: {}, done: [], points: {}, notes: {} };
-/** v1 filed ticks by position, so one could show against a check nobody had made. Those cannot be trusted and are not read. */
-export const checklistKey = (iso2: string) => `regactions:country-checklist:v2:${iso2}`;
-
-function read(iso2: string): Saved | null {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(checklistKey(iso2)) ?? "null") as Saved | null;
-    return saved && typeof saved === "object" && saved.work ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Only what the reader has actually put in: an activity they merely opened is not kept. */
-function used(work: Saved["work"]): Saved["work"] {
-  return Object.fromEntries(Object.entries(work).filter(([, item]) => item
-    && (item.done.length || Object.keys(item.answers).length || Object.values(item.points).some((list) => list.length) || Object.values(item.notes).some(Boolean))));
-}
 
 /** Where the last save went. "device" means the account copy is missing or older. */
 export type SavedIn = "device" | "account";
 
-async function keepInAccount(iso2: string, work: Saved["work"]): Promise<{ savedAt: string | null } | null> {
-  const { status, body } = await accountCall("checklist", { country: iso2, work });
-  return status === 200 ? { savedAt: body.savedAt ?? null } : null;
-}
+/** How many times to put two copies together before giving up, when another device keeps saving. */
+const TRIES = 3;
 
 /**
  * A checklist per country. It is always kept on this device when the reader
  * saves it, and in their account too once they are signed in, so it opens anywhere.
  */
 export function useChecklist(iso2: string) {
-  const [work, setWork] = useState<Saved["work"]>({});
+  const [work, setWork] = useState<Work>({});
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [savedIn, setSavedIn] = useState<SavedIn>("device");
   const [state, setState] = useState<"clean" | "changed" | "saving" | "failed">("clean");
   const email = useSyncExternalStore(subscribeAccount, signedInEmail, () => null);
-  // Set by the reader's first change, so a slow answer from the account never replaces what they are doing.
-  const touched = useRef(false);
+  const signOuts = useSyncExternalStore(subscribeAccount, timesSignedOut, () => 0);
   const shown = useRef(iso2);
+  /** The newest work, for a save that waits on a sign-in or a slow answer. */
+  const latest = useRef<Work>({});
+  /** The account copy that `latest` already takes in. */
+  const base = useRef<string | null>(null);
+  const cleared = useRef<ActivityId[]>([]);
+  const touched = useRef(false);
 
-  const store = useCallback((next: Saved) => {
-    try {
-      if (Object.keys(next.work).length) window.localStorage.setItem(checklistKey(iso2), JSON.stringify(next));
-      else window.localStorage.removeItem(checklistKey(iso2));
-      return true;
-    } catch {
-      return false;
-    }
-  }, [iso2]);
+  const put = useCallback((next: Work) => {
+    latest.current = next;
+    setWork(next);
+  }, []);
 
+  const show = useCallback((saved: Saved | null) => {
+    touched.current = false;
+    base.current = saved?.base ?? null;
+    cleared.current = saved?.cleared ?? [];
+    put(saved?.work ?? {});
+    setSavedAt(saved && (Object.keys(saved.work).length || saved.cleared?.length) ? saved.savedAt : null);
+    setSavedIn(saved?.synced ? "account" : "device");
+    setState("clean");
+  }, [put]);
+
+  // A new country, or the last reader signed out: start from what this reader may see.
   useEffect(() => {
     shown.current = iso2;
-    touched.current = false;
-    const saved = read(iso2);
-    setWork(saved?.work ?? {});
-    setSavedAt(saved?.savedAt ?? null);
-    setSavedIn("device");
-    setState("clean");
+    show(readCopy(iso2, signedInEmail()));
     if (iso2) void checkSession();
-  }, [iso2]);
+  }, [iso2, signOuts, show]);
 
-  // Signed in: the newer of the two copies is shown.
+  // Signed in: bring in what the account holds.
   useEffect(() => {
     if (!iso2 || !email) return;
     let alive = true;
+    const local = readCopy(iso2, email);
+    if (!touched.current && local) show(local);
     void accountCall(`checklist?country=${iso2}`).then(({ status, body }) => {
-      const kept = status === 200 ? body.saved as Saved | null | undefined : null;
-      if (!alive || !kept?.work || touched.current) return;
-      const local = read(iso2);
-      if (local && local.savedAt > kept.savedAt) return;
-      setWork(kept.work);
-      setSavedAt(kept.savedAt);
-      setSavedIn("account");
-      store(kept);
+      if (!alive || status !== 200) return;
+      const kept = body.saved as Kept | null | undefined;
+      const own = readCopy(iso2, email);
+      if (!kept?.work) {
+        // It was emptied on another device.
+        if (own?.synced && !touched.current) {
+          writeCopy(iso2, { savedAt: "", work: {} });
+          show(null);
+        }
+        return;
+      }
+      if (base.current && kept.savedAt <= base.current) return;
+      if (!touched.current && (!own || own.synced)) {
+        const copy: Saved = { ...kept, owner: email, synced: true, base: kept.savedAt };
+        writeCopy(iso2, copy);
+        return show(copy);
+      }
+      put(mergeWork(latest.current, kept.work, cleared.current));
+      base.current = kept.savedAt;
     });
     return () => { alive = false; };
-  }, [iso2, email, store]);
+  }, [iso2, email, put, show]);
 
   const update = useCallback((activity: ActivityId, change: (current: ActivityWork) => Partial<ActivityWork>) => {
     touched.current = true;
-    setWork((current) => {
-      const before = { ...EMPTY_WORK, ...current[activity] };
-      return { ...current, [activity]: { ...before, ...change(before) } };
-    });
+    const before = { ...EMPTY_WORK, ...latest.current[activity] };
+    put({ ...latest.current, [activity]: { ...before, ...change(before) } });
     setState("changed");
-  }, []);
+  }, [put]);
 
   /** Empties one activity, ready for the next customer. Nothing saved changes until the reader saves. */
   const clear = useCallback((activity: ActivityId) => {
     touched.current = true;
-    setWork(({ [activity]: _gone, ...rest }) => rest);
+    cleared.current = [...new Set([...cleared.current, activity])];
+    const { [activity]: _gone, ...rest } = latest.current;
+    put(rest);
     setState("changed");
-  }, []);
+  }, [put]);
 
   const save = useCallback(async () => {
-    const kept = used(work);
     const at = new Date().toISOString();
-    const onDevice = store({ savedAt: at, work: kept });
-    const finish = (result: { savedAt: string | null } | null) => {
-      // The reader may have moved to another country while this was on its way.
-      if (shown.current !== iso2) return;
-      if (!onDevice && !result) return setState("failed");
-      if (result?.savedAt) store({ savedAt: result.savedAt, work: kept });
-      setSavedAt(Object.keys(kept).length ? result?.savedAt ?? at : null);
-      setSavedIn(result ? "account" : "device");
-      setState((now) => (now === "changed" ? now : "clean"));
-    };
+    const here = () => shown.current === iso2;
     setState("saving");
-    if (!signedInEmail()) return finish(null);
-    finish(await keepInAccount(iso2, kept));
-  }, [iso2, work, store]);
+    const keep = (extra: Partial<Saved>) => {
+      const owner = signedInEmail();
+      // Signed out there is no account copy to empty, so nothing is remembered about it.
+      return writeCopy(iso2, { savedAt: at, work: kept, base: base.current, ...(owner ? { owner, cleared: cleared.current } : {}), ...extra });
+    };
+    let kept = used(latest.current);
+    const onDevice = keep({});
+    for (let tries = 0; signedInEmail() && tries < TRIES; tries += 1) {
+      const { status, body } = await accountCall("checklist", { country: iso2, work: kept, base: base.current });
+      // The reader may have moved to another country while this was on its way.
+      if (!here()) {
+        if (status === 200 && body.savedAt) writeCopy(iso2, { savedAt: body.savedAt, work: kept, base: body.savedAt, synced: true, owner: signedInEmail() ?? undefined });
+        return;
+      }
+      const other = body.saved as Kept | null | undefined;
+      if (status === 409 && other?.work) {
+        // Another device saved since this one last looked: keep both, and save again.
+        put(mergeWork(latest.current, other.work, cleared.current));
+        base.current = other.savedAt;
+        kept = used(latest.current);
+        keep({});
+        continue;
+      }
+      if (status !== 200) break;
+      const saved = body.savedAt ?? null;
+      base.current = saved;
+      cleared.current = [];
+      keep({ savedAt: saved ?? at, synced: true });
+      setSavedAt(saved);
+      setSavedIn("account");
+      return setState((now) => (now === "changed" ? now : "clean"));
+    }
+    if (!onDevice) return setState("failed");
+    setSavedAt(Object.keys(kept).length || cleared.current.length && signedInEmail() ? at : null);
+    setSavedIn("device");
+    setState((now) => (now === "changed" ? now : "clean"));
+  }, [iso2, put]);
 
-  /** Offered after a save on this device only: sign in, then put the same checklist in the account. */
+  /** Offered after a save on this device only: sign in, then add the same checklist to the account. */
   const keepEverywhere = useCallback(async () => {
     if (await requireSignIn()) {
       touched.current = true;
@@ -135,7 +153,7 @@ export function useChecklist(iso2: string) {
   }, [save]);
 
   const workFor = (activity: ActivityId): ActivityWork => ({ ...EMPTY_WORK, ...work[activity] });
-  return { workFor, update, clear, save, keepEverywhere, savedAt, savedIn, state, signedIn: Boolean(email) };
+  return { workFor, update, clear, save, keepEverywhere, savedAt, savedIn, state, signedIn: Boolean(email), empty: !Object.keys(work).length };
 }
 export type Checklist = ReturnType<typeof useChecklist>;
 

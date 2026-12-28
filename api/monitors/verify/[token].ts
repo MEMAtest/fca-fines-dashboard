@@ -15,7 +15,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!UUID_PATTERN.test(token)) return res.redirect(`${BASE_URL}/monitor?status=invalid`);
   const [monitor] = await sql`
     UPDATE public.monitor_profiles
-    SET status = 'active', last_delivery_status = 'verified', updated_at = now()
+    SET status = 'active', last_delivery_status = 'verified', updated_at = now(),
+        scope = CASE WHEN jsonb_typeof(scope->'pendingTopics') = 'array'
+            THEN jsonb_set(scope - 'pendingTopics'::text, '{topics}', scope->'pendingTopics')
+          WHEN jsonb_typeof(scope->'pendingTopics') = 'null' THEN scope - 'pendingTopics'::text - 'topics'::text
+          ELSE scope END
     WHERE verification_token = ${token}::uuid
       AND verification_expires_at > now()
       AND status IN ('pending', 'active', 'paused')

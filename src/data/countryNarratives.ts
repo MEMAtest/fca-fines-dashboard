@@ -286,7 +286,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     "outlook": "Bosnia and Herzegovina will remain under FATF increased monitoring until it addresses the identified strategic deficiencies. Progress is typically assessed at subsequent plenaries. Firms should weigh the grey listing in their risk assessment for as long as it lasts and monitor FATF progress reports closely. The next plenary is scheduled for February 2027, which represents the earliest opportunity for a formal status update.",
     "keyWatchpoints": [
       "Monitor FATF progress reports and plenary outcomes for updates on the grey-list status and any action plan milestones.",
-      "Apply enhanced due diligence to all transactions and relationships with a Bosnian and Herzegovinian nexus, as required under applicable AML frameworks.",
+      "Weigh the grey listing in the risk assessment of customers and transactions linked to Bosnia and Herzegovina, and apply enhanced checks where the risk is higher.",
       "Track domestic legislative and regulatory reforms aimed at addressing FATF-identified deficiencies.",
       "Watch for any changes to sanctions exposure, which is currently nil but could shift given the regional context."
     ]
@@ -2631,7 +2631,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
       "No sanctions are in force, but regulated firms should weigh the grey-list status in their risk assessment."
     ],
     "analysis": "Papua New Guinea combines a weak governance profile with current FATF grey listing; no sanctions apply. Corruption (elevated) and rule of law and institutions (elevated) are the weakest governance domains. Voice and accountability is moderate and political stability is moderate. The CPI reading confirms severe corruption concerns. The country sits below the global midpoint on the World Bank governance indicators.",
-    "outlook": "Resolution of FATF grey-list status is the most direct lever on Papua New Guinea's risk profile. Exit from the grey list would ease the FATF overlay, though the governance picture would remain elevated absent structural improvements to anti-corruption and rule of law. Firms should treat the country as a higher-risk jurisdiction requiring enhanced due diligence until FATF status changes.",
+    "outlook": "Resolution of FATF grey-list status is the most direct lever on Papua New Guinea's risk profile. Exit from the grey list would ease the FATF overlay, though the governance picture would remain elevated absent structural improvements to anti-corruption and rule of law. Firms should treat the country as a higher-risk jurisdiction in their risk assessment until FATF status changes.",
     "keyWatchpoints": [
       "Progress on the FATF action plan and timing of any grey-list exit.",
       "Anti-corruption developments and enforcement capacity at national level.",

@@ -61,6 +61,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (Number(rate?.count ?? 0) >= 5 || Number(mailed?.count ?? 0) >= 5) return res.status(429).json({ error: "Too many monitor requests. Try again later." });
 
     const scopeJson = JSON.stringify(scope);
+    // A new choice of topics for a watch already running waits for the link in the email. No list means every topic.
+    const pendingJson = JSON.stringify(watch?.countries.length ? { pendingTopics: topics ?? null } : {});
     // One watch per page and address, whichever topics are chosen.
     const scopeHash = createHash("sha256").update(JSON.stringify(page)).digest("hex");
     const verificationToken = randomUUID();
@@ -77,7 +79,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         -- Anyone can type an address here, so asking again never changes or
         -- switches off a monitor its owner has already confirmed.
         label = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.label ELSE EXCLUDED.label END,
-        scope = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.scope ELSE EXCLUDED.scope END,
+        scope = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.scope || ${pendingJson}::jsonb ELSE EXCLUDED.scope END,
         frequency = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.frequency ELSE EXCLUDED.frequency END,
         status = CASE WHEN monitor_profiles.status IN ('active', 'paused') THEN monitor_profiles.status ELSE 'pending' END,
         -- Coming back after unsubscribing starts afresh, not from the old date.

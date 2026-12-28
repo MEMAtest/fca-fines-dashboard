@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-const db = vi.hoisted(() => ({ rows: new Map<string, { work: unknown; saved_at: string }>(), members: new Set([7]), member: 7 as number | null, down: false }));
+const db = vi.hoisted(() => ({ rows: new Map<string, { work: unknown; saved_at: string }>(), members: new Set([7]), member: 7 as number | null, down: false, saves: 0 }));
 vi.mock("../../server/db.js", () => ({
   getSqlClient: () => async (text: string, params: unknown[]) => {
     if (db.down) throw new Error("database down");
     const key = `${params[0]}/${params[1]}`;
     if (text.startsWith("SELECT work")) return db.rows.has(key) ? [db.rows.get(key)] : [];
     if (text.startsWith("SELECT email")) return db.members.has(Number(params[0])) ? [{ email: "reader@example.com" }] : [];
-    if (text.startsWith("DELETE")) { db.rows.delete(key); return []; }
-    const row = { work: JSON.parse(String(params[2])), saved_at: "2026-12-28T10:00:00.000Z" };
+    const same = (base: unknown) => db.rows.get(key)?.saved_at === base;
+    if (text.startsWith("DELETE")) { if (same(params[2])) db.rows.delete(key); return []; }
+    if (db.rows.has(key) && !same(params[3])) return [];
+    const row = { work: JSON.parse(String(params[2])), saved_at: `2026-12-28T10:00:00.${100 + (db.saves += 1)}Z` };
     db.rows.set(key, row);
     return [row];
   },
@@ -30,11 +32,11 @@ async function call(method: string, { query = {}, body }: { query?: object; body
 }
 
 describe("a saved checklist", () => {
-  beforeEach(() => { db.rows.clear(); db.member = 7; db.down = false; vi.spyOn(console, "error").mockImplementation(() => undefined); });
+  beforeEach(() => { db.rows.clear(); db.member = 7; db.down = false; db.saves = 0; vi.spyOn(console, "error").mockImplementation(() => undefined); });
 
   it("comes back as it was saved, for that country only", async () => {
     expect((await call("POST", { body: { country: "IR", work } })).status).toBe(200);
-    expect((await call("GET", { query: { country: "IR" } })).body.saved).toEqual({ work, savedAt: "2026-12-28T10:00:00.000Z" });
+    expect((await call("GET", { query: { country: "IR" } })).body.saved).toEqual({ work, savedAt: "2026-12-28T10:00:00.101Z" });
     expect((await call("GET", { query: { country: "GB" } })).body.saved).toBeNull();
   });
 
@@ -53,9 +55,18 @@ describe("a saved checklist", () => {
   });
 
   it("removes the record once it is empty", async () => {
-    await call("POST", { body: { country: "IR", work } });
-    expect((await call("POST", { body: { country: "IR", work: {} } })).body).toEqual({ ok: true, savedAt: null });
+    const { savedAt: base } = (await call("POST", { body: { country: "IR", work } })).body;
+    expect((await call("POST", { body: { country: "IR", work: {}, base } })).body).toEqual({ ok: true, savedAt: null });
     expect(db.rows.size).toBe(0);
+  });
+
+  it("never writes over, or removes, a copy the reader has not seen", async () => {
+    const first = (await call("POST", { body: { country: "IR", work } })).body.savedAt;
+    const second = (await call("POST", { body: { country: "IR", work, base: first } })).body.savedAt;
+    expect(second).not.toBe(first);
+    for (const body of [{ country: "IR", work }, { country: "IR", work, base: first }, { country: "IR", work: {}, base: first }]) {
+      expect(await call("POST", { body })).toEqual({ status: 409, body: { error: "newer_copy", saved: { work, savedAt: second } } });
+    }
   });
 
   it("refuses anything that is not a checklist", async () => {

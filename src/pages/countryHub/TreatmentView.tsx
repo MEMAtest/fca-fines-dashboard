@@ -130,7 +130,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
           <span role="status">
             {copied === "yes" ? "Copied" : copied === "no" ? "Your browser blocked copying" : list.state === "failed" ? "Your browser would not save this"
               : list.state === "saving" ? "Saving…" : list.state === "changed" ? `${done} of ${checks.length} done, not saved`
-                : !list.savedAt ? "" : list.savedIn === "account" ? "Saved to your account" : list.signedIn ? "Saved on this device only. Save again to try your account." : "Saved on this device"}
+                : !list.savedAt ? "" : list.savedIn === "account" ? "Saved to your account" : list.signedIn && list.empty ? "Cleared on this device only. Save again to clear your account." : list.signedIn ? "Saved on this device only. Save again to try your account." : "Saved on this device"}
           </span>
           {list.state === "clean" && list.savedAt && list.savedIn === "device" && !list.signedIn && (
             <button type="button" className="cv-link" onClick={() => void list.keepEverywhere()}>Keep it on every device</button>

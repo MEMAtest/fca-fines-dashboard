@@ -1,4 +1,6 @@
 /** Calls to /api/account/*, and who this tab knows is signed in (held in memory only). */
+import { removeAccountCopies } from "../pages/countryHub/checklistCopies.js";
+
 export interface ExportRequest {
   /** What is being taken, e.g. "fines records". */
   what: string;
@@ -10,6 +12,7 @@ export interface ExportRequest {
 
 let signedInAs: string | null = null;
 let checked: Promise<void> | null = null;
+let signOuts = 0;
 const listeners = new Set<() => void>();
 
 function remember(email: string | null) {
@@ -19,6 +22,8 @@ function remember(email: string | null) {
 }
 
 export const signedInEmail = () => signedInAs;
+/** Counts deliberate sign-outs, so a page can put away what belonged to that reader. */
+export const timesSignedOut = () => signOuts;
 export function subscribeAccount(listener: () => void) {
   listeners.add(listener);
   return () => void listeners.delete(listener);
@@ -44,6 +49,11 @@ export async function accountCall(path: string, body?: object): Promise<Reply> {
       body: body ? JSON.stringify(body) : undefined,
     });
     const parsed = await response.json().catch(() => null);
+    // The sign-in ran out, or ended in another tab.
+    if (response.status === 401) {
+      checked = null;
+      remember(null);
+    }
     // A page or proxy error that answers 200 without JSON is not a yes.
     if (!parsed || typeof parsed !== "object") return { status: response.ok ? 0 : response.status, body: {} };
     return { status: response.status, body: parsed as Reply["body"] };
@@ -95,6 +105,8 @@ export async function signOut(): Promise<boolean> {
   const { status } = await accountCall("sign-out", {});
   if (status !== 200) return false;
   checked = null;
+  signOuts += 1;
+  removeAccountCopies();
   remember(null);
   return true;
 }
