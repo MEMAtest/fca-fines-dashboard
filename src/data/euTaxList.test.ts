@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { getCountryByIso2 } from "./countries.js";
+import { NARRATIVES } from "./countryNarratives.js";
 import {
   EU_TAX_LIST,
+  EU_TAX_LIST_NEXT_REVIEW,
   EU_TAX_LIST_REVIEWED,
   EU_TAX_LIST_SOURCE_URL,
   euTaxListedIso2,
@@ -11,6 +13,16 @@ import {
 describe("EU list of non-cooperative jurisdictions (Annex I)", () => {
   it("holds the 8 jurisdictions from the 9 October 2026 Council update", () => {
     expect(euTaxListedIso2()).toEqual(["AS","AI","GU","PW","RU","TC","VI","VU"]);
+  });
+
+  it("never tells readers a past review is still to come", () => {
+    const next = new Date(`${EU_TAX_LIST_NEXT_REVIEW}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+    const mentions = Object.entries(NARRATIVES).flatMap(([iso2, item]) =>
+      [...JSON.stringify(item).matchAll(/next (?:scheduled|expected|revision)[^.;)]*?([A-Z][a-z]+ 20\d\d)/g)]
+        .filter((match) => /Annex I|revision|tax list/.test(JSON.stringify(item).slice(Math.max(0, match.index - 120), match.index + 60)))
+        .map((match) => `${iso2} ${match[1]}`));
+    expect(mentions.length).toBeGreaterThan(0);
+    expect(mentions.filter((mention) => !mention.endsWith(next))).toEqual([]);
   });
 
   it("resolves every listed ISO2 against countries.ts", () => {
