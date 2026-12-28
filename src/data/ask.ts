@@ -248,6 +248,8 @@ export function yearsLabel(years: number[], and = ", ") {
   if (years.length > 2 && last - first === years.length - 1) return first === FIRST_YEAR ? "up to " + last : first + " to " + last;
   return years.join(and);
 }
+/** Asks for records on which nothing states the subject. */
+export const UNTHEMED = "none";
 export type Bucket = { label: string; n: number; total: number };
 export type Answer = {
   n: number;
@@ -261,21 +263,29 @@ export type Answer = {
   companyCount?: number | null;
   /** What is held for the firm when nothing matched every filter. */
   wider?: { n: number; priced: number; total: number; q: string };
-  largest?: {
-    day: string;
-    regulator: string;
-    firm: string;
-    amount: number;
-    url: string | null;
-  } | null;
-  records: {
-    id: string;
-    firm: string;
-    day: string;
-    regulator: string;
-    amount: number | null;
-    url: string | null;
-    reason: string;
-    warning: string | null;
-  }[];
+  largest?: (Pick<AskRecord, "day" | "regulator" | "firm" | "url"> & { amount: number } & Partial<Pick<AskRecord, "reason" | "headline" | "topics">>) | null;
+  /** Date of the newest record, leaving out those with no date. */
+  latest?: string | null;
+  /** The biggest amount, including on a record that does not name one firm. */
+  highest?: number | null;
+  /** Records that share a regulator, date and amount with another. */
+  sharing?: number;
+  nameCount?: number;
+  /** Records for a firm that share a regulator, date and amount with another. */
+  repeats?: number;
+  /** Records on which nothing states the subject. */
+  unthemed?: number;
+  records: AskRecord[];
+};
+export type AskRecord = {
+  id: string;
+  firm: string;
+  day: string;
+  regulator: string;
+  amount: number | null;
+  url: string | null;
+  reason: string;
+  headline?: string | null;
+  topics?: string[];
+  warning: string | null;
 };

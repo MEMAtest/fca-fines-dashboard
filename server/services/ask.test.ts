@@ -51,3 +51,22 @@ it("parses time, control and threshold constraints separately", () => {
   expect(askQuery({ ask: "FCA fines before 2023" })).toBeNull();
   expect(askQuery({ ask: "fines under £2m" })).toBeNull();
 });
+it("narrows only the evidence list when a bar or filter is chosen", () => {
+  const ask = "FCA fines 2025";
+  const all = askQuery({ ask })!, picked = askQuery({ ask, askRecords: "1", askRegulator: "FCA", askOnYear: "2025", askTheme: "AML", askName: "Monzo Bank Limited", askFind: "100% o'clock", askSort: "amount", askLimit: "100" })!;
+  expect(all.text).toContain("'themes'");
+  expect(picked.text).not.toContain("'themes'");
+  expect(picked.text).toContain("LIMIT 100");
+  expect(picked.text).toContain("FROM picked ORDER BY amount DESC");
+  expect(picked.params).toEqual(expect.arrayContaining(["AML", "Monzo Bank Limited", "100% o'clock"]));
+  expect(picked.text).not.toContain("o'clock");
+});
+it("bounds the evidence list and refuses a year that is not one", () => {
+  expect(askQuery({ ask: "FCA fines", askRecords: "1", askLimit: "9999" })?.text).toContain("LIMIT 100 ");
+  expect(askQuery({ ask: "FCA fines", askRecords: "1", askOnYear: "2025 OR 1=1" })).toBeNull();
+  // Filters for the list never change the answer itself.
+  expect(askQuery({ ask: "FCA fines", askRegulator: "SEC" })?.params).not.toContain("SEC");
+});
+it("finds records on which nothing states the subject", () => {
+  expect(askQuery({ ask: "FCA fines", askRecords: "1", askTheme: "none" })?.text).toContain("NOT EXISTS");
+});
