@@ -207,6 +207,8 @@ export function extractSebiParty(title: string): string | null {
   const named = normalizeWhitespace(title).match(/\bin respect of (?!application)(.+?)[\s-]+in (?:the )?matter of\b/i)?.[1];
   const party = named && cleanEntityName(named.replace(/\s+and\s+(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)?others?$/i, ''));
   if (party && assessEntityName(party).ok && !SEBI_SUBJECT_MATTER.test(party) && party.split(/\s+/).length <= 16) return party;
+  // An order about something only alleged or suspected is shown under its own title, never as a finding on a name.
+  if (/\b(?:alleged|suspected)\b/i.test(title)) return null;
 
   const legacy = legacyExtractSebiFirm(title);
   if (assessEntityName(legacy).ok && !SEBI_SUBJECT_MATTER.test(legacy)) return legacy;

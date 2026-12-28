@@ -12,4 +12,9 @@ describe('SEBI order titles', () => {
     expect(extractSebiParty('Final Order in the matter of EKI Energy Services Ltd.')).toBe('EKI Energy Services Ltd');
     expect(extractSebiParty('Final Order in respect of Oro Financial Consultants Private Limited')).toBe('Oro Financial Consultants Private Limited');
   });
+
+  it('does not turn an allegation into a name', () => {
+    expect(extractSebiParty('Order in the matter of alleged insider trading in the scrip of Example Limited by A Person and Others')).toBeNull();
+    expect(extractSebiParty('Order in the matter of trading activities of certain entities suspected to be front running the trades of Example Finvest Pvt Ltd, Example Brokers Pvt Ltd')).toBeNull();
+  });
 });

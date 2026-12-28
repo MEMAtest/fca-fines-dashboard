@@ -27,6 +27,11 @@ import {
 } from "./coverageDiscoveryCandidates.js";
 
 export interface RunnerOptions {
+  /**
+   * A latest date an earlier run recorded that has since been found wrong, mapped to the right one.
+   * Only these exact dates are excused; any other step backwards still stops the run.
+   */
+  correctedLatestDates?: Record<string, string>;
   name: string;
   regulatorCode?: string;
   region?: string;
@@ -532,7 +537,8 @@ async function assertPreparedCountContinuity(
   const previousCount = Number(previous[0]?.count ?? 0);
   if (previousCount <= 0) return;
 
-  const previousLatestDate = previous[0]?.latest_date ? String(previous[0].latest_date) : null;
+  const recordedLatestDate = previous[0]?.latest_date ? String(previous[0].latest_date) : null;
+  const previousLatestDate = correctLatestDate(recordedLatestDate, options.correctedLatestDates);
   const decision = assessPreparedBatchContinuity(
     previousCount,
     currentCount,
@@ -551,6 +557,11 @@ async function assertPreparedCountContinuity(
       `${options.name} quarantined: prepared record count fell from ${previousCount} to ${currentCount}, below the configured continuity floor of ${decision.floor}.`,
     );
   }
+}
+
+/** The right date for one an earlier run recorded wrongly; any other date is returned unchanged. */
+export function correctLatestDate(recorded: string | null, corrections: Record<string, string> = {}): string | null {
+  return recorded !== null && Object.hasOwn(corrections, recorded) ? corrections[recorded] : recorded;
 }
 
 /**

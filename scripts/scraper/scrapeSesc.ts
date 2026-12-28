@@ -569,6 +569,8 @@ export async function main() {
     region: "APAC",
     liveLoader: loadSescLiveRecords,
     testLoader: loadSescLiveRecords,
+    // Until 28 December 2026 the day a notice was translated was stored as its date.
+    correctedLatestDates: { "2026-12-25": "2026-12-21" },
     afterUpsert: async (sql, records) => {
       await retireStaleRows({
         sql,
