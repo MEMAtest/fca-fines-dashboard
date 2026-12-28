@@ -479,7 +479,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fmanz-fines-enforcement-guide",
     "title": "Financial Markets Authority (FMANZ) Fines & Enforcement Guide",
-    "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 120 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 119 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
