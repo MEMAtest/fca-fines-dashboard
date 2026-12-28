@@ -44,7 +44,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
+      - name: Install Safari's engine (the download sometimes hangs, so try again)
+        run: |
+          get() { timeout -k 10 240 npx playwright install --with-deps webkit; }
+          get || get || get
       - run: npx playwright test e2e/phones.spec.ts --project=webkit --reporter=list
 
   accept-production:
