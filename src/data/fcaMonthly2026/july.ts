@@ -9,7 +9,7 @@ export const fcaFinesJuly2026: BlogArticleMeta = {
   slug: "fca-fines-july-2026",
   title: "FCA Fines July 2026: No Fines, an EFG Censure and Six Cancellations",
   seoTitle:
-    "FCA Fines July 2026 | No Penalties, Equity for Growth Censure and Cancellations",
+    "FCA Fines July 2026: No Fines, One Censure, Six Cancellations",
   excerpt:
     "The FCA published no fine in July 2026, the third month this year without one. It censured the insolvent firm Equity for Growth, banned one individual and cancelled six firms.",
   content: `

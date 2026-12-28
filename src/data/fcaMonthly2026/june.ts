@@ -9,7 +9,7 @@ export const fcaFinesJune2026: BlogArticleMeta = {
   slug: "fca-fines-june-2026",
   title: "FCA Fines June 2026: No Fines, a CACEIS UK Censure and Three Bans",
   seoTitle:
-    "FCA Fines June 2026 | No Penalties, CACEIS UK Censure and Prohibition Orders",
+    "FCA Fines June 2026: No Fines, CACEIS UK Censured",
   excerpt:
     "No FCA fine was published in June 2026, but CACEIS UK was censured and agreed to pay £31.7 million to WealthTek clients, and the FCA banned three individuals.",
   content: `

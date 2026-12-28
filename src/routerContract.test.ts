@@ -22,7 +22,7 @@ describe("regulator comparison deep-link contract", () => {
 
     expect(compareRewrite).toEqual({
       source: "/regulators/:regulatorCode/compare",
-      destination: "/index.html",
+      destination: "/app-shell.html",
     });
     expect(vercel.rewrites.indexOf(compareRewrite!)).toBeLessThan(notFoundRewriteIndex);
   });
@@ -30,7 +30,7 @@ describe("regulator comparison deep-link contract", () => {
   it("opens a comparison that has no page of its own, so shared and emailed links work", () => {
     const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8")) as { rewrites: Array<{ source: string; destination: string }> };
     const index = vercel.rewrites.findIndex((rewrite) => rewrite.source === "/countries/compare/:pair([a-z-]+-vs-[a-z-]+)");
-    expect(vercel.rewrites[index]?.destination).toBe("/index.html");
+    expect(vercel.rewrites[index]?.destination).toBe("/app-shell.html");
     expect(index).toBeLessThan(vercel.rewrites.findIndex((rewrite) => rewrite.destination === "/api/not-found"));
   });
 
@@ -42,7 +42,7 @@ describe("regulator comparison deep-link contract", () => {
     expect(routerSource).toContain('path: "/ops"');
     const opsRewrite = vercel.rewrites.find((rewrite) => rewrite.source === "/ops");
     const notFoundRewriteIndex = vercel.rewrites.findIndex((rewrite) => rewrite.destination === "/api/not-found");
-    expect(opsRewrite).toEqual({ source: "/ops", destination: "/index.html" });
+    expect(opsRewrite).toEqual({ source: "/ops", destination: "/app-shell.html" });
     expect(vercel.rewrites.indexOf(opsRewrite!)).toBeLessThan(notFoundRewriteIndex);
   });
 });

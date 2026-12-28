@@ -6,6 +6,7 @@
  * coverage assessment, practical watchpoints, and regulator-specific FAQ content.
  */
 
+import { firstToFit } from "../utils/searchListing.js";
 import { articleEvidence } from "./articleEvidence.js";
 import {
   BLOG_REGULATOR_CODES,
@@ -3167,7 +3168,7 @@ function generateRegulatorBlog(code: string): BlogArticleMeta {
     id: `${code.toLowerCase()}-enforcement-guide`,
     slug: `${code.toLowerCase()}-fines-enforcement-guide`,
     title: `${coverage.fullName} (${code}) Fines & Enforcement Guide`,
-    seoTitle: `${coverage.fullName} (${code}) Enforcement Guide | Regulator Analysis`,
+    seoTitle: firstToFit(`${coverage.fullName} (${code}) Fines: A Guide`, `${code} Fines and Enforcement: A Guide with Recent Cases`),
     excerpt: buildExcerpt(coverage),
     content,
     category: "Regulatory Intelligence",

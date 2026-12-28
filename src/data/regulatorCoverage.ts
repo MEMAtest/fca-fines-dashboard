@@ -2309,7 +2309,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     count: 26,
     dataQuality: "Official decisions register",
     note:
-      "We cover the CMVM's register of serious offences and a selection of older decisions. The CMVM often withholds the name. A fine that was suspended, or that a court has changed or is still considering, is described without an amount.",
+      "We read the CMVM's decisions register every day. Since 2024 the CMVM has withheld the name in almost every decision, so most recent cases say what happened but not who. Suspended fines are described but not added to totals. For decisions covering several parties and most court challenges, see the CMVM register.",
     earliestYear: 1999,
     latestYear: 2026,
     nativeCurrency: "EUR",

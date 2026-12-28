@@ -163,7 +163,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  'highest',max(amount),
  'latest',max(day) FILTER (WHERE year_issued>1900),
  'sharing',${p.firm ? "(SELECT coalesce(sum(same),0)::int FROM (SELECT count(*) same FROM cases WHERE amount IS NOT NULL AND year_issued>1900 GROUP BY regulator,day,amount HAVING count(*)>1) s)" : "0"},
- 'nameCount',count(DISTINCT lower(trim(firm))),
+ 'nameCount',count(DISTINCT lower(trim(firm))) FILTER (WHERE firm !~* '^(unnamed|unknown|not named)'),
  'repeats',${p.firm ? "(SELECT coalesce(sum(same-1),0)::int FROM (SELECT count(*) same FROM cases WHERE amount IS NOT NULL AND year_issued>1900 GROUP BY regulator,day,amount) s)" : "0"},
  'unthemed',(SELECT count(*) FROM cases c WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.topics) v WHERE v <> ALL(${themeless}::text[]))),
  'held',(SELECT count(*) FROM base WHERE held),

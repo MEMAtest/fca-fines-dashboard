@@ -114,6 +114,10 @@ export function amountConfidence(record: FineRecord): { value: string; note: str
   }
   const note = state === "undisclosed"
     ? "The regulator did not publish a figure we can record. This is not the same as no penalty."
+    : /^Fine (?:partly )?suspended$/.test(value)
+      ? "The regulator set a fine but put all or part of it on hold, so it may never be paid in full. We describe it and leave it out of totals."
+    : value === "Shared amount, counted once"
+      ? "Several parties share this amount, so we count it on one record only."
     : state === "non-monetary"
       ? "This action did not carry a money penalty."
       : state === "pending"
