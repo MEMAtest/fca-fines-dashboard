@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useIsPhone } from "../hooks/useIsPhone.js";
+import { useMediaQuery } from "./explorer/useMediaQuery.js";
 import { getCountryByIso2, countrySlug } from "../data/countries.js";
 import { MeridianMark } from "./RegActionsLogo.js";
 import "../styles/site-footer.css";
@@ -48,7 +48,7 @@ function footerCountries() {
 
 /** One group of links. On a phone the heading opens and closes it, so the footer stays short. */
 function FooterGroup({ label, title, wide = false, children }: { label: string; title: string; wide?: boolean; children: ReactNode }) {
-  const phone = useIsPhone();
+  const phone = useMediaQuery("(max-width: 640px)");
   const [open, setOpen] = useState(false);
   const listId = useId();
   return (

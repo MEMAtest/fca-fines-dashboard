@@ -54,6 +54,16 @@ for (const name of ['iPhone 15', 'iPhone SE', 'iPad Mini'] as const) {
     }
 
     if (name !== 'iPad Mini') {
+      if (live) {
+        test('the Explorer shows half a page, then the rest', async ({ page }) => {
+          await page.goto('/search');
+          const cases = page.getByRole('region', { name: 'Enforcement results' }).getByRole('checkbox');
+          await expect(cases).toHaveCount(10);
+          await page.getByRole('button', { name: 'Show 10 more on this page' }).tap();
+          await expect(cases).toHaveCount(20);
+        });
+      }
+
       test('the footer folds and each group opens by touch', async ({ page }) => {
         await page.goto('/countries/iran');
         const group = page.getByRole('navigation', { name: 'Explore RegActions' });

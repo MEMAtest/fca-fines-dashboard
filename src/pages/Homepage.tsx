@@ -28,7 +28,7 @@ import { useEffect, useMemo, useState, Suspense, lazy, type FormEvent, type Keyb
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowRight, Globe2, Search as SearchIcon } from 'lucide-react';
 import { useHomepageVisit } from '../hooks/useHomepageVisit.js';
-import { useIsPhone } from '../hooks/useIsPhone.js';
+import { useMediaQuery } from '../components/explorer/useMediaQuery.js';
 import { useWorkspaceOverview } from '../hooks/useWorkspaceOverview.js';
 import { fetchUnifiedSearch, type UnifiedSearchResponse } from '../api.js';
 import { Toast } from '../components/Toast.js';
@@ -254,7 +254,7 @@ function monthlyFineSource(record: SearchResult): string | null {
 function MonthlyTopFinesSection() {
   const { results, error, month, year, now } = useMonthlyTopFines();
   const [showMonth, setShowMonth] = useState(false);
-  const phone = useIsPhone();
+  const phone = useMediaQuery('(max-width: 640px)');
   const insights = useMemo(
     () => (results ? buildMonthlyFineInsights(results) : null),
     [results],
@@ -432,7 +432,7 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
 
   const [showYear, setShowYear] = useState(false);
   const [showGlobe, setShowGlobe] = useState(false);
-  const phone = useIsPhone();
+  const phone = useMediaQuery('(max-width: 640px)');
   const thisYear = new Date().getUTCFullYear();
 
   const chips = useMemo(() => {

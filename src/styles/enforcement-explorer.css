@@ -138,3 +138,4 @@
   .explorer-search { flex: 3 1 270px; }
   .explorer-filters__more { padding: 0 13px; }
 }
+.enforcement-explorer__rest { width: 100%; min-height: 46px; margin-top: 10px; justify-content: center; }
