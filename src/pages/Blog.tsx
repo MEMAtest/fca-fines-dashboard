@@ -23,6 +23,7 @@ import {
   type SortMode,
   type ViewMode,
 } from "./blogListing.js";
+import { useMediaQuery } from "../components/explorer/useMediaQuery.js";
 import "../styles/journal.css";
 import "../styles/research.css";
 import "../styles/research-charts.css";
@@ -95,8 +96,9 @@ export function Blog() {
   const browsing = !filtered && sort === "latest";
   const [lead, ...rest] = browsing ? list : [];
   const library = browsing ? rest : list;
-  const visible = library.slice(0, page * ITEMS_PER_PAGE);
-  const totalPages = Math.max(1, Math.ceil(library.length / ITEMS_PER_PAGE));
+  const perPage = useMediaQuery("(max-width: 640px)") ? 5 : ITEMS_PER_PAGE;
+  const visible = library.slice(0, page * perPage);
+  const totalPages = Math.max(1, Math.ceil(library.length / perPage));
   // One run of pictures down the page, so neighbours never match.
   const art = artForList(visible.map((article) => article.slug));
   const focused = list.filter((article) => kinds.get(article.id) === "focused").length;

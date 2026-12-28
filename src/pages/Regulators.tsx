@@ -49,7 +49,7 @@ export function Regulators() {
     if (card.current && card.current.getBoundingClientRect().top < 0) card.current.scrollIntoView?.({ block: "start" });
   };
 
-  const directory = <RegulatorDirectory first={phone ? 4 : 6} counts={counts} region={region} selected={selected.code} onSelect={pick} />;
+  const directory = <RegulatorDirectory first={phone ? 2 : 6} counts={counts} region={region} selected={selected.code} onSelect={pick} />;
   const subjectsPanel = (
           <Panel className="reg-subjects" icon={BarChart3} title="What it fines firms for" sub={`${selected.code} actions by subject. One case can count under more than one.`}>
             {!data

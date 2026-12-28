@@ -77,8 +77,9 @@ export function EnforcementTicker() {
   return (
     <section className="ra-ticker" aria-label="Recent enforcement actions">
       <div className="ra-ticker__track">
-        {items}
-        {items}
+        <div className="ra-loop">{items}</div>
+        {/* The second copy only keeps the strip moving, so it is not read out again. */}
+        <div className="ra-loop" aria-hidden="true">{items}</div>
       </div>
     </section>
   );

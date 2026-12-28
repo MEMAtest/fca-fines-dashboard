@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { plural } from "../utils/plural.js";
 import { topicClusters } from "../data/topicClusters.js";
 import { useSEO } from "../hooks/useSEO.js";
+import "../styles/topics-flat.css";
 
 const DATA_HUBS = [
   {
