@@ -24,6 +24,7 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
+import { RegulatorComparison } from "../components/regulators/RegulatorComparison.js";
 import { ActionDrawer } from "../components/ActionDrawer.js";
 import { FineAmount } from "../components/FineAmount.js";
 import { ProductWorkspaceShell } from "../components/ProductWorkspaceShell.js";
@@ -70,6 +71,9 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 type TableSort = { key: "date" | "firm" | "fine"; direction: "asc" | "desc" };
 const defaultSort: TableSort = { key: "date", direction: "desc" };
+// BDI's loader assigns a single category to every entry. It cannot support a sector ranking.
+const leadingSector = (regulator: string, sectors: ReturnType<typeof rankedBreakdown>) =>
+  regulator !== "BDI" && sectors.length > 1 && sectors[0]?.label && !/^(unclassified|sector not recorded|unnamed party|firm or individual|final notice|legal entity|company|registered entity)$/i.test(sectors[0].label) ? sectors[0] : null;
 const largestFirst: TableSort = { key: "fine", direction: "desc" };
 function RegulatorTable({ records, onOpen, limit = 8, initialSort = defaultSort, serverSort, onSort }: { initialSort?: TableSort; records: FineRecord[]; onOpen: (record: FineRecord) => void; limit?: number; serverSort?: TableSort; onSort?: (value: TableSort) => void }) {
   const [localSort, setLocalSort] = useState<TableSort>(initialSort);
@@ -124,7 +128,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const sector = selectedSector(searchParams.get("sector"));
   const query = searchParams.get("q") || "";
   const comparisonRegulator = searchParams.get("compare") || (code === "SEC" ? "FCA" : "SEC");
-  const pageSize = 50;
+  const pageSize = 15;
   const offset = view === "actions" && /^\d{1,7}$/.test(searchParams.get("offset") ?? "") ? Number(searchParams.get("offset")) : 0;
   const activeSort = view === "actions" ? actionSort : defaultSort;
   const filterSnapshot = useRef<Record<string, string> | null>(null);
@@ -208,6 +212,10 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const recent = useMemo(() => records.slice().sort((a,b) => b.date_issued.localeCompare(a.date_issued)), [records]);
   const top = useMemo(() => money && overview?.largestActions?.length
     ? overview.largestActions.map(r => transformUnifiedRecord(r, "GBP")).filter(hasFineAmount) : metrics.top, [money, overview, metrics]);
+  // Only the latest 500 rows are loaded, so the largest fines come from the full record.
+  const otherTop = useMemo(() => comparisonMetrics.hasAmounts && other?.largestActions?.length
+    ? other.largestActions.map(r => transformUnifiedRecord(r, "GBP")).filter(hasFineAmount) : comparisonMetrics.top, [other, comparisonMetrics]);
+  const otherSectors = useMemo(() => rankedBreakdown(other?.sectors ?? buildBreakdown(comparisonRecords, record => [sectorGroup(record.firm_category, record.regulator)], 20), comparisonMetrics.hasAmounts), [other, comparisonRecords, comparisonMetrics]);
   // The selected year limits the search result. Keep the other years selectable.
   const years = useMemo(() => {
     const first = Number(coverage?.years.slice(0, 4));
@@ -368,8 +376,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const sizeLabel = (item: {count: number; amount: number}) =>
     money ? fineLabel(item.amount, item.count) : formatWorkspaceActionCount(item.count);
   const countOnly = !money && metrics.count > 0;
-  // BDI's loader assigns a single category to every entry. It cannot support a sector ranking.
-  const sectorLeader = code !== "BDI" && sectors.length > 1 && sectors[0]?.label && !/^(unclassified|sector not recorded|unnamed party|firm or individual|final notice|legal entity|company|registered entity)$/i.test(sectors[0].label) ? sectors[0] : null;
+  const sectorLeader = leadingSector(code, sectors);
   const namedParties = overview?.metrics.affectedFirms ?? new Set(records.map(r => r.firm_individual).filter(Boolean)).size;
   const periods = year ? overview?.monthly ?? buildMonthlyTrend(chartRows) : yearly;
   const trend = periods.map(point => ({ ...point, fine: point.amount > 0 ? point.amount : null }));
@@ -437,7 +444,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
             <small>{metrics.priced.toLocaleString("en-GB")} of {metrics.count.toLocaleString("en-GB")} actions have a fine amount.{code === "FCA" && " Includes court fines."}</small>
           </div>
         </section>
-        <section className="workspace-kpis regulator-figures" id="regulator-figures" data-expanded={moreMetrics}>
+        {view !== "compare" && <><section className="workspace-kpis regulator-figures" id="regulator-figures" data-expanded={moreMetrics}>
           <article className="workspace-kpi"><Gavel size={21} aria-hidden="true"/><span>{code === "FCA" ? "FCA and court fines" : `Total ${code} fines`}</span><strong>{fineLabel(metrics.total, metrics.count)}</strong><small>{countOnly ? "No confirmed fine amounts in these records" : "Disclosed fines only"}</small>{view!=="actions" && <Link className="kpi-records" to={`/regulators/${regulatorCode}/actions?${searchParams.toString()}`}>View records →</Link>}</article>
           <article className="workspace-kpi"><Layers size={21} aria-hidden="true"/><span>Number of actions</span><strong>{metrics.count.toLocaleString("en-GB")}</strong><small>Matching current filters</small>{view!=="actions" && <Link className="kpi-records" to={`/regulators/${regulatorCode}/actions?${searchParams.toString()}`}>View actions →</Link>}</article>
           {countOnly ? <>
@@ -456,20 +463,18 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
         <button type="button" className="workspace-button regulator-expand" aria-controls="regulator-figures"
           aria-expanded={moreMetrics} onClick={() => setMoreMetrics(!moreMetrics)}>
           {moreMetrics ? "Fewer figures" : "More figures"}
-        </button>
+        </button></>}
         {view === "actions" ? (
           <>
-          <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>{code} enforcement actions</h2><span>Showing {records.length ? offset + 1 : 0}–{Math.min(offset + records.length, primary.total || metrics.count)} of {primary.total || metrics.count}</span></div><RegulatorTable records={records} limit={pageSize} serverSort={actionSort} onSort={sortActions} onOpen={openCase}/><div className="workspace-pagination"><button className="workspace-button" type="button" disabled={offset === 0} onClick={() => updateScope("offset", Math.max(0, offset - pageSize), -1)}>Previous 50</button><button className="workspace-button" type="button" disabled={offset + records.length >= (primary.total || metrics.count)} onClick={() => updateScope("offset", offset + pageSize, -1)}>Next 50</button></div></section>
+          <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>{code} enforcement actions</h2><span>Showing {records.length ? offset + 1 : 0}–{Math.min(offset + records.length, primary.total || metrics.count)} of {primary.total || metrics.count}</span></div><RegulatorTable records={records} limit={pageSize} serverSort={actionSort} onSort={sortActions} onOpen={openCase}/><div className="workspace-pagination"><button className="workspace-button" type="button" disabled={offset === 0} onClick={() => updateScope("offset", Math.max(0, offset - pageSize), -1)}>Previous {pageSize}</button><button className="workspace-button" type="button" disabled={offset + records.length >= (primary.total || metrics.count)} onClick={() => updateScope("offset", offset + pageSize, -1)}>Next {pageSize}</button></div></section>
           </>
         ) : view === "compare" ? (
-          <>
-          <div className="workspace-grid workspace-grid--regulator">
-          <section className="workspace-card workspace-card--full"><div className="workspace-card__heading"><h2>Compare {code} with another regulator</h2><span>Identical filters apply to both regulators</span></div><div className="workspace-filterbar"><label>Primary regulator<select value={code} disabled><option>{code}</option></select></label><label>Comparator<select value={comparisonRegulator} onChange={(event) => updateScope("compare", event.target.value, "")} >{LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled && item.code !== code).map((item) => <option key={item.code} value={item.code}>{item.code}</option>)}</select></label><label>Year<select value={year || 0} onChange={event => updateScope("year",Number(event.target.value),0)}><option value={0}>{selectedYears.length > 1 ? yearLabel : "All years"}</option>{years.map(y=><option key={y}>{y}</option>)}</select></label></div><div className="workspace-scope-summary" role="status"><strong>Comparison scope</strong><span>{yearLabel}</span><span>{theme}</span><span>{sector}</span>{query ? <span>Search: {query}</span> : null}</div></section>
-            {[{label:code,data:metrics},{label:comparisonRegulator,data:comparisonMetrics}].map((item) => <section className="workspace-card workspace-card--half" key={item.label}><div className="workspace-card__heading"><h2>{item.label}</h2><span>Current comparison scope</span></div><section className="workspace-kpis" style={{gridTemplateColumns:"repeat(2,1fr)",margin:0}}><article className="workspace-kpi"><Gavel size={21} aria-hidden="true"/><span>Total value</span><strong>{fineLabel(item.data.total, item.data.count)}</strong></article><article className="workspace-kpi"><span>Actions</span><strong>{item.data.count}</strong></article><article className="workspace-kpi"><span>Median</span><strong>{fineLabel(item.data.median, item.data.count)}</strong></article><article className="workspace-kpi"><span>Largest</span><strong>{fineLabel(item.data.largest?.amount ?? 0, item.data.count)}</strong></article></section></section>)}
-            {top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{code} top penalties</h2></div><RegulatorTable records={top} limit={8} initialSort={largestFirst} onOpen={openCase}/></section>}
-            {comparisonMetrics.top.length > 0 && <section className="workspace-card workspace-card--half"><div className="workspace-card__heading"><h2>{comparisonRegulator} top penalties</h2></div><RegulatorTable records={comparisonMetrics.top} limit={8} initialSort={largestFirst} onOpen={openCase}/></section>}
-          </div>
-          </>
+          <RegulatorComparison
+            sides={[{ code, figures: metrics, largest: top, topSector: sectorLeader?.label },
+              { code: comparisonRegulator, figures: comparisonMetrics, largest: otherTop, topSector: leadingSector(comparisonRegulator, otherSectors)?.label }]}
+            options={LIVE_REGULATOR_NAV_ITEMS.filter((item) => item.dashboardEnabled && item.code !== code).map((item) => item.code)}
+            onChoose={(value) => updateScope("compare", value, "")} search={searchParams.toString()} onOpen={openCase}
+            scope={[yearLabel, theme !== "All" && theme.split(",").map(formatBreachCategory).join(", "), sector !== "All" && sector.split(",").join(", "), query && `Search: ${query}`].filter(Boolean).join(" · ")}/>
         ) : (
           <>
             <SectionTabs name="view" label={`${code} records`} tabs={[

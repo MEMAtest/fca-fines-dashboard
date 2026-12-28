@@ -24,9 +24,9 @@ test("Year, Add year, sort and pagination use one scope across the register and 
   await expect(actions).toHaveText("30");
   await page.getByLabel("Add year").selectOption("2024");
   await expect(actions).toHaveText("80");
-  await expect(page.locator(".workspace-table tbody tr")).toHaveCount(50);
-  await page.getByRole("button", {name:"Next 50"}).click();
-  await expect(page.locator(".workspace-table tbody tr").first()).toContainText("Bank 50");
+  await expect(page.locator(".workspace-table tbody tr")).toHaveCount(15);
+  await page.getByRole("button", {name:"Next 15"}).click();
+  await expect(page.locator(".workspace-table tbody tr").first()).toContainText("Bank 15");
   const sorted = page.waitForRequest(r => scope(r.url()).get("sortBy") === "amount_gbp");
   await page.getByRole("button", {name:"Sort by Fine",exact:true}).click();
   const params = scope((await sorted).url());
