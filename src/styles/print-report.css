@@ -9,6 +9,7 @@
   .pr section { margin: 0 0 14px; break-inside: auto; }
   .pr h2 { margin: 0 0 5px; padding-top: 8px; border-top: 1px solid #0b4a3a; font: 700 13pt/1.25 var(--ra-font-serif, serif); break-after: avoid; }
   .pr h3 { margin: 6px 0 2px; font-size: 10pt; break-after: avoid; }
+  .pr-checks { break-inside: avoid; }
   .pr p { margin: 0 0 6px; }
   .pr small { display: block; font-size: 8pt; line-height: 1.35; color: #4b5b52; overflow-wrap: anywhere; }
   .pr table { width: 100%; border-collapse: collapse; font-size: 9pt; }

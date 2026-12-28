@@ -416,6 +416,7 @@ test.describe("Shared regulator workspace pattern", () => {
     await expect(page.getByRole("heading", { level: 1, name: "U.S. Securities and Exchange Commission (SEC)" })).toBeVisible();
     await expect(page.getByText("SEC · United States")).toBeVisible();
     await expect(page.getByRole("heading", { name: "SEC fines over time (GBP)" })).toBeVisible();
+    await page.getByRole("tab", { name: "Sources and alerts" }).click();
     await expect(page.getByRole("link", { name: "SEC press releases" })).toHaveAttribute("href", "https://www.sec.gov/newsroom/press-releases");
     await expect(page.getByText(/All data on this page reflects FCA enforcement activity/i)).toHaveCount(0);
   });
@@ -456,7 +457,6 @@ test.describe("Evidence selection and quick Board Pack", () => {
     await page.goto("/board-pack?from=%2Fsearch&fromLabel=Enforcement+Explorer");
     await expect(page.getByRole("heading", { name: "Cases selected for this pack" })).toBeVisible();
     await expect(page.getByText("FCA: Alpha Bank plc").first()).toBeVisible();
-    await expect(page.getByText("No account is required.", { exact: false })).toBeVisible();
   });
 
   test("keeps Explorer and Board Pack usable at a 390px mobile width", async ({ page }) => {

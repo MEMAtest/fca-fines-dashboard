@@ -89,8 +89,8 @@ test.describe('CountryModal Feature', () => {
       await expect(page.locator('.globe-hero-wrapper')).toBeVisible({ timeout: 15000 });
 
       // Left column content
-      await expect(page.getByRole('heading', { name: /Multi-regulator/i })).toBeVisible();
-      await expect(page.getByText('Explore the Platform').first()).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: /Every enforcement action/i })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Pick the question you came with' })).toBeVisible();
     });
 
     test('globe container renders', async ({ page }) => {
