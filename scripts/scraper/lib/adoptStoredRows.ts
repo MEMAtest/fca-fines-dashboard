@@ -13,6 +13,12 @@ export function noticeKey(url: string | null | undefined): string {
   return plain.replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
+/**
+ * These regulators give one line per notice, whoever it names. Belgium also takes names off
+ * old notices ("Mr Smith" becomes "A"), and the copy that still has the name must follow.
+ */
+const ONE_LINE_PER_NOTICE = new Set(["FSMA"]);
+
 const nameKey = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
 /**
@@ -36,7 +42,7 @@ export function adoptStoredRows(records: DbReadyRecord[], stored: StoredRowKey[]
     if (held.has(record.contentHash) || !key || uses.get(key) !== 1) continue;
     const rows = newestFirst.filter((item) => noticeKey(item.noticeUrl) === key && item.dateIssued === record.dateIssued && !taken.has(item.contentHash));
     // Copies of one party are fine. Several parties on the notice: only the one this record names.
-    const several = new Set(rows.map((item) => nameKey(item.firmIndividual))).size > 1;
+    const several = !ONE_LINE_PER_NOTICE.has(record.regulator) && new Set(rows.map((item) => nameKey(item.firmIndividual))).size > 1;
     const row = several ? rows.find((item) => nameKey(item.firmIndividual) === nameKey(record.firmIndividual)) : rows[0];
     if (!row) continue;
     record.contentHash = row.contentHash;
@@ -85,6 +91,7 @@ export function findStoredCopies(records: DbReadyRecord[], stored: StoredRowKey[
       const sameNotice = notice !== "" && notices.get(notice) === 1 && noticeKey(row.noticeUrl) === notice;
       const sameSource = source !== "" && sources.get(source) === 1 && withoutQuery(row.sourceUrl) === source;
       if (!sameNotice && !sameSource) return false;
+      if (sameNotice && ONE_LINE_PER_NOTICE.has(record.regulator)) return true;
       if (previous !== undefined && nameKey(previous) === nameKey(row.firmIndividual)) return true;
       // An old reading error gave the regulator itself as the party.
       if (record.regulatorFullName && nameKey(row.firmIndividual) === nameKey(record.regulatorFullName)) return true;
@@ -128,7 +135,7 @@ export async function alignStoredCopies(sql: postgres.Sql, copies: StoredCopy[],
       AND NOT (c.id::text = ANY(${corrected}))
       AND NOT EXISTS (SELECT 1 FROM regulatory_case_amount_reviews r WHERE r.source_row_id IN (c.id::text, k.id::text))
       AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id IN (c.id::text, k.id::text))
-      AND (c.firm_individual, c.amount, c.final_notice_url, c.source_url, c.summary)
-          IS DISTINCT FROM (k.firm_individual, k.amount, k.final_notice_url, k.source_url, k.summary)`;
+      AND (c.firm_individual, c.amount, c.final_notice_url, c.source_url, c.summary, c.breach_categories::text)
+          IS DISTINCT FROM (k.firm_individual, k.amount, k.final_notice_url, k.source_url, k.summary, k.breach_categories::text)`;
   return result.count;
 }

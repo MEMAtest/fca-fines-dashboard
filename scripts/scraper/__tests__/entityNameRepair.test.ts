@@ -410,6 +410,8 @@ describe("extractors", () => {
   it("FSMA anonymised parties become unnamed; real parties are untouched", () => {
     expect(finalizeFsmaName("M. X")).toMatchObject({ named: false });
     expect(finalizeFsmaName("X, Y et Z")).toMatchObject({ named: false });
+    for (const raw of ["A et de B en raison d’infractions à la législation AML, à des normes ISA", "A et du cabinet de révision B en raison d’infractions à la législation AML", "A et du cabinet B en raison de manquements à la loi du 7 décembre 2016"]) expect(finalizeFsmaName(raw), raw).toMatchObject({ named: false });
+    expect(finalizeFsmaName("Example Bank SA en raison de manquements à la loi")).toMatchObject({ name: "Example Bank SA", named: true });
     expect(finalizeFsmaName("la loi du 11 janvier 1993")).toMatchObject({ named: false });
     expect(finalizeFsmaName("la vente d'actions Fortis le 3 octobre 2008")).toMatchObject({ named: false });
     expect(finalizeFsmaName("la réglementation en vigueur lors de la rédaction d’une note d’information")).toMatchObject({ named: false });
