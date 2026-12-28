@@ -86,9 +86,11 @@ export function parsePanama(html: string) {
         fields[col] = text;
         carry[col++] = { left: span - 1, text };
       });
-      const [year, name, value, narrative, ...outcomes] = fields;
+      const [yearCell, name, value, narrative, ...outcomes] = fields;
+      // "2024 (*)" is the register's footnote mark for a decision that became final in an earlier year.
+      const year = yearCell?.replace(/^(20\d\d) ?\(\*\)$/, "$1");
       if (!/^20\d\d$/.test(year) || !name || !value || !narrative) {
-        throw new Error("Incomplete SBP monetary row: " + JSON.stringify([year, name, value, narrative].map(field => (field ?? "(none)").slice(0, 30))));
+        throw new Error("Incomplete SBP monetary row: " + JSON.stringify([yearCell, name, value, narrative].map(field => (field ?? "(none)").slice(0, 30))));
       }
       const annulled = /\b(?:nula|anulada|anulaci[oó]n|devolver)\b/i.test([narrative, ...outcomes].join(" "));
       const amount = money(value);

@@ -27,6 +27,12 @@ describe("offshore register observations", () => {
     ]);
   });
 
+  it("SBP reads a year that carries the register's footnote mark, and nothing looser", () => {
+    const row = (year: string) => sbp(fine("B/.20,000.00").replace("<td>2026</td>", `<td>${year}</td>`));
+    expect(JSON.parse(parsePanama(row("2024 (*)")).rows[0])).toEqual(["2024", "St Georges Bank & Company, Inc.", "Fine", 20000]);
+    for (const year of ["(*)", "2024 (**)", "2024-2025", ""]) expect(() => parsePanama(row(year))).toThrow(/Incomplete SBP monetary row/);
+  });
+
   it("SBP retains both annulment rows with no money, even when the court decision spans rows", () => {
     const page = sbp(`
       <tr><td rowspan="2">2018</td><td rowspan="2">CAPITAL BANK, INC.</td><td>175,000.00</td><td>Prevención</td><td rowspan="2">Se declaró Nula y se ordena devolver.</td></tr>

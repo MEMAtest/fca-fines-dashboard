@@ -46,7 +46,11 @@ jobs:
       - run: npm ci
       - name: Install Safari's engine (the download sometimes hangs, so try again)
         run: |
-          get() { timeout -k 10 240 npx playwright install --with-deps webkit; }
+          # A try that is cut short can leave apt-get running, so the next one waits for its lock instead of failing.
+          echo 'DPkg::Lock::Timeout "180";' | sudo tee /etc/apt/apt.conf.d/99-wait-for-lock
+          deps() { timeout -k 10 300 npx playwright install-deps webkit; }
+          get() { timeout -k 10 180 npx playwright install webkit; }
+          deps || deps
           get || get || get
       - run: npx playwright test e2e/phones.spec.ts --project=webkit --reporter=list
 
