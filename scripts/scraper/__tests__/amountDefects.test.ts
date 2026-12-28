@@ -410,5 +410,10 @@ describe("ACPR party names", () => {
     ["A, procédure n° 2018-01", "A, procédure n° 2018-01"],
     ["l'établissement A", "l'établissement A"],
     ["BNP PARIBAS", "BNP PARIBAS"],
+    ["société LE CRÉDIT LYONNAIS", "LE CRÉDIT LYONNAIS"],
+    ["succursale française d'ISBANK AG", "ISBANK AG"],
+    ["succursale française de la société luxembourgeoise SKANDIA LIFE S.A", "SKANDIA LIFE S.A"],
+    ["succursale française de la NATIONAL BANK OF PAKISTAN et de M. A", "NATIONAL BANK OF PAKISTAN et M. A"],
+    ["Société Générale, prise en sa qualité d’intermédiaire d’assurance ", "Société Générale"],
   ])("%s", (raw, name) => expect(acprPartyName(raw)).toBe(name));
 });

@@ -1,7 +1,7 @@
 import { KeyInsights, Lessons, Ownership, RecurringThemes, RegulatorComparison, WithoutLargest } from "./AskAnalysis.js";
 import { AskExplore, type View } from "./ask/AskExplore.js";
 import { AskRecords, RecordDetail } from "./ask/AskRecords.js";
-import { describe, focusFor } from "../data/askDialogue.js";
+import { describe, focusFor, pointsBack } from "../data/askDialogue.js";
 import { directAnswer, recordWords } from "../data/askAnswer.js";
 import { count, followUps, money, type Behind } from "../data/askInsights.js";
 import { isKind, KINDS, type Kind, isOutcome } from "../data/askOutcomes.js";
@@ -153,6 +153,8 @@ export function AskRegActions() {
     // Pointing at the answer on screen does not cancel a question still being read.
     const focus = q && !asTyped && !replace ? focusFor(asked) : undefined;
     if (focus) return show(focus);
+    // "Why?" cannot be answered until one of the names on offer is chosen.
+    if (choices.length && pointsBack(asked)) return say("Choose one of these first, then ask that again.");
     const turn = ++turnNumber.current;
     const context = replace || asTyped ? "" : params.toString();
     setReading(true);

@@ -31,7 +31,7 @@ export const LEGAL_ENDINGS = new Set(
 const LEADING = [
   // The formal name of the Bank of Ireland.
   ["the", "governor", "and", "company", "of", "the"],
-  ["grupo", "financiero"], ["casa", "de", "bolsa"], ["the"], ["banco"], ["bank"], ["banque"], ["banca"], ["credit"], ["grupo"], ["groupe"],
+  ["la"], ["le"], ["societe"], ["grupo", "financiero"], ["casa", "de", "bolsa"], ["the"], ["banco"], ["bank"], ["banque"], ["banca"], ["credit"], ["grupo"], ["groupe"],
 ];
 /** Everyday names that the records do not start with. */
 const COMMON_NAMES: Record<string, string[]> = {
@@ -127,6 +127,8 @@ export function nameTokens(value: string): string[] {
 export function coreTokens(value: string): string[] {
   const tokens = nameTokens(withoutAside(value));
   if (tokens.length > 1 && tokens[0] === "the") tokens.shift();
+  // "La Banque Postale" and "Banque Postale" are one bank.
+  if (tokens.length > 2 && ["la", "le"].includes(tokens[0]) && ["banque", "credit", "caisse", "compagnie", "societe"].includes(tokens[1])) tokens.shift();
   let dropped = false;
   while (tokens.length > 1) {
     const last = tokens[tokens.length - 1];
@@ -216,7 +218,7 @@ export class NameIndex {
       add(this.keys, key, id);
       const starts = [0];
       for (const lead of LEADING)
-        if (lead.every((word, i) => tokens[i] === word) && tokens.length > lead.length && !["of", "for", "and", "de", "del", "do"].includes(tokens[lead.length]) && !LEGAL_ENDINGS.has(tokens[lead.length])) starts.push(lead.length);
+        if (lead.every((word, i) => tokens[i] === word) && tokens.length > lead.length && !["of", "for", "and", "de", "del", "do", "generale"].includes(tokens[lead.length]) && !LEGAL_ENDINGS.has(tokens[lead.length])) starts.push(lead.length);
       starts.push(...jointStarts(tokens));
       for (const start of starts) {
         let phrase = "";

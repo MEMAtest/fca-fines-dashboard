@@ -130,6 +130,8 @@ export function acprPartyName(raw: string) {
   const name = raw
     .replace(/,\s*(?:proc[ée]dure n°|intermédiaire d['’]assurance|prise en sa qualité).*$/i, "")
     .replace(/^l['’](?=\p{Lu})/u, "")
+    .replace(/^succursale française d(?:e la |e l['’]|e |['’])(?:société (?:\p{Ll}+ )?)?(?=\p{Lu})/u, "")
+    .replace(/(?:, | et )de (?=M(?:\.|me) )/g, (joint) => joint.replace("de ", ""))
     .replace(/^société (?=\p{Lu}[\p{L}\d])(?!Générale)/u, "")
     .trim();
   // Anonymised parties ("A, procédure n° 2018-01") keep the only thing that tells them apart.

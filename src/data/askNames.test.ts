@@ -70,3 +70,24 @@ describe("bank names that hold a place or an ordinary word", () => {
     for (const question of ["has NAB been fined", "which fines has NAB had", "NAB fines"]) expect(read(question).next, question).toContain("National+Australia+Bank");
   });
 });
+
+describe("faults found by asking the live site", () => {
+  const held = new NameIndex(["LA BANQUE POSTALE", "Banque Postale", "LE CRÉDIT LYONNAIS", "société CARDIF ASSURANCE VIE", "Société Générale", "Bank of England", "Belfius Bank SA/NV"].map((name) => ({ raw: name.toLowerCase(), name, n: 1 })));
+  const read = (question: string, params = "") => understand(question, new URLSearchParams(params), held, 2026, 12);
+  it("finds French names with or without their article", () => {
+    for (const typed of ["Banque Postale", "La Banque Postale"]) {
+      const match = held.resolve(typed);
+      expect(match.kind === "match" && held.raws(match.label, match.scope).sort(), typed).toEqual(["banque postale", "la banque postale"]);
+    }
+    expect(read("has Credit Lyonnais been fined").next).toContain("LYONNAIS");
+    expect(read("has Cardif been fined").next).toContain("CARDIF");
+  });
+  it("takes the US bank called Bank of England for the bank", () => {
+    for (const question of ["US bank of England FDIC fines", "Bank of England FDIC orders"]) expect(new URLSearchParams(read(question).next).get("q"), question).toContain('"Bank of England"');
+    expect(new URLSearchParams(read("Bank of England fines").next).get("q")).toBe("PRA fines");
+  });
+  it("asks what a bare “why?” is about", () => {
+    for (const question of ["why?", "when was that", "who else?"]) expect(read(question).next, question).toBeUndefined();
+    expect(read("why?", "ask=1&q=FCA+fines+2024").error).toBeUndefined();
+  });
+});
