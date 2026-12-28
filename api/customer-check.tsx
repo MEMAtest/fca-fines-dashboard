@@ -105,12 +105,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   const format = String(req.query?.format ?? "json").toLowerCase();
   if (format !== "json" && format !== "pdf") return res.status(400).json({ error: "Unsupported format. Use json or pdf." });
-  // Sent as a form by default from curl and some tools, which would otherwise be refused for a confusing reason.
-  if (req.body !== undefined && !/json/i.test(String(req.headers?.["content-type"] ?? ""))) {
-    return res.status(400).json({ error: "Send the request as JSON, with the header Content-Type: application/json." });
-  }
   let links;
   try {
+    // Reading the body is inside the try: on the live server that alone throws when the JSON is broken.
+    // curl and some tools send a form by default, which would otherwise be refused for a confusing reason.
+    if (req.body !== undefined && !/json/i.test(String(req.headers?.["content-type"] ?? ""))) {
+      throw new CustomerCheckInputError("Send the request as JSON, with the header Content-Type: application/json.");
+    }
     links = readCustomerLinks(typeof req.body === "string" ? JSON.parse(req.body) : req.body);
   } catch (error) {
     // Checked before the key is counted, so a badly formed request never uses up a paid check.
