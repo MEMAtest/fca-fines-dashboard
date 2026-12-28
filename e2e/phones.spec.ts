@@ -53,6 +53,25 @@ for (const name of ['iPhone 15', 'iPhone SE', 'iPad Mini'] as const) {
       });
     }
 
+    if (name !== 'iPad Mini') {
+      test('the footer folds and each group opens by touch', async ({ page }) => {
+        await page.goto('/countries/iran');
+        const group = page.getByRole('navigation', { name: 'Explore RegActions' });
+        await expect(group.getByRole('link', { name: 'Regulator data hub' })).toBeHidden();
+        await group.getByRole('button', { name: 'Explore' }).tap();
+        await expect(group.getByRole('link', { name: 'Regulator data hub' })).toBeVisible();
+      });
+
+      test('Home opens the globe in a window', async ({ page }) => {
+        await page.goto('/');
+        await page.getByRole('button', { name: 'See coverage on the globe' }).tap();
+        const dialog = page.getByRole('dialog', { name: 'Coverage on the globe' });
+        await expect(dialog.locator('.globe-legend')).toContainText('Upcoming coverage');
+        await dialog.getByRole('button', { name: 'Close' }).tap();
+        await expect(dialog).toBeHidden();
+      });
+    }
+
     test('a checklist works by touch and is kept', async ({ page }) => {
       await page.goto('/countries/iran?tab=treatment');
       await page.getByRole('button', { name: /Verify the company/ }).tap();
