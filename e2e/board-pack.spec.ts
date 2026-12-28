@@ -215,7 +215,7 @@ test.describe("Quick Board Pack", () => {
     await page.goto("/board-pack");
     await page.getByLabel("Organisation name").fill("NorthStar Payments");
     await page.getByRole("button", { name: "APAC" }).click();
-    await page.getByText("Priority regulators", { exact: true }).click();
+    await page.locator("summary", { hasText: "Priority regulators" }).click();
     await page.getByRole("button", { name: "FCA", exact: true }).click();
 
     await expect(page.getByRole("heading", { name: "NorthStar Payments" }).first()).toBeVisible();

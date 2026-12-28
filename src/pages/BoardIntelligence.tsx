@@ -500,7 +500,7 @@ export function BoardIntelligence() {
         </aside>
 
         <div className="board-quick__preview">
-          <div className="board-quick__preview-heading"><div><span>Live preview</span></div><span>{totalConsidered.toLocaleString("en-GB")} actions considered</span></div>
+          <div className="board-quick__preview-heading"><div><span>Live preview</span>{error || loading || !serverPack ? <h2>{safeProfile.firmName}</h2> : null}</div><span>{totalConsidered.toLocaleString("en-GB")} actions considered</span></div>
           {error ? <div className="board-quick__empty">The live evidence could not be loaded. Please refresh before creating a pack.</div> : loading || !serverPack ? <div className="board-quick__empty"><LoaderCircle className="spin"/> Building the evidence view...</div> : <><BoardPackDashboard pack={pack} profileSummary={`${archetype.label} under a ${boardFocus.label.toLowerCase()} lens.`} archetypeLabel={archetype.label} boardFocusLabel={boardFocus.label} generatedLabel={generatedLabel} confidentialityLabel="Board / Risk Committee Use" clientLabel="" analystNote="" workingMode={assuranceMode} lowerConfidenceCodes={lowerConfidenceCodes} controlSummary={controlSummary} controlChecklist={controls} controlStatuses={effectiveControlStatuses} onControlStatusChange={(controlId,nextStatus)=>setControlStatuses({...controlStatuses,[controlId]:nextStatus})}
             record={
             <section className="board-pack-dashboard__card board-pack-dashboard__card--wide">
