@@ -640,7 +640,7 @@ export function SiteHeader() {
 
       {/* Breadcrumbs */}
       {showBreadcrumbs && (
-        <div className="site-header__breadcrumbs">
+        <nav className="site-header__breadcrumbs" aria-label="Breadcrumb">
           <div className="site-header__breadcrumbs-inner">
             {breadcrumbs.map((crumb, i) => (
               <span key={crumb.to} className="site-header__crumb">
@@ -659,7 +659,7 @@ export function SiteHeader() {
               </span>
             ))}
           </div>
-        </div>
+        </nav>
       )}
 
       {/* Mobile overlay */}

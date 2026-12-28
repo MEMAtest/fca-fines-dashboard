@@ -147,6 +147,10 @@
   .homepage .ra-rail-section { padding-top: .9rem; padding-bottom: .9rem; }
   .homepage .ra-rail-section__track-wrap { padding-bottom: 0; }
 }
+/* Two copies of a moving strip, laid out as one row. It stops while a link in it has focus. */
+.homepage .ra-loop { display: contents; }
+.homepage :is(.ra-ticker__track, .ra-rail-section__track):focus-within { animation-play-state: paused; }
+
 /* The coverage strip runs straight into the footer. */
 :is(main, body, #root):has(.homepage) .site-footer { margin-top: 0; }
 

@@ -789,8 +789,8 @@ function ResearchSection() {
  * ==========================================================================*/
 
 function CoverageRailSection() {
-  const rail = COVERAGE_RAIL_ITEMS.map((r) => (
-    <a key={r.code} href={r.overviewPath} className="ra-rail__item">
+  const rail = (copy: boolean) => COVERAGE_RAIL_ITEMS.map((r) => (
+    <a key={r.code} href={r.overviewPath} className="ra-rail__item" tabIndex={copy ? -1 : undefined}>
       <RegulatorMark regulator={r.code} size="small" decorative />
       {r.code}
     </a>
@@ -810,8 +810,9 @@ function CoverageRailSection() {
       </div>
       <div className="ra-rail-section__track-wrap">
         <div className="ra-rail-section__track">
-          {rail}
-          {rail}
+          <div className="ra-loop">{rail(false)}</div>
+          {/* The second copy only keeps the strip moving, so it is not read out or reached by Tab. */}
+          <div className="ra-loop" aria-hidden="true">{rail(true)}</div>
         </div>
       </div>
     </section>
