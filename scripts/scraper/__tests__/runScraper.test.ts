@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { quarantineDroppedRecords } from "../lib/coverageDiscoveryCandidates.js";
-import { assessPreparedBatchContinuity, assessPreparedBatchValidation, assertPreparedBatch, checkDatabaseReadiness, DatabaseReadinessError, describePreparedRecordFailure, extractRegulatorCode, isMissingRefreshFunction } from "../lib/runScraper.js";
+import { assessPreparedBatchContinuity, assessPreparedBatchValidation, assertPreparedBatch, checkDatabaseReadiness, correctLatestDate, DatabaseReadinessError, describePreparedRecordFailure, extractRegulatorCode, isMissingRefreshFunction } from "../lib/runScraper.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { CliFlags, DbReadyRecord } from "../lib/euFineHelpers.js";
@@ -245,5 +245,14 @@ describe("batch hold policy", () => {
     // 3 dropped by row validation + 3 by the field pass is 6 in total, over both caps.
     expect(assessPreparedBatchValidation(100, 3, caps).hold).toBe(false);
     expect(assessPreparedBatchValidation(100, 3 + 3, caps).hold).toBe(true);
+  });
+
+  it("excuses only the exact wrong date a scraper has declared", () => {
+    const fix = { "2026-12-25": "2026-12-21" };
+    expect(correctLatestDate("2026-12-25", fix)).toBe("2026-12-21");
+    expect(correctLatestDate("2026-12-26", fix)).toBe("2026-12-26");
+    expect(correctLatestDate("2026-12-25")).toBe("2026-12-25");
+    expect(correctLatestDate(null, fix)).toBeNull();
+    expect(assessPreparedBatchContinuity(73, 73, correctLatestDate("2026-12-25", fix), "2026-12-20", 0.35).dateRegressed).toBe(true);
   });
 });

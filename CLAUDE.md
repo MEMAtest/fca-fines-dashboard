@@ -125,6 +125,10 @@ FCA_YEARS=2026,2025         # Years to scrape
 - **Whole lists are behind a key** — `/api/fca-fines/list` and `/api/uk-enforcement/search` need a registered API key. Our own pages use `/api/site/...` with the short-lived page token
 - **OCC: one row per order, named after the party** — `scripts/scraper/scrapeOcc.ts` files a person's order under the person, not their bank. The scraper server (`/opt/regactions-scrapers`) does not update itself: after merging a scraper change, check out the new `main` there
 - **Re-reading a past FCA year can add copies** — a few old names were tidied in the record, so `FCA_YEARS=2013` stores them again under the page's spelling. Compare the year with the FCA's own table afterwards
+- **Correcting one row can uncover its old copies** — the site hides copies only while they match, so list every raw `eu_fines` copy in `suppressions` in the same change (`verifiedAmountCorrections.json`)
+- **AUSTRAC has one page per case since Dec 2026** — `scripts/scraper/lib/austracCases.ts` reads them; the date is the day the court ordered the penalty, not the day the case began
+- **ASIC headlines can give a group's total** — each company's own amount is in the release text; `sharesHeadlineAmount` holds the total until checked
+- **Name the party, not the company the case is about** — SESC and SEBI titles often name a company whose shares were traded. `lib/sescCase.ts` and `extractSebiParty` return no party when the notice names none, and the notice's own title is shown
 - **An article is marked checked only when every claim in it was** — `reviewed` and `sources` in `articleProduct/briefs.json`
 - **Build has 3 steps:** `vite build` → `generate-og-images.ts` → `prerender-seo.ts`
 - **Dev requires two processes:** Vite frontend (5173) + Express API (4000). Vite proxies `/api` to Express

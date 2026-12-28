@@ -168,7 +168,18 @@ function yearCharts(year: number): BarChart[] {
 
 /* ── Cases ──────────────────────────────────────────────────────────────── */
 
-export interface CaseTable { title: string; note: string; items: ArticleCase[] }
+export interface CaseTable { title: string; note: string; items: ArticleCase[]; amountLabel?: string }
+
+/** Regulators whose record needs its own words: what the amounts are, what the dates mean, or what is missing. */
+const GUIDE_TABLES: Record<string, { title?: string; note: string; amountLabel?: string }> = {
+  ASIC: { title: "ASIC penalties on our record", note: "Our ASIC record is mostly infringement notices and undertakings. The larger court penalties described in this article are not in it." },
+  TWFSC: { title: "Taiwan FSC penalties on our record", note: "Our record does not yet hold the NT$22 million Bank of Taiwan fine described in this article." },
+  OSC: { title: "The largest unpaid OSC sanctions on our record", note: "These are amounts still owed under past orders, and can include money to be handed back and costs.", amountLabel: "Amount owed" },
+  SESC: { title: "The largest penalties recommended by the SESC, on our record", note: "The SESC recommends a penalty and the Financial Services Agency decides. Dates are those of the recommendation. Cases where the notice names nobody are left out.", amountLabel: "Penalty recommended" },
+  CNBV: { note: "Each row is one fine. The totals given in this article add together several fines on the same firm." },
+  FSCA: { note: "Dates are those in the FSCA's register, which can differ by a few days from the date of the decision." },
+  FMANZ: { note: "Most dates are when the FMA published its case page, which can be some time after the court's decision." },
+};
 const FROM_RECORD = "Taken from our enforcement record. Each name opens our page or search for the case, and each notice opens the regulator's own document or register.";
 const { fca, themes } = evidence;
 
@@ -225,7 +236,11 @@ function casesFor(article: AnyArticle, template: ArticleTemplate): CaseTable | n
   const cited = citedCases(article);
   if (cited.length) return table("The cases behind this article", cited, "These are the official records the article was written from. Amounts are shown only where the regulator's notice confirms them.");
   const code = guideCode(article.slug);
-  if (template === "guide" && code) return table(`The largest ${code} penalties on our record`, evidence.regulators[code], `${FROM_RECORD} Cases where we hold no confirmed amount are left out, so a larger penalty may be missing.`);
+  if (template === "guide" && code) {
+    const own = GUIDE_TABLES[code];
+    const found = table(own?.title ?? `The largest ${code} penalties on our record`, evidence.regulators[code], `${own ? `${own.note} ` : ""}${FROM_RECORD} Cases where we hold no confirmed amount are left out, so a larger penalty may be missing.`);
+    return found && own?.amountLabel ? { ...found, amountLabel: own.amountLabel } : found;
+  }
   const month = coveredMonth(article.slug);
   if (month && article.slug.startsWith("fca-fines")) return table(`FCA cases in ${monthLabel(month)}`, evidence.months[month]?.fca, `${FROM_RECORD} The list includes court outcomes and cancellations as well as fines.`);
   const own = CASES_BY_SLUG[article.slug];

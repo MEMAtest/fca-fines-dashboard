@@ -179,7 +179,7 @@ export function buildArticleEvidence(rows: EvidenceRow[], today: string, counts:
   return {
     updated: today,
     counts: Object.fromEntries([...counts].sort((a, b) => a.code.localeCompare(b.code)).map((row) => [row.code, [row.count, row.first, row.last] as [number, number, number]])),
-    regulators: Object.fromEntries(BLOG_REGULATOR_CODES.map((code) => [code, pick(rows.filter((row) => row.regulator === code))])),
+    regulators: Object.fromEntries(BLOG_REGULATOR_CODES.map((code) => [code, pick(rows.filter((row) => row.regulator === code && (row.amount ?? 0) > 0))])),
     themes: {
       AML: pick(recent.filter(has("AML"))),
       MARKET_ABUSE: pick(recent.filter(has("MARKET_ABUSE"))),

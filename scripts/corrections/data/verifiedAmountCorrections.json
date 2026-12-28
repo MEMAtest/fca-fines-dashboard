@@ -490,6 +490,160 @@
       "currency": "ZAR",
       "evidenceUrl": "https://www.fsca.co.za/_api/cr3ad_enforcementactions(f3130e11-3f3a-f111-88b4-000d3a64ff8b)/cr3ad_document/$value",
       "quote": "57.1 An administrative penalty of R 475 million (Four Hundred and Seventy Five Million Rand)"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c9706ee6-7eba-467b-9bfc-27b3903c23f1",
+      "expectedAmount": 594000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+      "quote": "Mainfreight Distribution Pty Limited, Owens Group Australia Pty Limited and Mainfreight Holdings Pty Ltd each paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+      "stableFirm": "mainfreightholdingsptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b24043d3-da8d-4a2d-a0e9-df605269911c",
+      "expectedAmount": 594000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+      "quote": "Mainfreight Distribution Pty Limited, Owens Group Australia Pty Limited and Mainfreight Holdings Pty Ltd each paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+      "stableFirm": "mainfreightdistributionptylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "fa1f32c1-4fde-449a-b39c-525e83c26b72",
+      "expectedAmount": 594000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+      "quote": "Mainfreight Distribution Pty Limited, Owens Group Australia Pty Limited and Mainfreight Holdings Pty Ltd each paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+      "stableFirm": "owensgroupaustraliaptylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0a08b8d8-80dd-474d-a1cb-cb0daa5d76c4",
+      "expectedAmount": 596000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "quote": "H&M Hennes & Mauritz Pty Ltd ... paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "hmhennesmauritzptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f6a47ea8-c9db-40e7-bdaf-244136a2bbc4",
+      "expectedAmount": 596000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "quote": "Inditex Australia Pty Ltd ... has paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "inditexaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c3ada9ce-c4f8-42de-9e61-cf97f32836b2",
+      "expectedAmount": 596000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "quote": "Sephora Australia Pty Ltd ... paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "sephoraaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e3dd0b13-5a63-4b25-a4ee-67bc102c278a",
+      "expectedAmount": 792000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-090mr-canva-group-pays-792-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "quote": "Canva Pty Ltd, Canva Operations Pty Limited, Canva Trading Pty Ltd, and Fusion Books Pty Ltd each paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-090mr-canva-group-pays-792-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "canvatradingptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "009eca24-1791-416d-a136-4583e96dcd41",
+      "expectedAmount": 792000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-090mr-canva-group-pays-792-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "quote": "Canva Pty Ltd, Canva Operations Pty Limited, Canva Trading Pty Ltd, and Fusion Books Pty Ltd each paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-090mr-canva-group-pays-792-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "canvaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "37114e21-d1ce-43ce-97af-5566ec19fba2",
+      "expectedAmount": 792000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-090mr-canva-group-pays-792-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "quote": "Canva Pty Ltd, Canva Operations Pty Limited, Canva Trading Pty Ltd, and Fusion Books Pty Ltd each paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-090mr-canva-group-pays-792-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "canvaoperationsptylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "5d7b3f9a-3d9f-47df-9f9d-fb3720bb1ada",
+      "expectedAmount": 792000,
+      "newAmount": 198000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-090mr-canva-group-pays-792-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "quote": "Canva Pty Ltd, Canva Operations Pty Limited, Canva Trading Pty Ltd, and Fusion Books Pty Ltd each paid an infringement notice of $198,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-090mr-canva-group-pays-792-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "fusionbooksptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9a72a217-b040-4608-8418-a4a74097289a",
+      "expectedAmount": 21600,
+      "newAmount": 10800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-343mr-findex-group-limited-and-financial-index-australia-pty-ltd-pay-21-600-in-penalties",
+      "quote": "Findex Group Limited and Financial Index Australia Pty Ltd (FIA) have each paid a $10,800 penalty",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-343mr-findex-group-limited-and-financial-index-australia-pty-ltd-pay-21-600-in-penalties",
+      "stableFirm": "findexgrouplimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "34ccb84d-4d21-4da7-8fb2-db9f0250fbdd",
+      "expectedAmount": 21600,
+      "newAmount": 10800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-343mr-findex-group-limited-and-financial-index-australia-pty-ltd-pay-21-600-in-penalties",
+      "quote": "Findex Group Limited and Financial Index Australia Pty Ltd (FIA) have each paid a $10,800 penalty",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-343mr-findex-group-limited-and-financial-index-australia-pty-ltd-pay-21-600-in-penalties",
+      "stableFirm": "financialindexaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "fe4348f0-0290-45a9-a838-babbe8bb9274",
+      "expectedAmount": 530000,
+      "newAmount": 270000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-459mr-suncorp-metway-pays-530-000-for-breaching-consumer-credit-notification-laws",
+      "quote": "infringement notice penalties totalling $270,000 together with remediation of $260,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-459mr-suncorp-metway-pays-530-000-for-breaching-consumer-credit-notification-laws",
+      "stableFirm": "suncorpmetwaylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7eb4c9c0-89dd-4431-be02-29833db87ff5",
+      "expectedAmount": 2500000,
+      "newAmount": 180000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-308mr-cba-pays-180-000-in-penalties-and-will-write-off-2-5-million-in-loan-balances",
+      "quote": "has paid four infringement notices totalling $180,000",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-308mr-cba-pays-180-000-in-penalties-and-will-write-off-2-5-million-in-loan-balances",
+      "stableFirm": "commonwealthbankofaustralia"
     }
   ],
   "nameCorrections": [
@@ -4374,10 +4528,189 @@
       "regulator": "FSCA",
       "replacementSourceRowId": null,
       "reason": "The Financial Services Tribunal set this penalty (R115,867,122) aside on 13 December 2021, finding no contravention of section 78(1) or (2) of the Financial Markets Act by Ocsan."
+    },
+    {
+      "sourceRowId": "ec787727-1f1c-4f79-910e-dbf1e30eaeab",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "db25e123-4733-441e-b61c-6a1fb43ffcda",
+      "reason": "The same ASIC release (14-224MR) as the $42,500 infringement notice; $36,250 was refunded to consumers and is not a penalty."
+    },
+    {
+      "sourceRowId": "8ee7ee4e-ef2b-404a-8ef7-2fcdf5330155",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "3d28b254-09bd-4231-ab53-8177b782e4e0",
+      "reason": "Earlier copy of the Castra case, stored before the court ordered the penalty."
+    },
+    {
+      "sourceRowId": "c75ee627-2b30-443b-8b59-f83298ebde67",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "59c1b5a1-bcbf-4f34-b63a-5a9ee0086ef7",
+      "reason": "Earlier copy of the Princeton case, stored before the court ordered the penalty."
+    },
+    {
+      "sourceRowId": "04ab4e10-8483-4af1-a3e3-5345651d5893",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "a04b1be0-7f9d-4ba3-83f9-ae6017a70cfb",
+      "reason": "Second copy of The Star case."
+    },
+    {
+      "sourceRowId": "bb25cb39-f7ae-4501-a140-6f576ae7fd03",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "789ccf8c-019d-4f57-8ece-8122e2189a5d",
+      "reason": "Second copy of Sportsbet's undertaking, linked by mistake to bet365's document; bet365 has its own row."
+    },
+    {
+      "sourceRowId": "0a67fd42-746c-4ef2-9a29-6a2e220ff794",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "e3dd0b13-5a63-4b25-a4ee-67bc102c278a",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "ae96ea05-8fab-4ed9-a4ed-4d8a34447fad",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "e3dd0b13-5a63-4b25-a4ee-67bc102c278a",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "48084f4b-c8e1-4ebb-adf9-62f2b637dafc",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "009eca24-1791-416d-a136-4583e96dcd41",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "c2be48de-a4ea-4192-9f3b-4194599916e8",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "009eca24-1791-416d-a136-4583e96dcd41",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "fdbf4bc6-3379-4d67-acd1-17cbda2848e4",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "37114e21-d1ce-43ce-97af-5566ec19fba2",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "d561d629-5fde-4b96-ab11-00d31831194e",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "37114e21-d1ce-43ce-97af-5566ec19fba2",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "d9163901-8880-4347-a6a6-e02fe3349b20",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "5d7b3f9a-3d9f-47df-9f9d-fb3720bb1ada",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "7fcf9ed9-9dff-46fb-8b47-1dbfe7e98b36",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "5d7b3f9a-3d9f-47df-9f9d-fb3720bb1ada",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "73d92578-7530-455c-a2d1-2c1e0e2b9fb2",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "9a72a217-b040-4608-8418-a4a74097289a",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "90848630-d291-462e-8175-4caf4cabdbfb",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "9a72a217-b040-4608-8418-a4a74097289a",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "b99b24ed-db40-4310-a78c-6901f80dd4df",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "34ccb84d-4d21-4da7-8fb2-db9f0250fbdd",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "9629b464-527b-4596-9df5-e871a99141c2",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "34ccb84d-4d21-4da7-8fb2-db9f0250fbdd",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "1472a5f3-d0ec-4a30-a6ec-dc2c5f0f8090",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "fe4348f0-0290-45a9-a838-babbe8bb9274",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "543efc5a-7b90-4e86-959c-75c2a83c634e",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "fe4348f0-0290-45a9-a838-babbe8bb9274",
+      "reason": "Older copy of the same ASIC entry, holding the unchecked headline amount."
+    },
+    {
+      "sourceRowId": "e0b24c7d-12f0-422c-95ae-ad3edbb1a999",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "3d28b254-09bd-4231-ab53-8177b782e4e0",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "6f031447-36c4-4dcf-a94b-c2165ede91c4",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "4bec34b1-d1e0-4d85-a53e-5e8468363927",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "da87756f-e3e9-4711-80d9-bd1f92df4353",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "a04b1be0-7f9d-4ba3-83f9-ae6017a70cfb",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "8a584529-82e4-41c1-8ed6-413228b4ea5e",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "59c1b5a1-bcbf-4f34-b63a-5a9ee0086ef7",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "d4244e20-0756-4146-85dc-91ed1745ebac",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "3d19b440-99ca-4230-a5b2-668fc72d5927",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "a18b5c51-fc86-4815-a61f-129b150a2623",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "7eb76449-deff-4ee9-bbb5-3ddc868d2941",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "84cbd120-2291-41b6-9750-3c6164eccd2c",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "69efe10f-6bb1-475c-bd3b-9e599aee44a3",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "1f0f2d2c-f9a2-4bf5-9531-5acb931f0a20",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "385d63d1-9d03-4ee1-a850-42c6480cb97b",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "f6cee850-f437-45f3-bcd8-08885fcaad25",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "8ea73f4f-0c47-4292-97e1-c3934234669d",
+      "reason": "Older copy of the same AUSTRAC court case."
+    },
+    {
+      "sourceRowId": "c2a62e2d-ed84-47c1-9b64-f700b16582d3",
+      "regulator": "AUSTRAC",
+      "replacementSourceRowId": "b627194a-ab59-4385-a382-d035ec1d88b7",
+      "reason": "Older copy of the same AUSTRAC court case."
     }
   ],
   "quarantines": [],
   "reviewReleases": [
+    {
+      "sourceRowId": "637aeeb3-18c2-4408-bcd0-55b25077e68c",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/vero/",
+      "quote": "The Auckland High Court has ordered Vero Insurance New Zealand Limited to pay a penalty of $3.9 million for failing to apply multi-policy discounts to customers"
+    },
     {
       "sourceRowId": "e6495c01-d7bc-4493-9b14-965b8d76d500",
       "evidenceUrl": "https://www.dnb.nl/en/general-news/enforcement-measures-2026/fine-for-ccv-group-b-v-for-lack-of-sira/",
@@ -4421,6 +4754,14 @@
     }
   ],
   "amountOverrides": [
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/vero/",
+      "amount": 3900000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: the Auckland High Court ordered Vero Insurance New Zealand Limited to pay a penalty of $3.9 million (12 October 2023). The $9.9 million on the page is the overcharge, not the penalty."
+    },
     {
       "regulator": "DNB",
       "evidenceUrl": "https://www.dnb.nl/en/general-news/enforcement-measures-2026/fine-for-ccv-group-b-v-for-lack-of-sira/",
@@ -4609,6 +4950,16 @@
   ],
   "recordRepairs": [
     {
+      "id": "637aeeb3-18c2-4408-bcd0-55b25077e68c",
+      "regulator": "FMANZ",
+      "expectedDate": "2024-07-03",
+      "dateIssued": "2023-10-12",
+      "noticeUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/vero/",
+      "breachType": "Failing to apply multi-policy discounts to customers",
+      "summary": "In October 2023 the Auckland High Court ordered Vero Insurance New Zealand Limited to pay a penalty of $3.9 million for failing to apply multi-policy discounts to customers, following proceedings brought by the FMA. Vero admitted breaching the fair dealing provisions of the Financial Markets Conduct Act.",
+      "reason": "The penalty was ordered on 12 October 2023; the stored date was when the case page changed."
+    },
+    {
       "id": "85a1950c-0cd1-4af3-a64a-6f47e0e21f8d",
       "regulator": "ESMA",
       "expectedDate": "2025-02-14",
@@ -4617,6 +4968,16 @@
       "breachType": "Breaches of organisational requirements under EMIR and SFTR",
       "summary": "ESMA fined REGIS-TR, S.A. a total of €1,374,000 for seven infringements of EMIR and SFTR, covering policies and procedures, organisational structure, operational risk and confidentiality.",
       "reason": "The sample record matched a real fine but had the wrong date, a dead link and the wrong breach."
+    },
+    {
+      "id": "03ce3951-2083-4f99-b504-4fcce9e01180",
+      "regulator": "SESC",
+      "expectedDate": "2026-12-25",
+      "dateIssued": "2026-12-21",
+      "noticeUrl": "https://www.fsa.go.jp/sesc/english/news/reco/20261221-1.html",
+      "breachType": "Criminal Complaint Filed in Insider Trading Case Involving Shares of Seiko PMC Corporation",
+      "summary": "On 21 December 2026 the SESC filed a criminal complaint against two suspects for alleged insider trading in shares of Seiko PMC Corporation.",
+      "reason": "The stored date was the day the English translation was posted, not the day of the complaint."
     }
   ]
 }

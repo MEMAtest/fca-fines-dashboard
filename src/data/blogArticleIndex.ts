@@ -362,7 +362,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "sebi-fines-enforcement-guide",
     "title": "Securities and Exchange Board of India (SEBI) Fines & Enforcement Guide",
-    "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 523 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 452 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -407,7 +407,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "asic-fines-enforcement-guide",
     "title": "Australian Securities and Investments Commission (ASIC) Fines & Enforcement Guide",
-    "excerpt": "Australian Securities and Investments Commission (ASIC) enforcement analysis covering 177 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Australian Securities and Investments Commission (ASIC) enforcement analysis covering 176 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -465,7 +465,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "5 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "fsca-fines-enforcement-guide",
@@ -479,7 +479,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fmanz-fines-enforcement-guide",
     "title": "Financial Markets Authority (FMANZ) Fines & Enforcement Guide",
-    "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 119 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 120 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -506,7 +506,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "austrac-fines-enforcement-guide",
     "title": "Australian Transaction Reports and Analysis Centre (AUSTRAC) Fines & Enforcement Guide",
-    "excerpt": "Australian Transaction Reports and Analysis Centre (AUSTRAC) enforcement analysis covering 75 tracked actions across 2009-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Australian Transaction Reports and Analysis Centre (AUSTRAC) enforcement analysis covering 72 tracked actions across 2009-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",

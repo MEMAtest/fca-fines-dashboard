@@ -127,6 +127,8 @@ export interface ParsedEnforcementRecord {
    * corrected passes the output of its vendored `legacy...` extractor here so the
    * corrected row keeps its stored hash (and is updated in place, not duplicated). */
   identityFirm?: string;
+  /** Date the row was first stored under, when a scraper has since learned to read the right one. */
+  identityDateIssued?: string;
   /** final_notice_url as the legacy code computed it, for the content hash only. */
   identityFinalNoticeUrl?: string | null;
   currency: string;
@@ -683,7 +685,7 @@ export function buildEuFineContentHash(record: ParsedEnforcementRecord): string 
       firmIndividual: record.identityFirm ?? record.firmIndividual,
       amount: record.identityAmount ?? (record.legacyAmountIdentity !== undefined ? record.legacyAmountIdentity : record.amount),
       currency: record.identityCurrency ?? record.currency,
-      dateIssued: record.dateIssued,
+      dateIssued: record.identityDateIssued ?? record.dateIssued,
       finalNoticeUrl: record.identityFinalNoticeUrl !== undefined ? record.identityFinalNoticeUrl : record.finalNoticeUrl,
       sourceUrl: record.sourceUrl,
       dedupeKey: record.dedupeKey ?? null,

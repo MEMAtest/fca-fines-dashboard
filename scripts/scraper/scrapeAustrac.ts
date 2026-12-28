@@ -12,6 +12,7 @@ import {
   parseMonthNameDate,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
+import { austracCaseLinks, matchStoredAustracRows, parseAustracCourtPage, type MovedAustracRow } from "./lib/austracCases.js";
 import { createFlareSolverrClient, flareSolverrEnabled } from "./lib/flaresolverr.js";
 
 const AUSTRAC_BASE_URL = "https://www.austrac.gov.au";
@@ -95,7 +96,7 @@ function cleanAustracTitle(text: string) {
 function extractAustracFirm(title: string) {
   const normalized = cleanAustracTitle(title);
   const specificPatterns = [
-    /^Infringement notice issued to\s+(.+)$/i,
+    /^I?nfringement notice issued to\s+(.+)$/i,
     /^Remedial direction issued to\s+(.+)$/i,
   ];
 
@@ -371,14 +372,14 @@ function extractTableItems($: cheerio.CheerioAPI, element: unknown, pageUrl: str
     .filter((item) => item.title);
 }
 
-export function parseAustracEnforcementHtml(html: string, pageUrl = AUSTRAC_ENFORCEMENT_URL) {
+export function parseAustracEnforcementHtml(html: string, pageUrl = AUSTRAC_ENFORCEMENT_URL, pageSection: AustracSection = null) {
   const $ = cheerio.load(html);
   const root = $("main").first().length ? $("main").first() : $("body");
   const nodes = root
     .find("h2, h3, h4, p, ul, table, button")
     .toArray();
   const entries: AustracEntry[] = [];
-  let currentSection: AustracSection = null;
+  let currentSection: AustracSection = pageSection;
   let currentYear: number | null = null;
   let currentProceeding: CourtProceedingDraft | null = null;
 
@@ -583,16 +584,77 @@ async function requestAustracHtml(url: string) {
   }
 }
 
+/** One court case page becomes one entry per party that was penalised separately. */
+export function buildAustracCourtEntries(html: string, pageUrl: string): AustracEntry[] {
+  return parseAustracCourtPage(html).map((item) => {
+    const section = item.ordered ? "concluded_court" : "current_court";
+    return {
+      title: item.firm,
+      firmIndividual: item.firm,
+      actionType: item.ordered ? "Concluded court proceeding" : "Current court proceeding",
+      dateIssued: item.dateIssued,
+      amount: item.amount,
+      summary: item.summary,
+      finalNoticeUrl: pageUrl,
+      sourceUrl: AUSTRAC_ENFORCEMENT_URL,
+      breachType: item.firm,
+      breachCategories: categorizeAustracEntry(section, item.firm, item.summary),
+      section,
+    };
+  });
+}
+
+const LIST_PAGES: Array<[string, AustracSection]> = [
+  ["infringement-notices", "infringement_notices"],
+  ["enforceable-undertakings", null],
+  ["remedial-directions", "remedial_directions"],
+];
+
+/** The new list pages also carry the site menu, whose links end in a year. Real entries say what was issued. */
+export function parseAustracListPage(html: string, url: string, section: AustracSection) {
+  return parseAustracEnforcementHtml(html, url, section)
+    .filter((entry) => section === null || /\b(?:notice|direction) issued to\b/i.test(entry.title));
+}
+
 export async function loadAustracLiveRecords() {
-  const html = await requestAustracHtml(AUSTRAC_ENFORCEMENT_URL);
-  return buildAustracRecords(parseAustracEnforcementHtml(html));
+  const entries: AustracEntry[] = [];
+  const courtIndexUrl = `${AUSTRAC_ENFORCEMENT_URL}/court-proceedings`;
+  const caseUrls = austracCaseLinks(await requestAustracHtml(courtIndexUrl), courtIndexUrl);
+  if (caseUrls.length === 0) throw new Error("AUSTRAC court proceedings page lists no cases; the page may have changed.");
+  for (const url of caseUrls) {
+    const found = buildAustracCourtEntries(await requestAustracHtml(url), url);
+    if (found.length === 0) throw new Error(`AUSTRAC case page could not be read: ${url}`);
+    entries.push(...found);
+  }
+  for (const [path, section] of LIST_PAGES) {
+    const url = `${AUSTRAC_ENFORCEMENT_URL}/${path}`;
+    const found = parseAustracListPage(await requestAustracHtml(url), url, section);
+    if (found.length === 0) throw new Error(`AUSTRAC list page has no entries: ${url}`);
+    entries.push(...found);
+  }
+  return buildAustracRecords(entries);
 }
 
 export async function main() {
+  let moved: MovedAustracRow[] = [];
   await runScraper({
     name: "🇦🇺 AUSTRAC Enforcement Actions Scraper",
     liveLoader: loadAustracLiveRecords,
     testLoader: loadAustracLiveRecords,
+    matchStored: async (sql, records) => {
+      moved = await matchStoredAustracRows(sql, records);
+    },
+    // An update never changes a row's date, so a case that has since been decided is moved here.
+    afterUpsert: async (sql) => {
+      for (const { contentHash, dateIssued } of moved) {
+        await sql`
+          UPDATE eu_fines SET date_issued = ${dateIssued}::text::date, updated_at = now(),
+            year_issued = extract(year FROM ${dateIssued}::text::date)::int,
+            month_issued = extract(month FROM ${dateIssued}::text::date)::int
+          WHERE regulator = 'AUSTRAC' AND content_hash = ${contentHash}`;
+        console.log(`📅 AUSTRAC case now dated ${dateIssued}, the day of the court's order`);
+      }
+    },
     retryOnTransientFailure: true,
     maxRetries: 2,
   });

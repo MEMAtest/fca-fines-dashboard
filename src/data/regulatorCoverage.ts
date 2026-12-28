@@ -1091,7 +1091,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     years: "2017-2026",
     count: 11206,
     dataQuality: "Official sanctions API reconciled",
-    note: "Live official CNBV sanctions API coverage. Monetary penalties, reprimands, suspensions and other published outcomes retain the regulator's entity, conduct, decision date and case-level source route.",
+    note: "Live official CNBV sanctions API coverage. Monetary penalties, reprimands and other published outcomes retain the regulator's entity, conduct, decision date and case-level source route.",
     earliestYear: 2017,
     latestYear: 2026,
     nativeCurrency: "MXN",
@@ -1294,7 +1294,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     note:
       "Official browser-fetched enforcement-actions coverage across court proceedings, undertakings, infringement notices, and remedial directions.",
     earliestYear: 2009,
-    latestYear: 2025,
+    latestYear: 2026,
     nativeCurrency: "AUD",
     defaultCurrency: "GBP",
     coverageStatus: "growing",

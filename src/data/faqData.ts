@@ -28,7 +28,7 @@ export const faqItems: FAQItem[] = [
   // ── Global Enforcement ─────────────────────────────────────────────────────
   {
     question: 'Which financial regulator issues the largest fines globally?',
-    answer: 'US authorities issue the largest penalties. FinCEN imposed US$3.4 billion on Binance in 2023 and US$1.3 billion on TD Bank in 2024, and the SEC and CFTC have also passed US$1 billion in single cases. In Europe the FCA has issued fines of hundreds of millions of pounds. ASIC in Australia and MAS in Singapore are also major enforcers.',
+    answer: 'US authorities have imposed some of the largest penalties. FinCEN imposed US$3.4 billion on Binance in 2023 and US$1.3 billion on TD Bank in 2024, and the SEC and CFTC have also passed US$1 billion in single cases. In Europe the FCA has issued fines of hundreds of millions of pounds. ASIC in Australia and MAS in Singapore also publish enforcement actions.',
     category: 'Global Enforcement',
     slug: 'largest-fines-globally',
   },
@@ -40,7 +40,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'Which countries have the strictest financial regulators?',
-    answer: 'The UK (FCA), US (SEC and CFTC), Germany (BaFin), Australia (ASIC), and Singapore (MAS) are widely regarded as the strictest financial regulators. Each has broad enforcement powers, high fine ceilings, and a track record of pursuing significant penalties for regulatory breaches, particularly in AML, market abuse, and consumer protection.',
+    answer: 'There is no official ranking of financial regulators by strictness. Compare them on their powers, their maximum penalties and their published enforcement records. The UK FCA, for example, can impose unlimited fines for market abuse.',
     category: 'Global Enforcement',
     slug: 'strictest-financial-regulators',
   },
@@ -106,13 +106,13 @@ export const faqItems: FAQItem[] = [
   // ── APAC Regulators ────────────────────────────────────────────────────────
   {
     question: 'Which APAC regulators are most active in enforcement?',
-    answer: 'ASIC (Australia), MAS (Singapore), HKMA and SFC (Hong Kong), and SEBI (India) are the most active APAC enforcers. ASIC issues significant fines for market misconduct and consumer protection failures. MAS has increased AML enforcement since the 1MDB scandal. SEBI pursues insider trading and market manipulation aggressively.',
+    answer: 'The answer depends on whether you count notices, money or people sanctioned, and regulators do not report on the same basis. For Asia-Pacific, compare ASIC (Australia), MAS (Singapore), the HKMA and SFC (Hong Kong) and SEBI (India), and read the underlying notices before drawing conclusions.',
     category: 'APAC Regulators',
     slug: 'apac-active-regulators',
   },
   {
     question: 'How does ASIC enforce financial regulation in Australia?',
-    answer: 'ASIC (Australian Securities and Investments Commission) regulates financial services, markets, and consumer credit in Australia. It has broad powers to issue fines, ban individuals, and pursue civil and criminal proceedings. ASIC has intensified enforcement since the 2019 Royal Commission, particularly targeting misconduct in banking and insurance.',
+    answer: 'ASIC (Australian Securities and Investments Commission) regulates financial services, markets, and consumer credit in Australia. It can issue infringement notices, seek civil penalties in court, remove or restrict people from providing financial or credit services, and pursue criminal matters. Its 2027 priorities include misconduct by banks, insurers and superannuation trustees that compounds cost of living pressures.',
     category: 'APAC Regulators',
     slug: 'asic-enforcement-australia',
   },
@@ -294,13 +294,13 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'How does SEBI enforce securities regulation in India?',
-    answer: 'SEBI (Securities and Exchange Board of India) regulates Indian securities markets with broad enforcement powers. With more than 500 tracked enforcement actions, SEBI aggressively pursues insider trading, market manipulation, and corporate governance failures. SEBI can impose monetary penalties, issue debarment orders, and direct disgorgement of unlawful gains.',
+    answer: 'SEBI (Securities and Exchange Board of India) regulates Indian securities markets with broad enforcement powers. RegActions tracks more than 500 SEBI enforcement actions. SEBI investigates insider trading, market manipulation, fraudulent trading and misstatement in financial statements. It can impose monetary penalties, bar entities from the securities market and direct disgorgement of unlawful gains.',
     category: 'Regulator Profiles',
     slug: 'sebi-enforcement-overview',
   },
   {
     question: 'What is the CVM and how does it enforce in Brazil?',
-    answer: 'The CVM (Comissão de Valores Mobiliários) is Brazil\'s securities regulator, overseeing Latin America\'s largest capital market. With more than 600 tracked enforcement actions, the CVM pursues insider trading, market manipulation, and corporate governance failures. CVM penalties can include fines, suspensions, and bans from the securities market.',
+    answer: 'The CVM (Comissão de Valores Mobiliários) is Brazil\'s securities regulator, overseeing the country\'s securities market. With more than 600 tracked enforcement actions, the CVM pursues insider trading, market manipulation, and corporate governance failures. CVM penalties can include fines, suspensions, and bans from the securities market.',
     category: 'Regulator Profiles',
     slug: 'cvm-enforcement-overview',
   },
@@ -314,7 +314,7 @@ export const faqItems: FAQItem[] = [
   // ── Global Enforcement (new additions) ───────────────────────────────────
   {
     question: 'How does enforcement differ between EU, APAC, and Americas regulators?',
-    answer: 'EU regulators like BaFin and AMF tend to emphasise governance and supervisory measures alongside monetary penalties. Americas regulators such as the SEC and OCC issue the highest individual fines, often exceeding $100 million. APAC regulators including ASIC, MAS, and SEBI vary widely, from Australia\'s litigation-driven model to Singapore\'s supervisory approach and India\'s high-volume administrative enforcement.',
+    answer: 'Approaches differ by legal system, so compare like with like. In Australia, courts impose civil penalties in cases ASIC brings. In India, SEBI uses administrative and civil proceedings as well as criminal prosecution. In the EU, rules such as the Market Abuse Regulation apply directly in all member states. In the United States, the SEC enforces the federal securities laws.',
     category: 'Global Enforcement',
     slug: 'eu-vs-apac-vs-americas-enforcement',
   },
@@ -326,13 +326,13 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'Which regulators issue the most fines by volume versus by total value?',
-    answer: 'By volume, FINRA has the most records here, with over 21,000, followed by Brazil\'s central bank (15,000), Mexico\'s CNBV (12,000), the FDIC (11,000) and the OCC (5,700). Many of those are small or non-monetary actions. By value, US authorities lead, with single penalties above US$1 billion. The FCA has imposed about £4.9 billion since 2013.',
+    answer: 'By volume, FINRA has the most records here, with over 21,000, followed by Brazil\'s central bank (15,000), Mexico\'s CNBV (12,000), the FDIC (11,000) and the OCC (5,700). Many of those are small or non-monetary actions. By value, US authorities lead, with single penalties above US$1 billion. UK fines published since 2013, by the FCA and its predecessor in early 2013, total about £4.9 billion.',
     category: 'Global Enforcement',
     slug: 'enforcement-volume-vs-penalty-size',
   },
   {
     question: 'Which regulators are leading on consumer protection and conduct enforcement?',
-    answer: 'The FCA leads globally on consumer conduct enforcement through the Consumer Duty framework introduced in 2023. ASIC has intensified consumer protection enforcement since Australia\'s 2019 Royal Commission. The SEC pursues investor protection through fraud and disclosure cases. SEBI and MAS have expanded retail investor protection programmes, while EU regulators enforce MiFID II suitability and product governance requirements.',
+    answer: 'There is no official ranking of regulators on consumer protection. The FCA\'s Consumer Duty came into force on 31 July 2023 for products open to sale or renewal. ASIC\'s 2027 priorities include protecting vulnerable consumers and small businesses. The SEC protects investors by enforcing the federal securities laws. SEBI issued a circular in February 2025 on safer participation of retail investors in algorithmic trading. In the EU, MiFID II sets product governance requirements for investment firms.',
     category: 'Global Enforcement',
     slug: 'consumer-duty-global-enforcement',
   },
@@ -372,7 +372,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'How do the HKMA and SFC share enforcement responsibilities in Hong Kong?',
-    answer: 'Hong Kong operates a dual regulatory model where the HKMA supervises banks and the SFC regulates securities and futures markets. Both can pursue enforcement independently. The SFC handles market misconduct, insider dealing, and intermediary conduct, while the HKMA focuses on banking conduct, AML, and prudential failures. Dual-regulated entities face enforcement risk from both regulators simultaneously.',
+    answer: 'The HKMA supervises banks and the SFC regulates Hong Kong’s securities and futures markets. They also cooperate on enforcement: in December 2025 the SFC reprimanded and fined EFG Bank AG HK$10.85 million in a case announced as HKMA and SFC collaboration. A bank can therefore have to answer to both.',
     category: 'APAC Regulators',
     slug: 'hong-kong-dual-enforcement',
   },
@@ -386,7 +386,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'How does the Ontario Securities Commission enforce in Canada?',
-    answer: 'The Ontario Securities Commission (OSC) is Canada\'s largest provincial securities regulator, supervising Ontario\'s capital markets which represent approximately 80% of Canadian securities trading. The OSC pursues insider trading, fraud, market manipulation, and registration violations through administrative proceedings and can impose penalties, disgorgement orders, and market bans.',
+    answer: 'The Government of Ontario describes the Ontario Securities Commission (OSC) as Canada\'s largest capital markets regulator. The OSC investigates alleged breaches of Ontario securities law, including illegal insider trading and fraudulent claims, and can start enforcement proceedings heard by the Capital Markets Tribunal. Orders can include administrative penalties, disgorgement and trading bans.',
     category: 'Americas Regulators',
     slug: 'osc-enforcement-canada',
   },
@@ -415,19 +415,19 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'How are insurance companies regulated and fined across jurisdictions?',
-    answer: 'Insurance enforcement varies significantly by jurisdiction. The FCA regulates conduct for UK insurers with fines for mis-selling, claims handling failures, and AML weaknesses. BaFin and EIOPA oversee EU insurance supervision. ASIC pursues Australian insurers for product design and claims failures. US insurance regulation is primarily state-based, though the NAIC coordinates standards across 50 state regulators.',
+    answer: 'Insurance enforcement varies significantly by jurisdiction. The FCA regulates conduct by UK insurers and can impose financial penalties. In the EU, BaFin supervises insurers in Germany and EIOPA works on insurance supervision at EU level. ASIC\'s 2027 priorities include misconduct by insurers. US insurance regulation is state-based, and the NAIC, a standard-setting organisation, is governed by the chief insurance regulators of the states.',
     category: 'By Sector',
     slug: 'insurance-sector-enforcement-global',
   },
   {
     question: 'Which regulators are fining crypto and fintech firms?',
-    answer: 'The SEC brought the most crypto cases up to 2024 and has since dropped or settled many of them. FinCEN imposed US$3.4 billion on Binance in 2023. The FCA has turned away most crypto firms that applied for registration and publishes consumer warnings. MAS and ASIC use existing financial rules, while EU regulators such as BaFin and AMF apply MiCA.',
+    answer: 'The SEC has brought enforcement cases against crypto firms, and in February 2025 moved to dismiss its case against Coinbase. FinCEN imposed US$3.4 billion on Binance in 2023. UK cryptoasset businesses within the money laundering regulations must register with the FCA, which also publishes warnings. ASIC applies the Corporations Act to digital assets that are financial products, and MAS licenses digital token service providers. In the EU, MiCA applies from 30 December 2024.',
     category: 'By Sector',
     slug: 'crypto-fintech-enforcement-global',
   },
   {
     question: 'How is market abuse enforced differently across regulators?',
-    answer: 'The SEC and DOJ pursue market abuse criminally and civilly, with penalties including imprisonment. The FCA uses both civil penalties and criminal prosecution for insider dealing and market manipulation. The AMF and BaFin enforce under the EU Market Abuse Regulation (MAR). SEBI and SFC use administrative penalties and market bans. The SESC investigates in Japan but the FSA adjudicates, creating a distinctive split-function model.',
+    answer: 'Powers differ. In the United States the SEC enforces the securities laws through civil action. In the UK, insider dealing and market manipulation can be civil offences under UK MAR or criminal offences. In the EU, national competent authorities apply the Market Abuse Regulation (MAR). In Japan the SESC investigates and either recommends an administrative penalty, which the FSA decides, or files a criminal complaint with prosecutors.',
     category: 'By Sector',
     slug: 'market-abuse-enforcement-global',
   },

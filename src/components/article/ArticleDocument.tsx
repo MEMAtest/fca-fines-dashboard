@@ -49,18 +49,18 @@ const External = ({ href, children }: { href: string; children: ReactNode }) => 
   <a href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={15} aria-hidden="true" /><span className="ap-hidden"> (opens the regulator's site)</span></a>
 );
 
-function CaseRows({ items }: { items: CaseTable["items"] }) {
+function CaseRows({ items, amountLabel = "Penalty" }: { items: CaseTable["items"]; amountLabel?: string }) {
   return (
     <div className="ap-table ap-table--cases">
       <table>
-        <thead><tr><th scope="col">Case</th><th scope="col">Regulator</th><th scope="col">Date</th><th scope="col">Penalty</th><th scope="col">Official source</th></tr></thead>
+        <thead><tr><th scope="col">Case</th><th scope="col">Regulator</th><th scope="col">Date</th><th scope="col">{amountLabel}</th><th scope="col">Official source</th></tr></thead>
         <tbody>
           {items.map((item, index) => (
             <tr key={`${item.name}-${item.date}-${index}`}>
               <th scope="row"><Link to={item.href}>{item.name}</Link></th>
               <td data-label="Regulator">{item.regulator}</td>
               <td data-label="Date"><time dateTime={item.date}>{shortDay(item.date)}</time></td>
-              <td data-label="Penalty">{item.penalty || <span className="ap-quiet">No amount recorded</span>}</td>
+              <td data-label={amountLabel}>{item.penalty || <span className="ap-quiet">No amount recorded</span>}</td>
               <td data-label="Source">{item.notice ? <External href={item.notice}>{item.register ? "Register" : "Notice"}</External> : <span className="ap-quiet">Not linked</span>}</td>
             </tr>
           ))}
@@ -76,9 +76,9 @@ function Cases({ table }: { table: CaseTable }) {
     <section className="ap-block">
       <h3>{table.title}</h3>
       <p className="ap-note">{table.note}</p>
-      <CaseRows items={table.items.slice(0, SHOWN)} />
+      <CaseRows items={table.items.slice(0, SHOWN)} amountLabel={table.amountLabel} />
       {table.items.length > SHOWN && (
-        <details className="ap-more"><summary>Show {table.items.length - SHOWN} more</summary><CaseRows items={table.items.slice(SHOWN)} /></details>
+        <details className="ap-more"><summary>Show {table.items.length - SHOWN} more</summary><CaseRows items={table.items.slice(SHOWN)} amountLabel={table.amountLabel} /></details>
       )}
     </section>
   );
