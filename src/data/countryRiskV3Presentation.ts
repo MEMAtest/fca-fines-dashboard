@@ -53,9 +53,11 @@ export function countryRiskV3StatusExplanation(status: CountryRiskV3Result["stat
   return "Fewer than two underlying pillars are available, so no headline score is published.";
 }
 
-export function countryRiskV3ConfidenceLabel(confidence: CountryRiskV3Result["confidence"]): string {
+export function countryRiskV3ConfidenceLabel(confidence: CountryRiskV3Result["confidence"], status?: CountryRiskV3Result["status"]): string {
   if (confidence === "high") return "Strong supporting evidence";
   if (confidence === "medium") return "Some evidence is older";
+  // Every part is present, so what limits it is age or an open review, not a gap.
+  if (status === "complete") return "All parts are scored, but some evidence is old or under review";
   return "Limited supporting evidence";
 }
 
@@ -120,7 +122,7 @@ export function buildCountryRiskV3PublicExplanation(result: CountryRiskV3Result)
     statusExplanation: countryRiskV3StatusExplanation(result.status),
     resultKindLabel: countryRiskV3ResultKindLabel(result.resultKind),
     resultKindExplanation: countryRiskV3ResultKindExplanation(result.resultKind),
-    confidenceLabel: countryRiskV3ConfidenceLabel(result.confidence),
+    confidenceLabel: countryRiskV3ConfidenceLabel(result.confidence, result.status),
     nearThreshold: result.sensitivity.nearThreshold,
     sensitivityLabel: result.sensitivity.scoreRange
       ? `Weight sensitivity ${result.sensitivity.scoreRange.low.toFixed(1)}–${result.sensitivity.scoreRange.high.toFixed(1)}/10`

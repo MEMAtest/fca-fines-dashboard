@@ -71,6 +71,7 @@ function Calculation({ m, close, go }: Shared) {
           {calculation!.minimum && <p className="cv-warn">{publicExplanation.minimumNote}</p>}
         </>
       ) : <p className="cv-warn">No headline score is published for {country.name}, so there is no calculation to show.</p>}
+      {m.bandNote && <p className="cv-warn">{m.bandNote}</p>}
       {missingInformation.length > 0 && <p className="cv-warn">{missingInformation.join(". ")}. Missing information is never treated as zero risk.</p>}
       <div className="cv-calc__notes">
         <div><h3>What affects the score</h3><p>{rows.map((row) => `${row.label} (${row.weightPct}%)`).join(", ")}. A country on the EU high-risk list also has a minimum score, which is higher if it is under broad US, UK and EU sanctions too.</p></div>
@@ -133,7 +134,7 @@ function Source({ m, id, close, go }: Shared & { id: string }) {
                   const Icon = PILLAR_ICON[pillar.key];
                   return <li key={pillar.key}><Icon size={24} strokeWidth={1.5} aria-hidden="true" /><div><strong>{pillar.label}</strong><Meter value={pillar.score} /><small>{pillar.score === null ? "Not available" : `${pillar.score.toFixed(1)} out of 10, ${Math.round(pillar.appliedWeight * 100)}% of the score`}</small></div></li>;
                 })}</ul>
-              ) : <p className="cv-note">{item.use === "context" ? "Background only. It never changes the score." : item.id === "eu-high-risk" ? "It sets a minimum score and calls for closer checks." : "It changes the recommended treatment, not the score."}</p>}
+              ) : <p className="cv-note">{item.use === "context" ? "Background only. It never changes the score." : item.id === "eu-high-risk" ? "It sets a minimum score and calls for closer checks." : item.use === "score" ? `Usually part of the score. ${m.country.name} has no published ratings here, so the other parts carry its weight.` : "It changes the recommended treatment, not the score."}</p>}
               {item.limits && <p className="cv-note">{item.limits}</p>}
             </>
           )}
@@ -148,7 +149,7 @@ function Source({ m, id, close, go }: Shared & { id: string }) {
           <h3>Source record</h3>
           <dl className="cv-pairs">
             <div><dt><Landmark size={17} aria-hidden="true" /> Publisher</dt><dd>{item.publisher}</dd></div>
-            <div><dt><ShieldCheck size={17} aria-hidden="true" /> Used for</dt><dd>{SOURCE_USE_LABEL[item.use]}</dd></div>
+            <div><dt><ShieldCheck size={17} aria-hidden="true" /> Used for</dt><dd>{item.use === "score" && pillars.length === 0 ? "Not used for this country" : SOURCE_USE_LABEL[item.use]}</dd></div>
             <div><dt><Info size={17} aria-hidden="true" /> State</dt><dd>{item.state}</dd></div>
             {item.dates.map(([label, value]) => <div key={label}><dt><CalendarDays size={17} aria-hidden="true" /> {label}</dt><dd>{value}</dd></div>)}
           </dl>
@@ -188,15 +189,18 @@ function CheckDetail({ m, activity: id, check, close, list }: Shared & { activit
   const activity = activityById(id);
   const work = list.workFor(id);
   const answers = withDefaults(activity, work.answers);
-  const item = checksFor(id, answers, m.country.name).find((entry) => entry.id === check);
-  const [points, setPoints] = useState<number[]>(work.points[check] ?? []);
-  const [note, setNote] = useState(work.notes[check] ?? "");
+  const item = checksFor(id, answers, m.position).find((entry) => entry.id === check);
+  const key = item?.key ?? "";
+  const [points, setPoints] = useState<number[]>(work.points[key] ?? []);
+  const [note, setNote] = useState(work.notes[key] ?? "");
   if (!item) return null;
   const add = () => {
     list.update(id, (current) => ({
-      points: { ...current.points, [check]: points },
-      notes: { ...current.notes, [check]: note.trim() },
-      done: points.length === item.consider.length ? [...new Set([...current.done, check])] : current.done,
+      points: { ...current.points, [key]: points },
+      notes: { ...current.notes, [key]: note.trim() },
+      // Taking a point back also takes back the tick, so a finished check always has every point covered.
+      done: points.length === item.consider.length ? [...new Set([...current.done, key])]
+        : (work.points[key]?.length ?? 0) > points.length ? current.done.filter((entry) => entry !== key) : current.done,
     }));
     close();
   };

@@ -49,18 +49,11 @@ function EnforcementRow({
       <tr
         className={`workspace-table__row${expanded ? " workspace-table__row--open" : ""}`}
         onClick={onToggle}
-        tabIndex={0}
-        aria-expanded={expanded}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onToggle();
-          }
-        }}
       >
         <td>
           <ChevronRight size={13} className={`workspace-table__chevron${expanded ? " workspace-table__chevron--open" : ""}`} aria-hidden="true" />
-          <strong>{displayFirmName(record.firm_individual)}</strong>
+          {/* The whole row answers a click; this is the control for a keyboard or screen reader. */}
+          <button type="button" className="workspace-table__open" aria-expanded={expanded} onClick={(event) => { event.stopPropagation(); onToggle(); }}><strong>{displayFirmName(record.firm_individual)}</strong></button>
         </td>
         <td>{action ? formatBreachCategory(action) : actionLabel(record)}</td>
         <td><span className="workspace-tag">{record.regulator}</span></td>

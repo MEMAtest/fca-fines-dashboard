@@ -4,6 +4,7 @@ import { RiskPill } from "../../components/risk/RiskPill.js";
 import { recentChangesForCountry } from "../../data/countryChanges.js";
 import { countryBrief } from "../../data/countryBrief.js";
 import { formatDate } from "../../data/countryView.js";
+import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import type { OpenDetail } from "./details.js";
 import { Fact, figure, Level, Meter, RiskScale } from "./kit.js";
@@ -21,14 +22,14 @@ const ROWS = [
 
 /** Where the country stands, why, what it means for a firm and what has changed, on one screen. */
 export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenDetail }) {
-  const { country, view, rank, publicExplanation, publishedScore, publishedBand, globalAverage, decision, sanctionsStatement, statusHeading, watchpointsAll, sources, riskV3 } = m;
+  const { country, view, rank, publicExplanation, publishedScore, publishedBand, globalAverage, decision, sanctionsStatement, statusHeading, watchpointsAll, riskV3, lists, bandNote } = m;
   const missing = unscoredStatusLabel(country.iso2);
   const brief = countryBrief(view);
   const restricted = sanctionsStatement.state !== "none" || brief.verify;
   const recent = recentChangesForCountry(country.iso2, 1)[0];
   const warnings = [
     publishedScore === null && "No score is published. This does not mean the risk is low.",
-    riskV3.status === "provisional" && "Some information is missing. Do not read this as low risk.",
+    riskV3.status === "provisional" && (bandNote ?? "Some information is missing. Do not read this as low risk."),
   ].filter(Boolean);
   return (
     <>
@@ -50,7 +51,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
       </section>
 
       <dl className="cv-facts">
-        <Fact icon={Layers} label="FATF status" tone={view.fatf ? "alert" : undefined}>{statusHeading}</Fact>
+        <Fact icon={Layers} label="FATF and EU lists" tone={lists.length ? "alert" : undefined}>{lists.join(", ") || statusHeading}</Fact>
         <Fact icon={Scale} label="Country sanctions" tone={restricted ? "alert" : undefined}>
           {sanctionsStatement.state === "none" && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
         </Fact>
@@ -114,7 +115,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <Layers size={28} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <h2>Evidence sources</h2>
-            <p>{sources.join(", ")}.</p>
+            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({GOVERNANCE_VINTAGE}) and UN, UK, EU and US sanctions.</p>
             <button type="button" className="cv-link" onClick={() => go("evidence")}>View evidence sources <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
         </section>

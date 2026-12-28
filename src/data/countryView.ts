@@ -852,28 +852,16 @@ export interface PillarAveragesV2 {
 let _pillarAverages: PillarAverages | undefined;
 
 /**
- * Global mean weighted contribution of each current v3 pillar across published countries.
+ * Global mean risk in each part of the score, 0 to 10, over the countries that have a figure for it.
  */
 export function pillarAverages(): PillarAverages {
   if (_pillarAverages) return _pillarAverages;
-  let effectiveness = 0;
-  let safeguards = 0;
-  let governance = 0;
-  let n = 0;
-  for (const c of pageCountries()) {
-    const result = computeCountryRiskCurrent(c.iso2);
-    if (result.score === null) continue;
-    effectiveness += result.pillars.effectiveness.contribution ?? 0;
-    safeguards += result.pillars.safeguards.contribution ?? 0;
-    governance += result.pillars.governance.contribution ?? 0;
-    n += 1;
-  }
-  const round = (x: number) => Math.round(x * 10) / 10;
-  _pillarAverages = {
-    effectiveness: n ? round(effectiveness / n) : 0,
-    safeguards: n ? round(safeguards / n) : 0,
-    governance: n ? round(governance / n) : 0,
+  const results = pageCountries().map((c) => computeCountryRiskCurrent(c.iso2)).filter((result) => result.score !== null);
+  const mean = (key: keyof PillarAverages) => {
+    const scores = results.map((result) => result.pillars[key].score).filter((score): score is number => score !== null);
+    return scores.length ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10 : 0;
   };
+  _pillarAverages = { effectiveness: mean("effectiveness"), safeguards: mean("safeguards"), governance: mean("governance") };
   return _pillarAverages;
 }
 

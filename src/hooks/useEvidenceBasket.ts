@@ -7,8 +7,12 @@ const MAX_ITEMS = 50;
 
 export type EvidenceBasketItem = EvidenceCase;
 
+/** Holds the basket for this visit when the browser refuses storage. */
+let unsaved: EvidenceBasketItem[] | null = null;
+
 function readBasket(): EvidenceBasketItem[] {
   if (typeof window === "undefined") return [];
+  if (unsaved) return unsaved;
   try {
     const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
     return Array.isArray(parsed)
@@ -21,7 +25,12 @@ function readBasket(): EvidenceBasketItem[] {
   }
 }
 function writeBasket(items: EvidenceBasketItem[]) {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_ITEMS)));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_ITEMS)));
+    unsaved = null;
+  } catch {
+    unsaved = items.slice(0, MAX_ITEMS);
+  }
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
 }
 

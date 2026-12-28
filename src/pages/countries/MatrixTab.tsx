@@ -117,7 +117,7 @@ export function MatrixTab({ index }: { index: CountryIndexEntry[] }) {
         </section>
         <section className="px-panel" aria-labelledby="co-drivers-title">
           <h2 id="co-drivers-title">What drives global risk</h2>
-          <p className="co-note">Average of each part of the score, 0 to 10.</p>
+          <p className="co-note">Average risk in each part of the score, 0 to 10, where it has been assessed.</p>
           <ul className="co-meters">
             {pillarRows.map((row) => (
               <li key={row.key}>

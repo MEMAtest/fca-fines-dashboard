@@ -145,7 +145,8 @@ export function useExplorerSearch() {
       if (!("page" in changes)) next.delete("page");
       pendingParamsRef.current = next;
       return next;
-    }, { replace: true });
+      // Moving to another page of results is a step the back button should undo.
+    }, { replace: !("page" in changes) });
   };
 
   useEffect(() => {

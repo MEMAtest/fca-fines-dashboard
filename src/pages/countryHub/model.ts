@@ -1,6 +1,9 @@
 import { countrySlug, getCountryBySlug } from "../../data/countries.js";
 import { getNarrative } from "../../data/countryNarratives.js";
 import { isEuTaxListed } from "../../data/euTaxList.js";
+import { isEuHighRiskListed } from "../../data/euHighRiskList.js";
+import { bandRiskLabel } from "../../components/risk/riskBands.js";
+import type { Position } from "./treatmentPlan.js";
 import { getEgmontMember } from "../../data/egmontMembership.js";
 import { getFatfAssessmentLink } from "../../data/fatfAssessmentLinks.js";
 import { beneficialOwnershipRegisterRisk } from "../../data/beneficialOwnershipRegisters.js";
@@ -148,6 +151,31 @@ export function buildHubModel(
 
   const boReg = getBoRegister(country.iso2);
   const boRegisterAccess = beneficialOwnershipRegisterRisk(country.iso2);
+  // Official lists a reader would expect to see named wherever the country's status is stated.
+  const euHighRisk = isEuHighRiskListed(country.iso2);
+  const lists = [
+    ...(view.fatf ? [`FATF ${statusHeading.toLowerCase()}`] : []),
+    ...(euHighRisk ? ["EU high-risk list"] : []),
+    ...(euTaxListed ? ["EU tax blacklist"] : []),
+  ];
+  const onLists = lists.length ? `on the ${lists.length > 1 ? `${lists.slice(0, -1).join(", the ")} and the ${lists[lists.length - 1]}` : lists[0]}` : "";
+  const riskLists = Boolean(view.fatf) || euHighRisk;
+  const position: Position = {
+    country: country.name,
+    sanctions: sanctionsStatement.state,
+    sanctionsLine: sanctionsStatement.headline,
+    enhanced: decision.enhancedScope,
+    enhancedReason: riskLists ? `${country.name} is ${onLists}.`
+      : decision.enhancedScope === "every" && sanctionsStatement.state !== "none" ? sanctionsStatement.headline
+        : publishedBand ? `${country.name} is rated ${bandRiskLabel(publishedBand).toLowerCase()}.` : `No score is published for ${country.name}.`,
+    register: boReg?.status === "live-public" && boRegisterAccess.fullEconomy ? "public"
+      : boRegisterAccess.tier === "none-identified" || !boRegisterAccess.fullEconomy ? "none"
+        : boRegisterAccess.tier === "cdd-accessible" ? "firms" : "closed",
+  };
+  // Missing evidence never earns the lower label, which otherwise looks like a mistake beside the figure.
+  const bandNote = publishedScore !== null && publishedScore < 3 && publishedBand !== "low"
+    ? `The figure falls in the lower range, but we label it ${bandRiskLabel(publishedBand!).toLowerCase()} because some information is missing.`
+    : null;
   const frameworkSignals: { label: string; value: string }[] = [
     { label: "FATF listing", value: statusHeading },
     { label: "International sanctions", value: sanctionsSignal },
@@ -171,7 +199,7 @@ export function buildHubModel(
           : "No data",
     },
   ];
-  return { rank, publicExplanation, countryRiskContext, governanceEvidenceRows, latestSourceCheck, scoreAvailable, publishedScore, publishedBand, snapshotHistory, trendSource, effectiveScoreHistory, tiles, watchpointsAll, regulatorySignal, peerBars, sources, fatfNetworkLabel, ruleOfLaw, sanctionsSignal, sanctionsStatement, euTaxListed, egmont, meLink, sourcesLastUpdated, daysToPlenary, nextPlenaryLabel, boReg, boRegisterAccess, frameworkSignals, statusHeading, riskV3, publicSurface, breakdown, globalAverage, regionalPeers, decision, scoreHistory, regulatory, cpi, sanctionsTier, hasComprehensiveSanctions, attribution, sectorExposure };
+  return { lists, position, bandNote, euHighRisk, rank, publicExplanation, countryRiskContext, governanceEvidenceRows, latestSourceCheck, scoreAvailable, publishedScore, publishedBand, snapshotHistory, trendSource, effectiveScoreHistory, tiles, watchpointsAll, regulatorySignal, peerBars, sources, fatfNetworkLabel, ruleOfLaw, sanctionsSignal, sanctionsStatement, euTaxListed, egmont, meLink, sourcesLastUpdated, daysToPlenary, nextPlenaryLabel, boReg, boRegisterAccess, frameworkSignals, statusHeading, riskV3, publicSurface, breakdown, globalAverage, regionalPeers, decision, scoreHistory, regulatory, cpi, sanctionsTier, hasComprehensiveSanctions, attribution, sectorExposure };
 }
 
 export type HubModel = ReturnType<typeof buildHubModel> & {

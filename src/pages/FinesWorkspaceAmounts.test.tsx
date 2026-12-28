@@ -56,7 +56,7 @@ describe("Enforcement counts without confirmed fine amounts", () => {
         expect(await screen.findByRole("heading", { name: view === "analytics" ? "Actions by year" : "Actions by month" })).toBeInTheDocument();
         expect(screen.queryByRole("group", { name: "Show charts by" })).toBeNull();
         if (view === "actions") {
-          fireEvent.keyDown(screen.getByRole("row", { name: /Example firm/ }), { key: "Enter" });
+          fireEvent.click(screen.getByRole("button", { name: "Example firm" }));
           expect(screen.getByText("Example action")).toBeInTheDocument();
           expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
         } else {
