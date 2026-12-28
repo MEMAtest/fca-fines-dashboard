@@ -111,4 +111,12 @@ describe("unified Fines overview", () => {
     expect(body.metrics).not.toHaveProperty("latestSourceCheckAt");
     expect(res.status).toHaveBeenCalledWith(200);
   });
+
+  it("names the largest case from its headline when the release names no firm", async () => {
+    unsafe.mockResolvedValue([]);
+    unsafe.mockResolvedValueOnce([{ count: 1, total: "1", largest: "1", largest_firm: "Unnamed party (SEC)", largest_firm_category: "Unnamed party", largest_breach_type: "SEC Charges 16 Wall Street Firms with Widespread Recordkeeping Failures" }]);
+    const res = response();
+    await handler({ method: "GET", query: {} } as any, res);
+    expect(res.json.mock.calls[0][0].metrics.largestFirm).toBe("16 Wall Street firms (recordkeeping sweep)");
+  });
 });

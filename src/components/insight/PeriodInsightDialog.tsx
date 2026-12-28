@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useWorkspaceOverview } from "../../hooks/useWorkspaceOverview.js";
 import { PUBLIC_REGULATOR_NAV_ITEMS } from "../../data/regulatorCoverage.js";
 import { explorerPath, monthName, monthsOfYear, subjectThemes, withAmountCount } from "../../utils/periodInsight.js";
+import { displayPartyName } from "../../utils/firmName.js";
 import { compactCount, formatShortDate, gbpCompact } from "../homeFormat.js";
 import { ColumnChart } from "./ColumnChart.js";
 import { InsightDialog } from "./InsightDialog.js";
@@ -135,15 +136,22 @@ export function PeriodInsightDialog({ onClose, ...initial }: PeriodInsightDialog
                 ? <p className="period__hint">No amounts were published for {period}.</p>
                 : (
                   <ol className="period__fines">
-                    {data.largestActions.slice(0, 5).map((action) => (
+                    {data.largestActions.slice(0, 5).map((action) => {
+                      const party = displayPartyName(action.firm_individual, action.firm_category, action.breach_type);
+                      // A release that names no firm cannot be found by name, so open that regulator's largest cases.
+                      const target = party.fromHeadline
+                        ? `/search?regulator=${encodeURIComponent(action.regulator)}&year=${year}&sort=amount_gbp&order=desc`
+                        : `/search?q=${encodeURIComponent(action.firm_individual)}&year=${year}`;
+                      return (
                       <li key={action.canonical_case_id || action.id}>
-                        <Link to={`/search?q=${encodeURIComponent(action.firm_individual)}&year=${year}`} onClick={onClose}>
-                          <b>{action.firm_individual}</b>
+                        <Link to={target} onClick={onClose}>
+                          <b>{party.name}</b>
                           <strong>{gbpCompact(Number(action.amount_gbp))}</strong>
                           <small>{action.regulator} · {formatShortDate(action.date_issued)}</small>
                         </Link>
                       </li>
-                    ))}
+                      );
+                    })}
                   </ol>
                 )}
             </section>
