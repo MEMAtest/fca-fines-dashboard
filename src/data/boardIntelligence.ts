@@ -469,7 +469,7 @@ export const DEFAULT_BOARD_PROFILE: BoardFirmProfile = {
   firmName: "Your organisation",
   archetypeId: "payments-fintech",
   boardFocus: "assurance",
-  priorityRegulators: ["FCA", "SEC", "DFSA", "SEBI"],
+  priorityRegulators: ["FCA", "SEC", "DFSA"],
   focusRegions: ["UK", "Europe", "MENA", "North America"],
   priorityThemeIds: [
     "aml-controls",

@@ -1,6 +1,7 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Eye, CheckCircle, AlertCircle } from 'lucide-react';
+import { postForm } from '../utils/postForm.js';
 import { trackEvent } from '../utils/analytics.js';
 
 interface WatchFirmButtonProps {
@@ -31,17 +32,7 @@ export function WatchFirmButton({ firmName, variant = 'button', className = '', 
     trackEvent('watchlist_start', { firmName, source });
 
     try {
-      const response = await fetch('/api/watchlist/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, firmName }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to add to watchlist');
-      }
+      await postForm('/api/watchlist/add', { email, firmName }, 'Something went wrong and this firm is not on your list yet. Please try again in a minute.');
 
       setStatus('success');
       trackEvent('watchlist_success', { firmName, source });

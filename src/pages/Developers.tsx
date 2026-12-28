@@ -1,3 +1,4 @@
+import { postForm } from "../utils/postForm.js";
 import {
   ArrowUpRight,
   BarChart3,
@@ -75,13 +76,7 @@ export function Developers() {
       website: String(data.get("website") ?? ""),
     };
     try {
-      const response = await fetch("/api/developers/apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = await response.json() as { message?: string };
-      if (!response.ok) throw new Error(result.message || "The application could not be submitted.");
+      const result = await postForm<{ message?: string }>("/api/developers/apply", payload, "The application could not be sent. Please try again in a minute.");
       form.reset();
       setAudience("");
       setApplicationState("success");

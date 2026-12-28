@@ -1,3 +1,4 @@
+import { postForm } from "../utils/postForm.js";
 import { useState, type FormEvent } from "react";
 import { Bell, X } from "lucide-react";
 
@@ -18,9 +19,7 @@ export function MonitorSubscribeModal({ label: initialLabel, path, onClose }: Mo
     setSubmitting(true);
     setStatus("");
     try {
-      const response = await fetch("/api/monitors/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, label, frequency, scope: { path } }) });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Unable to create monitor");
+      await postForm("/api/monitors/subscribe", { email, label, frequency, scope: { path } }, "Something went wrong and you are not signed up yet. Please try again in a minute.");
       setStatus("Verification email sent. The monitor remains inactive until you verify it.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Unable to create monitor");

@@ -28,6 +28,7 @@ import { useEffect, useMemo, useState, Suspense, lazy, type FormEvent, type Keyb
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowRight, Search as SearchIcon } from 'lucide-react';
 import { useHomepageVisit } from '../hooks/useHomepageVisit.js';
+import { useFirmSuggestions } from '../hooks/useFirmSuggestions.js';
 import { useWorkspaceOverview } from '../hooks/useWorkspaceOverview.js';
 import { fetchUnifiedSearch, type UnifiedSearchResponse } from '../api.js';
 import { Toast } from '../components/Toast.js';
@@ -426,7 +427,8 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
   }, [query, data?.themes]);
 
   const hasQuery = query.trim().length > 0;
-  const noResults = hasQuery && regulatorMatches.length === 0 && themeMatches.length === 0;
+  const { firms, lookup } = useFirmSuggestions(query, showSuggest);
+  const nothingElse = regulatorMatches.length === 0 && themeMatches.length === 0;
 
   const [showYear, setShowYear] = useState(false);
   const thisYear = new Date().getUTCFullYear();
@@ -497,6 +499,20 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
 
             {showSuggest && hasQuery && (
               <div className="ra-hero__suggest" role="listbox">
+                {firms.length > 0 && (
+                  <>
+                    <div className="ra-hero__suggest-label">Firms and people</div>
+                    {firms.map((firm) => (
+                      <button key={firm.name} type="button" className="ra-hero__suggest-item" onMouseDown={() => goExplorer(firm.name)}>
+                        <span className="ra-hero__suggest-tag">{firm.regulators[0]}</span>
+                        <span className="ra-hero__suggest-text">
+                          <span className="ra-hero__suggest-title">{firm.name}</span>
+                          <span className="ra-hero__suggest-meta">Action by {firm.regulators.join(', ')}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </>
+                )}
                 {regulatorMatches.length > 0 && (
                   <>
                     <div className="ra-hero__suggest-label">Regulators</div>
@@ -542,9 +558,12 @@ function HeroSection({ onCountryClick }: { onCountryClick: (iso2: string | null)
                 >
                   Search "{query}" across all enforcement actions →
                 </button>
-                {noResults && (
-                  <div className="ra-hero__suggest-empty">
-                    No match yet. Try a regulator code, a firm name, or a theme like AML.
+                {nothingElse && lookup === 'looking' && (
+                  <div className="ra-hero__suggest-empty" role="status">Looking for names…</div>
+                )}
+                {nothingElse && lookup === 'done' && firms.length === 0 && (
+                  <div className="ra-hero__suggest-empty" role="status">
+                    No firm, regulator or theme by that name. The search above also looks in the case text.
                   </div>
                 )}
               </div>
