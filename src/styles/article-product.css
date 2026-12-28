@@ -1,6 +1,6 @@
 /* Research articles: one wide, calm layout in five parts. Scoped to .ap. */
 .ap { --ap-ink: #16301f; --ap-text: #2f3d38; --ap-soft: #49555a; --ap-rule: #d6d3c6; --ap-sage: #e6ebe0; --ap-green: #3f6b58; --ap-gold: #b08635; --ap-gold-text: #7c5a14; --ap-card: #fdfbf6;
-  max-width: 1320px; margin: 0 auto; padding: 22px 32px 72px; box-sizing: border-box; color: var(--ap-text); font: 400 1.0625rem/1.65 var(--ra-font-sans); }
+  max-width: 1480px; margin: 0 auto; padding: 22px 32px 72px; box-sizing: border-box; color: var(--ap-text); font: 400 1.0625rem/1.65 var(--ra-font-sans); }
 .ap-page { background: var(--ra-canvas); }
 .ap *, .ap *::before { box-sizing: border-box; }
 .ap :is(h1, h2, h3, h4, h5) { margin: 0; color: var(--ap-ink); font-family: var(--ra-font-serif); font-weight: 700; letter-spacing: -.012em; text-wrap: balance; }
@@ -61,7 +61,7 @@
 .ap-metrics div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 16px 18px; background: var(--ap-card); }
 .ap-metrics dt { font-size: .9375rem; color: var(--ap-soft); }
 .ap-metrics dd { color: var(--ap-ink); font: 700 1.5rem/1.25 var(--ra-font-serif); overflow-wrap: anywhere; }
-.ap-metrics small { display: block; font: 400 .875rem/1.4 var(--ra-font-sans); color: var(--ap-soft); }
+.ap-metrics dt small { display: block; font: 400 .875rem/1.4 var(--ra-font-sans); color: var(--ap-soft); }
 
 /* Chart on the left, what it says on the right */
 .ap .ap-exhibit { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); align-items: center; padding: 28px 0; }
@@ -72,14 +72,12 @@
 .ap-exhibit__reading > p + p { margin-top: 10px; font-size: 1rem; color: var(--ap-soft); }
 .ap-exhibit__reading .ap-exhibit__lead { color: var(--ap-ink); font-size: 1.125rem; font-weight: 600; line-height: 1.5; }
 .ap .an-visual--feature { min-height: 290px; padding: 0; border: 0; background: none; }
-.ap .an-visual--feature figcaption > :first-child:not(:only-child) { display: none; }
-.ap .an-visual--feature figcaption:has(> :only-child) { display: none; }
 .ap .an-visual--feature figcaption { justify-content: flex-start; font: 400 .9375rem/1.4 var(--ra-font-sans); }
 
 .ap-bars, .ap-lollipop { display: grid; gap: 12px; }
 .ap-bars li, .ap-lollipop li { display: grid; grid-template-columns: minmax(96px, 11em) minmax(0, 1fr) minmax(3.6em, auto); gap: 14px; align-items: center; font-size: 1rem; line-height: 1.35; }
 .ap-bars i, .ap-lollipop i { display: block; }
-.ap-bars b { display: block; height: 16px; min-width: 2px; border-radius: 0 4px 4px 0; background: #6f9a85; }
+.ap-bars b { display: block; height: 16px; border-radius: 0 4px 4px 0; background: #6f9a85; }
 .ap-bars.has-pick b { background: #c5d3c6; }
 .ap-bars.has-pick .is-pick b { background: var(--ap-green); }
 .ap-bars strong, .ap-lollipop strong { color: var(--ap-ink); font-variant-numeric: tabular-nums; text-align: right; }

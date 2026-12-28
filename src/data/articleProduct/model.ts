@@ -132,6 +132,12 @@ function monthCharts(key: string, month: ArticleMonth, focus: string | null): Ba
   return charts;
 }
 
+const SUBJECTS: Record<string, string> = {
+  AML: "Money laundering controls", Principles: "Principles for Businesses", Investment: "Investment business", Reporting: "Reporting to regulators",
+  "Systems & Controls": "Systems and controls", "Market Abuse": "Market abuse", "Client Money": "Client money", "Consumer Protection": "Consumer protection",
+};
+const subject = (code: string) => SUBJECTS[code] ?? code;
+
 function yearCharts(year: number): BarChart[] {
   const data = (fcaChartData.yearly as Record<string, { totalAmount: number; totalFines: number; breachData: Array<{ category: string; amount: number; count: number }> }>)[String(year)];
   if (!data) return [];
@@ -140,8 +146,8 @@ function yearCharts(year: number): BarChart[] {
   const rank = [...amounts].sort((a, b) => b - a).indexOf(amounts[at]) + 1;
   const themes = data.breachData.filter((row) => row.category !== "Not classified").slice(0, 6);
   return [
-    chart("What the fines were for, by value", themes.map((row) => [row.category, row.amount]), "pounds",
-      themes[0] ? `${themes[0].category} cases made up the largest share, at ${formatValue(themes[0].amount, "pounds")} across ${plural(themes[0].count, "fine")}.` : ""),
+    chart("What the fines were for, by value", themes.map((row) => [subject(row.category), row.amount]), "pounds",
+      themes[0] ? `${subject(themes[0].category)} made up the largest share, at ${formatValue(themes[0].amount, "pounds")} across ${plural(themes[0].count, "fine")}.` : ""),
     chart("Total FCA fines, year by year", years.map((value, index) => [String(value), amounts[index]]), "pounds",
       `${year} ranks ${rank} of ${years.length} full years by value. The FCA fined ${formatValue(data.totalAmount, "pounds")} across ${plural(data.totalFines, "fine")}.`, undefined, String(year)),
   ].filter((item) => item.bars.length);
@@ -338,7 +344,7 @@ export function buildArticleModel(article: AnyArticle) {
     visual, visualReading: readVisual(visual), visualWords: describeVisual(visual),
     recordDate: analysisSeries.updated,
     charts: yearly ? yearCharts(article.year) : month && monthData ? monthCharts(month, monthData, slug.startsWith("fca-") ? "FCA" : null) : [],
-    metrics: article.structuredArticle?.metrics.map((metric) => ({ label: metric.label, value: metric.value, note: metric.note ?? "" })) ?? (year ? [
+    metrics: article.structuredArticle?.metrics.filter((metric) => !/currency/i.test(metric.label)).map((metric) => ({ label: metric.label, value: metric.value, note: metric.note ?? "" })) ?? (year ? [
       { label: "Total fines", value: formatValue(year.totalAmount, "pounds"), note: "" },
       { label: "Number of fines", value: String(year.totalFines), note: "" },
       { label: "Average fine", value: formatValue(year.avgFine, "pounds"), note: "" },

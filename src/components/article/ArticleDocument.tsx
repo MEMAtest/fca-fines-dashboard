@@ -221,12 +221,13 @@ export function ArticleDocument({ model, actions, after }: { model: ArticleModel
       </Part>
 
       <Part index={1} title={brief.headings.evidence}>
-        {model.metrics.length > 0 && <dl className="ap-metrics">{model.metrics.map((metric) => <div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}{metric.note && <small>{metric.note}</small>}</dd></div>)}</dl>}
+        {model.metrics.length > 0 && <dl className="ap-metrics">{model.metrics.map((metric) => <div key={metric.label}><dt>{metric.label}{metric.note && <small>{metric.note}</small>}</dt><dd>{metric.value}</dd></div>)}</dl>}
         {study && <CaseEvidence study={study} />}
         {model.countries.length > 0 && <CountryEvidence model={model} />}
         {!study && !model.countries.length && visual.form !== "tile" && (
           <Exhibit title={visual.title} chart={<ArticleVisual article={{ slug: model.slug, category: model.pill, dateISO: model.published }} size="feature" />} table={visualTable(visual)}>
             <p className="ap-exhibit__lead">{model.visualReading}</p>
+            {visual.partial && <p>The last month shown is still running, so its count will rise.</p>}
             <p>Counted from our enforcement record on {formatDay(model.recordDate)}. Figures in the text were counted when it was written, so they can differ. Early periods can look smaller where we hold less of the record.</p>
           </Exhibit>
         )}

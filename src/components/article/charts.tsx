@@ -42,7 +42,7 @@ export function Bars({ chart }: { chart: BarChart }) {
       {chart.bars.map((bar) => (
         <li key={bar.label} className={bar.strong ? "is-pick" : undefined}>
           <span>{bar.label}</span>
-          <i aria-hidden="true"><b style={{ width: `${(bar.value / peak) * 100}%` }} /></i>
+          <i aria-hidden="true"><b style={{ width: bar.value ? `max(2px, ${(bar.value / peak) * 100}%)` : 0 }} /></i>
           <strong>{bar.text}</strong>
         </li>
       ))}
