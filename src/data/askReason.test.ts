@@ -49,7 +49,7 @@ it("does not call a ban a fine, or a denial a reason", () => {
   expect(fca("John Example", "This Final Notice refers to a prohibition for failing to act with integrity.")).toBe("The FCA acted against John Example for failing to act with integrity.");
   expect(fca("Acme Ltd", "This Final Notice refers to breaches of PRIN 3. This is not a case where we found the firm failed to treat customers fairly.")).toBe("Acme Ltd did not have adequate controls and risk management.");
 });
-it("says when findings were provisional", () => {
+it("says when a decision is not final", () => {
   expect(fca("James Example", "FCA decides to fine and ban James Example Last updated: 12/10/2023 Mr Example has referred his Decision Notice to the Upper Tribunal where he will present his case. Any findings in the Decision Notice are therefore provisional and reflect the FCA’s belief as to what occurred."))
-    .toBe("FCA decides to fine and ban James Example. The decision was referred to the Upper Tribunal, so its findings were provisional.");
+    .toBe("FCA decides to fine and ban James Example. The decision was referred to the Upper Tribunal, so it is not final on this record.");
 });

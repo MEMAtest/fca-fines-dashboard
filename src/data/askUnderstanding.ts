@@ -2,6 +2,7 @@ import { COMMON_WORDS } from "./askCommonWords.js";
 import { describe, focusFor } from "./askDialogue.js";
 import { parseAsk, type Plan } from "./ask.js";
 import { CUT, readAmounts, readDates, spokenYears } from "./askFigures.js";
+import { isKind, kindAsked, outcomeNotHeld } from "./askOutcomes.js";
 import { distance, LEGAL_ENDINGS, nameTokens, type NameIndex, type NameOption } from "./askNames.js";
 import { relationship } from "./askRelationships.js";
 import { intendedWord, LONGEST_PHRASE, VOCABULARY, type Meaning } from "./askVocabulary.js";
@@ -12,7 +13,7 @@ import { intendedWord, LONGEST_PHRASE, VOCABULARY, type Meaning } from "./askVoc
  * of expecting particular sentences, and checks possible companies against
  * every name on our records. Anything it leaves out is reported in `notes`.
  */
-export type Want = "largest" | "latest" | "when" | "whether" | "why" | "firms" | "";
+export type Want = "largest" | "latest" | "when" | "whether" | "why" | "firms" | "years" | "";
 export interface Choice { label: string; n: number; next: string; notes?: string[] }
 export interface Understanding {
   /** Address parameters for the answer. */
@@ -139,6 +140,7 @@ const SUBJECT_AFTER = new Set("been be fined fine fines penalties penalty get go
 
 function wantFrom(typed: string): Want {
   const text = typed.replace(/\bwho(?:'s|s)\b/g, "who has");
+  if (/\b(?:trends?|over time|year by year|year on year|(?:by|per|each|every) year|yearly|annually)\b/.test(text)) return "years";
   if (/\b(?:which|what|who|top|biggest|worst|list(?: of)?|name)\b.*\b(?:firms?|compan(?:y|ies)|banks?|insurers?|lenders?|brokers?|businesses|offenders?|people|individuals?)\b.*\b(?:most|biggest|largest|highest|worst|fined|penalised|sanctioned|hit|paid)\b/.test(text) || /\bwho (?:(?:has|have|had) (?:been )?|(?:was|were|got|gets) |paid |pays )(?:the )?(?:fined|most|biggest|largest|highest|hit|penalised)/.test(text) || /\b(?:most|heaviest|worst)[- ](?:fined|penalised)\b|\bworst offenders?\b|\btop \d* ?(?:firms|companies|banks)\b/.test(text)) return "firms";
   if (/\bwhy\b|^what for$|\bwhat (?:was|were|is|has|have) .+ (?:fined|penalised|sanctioned|punished) for\b|\breasons?\b|\bwhat did .+ do\b|\bwhat went wrong\b|\bdo wrong\b/.test(text)) return "why";
   if (/\b(?:biggest|largest|highest|record|heaviest|greatest)\b.*\b(?:fines?|penalt(?:y|ies)|settlements?|amounts?|one)\b|\bbiggest\b|\blargest\b|^what (?:was|is) the highest$/.test(text)) return "largest";
@@ -180,6 +182,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   if (!alone && /\bsame year\b/.test(lower) && !prior.years.length) return { error: "Which year? Add it to the question, such as “fines in 2022”." };
   if (!alone && /\bwhich of (?:the|those|these) two\b|\b(?:out of|between) (?:those|the|these) two\b|\bwhich (?:one |of (?:them|those|the two) )?(?:was|is|has|had) (?:the )?(?:bigger|worse|more|higher)\b/.test(lower)) return { error: "I can look at one company at a time, so I can’t rank them against each other." };
 
+  if (!alone && /^(?:and |so |but )?(?:is|was|isn't|wasn't) (?:that|this|it) (?:not )?(?:considered )?(?:quite |very |unusually |really )?(?:a lot|bad|high|low|normal|unusual|serious|typical|big|small|much|large|significant|average|many)\b(?!.*\bthan\b)/.test(lower)) return { error: "I can’t say whether that is high or low. To compare, ask about another firm, another year, or the biggest fines." };
+  /** "More than last year?" and "compare with 2023" want the years side by side. */
+  const sideBySide = !alone && /^(?:and |so |but |ok )*(?:(?:is|was) (?:that|it|this) )?(?:more|less|fewer|higher|lower|up|down|bigger|smaller|worse|better|compare|compared|vs|versus|how (?:does|did) (?:that|it|this) compare)\b/.test(lower);
   const notes: string[] = [];
   const quoted: string[] = [];
   // "Any sanctions against Barclays" asks about penalties, not breaches of sanctions law.
@@ -345,8 +350,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
 
   const finish = (p: Plan, wanted: string, said: string[]): Understanding => {
     const subject = p.codes.length || p.topics.length || p.years.length || p.countries.length || p.minimum || p.maximum || p.controlCodes.length || p.industries.length;
-    const noun = /\b(?:actions?|notices?|bans?|banned|censures?|orders?|enforcement|warnings?)\b/.test(lower) && !/\b(?:fines?|fined|penalt(?:y|ies))\b/.test(lower);
-    const saidMoney = /\b(?:fines?|fined|penalt(?:y|ies)|actions?|notices?|enforcement|bans?|banned)\b/.test(lower);
+    const asksKind = kindAsked(lower), notHeld = outcomeNotHeld(lower);
+    const noun = asksKind ? true : !!notHeld || (/\b(?:actions?|notices?|orders?|enforcement)\b/.test(lower) && !/\b(?:fines?|fined|penalt(?:y|ies))\b/.test(lower));
+    const saidMoney = /\b(?:fines?|fined|penalt(?:y|ies)|actions?|notices?|enforcement)\b/.test(lower) || !!asksKind;
     p = { ...p, allActions: noun };
     p.byValue = /\b(?:how much|value|amount|largest|biggest|highest|heaviest|total|most expensive|cost|paid|pay|sum|worth)\b/.test(lower);
     const continues = CONTINUES.test(lower);
@@ -358,6 +364,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
       const adding = /\b(?:add|too|also|plus|include|as well|compare (?:that |it |them |this )?(?:with|to|against))\b/.test(lower);
       for (const key of ["codes", "countries", "topics", "industries", "controlCodes"] as const)
         if (!p[key].length || adding) p[key] = [...new Set([...prior[key], ...p[key]])];
+      if (sideBySide && dates.years.length && showing.length) p.years = [...new Set([...showing, ...dates.years])].sort((a, b) => a - b);
       // A regulator replaces a place, and a place replaces a regulator, unless both were asked for.
       if (!adding && plan.countries.length && !plan.codes.length) p.codes = [];
       if (!adding && plan.codes.length && !plan.countries.length) p.countries = [];
@@ -371,7 +378,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
         p.firm = prior.firm;
         next = params.get("scope") || (prior.group ? "verified" : "company");
       }
-      if (!saidMoney) p.allActions = params.has("kind") ? params.get("kind") === "actions" : prior.allActions;
+      if (!saidMoney) p.allActions = params.has("kind") ? params.get("kind") !== "fines" : prior.allActions;
       if (!/\b(?:count|number|most|how many)\b/.test(lower)) p.byValue ||= prior.byValue;
     }
     const heardNothing = merge && !chosen && !quoted.length && !Object.values(drop).some(Boolean) && !wide && !similar && !narrow && !saidMoney && !wantFrom(asked) && !dates.years.length && !sums.minimum && !sums.maximum
@@ -388,6 +395,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (merge && prior.firm && !chosen && /\b(?:who|anyone|anybody|any firms?) else\b/.test(lower) && !/\bsame (?:company|firm|bank)\b/.test(lower)) {
       if (/\b(?:by|from) (?:who|anyone|anybody) else\b/.test(lower)) p.codes = plan.codes;
       else p.firm = "";
+      if (!p.firm && ![p.codes, p.countries, p.topics, p.industries, p.controlCodes, p.years].some((list) => list.length)) return { error: "Who else for what? Add a regulator, topic or year, such as “who else did the FCA fine in 2025?”" };
     }
     // Once one firm is named, its type no longer matters.
     if (p.firm) p.industries = [];
@@ -407,18 +415,26 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     // Say which words played no part, unless a note has already mentioned them.
     const idle = runs.flatMap((tokens, run) => tokens.filter((token, at) => ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !said.some((note) => note.toLowerCase().includes(token.text))).map((token) => typedAs(token.text)));
     if (idle.length) said = [...said, `I didn’t use ${[...new Set(idle)].slice(0, 4).map((word) => `“${word}”`).join(", ")}${new Set(idle).size > 4 ? " and some other words" : ""}.`];
+    if (p.years.length && p.years[0] < 2013 && (p.firm || p.codes.includes("FCA") || p.countries.includes("GB")) && (!p.codes.length || p.codes.includes("FCA")) && (!p.countries.length || p.countries.includes("GB"))) said = [...said, "Our UK records start in 2013, so fines by the Financial Services Authority before then are not included."];
+    else if (/\b(?:fsa|financial services authority)\b/.test(lower) && p.codes.includes("FCA")) said = [...said, "Our UK records start in 2013, when the FCA replaced the Financial Services Authority."];
+    if (notHeld) said = [...said, `I can’t pick out “${notHeld}” as an outcome yet, so this covers every enforcement record. Open one to see what happened.`];
     const judging = /\b(?:will|going to|gonna|likely to|should i|would you|recommend|safe|trust|trustworthy|legit|reputable|good|better|worst|predict|next year|reckon (?:gets|will)|(?:gets?|be) fined next|do you think|too soft|too harsh|too lenient|opinion)\b/.test(lower);
     if (judging) said = [...said, `I can’t judge a firm or predict what will happen. These are the past records${p.firm ? " for " + p.firm : ""}.`];
     if (!p.firm && !subject && !merge && !saidMoney && !wantFrom(asked) && !/\bregulators?\b/.test(lower)) return { error: "I didn’t catch a firm, regulator or topic. Try “Has Barclays been fined?” or “FCA fines last year”." };
+    if (!p.firm && !subject && !merge && /[<>;{}\\]|--/.test(raw)) return { error: "I didn’t catch a firm, regulator or topic. Try “Has Barclays been fined?” or “FCA fines last year”." };
     const check = parseAsk(describe(p), now);
     // Written in the order it will be read back, so the page never needs to read it twice.
     const written = describe({ ...check, firm: p.firm });
     if (check.error || check.firm.toLowerCase() !== p.firm.toLowerCase()) return { error: "Please shorten that question or use a more specific company name." };
     const address = new URLSearchParams({ ask: "1", q: written });
     if (next !== "company") address.set("scope", next);
+    const earlier = params.get("kind");
+    const kind = asksKind && asksKind !== "actions" ? asksKind : merge && !saidMoney && isKind(earlier) && earlier !== "fines" && earlier !== "actions" ? earlier : undefined;
+    if (kind) address.set("kind", kind);
     // "Who has been fined the most?", then "last year", is still asking who.
-    const kept = merge && !/\b(?:how|much|many|total|count|number|value|amount|all)\b/.test(lower) ? (params.get("want") as Want) : "";
-    const want = judging ? "" : wantFrom(asked) || kept;
+    const kept = merge && !/\b(?:who|anyone|anybody) else\b/.test(lower) && !/\b(?:how|much|many|total|count|number|value|amount|all)\b/.test(lower) ? (params.get("want") as Want) : "";
+    const read = wantFrom(asked);
+    const want = judging || (notHeld && read === "whether") ? "" : sideBySide && p.years.length > 1 ? "years" : read || kept;
     if (want && !(want === "firms" && p.firm)) address.set("want", want);
     return { next: address.toString(), notes: said };
   };
@@ -446,6 +462,13 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
       if (options.length) return { span: part, options };
     }
   };
+  // "James Staley" is on record as James Edward Staley, not as the nearest spelling of another name.
+  const person = quoted.length ? undefined : [...(chosen ? [chosen] : []), ...loose].filter((span) => span.unknown > 1 && !names.has(span.phrase)).map((span) => ({ span, options: names.people(span.phrase) })).find(({ options }) => options.length);
+  if (person) {
+    chosen = person.span;
+    readFilters();
+    return offer(person.options, `I can’t find a record for exactly “${typedAs(person.span.phrase)}”. These are similar:`);
+  }
   if (chosen) {
     const around = loose.find((span) => span.run === chosen!.run && span.from <= chosen!.from && span.to >= chosen!.to && (span.unknown > chosen!.unknown || / of /.test(span.phrase)) && !names.has(span.phrase));
     const close = around && slip(around);
