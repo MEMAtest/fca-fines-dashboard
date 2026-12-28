@@ -542,7 +542,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     "keyWatchpoints": [
       "Any shift in FATF assessment, though no current listing risk is indicated by the facts.",
       "Corruption (WGI) trends at a moderate level, the governance domain with the most room for improvement.",
-      "Rule-of-law developments and current moderate risk rating.",
+      "Rule-of-law developments.",
       "Regional contagion risk from higher-risk neighbouring jurisdictions in Southern Africa."
     ]
   },
@@ -968,7 +968,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
       "Monitor FATF plenary outcomes (next: February 2027) for any reassessment of Algeria's status following its recent grey list removal.",
       "Track CPI trajectory as a leading indicator of corruption-control progress.",
       "Assess whether rule-of-law improvements accompany structural AML/CFT reforms.",
-      "Watch for any changes to political stability indicators given its moderate risk rating, which remains an area of moderate concern."
+      "Watch for any changes to political stability, which remains an area of moderate concern."
     ]
   },
   "EC": {

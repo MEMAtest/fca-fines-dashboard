@@ -1,7 +1,6 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, Copy, Plus, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CountryFlag } from "../components/CountryFlag.js";
 import { pageCountries } from "../data/countryView.js";
 import { LEVEL_LABELS, LINK_TYPES, MAX_LINKS, runCustomerCheck, type CheckedLink, type CustomerCheckResult, type LinkType } from "../data/customerCheck.js";
 import {
@@ -26,6 +25,9 @@ const EXAMPLE: Row[] = [
   { id: 3, type: "source_of_funds", country: "PA" },
 ];
 
+// Kept in memory only, so Back from a country report returns to the same check. A reload clears it.
+let kept: { rows: Row[]; result: CustomerCheckResult | null } = { rows: START, result: null };
+
 function flags(link: CheckedLink): string {
   return [
     link.fatf === "black-list" && "FATF black list", link.fatf === "grey-list" && "FATF grey list",
@@ -42,13 +44,11 @@ function Result({ result }: { result: CustomerCheckResult }) {
       </div>
       <h3>Why</h3>
       <ul>{result.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-      <h3>What to check</h3>
-      <ul>{result.checks.map((check) => <li key={check}>{check}</li>)}</ul>
+      {result.checks.length > 0 && <><h3>What to check</h3><ul>{result.checks.map((check) => <li key={check}>{check}</li>)}</ul></>}
       <h3>Countries checked</h3>
       <ul className="customer-check__links">
         {result.links.map((link) => (
           <li key={`${link.type}-${link.country.iso2}`}>
-            <CountryFlag iso2={link.country.iso2} size="sm" />
             <span><Link to={new URL(link.country.profileUrl).pathname}>{link.country.name}</Link><small>{link.label}{flags(link) && ` · ${flags(link)}`}</small></span>
             <b>{link.score === null ? "No score" : `${link.score.toFixed(1)} / 10`}</b>
           </li>
@@ -56,7 +56,7 @@ function Result({ result }: { result: CustomerCheckResult }) {
       </ul>
       <details>
         <summary>Sources ({result.sources.length})</summary>
-        <ul>{result.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>{source.checkedAt && `, checked ${dateInWords(source.checkedAt)}`}</li>)}</ul>
+        <ul>{result.sources.map((source) => <li key={`${source.name}-${source.url}`}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>{source.checkedAt && `, checked ${dateInWords(source.checkedAt)}`}</li>)}</ul>
       </details>
       <p className="customer-check__limits">{result.limits}</p>
     </>
@@ -66,18 +66,29 @@ function Result({ result }: { result: CustomerCheckResult }) {
 export function CustomerCheck() {
   useSEO({ title: CUSTOMER_CHECK_TITLE, description: CUSTOMER_CHECK_DESCRIPTION, canonicalPath: CUSTOMER_CHECK_PATH });
   const countries = useMemo(() => pageCountries().map(({ iso2, name }) => ({ iso2, name })).sort((a, b) => a.name.localeCompare(b.name)), []);
-  const [rows, setRows] = useState<Row[]>(START);
-  const [result, setResult] = useState<CustomerCheckResult | null>(null);
+  const [rows, setRows] = useState<Row[]>(kept.rows);
+  const [result, setResult] = useState<CustomerCheckResult | null>(kept.result);
   const [error, setError] = useState("");
   const [example, setExample] = useState(0);
   const [copied, setCopied] = useState(false);
-  const nextId = useRef(10);
+  const nextId = useRef(Math.max(...kept.rows.map((row) => row.id)) + 10);
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => { kept = { rows, result }; }, [rows, result]);
 
   // A result never stays on screen beside countries it was not worked out from.
   function change(next: Row[]) {
     setRows(next);
     setResult(null);
     setError("");
+  }
+
+  // The pressed button goes away with its row, so the keyboard moves to the row now in its place.
+  function remove(index: number) {
+    change(rows.filter((_, at) => at !== index));
+    requestAnimationFrame(() => {
+      const left = form.current?.querySelectorAll<HTMLSelectElement>(".customer-check__row > select:first-child");
+      left?.[Math.min(index, left.length - 1)]?.focus();
+    });
   }
 
   function run(from: Row[]) {
@@ -124,7 +135,7 @@ export function CustomerCheck() {
       </section>
 
       <div className="customer-check__tool">
-        <form className="customer-check__card" onSubmit={submit}>
+        <form ref={form} className="customer-check__card" onSubmit={submit}>
           <h2>Countries linked to the customer</h2>
           {rows.map((row, index) => (
             <div className="customer-check__row" key={row.id}>
@@ -135,7 +146,7 @@ export function CustomerCheck() {
                 <option value="">Choose a country</option>
                 {countries.map((country) => <option key={country.iso2} value={country.iso2}>{country.name}</option>)}
               </select>
-              <button type="button" className="customer-check__remove" aria-label={`Remove link ${index + 1}`} disabled={rows.length === 1} onClick={() => change(rows.filter((item) => item.id !== row.id))}><X size={18} aria-hidden="true" /></button>
+              <button type="button" className="customer-check__remove" aria-label={`Remove link ${index + 1}`} disabled={rows.length === 1} onClick={() => remove(index)}><X size={18} aria-hidden="true" /></button>
             </div>
           ))}
           <button type="button" className="customer-check__add" disabled={rows.length >= MAX_LINKS} onClick={() => change([...rows, { id: nextId.current++, type: "operating_market", country: "" }])}><Plus size={16} aria-hidden="true" /> Add another country</button>
@@ -143,6 +154,7 @@ export function CustomerCheck() {
           <div className="customer-check__actions">
             <button type="submit" className="customer-check__primary">Check this customer</button>
             <button type="button" className="customer-check__secondary" onClick={() => { setRows(EXAMPLE); run(EXAMPLE); }}>Try an example</button>
+            {result && <button type="button" className="customer-check__add" onClick={() => change(START)}>Start again</button>}
           </div>
           <p className="customer-check__privacy">{CUSTOMER_CHECK_PRIVACY}</p>
         </form>
