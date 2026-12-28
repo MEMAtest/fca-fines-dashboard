@@ -38,7 +38,7 @@ export function contextFor(p: Plan, answer: Pick<Answer, "regulators" | "themes"
 
   // "AML rules for crypto firms" is about a type of firm; "crypto rules" is about crypto itself.
   const crypto = p.topics.includes("CRYPTO");
-  const onlyCrypto = crypto && p.topics.length + p.controlCodes.length === 1;
+  const onlyCrypto = crypto && !p.controlCodes.length && p.topics.every((topic) => ["CRYPTO", "LICENSING", "UNREGISTERED_ACTIVITY"].includes(topic));
   const sectors = [...p.industries.map((sector) => (sector === "Fintech" ? "Payments" : sector)), ...(crypto ? ["Crypto"] : [])];
   let topics = ruleTopics(crypto && !onlyCrypto ? { ...p, topics: p.topics.filter((topic) => topic !== "CRYPTO") } : p);
   // With no subject named, a firm's own records say which rules matter.

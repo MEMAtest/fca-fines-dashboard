@@ -74,6 +74,14 @@ function byYear(a: Answer, asked: number[]) {
   }).join(" ");
 }
 
+/** The rating, the lists and the sanctions position, each as the country's own page gives it. */
+function aboutPlaces(a: Answer) {
+  return (a.context?.places ?? []).map((place) => {
+    const rated = place.score === null ? `We publish no risk score for ${place.name}.` : `${place.name} is rated ${place.rating.toLowerCase()} for financial crime risk, at ${place.score.toFixed(1)} out of 10.`;
+    return `${rated} ${place.lists.length ? `It is on the ${list(place.lists.map((name) => name.replace(/ list$/, "")))} list${place.lists.length > 1 ? "s" : ""}.` : "It is not on the FATF or EU high-risk lists."} ${place.sanctions}`;
+  }).join(" ");
+}
+
 /** The types of firm that come up most, and how many records do not say. */
 function bySector(a: Answer, byValue: boolean) {
   const all = a.sectors ?? [];
@@ -89,6 +97,7 @@ export function directAnswer(want: Want, a: Answer, options: { firm: string; fin
   const { firm, fines, byValue } = options;
   const noun = fines ? "fine record" : "enforcement record";
   if ((want === "whether" || want === "when" || want === "why") && firm && isOutcome(options.kind)) return outcomeAnswer(options.kind, a, firm, want, byValue);
+  if (want === "country") return aboutPlaces(a);
   if (want === "sectors") return bySector(a, byValue);
   if (want === "years") return byYear(a, options.years ?? []);
   if (want === "whether" && firm)

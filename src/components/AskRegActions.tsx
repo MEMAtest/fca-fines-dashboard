@@ -425,7 +425,7 @@ export function AskRegActions() {
                     <footer>{said.source}</footer>
                   </blockquote>
                 ))}
-                {want === "rules" && !nowhere && <h2>Related enforcement</h2>}
+                {(want === "rules" || want === "country") && !nowhere && <h2>{want === "rules" ? "Related enforcement" : "Enforcement by its regulators"}</h2>}
                 {!nowhere && <div className={"ask-figure" + (direct || want === "rules" ? " is-small" : "")} aria-live="polite">
                   <strong>{a.n.toLocaleString("en-GB")}</strong>
                   <span>{noun}</span>

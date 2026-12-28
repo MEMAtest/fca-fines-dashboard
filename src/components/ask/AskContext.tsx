@@ -39,7 +39,7 @@ function Rule({ rule }: { rule: AskRule }) {
     <li>
       <b>{RULE_TOPICS[rule.topic] ?? rule.topic}</b>
       <p>{rule.requirement}</p>
-      <small>Applies to {rule.who}.</small>
+      <small>Applies to {rule.who}.{rule.guidance && " This is the regulator’s guidance, not the law itself."}</small>
       <a className="px-link" href={rule.url} target="_blank" rel="noopener noreferrer">{rule.rule}<ArrowUpRight size={14} aria-hidden="true" /></a>
     </li>
   );

@@ -1,8 +1,9 @@
 import { COMMON_WORDS } from "./askCommonWords.js";
 import { describe, focusFor, pointsBack } from "./askDialogue.js";
-import { parseAsk, type Plan } from "./ask.js";
+import { parseAsk, regions, type Plan } from "./ask.js";
 import { CUT, readAmounts, readDates, spokenYears } from "./askFigures.js";
-import { ASK_REGULATOR_CODES } from "./askRegulators.js";
+import { ASK_REGULATOR_CODES, ASK_REGULATORS } from "./askRegulators.js";
+import { aboutCases, asksRisk, asksRules, impliedRules } from "./askRuleWords.js";
 import { isOutcome, kindAsked, outcomeNotHeld } from "./askOutcomes.js";
 import { distance, LEGAL_ENDINGS, nameTokens, type NameIndex, type NameOption } from "./askNames.js";
 import { relationship } from "./askRelationships.js";
@@ -14,7 +15,7 @@ import { intendedWord, LONGEST_PHRASE, VOCABULARY, type Meaning } from "./askVoc
  * of expecting particular sentences, and checks possible companies against
  * every name on our records. Anything it leaves out is reported in `notes`.
  */
-export type Want = "largest" | "latest" | "when" | "whether" | "why" | "firms" | "years" | "rules" | "sectors" | "";
+export type Want = "largest" | "latest" | "when" | "whether" | "why" | "firms" | "years" | "rules" | "sectors" | "country" | "";
 export interface Choice { label: string; n: number; next: string; notes?: string[] }
 export interface Understanding {
   /** Address parameters for the answer. */
@@ -139,18 +140,10 @@ const NOT_A_NAME = new Set(`a an any every each some many much most more all oth
 const SUBJECT_BEFORE = new Set("has have had did was were is are does against on for about fine fined of at by with and vs versus compare to".split(" "));
 const SUBJECT_AFTER = new Set("been be fined fine fines penalties penalty get got pay paid receive received sanctioned penalised actions record have has".split(" "));
 
-/** What a firm must do, rather than who was penalised: "what are the KYC requirements in the UK?" */
-function asksRules(text: string): boolean {
-  // "Fined for breaching AML requirements" and "which rules did Starling break" are about cases.
-  if (/\b(?:breach(?:e[sd]|ing)?|br[eo]ak(?:s|ing)?|broken?|violat\w+|fail(?:ed|ing|ure|ures|s)?|flout\w*|fined|penali[sz]ed|sanctioned)\b/.test(text)) return false;
-  if (/\b(?:requirements?|obligations?)\b/.test(text)) return true;
-  if (/\b(?:what|which|whats|explain|show|tell|list)\b.*\b(?:rules?|laws?|regulations?|duties|legislation)\b/.test(text)) return !/\b(?:fines?|penalt(?:y|ies)|cases|records)\b/.test(text);
-  return /\b(?:what|how|when|which|do|does)\b.*\b(?:must|have to|has to|need to|needs to|required to|supposed to|should (?:a |an |the )?(?:firms?|banks?|we|i|compan(?:y|ies)|insurers?|brokers?))\b/.test(text) && !/\b(?:pay|paid|fines?|penalt(?:y|ies))\b/.test(text);
-}
-
 function wantFrom(typed: string): Want {
   const text = typed.replace(/\bwho(?:'s|s)\b/g, "who has");
   if (asksRules(text)) return "rules";
+  if (asksRisk(text)) return "country";
   if (/\b(?:which|what) (?:sectors?|industr(?:y|ies)|(?:types?|kinds?|sorts?) of (?:firms?|compan(?:y|ies)|business(?:es)?))\b|\b(?:by|per|each|every) (?:sector|industry)\b/.test(text)) return "sectors";
   if (/\b(?:trends?|over time|year by year|year on year|(?:by|per|each|every) year|yearly|annually)\b/.test(text)) return "years";
   if (/\b(?:which|what|who|top|biggest|worst|list(?: of)?|name)\b.*\b(?:firms?|compan(?:y|ies)|banks?|insurers?|lenders?|brokers?|businesses|offenders?|people|individuals?)\b.*\b(?:most|biggest|largest|highest|worst|fined|penalised|sanctioned|hit|paid)\b/.test(text) || /\bwho (?:(?:has|have|had) (?:been )?|(?:was|were|got|gets) |paid |pays )(?:the )?(?:fined|most|biggest|largest|highest|hit|penalised)/.test(text) || /\b(?:most|heaviest|worst)[- ](?:fined|penalised)\b|\bworst offenders?\b|\btop \d* ?(?:firms|companies|banks)\b/.test(text)) return "firms";
@@ -193,7 +186,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   if (/(?:\b(?:never|not|no)\b|n't\b)/.test(lower) && /\b(?:which|what|any|list|show|who)\b.*\b(?:firms?|compan(?:y|ies)|banks?|insurers?|brokers?|who)\b.*\b(?:never|not|haven't|hasn't|no) (?:ever )?(?:been )?(?:fined|penalised|sanctioned|fines?)\b/.test(lower)) return { error: "I only hold records of firms that were penalised, so I can’t say which were not." };
   if (alone && /^(?:so |and )?(?:has|have|was|is|did) (?:the|this|that|my|our|your) (?:bank|company|firm|insurer|lender|broker) (?:ever |been |had |got |get |in |fined|safe|ok)/.test(lower)) return { error: "Which company do you mean? Type its name." };
   if (/\b(?:in|to|as) (?:us )?(?:dollars|euros?|usd|eur)\b/.test(lower)) return { error: "I can only show amounts in pounds." };
-  if (/^(?:please |can you |could you )*(?:write|draft|compose) |^how (?:do|can|should|would) (?:i|we) (?!find|see|search|look|check|know|tell)/.test(lower)) return { error: "I can only look up enforcement records. Try “Has Barclays been fined?” or “FCA fines last year”." };
+  if (/^(?:please |can you |could you )*(?:write|draft|compose) |^how (?:do|can|should|would) (?:i|we) (?!find|see|search|look|check|know|tell)/.test(lower) && !asksRules(lower)) return { error: "I can only look up enforcement records. Try “Has Barclays been fined?” or “FCA fines last year”." };
   if (/^who\b.*\b(?:haven't|hasn't|have not|has not|never)\b/.test(lower)) return { error: "I only hold records of firms that were penalised, so I can’t say which were not." };
   if (!alone && /\bsame year\b/.test(lower) && !prior.years.length) return { error: "Which year? Add it to the question, such as “fines in 2022”." };
   if (!alone && /\bwhich of (?:the|those|these) two\b|\b(?:out of|between) (?:those|the|these) two\b|\bwhich (?:one |of (?:them|those|the two) )?(?:was|is|has|had) (?:the )?(?:bigger|worse|more|higher)\b/.test(lower)) return { error: "I can look at one company at a time, so I can’t rank them against each other." };
@@ -405,12 +398,14 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   };
 
   const finish = (p: Plan, wanted: string, said: string[]): Understanding => {
+    const reading = wantFrom(asked);
+    const implied = reading === "rules" ? impliedRules(lower, p) : undefined;
+    if (implied) p = { ...p, controlCodes: [...p.controlCodes, ...implied.controls], topics: [...p.topics, ...implied.topics], countries: [...p.countries, ...implied.countries] };
     const subject = p.codes.length || p.topics.length || p.years.length || p.countries.length || p.minimum || p.maximum || p.controlCodes.length || p.industries.length;
     const asksKind = kindAsked(lower), notHeld = outcomeNotHeld(lower);
     const noun = asksKind ? true : !!notHeld || (/\b(?:actions?|notices?|orders?|enforcement)\b/.test(lower) && !/\b(?:fines?|fined|penalt(?:y|ies))\b/.test(lower));
     const saidMoney = /\b(?:fines?|fined|penalt(?:y|ies)|actions?|notices?|enforcement)\b/.test(lower) || !!asksKind;
     // "Lost its licence" is an outcome, not the topic of licensing.
-    if (wantFrom(asked) === "rules" && /\bsm\s?&?\s?cr\b|\bsmr\b|senior managers?|accountability/.test(lower) && !p.topics.includes("GOVERNANCE")) p.topics = [...p.topics, "GOVERNANCE"];
     if (asksKind === "licences") p.topics = p.topics.filter((topic) => !["LICENSING", "AUTHORISATION", "AUTHORIZATION", "REGISTRATION"].includes(topic));
     p = { ...p, allActions: noun };
     p.byValue = /\b(?:how much|most money|value|amount|largest|biggest|highest|heaviest|total|most expensive|cost|paid|pay|sum|worth)\b/.test(lower);
@@ -472,7 +467,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (!p.firm) next = "company";
     if (!p.firm && !p.industries.length && /\b(?:law firms?|solicitors|lawyers|accountants|accounting firms|auditors|audit firms|casinos|bookmakers|estate agents|charities)\b/.test(lower)) said = [...said, "I can’t pick out that type of firm yet, so this covers every type."];
     // Say which words played no part, unless a note has already mentioned them.
-    const idle = runs.flatMap((tokens, run) => tokens.filter((token, at) => token.text !== "and" && ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !said.some((note) => note.toLowerCase().includes(token.text))).map((token) => typedAs(token.text)));
+    const idle = runs.flatMap((tokens, run) => tokens.filter((token, at) => token.text !== "and" && ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !implied?.used.test(token.text) && !said.some((note) => note.toLowerCase().includes(token.text))).map((token) => typedAs(token.text)));
     if (idle.length) said = [...said, `I didn’t use ${[...new Set(idle)].slice(0, 4).map((word) => `“${word}”`).join(", ")}${new Set(idle).size > 4 ? " and some other words" : ""}.`];
     if (p.years.length && p.years[0] < 2013 && (p.firm || p.codes.includes("FCA") || p.countries.includes("GB")) && (!p.codes.length || p.codes.includes("FCA")) && (!p.countries.length || p.countries.includes("GB"))) said = [...said, "Our UK records start in 2013, so fines by the Financial Services Authority before then are not included."];
     else if (/\b(?:fsa|financial services authority)\b/.test(lower) && p.codes.includes("FCA")) said = [...said, "Our UK records start in 2013, when the FCA replaced the Financial Services Authority."];
@@ -480,8 +475,8 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (asksKind === "convictions" && !p.firm) said = [...said, `This covers convictions and sentences of every kind, not only prison.${p.years.length ? " The year is when the regulator acted, which can be after the conviction." : ""}`];
     if (notHeld) said = [...said, `I can’t pick out “${notHeld}” as an outcome yet, so this covers every enforcement record. Open one to see what happened.`];
     const judging = /\b(?:will|going to|gonna|likely to|should i|would you|recommend|safe|trustworthy|(?:can|could|should|do|would) (?:i|we|you) trust|legit|reputable|good|better|worst|predict|next year|reckon (?:gets|will)|(?:gets?|be) fined next|do you think|too soft|too harsh|too lenient|opinion)\b/.test(lower);
-    if (judging) said = [...said, `I can’t judge a firm or predict what will happen. These are the past records${p.firm ? " for " + p.firm : ""}.`];
-    if (!p.firm && !subject && !merge && !saidMoney && (!wantFrom(asked) || wantFrom(asked) === "rules") && !/\bregulators?\b/.test(lower)) return { error: "I didn’t catch a firm, regulator or topic. Try “Has Barclays been fined?” or “FCA fines last year”." };
+    if (judging && (reading !== "country" || p.firm)) said = [...said, `I can’t judge a firm or predict what will happen. These are the past records${p.firm ? " for " + p.firm : ""}.`];
+    if (!p.firm && !subject && !merge && !saidMoney && (!reading || reading === "rules" || reading === "country") && !/\bregulators?\b/.test(lower)) return { error: reading === "rules" ? "Which subject or country? Try “What are the KYC requirements in the UK?”" : reading === "country" ? "Which country? Try “How risky is Panama?” The Countries page ranks every country we rate." : "I didn’t catch a firm, regulator or topic. Try “Has Barclays been fined?” or “FCA fines last year”." };
     if (!p.firm && !subject && !merge && /[<>;{}\\]|--/.test(raw)) return { error: "I didn’t catch a firm, regulator or topic. Try “Has Barclays been fined?” or “FCA fines last year”." };
     const check = parseAsk(describe(p), now);
     // Written in the order it will be read back, so the page never needs to read it twice.
@@ -494,8 +489,11 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (kind) address.set("kind", kind);
     // "Who has been fined the most?", then "last year", is still asking who.
     const kept = merge && !/\b(?:who|anyone|anybody) else\b/.test(lower) && !/\b(?:how|much|many|total|count|number|value|amount|all)\b/.test(lower) ? (params.get("want") as Want) : "";
-    const read = wantFrom(asked);
-    const want = judging || (notHeld && read === "whether") ? "" : sideBySide && p.years.length > 1 ? "years" : read || kept;
+    // A country on its own, or one whose regulators we do not cover, is a question about the country.
+    const onlyPlace = p.countries.length > 0 && !p.firm && !p.countries.some((value) => regions.includes(value));
+    const about = onlyPlace && !merge && !saidMoney && !(aboutCases(lower) && reading !== "country") && (![p.codes, p.topics, p.controlCodes, p.industries, p.years].some((list) => list.length) || p.countries.every((value) => !ASK_REGULATORS.some((regulator) => regulator.countryCode === value)));
+    const read = reading === "country" && !onlyPlace ? "" : about && (!reading || reading === "whether") ? "country" : reading;
+    const want = (judging && read !== "country" && read !== "rules") || (notHeld && read === "whether") ? "" : sideBySide && p.years.length > 1 ? "years" : read || kept;
     if (want && !(want === "firms" && p.firm)) address.set("want", want);
     return { next: address.toString(), notes: said };
   };

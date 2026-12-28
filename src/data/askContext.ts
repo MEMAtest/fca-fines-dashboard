@@ -23,6 +23,8 @@ export interface AskRule {
   requirement: string;
   rule: string;
   url: string;
+  /** The source states what the regulator expects, rather than the law itself. */
+  guidance?: true;
 }
 export interface AskContext {
   places: AskPlace[];

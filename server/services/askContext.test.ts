@@ -34,6 +34,25 @@ describe("what a question asks for", () => {
   it.each(["Which sectors are fined most in the UK?", "FCA fines by sector", "what types of firms get fined in France"])("breaks “%s” down by type of firm", (q) => {
     expect(read(q).want).toBe("sectors");
   });
+  it.each([
+    ["EU rules on market abuse", ["MARKET_ABUSE"], ["Europe"]], ["MiCA requirements", ["CRYPTO"], ["Europe"]], ["what does DORA require", ["CYBER_OPERATIONAL_RESILIENCE"], ["Europe"]], ["what is the consumer duty", ["CONSUMER_PROTECTION"], ["GB"]],
+    ["SM&CR requirements", ["GOVERNANCE"], ["GB"]], ["how do I report a suspicious transaction in the UK", ["SAR_STR_REPORTING"], ["GB"]], ["what CDD do I need for a PEP in the UK", ["AML_EDD", "CDD_KYC"], ["GB"]], ["what does the FCA require on complaints", ["COMPLAINTS_HANDLING"], []],
+  ])("knows what “%s” is about", (q, subjects, countries) => {
+    const { want, plan, error } = read(q);
+    expect(error).toBeUndefined();
+    expect(want).toBe("rules");
+    expect([...plan.topics, ...plan.controlCodes].sort()).toEqual(subjects);
+    expect(plan.countries).toEqual(countries);
+  });
+  it.each(["is Nigeria on the FATF grey list", "is Iran sanctioned", "Vietnam", "are there sanctions on Russia", "is France safe", "What's the risk rating of Turkey?", "Compare Panama and Cyprus for risk"])("reads “%s” as a question about the country", (q) => {
+    const { want, notes, error } = read(q);
+    expect(error).toBeUndefined();
+    expect(want).toBe("country");
+    expect(notes?.join(" ") ?? "").not.toMatch(/didn’t use|can’t judge/);
+  });
+  it.each(["capital requirements fines UK", "risk assessment failures UK", "UK sanctions fines", "which banks have to pay the biggest fines", "do I need to worry about Starling Bank", "Nigeria fines"])("keeps “%s” as a question about cases", (q) => {
+    expect(["rules", "country"]).not.toContain(read(q).want);
+  });
   it("keeps the subject when the rules are asked about next", () => {
     const first = read("UK AML fines");
     const next = read("what are the requirements?", first.address);
