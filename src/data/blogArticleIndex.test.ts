@@ -37,7 +37,7 @@ describe("blog article index", () => {
     // The entire point is not shipping article bodies to the homepage.
     for (const card of BLOG_ARTICLE_INDEX) {
       expect(Object.keys(card).sort()).toEqual(
-        ["category", "date", "dateISO", "excerpt", "slug", "title"],
+        ["category", "date", "dateISO", "excerpt", "readTime", "slug", "title"],
       );
       expect(card).not.toHaveProperty("content");
     }
