@@ -1014,5 +1014,14 @@
 {"turns":[{"q":"cum on then how much has Citi coughed up","want":{"firm":"citi"}},{"q":"just this decade","want":{"firm":"citi","years":[2020,2026]}}]},
 {"known":"“Metro Bank financial crime fine”: topic AML","turns":[{"q":"Metro Bank financial crime fine","want":{"firm":"metro bank"}},{"q":"who else has been fined for transaction monitoring","want":{"topic":"TRANSACTION_MONITORING"}}]},
 {"turns":[{"q":"legal and general","want":{"cannot":true}},{"q":"what about standard life then","want":{"firm":"standard life"}},{"q":"in the last decade and a bit, from 2014","want":{"firm":"standard life","years":[2014,2026]}}]},
-{"turns":[{"q":"Coutts fines","want":{"cannot":true}},{"q":"and its parent natwest, from a couple of years back, 2024","want":{"firm":"natwest","years":[2024,2024]}}]}
+{"turns":[{"q":"Coutts fines","want":{"cannot":true}},{"q":"and its parent natwest, from a couple of years back, 2024","want":{"firm":"natwest","years":[2024,2024]}}]},
+{"turns":[{"q":"who was jailed in 2024","want":{"years":[2024,2024]}}]},
+{"turns":[{"q":"who was banned for life","want":{}}]},
+{"turns":[{"q":"who was sentenced in 2025","want":{"years":[2025,2025]}}]},
+{"turns":[{"q":"who was suspended by the fca last year","want":{"codes":["FCA"],"years":[2025,2025]}}]},
+{"turns":[{"q":"banks that lost their license","want":{"sector":"Banking"}}]},
+{"turns":[{"q":"jail sentences in hong kong","want":{"countries":["HK"]}}]},
+{"turns":[{"q":"bank of ireland fines","want":{"firm":"bank of ireland"}}]},
+{"turns":[{"q":"jp morgan london fines","want":{"firm":"jpmorgan"}}]},
+{"turns":[{"q":"how much has the bank of america paid","want":{"firm":"bank of america"}}]}
 ]

@@ -11,6 +11,7 @@ import { sectorSql } from "./sectorSql.js";
 import { OUTCOME_SQL } from "./askOutcomeSql.js";
 import { isOutcome } from "../../src/data/askOutcomes.js";
 import { ASK_REGULATOR_CODES, BANK_OF_ENGLAND } from "../../src/data/askRegulators.js";
+import { FINE_BY_SOURCE_SQL } from "./askFineSource.js";
 import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
 
 // “Mexico” finds “México”: the same letters are swapped in the search and in the records.
@@ -98,6 +99,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  AND rtrim(split_part(split_part(lower(coalesce(notice_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  ELSE breach_categories ? 'MONETARY_PENALTY'
  OR (regulator='PRA' AND trusted_amount_gbp>0)
+ OR ${FINE_BY_SOURCE_SQL}
  OR (regulator='SEC' AND trusted_amount_gbp>0 AND amount_quality='verified_override')
  OR (trusted_amount_gbp>0 AND summary ~* '(pays|paid|agreed to pay) (a )?[$£€][0-9.,]+ (million |billion |thousand )?penalty')
  OR ${wording} END)`);

@@ -15,6 +15,7 @@ import { understand } from "../src/data/askUnderstanding.js";
 import { LEGAL_ENDINGS, nameTokens } from "../src/data/askNames.js";
 import { ASK_REGULATOR_CODES } from "../src/data/askRegulators.js";
 import { askNameIndex } from "../server/services/askNameIndex.js";
+import { FINES_BY_SOURCE } from "../server/services/askFineSource.js";
 import { answerAsk, requestFor, type Run } from "../server/services/askService.js";
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is needed");
@@ -104,6 +105,13 @@ for (const [kind, { said, what }] of Object.entries(KINDS).filter(([, about]) =>
     if (answer.n && !held.words && !answer.records.some((record) => (record.topics ?? []).some((topic) => tagged.test(topic)))) wrong(`Said a record mentions ${what}, but no wording does`);
     if (!answer.n && held.n && /^(?:None of|The one)/.test(reply) && held.words > answer.n && answer.wider?.words !== 0) wrong(`Said none mentions ${what}, but one does`);
   });
+}
+
+// Fines these regulators publish without the word "fine" in English must still be counted.
+for (const code of FINES_BY_SOURCE) {
+  const { body } = await answerAsk(run, { ask: `${code} fines`, askScope: "company", askKind: "fines", askYear: "" });
+  const [held] = await sql`SELECT count(DISTINCT coalesce(public_case_id::text, id::text))::int n FROM public.all_regulatory_fines_trusted WHERE regulator = ${code} AND trusted_amount_gbp > 0 AND requires_amount_review IS NOT TRUE`;
+  if ((body as Answer).n < held.n) wrong(`${code} has ${held.n} fines with an amount, but Ask counts ${(body as Answer).n}`);
 }
 
 // 4. Does a full name find that very record, never somebody else's? The log is public, so names are only counted.
