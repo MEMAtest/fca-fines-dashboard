@@ -6,7 +6,7 @@ import { NameIndex } from "../data/askNames.js";
 import { understand } from "../data/askUnderstanding.js";
 
 const fetchJSON = vi.hoisted(() => vi.fn());
-vi.mock("../api.js", () => ({ fetchJSON }));
+vi.mock("../api.js", () => ({ fetchJSON, readJSON: fetchJSON }));
 import { AskRegActions } from "./AskRegActions.js";
 
 const names = new NameIndex([{ raw: "monzo bank limited", name: "Monzo Bank Limited", n: 1 }, { raw: "starling bank limited", name: "Starling Bank Limited", n: 1 }]);

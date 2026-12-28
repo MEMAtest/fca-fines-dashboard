@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { SectionTabs } from "../components/SectionTabs.js";
 import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
@@ -321,7 +322,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
       <ProductWorkspaceShell scope="regulator" regulatorCode={regulatorCode}>
         <div className="workspace-page px-page jurisdiction-report">
           {regulatorHero}
-          <div className="workspace-loading">Loading {code} actions…</div>
+          <div className="workspace-loading"><Waiting>Loading {code} actions…</Waiting></div>
         </div>
       </ProductWorkspaceShell>
     );
@@ -431,7 +432,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
         </section>
 
         {waitingForSummary ? (
-          <div className="workspace-loading" role="status">Loading the full totals…</div>
+          <div className="workspace-loading"><Waiting>Loading the full totals…</Waiting></div>
         ) : needsSummary || needsComparison ? (
           <div className="workspace-error" role="alert">
             <p>We couldn't load the full totals. Partial figures are not shown.</p>

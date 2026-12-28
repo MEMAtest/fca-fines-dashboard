@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { useEffect, useMemo, useState } from "react";
@@ -138,7 +139,7 @@ export function FirmPage() {
         </header>
 
         {loading ? (
-          <p className="status">Loading firm...</p>
+          <Waiting rows={6}>Loading firm…</Waiting>
         ) : error ? (
           <p className="status">{error}</p>
         ) : !firm ? (

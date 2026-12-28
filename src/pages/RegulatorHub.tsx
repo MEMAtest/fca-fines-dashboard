@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -261,7 +262,7 @@ export function RegulatorHub() {
           </Link>
         </div>
 
-        {loading && <div className="reg-hub-loading">Loading {coverage.name} enforcement data...</div>}
+        {loading && <div className="reg-hub-loading"><Waiting>Loading {coverage.name} enforcement data…</Waiting></div>}
         {error && <div className="reg-hub-error" role="alert">Enforcement records are temporarily unavailable. You can still check the official sources below.</div>}
 
         {coverage.officialSources.length > 0 && (

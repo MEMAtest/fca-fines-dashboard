@@ -26,6 +26,7 @@ export async function siteFetch(base: string, path: string, init: RequestInit = 
   if (Date.now() - tokenFetchedAt > TOKEN_REFRESH_MS) await ensureToken(base);
   const first = await fetch(`${base}${path}`, options);
   if (first.status !== 401) return first;
+  await first.arrayBuffer().catch(() => undefined);
   await ensureToken(base);
   return fetch(`${base}${path}`, options);
 }

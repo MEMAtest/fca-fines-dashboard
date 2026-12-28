@@ -1,3 +1,4 @@
+import { whileBusy } from "../utils/busy.js";
 import { useEffect, useRef, useState } from "react";
 import type { BoardFirmProfile } from "../data/boardIntelligence.js";
 import type { BoardPackResult } from "../utils/boardIntelligence.js";
@@ -30,12 +31,12 @@ export function useBoardPackEvidence(profile: BoardFirmProfile, selectedCaseIds:
     setLoading(true);
     setError(null);
     const timer = window.setTimeout(() => {
-      fetch("/api/board-pack/evidence", {
+      whileBusy(fetch("/api/board-pack/evidence", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ profile: JSON.parse(profileKey), selectedCaseIds: JSON.parse(selectedCaseIdsKey) }),
         signal: controller.signal,
-      }).then(async (response) => {
+      })).then(async (response) => {
         if (!response.ok) throw new Error(`Board Pack evidence request failed (${response.status})`);
         return await response.json() as BoardPackEvidenceResponse;
       }).then((result) => {

@@ -1,3 +1,4 @@
+import { Waiting } from "./components/Waiting.js";
 import {
   createBrowserRouter,
   RouterProvider,
@@ -195,18 +196,7 @@ const RegulatoryTransparency = lazyPage(() =>
 );
 
 // Shared Suspense fallback for the country routes.
-const ROUTE_FALLBACK = (
-  <div
-    style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }}
-  >
-    Loading...
-  </div>
-);
+const ROUTE_FALLBACK = <Waiting shape="page">Loading…</Waiting>;
 const Years = lazyPage(() =>
   import("./pages/Years.js").then((module) => ({ default: module.Years })),
 );
@@ -353,20 +343,7 @@ const router = createBrowserRouter([
       {
         path: "/",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Homepage />
           </Suspense>
         ),
@@ -406,20 +383,7 @@ const router = createBrowserRouter([
       {
         path: "/board-pack",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading board pack...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <BoardIntelligence />
           </Suspense>
         ),
@@ -435,20 +399,7 @@ const router = createBrowserRouter([
       {
         path: "/contact",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading contact...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Contact />
           </Suspense>
         ),
@@ -456,20 +407,7 @@ const router = createBrowserRouter([
       {
         path: "/roadmap",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading roadmap...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Roadmap />
           </Suspense>
         ),
@@ -477,20 +415,7 @@ const router = createBrowserRouter([
       {
         path: "/features",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading features...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Features />
           </Suspense>
         ),
@@ -498,49 +423,23 @@ const router = createBrowserRouter([
       {
         path: "/about",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading about...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <About />
           </Suspense>
         ),
       },
       {
         path: "/terms",
-        element: <Suspense fallback={<div style={{ minHeight: "60vh" }} />}><Terms /></Suspense>,
+        element: <Suspense fallback={ROUTE_FALLBACK}><Terms /></Suspense>,
       },
       {
         path: "/privacy",
-        element: <Suspense fallback={<div style={{ minHeight: "60vh" }} />}><Privacy /></Suspense>,
+        element: <Suspense fallback={ROUTE_FALLBACK}><Privacy /></Suspense>,
       },
       {
         path: "/developers",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading developers...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Developers />
           </Suspense>
         ),
@@ -548,20 +447,7 @@ const router = createBrowserRouter([
       {
         path: "/search",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading search...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Search />
           </Suspense>
         ),
@@ -582,20 +468,7 @@ const router = createBrowserRouter([
       {
         path: "/uk-enforcement",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading UK enforcement...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <UKEnforcement />
           </Suspense>
         ),
@@ -603,20 +476,7 @@ const router = createBrowserRouter([
       {
         path: "/topics",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Topics />
           </Suspense>
         ),
@@ -624,20 +484,7 @@ const router = createBrowserRouter([
       {
         path: "/topics/:slug",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <TopicCluster />
           </Suspense>
         ),
@@ -645,20 +492,7 @@ const router = createBrowserRouter([
       {
         path: "/breaches",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Breaches />
           </Suspense>
         ),
@@ -666,20 +500,7 @@ const router = createBrowserRouter([
       {
         path: "/breaches/:slug",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <BreachHub />
           </Suspense>
         ),
@@ -752,20 +573,7 @@ const router = createBrowserRouter([
       {
         path: "/years",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Years />
           </Suspense>
         ),
@@ -773,20 +581,7 @@ const router = createBrowserRouter([
       {
         path: "/years/:year",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <YearHub />
           </Suspense>
         ),
@@ -794,20 +589,7 @@ const router = createBrowserRouter([
       {
         path: "/sectors",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Sectors />
           </Suspense>
         ),
@@ -815,20 +597,7 @@ const router = createBrowserRouter([
       {
         path: "/sectors/:slug",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <SectorHub />
           </Suspense>
         ),
@@ -836,20 +605,7 @@ const router = createBrowserRouter([
       {
         path: "/firms",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Firms />
           </Suspense>
         ),
@@ -857,20 +613,7 @@ const router = createBrowserRouter([
       {
         path: "/firms/:slug",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <FirmPage />
           </Suspense>
         ),
@@ -884,20 +627,7 @@ const router = createBrowserRouter([
       {
         path: "/blog/:slug",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <BlogPost />
           </Suspense>
         ),
@@ -905,20 +635,7 @@ const router = createBrowserRouter([
       {
         path: "/blog",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Blog />
           </Suspense>
         ),
@@ -926,20 +643,7 @@ const router = createBrowserRouter([
       {
         path: "/faq",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <FAQPage />
           </Suspense>
         ),
@@ -947,20 +651,7 @@ const router = createBrowserRouter([
       {
         path: "/sitemap",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <SitemapPage />
           </Suspense>
         ),
@@ -968,20 +659,7 @@ const router = createBrowserRouter([
       {
         path: "/guide/fca-enforcement",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <PillarPage />
           </Suspense>
         ),
@@ -989,20 +667,7 @@ const router = createBrowserRouter([
       {
         path: "/404",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <NotFound />
           </Suspense>
         ),
@@ -1014,20 +679,7 @@ const router = createBrowserRouter([
       {
         path: "/regulators",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <Regulators />
           </Suspense>
         ),
@@ -1051,20 +703,7 @@ const router = createBrowserRouter([
       {
         path: "*",
         element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading...
-              </div>
-            }
-          >
+          <Suspense fallback={ROUTE_FALLBACK}>
             <NotFound />
           </Suspense>
         ),

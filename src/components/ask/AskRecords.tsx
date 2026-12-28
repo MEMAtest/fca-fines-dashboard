@@ -10,6 +10,7 @@ import { saveCsvFile } from "../../utils/fileDownload.js";
 import { formatBreachCategory, isActionTypeCategory, isThemeCategory } from "../../utils/labelConversion.js";
 import { currentNoticeUrl } from "../../utils/sourceLinks.js";
 import { InsightDialog } from "../insight/InsightDialog.js";
+import { Waiting } from "../Waiting.js";
 import { SelectField } from "../premium/Layout.js";
 import { themeName } from "./askLabels.js";
 
@@ -115,8 +116,8 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
       footer={
         <>
           <p className="px-note" role="status">{saving === "failed" ? "The export didn’t work. Please try again." : ready && ready.n > EXPORT ? `Exports hold up to ${EXPORT} records. Narrow the list to choose which.` : ""}</p>
-          <button type="button" className="px-button" disabled={!ready?.n || saving === "busy"} onClick={() => void save100()}>
-            <Download size={17} aria-hidden="true" />{saving === "busy" ? "Preparing…" : ready && ready.n > EXPORT ? `Export first ${EXPORT}` : ready?.n ? `Export ${count(ready.n)}` : "Export"}
+          <button type="button" className="px-button" disabled={!ready?.n || saving === "busy"} aria-busy={saving === "busy"} onClick={() => void save100()}>
+            {saving !== "busy" && <Download size={17} aria-hidden="true" />}{saving === "busy" ? "Preparing…" : ready && ready.n > EXPORT ? `Export first ${EXPORT}` : ready?.n ? `Export ${count(ready.n)}` : "Export"}
           </button>
           <button type="button" className="px-button px-button--primary" onClick={onClose}>Close</button>
         </>
@@ -131,9 +132,10 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
         <SelectField label="Order" value={pick.sort ?? "date"} onChange={(sort) => narrow({ sort: sort as Behind["sort"] })}><option value="date">Newest first</option><option value="amount">Largest first</option></SelectField>
       </div>
       <p className="ask-window__count" role="status">
-        {ready ? <><strong>{count(ready.n)}</strong>{narrowed ? ` of ${answer.n.toLocaleString("en-GB")}` : ""}</> : found === "failed" ? "" : "Loading records…"}
+        {ready ? <><strong>{count(ready.n)}</strong>{narrowed ? ` of ${answer.n.toLocaleString("en-GB")}` : ""}</> : ""}
         {narrowed && <button type="button" className="px-link" onClick={() => { type(""); turn(1); setPick({ sort: pick.sort }); }}>Clear filters</button>}
       </p>
+      {!found && <Waiting rows={9}>Loading the records…</Waiting>}
       {found === "failed" && <p className="px-empty">Couldn’t load these records. <button type="button" className="px-link" onClick={() => again((n) => n + 1)}>Try again</button></p>}
       {ready && !ready.n && <p className="px-empty">No records match those filters.</p>}
       {ready && ready.n > 0 && (

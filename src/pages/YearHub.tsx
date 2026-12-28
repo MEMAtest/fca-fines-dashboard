@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -147,7 +148,7 @@ export function YearHub() {
         </header>
 
         {loading ? (
-          <p className="status">Loading year...</p>
+          <Waiting rows={6}>Loading year…</Waiting>
         ) : error ? (
           <p className="status">{error}</p>
         ) : (

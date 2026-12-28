@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -107,7 +108,7 @@ export function SectorHub() {
         </header>
 
         {loading ? (
-          <p className="status">Loading sector...</p>
+          <Waiting rows={6}>Loading sector…</Waiting>
         ) : error ? (
           <p className="status">{error}</p>
         ) : !sector ? (

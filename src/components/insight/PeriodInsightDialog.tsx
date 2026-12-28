@@ -1,3 +1,4 @@
+import { Waiting } from "../Waiting.js";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -88,7 +89,7 @@ export function PeriodInsightDialog({ onClose, ...initial }: PeriodInsightDialog
         </div>
 
         {current.error && <p className="period__state" role="status">These figures are not available right now. The search link below still works.</p>}
-        {!current.error && !data && <p className="period__state" role="status">Loading {period}…</p>}
+        {!current.error && !data && <Waiting shape="panel">Loading {period}…</Waiting>}
 
         {data && (
           <dl className="period__stats">

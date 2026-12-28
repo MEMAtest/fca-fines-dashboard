@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchSectors } from "../api.js";
@@ -68,7 +69,7 @@ export function Sectors() {
         </header>
 
         {loading ? (
-          <p className="status">Loading sectors...</p>
+          <Waiting rows={6}>Loading sectors…</Waiting>
         ) : error ? (
           <p className="status">{error}</p>
         ) : (

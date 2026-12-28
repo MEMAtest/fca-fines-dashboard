@@ -12,7 +12,8 @@ import { ArrowUpRight, CalendarDays, Gavel, MessageCircleQuestion, Search, Users
 import { askPath, examples, parseAsk, yearsLabel, regions, type Answer } from "../data/ask.js";
 import { getCountryByIso2 } from "../data/countries.js";
 import { PUBLIC_REGULATOR_CODES } from "../data/regulatorCoverage.js";
-import { fetchJSON } from "../api.js";
+import { fetchJSON, readJSON } from "../api.js";
+import { Bones, Waiting } from "./Waiting.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { PageHead, SelectField } from "./premium/Layout.js";
 import "../styles/ask.css";
@@ -25,6 +26,17 @@ const REPLIES: Record<Reply, string> = {
   "ask-lessons": "What could compliance teams learn?",
   "ask-without-largest": "What if the largest amount is left out?",
 };
+/** The shape of an answer, shown while the question is being read. */
+function Preparing({ children }: { children: string }) {
+  return (
+    <div className="ask-split" aria-busy="true">
+      <section className="px-panel"><Waiting rows={10}>{children}</Waiting></section>
+      <section className="px-panel ask-explore" aria-hidden="true"><Bones rows={12} /></section>
+    </div>
+  );
+}
+/** No question should take this long. Stop waiting and offer another try. */
+const GIVE_UP_MS = 25_000;
 export function AskRegActions() {
   const [params, set] = useSearchParams();
   const q = params.get("q") || "";
@@ -127,7 +139,7 @@ export function AskRegActions() {
   function warmUp() {
     if (warmed.current || q) return;
     warmed.current = true;
-    void fetchJSON("/api/site/unified/search?askWarm=1").catch(() => undefined);
+    void readJSON("/api/site/unified/search?askWarm=1").catch(() => undefined);
   }
   async function submit(text: string, replace = false) {
     const asked = text.trim();
@@ -139,9 +151,12 @@ export function AskRegActions() {
     setReading(true);
     say("");
     offer([]);
+    const controller = new AbortController();
+    const giveUp = setTimeout(() => controller.abort(), GIVE_UP_MS);
     try {
       const read = await fetchJSON<Understanding>(
         "/api/site/unified/search?" + new URLSearchParams({ ask: asked, askRead: context }).toString(),
+        { signal: controller.signal },
       );
       if (turn !== turnNumber.current) return;
       if (read.focus) show(read.focus);
@@ -159,6 +174,7 @@ export function AskRegActions() {
         say("I couldn’t check that question just now. Please try again.");
       }
     } finally {
+      clearTimeout(giveUp);
       if (turn === turnNumber.current) setReading(false);
     }
   }
@@ -185,6 +201,7 @@ export function AskRegActions() {
     if (!q || asTyped || (scope === "verified" && !profile)) return;
     const controller = new AbortController();
     save(undefined);
+    const giveUp = setTimeout(() => { controller.abort(); save({ key }); }, GIVE_UP_MS);
     fetchJSON<Answer>("/api/site/unified/search?" + key, {
       signal: controller.signal,
     })
@@ -193,8 +210,9 @@ export function AskRegActions() {
       })
       .catch(() => {
         if (!controller.signal.aborted) save({ key });
-      });
-    return () => controller.abort();
+      })
+      .finally(() => clearTimeout(giveUp));
+    return () => { clearTimeout(giveUp); controller.abort(); };
   }, [key, q, asTyped, retry]);
   const a = response?.key === key ? response.answer : undefined;
   function refine(field: string, value: string) {
@@ -238,6 +256,7 @@ export function AskRegActions() {
   }, [a, want]);
   const noun = (kind === "fines" ? "fine or penalty" : "enforcement") + (a?.n === 1 ? " record" : " records");
   const answered = !!q && !asTyped;
+  const checking = answered && !unavailable && response?.key !== key;
   const next = a ? followUps(a, p, { year, group: !!profile, want }) : [];
   return (
     <div className="ask px-page">
@@ -310,7 +329,7 @@ export function AskRegActions() {
           )}
         </div>
       )}
-      {reading && !message && asTyped && <p role="status">Reading your question…</p>}
+      {reading && !message && asTyped && <Preparing>Reading your question…</Preparing>}
       {q && (
         <div className="ask-conversation">
           <button type="button" className="px-button px-button--small" onClick={reset}>New question</button>
@@ -363,21 +382,21 @@ export function AskRegActions() {
         </section>
       )}
       {answered && (
-        <div className={"ask-split" + (a?.n ? "" : " is-single")}>
+        <div className={"ask-split" + (a?.n || checking ? "" : " is-single") + (reading ? " is-reading" : "")} aria-busy={reading || checking}>
           <section className="px-panel ask-answer" aria-labelledby="ask-question">
             <h2 id="ask-question" className="ask-question">{question.charAt(0).toUpperCase() + question.slice(1)}</h2>
             <p className="ask-labels">{labels.join(" · ")}</p>
             {notes.q === q && notes.notes.map((text) => <p key={text} className="px-note">{text}</p>)}
-            {!a ? (
+            {checking ? (
+              <Waiting rows={9}>Checking the records…</Waiting>
+            ) : !a ? (
               <p role="status">
                 {unavailable ? (
                   "No documented group for this firm. Choose This name only or All related names."
-                ) : response?.key === key ? (
+                ) : (
                   <button type="button" className="px-button" onClick={() => again((x) => x + 1)}>
                     Couldn’t load records. Try again
                   </button>
-                ) : (
-                  "Checking the records…"
                 )}
               </p>
             ) : (
@@ -456,6 +475,7 @@ export function AskRegActions() {
               </>
             )}
           </section>
+          {checking && <section className="px-panel ask-explore" aria-hidden="true"><Bones rows={12} /></section>}
           {a?.n === 1 && a.records[0] && (
             <section className="px-panel ask-explore" id="ask-records" tabIndex={-1} aria-label="The matching record">
               <RecordDetail record={a.records[0]} />
