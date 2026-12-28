@@ -146,7 +146,11 @@ export function readCmvmUnnamedDecisions(html: string) {
 
 async function fetchCmvmRegister() {
   const { default: puppeteer } = await import("puppeteer");
-  const browser = await puppeteer.launch({ headless: true });
+  const browser = await puppeteer.launch({
+    headless: true,
+    // GitHub's machines refuse Chrome's sandbox; the other browser scrapers start it the same way.
+    args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+  });
   try {
     const page = await browser.newPage();
     const response = await page.goto(CMVM_DECISIONS_URL, { waitUntil: "domcontentloaded", timeout: 45_000 });
