@@ -499,7 +499,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     region: "Europe",
     strategicBucket: "core",
     sourceType: "regulator",
-    scrapeMode: "search_register",
+    scrapeMode: "detail_pages",
     priorityTier: 2,
     stage: "live",
     blogEnabled: true,
@@ -519,19 +519,14 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     dashboardEnabled: true,
     officialSources: [
       {
-        label: "AFM enforcement decisions",
-        url: "https://www.afm.nl/en/sector/registers/enforcementdecisions",
+        label: "AFM news and enforcement measures",
+        url: "https://www.afm.nl/en/sector/actueel",
         description:
-          "Official AFM register of enforcement decisions and publications.",
-      },
-      {
-        label: "AFM sanctions register",
-        url: "https://www.afm.nl/en/sector/registers/sancties",
-        description: "Public sanctions register published by the AFM.",
+          "Official AFM announcements of fines and other measures, usually with the decision attached.",
       },
       {
         label: "AFM annual report",
-        url: "https://www.afm.nl/en/over-afm/jaarverslag",
+        url: "https://www.afm.nl/en/over-de-afm/verslaglegging/jaarverslag",
         description:
           "Supervisory priorities and annual reporting from the AFM.",
       },
@@ -609,17 +604,17 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     officialSources: [
       {
         label: "ESMA sanctions and enforcement",
-        url: "https://www.esma.europa.eu/esmas-activities/supervision-and-convergence/sanctions-and-enforcement",
+        url: "https://www.esma.europa.eu/esmas-activities/supervision/sanctions-and-enforcement",
         description: "Official ESMA sanctions and enforcement page.",
       },
       {
-        label: "ESMA sanctions workbook",
-        url: "https://www.esma.europa.eu/sites/default/files/library/sanctions_measures.xlsx",
-        description: "Published ESMA sanctions and measures data workbook.",
+        label: "ESMA sanctions register",
+        url: "https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_sanctions",
+        description: "Searchable register of sanctions published by ESMA.",
       },
       {
-        label: "ESMA annual reports",
-        url: "https://www.esma.europa.eu/publications-and-data/annual-reports",
+        label: "ESMA annual report 2025",
+        url: "https://www.esma.europa.eu/sites/default/files/2026-06/ESMA22-50751485-1657_2025_Annual_Report.pdf",
         description:
           "Authority-wide reporting and supervisory context from ESMA.",
       },

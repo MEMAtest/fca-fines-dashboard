@@ -207,13 +207,13 @@ This page will be updated throughout February 2026 as new enforcement actions ar
     content: `
 ## FCA Fines for Individuals: The Complete Guide to Personal Accountability
 
-**Since 2013, the FCA has fined hundreds of individuals, issued over 120 prohibition orders banning people from financial services, and pursued criminal prosecutions.** In January 2026, 100% of enforcement actions targeted individuals. This analysis examines the full scope of FCA enforcement against individuals, drawing on data from 2013 to 2026.
+**Since 2013, the FCA has fined more than 100 individuals, banned people from financial services through prohibition orders, and pursued criminal prosecutions.** All five fines it published in January 2026 were against individuals. This analysis examines the full scope of FCA enforcement against individuals, drawing on data from 2013 to 2026.
 
 ## The Scale of Individual Enforcement
 
-Since 2013, the FCA has issued hundreds of enforcement actions against individuals, ranging from financial penalties of a few thousand pounds to multi-million pound fines. While individual fines are typically smaller than institutional penalties by absolute value, their impact on personal careers and finances is profound. A prohibition order effectively ends an individual's career in financial services, and criminal prosecutions can result in imprisonment.
+Since 2013, the FCA has taken many enforcement actions against individuals, with financial penalties ranging from a few hundred pounds to £76 million. While individual fines are typically smaller than institutional penalties by absolute value, their impact on personal careers and finances is profound. A prohibition order effectively ends an individual's career in financial services, and criminal prosecutions can result in imprisonment.
 
-The trend is clear: individual enforcement is accelerating. In January 2026, every single enforcement action targeted an individual rather than a firm — a pattern that signals the FCA's growing emphasis on personal responsibility as a regulatory tool.
+January 2026 was not typical of the whole year. Every fine that month was against a person, but firms were fined again from March 2026, including John Wood Group PLC.
 
 ## Types of FCA Action Against Individuals
 
@@ -224,8 +224,8 @@ The FCA can impose unlimited financial penalties on individuals who breach regul
 Notable individual fines include:
 
 - **Darren Anthony Reynolds** — £2,037,892 (January 2026) for acting as a corrupt and dishonest financial adviser
-- **Ian Hannam** — £450,000 (2014) for market abuse while serving as JP Morgan's Global Chairman of Equity Capital Markets
-- **Paul Flowers** — £75,842 (2017) for acting without integrity as Chairman of Co-operative Bank
+- **Ian Hannam** — £450,000 (2014) for market abuse while Global Co-Head of UK Capital Markets at J.P. Morgan
+- **Stewart Owen Ford**: £76,000,000 (2019), the largest FCA fine on an individual, over Keydata
 
 The largest individual fines typically involve senior executives whose conduct caused significant harm to market integrity or consumer outcomes. However, the FCA also pursues smaller penalties against junior staff who engage in misconduct, demonstrating that personal accountability applies at all levels.
 
@@ -240,11 +240,11 @@ Prohibition orders are used in cases involving:
 - Serious incompetence
 - Criminal convictions relevant to financial services
 
-The FCA publishes details of all prohibition orders, creating a permanent public record that follows the individual throughout their career. Even when prohibition orders are time-limited, the reputational damage is enduring.
+The FCA publishes details of all prohibition orders, creating a permanent public record that follows the individual throughout their career. A prohibition order has no automatic end date, although the person can apply to have it varied or revoked.
 
 ### Criminal Prosecutions
 
-The FCA has criminal prosecution powers for offences including insider dealing, market manipulation, and misleading statements. Criminal cases are prosecuted in the Crown Court and can result in imprisonment. The FCA's criminal enforcement has expanded significantly since 2013, with dedicated criminal investigation teams pursuing cases that meet the evidential threshold for prosecution.
+The FCA has criminal prosecution powers for offences including insider dealing, market manipulation, and misleading statements. Serious cases are heard in the Crown Court and can result in imprisonment.
 
 Key criminal enforcement areas include:
 
@@ -252,13 +252,13 @@ Key criminal enforcement areas include:
 - **Market manipulation** (Financial Services Act 2012)
 - **Misleading statements** — covering false or misleading impressions created to induce investment activity
 
-### Voluntary Requirements and Agreements
+### Voluntary Requirements
 
-In some cases, the FCA agrees voluntary requirements with individuals as an alternative to formal enforcement. These may include restrictions on activities, requirements to undertake additional training, or agreements to withdraw from specific roles. While less severe than prohibition orders, voluntary requirements still carry significant implications for the individual's career.
+A voluntary requirement (VREQ) is something a firm agrees to with the FCA, such as stopping a regulated activity. It applies to the firm rather than to an individual, although it can affect the people who run the business. Where a firm will not agree, the FCA can impose a requirement on its own initiative.
 
 ## The Senior Managers & Certification Regime (SM&CR)
 
-The SM&CR, fully implemented across all FCA-regulated firms since December 2019, has fundamentally changed the landscape of individual accountability. The regime imposes three key obligations:
+The SM&CR, extended to all FCA solo-regulated firms in December 2019, has fundamentally changed the landscape of individual accountability. The regime imposes three key obligations:
 
 **The Duty of Responsibility** requires senior managers to take reasonable steps to prevent regulatory breaches in their areas of responsibility.
 
@@ -270,11 +270,11 @@ The SM&CR, fully implemented across all FCA-regulated firms since December 2019,
 
 Analysis of FCA enforcement data reveals several clear trends in individual accountability:
 
-**Increasing use of prohibition orders.** The FCA has become more willing to use prohibition orders alongside or instead of financial penalties, reflecting the view that removing unsuitable individuals from the industry is more effective than financial deterrence alone.
+**Individuals often outnumber firms.** In 2025 the FCA fined 14 individuals and 9 firms. In 2024 it fined 14 individuals and 13 firms.
 
-**Market abuse dominance.** Market abuse (insider dealing and market manipulation) consistently accounts for the largest category of individual enforcement actions, representing approximately 35-40% of all individual cases.
+**Bans often accompany fines.** Many of the FCA's recent fines on individuals, including several in 2026, came with a prohibition order.
 
-**Growing focus on senior managers.** Post-SM&CR, the FCA has increasingly targeted individuals in senior management functions rather than junior staff, reflecting the regime's emphasis on accountability at the top.
+**Market abuse is a recurring theme.** The January 2026 fines included insider dealing cases and two Carillion market disclosure cases.
 
 ## Practical Guidance for Individuals
 
@@ -304,9 +304,7 @@ Analysis of FCA enforcement data reveals several clear trends in individual acco
 
 ## The Future of Individual Accountability
 
-The FCA's direction of travel is unambiguous: individual accountability will continue to intensify. The regulator views personal consequences as a more effective deterrent than institutional penalties, which are ultimately borne by shareholders rather than the individuals responsible for misconduct.
-
-Expected developments include expanded use of the SM&CR framework for enforcement, increased criminal prosecution activity (particularly for market abuse), greater scrutiny of individuals in appointed representative and principal firm relationships, and potential expansion of accountability frameworks to cover new areas such as Environmental, Social and Governance (ESG) claims.
+The FCA continues to act against individuals, but the rules around accountability are being simplified. In October 2026 it consulted (CP26/37, closing 22 January 2027) on removing the Certification Regime and reducing the number of senior manager roles that need approval. These are proposals, not final rules.
 
 For anyone working in UK financial services, understanding the FCA's approach to individual enforcement is not optional — it is essential to protecting both your career and your clients.
     `,

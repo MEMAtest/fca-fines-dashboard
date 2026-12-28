@@ -472,6 +472,24 @@
       "quote": "Imponer a Twitter International Unlimited Company ... multa por importe de 5.000.000 de euros (cinco millones de euros).",
       "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
       "stableFirm": "twitterinternationalunlimitedcompany"
+    },
+    {
+      "table": "uk_enforcement_actions",
+      "id": "FCA-2022-11-18-fca-issues-final-notice-to-former-ceo-6e9abe26",
+      "expectedAmount": 76400,
+      "newAmount": null,
+      "currency": "GBP",
+      "evidenceUrl": "https://www.fca.org.uk/publication/final-notices/mohammad-ataur-rahman-prodhan-2022.pdf",
+      "quote": "1.2 Were it not for the exceptional circumstances in this matter, the Authority would have sought to impose a financial penalty of £76,400 on Mr Prodhan. (Public censure; no fine.)"
+    },
+    {
+      "table": "eu_fines",
+      "id": "09800b83-cf4f-4f05-83c4-8872b2f8af44",
+      "expectedAmount": null,
+      "newAmount": 475000000,
+      "currency": "ZAR",
+      "evidenceUrl": "https://www.fsca.co.za/_api/cr3ad_enforcementactions(f3130e11-3f3a-f111-88b4-000d3a64ff8b)/cr3ad_document/$value",
+      "quote": "57.1 An administrative penalty of R 475 million (Four Hundred and Seventy Five Million Rand)"
     }
   ],
   "nameCorrections": [
@@ -4332,6 +4350,30 @@
         "firm": "baywaaktiengesellschaft",
         "amount": 2500
       }
+    },
+    {
+      "sourceRowId": "b8e63327-8e64-44ae-9937-6bb7e518601c",
+      "regulator": "FCA",
+      "replacementSourceRowId": "d2cb8397-9643-4cac-8a0e-777194847095",
+      "reason": "The FCA withdrew the 20 March 2015 notice (£93,800) and replaced it with the Further Final Notice to Mr Pope of 16 March 2020, paragraph 1.5."
+    },
+    {
+      "sourceRowId": "9df76312-a841-45ae-ade2-8325e4757b1c",
+      "regulator": "FCA",
+      "replacementSourceRowId": "89341dce-7895-4013-8ffc-1c18fd0f05c2",
+      "reason": "The FCA withdrew the 13 August 2015 notice (£165,900) and replaced it with the Further Final Notice to Mr Shaw of 16 March 2020, paragraph 1.5."
+    },
+    {
+      "sourceRowId": "4291c0c9-beb5-4ea5-924e-c05bb755d902",
+      "regulator": "FSCA",
+      "replacementSourceRowId": "51c4d305-fdf4-41e4-bed0-1fcb2cbd9218",
+      "reason": "The Financial Services Tribunal set this 29 October 2020 penalty (R161,568,068) aside on 13 December 2021; the FSCA imposed R20 million in its place on 5 December 2022 (that order, paragraphs 6 and 7)."
+    },
+    {
+      "sourceRowId": "5c215172-3d2a-4f02-829d-60ac02359901",
+      "regulator": "FSCA",
+      "replacementSourceRowId": null,
+      "reason": "The Financial Services Tribunal set this penalty (R115,867,122) aside on 13 December 2021, finding no contravention of section 78(1) or (2) of the Financial Markets Act by Ocsan."
     }
   ],
   "quarantines": [],

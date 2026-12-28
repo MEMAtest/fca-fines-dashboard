@@ -1,3 +1,4 @@
+import { emailSender } from "../../server/services/emailSender.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSqlClient } from "../../server/db.js";
 import { randomUUID } from "crypto";
@@ -15,7 +16,7 @@ const ses = new SESClient({
 });
 
 const FROM_EMAIL =
-  process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com";
+  emailSender();
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL?.trim() ||
   "https://regactions.com";

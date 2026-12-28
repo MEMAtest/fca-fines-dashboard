@@ -1,3 +1,4 @@
+import { emailSender } from "../../server/services/emailSender.js";
 import { createHash, randomUUID } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
@@ -16,7 +17,7 @@ const ses = new SESClient({
   },
 });
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.trim() || "https://regactions.com";
-const FROM_EMAIL = process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com";
+const FROM_EMAIL = emailSender();
 
 function stableScope(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;

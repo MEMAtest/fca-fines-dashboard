@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  parseCurrency,
   parseFcaFineTable,
 } from "../scrapeFcaFines.js";
 
@@ -31,6 +32,15 @@ describe("FCA annual fines scraper", () => {
     ]);
     expect(records.map((record) => record.amount)).toEqual([489000, 121200]);
     expect(records.every((record) => record.finalNoticeUrl.includes("2026.pdf"))).toBe(true);
+  });
+
+  it("reads the fine when the cell also names another sum", () => {
+    expect(parseCurrency("£900,000 (and \u00a0disgorgement of €362,950)")).toBe(900_000);
+    expect(parseCurrency("£264,772,619.95")).toBe(264_772_619.95);
+    expect(parseCurrency("£1.5 million")).toBe(1_500_000);
+    expect(parseCurrency("£1.1bn")).toBe(1_100_000_000);
+    expect(parseCurrency("£17,900")).toBe(17_900);
+    expect(parseCurrency("No fine")).toBe(0);
   });
 
   it("applies the date cutoff without dropping later rows", () => {

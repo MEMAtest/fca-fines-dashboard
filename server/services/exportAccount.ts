@@ -4,6 +4,7 @@
  * server-only secret as siteToken.ts, so no new secret is needed. Everything
  * here fails closed when that secret is missing.
  */
+import { emailSender } from "./emailSender.js";
 import { createHmac, hkdfSync, randomInt, timingSafeEqual } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { SendEmailCommand, SESClient } from "@aws-sdk/client-ses";
@@ -140,7 +141,7 @@ export async function sendCodeEmail(email: string, code: string): Promise<void> 
   });
   const built = exportCodeEmail({ code, minutes: CODE_TTL_MINUTES, recipient: email });
   await ses.send(new SendEmailCommand({
-    Source: process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com",
+    Source: emailSender(),
     Destination: { ToAddresses: [email] },
     Message: {
       Subject: { Data: built.subject, Charset: "UTF-8" },

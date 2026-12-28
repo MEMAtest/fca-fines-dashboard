@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { planSharedAmountRules, type RuleRow } from "../../corrections/sharedAmountRules.js";
-import { adoptOscRows } from "../lib/oscStored.js";
+import { adoptOscRows, dateOscRows, OSC_NO_DATE } from "../lib/oscStored.js";
 import { occShare, oscShares, withNote } from "../lib/sharedAmounts.js";
 import { describeFineAmount } from "../../../src/utils/fineAmountLabel.js";
 import type { FineRecord } from "../../../src/types.js";
@@ -67,6 +67,19 @@ describe("adoptOscRows", () => {
     const record = { contentHash: "new", firmIndividual: "A Co.", rawPayload: JSON.stringify({ proceedingUrl: "p" }) } as Parameters<typeof adoptOscRows>[0][number];
     expect(adoptOscRows([record], [{ contentHash: "h1", firm: "A Co", proceeding: "p", updatedAt: "1" }, { contentHash: "h2", firm: "A Co", proceeding: "p", updatedAt: "2" }])).toBe(1);
     expect(record.contentHash).toBe("h2");
+  });
+});
+
+describe("dateOscRows", () => {
+  const record = (firm: string) => ({
+    contentHash: "undated", firmIndividual: firm, dateIssued: OSC_NO_DATE, yearIssued: 1900, monthIssued: 1, rawPayload: JSON.stringify({ proceedingUrl: "p" }),
+  }) as Parameters<typeof dateOscRows>[0][number];
+  const stored = (contentHash: string, updatedAt: string, dateIssued: string) => ({ contentHash, firm: "A Co", proceeding: "p", updatedAt, dateIssued });
+  it("keeps the order date already stored when a tribunal page does not load, and never writes 1900", () => {
+    const records = [record("A Co."), record("Never Seen Ltd")];
+    expect(dateOscRows(records, [stored("order", "1", "2013-03-27"), stored("notice", "2", "2011-03-29"), stored("bad", "3", OSC_NO_DATE)])).toEqual({ dated: 1, dropped: 1 });
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ contentHash: "order", dateIssued: "2013-03-27", yearIssued: 2013, monthIssued: 3 });
   });
 });
 

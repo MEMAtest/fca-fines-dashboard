@@ -155,9 +155,12 @@ function yearCharts(year: number): BarChart[] {
   const at = years.indexOf(year);
   const rank = [...amounts].sort((a, b) => b - a).indexOf(amounts[at]) + 1;
   const themes = data.breachData.filter((row) => row.category !== "Not classified").slice(0, 6);
+  const untagged = data.breachData.find((row) => row.category === "Not classified");
+  const rest = untagged && untagged.count > 0
+    ? ` A further ${formatValue(untagged.amount, "pounds")} across ${plural(untagged.count, "fine")} has no theme in our record and is not shown.` : "";
   return [
     chart("What the fines were for, by value", themes.map((row) => [subject(row.category), row.amount]), "pounds",
-      themes[0] ? `${subject(themes[0].category)} made up the largest share, at ${formatValue(themes[0].amount, "pounds")} across ${plural(themes[0].count, "fine")}.` : ""),
+      themes[0] ? `${subject(themes[0].category)} made up the largest ${rest ? "tagged " : ""}share, at ${formatValue(themes[0].amount, "pounds")} across ${plural(themes[0].count, "fine")}.${rest}` : ""),
     chart("Total FCA fines, year by year", years.map((value, index) => [String(value), amounts[index]]), "pounds",
       `${year} ranks ${rank} of ${years.length} full years by value. The FCA fined ${formatValue(data.totalAmount, "pounds")} across ${plural(data.totalFines, "fine")}.`, undefined, String(year)),
   ].filter((item) => item.bars.length);
@@ -327,7 +330,6 @@ const yearlySections = (article: YearlyArticleMeta): TextSection[] => [
 
 /** Known faults in a regulator's record that a reader needs beside its counts. Remove a note once the record is fixed. */
 const COUNT_NOTES: Record<string, string> = {
-  "occ-fines-enforcement-guide": "Our OCC record holds many orders twice. The true number of actions is lower than the count shown here.",
 };
 
 export function buildArticleModel(article: AnyArticle) {
@@ -343,10 +345,12 @@ export function buildArticleModel(article: AnyArticle) {
   const cases = casesFor(article, template);
   const brief = briefFor(slug);
   const revised = article.revisionManifest?.sources ?? [];
-  const sources: PageLink[] = countryStudyFor(slug)?.sources ?? (study
+  const ownSources: PageLink[] = countryStudyFor(slug)?.sources ?? (study
     ? [{ label: `${study.regulator} Final Notice: ${study.firm}`, note: "The full decision", href: study.noticeUrl }, { label: `${study.regulator} press release`, note: "The announcement", href: study.pressUrl }]
     : article.structuredArticle ? article.structuredArticle.sourceLinks.map((link) => ({ label: link.label, note: link.description, href: link.url }))
       : revised.map((source) => ({ label: source.title || `${source.regulator} official notice`, note: `${source.regulator} official material`, href: source.url })));
+  const seen = new Set<string>();
+  const sources = [...ownSources, ...(brief?.sources ?? [])].filter((source) => !seen.has(source.href) && seen.add(source.href));
   const faqs = article.structuredArticle
     ? article.structuredArticle.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, question: faq.question, answer: faq.answer }))
     : (yearly ? getFaqsForYearlyArticle(article.year) : getFaqsForArticle(slug)).map((faq) => ({ id: faq.slug, question: faq.question, answer: faq.answer }));
