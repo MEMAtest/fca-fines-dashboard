@@ -6,7 +6,7 @@ import { ASK_REGULATORS as regulators } from "./askRegulators.js";
 /** What a word or phrase in a question refers to. */
 export type Meaning =
   | { kind: "code" | "country" | "topic" | "control" | "sector"; value: string }
-  | { kind: "outside"; value: string; what: "regulator" | "country" }
+  | { kind: "outside"; value: string; what: "regulator" | "country"; iso2?: string }
   | { kind: "generic" | "filler" };
 
 const list = (text: string) => text.trim().split(/\s*\n\s*|\s*,\s*/).filter(Boolean);
@@ -59,7 +59,7 @@ const TOPICS: Record<string, string> = {
 const CONTROLS: Record<string, string> = {
   CDD_KYC: "cdd, know your customer, customer checks, onboarding checks, due diligence", AML_EDD: "edd, enhanced due diligence", BENEFICIAL_OWNERSHIP_VERIFICATION: "beneficial ownership, beneficial owners, ubo", SOURCE_OF_FUNDS_WEALTH: "sow, sof, source of funds, source of wealth",
   TRANSACTION_MONITORING: "tm, transaction monitoring, monitoring transactions, monitor transactions", SAR_STR_REPORTING: "suspicious activity reporting, suspicious activity reports, suspicious transactions, sar, sars, suspicious transaction reports", SANCTIONS_SCREENING: "screening",
-  CLIENT_MONEY_ASSETS: "customers money, customer money, clients money, client assets, cass, client funds, safeguarding", AML_CASH_CONTROLS: "cash deposits", COMPLAINTS_HANDLING: "complaints handling, complaint handling, handling complaints", SUITABILITY_ADVICE: "unsuitable advice, suitability, bad advice, poor advice",
+  CLIENT_MONEY_ASSETS: "customers money, customer money, clients money, client assets, cass, client funds, safeguarding, safeguard, safeguards, safeguarded, protect client money, protect customer money", AML_CASH_CONTROLS: "cash deposits", COMPLAINTS_HANDLING: "complaints handling, complaint handling, handling complaints", SUITABILITY_ADVICE: "unsuitable advice, suitability, bad advice, poor advice",
   REGULATORY_TRANSACTION_REPORTING: "transaction reporting, mifid reporting, transaction reports", CYBER_OPERATIONAL_RESILIENCE: "cyber, cyber security, cybersecurity, cyber attack, cyber attacks, operational resilience, it outage, it failures, outages, outage",
 };
 const SECTORS: Record<string, string> = {
@@ -74,7 +74,7 @@ const GENERIC = `bank group company firm trust capital holdings holding finance 
  city state federal london york street house east west north south`;
 
 /** Ordinary words in questions about fines. None of these is ever read as a company on its own. */
-const FILLER = `a an the this that these those it its they them their theirs he she his her him i me my mine we us our you your who whom whose which what whats when whens where wheres why whys how hows is isnt are arent was wasnt were werent be been being am
+const FILLER = `requirement requirements require requires required obligation obligations duty duties must comply complying applies apply applicable needed a an the this that these those it its they them their theirs he she his her him i me my mine we us our you your who whom whose which what whats when whens where wheres why whys how hows is isnt are arent was wasnt were werent be been being am
  do does did didnt doesnt dont done have has had havent hasnt hadnt having can could cant couldnt will would wouldnt wont shall should shouldnt may might must to of in on at by for from with within into onto over under up down out off about against across among between through during per via as than then
  and or but nor so if because while both either neither not no yes yeah yep nope any all every each some few several many much more most less least lot lots loads other others another same such only just even still also too very really quite rather pretty almost nearly around approximately roughly
  ever never always often usually sometimes times time once twice already yet now today currently current recently recent lately latest last next previous prior past ago since before after until till so far date dates
@@ -125,14 +125,14 @@ function build() {
   group(SECTORS, "sector");
   const covered = new Set(regulators.map((regulator) => regulator.countryCode));
   for (const country of COUNTRIES)
-    add(country.name, covered.has(country.iso2) ? { kind: "country", value: country.iso2 } : { kind: "outside", value: country.name, what: "country" });
+    add(country.name, covered.has(country.iso2) ? { kind: "country", value: country.iso2 } : { kind: "outside", value: country.name, what: "country", iso2: country.iso2 });
   for (const regulator of regulators) add(regulator.country, { kind: "country", value: regulator.countryCode });
   group(COUNTRY_WORDS, "country");
   group(REGIONS, "country");
   // "The Polish regulator": people from places whose regulators we do not cover.
   for (const [iso2, phrases] of Object.entries(DEMONYMS)) {
     const country = COUNTRIES.find((item) => item.iso2 === iso2);
-    if (country && !covered.has(iso2)) list(phrases).forEach((phrase) => add(phrase, { kind: "outside", value: country.name, what: "country" }));
+    if (country && !covered.has(iso2)) list(phrases).forEach((phrase) => add(phrase, { kind: "outside", value: country.name, what: "country", iso2: country.iso2 }));
   }
   list(OUTSIDE).forEach((phrase) => add(phrase, { kind: "outside", value: phrase.length <= 5 ? phrase.toUpperCase() : phrase, what: "regulator" }));
   for (const regulator of regulators) for (const phrase of [regulator.fullName, regulator.name, regulator.code]) add(phrase, { kind: "code", value: regulator.code });

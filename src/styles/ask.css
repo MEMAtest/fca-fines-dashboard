@@ -168,3 +168,16 @@
   .ask-years__track { height: 200px; }
   .ask-strip .px-button { flex: 1 1 auto; }
 }
+
+/* Country facts and rules beside the enforcement. */
+.ask-context { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin-top: 20px; align-items: start; }
+.ask-rules h2, .ask-places h2 { display: flex; align-items: center; gap: 8px; }
+.ask-rules h3, .ask-places h3 { margin: 14px 0 6px; }
+.ask-rules ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 14px; }
+.ask-rules li { border-left: 3px solid var(--px-line, #d9e0ea); padding-left: 12px; display: grid; gap: 4px; justify-items: start; }
+.ask-rules li p { margin: 0; }
+.ask-rules li small { color: var(--px-muted, #55617a); }
+.ask-places dl { margin: 8px 0 12px; display: grid; gap: 10px; }
+.ask-places dt { font-size: .85rem; color: var(--px-muted, #55617a); }
+.ask-places dd { margin: 2px 0 0; font-weight: 600; }
+.ask-answer .ask-rules { margin: 4px 0 20px; }

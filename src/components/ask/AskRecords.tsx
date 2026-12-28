@@ -70,7 +70,7 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
     query.set("askRecords", "1");
     query.set("askLimit", String(limit));
     query.set("askPage", String(onPage));
-    for (const [key, value] of [["askRegulator", pick.regulator], ["askOnYear", pick.year], ["askTheme", pick.theme], ["askName", pick.name], ["askFind", pick.find], ["askSort", pick.sort ?? "date"]] as const) if (value) query.set(key, value);
+    for (const [key, value] of [["askRegulator", pick.regulator], ["askOnYear", pick.year], ["askTheme", pick.theme], ["askSector", pick.sector], ["askName", pick.name], ["askFind", pick.find], ["askSort", pick.sort ?? "date"]] as const) if (value) query.set(key, value);
     return "/api/site/unified/search?" + query.toString();
   };
   const current = address(PAGE, page);
@@ -86,7 +86,7 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
   }, [current, retry]);
   const ready = found && found !== "failed" ? found : undefined;
   const record = ready?.records[chosen];
-  const narrowed = pick.regulator || pick.year || pick.theme || pick.name || pick.find;
+  const narrowed = pick.regulator || pick.year || pick.theme || pick.sector || pick.name || pick.find;
   async function save100() {
     const grant = await requireExportAccess({ what: "ask records", format: "csv", rows: Math.min(ready?.n ?? 0, EXPORT) });
     if (!grant) return;

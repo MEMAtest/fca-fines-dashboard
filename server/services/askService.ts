@@ -1,11 +1,14 @@
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { examples, parseAsk, type Answer } from "../../src/data/ask.js";
 import type { NameIndex } from "../../src/data/askNames.js";
+import { describe } from "../../src/data/askDialogue.js";
 import { isKind } from "../../src/data/askOutcomes.js";
 import { understand, type Understanding } from "../../src/data/askUnderstanding.js";
 import { askQuery, everyAction, outcomeElsewhere, widerQuestion } from "./ask.js";
 import { answerKey, keptAnswer } from "./askAnswerCache.js";
+import { contextFor } from "./askContext.js";
 import { askNameIndex } from "./askNameIndex.js";
+import { UNKNOWN_SECTOR } from "../../src/data/sectorGroups.js";
 import { fineWordingReady } from "./fineWordingIndex.js";
 
 /** Runs one read-only database question. */
@@ -33,7 +36,8 @@ export async function answerAsk(run: Run, asked: Record<string, string>): Promis
   };
   // One firm is quick to look up. Only broad answers are worth keeping.
   const broad = !asked.askRecords && !parseAsk(asked.ask).firm;
-  return { status: 200, body: broad ? await keptAnswer(answerKey(request), fresh) : await fresh() };
+  const answer = (broad ? await keptAnswer(answerKey(request), fresh) : await fresh()) as Answer;
+  return { status: 200, body: asked.askRecords ? answer : { ...answer, context: contextFor(parseAsk(asked.ask), answer, asked.askRules === "1") } };
 }
 
 /** What else is held, so that "none" and "one" are never misleading. */
@@ -51,6 +55,12 @@ async function addContext(run: Run, asked: Record<string, string>, answer: Answe
       const again = outcomeElsewhere(asked, wider);
       if (again) [answer.wider.same, answer.wider.words] = (await Promise.all([look(again.same), look(again.words)])).map((found) => found?.n ?? null);
     }
+  }
+  const plan = parseAsk(asked.ask);
+  if (plan.industries.length && !asked.askRecords) {
+    // Many registers never say what a firm does, so "none" for a type of firm needs that number beside it.
+    const unsure = await look({ ...asked, ask: describe({ ...plan, industries: [] }), askRecords: "1", askLimit: "1", askPage: "1", askSector: UNKNOWN_SECTOR });
+    answer.unsectored = unsure?.n ?? 0;
   }
   const every = answer.n && !asked.askRecords ? everyAction(asked) : null;
   if (every) answer.unclear = Math.max(0, ((await look(every))?.n ?? 0) - answer.n);

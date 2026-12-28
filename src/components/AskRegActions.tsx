@@ -1,5 +1,6 @@
 import { KeyInsights, Lessons, Ownership, RecurringThemes, RegulatorComparison, WithoutLargest } from "./AskAnalysis.js";
 import { AskExplore, type View } from "./ask/AskExplore.js";
+import { AskCountries, AskRules } from "./ask/AskContext.js";
 import { AskRecords, RecordDetail } from "./ask/AskRecords.js";
 import { describe, focusFor, pointsBack } from "../data/askDialogue.js";
 import { directAnswer, recordWords } from "../data/askAnswer.js";
@@ -204,6 +205,7 @@ export function AskRegActions() {
     askScope: scope,
     askKind: kind,
     askYear: year,
+    ...(want === "rules" ? { askRules: "1" } : {}),
   }).toString();
   const [response, save] = useState<{ key: string; answer?: Answer }>();
   const [retry, again] = useState(0);
@@ -260,10 +262,12 @@ export function AskRegActions() {
   useEffect(() => open(undefined), [key]);
   useEffect(() => {
     if (!a) return;
-    const views: [View, number][] = [["regulator", a.regulators.length], ["name", a.names.length], ["theme", a.themes.length], ["year", a.years.length]];
-    const first: View = want === "when" || want === "latest" || want === "years" ? "year" : want === "why" ? "theme" : want === "firms" ? "name" : p.codes.length === 1 && !p.firm ? "year" : "regulator";
+    const views: [View, number][] = [["regulator", a.regulators.length], ["name", a.names.length], ["sector", a.sectors?.length ?? 0], ["theme", a.themes.length], ["year", a.years.length]];
+    const first: View = want === "when" || want === "latest" || want === "years" ? "year" : want === "why" ? "theme" : want === "firms" ? "name" : want === "sectors" ? "sector" : p.codes.length === 1 && !p.firm ? "year" : "regulator";
     look(views.some(([name, rows]) => name === first && rows > 1) ? first : (views.find(([, rows]) => rows > 1)?.[0] ?? first));
   }, [a, want]);
+  /** Every place asked about is one whose regulators we do not cover. */
+  const nowhere = !!a && !a.n && !p.firm && !!a.context?.places.length && a.context.places.every((place) => !place.covered);
   const noun = KINDS[kind].noun + (a?.n === 1 ? "" : "s");
   const answered = !!q && !asTyped;
   const checking = answered && !unavailable && response?.key !== key;
@@ -271,7 +275,7 @@ export function AskRegActions() {
   return (
     <div className="ask px-page">
       <div className={"ask-top" + (answered ? " is-answered" : "")}>
-        <PageHead icon={MessageCircleQuestion} title="Ask RegActions" lead={answered ? "Evidence-led answers to your enforcement questions" : "Ask about a firm, compare regulators or find fines by year and topic. Every answer links to the records behind it."} />
+        <PageHead icon={MessageCircleQuestion} title="Ask RegActions" lead="Evidence-backed answers incorporating country, sector, enforcement and regulatory requirements" />
         <div className="ask-top__ask">
           <form
             role="search"
@@ -383,8 +387,10 @@ export function AskRegActions() {
           <details>
             <summary>What can I ask?</summary>
             <p>
-              Try regulator codes, countries, years, AML, fraud, sanctions, banking,
-              fintech or amounts over £1m. Ask about one firm at a time. If a name
+              Fines and other action by firm, regulator, country, year, topic, type
+              of firm or amount. What the rules require, such as “What are the
+              KYC requirements in the UK?”. How risky a country is, such as “How
+              risky is Panama?”. Ask about one firm at a time. If a name
               isn’t found, I’ll suggest close matches. Follow-ups such as “what
               about 2024?” keep the rest of your question.
             </p>
@@ -411,6 +417,7 @@ export function AskRegActions() {
               </p>
             ) : (
               <>
+                {want === "rules" && a.context && <AskRules context={a.context} asked />}
                 {direct && <p className="ask-direct"><strong>{direct}</strong></p>}
                 {direct && a && isOutcome(kind) && recordWords(kind, a).map((said) => (
                   <blockquote className="ask-said" key={said.id}>
@@ -418,10 +425,11 @@ export function AskRegActions() {
                     <footer>{said.source}</footer>
                   </blockquote>
                 ))}
-                <div className={"ask-figure" + (direct ? " is-small" : "")} aria-live="polite">
+                {want === "rules" && !nowhere && <h2>Related enforcement</h2>}
+                {!nowhere && <div className={"ask-figure" + (direct || want === "rules" ? " is-small" : "")} aria-live="polite">
                   <strong>{a.n.toLocaleString("en-GB")}</strong>
                   <span>{noun}</span>
-                </div>
+                </div>}
                 {a.n > 0 && (
                   <p>
                     {a.priced > 0 && <><b>{money(a.total)}</b> disclosed{a.n > 1 ? ` across ${count(a.priced)}` : ""}. </>}
@@ -437,7 +445,13 @@ export function AskRegActions() {
                     <button type="button" className="px-link" onClick={() => refine("kind", "actions")}>See all {(a.n + a.unclear).toLocaleString("en-GB")}</button>
                   </p>
                 )}
-                {!a.n && (
+                {!!a.unsectored && (
+                  <p className="px-note">
+                    {count(a.unsectored, "more record")} {a.unsectored === 1 ? "matches" : "match"} the rest of your question but {a.unsectored === 1 ? "does" : "do"} not say what type of firm it was.{" "}
+                    <button type="button" className="px-link" onClick={() => go(new URLSearchParams({ ask: "1", q: describe({ ...p, industries: [] }), ...(kind === "fines" ? {} : { kind }), ...(year ? { period: year } : {}) }).toString(), "All types of firm")}>See every type of firm</button>
+                  </p>
+                )}
+                {!a.n && !nowhere && (
                   <p>
                     {a.wider ? (
                       <>
@@ -506,6 +520,12 @@ export function AskRegActions() {
             </section>
           )}
           {a && a.n > 1 && <AskExplore a={a} firm={p.firm} byValue={p.byValue} view={view} onView={look} open={open} />}
+        </div>
+      )}
+      {answered && a?.context && (a.context.places.length > 0 || (want !== "rules" && a.context.rules.length > 0)) && (
+        <div className="ask-context">
+          {want !== "rules" && a.context.rules.length > 0 && <div className="px-panel"><AskRules context={a.context} asked={false} /></div>}
+          {a.context.places.length > 0 && <div className="px-panel"><AskCountries context={a.context} /></div>}
         </div>
       )}
       {a && behind && <AskRecords base={key} answer={a} scope={labels.join(" · ")} start={behind} onClose={() => open(undefined)} />}

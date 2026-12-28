@@ -12,10 +12,11 @@ export function Search() {
   const ask = params.has("ask");
   useSEO({
     title: ask
-      ? "Ask RegActions | Enforcement answers"
+      ? "Ask RegActions | Evidence-backed regulatory answers"
       : "Enforcement Explorer | Regulatory Evidence",
-    description:
-      "Search live global regulatory enforcement actions by firm, regulator, country, and enforcement theme across FCA, SEC, SEBI, ECB, DFSA, and other tracked regulators.",
+    description: ask
+      ? "Evidence-backed answers incorporating country, sector, enforcement and regulatory requirements. Every answer links to its sources."
+      : "Search live global regulatory enforcement actions by firm, regulator, country, and enforcement theme across FCA, SEC, SEBI, ECB, DFSA, and other tracked regulators.",
     keywords:
       "enforcement search, AML search, compliance search, regulatory fines search, firm enforcement lookup",
     canonicalPath: "/search",
