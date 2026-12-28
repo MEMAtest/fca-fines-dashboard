@@ -4,14 +4,14 @@ import * as cheerio from "cheerio";
 import { fileURLToPath } from "node:url";
 import {
   buildEuFineRecord,
-  extractPdfTextFromUrl,
+  type DbReadyRecord,
+  extractPdfLayoutTextFromUrl,
   fetchText,
   makeAbsoluteUrl,
   normalizeWhitespace,
-  parseLargestAmountFromText,
-  legacyIdentity,
   parseSebiDate,
 } from "./lib/euFineHelpers.js";
+import { orderIsAgainst, readSebiPenalty, type SebiPenalty } from "./lib/sebiPenalty.js";
 import { runScraper } from "./lib/runScraper.js";
 import { assessEntityName, cleanEntityName, unnamedParty, UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
 
@@ -41,7 +41,6 @@ const DEFAULT_ENRICH_LIMIT =
   Number.isFinite(Number.parseInt(process.env.SEBI_ENRICH_LIMIT, 10))
     ? Number.parseInt(process.env.SEBI_ENRICH_LIMIT, 10)
     : Number.MAX_SAFE_INTEGER;
-const SEBI_OPERATIVE_TEXT_WINDOW = 8000;
 
 interface SebiRow {
   dateIssued: string;
@@ -127,27 +126,6 @@ async function fetchSebiAjaxPage(pageIndex: number) {
   }
 }
 
-async function fetchSebiDetailText(url: string) {
-  try {
-    if (/\.pdf(?:$|\?)/i.test(url)) {
-      return extractPdfTextFromUrl(url);
-    }
-
-    const html = await fetchText(url, {
-      headers: SEBI_HEADERS,
-      timeout: 120000,
-    });
-    const text = cheerio.load(html)("body").text();
-    return normalizeWhitespace(text);
-  } catch (error) {
-    console.warn(`⚠️ Failed to fetch SEBI detail: ${url}`);
-    if (axios.isAxiosError(error)) {
-      console.warn(`   HTTP ${error.response?.status || 'N/A'} - ${error.code || 'UNKNOWN'}`);
-    }
-    throw error;
-  }
-}
-
 /** Extractor as stored rows were hashed; content-hash identity ONLY (identityFirm). */
 export function legacyExtractSebiFirm(title: string) {
   const cleanFirm = (value: string) =>
@@ -193,7 +171,7 @@ export function legacyExtractSebiFirm(title: string) {
 }
 
 const SEBI_SUBJECT_MATTER =
-  /\b(?:front[- ]?running|insider trading|in the scrip|scrip of|trading activities|unregistered|misstatements|routing of funds|non-payment|illegal profiting|enquiry proceedings|investigation of|cancellation of|application submitted|pledge of|activities of certain)\b/i;
+  /\b(?:front[- ]?running|insider trading|in the scrip|scrip of|trading activities|unregistered|misstatements|routing of funds|non-payment|illegal profiting|enquiry proceedings|investigation of|cancellation of|application submitted|pledge of|activities of certain|(?:GDR|IPO) issue)\b/i;
 
 /**
  * Party named in a SEBI order title ("Order in respect of X in the matter of ...",
@@ -209,6 +187,8 @@ export function extractSebiParty(title: string): string | null {
   if (party && assessEntityName(party).ok && !SEBI_SUBJECT_MATTER.test(party) && party.split(/\s+/).length <= 16) return party;
   // An order about something only alleged or suspected is shown under its own title, never as a finding on a name.
   if (/\b(?:alleged|suspected)\b/i.test(title)) return null;
+  // A case about a share issue is often against the bankers or buyers, not the company that issued.
+  if (/\b(?:GDR|IPO) issue\b/i.test(title)) return null;
 
   const legacy = legacyExtractSebiFirm(title);
   if (assessEntityName(legacy).ok && !SEBI_SUBJECT_MATTER.test(legacy)) return legacy;
@@ -301,67 +281,12 @@ export function resolveSebiDocumentUrl(detailUrl: string, html: string) {
   return detailUrl;
 }
 
-export function extractSebiPenaltyAmount(text: string) {
-  const normalized = normalizeWhitespace(text);
-  // SEBI PDFs often discuss prior proceedings and transaction values earlier in
-  // the document, so bias extraction toward the operative tail section.
-  const operativeText = normalized.slice(-SEBI_OPERATIVE_TEXT_WINDOW);
-
-  if (
-    /without issuance of any direction[^.]{0,240}(?:monetary penalty|penalty)/i.test(
-      operativeText,
-    ) ||
-    /no monetary penalty/i.test(operativeText) ||
-    /penalty is not imposed/i.test(operativeText)
-  ) {
-    return null;
-  }
-
-  const penaltySentences = operativeText
-    .split(/(?<=[.;])\s+/)
-    .map((sentence) => sentence.trim())
-    .filter(
-      (sentence) =>
-        sentence.length > 0 &&
-        /(?:monetary penalty|penalty)/i.test(sentence) &&
-        !/penalty be not imposed/i.test(sentence),
-    );
-
-  if (penaltySentences.length === 0) {
-    return null;
-  }
-
-  const amountPattern =
-    /(?:INR|Rs\.?|Rupees|₹)\s*([\d,]+(?:\.\d+)?)\s*(crores?|lakhs?|million|billion|thousand)?/gi;
-  const amounts = new Map<string, number>();
-
-  for (const sentence of penaltySentences) {
-    for (const match of sentence.matchAll(amountPattern)) {
-      const amount = parseLargestAmountFromText(match[0], {
-        currency: "INR",
-        symbols: ["Rs.", "Rs", "₹", "Rupees"],
-        keywords: ["penalty", "monetary penalty"],
-      });
-
-      if (amount !== null) {
-        amounts.set(`${match.index}-${match[0]}`, amount);
-      }
-    }
-  }
-
-  if (amounts.size === 0) {
-    return null;
-  }
-
-  return Array.from(amounts.values()).reduce((sum, amount) => sum + amount, 0);
-}
-
 async function fetchSebiDetailDocument(url: string): Promise<SebiDetailDocument> {
   const directPdfUrl = extractSebiPdfUrl(url);
   if (directPdfUrl) {
     return {
       documentUrl: directPdfUrl,
-      text: await extractPdfTextFromUrl(directPdfUrl),
+      text: await extractPdfLayoutTextFromUrl(directPdfUrl),
     };
   }
 
@@ -372,7 +297,7 @@ async function fetchSebiDetailDocument(url: string): Promise<SebiDetailDocument>
   if (pdfUrl) {
     return {
       documentUrl: pdfUrl,
-      text: await extractPdfTextFromUrl(pdfUrl),
+      text: await extractPdfLayoutTextFromUrl(pdfUrl),
     };
   }
 
@@ -384,25 +309,28 @@ async function fetchSebiDetailDocument(url: string): Promise<SebiDetailDocument>
 }
 
 async function enrichSebiRow(row: SebiRow, shouldEnrichAmount: boolean) {
-  let amount: number | null = null;
-  let legacyAmountIdentity: number | null = null;
-  let finalNoticeUrl = row.detailUrl;
+  let penalty: SebiPenalty | null = null;
+  let failed = false, text = "";
 
   if (shouldEnrichAmount) {
     try {
       const detailDocument = await fetchSebiDetailDocument(row.detailUrl);
-      amount = extractSebiPenaltyAmount(detailDocument.text);
-      legacyAmountIdentity = legacyIdentity(() => extractSebiPenaltyAmount(detailDocument.text));
-      finalNoticeUrl = detailDocument.documentUrl;
+      text = detailDocument.text;
+      penalty = readSebiPenalty(text);
     } catch {
-      amount = null;
-      legacyAmountIdentity = null;
+      failed = true;
     }
   }
 
   const sebiParty = extractSebiParty(row.title);
   const sebiName = sebiParty ?? unnamedParty("SEBI").name;
-  return buildEuFineRecord({
+  const read = penalty?.kind === "read" ? penalty : null;
+  // A sum owed by, or shared with, anyone else is never shown as the fine of the one party the record names.
+  const others = read?.several || /\bothers?\b|\bentities\b/i.test(row.title) || (sebiParty !== null && !orderIsAgainst(text, sebiParty));
+  const amount = read && !(others && sebiParty) ? read.amount : null;
+  const rupees = read?.amount.toLocaleString("en-GB");
+  const outcome = !read ? "" : others ? ` SEBI imposed penalties of ₹${rupees} in total in this case.` : ` SEBI imposed a penalty of ₹${rupees}.`;
+  const record = buildEuFineRecord({
     regulator: "SEBI",
     regulatorFullName: "Securities and Exchange Board of India",
     countryCode: "IN",
@@ -411,16 +339,29 @@ async function enrichSebiRow(row: SebiRow, shouldEnrichAmount: boolean) {
     identityFirm: legacyExtractSebiFirm(row.title),
     firmCategory: sebiParty === null ? UNNAMED_PARTY_CATEGORY : "Firm or Individual",
     amount,
-    legacyAmountIdentity,
+    // Stored rows were saved before their orders could be read, so they are known by having no amount.
+    legacyAmountIdentity: null,
     currency: "INR",
     dateIssued: row.dateIssued,
     breachType: row.title,
     breachCategories: categorizeSebiTitle(row.title, amount !== null),
-    summary: row.title,
-    finalNoticeUrl,
+    summary: outcome ? row.title.replace(/\.?\s*$/, ".") + outcome : row.title,
+    // The order's page, as stored rows have it. The PDF behind it is one click away.
+    finalNoticeUrl: row.detailUrl,
     sourceUrl: SEBI_LIST_URL,
     rawPayload: row,
   });
+  if (failed) unread.add(record.contentHash);
+  return record;
+}
+
+/** Orders whose document could not be fetched this time. */
+const unread = new Set<string>();
+
+/** An order that could not be fetched says nothing new, so what is stored for it stays. */
+export function dropUnread(records: DbReadyRecord[], failed: Set<string>, stored: Set<string>) {
+  if (failed.size > records.length / 2) throw new Error(`${failed.size} of ${records.length} SEBI orders could not be read. Is pdftotext installed?`);
+  for (let at = records.length - 1; at >= 0; at -= 1) if (failed.has(records[at].contentHash) && stored.has(records[at].contentHash)) records.splice(at, 1);
 }
 
 export async function loadSebiLiveRecords() {
@@ -491,6 +432,11 @@ export async function main() {
     // has a steady ~1.5-2% tail of headline-as-entity rows (names workstream), so
     // it holds only above 2.5% -- still far below real parser drift.
     qualityContract: { maximumInvalidRecordFraction: 0.025 },
+    matchStored: async (sql, records) => {
+      const stored = await sql<{ hash: string }[]>`SELECT content_hash AS hash FROM eu_fines WHERE regulator = 'SEBI'`;
+      dropUnread(records, unread, new Set(stored.map((row) => row.hash)));
+    },
+    matchStoredByNotice: true,
   });
 }
 

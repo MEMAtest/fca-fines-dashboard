@@ -35,6 +35,8 @@ const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrectio
   amountOverrides?: Array<{ regulator: string; evidenceUrl: string; amount: number | null; currency: string; qualityStatus: "verified_override" | "not_disclosed"; reason: string }>;
   /** A stored record of a real case with the wrong date, notice link or breach. */
   recordRepairs?: Array<{ id: string; regulator: string; expectedDate: string; dateIssued: string; noticeUrl: string; breachType: string; summary: string; reason: string }>;
+  /** The subject of a case its regulator no longer lists, so no collection will correct it. */
+  subjectCorrections?: Array<{ id: string; regulator: string; expected: string[]; categories: string[]; reason: string }>;
   /** Separately fined respondents named on the same notice as an existing row (the original row is kept). */
   additionalRespondents?: Array<{ originalId: string; parts: Array<{ firm: string; category: string; amount: number; quote: string }> }>;
 };
@@ -94,6 +96,14 @@ async function main() {
         );
         if (res.count !== 1) { failures.push(`${r.id}: repair matched ${res.count} rows`); continue; }
       }
+      changed++;
+    }
+    for (const c of data.subjectCorrections ?? []) {
+      const [row] = await sql<{ now: string[] }[]>`SELECT breach_categories AS now FROM eu_fines WHERE id::text = ${c.id} AND regulator = ${c.regulator}`;
+      console.log(JSON.stringify({ subject: c.id, regulator: c.regulator, stored: row?.now ?? null, after: c.categories, reason: c.reason }));
+      if (JSON.stringify(row?.now) === JSON.stringify(c.categories)) continue;
+      if (JSON.stringify(row?.now) !== JSON.stringify(c.expected)) { failures.push(`${c.id}: stored subject is not the expected one`); continue; }
+      if (apply) await sql`UPDATE eu_fines SET breach_categories = ${sql.json(c.categories)}, updated_at = now() WHERE id::text = ${c.id}`;
       changed++;
     }
     for (const sRow of data.suppressions) {

@@ -938,7 +938,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     years: "2022-2026",
     count: 408,
     dataQuality: "Tested live loader",
-    note: "Live SEBI orders feed tested across the full current public listing. Amount extraction now follows embedded PDFs and targets operative penalty language, but non-monetary orders remain in coverage and will keep null amounts.",
+    note: "We cover SEBI enforcement orders since 2022. An amount is shown when the order states one penalty for the party named. Penalties shared among several people are described without an amount, and many orders carry no penalty.",
     earliestYear: 2022,
     latestYear: 2026,
     nativeCurrency: "INR",

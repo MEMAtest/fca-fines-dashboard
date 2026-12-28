@@ -4,13 +4,14 @@ import { NameIndex } from "../../src/data/askNames.js";
 import { FINE_BY_SOURCE_SQL, ON_OFFICER_SQL, PARTY_SQL, REPEATED_NOTICE_SQL } from "./askFineSource.js";
 
 it("counts an amount as a fine only where the source or the notice says it is one", () => {
-  for (const code of ["SPK", "ECB", "CBI", "TWFSC", "CBUAE", "ACPR", "CNBCZ", "CNMV", "FSMA"]) expect(FINE_BY_SOURCE_SQL).toContain(`'${code}'`);
+  for (const code of ["SPK", "ECB", "CBI", "TWFSC", "CBUAE", "ACPR", "CNBCZ", "CNMV", "FSMA", "SEBI"]) expect(FINE_BY_SOURCE_SQL).toContain(`'${code}'`);
   // Ontario lists unpaid debts, and SEC amounts can be repaid profit.
   for (const code of ["OSC", "SEC", "FSCA", "CYSEC", "FMANZ"]) expect(FINE_BY_SOURCE_SQL).not.toContain(`'${code}'`);
   expect(FINE_BY_SOURCE_SQL).toContain("requires_amount_review IS NOT TRUE");
 });
 
 it("never counts a threat, an offer or an appeal as a fine", () => {
+  expect(FINE_BY_SOURCE_SQL).toMatch(/regulator='CMVM' THEN .*the cmvm fined/);
   // BaFin can threaten a payment; Denmark's notices are offers until accepted; Finland repeats a fine when an appeal is heard.
   expect(FINE_BY_SOURCE_SQL).toMatch(/regulator='BaFin' THEN .*ordnungsgeld/);
   expect(FINE_BY_SOURCE_SQL).toMatch(/regulator='FTDK' THEN .*accepteret/);

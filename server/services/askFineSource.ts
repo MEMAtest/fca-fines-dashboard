@@ -4,12 +4,12 @@
  * Broad wording rules miss them: "Public statement relating to Enforcement
  * Action" is how Ireland titles a €24.5 million fine, and Turkey's records come
  * from its official list of administrative fines but are written in Turkish.
- * The French, Czech, Spanish and Belgian scrapers read an amount only from the
+ * The French, Czech, Spanish, Belgian and Indian scrapers read an amount only from the
  * sentence that orders the penalty, or states the sum paid to settle it.
  * An amount from any other regulator may be redress, a debt or repaid profit,
  * so it still needs wording that says it is a fine.
  */
-export const FINES_BY_SOURCE = ["SPK", "TWFSC", "ECB", "CBUAE", "CBI", "ACPR", "CNBCZ", "CNMV", "FSMA"];
+export const FINES_BY_SOURCE = ["SPK", "TWFSC", "ECB", "CBUAE", "CBI", "ACPR", "CNBCZ", "CNMV", "FSMA", "SEBI"];
 const text = "concat_ws(' ',breach_type,summary)";
 const SAYS: Record<string, string> = {
   // "Zwangsgeld angedroht" is only a threat, often against someone other than the company named.
@@ -17,6 +17,8 @@ const SAYS: Record<string, string> = {
   // A later court ruling on a penalty repeats it.
   FINFSA: `${text} ~* 'penalty payments?' AND breach_type !~* 'appeal'`,
   FTNO: `amount_original >= 1000 AND ${text} ~* 'overtredelsesgebyr'`,
+  // Written by our reader of the CMVM's register. Older amounts came from news items and are less sure.
+  CMVM: `${text} ~* 'the cmvm fined'`,
   // A "bødeforelæg" is an offer until it is accepted or paid.
   FTDK: `${text} ~* 'bødeforelæg' AND ${text} ~* 'accepteret|vedtaget|vedtog|betalte'`,
   ASIC: `${text} ~* '\\ypa(y|ys|id)\\y.{0,60}\\y(penalt(y|ies)|infringement notices?)\\y'`,
