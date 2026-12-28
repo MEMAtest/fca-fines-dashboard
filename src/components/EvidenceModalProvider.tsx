@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import type { EvidenceCase } from "../utils/evidenceCase.js";
+import { caseStudyFor } from "../data/articleTemplates.js";
 import { ControlMatches } from "./ControlMatches.js";
 import { useEvidenceBasket } from "../hooks/useEvidenceBasket.js";
 import { trackEvent } from "../utils/analytics.js";
@@ -243,6 +244,9 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const study = evidence
+    ? caseStudyFor({ regulator: evidence.regulator, date_issued: evidence.dateIssued, firm_individual: evidence.entity })
+    : null;
   const modal = evidence && sourceCopy ? (
     <div className="evidence-modal" data-testid="evidence-modal-layer">
       <button
@@ -301,6 +305,7 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
           <section className="evidence-modal__section">
             <h3>RegActions summary</h3>
             <CaseSummary regulator={evidence.regulator} text={evidence.summary ?? ""}/>
+            {study ? <p><a className="evidence-modal__study" href={`/blog/${study}`}>Read our case study: what happened and what to check</a></p> : null}
           </section>
 
           {themes.length > 0 ? (

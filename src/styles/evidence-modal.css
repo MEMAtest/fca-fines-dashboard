@@ -46,3 +46,12 @@
   .evidence-modal__footer a,.evidence-modal__footer button { width: 100%; }
   .evidence-modal__primary { grid-row: 1; }
 }
+
+.evidence-modal__study {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #0b7a52;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
