@@ -14,21 +14,19 @@ test.describe('Blog Navigation', () => {
       await expect(page.getByRole('heading', { name: 'Moving now' })).toBeVisible();
     });
 
-    test('should show a lead story, five latest and the library', async ({ page }) => {
+    test('should show a lead story and nine from the library', async ({ page }) => {
       await page.goto('/blog');
 
       const lead = page.locator('.rj-lead');
       await expect(lead.locator('h2')).not.toBeEmpty();
       await expect(lead.locator('img')).toBeVisible();
-      await expect(page.locator('.rj-row .rj-card')).toHaveCount(5);
-
       const cards = page.locator('.rj-grid .rj-card');
-      await expect(cards).toHaveCount(12);
+      await expect(cards).toHaveCount(9);
       await expect(cards.first().locator('h3')).not.toBeEmpty();
       await expect(cards.first().locator('.rj-card__summary')).not.toBeEmpty();
       await page.getByRole('button', { name: /Show more/ }).click();
       await expect(page).toHaveURL(/page=2/);
-      await expect(cards).toHaveCount(24);
+      await expect(cards).toHaveCount(18);
     });
 
     test('should keep month links working', async ({ page }) => {
@@ -41,6 +39,7 @@ test.describe('Blog Navigation', () => {
 
     test('should display yearly review cards', async ({ page }) => {
       await page.goto('/blog');
+      await page.getByRole('tab', { name: 'FCA fines by year' }).click();
 
       await expect(page.locator('h2').filter({ hasText: /FCA fines by year/ })).toBeVisible();
       const first = page.locator('.yearly-card').first();
@@ -60,6 +59,7 @@ test.describe('Blog Navigation', () => {
 
     test('should navigate to yearly article when yearly card is clicked', async ({ page }) => {
       await page.goto('/blog');
+      await page.getByRole('tab', { name: 'FCA fines by year' }).click();
 
       await Promise.all([
         page.waitForURL(/\/blog\/fca-fines-\d{4}-annual-review$/),
@@ -118,6 +118,8 @@ test.describe('Blog Navigation', () => {
     test('should render all 13 yearly articles from shared data module', async ({ page }) => {
       await page.goto('/blog');
 
+      await page.getByRole('tab', { name: 'FCA fines by year' }).click();
+
       // Wait for yearly cards to render
       await expect(page.locator('.yearly-card').first()).toBeVisible();
 
@@ -137,6 +139,8 @@ test.describe('Blog Navigation', () => {
   test.describe('Topic pathways', () => {
     test('should expose topic pathways for retention and SEO journeys', async ({ page }) => {
       await page.goto('/blog');
+
+      await page.getByRole('tab', { name: 'Browse by theme' }).click();
 
       const pathways = page.locator('.rj-pathways');
       await expect(pathways).toBeVisible();

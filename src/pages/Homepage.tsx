@@ -31,7 +31,7 @@ import { useHomepageVisit } from '../hooks/useHomepageVisit.js';
 import { useWorkspaceOverview } from '../hooks/useWorkspaceOverview.js';
 import { fetchUnifiedSearch, type UnifiedSearchResponse } from '../api.js';
 import { Toast } from '../components/Toast.js';
-import { HomeTabs } from '../components/HomeTabs.js';
+import { SectionTabs } from '../components/SectionTabs.js';
 import { InsightDialog } from '../components/insight/InsightDialog.js';
 import { DigestSubscribeForm } from '../components/DigestSubscribeForm.js';
 import { RegulatorMark } from '../components/RegulatorMark.js';
@@ -177,7 +177,8 @@ export function Homepage() {
 
       <HeroSection onCountryClick={setSelectedCountry} />
       <EnforcementTicker />
-      <HomeTabs
+      <SectionTabs
+        label="What is happening"
         tabs={[
           { id: 'month', label: 'Largest fines this month', content: <MonthlyTopFinesSection /> },
           { id: 'week', label: 'Latest actions and totals', content: <WeeklyEnforcementSection /> },
