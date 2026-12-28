@@ -11,7 +11,8 @@ import {
 } from "../data/countryChanges.js";
 import { formatDate } from "../data/countryView.js";
 import { getCountryByIso2 } from "../data/countries.js";
-import "../styles/country-hub.css";
+import "../styles/premium.css";
+import "../styles/changes.css";
 
 const KIND_CLASS: Record<ChangeKind, string> = {
   "eu-aml": "cx-chg-tag--eutax",
@@ -53,6 +54,9 @@ function EventRow({ event }: { event: ChangeEvent }) {
     </li>
   );
 }
+
+/** Enough for a screen or two; the rest is one click away. */
+export const CHANGES_STEP = 15;
 
 type SubStatus = "idle" | "submitting" | "success" | "error";
 
@@ -135,7 +139,11 @@ export function CountryChanges() {
     .map(id => ({id, name:getCountryByIso2(id)?.name ?? id})).sort((a,b) => a.name.localeCompare(b.name)), [events]);
   const scoped = useMemo(() => country ? events.filter(e => e.iso2 === country) : events, [country, events]);
   const filtered = useMemo(() => kindFilter === "all" ? scoped : scoped.filter(e => e.kind === kindFilter), [scoped, kindFilter]);
-  const groups = useMemo(() => changesByDate(filtered), [filtered]);
+  const [limit, setLimit] = useState(CHANGES_STEP);
+  // Newest first, so cutting the list keeps the latest changes.
+  const groups = useMemo(() => changesByDate(filtered.slice(0, limit)), [filtered, limit]);
+  const dateTotals = useMemo(() => new Map(changesByDate(filtered).map((group) => [group.date, group.events.length])), [filtered]);
+  const remaining = Math.max(0, filtered.length - limit);
   const latestDate = events[0]?.date;
 
   const counts = useMemo(() => {
@@ -145,7 +153,7 @@ export function CountryChanges() {
   }, [scoped]);
 
   return (
-    <div className="cx-chg">
+    <div className="px-page chg-page">
       <header className="cx-chg__header">
         {/* A single back link, not a breadcrumb — the real trail comes from
             SiteHeader. Labelling one link as a Breadcrumb landmark makes screen
@@ -178,7 +186,7 @@ export function CountryChanges() {
 
       <div className="cx-chg__filters" role="group" aria-label="Filter changes by kind">
         <select className="cx-chg-chip" aria-label="Filter changes by jurisdiction" value={country}
-          style={{maxWidth:"100%"}} onChange={e => {setCountry(e.target.value);setKindFilter("all")}}>
+          onChange={e => {setCountry(e.target.value);setKindFilter("all");setLimit(CHANGES_STEP)}}>
           <option value="">All jurisdictions</option>
           {countries.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -186,7 +194,7 @@ export function CountryChanges() {
           type="button"
           aria-pressed={kindFilter === "all"}
           className={`cx-chg-chip${kindFilter === "all" ? " cx-chg-chip--on" : ""}`}
-          onClick={() => setKindFilter("all")}
+          onClick={() => { setKindFilter("all"); setLimit(CHANGES_STEP); }}
         >
           All <b>{scoped.length}</b>
         </button>
@@ -196,7 +204,7 @@ export function CountryChanges() {
             type="button"
             aria-pressed={kindFilter === kind}
             className={`cx-chg-chip${kindFilter === kind ? " cx-chg-chip--on" : ""}`}
-            onClick={() => setKindFilter(kindFilter === kind ? "all" : kind)}
+            onClick={() => { setKindFilter(kindFilter === kind ? "all" : kind); setLimit(CHANGES_STEP); }}
           >
             {CHANGE_KIND_LABELS[kind]} <b>{counts[kind] ?? 0}</b>
           </button>
@@ -214,7 +222,7 @@ export function CountryChanges() {
               <div className="cx-chg__date">
                 <time dateTime={group.date}>{formatDate(group.date)}</time>
                 <span className="cx-chg__date-count">
-                  {group.events.length} change{group.events.length === 1 ? "" : "s"}
+                  {dateTotals.get(group.date)} change{dateTotals.get(group.date) === 1 ? "" : "s"}
                 </span>
               </div>
               <ul className="cx-chg__list">
@@ -225,6 +233,17 @@ export function CountryChanges() {
             </li>
           ))}
         </ol>
+      )}
+
+      {remaining > 0 && (
+        <p className="chg-page__more">
+          <button type="button" className="px-button" onClick={() => setLimit(limit + CHANGES_STEP)}>
+            Show {Math.min(remaining, CHANGES_STEP)} more
+          </button>
+          <button type="button" className="px-link" onClick={() => setLimit(filtered.length)}>
+            Show all {filtered.length} changes
+          </button>
+        </p>
       )}
 
       <footer className="cx-chg__footer">

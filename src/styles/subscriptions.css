@@ -103,7 +103,7 @@
   border: none;
   padding: 0.25rem 0.5rem;
   font-size: 0.875rem;
-  color: #0FA77D;
+  color: var(--ra-accent-text);
 }
 
 .watch-firm-trigger.text:hover {

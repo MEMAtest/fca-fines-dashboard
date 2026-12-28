@@ -71,7 +71,7 @@ export function BoardPackShared() {
   const focus = BOARD_FOCUS_OPTIONS.find((item) => item.id === snapshot.payload.firmProfile.boardFocus)!;
   const settings = snapshot.payload.presentationSettings;
   return (
-    <main className="board-quick">
+    <main className="board-quick board-quick--shared">
       <section className="board-quick__hero">
         <div>
           <span className="board-quick__eyebrow">Read-only shared snapshot</span>

@@ -1,11 +1,11 @@
-.case-overview { padding: 20px; border: 1px solid var(--px-line); border-radius: 14px; background: var(--ra-surface); box-shadow: var(--px-shadow); }
+.case-overview { padding: 2px 2px 8px 0; }
 @media (min-width: 1024px) { .explorer-side .case-overview { max-height: calc(100vh - 100px); overflow-y: auto; overscroll-behavior: contain; } }
 .case-overview__head { display: flex; align-items: flex-start; gap: 14px; }
 .case-overview__head > div { min-width: 0; }
 .case-overview__head h2 { margin: 0; font-size: 1.45rem; line-height: 1.25; overflow-wrap: anywhere; }
 .case-overview__head p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 5px 0 0; color: var(--ra-text-secondary); font-size: .87rem; }
 .case-overview__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.case-overview__headline { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 14px; border: 1px solid var(--px-line); border-radius: 12px; background: var(--px-mint); }
+.case-overview__headline { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--px-sage); }
 .case-overview__headline p { margin: 0; font: 700 1.08rem/1.4 var(--ra-font-serif); overflow-wrap: anywhere; }
 .case-overview__amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 16px 0 0; }
 .case-overview__amount dt { font-weight: 600; }
@@ -21,7 +21,6 @@
 .case-overview__bullets { margin: 0; padding-left: 18px; font-size: .9rem; line-height: 1.6; }
 .case-overview__bullets li::marker { color: var(--ra-accent-text); }
 .case-overview__did { color: var(--ra-text-secondary); }
-.case-overview__checks { padding: 14px; border: 1px solid var(--px-line); border-radius: 12px; background: var(--px-mint); }
 .case-overview__record p { margin-top: 10px; }
 .case-overview__more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--px-line); font-size: .87rem; }
 .explorer-subjects__bar p { margin: 8px 0 0; color: var(--ra-text-secondary); font-size: .84rem; line-height: 1.4; }

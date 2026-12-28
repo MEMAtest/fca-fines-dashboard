@@ -3960,8 +3960,17 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       listBreachCategories(),
       listYears(),
       listSectors(),
-      listTopFirms(120),
+      listTopFirms(250),
     ]);
+
+    // The page shows 20 names at a time, so the static copy carries the whole list for crawlers.
+    const firmsIndex = pages.find((page) => page.path === "/firms");
+    if (firmsIndex && firms.length) {
+      const links = firms
+        .map((f: any) => `<li><a href="/firms/${escapeHtml(f.slug)}">${escapeHtml(f.name)}</a>: ${f.fineCount} ${f.fineCount === 1 ? "fine" : "fines"} totalling ${gbp.format(f.totalAmount)}</li>`)
+        .join("");
+      firmsIndex.bodyContent = `${firmsIndex.bodyContent!.replace("</main>", "")}<h2>All names, ranked by total</h2><ol>${links}</ol></main>`;
+    }
 
     categories.slice(0, 30).forEach((cat: any) => {
       const indexable = cat.fineCount >= MIN_ENTITY_ACTIONS_FOR_INDEX;

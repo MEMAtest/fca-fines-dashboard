@@ -316,6 +316,9 @@ function formatAmountShort(value: number) {
   if (value <= 0) {
     return "no disclosed monetary amount";
   }
+  if (value >= 1_000 * MILLION) {
+    return `£${(value / (1_000 * MILLION)).toFixed(1).replace(/\.0$/, "")}bn`;
+  }
   if (value >= 100 * MILLION) {
     return `£${Math.round(value / MILLION)}m`;
   }

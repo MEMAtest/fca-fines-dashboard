@@ -189,9 +189,9 @@ describe("EnforcementExplorer filter URL state", () => {
     expect(fetchUnifiedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ country: "IE", regulator: "CBI" }));
     expect(screen.getByText("Fine amount under review")).toBeInTheDocument();
     const card = screen.getByText("Why this matched:").closest("details");
-    const entityColumn = card?.closest(".enforcement-explorer__entity-col");
-    const leadFacts = entityColumn?.querySelector(".enforcement-explorer__case-facts");
-    const caseSummary = entityColumn?.querySelector(".enforcement-explorer__case-summary");
+    const entityColumn = card?.closest(".explorer-row__main");
+    const leadFacts = entityColumn?.querySelector(".explorer-row__who");
+    const caseSummary = entityColumn?.querySelector(".explorer-row__summary");
     const matchCards = entityColumn?.querySelector(".control-why");
     expect(leadFacts!.compareDocumentPosition(caseSummary!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(caseSummary!.compareDocumentPosition(matchCards!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -407,8 +407,8 @@ describe("EnforcementExplorer filter URL state", () => {
       maxAmount: 500,
       sortBy: "firm_individual",
       order: "asc",
-      limit: 50,
-      offset: 50,
+      limit: 20,
+      offset: 20,
     });
     expect(vi.mocked(fetchSearchCorrection).mock.calls[0][0]).toMatchObject({
       q: "Coinbsae Europe Limited", regulator: "CBI", year: 2025,
