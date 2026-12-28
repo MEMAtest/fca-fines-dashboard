@@ -2307,9 +2307,9 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     // Historical reference count used to derive the coverage floor (13).
     // Do not lower it after non-sanction exclusions or count unapproved archive candidates.
     count: 26,
-    dataQuality: "Tested browser search loader",
+    dataQuality: "Official decisions register",
     note:
-      "We cover a selection of named CMVM decisions. For recent decisions, anonymous notices and court challenges, see the CMVM register.",
+      "We read the CMVM's decisions register every day. Since 2024 the CMVM has withheld the name in almost every decision, so most recent cases say what happened but not who. Suspended fines are described but not added to totals. For decisions covering several parties and most court challenges, see the CMVM register.",
     earliestYear: 1999,
     latestYear: 2026,
     nativeCurrency: "EUR",

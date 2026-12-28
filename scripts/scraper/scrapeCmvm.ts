@@ -10,7 +10,9 @@ import {
   legacyIdentity,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
-import { assessEntityName, cleanEntityName } from "./lib/entityName.js";
+import { assessEntityName, cleanEntityName, unnamedParty } from "./lib/entityName.js";
+import { recordRunWarning } from "./lib/runWarnings.js";
+import { loadCmvmRegister, type CmvmUnnamedDecision } from "./reviewCmvmDecisions.js";
 import {
   CMVM_REGISTER_URL,
   CMVM_REVIEWED_DECISIONS,
@@ -694,23 +696,96 @@ export function buildCmvmReviewedRecords() {
   });
 }
 
-async function loadCmvmRecords() {
-  return [...(await loadCmvmLiveRecords()), ...buildCmvmReviewedRecords()];
+/** Register offence wording, in English. Anti-money laundering is read first: auditors can breach both. */
+function cmvmDuty(issue: string): { breach: string; text: string; categories: string[] } {
+  const aml = /branqueamento de capitais/i.test(issue);
+  if (/auditores/i.test(issue)) return aml ? CMVM_DUTIES["aml-audit"] : { breach: "Auditor duties", text: "breaching auditor duties", categories: ["GOVERNANCE"] };
+  if (aml) return CMVM_DUTIES.aml;
+  if (/interm[eé]dia[cç][aã]o financeira n[aã]o autorizada/i.test(issue)) return { breach: "Financial intermediation without authorisation", text: "providing financial intermediation without authorisation", categories: ["LICENSING"] };
+  if (/intermedi[aá]rios financeiros/i.test(issue)) return CMVM_DUTIES.intermediary;
+  if (/organismos de investimento cole/i.test(issue)) return { breach: "Investment fund duties", text: "breaching investment fund rules", categories: ["MARKETS_SUPERVISION"] };
+  if (/difus[aã]o d[ea] informa/i.test(issue)) return { breach: "Disclosure of information", text: "breaching rules on disclosing information", categories: ["DISCLOSURE"] };
+  if (/mercado/i.test(issue)) return { breach: "Market integrity and transparency", text: "breaching market integrity and transparency rules", categories: ["MARKETS_SUPERVISION"] };
+  return { breach: "Serious securities offence", text: "a serious or very serious securities offence", categories: ["MARKETS_SUPERVISION"] };
+}
+
+/**
+ * Decisions the register publishes without a name. A fine that is suspended or challenged in court is
+ * described in full but carries no amount, so it never counts as money paid. Only the case number and
+ * date decide which stored row a decision belongs to, so a later correction updates it in place.
+ */
+export function buildCmvmUnnamedRecords(decisions: CmvmUnnamedDecision[]) {
+  return decisions.map((decision) => {
+    // "Unnamed party (CMVM-12-2025)". The site ignores a link's ?GUID= when it looks for copies of a case,
+    // so without the case number 21 separate same-day decisions would be merged away.
+    const party = unnamedParty(`CMVM-${decision.proceeding.replace("/", "-")}`);
+    const duty = cmvmDuty(decision.issue);
+    const action = decision.imposedEur === null
+      ? "The CMVM reprimanded an unnamed party"
+      : `The CMVM fined an unnamed party €${decision.imposedEur.toLocaleString("en-GB")}`;
+    const notes = [
+      decision.suspended === "fully" ? " The whole fine is suspended." : decision.suspended === "partly" ? " The fine is partly suspended." : "",
+      decision.challenged ? " The decision was challenged in court." : "",
+    ].join("");
+    return buildEuFineRecord({
+      regulator: "CMVM",
+      regulatorFullName: "Comissão do Mercado de Valores Mobiliários",
+      countryCode: "PT",
+      countryName: "Portugal",
+      firmIndividual: party.name,
+      identityFirm: unnamedParty("CMVM").name,
+      firmCategory: party.category,
+      amount: decision.suspended === "no" && !decision.challenged ? decision.imposedEur : null,
+      legacyAmountIdentity: null,
+      currency: "EUR",
+      dateIssued: decision.decisionDate,
+      breachType: duty.breach,
+      breachCategories: duty.categories,
+      summary: `${action} for ${duty.text} (case ${decision.proceeding}).${notes}`,
+      finalNoticeUrl: decision.decisionUrl ?? CMVM_REGISTER_URL,
+      identityFinalNoticeUrl: null,
+      sourceUrl: CMVM_REGISTER_URL,
+      dedupeKey: `cmvm-register:${decision.proceeding}`,
+      rawPayload: { ...decision, register: "CMVM decisions register" },
+    });
+  });
+}
+
+/**
+ * The register is the CMVM's own full list of decisions, so it must be read or the run fails. The site
+ * search only adds older named cases; when it is down the run says so and carries on.
+ */
+export async function loadCmvmRecords(
+  readRegister: typeof loadCmvmRegister = loadCmvmRegister,
+  readSearch: typeof loadCmvmLiveRecords = loadCmvmLiveRecords,
+) {
+  const register = await readRegister();
+  const known = new Set(CMVM_REVIEWED_DECISIONS.map((decision) => decision.proceeding));
+  const toReview = register.named.filter((decision) => !known.has(decision.proceeding));
+  console.log(`   Register: ${register.decisions.length} unnamed decision(s), ${register.held} held`);
+  if (toReview.length > 0) {
+    recordRunWarning(`CMVM register names ${toReview.length} decision(s) not yet reviewed: ${toReview.map((d) => d.proceeding).join(", ")}`);
+  }
+  let searched: Awaited<ReturnType<typeof loadCmvmLiveRecords>> = [];
+  try {
+    searched = await readSearch();
+  } catch (error) {
+    recordRunWarning(`CMVM website search failed, so older named cases were not refreshed (${error instanceof Error ? error.message.split("\n")[0].slice(0, 120) : String(error)})`);
+  }
+  return [...searched, ...buildCmvmReviewedRecords(), ...buildCmvmUnnamedRecords(register.decisions)];
 }
 
 export async function main() {
   await runScraper({
     name: "🇵🇹 CMVM Sanctions Search Scraper",
-    liveLoader: loadCmvmRecords,
-    testLoader: loadCmvmRecords,
+    liveLoader: () => loadCmvmRecords(),
+    testLoader: () => loadCmvmRecords(),
     // The browser worker has its own bounded retry and process timeout. An
     // additional runner retry only repeats a multi-minute browser hang.
     retryOnTransientFailure: false,
-    // Most CMVM decisions are published without a party and are dropped on purpose, so a healthy run
-    // now yields about six named cases (119 before that rule). Judge it as a small, additive feed.
-    // The checked-in register decisions are always present, so they must not count towards the minimum:
-    // four live cases are still required.
-    qualityContract: { minimumPreparedRecords: 4 + CMVM_REVIEWED_DECISIONS.length, preparedBatchScope: 'incremental' },
+    // The register held 99 unnamed decisions in December 2026. Far fewer means it was not read properly.
+    // The checked-in decisions are always present, so they are added on top of the minimum.
+    qualityContract: { minimumPreparedRecords: 70 + CMVM_REVIEWED_DECISIONS.length, preparedBatchScope: 'incremental' },
   });
 }
 
