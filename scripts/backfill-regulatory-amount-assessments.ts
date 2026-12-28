@@ -18,7 +18,7 @@ import { withUnifiedViewRefreshLock } from './scraper/lib/refreshViews.js';
 type MigrationSql = ReturnType<typeof postgres>;
 
 interface AssessmentSourceRow {
-  regulator: "AMF" | "FINRA" | "FMANZ" | "SEBI";
+  regulator: "AMF" | "FINRA" | "FMANZ";
   firm_individual: string;
   currency: string;
   summary: string | null;
@@ -43,7 +43,8 @@ interface Assessment {
   sourceEventReviewRequired?: boolean;
 }
 
-const ASSESSED_REGULATORS = ["AMF", "FINRA", "FMANZ", "SEBI"] as const;
+// Indian (SEBI) orders are not here: lib/sebiPenalty.ts reads the order itself, and this would mark each one "no amount" again.
+const ASSESSED_REGULATORS = ["AMF", "FINRA", "FMANZ"] as const;
 
 function normaliseEvidenceUrl(value: string | null | undefined) {
   return (value ?? "").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
@@ -53,10 +54,6 @@ function deriveAmount(row: AssessmentSourceRow) {
   const summary = row.summary ?? "";
   if (row.regulator === "FINRA") return parseFinraAmount(summary);
   if (row.regulator === "FMANZ") return parseFmanzAmount(summary);
-  // The SEBI canonical summary is the order title, not the operative PDF text.
-  // Historical amounts therefore remain undisclosed until a fresh PDF parser
-  // run or a manual official-source override supplies a defensible value.
-  if (row.regulator === "SEBI") return null;
   return extractAmfAmount([summary]);
 }
 

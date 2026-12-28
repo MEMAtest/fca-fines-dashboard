@@ -202,6 +202,23 @@ async function main() {
       }
       changed++;
     }
+    // In August 2026 every Indian order was marked "no amount" by machine, until its PDF could be read. It is now
+    // read by lib/sebiPenalty.ts, so that placeholder gives way to the penalty found. One set by hand is never touched.
+    const read = await sql<{ url: string; amount: number; currency: string; gbp: number; eur: number }[]>`
+      SELECT o.evidence_url AS url, min(f.amount)::float AS amount, min(f.currency) AS currency, min(f.amount_gbp)::float AS gbp, min(f.amount_eur)::float AS eur
+        FROM public.regulatory_amount_overrides o JOIN eu_fines f ON f.regulator = 'SEBI' AND public.normalise_regulatory_evidence_url(f.final_notice_url) = o.evidence_url
+       WHERE o.regulator = 'SEBI' AND o.quality_status = 'not_disclosed' AND o.amount_original IS NULL AND starts_with(o.reason, 'No single explicit monetary sanction') AND f.amount > 0
+       GROUP BY 1 HAVING count(DISTINCT f.amount) = 1 AND count(DISTINCT f.currency) = 1`;
+    console.log(JSON.stringify({ sebiPenaltiesRead: read.length, amounts: read.map((row) => row.amount).sort((a, b) => b - a) }));
+    for (const row of read) {
+      if (apply) {
+        const res = await sql`UPDATE public.regulatory_amount_overrides SET amount_original = ${row.amount}, currency = ${row.currency}, amount_gbp = ${row.gbp}, amount_eur = ${row.eur},
+            quality_status = 'derived_explicit', reason = 'Read from the final directions of the official order, where its figures and words agree or a stated total adds up.', verified_at = now(), updated_at = now()
+          WHERE regulator = 'SEBI' AND evidence_url = ${row.url} AND quality_status = 'not_disclosed' AND amount_original IS NULL`;
+        if (res.count !== 1) { failures.push(`${row.url}: penalty matched ${res.count} rows`); continue; }
+      }
+      changed++;
+    }
     // Further respondents fined on the same notice as an existing row. Reversible: rows carry raw_payload.additionalRespondentOf.
     for (const ar of data.additionalRespondents ?? []) {
       const orig = await sql.unsafe(`SELECT 1 FROM eu_fines WHERE id::text = $1`, [ar.originalId]);
