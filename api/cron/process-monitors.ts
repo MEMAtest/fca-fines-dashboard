@@ -6,14 +6,14 @@ import { getSqlClient, type SqlClient } from "../../server/db.js";
 import { enqueueDigestItem } from "../../server/services/emailDigest.js";
 import { FIRST_SEEN_CTE_DEFINITION, freshRowCondition, freshWindowDays } from "../../server/services/freshRows.js";
 import { countryWatchFragment, monitorResultsFragment, monitorSmokeEmail } from "../../server/services/emailTemplates/alerts.js";
-import { resolvePageWatch, type PageWatch } from "../../src/data/pageWatch.js";
+import { resolvePageWatch, watchTopics, type PageWatch, type WatchTopic } from "../../src/data/pageWatch.js";
 import { countrySnapshot, nextBaseline, snapshotChanges, type CountrySnapshot } from "../../src/data/countryWatchSnapshot.js";
 
 interface MonitorRow extends Record<string, unknown> {
   id: string;
   email: string;
   label: string;
-  scope: { path?: string; baseline?: Record<string, CountrySnapshot> } | string;
+  scope: { path?: string; topics?: unknown; baseline?: Record<string, CountrySnapshot> } | string;
   frequency: "daily" | "weekly" | "monthly";
   management_token: string;
   last_run_at: string | null;
@@ -153,20 +153,21 @@ async function queueMonitorEmail(sql: SqlClient, monitor: MonitorRow, results: A
  * Compare the watched country pages with what the watcher was last told. The
  * first run after confirmation only records today's answers.
  */
-export function countryWatchResult(watch: PageWatch, baseline: Record<string, CountrySnapshot> | undefined) {
+export function countryWatchResult(watch: PageWatch, baseline: Record<string, CountrySnapshot> | undefined, topics: WatchTopic[] | null = null) {
   const next: Record<string, CountrySnapshot> = {};
   const changes = watch.countries.flatMap((country) => {
     const today = countrySnapshot(country);
     const before = baseline?.[country.iso2];
     next[country.iso2] = before ? nextBaseline(before, today) : today;
-    return before ? snapshotChanges(country.name, before, today, country.iso2) : [];
+    // A change they did not ask about still moves the baseline, so it is never sent late as news.
+    return before ? snapshotChanges(country.name, before, today, country.iso2).filter((change) => !topics || topics.includes(change.topic)) : [];
   });
   return { changes, baseline: next, first: !baseline };
 }
 
 async function processCountryWatch(sql: SqlClient, monitor: MonitorRow, watch: PageWatch) {
   const scope = typeof monitor.scope === "string" ? JSON.parse(monitor.scope) : monitor.scope;
-  const result = countryWatchResult(watch, scope.baseline);
+  const result = countryWatchResult(watch, scope.baseline, watchTopics(scope.topics));
   let messageId: string | null = null;
   if (result.changes.length) {
     const manageUrl = `${BASE_URL}/monitor?token=${encodeURIComponent(monitor.management_token)}`;

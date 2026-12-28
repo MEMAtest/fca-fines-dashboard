@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Bell, Pause, Play, Trash2 } from "lucide-react";
-import { resolvePageWatch } from "../data/pageWatch.js";
+import { WatchTopics } from "../components/PageWatchCard.js";
+import { resolvePageWatch, WATCH_TOPICS, watchTopics } from "../data/pageWatch.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { setWatchState } from "../utils/pageWatchState.js";
 import "../styles/content-page.css";
 
 interface ManagedMonitor {
   label: string;
-  scope: { path?: string };
+  scope: { path?: string; topics?: unknown };
   frequency: "daily" | "weekly" | "monthly";
   status: string;
   last_run_at: string | null;
@@ -66,27 +67,39 @@ export function Monitor() {
     });
   }, [token]);
 
-  const update = async (payload: Record<string, string>) => {
+  const chooseTopics = async (next: string[]) => {
+    if (!monitor) return;
+    // Shown at once; put back if it could not be saved.
+    setMonitor({ ...monitor, scope: { ...monitor.scope, topics: next } });
+    if (!(await update({ topics: next }))) setMonitor(monitor);
+  };
+
+  const update = async (payload: Record<string, string | string[]>) => {
     const response = await fetch(endpoint, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => null);
-    if (!response?.ok) return setMessage("We could not save that. Please try again.");
+    if (!response?.ok) {
+      setMessage("We could not save that. Please try again.");
+      return false;
+    }
     await refresh().then(() => setMessage("Saved."), () => setMessage(TRY_AGAIN));
+    return true;
   };
 
   if (!token) {
     const expired = status === "invalid";
     return (
-      <main className="content-page">
+      <div className="content-page">
         <h1>{expired ? "This link has expired or was already replaced" : "Open the link in your email"}</h1>
         <p>{expired ? "Sign up again from the page you want to watch and we will send a new link." : "Every RegActions update email has a link to pause or unsubscribe."}</p>
         <Link to="/countries">Country risk reports</Link>
-      </main>
+      </div>
     );
   }
 
-  const watch = resolvePageWatch(monitor?.scope?.path ?? "");
+  const topics = watchTopics(monitor?.scope?.topics);
+  const watch = resolvePageWatch(monitor?.scope?.path ?? "", topics);
   const countryWatch = Boolean(watch?.countries.length);
   return (
-    <main className="content-page">
+    <div className="content-page">
       <header>
         <span className="eyebrow"><Bell size={15} aria-hidden="true" /> Email updates</span>
         <h1>{monitor?.label || (failed ? "Your email updates" : "Loading…")}</h1>
@@ -104,6 +117,9 @@ export function Monitor() {
             </>}
           </dl>
           {monitor.scope?.path ? <p><Link to={monitor.scope.path}>{watch ? "Open the page" : "Open saved evidence scope"}</Link></p> : null}
+          {countryWatch && monitor.status !== "unsubscribed" && (
+            <WatchTopics value={topics ?? WATCH_TOPICS.map((topic) => topic.id)} onChange={(next) => void chooseTopics(next)} />
+          )}
           {countryWatch || monitor.status === "unsubscribed" ? null : (
             <label>Frequency <select value={monitor.frequency} onChange={(event) => update({ frequency: event.target.value })}>
               <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
@@ -121,6 +137,6 @@ export function Monitor() {
           </div>
         </section>
       ) : null}
-    </main>
+    </div>
   );
 }

@@ -180,8 +180,8 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   if (!primary.loading) loadedFor.current = code;
   const showInitialLoader = primary.loading && loadedFor.current !== code;
   const searching = primary.loading && loadedFor.current === code;
-  const primaryOverview = useWorkspaceOverview({ regulator: code, year: yearSelection, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP" });
-  const comparisonOverview = useWorkspaceOverview({ regulator: comparisonRegulator, year: yearSelection, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP" }, view === "compare");
+  const primaryOverview = useWorkspaceOverview({ regulator: code, year: yearSelection, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP", includeSourceCheck: false });
+  const comparisonOverview = useWorkspaceOverview({ regulator: comparisonRegulator, year: yearSelection, breachCategory: theme, sector, q: debouncedQuery, currency: "GBP", includeSourceCheck: false }, view === "compare");
 
   const records = useMemo(() => primary.fines.filter((record) => {
     if (theme !== "All" && !theme.split(",").some(t=>hasCategory(record, t))) return false;

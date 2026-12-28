@@ -21,6 +21,7 @@ describe("unified Fines overview", () => {
 
   it("scopes exact aggregates and paged-search-compatible filters to the same outcome", async () => {
     unsafe
+      .mockResolvedValueOnce([{ n: 0 }]) // No outcome index yet, so the wording is read directly.
       .mockResolvedValueOnce([{ count: 2, total: "125000", average: "62500", median: "62500", largest: "100000", largest_firm: "Example Bank", top_ten_total: "100000", affected_firms: 2, regulators_in_view: 1, latest_source_check_at: "2026-10-19T10:00:00Z" }])
       .mockResolvedValueOnce([{ year: 2025, count: 2, amount: "125000" }])
       .mockResolvedValueOnce([{ year: 2025, month: 2, count: 2, amount: "125000" }])
@@ -35,22 +36,23 @@ describe("unified Fines overview", () => {
 
     await handler(req, res);
 
-    expect(unsafe).toHaveBeenCalledTimes(9);
-    for (const [sql, params] of unsafe.mock.calls.slice(0, 7).filter((_, index) => index !== 4)) {
+    const calls = unsafe.mock.calls.slice(1);
+    expect(calls).toHaveLength(9);
+    for (const [sql, params] of calls.slice(0, 7).filter((_, index) => index !== 4)) {
       expect(sql).toContain("requires_amount_review");
       expect(sql).toContain("financial penalty");
       expect(params).toEqual(["FCA", "UK", 2025, "Banking", "%Example%", ["AML"]]);
     }
-    expect(unsafe.mock.calls[0][0]).toContain("COUNT(DISTINCT regulator)::int AS regulators_in_view");
+    expect(calls[0][0]).toContain("COUNT(DISTINCT regulator)::int AS regulators_in_view");
     // The busiest regulators often have small totals, so the list must not stop at the largest 20 by value.
-    const byRegulator = unsafe.mock.calls.map(([query]) => String(query)).find((query) => query.startsWith("SELECT regulator AS label"));
+    const byRegulator = calls.map(([query]) => String(query)).find((query) => query.startsWith("SELECT regulator AS label"));
     expect(byRegulator).toMatch(/GROUP BY regulator ORDER BY amount DESC$/);
-    expect(unsafe.mock.calls[0][0]).toContain("MAX(source_checked_at) AS latest_source_check_at");
-    expect(unsafe.mock.calls[7][0]).toContain("jsonb_build_array(COALESCE(facet_rows.breach_type, 'Other / not classified')))) AS category(value)");
-    expect(unsafe.mock.calls[7][1]).toEqual([["FCA"], "UK"]);
-    expect(unsafe.mock.calls[7][0].match(/facet_rows.country_code = \$2/g)).toHaveLength(2);
-    expect(unsafe.mock.calls[4][0]).toContain("category.value = ANY($7::text[])");
-    expect(unsafe.mock.calls[4][1]).toEqual(["FCA", "UK", 2025, "Banking", "%Example%", ["AML"], ["AML"]]);
+    expect(calls[0][0]).toContain("MAX(source_checked_at) AS latest_source_check_at");
+    expect(calls[7][0]).toContain("jsonb_build_array(COALESCE(facet_rows.breach_type, 'Other / not classified')))) AS category(value)");
+    expect(calls[7][1]).toEqual([["FCA"], "UK"]);
+    expect(calls[7][0].match(/facet_rows.country_code = \$2/g)).toHaveLength(2);
+    expect(calls[4][0]).toContain("category.value = ANY($7::text[])");
+    expect(calls[4][1]).toEqual(["FCA", "UK", 2025, "Banking", "%Example%", ["AML"], ["AML"]]);
     const body = res.json.mock.calls[0][0];
     expect(body.metrics).toMatchObject({ count: 2, total: 125000, median: 62500, largest: 100000, largestFirm: "Example Bank", topTenConcentration: 80, regulatorsInView: 1 });
     expect(body.metrics.latestSourceCheckAt).toBe("2026-10-19T10:00:00Z");

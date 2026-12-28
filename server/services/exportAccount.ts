@@ -127,7 +127,10 @@ export async function purgeExportData(sql: SqlClient): Promise<void> {
   await sql("DELETE FROM export_sign_in_codes WHERE created_at < NOW() - INTERVAL '1 day'");
   await sql("DELETE FROM export_code_rate WHERE window_start < NOW() - INTERVAL '1 day'");
   await sql("DELETE FROM export_log WHERE created_at < NOW() - INTERVAL '24 months'");
-  await sql("DELETE FROM export_members WHERE COALESCE(last_export_at, verified_at) < NOW() - INTERVAL '24 months'");
+  // A saved checklist counts as use, so a member who only keeps those is not dropped.
+  await sql(`DELETE FROM export_members AS member
+    WHERE COALESCE(member.last_export_at, member.verified_at) < NOW() - INTERVAL '24 months'
+      AND NOT EXISTS (SELECT 1 FROM member_checklists AS list WHERE list.member_id = member.id AND list.saved_at >= NOW() - INTERVAL '24 months')`);
 }
 
 export async function sendCodeEmail(email: string, code: string): Promise<void> {

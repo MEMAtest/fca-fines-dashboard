@@ -4,6 +4,8 @@ export interface ExportRequest {
   what: string;
   format: string;
   rows: number;
+  /** Set when the reader is signing in to keep something, not to take a file. */
+  keep?: "checklist";
 }
 
 let signedInAs: string | null = null;
@@ -29,7 +31,7 @@ export function resetAccount() {
 
 export interface Reply {
   status: number;
-  body: { error?: string; message?: string; email?: string; signedIn?: boolean; needsDetails?: boolean };
+  body: { error?: string; message?: string; email?: string; signedIn?: boolean; needsDetails?: boolean; saved?: unknown; savedAt?: string | null };
 }
 
 /** Status 0 means the request never got an answer. */
@@ -52,7 +54,16 @@ export async function accountCall(path: string, body?: object): Promise<Reply> {
 
 export type RecordOutcome = "recorded" | "signed-out" | "failed";
 
+/** Asks the server again whether this browser is signed in. */
+async function confirmSignedIn(): Promise<RecordOutcome> {
+  const { status, body } = await accountCall("session");
+  if (status !== 200) return "failed";
+  remember(body.signedIn ? body.email ?? null : null);
+  return body.signedIn ? "recorded" : "signed-out";
+}
+
 export async function recordExport(request: ExportRequest): Promise<RecordOutcome> {
+  if (request.keep) return confirmSignedIn();
   const { status, body } = await accountCall("export", { ...request, path: window.location.pathname });
   if (status === 200) {
     remember(body.email ?? signedInAs);

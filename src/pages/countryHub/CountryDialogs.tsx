@@ -210,7 +210,7 @@ function CheckDetail({ m, activity: id, check, close, list }: Shared & { activit
     <InsightDialog className="cv-dialog cv-dialog--wide" eyebrow={`${m.country.name} · ${activity.title}${choice ? ` · ${choice}` : ""}`} title={item.title} lead={item.summary} onClose={close}
       footer={(
         <>
-          <label className="cv-note-field"><span>Your notes</span><input type="text" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Kept on this device. Leave out customer names." /></label>
+          <label className="cv-note-field"><span>Your notes</span><input type="text" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Leave out customer names." /></label>
           <button type="button" className="cv-button" onClick={close}>Cancel</button>
           <button type="button" className="cv-button cv-button--main" onClick={add}>Add to checklist</button>
         </>

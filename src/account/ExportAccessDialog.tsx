@@ -136,13 +136,14 @@ export function ExportAccessDialog({ request, reason, onDone }: Props) {
 
   // "Print / save PDF" ends in the browser's print window, not a download.
   const printing = request.what === "printed page";
-  const then = printing ? "The print window opens when you finish." : `Your ${describeFile(request)} downloads when you finish.`;
-  const title = { email: "Sign up to export", code: "Check your email", details: "One last step", failed: "Your export did not start" }[step];
+  const keeping = request.keep === "checklist";
+  const then = keeping ? "Your checklist is saved to your account when you finish." : printing ? "The print window opens when you finish." : `Your ${describeFile(request)} downloads when you finish.`;
+  const title = { email: keeping ? "Keep it on every device" : "Sign up to export", code: "Check your email", details: "One last step", failed: keeping ? "Your checklist was not saved to your account" : "Your export did not start" }[step];
   const lead = {
-    email: `Exporting is free. We ask for your email so we know who uses the data. ${then}`,
+    email: keeping ? `An account is free. ${then}` : `Exporting is free. We ask for your email so we know who uses the data. ${then}`,
     code: <>We sent a 6-digit code. It lasts 15 minutes.<b>{email.trim()}</b></>,
-    details: `Your email is confirmed. Tell us who you are and ${printing ? "the print window will open" : "your file will download"}.`,
-    failed: "Nothing was exported. We could not reach RegActions to check your sign-in.",
+    details: `Your email is confirmed. Tell us who you are and ${keeping ? "your checklist will be saved" : printing ? "the print window will open" : "your file will download"}.`,
+    failed: keeping ? "It is still saved on this device. We could not reach RegActions to check your sign-in." : "Nothing was exported. We could not reach RegActions to check your sign-in.",
   }[step];
   const message = (
     <>
@@ -194,8 +195,8 @@ export function ExportAccessDialog({ request, reason, onDone }: Props) {
             <input name="organisation" autoComplete="organization" required maxLength={200} value={organisation} onChange={(event) => setOrganisation(event.target.value)} />
           </label>
           {message}
-          <button type="submit" className="export-access__main" disabled={busy} data-track="export finish sign up">{busy ? "Preparing…" : printing ? "Open print window" : "Download my file"}</button>
-          <p className="export-access__small">We keep these with your email and the exports you take. <a href="/privacy" target="_blank" rel="noreferrer">Privacy notice</a></p>
+          <button type="submit" className="export-access__main" disabled={busy} data-track="export finish sign up">{busy ? "Preparing…" : keeping ? "Save my checklist" : printing ? "Open print window" : "Download my file"}</button>
+          <p className="export-access__small">{keeping ? "We keep these with your email and your saved checklists." : "We keep these with your email and the exports you take."} <a href="/privacy" target="_blank" rel="noreferrer">Privacy notice</a></p>
         </form>
       )}
       {step === "failed" && (

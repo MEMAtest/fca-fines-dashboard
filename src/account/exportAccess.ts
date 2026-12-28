@@ -17,6 +17,13 @@ export function registerExportDialog(next: ExportDialogHost) {
   };
 }
 
+/** Signs the reader in to keep a checklist in their account. Resolves true once they are. */
+export async function requireSignIn(): Promise<boolean> {
+  const request: ExportRequest = { what: "country checklist", format: "account", rows: 1, keep: "checklist" };
+  const outcome = await recordExport(request);
+  return outcome === "recorded" || Boolean(host && await host(request, outcome));
+}
+
 /** Resolves a grant for one file, or null when the export must not happen. */
 export async function requireExportAccess(request: ExportRequest): Promise<ExportGrant | null> {
   const outcome = await recordExport(request);

@@ -82,7 +82,7 @@ export function Breaches() {
         </div>
       </aside>
 
-      <main className="hub-main">
+      <div className="hub-main">
         <div className="hub-header-row">
           <div>
             <h1 className="hub-main__title">FCA fines by breach type</h1>
@@ -134,7 +134,7 @@ export function Breaches() {
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

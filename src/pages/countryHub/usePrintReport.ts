@@ -1,8 +1,9 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
 import type { HubModel } from "./model.js";
+import type { Checklist } from "./useChecklist.js";
 
-type Report = ComponentType<{ m: HubModel }>;
+type Report = ComponentType<{ m: HubModel; list: Checklist }>;
 
 /** Fetches the printable report when the page is idle, and puts it in the page only while printing. */
 export function usePrintReport(): Report | null {

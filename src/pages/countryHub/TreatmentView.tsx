@@ -40,6 +40,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
     country: country.name, complete: m.view.sanctionsCoverageComplete, imposers: attribution.sanctions.imposers, euHighRisk,
   });
   const done = checks.filter((item) => work.done.includes(item.key)).length;
+  const started = work.done.length > 0 || Object.values(work.points).some((ticked) => ticked.length > 0) || Object.values(work.notes).some(Boolean);
   const answer = (id: string, value: string) => list.update(activity.id, (current) => ({ answers: { ...current.answers, [id]: value } }));
   const copy = async () => {
     try {
@@ -106,6 +107,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
               );
             })}
           </ul>
+          {started && <button type="button" className="cv-link cv-clear" onClick={() => list.clear(activity.id)}>Start again for another customer</button>}
         </div>
         <aside aria-labelledby="cv-prompts">
           <h3 id="cv-prompts">When to look further</h3>
@@ -127,10 +129,14 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
         <span className="cv-save">
           <span role="status">
             {copied === "yes" ? "Copied" : copied === "no" ? "Your browser blocked copying" : list.state === "failed" ? "Your browser would not save this"
-              : list.state === "changed" ? `${done} of ${checks.length} done, not saved` : list.savedAt ? "Saved on this device" : ""}
+              : list.state === "saving" ? "Saving…" : list.state === "changed" ? `${done} of ${checks.length} done, not saved`
+                : !list.savedAt ? "" : list.savedIn === "account" ? "Saved to your account" : list.signedIn ? "Saved on this device only. Save again to try your account." : "Saved on this device"}
           </span>
+          {list.state === "clean" && list.savedAt && list.savedIn === "device" && !list.signedIn && (
+            <button type="button" className="cv-link" onClick={() => void list.keepEverywhere()}>Keep it on every device</button>
+          )}
           <button type="button" className="cv-button" onClick={copy}><ClipboardCopy size={17} aria-hidden="true" /> Copy</button>
-          <button type="button" className="cv-button cv-button--main" onClick={list.save}>{list.savedAt && list.state === "clean" ? <Tick size={17} aria-hidden="true" /> : <Bookmark size={17} aria-hidden="true" />} Save checklist</button>
+          <button type="button" className="cv-button cv-button--main" onClick={() => void list.save()} disabled={list.state === "saving"}>{list.savedAt && list.state === "clean" ? <Tick size={17} aria-hidden="true" /> : <Bookmark size={17} aria-hidden="true" />} Save checklist</button>
         </span>
       </div>
     </>

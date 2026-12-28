@@ -19,11 +19,31 @@ export interface PageWatch {
   promise: string;
 }
 
-const COUNTRY_FACTS = "FATF status, sanctions, EU tax list status, recommended due diligence or risk score";
+/** What a reader can ask to hear about for a country. Each is one line of the daily comparison. */
+export const WATCH_TOPICS = [
+  { id: "fatf", label: "FATF status", words: "FATF status" },
+  { id: "sanctions", label: "Sanctions", words: "sanctions" },
+  { id: "eu-tax", label: "EU tax list", words: "EU tax list status" },
+  { id: "due-diligence", label: "Recommended due diligence", words: "recommended due diligence" },
+  { id: "score", label: "Risk score", words: "risk score" },
+] as const;
+export type WatchTopic = (typeof WATCH_TOPICS)[number]["id"];
+
+/** The chosen topics in a fixed order, or null for all of them. Anything unknown is ignored; choosing none means all. */
+export function watchTopics(value: unknown): WatchTopic[] | null {
+  if (!Array.isArray(value)) return null;
+  const chosen = WATCH_TOPICS.map((topic) => topic.id).filter((id) => value.includes(id));
+  return chosen.length && chosen.length < WATCH_TOPICS.length ? chosen : null;
+}
+
+function factsFor(topics: WatchTopic[] | null) {
+  const words = WATCH_TOPICS.filter((topic) => !topics || topics.includes(topic.id)).map((topic) => topic.words);
+  return words.length === 1 ? words[0] : `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}`;
+}
 
 const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
-export function resolvePageWatch(rawPath: string): PageWatch | null {
+export function resolvePageWatch(rawPath: string, topics: WatchTopic[] | null = null): PageWatch | null {
   const path = rawPath.split(/[?#]/)[0].replace(/\/+$/, "");
   const regulator = path.match(/^\/regulators\/([a-z0-9-]+)$/i)?.[1];
   if (regulator) {
@@ -42,12 +62,12 @@ export function resolvePageWatch(rawPath: string): PageWatch | null {
   if (countries.length === 1) {
     return {
       kind: "country", path: `/countries/${countrySlug(countries[0])}`, label: countries[0].name, countries, frequency: "daily",
-      promise: `We check every day and email you only when ${possessive(countries[0].name)} ${COUNTRY_FACTS} changes.`,
+      promise: `We check every day and email you only when ${possessive(countries[0].name)} ${factsFor(topics)} changes.`,
     };
   }
   return {
     kind: "comparison", path: `/countries/compare/${pair}`, label: `${countries[0].name} and ${countries[1].name}`, countries, frequency: "daily",
-    promise: `We check every day and email you only when either country's ${COUNTRY_FACTS} changes.`,
+    promise: `We check every day and email you only when either country's ${factsFor(topics)} changes.`,
   };
 }
 

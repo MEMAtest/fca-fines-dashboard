@@ -28,7 +28,8 @@ import {
   resolveEnforcementConcept,
 } from '../../src/data/enforcementConcepts.js';
 import { classifyEnforcementOutcome } from '../../src/data/enforcementOutcomes.js';
-import { enforcementFinesOnlyPredicate, enforcementOutcomePredicate } from '../../server/services/enforcementOutcomeSql.js';
+import { enforcementFinesOnlyPredicate } from '../../server/services/enforcementOutcomeSql.js';
+import { outcomeCondition } from '../../server/services/outcomeIndex.js';
 import { expandSearchTerms, prepareEnforcementSearch } from '../../server/services/enforcementSearch.js';
 import { expandFirmAliasTerms } from '../../server/services/firmAliases.js';
 import { displayPartyName } from '../../src/utils/firmName.js';
@@ -329,7 +330,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (effectiveOutcome) {
-      const predicate = enforcementOutcomePredicate(effectiveOutcome);
+      const predicate = await outcomeCondition(effectiveOutcome, (text, values) => sql.unsafe(text, values as any[]));
       if (predicate) conditions.push(predicate);
     }
     if (finesOnlyRequested) conditions.push(enforcementFinesOnlyPredicate());

@@ -34,3 +34,17 @@ class IntersectionObserverMock {
   disconnect = vi.fn();
 }
 global.IntersectionObserver = IntersectionObserverMock as unknown as typeof IntersectionObserver;
+
+// Node 25 puts its own empty localStorage in front of jsdom's, so tests that pass on CI failed on newer machines.
+if (typeof window.localStorage?.clear !== 'function') {
+  const kept = new Map<string, string>();
+  const storage: Storage = {
+    get length() { return kept.size; },
+    clear: () => kept.clear(),
+    getItem: (key) => kept.get(String(key)) ?? null,
+    key: (index) => [...kept.keys()][index] ?? null,
+    removeItem: (key) => void kept.delete(String(key)),
+    setItem: (key, value) => void kept.set(String(key), String(value)),
+  };
+  for (const target of [window, globalThis]) Object.defineProperty(target, 'localStorage', { configurable: true, value: storage });
+}

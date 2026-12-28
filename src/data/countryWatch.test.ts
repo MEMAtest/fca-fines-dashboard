@@ -32,7 +32,7 @@ describe("what counts as a change", () => {
     const before = { ...today, fatf: "Not currently listed", sanctions: "not under UN, UK, EU or US country sanctions", sanctionsKey: "", score: today.score! - 1 };
     const changes = snapshotChanges("Lebanon", before, today);
     expect(changes.map((change) => change.what)).toEqual(["FATF status", "Sanctions", "Risk score"]);
-    expect(changes[0]).toEqual({ country: "Lebanon", what: "FATF status", before: "Not currently listed", after: today.fatf });
+    expect(changes[0]).toEqual({ country: "Lebanon", topic: "fatf", what: "FATF status", before: "Not currently listed", after: today.fatf });
   });
 
   it("ignores reworded sentences, gaps in our own checks, small moves and new scoring methods", () => {

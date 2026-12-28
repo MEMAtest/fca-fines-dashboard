@@ -5,7 +5,7 @@ import { getSqlClient } from "../../server/db.js";
 import { monitorVerificationEmail } from "../../server/services/emailTemplates/account.js";
 import { recordProductFunnelEvent } from "../../server/services/productFunnel.js";
 import { buildProductFunnelEvent } from "../../src/utils/productAnalyticsContract.js";
-import { resolvePageWatch } from "../../src/data/pageWatch.js";
+import { resolvePageWatch, watchTopics } from "../../src/data/pageWatch.js";
 
 const sql = getSqlClient();
 const ses = new SESClient({
@@ -23,7 +23,7 @@ function stableScope(value: unknown) {
   const scope = value as Record<string, unknown>;
   const path = typeof scope.path === "string" ? scope.path : "";
   if (!path.startsWith("/") || path.startsWith("//") || path.length > 1000) return null;
-  return { path };
+  return { path, topics: watchTopics(scope.topics) };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -35,14 +35,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const requestedScope = stableScope(body.scope);
     // "Email me when this changes" on a page: the page address decides the name,
     // the timing and the promise, so the email cannot say anything else.
-    const watch = body.kind === "page_watch" && requestedScope ? resolvePageWatch(requestedScope.path) : null;
+    const watch = body.kind === "page_watch" && requestedScope ? resolvePageWatch(requestedScope.path, requestedScope.topics) : null;
     if (body.kind === "page_watch" && !watch) return res.status(400).json({ error: "This page cannot be watched" });
     const label = watch?.label ?? (typeof body.label === "string" ? body.label.trim().slice(0, 100) : "");
     const frequency = watch?.frequency ?? (["daily", "weekly", "monthly"].includes(String(body.frequency)) ? String(body.frequency) : "weekly");
-    const scope = watch ? { path: watch.path } : requestedScope;
+    const page = watch ? { path: watch.path } : requestedScope && { path: requestedScope.path };
+    const topics = watch?.countries.length ? requestedScope?.topics : null;
+    const scope = page && topics ? { ...page, topics } : page;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "A valid email is required" });
     if (!label) return res.status(400).json({ error: "A monitor name is required" });
-    if (!scope) return res.status(400).json({ error: "A valid workspace scope is required" });
+    if (!page || !scope) return res.status(400).json({ error: "A valid workspace scope is required" });
     if (!process.env.AWS_ACCESS_KEY_ID?.trim() || !process.env.AWS_SECRET_ACCESS_KEY?.trim()) {
       return res.status(503).json({ error: "Monitor email delivery is not configured" });
     }
@@ -59,7 +61,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (Number(rate?.count ?? 0) >= 5 || Number(mailed?.count ?? 0) >= 5) return res.status(429).json({ error: "Too many monitor requests. Try again later." });
 
     const scopeJson = JSON.stringify(scope);
-    const scopeHash = createHash("sha256").update(scopeJson).digest("hex");
+    // One watch per page and address, whichever topics are chosen.
+    const scopeHash = createHash("sha256").update(JSON.stringify(page)).digest("hex");
     const verificationToken = randomUUID();
     const managementToken = randomUUID();
     const [monitor] = await sql`

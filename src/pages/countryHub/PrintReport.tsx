@@ -1,19 +1,147 @@
+import type { ReactNode } from "react";
+import { bandRiskLabel } from "../../components/risk/riskBands.js";
+import { recentChangesForCountry } from "../../data/countryChanges.js";
+import { countryBrief } from "../../data/countryBrief.js";
+import { formatDate } from "../../data/countryView.js";
+import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
+import { indicatorsFor } from "./indicators.js";
+import { figure, RiskScale } from "./kit.js";
 import type { HubModel } from "./model.js";
-import { DriversPanel } from "./DriversPanel.js";
-import { EvidencePanel } from "./EvidencePanel.js";
-import { OverviewPanel } from "./OverviewPanel.js";
-import { TreatmentPanel } from "./TreatmentPanel.js";
+import { ordinal } from "./shared.js";
+import { SOURCE_USE_LABEL, sourceLibrary } from "./sourceLibrary.js";
+import { ACTIVITIES, activityById, checksFor, withDefaults, type ActivityId } from "./treatmentPlan.js";
+import type { Checklist } from "./useChecklist.js";
+import "../../styles/print-report.css";
 
-const nowhere = () => {};
+function Part({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+  return <section className={className}><h2>{title}</h2>{children}</section>;
+}
 
-/** The whole report, one section after another. Only on paper: the screen shows one part at a time. */
-export default function PrintReport({ m }: { m: HubModel }) {
+/** The checks for one activity, with the reader's ticks and notes when they have started. */
+function Checks({ m, list, id }: { m: HubModel; list: Checklist; id: ActivityId }) {
+  const activity = activityById(id);
+  const work = list.workFor(id);
+  const answers = withDefaults(activity, work.answers);
+  const given = activity.questions.flatMap((question) => {
+    const chosen = question.options.find(([key]) => key === answers[question.id]);
+    return chosen ? [`${question.label.replace(/\?$/, "")}: ${chosen[1]}`] : [];
+  });
   return (
-    <div className="cv-print">
-      <section className="cp-panel"><OverviewPanel m={m} go={nowhere} /></section>
-      <section className="cp-panel"><DriversPanel m={m} go={nowhere} /></section>
-      <section className="cp-panel"><TreatmentPanel m={m} /></section>
-      <section className="cp-panel"><EvidencePanel m={m} /></section>
+    <div className="pr-checks">
+      <h3>{activity.title}</h3>
+      <p>{given.join(". ")}.</p>
+      <ul>
+        {checksFor(id, answers, m.position).map((item) => (
+          <li key={item.key}>
+            <span aria-hidden="true">{work.done.includes(item.key) ? "☑" : "☐"}</span>
+            <div><b>{item.title}</b>{work.done.includes(item.key) ? " (done)" : ""}<small>{item.consider.join(" · ")}</small>{work.notes[item.key] && <small><b>Note:</b> {work.notes[item.key]}</small>}</div>
+          </li>
+        ))}
+      </ul>
     </div>
+  );
+}
+
+/**
+ * The report on paper. The screen spreads this over tabs and windows; paper
+ * gets each fact once: the answer, why, what to do, then the figures and sources.
+ */
+export default function PrintReport({ m, list }: { m: HubModel; list: Checklist }) {
+  const { country, view, publicExplanation, publishedScore, publishedBand, rank, globalAverage, lists, statusHeading, sanctionsStatement, decision, bandNote, regulatory, egmont } = m;
+  const brief = countryBrief(view);
+  const missing = unscoredStatusLabel(country.iso2);
+  const changes = recentChangesForCountry(country.iso2, 6);
+  const started = ACTIVITIES.map((item) => item.id).filter((id) => {
+    const work = list.workFor(id);
+    return work.done.length || Object.values(work.notes).some(Boolean) || Object.values(work.points).some((points) => points.length);
+  });
+  const notes = [
+    publishedScore === null && "No score is published. This does not mean the risk is low.",
+    m.riskV3.status === "provisional" && (bandNote ?? "Some information is missing. Do not read this as low risk."),
+    publicExplanation.minimumNote,
+    ...publicExplanation.missingInformation.map((item) => `${item}.`),
+  ].filter((item): item is string => Boolean(item));
+  return (
+    <article className="pr" aria-label={`Country risk report: ${country.name}`}>
+      <section className="pr-answer">
+        <p className="pr-figure">{publishedScore === null ? <b>Not scored</b> : <><b>{publishedScore.toFixed(1)}</b> out of 10</>}
+          <span>{publishedBand ? bandRiskLabel(publishedBand) : missing}</span>
+          <small>{rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} highest of ${rank.total}`}. World average {globalAverage.toFixed(1)}.</small></p>
+        <RiskScale score={publishedScore} band={publishedBand} missing={missing} />
+        <dl>
+          <div><dt>FATF and EU lists</dt><dd>{lists.join(", ") || statusHeading}</dd></div>
+          <div><dt>Country sanctions</dt><dd>{brief.verify ? "Check before relying on this" : sanctionsStatement.headline}</dd></div>
+          <div><dt>Recommended treatment</dt><dd>{decision.treatmentHeadline}</dd></div>
+          <div><dt>Evidence</dt><dd>{publicExplanation.statusLabel}</dd></div>
+        </dl>
+        {notes.length > 0 && <p className="pr-note">{[...new Set(notes)].join(" ")}</p>}
+      </section>
+
+      <Part title="Why this rating">
+        <p>{decision.verdictHeadline}. Each part is scored 0 to 10, where higher means more risk.</p>
+        <table>
+          <thead><tr><th>Part of the score</th><th>Risk</th><th>Weight</th><th>Adds</th></tr></thead>
+          <tbody>{publicExplanation.pillars.map((pillar) => (
+            <tr key={pillar.key}><td>{pillar.label}</td><td>{pillar.score === null ? "Not available" : pillar.score.toFixed(1)}</td>
+              <td>{pillar.score === null ? "Shared by the others" : `${Math.round(pillar.appliedWeight * 100)}%`}</td><td>{pillar.score === null ? "" : figure(pillar.contribution)}</td></tr>
+          ))}</tbody>
+        </table>
+      </Part>
+
+      <Part title="What this means for a firm">
+        <table>
+          <thead><tr><th>Activity</th><th>Level</th><th>What to do</th><th>Because</th></tr></thead>
+          <tbody>{decision.businessImpact.map((row) => <tr key={row.activity}><td>{row.activity}</td><td><b>{row.level}</b></td><td>{row.implication}</td><td>{row.driver}</td></tr>)}</tbody>
+        </table>
+      </Part>
+
+      <Part title={started.length ? "Your checklist" : "Checks to make when taking on a customer"}>
+        {(started.length ? started : ["onboarding" as const]).map((id) => <Checks key={id} m={m} list={list} id={id} />)}
+        <p className="pr-small">General prompts, not legal advice.</p>
+      </Part>
+
+      <div className="pr-two">
+        <Part title="What to watch">
+          {m.watchpointsAll.length ? <ul>{m.watchpointsAll.map((item) => <li key={item}>{item}</li>)}</ul> : <p>No specific watchpoint is recorded.</p>}
+          <p>{m.nextPlenaryLabel}.</p>
+        </Part>
+        <Part title="Recent changes">
+          {changes.length ? <ul>{changes.map((event) => <li key={event.date + event.title}><b>{formatDate(event.date)}.</b> {event.title}</li>)}</ul> : <p>No change is on record yet.</p>}
+        </Part>
+      </div>
+
+      <Part title="The figures behind each part" className="pr-figures">
+        <div>
+          {publicExplanation.pillars.map((pillar) => {
+            const rows = indicatorsFor(country.iso2, pillar.key);
+            return rows.length > 0 && (
+              <table key={pillar.key}>
+                <thead><tr><th>{pillar.label}</th><th>Risk</th></tr></thead>
+                <tbody>{rows.map((row) => <tr key={row.label}><td>{row.label}<small>{row.note}</small></td><td>{figure(row.risk)}</td></tr>)}</tbody>
+              </table>
+            );
+          })}
+          <table>
+            <thead><tr><th>Sector exposure</th><th>Level</th></tr></thead>
+            <tbody>{m.sectorExposure.map((row) => <tr key={row.sector}><td>{row.sector}<small>{row.rationale}</small></td><td>{row.level}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </Part>
+
+      <Part title="Regulators">
+        <p>{m.fatfNetworkLabel}. {egmont ? `Its financial intelligence unit${egmont.fiu ? ` (${egmont.fiu})` : ""} is in the Egmont Group${egmont.suspended ? ", suspended since October 2023" : ""}.` : "It has no financial intelligence unit in the Egmont Group."}
+          {regulatory.regulators.length > 0 && ` We track ${regulatory.regulators.map((item) => `${item.fullName} (${item.code})`).join(", ")}.`}</p>
+      </Part>
+
+      <Part title="Sources">
+        <table className="pr-sources">
+          <thead><tr><th>Source</th><th>What it says</th><th>Used for</th><th>Dates</th></tr></thead>
+          <tbody>{sourceLibrary(m).map((item) => (
+            <tr key={item.id}><td>{item.title}<small>{item.url.replace(/^https?:\/\/(www\.)?/, "")}</small></td><td>{item.finding}</td>
+              <td>{item.use === "score" && item.pillars.length === 0 ? "Not used for this country" : SOURCE_USE_LABEL[item.use]}</td><td>{item.dates.map(([label, value]) => <small key={label}>{label}: {value}</small>)}</td></tr>
+          ))}</tbody>
+        </table>
+      </Part>
+    </article>
   );
 }

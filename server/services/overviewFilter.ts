@@ -1,14 +1,16 @@
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 import { sectorGroup } from "../../src/data/sectorGroups.js";
 import { CYBER_OPERATIONAL_RESILIENCE, CYBER_OPERATIONAL_RESILIENCE_ALIASES, resolveEnforcementConcept } from "../../src/data/enforcementConcepts.js";
-import { enforcementOutcomePredicate } from "./enforcementOutcomeSql.js";
 import { sectorSql } from "./sectorSql.js";
 
 export const categoryExpression = `COALESCE(CASE WHEN jsonb_typeof(breach_categories) = 'string' THEN (breach_categories #>> '{}')::jsonb ELSE breach_categories END, jsonb_build_array(COALESCE(breach_type, 'Other / not classified')))`;
 
-/** Turns the shared page filters into SQL conditions with numbered parameters. Values are never written into the SQL. */
-export function buildOverviewFilter(query: Record<string, string | undefined>) {
-  const { regulator, country, year, month, breachCategory, sector, q, outcome } = query;
+/**
+ * Turns the shared page filters into SQL conditions with numbered parameters. Values are never written into the SQL.
+ * `outcomePredicate` comes from outcomeCondition(), which picks the quickest way to answer it.
+ */
+export function buildOverviewFilter(query: Record<string, string | undefined>, outcomePredicate: string | null) {
+  const { regulator, country, year, month, breachCategory, sector, q } = query;
   const conditions: string[] = [];
   const params: any[] = [];
   const add = (condition: (position: number) => string, value: unknown) => {
@@ -53,10 +55,7 @@ export function buildOverviewFilter(query: Record<string, string | undefined>) {
       categories,
     );
   }
-  if (outcome) {
-    const predicate = enforcementOutcomePredicate(outcome);
-    if (predicate) conditions.push(predicate);
-  }
+  if (outcomePredicate) conditions.push(outcomePredicate);
 
   return { conditions, params, countries };
 }
