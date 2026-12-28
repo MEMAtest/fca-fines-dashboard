@@ -110,12 +110,12 @@ function anothers(cited: string, firm: string) {
 }
 
 const lower = (text: string) => (/^[A-Z][a-z]+(?:\s+[^A-Z]|$|[-/])/.test(text) && !/^(?:[A-Z][a-z]+ ){1,3}(?:Act|Regulations?|Directive|Bank|Limited|Ltd)\b/.test(text) ? text[0].toLowerCase() + text.slice(1) : text);
-const tidy = (text: string) => text
+export const tidy = (text: string) => text
   .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16))).replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
   .replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 
 /** Splits on sentence ends, leaving "Inc.", "No. 5" and initials alone. */
-function sentencesOf(text: string) {
+export function sentencesOf(text: string) {
   const out: string[] = [];
   for (const part of text.split(/(?<=[.!?…])\s+(?=["“(]?[A-Z0-9])/)) {
     const last = out[out.length - 1];

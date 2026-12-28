@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { askQuery, everyAction, outcomeElsewhere } from "../../server/services/ask.js";
-import { BANS_SQL } from "../../server/services/askOutcomeSql.js";
-import { directAnswer } from "./askAnswer.js";
+import { BANS_SQL, OUTCOME_SQL } from "../../server/services/askOutcomeSql.js";
+import { directAnswer, ownWords } from "./askAnswer.js";
 import type { Answer } from "./ask.js";
 import { NameIndex } from "./askNames.js";
 import { kindAsked, outcomeNotHeld } from "./askOutcomes.js";
@@ -38,12 +38,19 @@ it("tells bans, warnings and fines apart", () => {
   expect(kindAsked("fca warnings 2025")).toBe("warnings");
   expect(kindAsked("fined or banned")).toBe("actions");
   expect(kindAsked("fined for prohibited transactions")).toBeUndefined();
-  expect(outcomeNotHeld("has hsbc been suspended")).toBe("suspended");
+  expect(kindAsked("has hsbc been suspended")).toBe("suspensions");
+  expect(kindAsked("has barclays lost its licence")).toBe("licences");
+  expect(kindAsked("was their authorisation withdrawn")).toBe("licences");
+  expect(kindAsked("was he jailed")).toBe("convictions");
+  expect(kindAsked("banned or suspended")).toBe("actions");
+  expect(kindAsked("fined for operating without a licence")).toBeUndefined();
+  expect(outcomeNotHeld("has hsbc been struck off")).toBe("struck off");
   expect(ask("has monzo been banned").params.get("kind")).toBe("bans");
   expect(ask("FCA prohibitions in 2025").params.get("kind")).toBe("bans");
   expect(ask("monzo fines", "only bans", "what about 2024?").params.get("kind")).toBe("bans");
   expect(ask("monzo bans", "what about fines?").params.get("kind")).toBeNull();
-  expect(ask("has monzo been suspended").params.get("want")).toBeNull();
+  expect(ask("has monzo been arrested").params.get("want")).toBeNull();
+  expect(ask("has monzo been suspended").params.get("kind")).toBe("suspensions");
   const sql = (kind: string) => askQuery({ ask: "FCA actions 2025", askKind: kind })!.text;
   expect(sql("bans")).toContain("PROHIBITION");
   expect(sql("bans")).not.toContain("trusted_amount_gbp>0 AND requires_amount_review");
@@ -83,14 +90,15 @@ it("knows how regulators word a ban, and what is not one", () => {
     "The FCA has decided to ban a father and son", "Tribunal upholds FCA ban on pair involved in pension advice", "Debarment order", "The SFC has also prohibited Mr Example, a former director", "imposed a permanent ban"]) expect(isBan(text), text).toBe(true);
   for (const text of ["FCA proposes ban on debt packager referral fees", "watchdog proposes to ban debt packager referral fees", "in the retail bank sector", "the Act, which prohibits holding out as a provider", "a licence to cultivate a prohibited plant", "FCA bans CMC's misleading adverts", "agreements with candidates that prohibited them from disclosing", "associating while suspended and statutorily disqualified", "the Act prohibits a business operator from providing services"]) expect(isBan(text), text).toBe(false);
   expect(BANS_SQL).not.toContain("LICENCE_OR_PROHIBITION");
-  expect(outcomeElsewhere({ ask: "x", askKind: "bans", askYear: "2020" }, { ask: "y", askYear: "" })).toMatchObject({ same: { askKind: "bans", askYear: "", ask: "y" }, words: { askKind: "ban-words" } });
+  expect(outcomeElsewhere({ ask: "x", askKind: "bans", askYear: "2020" }, { ask: "y", askYear: "" })).toMatchObject({ same: { askKind: "bans", askYear: "", ask: "y" }, words: { askKind: "bans-words" } });
 });
 it("gives the date and the reason for a ban with the same care as whether there was one", () => {
   const one = answer(1, "The trader agreed to be barred. The firm paid a penalty.");
   for (const want of ["when", "why"] as const) {
     const said = directAnswer(want, one, options);
     expect(said).toContain("1 record for Alex Example that mentions a ban or prohibition (FCA, 23 July 2026)");
-    expect(said).toContain("to see who it applies to");
+    expect(said).toContain("to check whether it still stands");
+    expect(ownWords("bans", one)).toEqual([{ id: "1", text: "The trader agreed to be barred.", source: "FCA, 23 July 2026" }]);
     expect(directAnswer(want, answer(1, "The FCA has decided to ban him. He has referred the Decision Notice to the Upper Tribunal."), options)).toContain("not final on this record");
     expect(directAnswer(want, answer(0, "", 84), options)).toContain("None of the 84");
   }
@@ -98,7 +106,7 @@ it("gives the date and the reason for a ban with the same care as whether there 
   expect(directAnswer("when", answer(0), { ...options, kind: "fines", fines: true })).toContain("no date to give");
 });
 it("reads an outcome it cannot sort by without changing the subject", () => {
-  for (const typed of ["has barclays lost its licence", "was barclays jailed?"]) {
+  for (const typed of ["has barclays been struck off", "was barclays sued?"]) {
     const read = ask(typed), next = new URLSearchParams(read.next);
     expect(next.get("q"), typed).toMatch(/^"Barclays.*" actions$/);
     expect(read.notes?.join(), typed).toContain("I can’t pick out");
@@ -107,4 +115,39 @@ it("reads an outcome it cannot sort by without changing the subject", () => {
 });
 it("finds a person named inside a record about their old firm", () => {
   expect(ask("has Richard Heyes been banned?").choices?.map((choice) => choice.label).join()).toContain("Richard Charles Heyes");
+});
+it("never takes a suspended fine, a quoted maximum sentence or a possible withdrawal for the real thing", () => {
+  // The same patterns the database runs. A negated one must not match, and each other one must.
+  const rule = (sql: string) => (text: string) => {
+    const strip = sql.match(/regexp_replace\(concat_ws\(' ',breach_type,summary\),'([^']+)'/)?.[1];
+    const js = (pattern: string) => new RegExp(pattern.replaceAll("\\y", "\\b"), "i");
+    const rest = strip ? text.replace(new RegExp(strip.replaceAll("\\y", "\\b"), "gi"), " ") : text;
+    return [...sql.matchAll(/(!?)~\* '([^']+)'/g)].every(([, not, pattern]) => js(pattern).test(rest) !== !!not);
+  };
+  const cases = {
+    suspensions: [["Respondent is suspended for nine months, fined $10,000", "SFC suspends Alex Example for 10 months", "has suspended the Collective Investment Scheme Licence of Example", "Suspension of CIF licence", "was sanctioned with a suspension by the regulator"],
+      ["financial penalty of R412 095 (R264 455 suspended on conditions)", "financial penalty of R30.5 million of which R15.25 million is suspended on conditions", "SFC suspends dealings in Example shares", "Suspension of trading of shares", "has been handed a suspended sentence", "USD 5,000,000 of the penalty is suspended subject to the order"]],
+    licences: [["Withdrawal of CIF authorisation", "SFC revokes the licence of Example", "We imposed a cancellation of Part 4A permissions", "Example, LLC is expelled from FINRA membership"],
+      ["commencement of proceedings for the possible withdrawal of the CIF licence", "The Authority proposes to cancel the registration of the Registrant", "withdrew its application for authorisation"]],
+    convictions: [["The Magistrates’ Court today convicted Mr Example", "following his conviction for fraud", "after he pleaded guilty", "was sentenced to 12 months"],
+      ["Statutory penalty: imprisonment for up to 5 years after being convicted", "disclosed criminal conviction data", "they pleaded not guilty", "run by someone now serving a 50-year prison sentence"]],
+  } as const;
+  for (const [kind, [yes, no]] of Object.entries(cases)) {
+    const { sure } = OUTCOME_SQL[kind as keyof typeof cases];
+    const tagged = sure.startsWith("(breach_categories") ? sure.slice(sure.indexOf(" OR ")) : sure;
+    for (const text of yes) expect(rule(tagged)(text), kind + ": " + text).toBe(true);
+    for (const text of no) expect(rule(tagged)(text), kind + ": " + text).toBe(false);
+  }
+});
+it("shows who a ban was on in the regulator’s own words", () => {
+  const two = { ...answer(2), records: ["SFC bans Example Limited’s former officer Alex Sample for life.", "The firm was reprimanded. The SFC has also prohibited Mr Sam Other from re-entering the industry."].map((reason, at) => ({ ...record(reason), id: String(at) })) } as unknown as Answer;
+  expect(ownWords("bans", two).map((said) => said.text)).toEqual(["SFC bans Example Limited’s former officer Alex Sample for life.", "The SFC has also prohibited Mr Sam Other from re-entering the industry."]);
+  expect(ownWords("suspensions", answer(1, "A penalty of R10 of which R5 is suspended on conditions was imposed."))).toEqual([]);
+  expect(ownWords("bans", { ...two, n: 9 })).toEqual([]);
+});
+it("covers the Bank of England, and never says the PRA alone took its actions", () => {
+  for (const typed of ["PRA fines 2024", "Bank of England fines 2024"]) expect(ask(typed).params.get("q"), typed).toBe("PRA fines 2024");
+  const { text, params } = askQuery({ ask: "PRA fines 2024", askKind: "fines" })!;
+  expect(params[0]).toEqual(["PRA"]);
+  expect(text).toContain("WHEN regulator='PRA' THEN 'Bank of England (PRA)'");
 });

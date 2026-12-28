@@ -1,5 +1,5 @@
 import { recognisedNames, relationship } from "./askRelationships.js";
-import { PUBLIC_REGULATOR_NAV_ITEMS as regulators } from "./regulatorCoverage.js";
+import { ASK_REGULATORS as regulators } from "./askRegulators.js";
 
 export const examples = [
   "How many times has Deutsche Bank been fined?",

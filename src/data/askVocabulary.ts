@@ -1,7 +1,7 @@
 import { controls, sectors, themes } from "./ask.js";
 import { distance, nameTokens } from "./askNames.js";
 import { COUNTRIES } from "./countries.js";
-import { PUBLIC_REGULATOR_NAV_ITEMS as regulators } from "./regulatorCoverage.js";
+import { ASK_REGULATORS as regulators } from "./askRegulators.js";
 
 /** What a word or phrase in a question refers to. */
 export type Meaning =
@@ -15,6 +15,7 @@ const words = (text: string) => text.trim().split(/\s+/);
 /** Other ways people refer to a regulator we cover. */
 const REGULATORS: Record<string, string> = {
   FRB: "the fed, federal reserve, us federal reserve, us fed, federal reserve bank", SEC: "us sec, securities and exchange commission, securities exchange commission",
+  PRA: "bank of england, the bank of england, boe, uk pra, uk prudential regulator, bank of england pra",
   FCA: "uk fca, british regulator, uk regulator, uk watchdog, uk financial regulator, city watchdog, city regulator, financial services authority, fsa",
   BaFin: "baffin, bafin germany, german regulator, german watchdog", CBI: "ireland central bank, irish central bank, irish regulator", CNMV: "spanish regulator", DNB: "dutch central bank",
   SEBI: "indian regulator", FINMA: "swiss regulator", MAS: "singapore regulator", ASIC: "australian regulator", BDI: "banca ditalia, italian central bank",
@@ -27,7 +28,7 @@ const REGULATORS: Record<string, string> = {
   OCC: "office of the comptroller, comptroller of the currency", CBUAE: "uae central bank", DFSA: "dubai regulator", FSRA: "adgm regulator", JFSC: "jersey regulator", GFSC: "guernsey regulator",
 };
 /** Real bodies whose actions Ask does not search. Saying so is better than an empty answer. */
-const OUTSIDE = "pra, prudential regulation authority, ico, information commissioner, information commissioners office, ofcom, ofgem, psr, payment systems regulator, tpr, the pensions regulator, pensions regulator, cma, competition and markets authority, frc, financial reporting council, ofsi, office of financial sanctions implementation, serious fraud office, sfo, hmrc, sra, solicitors regulation authority, japanese fsa, japan fsa, financial services agency, gambling commission, financial ombudsman, cftc, cfpb, nydfs, doj, department of justice, ftc, esma, eba, amla";
+const OUTSIDE = "ico, information commissioner, information commissioners office, ofcom, ofgem, psr, payment systems regulator, tpr, the pensions regulator, pensions regulator, cma, competition and markets authority, frc, financial reporting council, ofsi, office of financial sanctions implementation, serious fraud office, sfo, hmrc, sra, solicitors regulation authority, japanese fsa, japan fsa, financial services agency, gambling commission, financial ombudsman, cftc, cfpb, nydfs, doj, department of justice, ftc, esma, eba, amla";
 
 const COUNTRY_WORDS: Record<string, string> = {
   GB: "uk, united kingdom, britain, great britain, british, england, scotland, wales", US: "us, usa, america, united states, united states of america, american, the states",
@@ -78,7 +79,7 @@ const FILLER = `a an the this that these those it its they them their theirs he 
  and or but nor so if because while both either neither not no yes yeah yep nope any all every each some few several many much more most less least lot lots loads other others another same such only just even still also too very really quite rather pretty almost nearly around approximately roughly
  ever never always often usually sometimes times time once twice already yet now today currently current recently recent lately latest last next previous prior past ago since before after until till so far date dates
  year years yearly annual annually month months monthly quarter quarters week weeks day days decade decades history historical historically period periods
- sanction jailed imprisoned prison arrested sued prosecuted convicted charged lost struck shut fine fines fined finings fining penalty penalties penalised penalized penalise penalize penalising sanctioned sanctioning punish punished punishing punishment punishments charge charged charges settle settled settlement settlements censure censured reprimand reprimanded ban banned bans barred debarred prohibit prohibited prohibition prohibitions disqualified disqualification disqualifications suspended revoked order orders ordered notice notices final action actions act acted enforce enforcement enforced case cases decision decisions
+ sanction suspended suspends suspend suspension suspensions revoked revoke revocation revocations withdrawn withdrawal cancelled canceled cancellation cancellations stripped jail sentenced conviction convictions guilty jailed imprisoned prison arrested sued prosecuted convicted charged lost struck shut fine fines fined finings fining penalty penalties penalised penalized penalise penalize penalising sanctioned sanctioning punish punished punishing punishment punishments charge charged charges settle settled settlement settlements censure censured reprimand reprimanded ban banned bans barred debarred prohibit prohibited prohibition prohibitions disqualified disqualification disqualifications suspended revoked order orders ordered notice notices final action actions act acted enforce enforcement enforced case cases decision decisions
  issue issued issues issuing impose imposed imposes imposing hand handed handing hands dish dished give given gave gives giving levy levied levies slap slapped hit hits hitting get gets got gotten getting receive received receives receiving face faced faces facing pay paid pays paying cough coughed cost costs costing owe owed take taken took land landed bring brought hammered hammer stung struck whacked nailed busted caught
  regulator regulators regulatory regulated regulation regulations watchdog watchdogs authority authorities agency agencies supervisor supervisors commission government
  mlro mlros cco nominated smcr smr mifid mifidii cmp cmps psd2 emir fsma money amount amounts sum sums total totals totalling totaling overall altogether combined value values worth size figure figures number numbers count counts counting pound pounds gbp quid grand million millions billion billions thousand thousands hundred hundreds m bn k

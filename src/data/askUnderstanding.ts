@@ -2,7 +2,8 @@ import { COMMON_WORDS } from "./askCommonWords.js";
 import { describe, focusFor } from "./askDialogue.js";
 import { parseAsk, type Plan } from "./ask.js";
 import { CUT, readAmounts, readDates, spokenYears } from "./askFigures.js";
-import { isKind, kindAsked, outcomeNotHeld } from "./askOutcomes.js";
+import { ASK_REGULATOR_CODES } from "./askRegulators.js";
+import { isOutcome, kindAsked, outcomeNotHeld } from "./askOutcomes.js";
 import { distance, LEGAL_ENDINGS, nameTokens, type NameIndex, type NameOption } from "./askNames.js";
 import { relationship } from "./askRelationships.js";
 import { intendedWord, LONGEST_PHRASE, VOCABULARY, type Meaning } from "./askVocabulary.js";
@@ -354,7 +355,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     const noun = asksKind ? true : !!notHeld || (/\b(?:actions?|notices?|orders?|enforcement)\b/.test(lower) && !/\b(?:fines?|fined|penalt(?:y|ies))\b/.test(lower));
     const saidMoney = /\b(?:fines?|fined|penalt(?:y|ies)|actions?|notices?|enforcement)\b/.test(lower) || !!asksKind;
     // "Lost its licence" is an outcome, not the topic of licensing.
-    if (/licen[cs]e/.test(notHeld ?? "")) p.topics = p.topics.filter((topic) => topic !== "LICENSING");
+    if (asksKind === "licences") p.topics = p.topics.filter((topic) => !["LICENSING", "AUTHORISATION", "AUTHORIZATION", "REGISTRATION"].includes(topic));
     p = { ...p, allActions: noun };
     p.byValue = /\b(?:how much|value|amount|largest|biggest|highest|heaviest|total|most expensive|cost|paid|pay|sum|worth)\b/.test(lower);
     const continues = CONTINUES.test(lower);
@@ -431,7 +432,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     const address = new URLSearchParams({ ask: "1", q: written });
     if (next !== "company") address.set("scope", next);
     const earlier = params.get("kind");
-    const kind = asksKind && asksKind !== "actions" ? asksKind : merge && !saidMoney && isKind(earlier) && earlier !== "fines" && earlier !== "actions" ? earlier : undefined;
+    const kind = isOutcome(asksKind) ? asksKind : merge && !saidMoney && isOutcome(earlier) ? earlier : undefined;
     if (kind) address.set("kind", kind);
     // "Who has been fined the most?", then "last year", is still asking who.
     const kept = merge && !/\b(?:who|anyone|anybody) else\b/.test(lower) && !/\b(?:how|much|many|total|count|number|value|amount|all)\b/.test(lower) ? (params.get("want") as Want) : "";
@@ -483,7 +484,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const outside = readFilters();
   if (outside.length && !plan.codes.length) {
     const { value, what } = outside[0] as Extract<Meaning, { kind: "outside" }>;
-    if (what === "regulator") return { error: `Ask doesn’t cover the ${value} yet. It covers 65 regulators, including the FCA, SEC, BaFin and MAS.` };
+    if (what === "regulator") return { error: `Ask doesn’t cover the ${value} yet. It covers ${ASK_REGULATOR_CODES.length} regulators, including the FCA, PRA, SEC and MAS.` };
     if (!chosen && !loose.length && !(prior.firm && !alone)) return { error: `We don’t hold records from a regulator in ${value}. Try a firm’s name, or another country.` };
     const held = chosen ? names.resolve(chosen.phrase) : undefined;
     if (held?.kind === "match" && names.oneBusiness(chosen!.phrase)) return offer([held], `We don’t hold records from a regulator in ${value}. Here is what we hold elsewhere:`);

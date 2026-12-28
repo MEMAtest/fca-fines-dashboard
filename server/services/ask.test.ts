@@ -11,9 +11,8 @@ import { parseAsk, examples } from "../../src/data/ask.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 it("limits default questions to the public list", () => {
   expect(PUBLIC_REGULATOR_CODES).toHaveLength(65);
-  expect(askQuery({ ask: "All fines" })?.params[0]).toEqual(
-    PUBLIC_REGULATOR_CODES,
-  );
+  // Every regulator with its own page, and the Bank of England's notices.
+  expect(askQuery({ ask: "All fines" })?.params[0]).toEqual([...PUBLIC_REGULATOR_CODES, "PRA"]);
 });
 it.each(PUBLIC_REGULATOR_CODES)(
   "understands %s without broadening the scope",

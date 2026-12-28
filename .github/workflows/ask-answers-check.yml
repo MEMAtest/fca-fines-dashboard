@@ -1,0 +1,86 @@
+name: Ask answers check
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Sundays, after the overnight refresh of the records.
+    - cron: "17 8 * * 0"
+  pull_request:
+    paths:
+      - "src/data/ask*"
+      - "src/data/askQuestions/**"
+      - "server/services/ask*"
+      - "server/services/fineWordingIndex.ts"
+      - "scripts/checkAskAnswers.ts"
+      - ".github/workflows/ask-answers-check.yml"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  ask-answers:
+    name: Check Ask against the records
+    # A copy of the repository has no access to the records.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest is now 26.04 which Playwright does not support; see server/workflowRunnerPin.test.ts
+    timeout-minutes: 25
+    concurrency:
+      group: ask-answers-check
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ask every rehearsed question, read-only
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx tsx scripts/checkAskAnswers.ts
+
+      - name: Open or update failure issue
+        if: failure() && github.event_name != 'pull_request'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const title = "Ask gave a wrong or missing answer";
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              "The check of Ask against the live records found a problem.",
+              "",
+              `Run: ${runUrl}`,
+              `Ref: ${context.ref}`,
+              `SHA: ${context.sha}`,
+              "",
+              "The run summary lists each question and what was wrong.",
+            ].join("\n");
+
+            const query = `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "${title}"`;
+            const existing = await github.rest.search.issuesAndPullRequests({ q: query, per_page: 1 });
+            const issue = existing.data.items.find((item) => item.title === title);
+
+            if (issue) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+              });
+            }

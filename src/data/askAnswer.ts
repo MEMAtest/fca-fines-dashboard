@@ -1,30 +1,48 @@
 import type { Answer } from "./ask.js";
-import { isReferred, KINDS, type Kind } from "./askOutcomes.js";
+import { isOutcome, isReferred, KINDS, type Kind, type Outcome } from "./askOutcomes.js";
 import type { Want } from "./askUnderstanding.js";
 import { fullDate, hasDate } from "./askInsights.js";
-import { reasonFor, saysWhy, themeWords } from "./askReason.js";
+import { reasonFor, saysWhy, sentencesOf, themeWords, tidy } from "./askReason.js";
 
 const money = (n: number) => n.toLocaleString("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 0, maximumFractionDigits: Math.abs(n) < 1000 ? 2 : 0 });
 const dated = (value: string) => (hasDate(value) ? fullDate(value) : "date not given");
 const list = (items: string[]) => new Intl.ListFormat("en-GB").format(items);
 const plural = (n: number, noun: string) => n.toLocaleString("en-GB") + " " + noun + (n === 1 ? "" : "s");
 
+/** The sentence in a record that says someone was banned, suspended and so on, in the regulator's own words. */
+export function ownWords(kind: Outcome, a: Answer): { id: string; text: string; source: string }[] {
+  if (a.n > 3) return [];
+  return a.records.slice(0, 3).flatMap((record) => {
+    const { said } = KINDS[kind];
+    // A fine that is suspended is not a suspension.
+    const fits = (text: string) => said.test(text) && !(kind === "suspensions" && /suspended on|(?:penalty|fine|amount|which|\d\)?) (?:is |was )?(?:partly |wholly )?suspended/i.test(text));
+    const found = sentencesOf(tidy(record.reason ?? "")).find((sentence) => fits(sentence) && sentence.split(" ").length > 3) ?? [record.headline ?? ""].find(fits);
+    if (!found) return [];
+    const at = Math.max(0, found.search(said) - 170), end = at + 300;
+    const text = (at ? "…" + found.slice(at).replace(/^\S*\s/, "").slice(0, 300) : found.slice(0, end)).trim();
+    return [{ id: record.id, text: at + 300 < found.length ? text.replace(/\s+\S*$/, "") + "…" : text, source: `${record.regulator}, ${dated(record.day)}` }];
+  });
+}
+
 /** Never a bare "yes": a record can mention a ban on someone else, or one that is not yet final. */
-function whether(kind: "bans" | "warnings", a: Answer, firm: string, want: Want, byValue: boolean) {
-  const what = kind === "bans" ? "a ban or prohibition" : "a warning or censure";
+function outcomeAnswer(kind: Outcome, a: Answer, firm: string, want: Want, byValue: boolean) {
+  const { what, noun } = KINDS[kind];
   const others = a.wider?.n ?? 0;
   if (!a.n) {
     const same = a.wider?.same ?? 0, words = a.wider?.words;
-    if (same) return `We found none for exactly that, but we hold ${plural(same, KINDS[kind].noun)} for ${firm} outside what you asked for.`;
+    if (same) return `We found none for exactly that, but we hold ${plural(same, noun)} for ${firm} outside what you asked for.`;
     // Unsure is not the same as no.
-    if (others && words !== 0) return `We hold no confirmed ${KINDS[kind].noun} for ${firm}, but ${words ? `${plural(words, "record")} ${words === 1 ? "uses" : "use"} similar wording` : "we could not check every record"}. Open the records to be sure.`;
-    return (others === 1 ? `The one enforcement record we hold for ${firm} does not mention ${what}.` : others ? `None of the ${plural(others, "enforcement record")} we hold for ${firm} mentions ${what}.` : `We hold no ${KINDS[kind].noun}s for ${firm}.`) + " That does not prove there has been none.";
+    if (others && words !== 0) return `We hold no confirmed ${noun} for ${firm}, but ${words ? `${plural(words, "record")} ${words === 1 ? "uses" : "use"} similar wording` : "we could not check every record"}. Open the records to be sure.`;
+    return (others === 1 ? `The one enforcement record we hold for ${firm} does not mention ${what}.` : others ? `None of the ${plural(others, "enforcement record")} we hold for ${firm} mentions ${what}.` : `We hold no ${noun}s for ${firm}.`) + " That does not prove there has been none.";
   }
   const listed = a.records.slice(0, 3).filter((record) => hasDate(record.day)).map((record) => `${record.regulator}, ${fullDate(record.day)}`);
   const referred = a.records.filter((record) => isReferred(record.reason ?? "")).length;
-  const status = referred && referred === a.n
+  const quoted = ownWords(kind, a).length === a.n;
+  const status = (referred && referred === a.n
     ? ` ${a.n === 1 ? "The decision was" : "The decisions were"} referred to the Upper Tribunal, so ${a.n === 1 ? "it is" : "they are"} not final on ${a.n === 1 ? "this record" : "these records"}.`
-    : ` Open ${a.n === 1 ? "the record" : "each one"} to see who it applies to and whether it still stands.`;
+    : quoted ? ` The regulator’s own words are below. Open the ${a.n === 1 ? "record" : "records"} to check whether ${a.n === 1 ? "it still stands" : "they still stand"}.`
+    : ` Open ${a.n === 1 ? "the record" : "each one"} to see who it applies to and whether it still stands.`)
+    + (kind === "licences" ? " Firms sometimes give up a licence themselves, so check the reason too." : "");
   const all = a.n <= 3 && listed.length === a.n;
   const held = `We hold ${plural(a.n, "record")} for ${firm} that ${a.n === 1 ? "mentions" : "mention"} ${what}${all ? ` (${listed.join("; ")})` : ""}.`;
   // "When was X banned?" takes a ban for granted, so the date comes with the same care as "has X been banned?".
@@ -51,7 +69,7 @@ function byYear(a: Answer, asked: number[]) {
 export function directAnswer(want: Want, a: Answer, options: { firm: string; fines: boolean; byValue: boolean; kind?: Kind; years?: number[] }): string {
   const { firm, fines, byValue } = options;
   const noun = fines ? "fine record" : "enforcement record";
-  if ((want === "whether" || want === "when" || want === "why") && firm && (options.kind === "bans" || options.kind === "warnings")) return whether(options.kind, a, firm, want, byValue);
+  if ((want === "whether" || want === "when" || want === "why") && firm && isOutcome(options.kind)) return outcomeAnswer(options.kind, a, firm, want, byValue);
   if (want === "years") return byYear(a, options.years ?? []);
   if (want === "whether" && firm)
     return a.n ? `Yes. We hold ${plural(a.n, noun)} for ${firm}${a.priced ? `, with ${money(a.total)} disclosed` : ""}.` : `We hold no matching ${noun}s for ${firm}. That does not prove there have been none.`;
