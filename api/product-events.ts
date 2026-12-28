@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { parseProductFunnelEvent } from "../src/utils/productAnalyticsContract.js";
-import { isOwnAutomation } from "../server/services/ownAutomation.js";
+import { isOwnAutomation, isRobot } from "../server/services/ownAutomation.js";
 import { recordProductFunnelEvent } from "../server/services/productFunnel.js";
 
 export function isTrustedProductEventRequest(headers: VercelRequest["headers"]) {
@@ -18,10 +18,7 @@ export function isTrustedProductEventRequest(headers: VercelRequest["headers"]) 
 
 const header = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 
-/** Search crawlers and scripted browsers are not visitors. */
-export function isRobot(headers: VercelRequest["headers"]) {
-  return /bot\b|crawl|spider|headless|lighthouse/i.test(header(headers["user-agent"]));
-}
+export { isRobot };
 
 /**
  * Country, and a code that lets us count a person once a day. The code changes

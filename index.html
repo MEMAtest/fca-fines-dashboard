@@ -225,7 +225,8 @@
     <div id="root"></div>
     <script>
       const isPrivateBoardPackShare = /^\/board-pack\/shared\/[^/]+\/?$/i.test(window.location.pathname);
-      if (["regactions.com", "www.regactions.com"].includes(window.location.hostname) && !isPrivateBoardPackShare) {
+      // Test browsers are not visitors, and counting them uses up the shared daily allowance.
+      if (!navigator.webdriver && ["regactions.com", "www.regactions.com"].includes(window.location.hostname) && !isPrivateBoardPackShare) {
         const ownedAnalytics = document.createElement("script");
         ownedAnalytics.defer = true;
         ownedAnalytics.src = "https://owned-portfolio-analytics.mema-consultants.workers.dev/tracker.js";

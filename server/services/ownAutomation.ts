@@ -5,7 +5,16 @@
  */
 export const OWN_AUTOMATION_USER_AGENT = "RegActionsMonitor/1.0";
 
-export function isOwnAutomation(headers: Record<string, string | string[] | undefined> | undefined): boolean {
+function browserName(headers: Record<string, string | string[] | undefined> | undefined) {
   const value = headers?.["user-agent"];
-  return (Array.isArray(value) ? value.join(" ") : value ?? "").includes("RegActionsMonitor/");
+  return Array.isArray(value) ? value.join(" ") : value ?? "";
+}
+
+export function isOwnAutomation(headers: Record<string, string | string[] | undefined> | undefined): boolean {
+  return browserName(headers).includes("RegActionsMonitor/");
+}
+
+/** Search crawlers and scripted browsers are not visitors. */
+export function isRobot(headers: Record<string, string | string[] | undefined>) {
+  return /bot\b|crawl|spider|headless|lighthouse/i.test(browserName(headers));
 }

@@ -14,7 +14,7 @@ function PageviewTracker() {
   const location = useLocation();
 
   useEffect(() => {
-    if (!import.meta.env.PROD) return;
+    if (!import.meta.env.PROD || navigator.webdriver) return;
 
     // Never include query params in analytics (can contain PII).
     const path = canonicalizeAnalyticsPath(location.pathname);
