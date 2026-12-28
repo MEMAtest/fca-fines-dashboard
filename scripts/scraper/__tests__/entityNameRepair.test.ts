@@ -411,6 +411,10 @@ describe("extractors", () => {
     expect(finalizeFsmaName("M. X")).toMatchObject({ named: false });
     expect(finalizeFsmaName("X, Y et Z")).toMatchObject({ named: false });
     expect(finalizeFsmaName("la loi du 11 janvier 1993")).toMatchObject({ named: false });
+    expect(finalizeFsmaName("la vente d'actions Fortis le 3 octobre 2008")).toMatchObject({ named: false });
+    expect(finalizeFsmaName("la réglementation en vigueur lors de la rédaction d’une note d’information")).toMatchObject({ named: false });
+    expect(finalizeFsmaName("la SCRL Ecopower")).toEqual({ name: "SCRL Ecopower", named: true });
+    expect(finalizeFsmaName("la SPRL De Naeyer R. en C.")).toMatchObject({ named: true });
     expect(finalizeFsmaName("Banque Degroof Petercam - Version anglaise")).toEqual({ name: "Banque Degroof Petercam", named: true });
     expect(finalizeFsmaName("TB Advice SRL et de X")).toEqual({ name: "TB Advice SRL", named: true });
     expect(finalizeFsmaName("Rabobank")).toEqual({ name: "Rabobank", named: true });

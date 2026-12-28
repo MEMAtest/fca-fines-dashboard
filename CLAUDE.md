@@ -130,6 +130,8 @@ FCA_YEARS=2026,2025         # Years to scrape
 - **Correcting one row can uncover its old copies** — the site hides copies only while they match, so list every raw `eu_fines` copy in `suppressions` in the same change (`verifiedAmountCorrections.json`)
 - **AUSTRAC has one page per case since Dec 2026** — `scripts/scraper/lib/austracCases.ts` reads them; the date is the day the court ordered the penalty, not the day the case began
 - **ASIC headlines can give a group's total** — each company's own amount is in the release text; `sharesHeadlineAmount` holds the total until checked
+- **PDF notices need `pdf: poppler`** — a nightly job without it in `daily-fca-scraper.yml` reads no PDF and says nothing; amounts just stay empty. Turn it on together with `matchStoredByNotice` and `preserveExistingEnrichmentWhenIncomingAmountNull`, and first read every saved notice against its own ruling. SEBI is off on purpose: its orders put penalties in tables and the reader gets some wrong
+- **Czech fines can be lowered on appeal** — the decision still quotes the old ruling; `parseCnbczRuling` takes the sum that replaces it, or none
 - **Name the party, not the company the case is about** — SESC and SEBI titles often name a company whose shares were traded. `lib/sescCase.ts` and `extractSebiParty` return no party when the notice names none, and the notice's own title is shown
 - **An article is marked checked only when every claim in it was** — `reviewed` and `sources` in `articleProduct/briefs.json`
 - **Build has 3 steps:** `vite build` → `generate-og-images.ts` → `prerender-seo.ts`

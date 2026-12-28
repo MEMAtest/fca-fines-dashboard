@@ -120,6 +120,21 @@ export function extractAcprFirm(title: string) {
     .replace(/^l['’]établissement de paiement\s+/i, "");
 }
 
+/**
+ * The party as a reader should see it: "société ASSUREVER, intermédiaire
+ * d'assurance" is ASSUREVER, "l'Office des postes" is Office des postes.
+ * Records are still found by the title's own wording.
+ */
+export function acprPartyName(raw: string) {
+  const name = raw
+    .replace(/,\s*(?:proc[ée]dure n°|intermédiaire d['’]assurance|prise en sa qualité).*$/i, "")
+    .replace(/^l['’](?=\p{Lu})/u, "")
+    .replace(/^société (?=\p{Lu}[\p{L}\d])(?!Générale)/u, "")
+    .trim();
+  // Anonymised parties ("A, procédure n° 2018-01") keep the only thing that tells them apart.
+  return name.length < 3 ? raw : name;
+}
+
 function categorizeAcprRecord(text: string) {
   const normalized = text.toLowerCase();
   const categories: string[] = [];
@@ -184,7 +199,8 @@ async function enrichAcprEntry(entry: AcprArchiveEntry) {
     regulatorFullName: "Autorité de contrôle prudentiel et de résolution",
     countryCode: "FR",
     countryName: "France",
-    firmIndividual: entry.firmIndividual,
+    firmIndividual: acprPartyName(entry.firmIndividual),
+    identityFirm: entry.firmIndividual,
     firmCategory: "Bank or Financial Institution",
     amount,
     legacyAmountIdentity,

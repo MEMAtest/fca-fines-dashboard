@@ -106,6 +106,9 @@ export function finalizeFsmaName(raw: string): { name: string; named: boolean } 
   let name = cleanEntityName(raw)
     .replace(/\s*[-–—]\s*Version (?:anglaise|française|néerlandaise)\s*$/i, '')
     .replace(/\s*\((?:Seulement disponible en [^)]*)\)\s*$/i, '');
+  // "la SCRL Ecopower" is a company; "la loi du ..." and "la vente d'actions ..." are what the case is about.
+  name = name.replace(/^la\s+(?:société\s+)?(?=(?:SPRL|SCRL|SRL|SA|SC|ASBL|NV|BV|CVBA)\b)/, '');
+  if (/^(?:la\s+(?:loi|réglementation|vente)|l['’]arrêté)\b/i.test(name)) return { name: unnamedParty('FSMA', 'party').name, named: false };
   const anonymisedWhole = FSMA_ANONYMISED.test(name);
   name = name.replace(/\s+(?:et|and)\s+(?:de\s+)?(?:(?:monsieur|madame|mme|mr|m\.)\s+)?[A-Z]$/i, (m) => (/^\s+(?:et|and)\s+de\s/i.test(m) || /\b(?:monsieur|madame|mme|m\.)\b/i.test(m) ? '' : m));
   const firmThenLetter = name.match(/^(?:SA|SRL|NV|BV|SPRL)\s+[A-Z]$/);

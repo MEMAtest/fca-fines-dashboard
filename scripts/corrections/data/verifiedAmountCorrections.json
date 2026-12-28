@@ -5558,6 +5558,12 @@
       "regulator": "CBI",
       "replacementSourceRowId": "4ff0b91d-64e5-48f1-a572-dc1086ef58e0",
       "reason": "The same settlement notice of April 2013, published at more than one address."
+    },
+    {
+      "sourceRowId": "2524996e-7ea9-4018-a19b-68bf152755a3",
+      "regulator": "FSMA",
+      "replacementSourceRowId": "a2c2deb6-7c6e-4b4d-8f65-96661df9ab54",
+      "reason": "The same settlement of April 2017, stored earlier under a longer form of the name."
     }
   ],
   "quarantines": [],
