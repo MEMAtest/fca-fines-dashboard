@@ -1,11 +1,15 @@
 import { recognisedNames, relationship } from "./askRelationships.js";
 import { ASK_REGULATORS as regulators } from "./askRegulators.js";
+import type { AskContext } from "./askContext.js";
+import { COUNTRIES } from "./countries.js";
 
 export const examples = [
   "How many times has Deutsche Bank been fined?",
   "Compare FCA and BaFin since 2023",
   "Which regulator issued the most AML fines last year?",
-  "Show me banking actions in Germany and the UK in 2024",
+  "What are the customer due diligence requirements in the UK?",
+  "How risky is Panama for money laundering?",
+  "Which sectors are fined most in the UK?",
 ];
 export const isQuestion = (s: string) =>
   /^(?:how|which|what|whats|what's|who|whos|who's|when|why|has|have|did|does|do|is|was|were|are|any|can|could|show|tell|list|give|compare|find me)\s|\?$/i.test(s.trim()) && s.trim().split(/\s+/).length > 2;
@@ -75,6 +79,8 @@ export const topicLabels = (topic: string) =>
 export const regions = [...new Set(regulators.map((r) => r.region as string))].filter((region) => region !== "UK");
 export const regionCountries = (value: string) =>
   regions.includes(value) ? [...new Set(regulators.filter((r) => r.region === value || (value === "Europe" && r.region === "UK")).map((r) => r.countryCode))] : [value];
+/** Countries with no regulator on our records. We still hold their risk facts. */
+const ELSEWHERE = COUNTRIES.filter((country) => !regulators.some((r) => r.countryCode === country.iso2)).sort((a, b) => b.name.length - a.name.length);
 /** The first year on our records. */
 export const FIRST_YEAR = 1900;
 export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
@@ -166,6 +172,13 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
       return " ";
     });
   if (years.some((y) => y > now)) error = "Choose a year up to " + now + ".";
+  // Before the short codes, so "US Virgin Islands" is not read as the US.
+  for (const country of ELSEWHERE) {
+    const at = s.indexOf(" " + country.name.toLowerCase() + " ");
+    if (at < 0) continue;
+    countries.push(country.iso2);
+    s = s.slice(0, at) + " " + s.slice(at + country.name.length + 1);
+  }
   for (const r of regulators) if (take(r.code)) codes.push(r.code);
   for (const r of [...regulators].sort(
     (a, b) => b.country.length - a.country.length,
@@ -279,6 +292,11 @@ export type Answer = {
   repeats?: number;
   /** Records on which nothing states the subject. */
   unthemed?: number;
+  /** Types of firm, with "Sector not recorded" among them. */
+  sectors?: Bucket[];
+  /** When a type of firm was asked for: matching records that do not say what type the firm is. */
+  unsectored?: number;
+  context?: AskContext;
   records: AskRecord[];
 };
 export type AskRecord = {

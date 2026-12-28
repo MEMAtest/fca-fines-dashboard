@@ -3,7 +3,7 @@ import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { SectionTabs } from "../components/SectionTabs.js";
 import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
 import { ScopePicker } from "../components/ScopePicker.js";
-import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
+import { recordSector, selectedSector } from "../data/sectorGroups.js";
 import { SourceFreshnessNotice } from "../components/SourceFreshnessNotice.js";
 import { JurisdictionArt } from "../components/JurisdictionArt.js";
 import "../styles/jurisdiction.css";
@@ -191,12 +191,12 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
 
   const records = useMemo(() => primary.fines.filter((record) => {
     if (theme !== "All" && !theme.split(",").some(t=>hasCategory(record, t))) return false;
-    if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
+    if (sector !== "All" && !sector.split(',').includes(recordSector(record))) return false;
     return true;
   }), [primary.fines, sector, theme]);
   const comparisonRecords = useMemo(() => comparison.fines.filter((record) => {
     if (theme !== "All" && !theme.split(",").some(t=>hasCategory(record, t))) return false;
-    if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
+    if (sector !== "All" && !sector.split(',').includes(recordSector(record))) return false;
     return true;
   }), [comparison.fines, sector, theme]);
 
@@ -208,7 +208,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   const chartRows = useMemo(() => records.map(r => hasFineAmount(r) ? r : { ...r, amount: 0 }), [records]);
   const yearly = useMemo(() => overview?.yearly ?? buildYearlyTrend(chartRows), [overview, chartRows]);
   const themes = useMemo(() => rankedBreakdown((overview?.themes ?? buildBreakdown(chartRows, getRecordThemes, 30)).filter((item) => item.label !== THEME_NOT_RECORDED && isThemeCategory(item.label)), money), [overview, chartRows, money]);
-  const sectors = useMemo(() => rankedBreakdown(overview?.sectors ?? buildBreakdown(chartRows, record => [sectorGroup(record.firm_category, record.regulator)], 20), money), [overview, chartRows, money]);
+  const sectors = useMemo(() => rankedBreakdown(overview?.sectors ?? buildBreakdown(chartRows, record => [recordSector(record)], 20), money), [overview, chartRows, money]);
   const actionTypes = useMemo(() => rankedBreakdown(buildBreakdown(chartRows, record => [record.breach_type || "Not classified"], 30), money), [chartRows, money]);
   const recent = useMemo(() => records.slice().sort((a,b) => b.date_issued.localeCompare(a.date_issued)), [records]);
   const top = useMemo(() => money && overview?.largestActions?.length
@@ -216,7 +216,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   // Only the latest 500 rows are loaded, so the largest fines come from the full record.
   const otherTop = useMemo(() => comparisonMetrics.hasAmounts && other?.largestActions?.length
     ? other.largestActions.map(r => transformUnifiedRecord(r, "GBP")).filter(hasFineAmount) : comparisonMetrics.top, [other, comparisonMetrics]);
-  const otherSectors = useMemo(() => rankedBreakdown(other?.sectors ?? buildBreakdown(comparisonRecords, record => [sectorGroup(record.firm_category, record.regulator)], 20), comparisonMetrics.hasAmounts), [other, comparisonRecords, comparisonMetrics]);
+  const otherSectors = useMemo(() => rankedBreakdown(other?.sectors ?? buildBreakdown(comparisonRecords, record => [recordSector(record)], 20), comparisonMetrics.hasAmounts), [other, comparisonRecords, comparisonMetrics]);
   // The selected year limits the search result. Keep the other years selectable.
   const years = useMemo(() => {
     const first = Number(coverage?.years.slice(0, 4));

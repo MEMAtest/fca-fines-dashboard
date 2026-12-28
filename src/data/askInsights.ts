@@ -15,7 +15,7 @@ export const fullDate = (day: string | null | undefined) =>
   hasDate(day) ? new Date(day!.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "Date not given";
 
 /** Which records sit behind a bar, an insight or a filter. */
-export interface Behind { regulator?: string; year?: string; theme?: string; name?: string; find?: string; sort?: "amount" | "date" }
+export interface Behind { regulator?: string; year?: string; theme?: string; sector?: string; name?: string; find?: string; sort?: "amount" | "date" }
 export type InsightKind = "largest" | "regulator" | "theme" | "time" | "entity" | "unthemed";
 export interface Insight { kind: InsightKind; title: string; detail: string; pick: Behind; link: string }
 

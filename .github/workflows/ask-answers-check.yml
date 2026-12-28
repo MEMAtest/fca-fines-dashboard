@@ -12,7 +12,10 @@ on:
     paths:
       - "src/data/ask*"
       - "src/data/askQuestions/**"
+      - "src/data/regulatoryRules/**"
+      - "src/data/ukFirmSectors.ts"
       - "server/services/ask*"
+      - "server/services/sectorSql.ts"
       - "server/services/fineWordingIndex.ts"
       - "scripts/checkAskAnswers.ts"
       - ".github/workflows/ask-answers-check.yml"

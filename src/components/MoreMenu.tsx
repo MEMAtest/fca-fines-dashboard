@@ -7,7 +7,7 @@ const MORE_GROUPS: Array<{ title: string; links: MoreLink[] }> = [
   {
     title: "Tools",
     links: [
-      { to: "/search?ask=1", label: "Ask RegActions", about: "Ask a question, get an answer with sources" },
+      { to: "/search?ask=1", label: "Ask RegActions", about: "Answers on enforcement, rules, countries and sectors" },
       { to: "/customer-check", label: "Customer check", about: "See the country risk behind a customer" },
       { to: "/board-pack", label: "Board pack", about: "Turn cases into a paper for your board" },
     ],

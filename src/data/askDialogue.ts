@@ -1,5 +1,6 @@
 import { FIRST_YEAR, themes, controls, sectors, yearsLabel, type Plan } from "./ask.js";
 import { ASK_REGULATORS } from "./askRegulators.js";
+import { getCountryByIso2 } from "./countries.js";
 
 /** Write a plan as one fixed question. parseAsk reads it back to the same plan. */
 export function describe(p: Plan) {
@@ -9,7 +10,7 @@ export function describe(p: Plan) {
       .join(" and ");
   const countries = p.countries.map(
     (code) =>
-      ({ GB: "UK", US: "US", AE: "UAE" } as Record<string, string>)[code] ?? ASK_REGULATORS.find((r) => r.countryCode === code)?.country ?? code,
+      ({ GB: "UK", US: "US", AE: "UAE" } as Record<string, string>)[code] ?? ASK_REGULATORS.find((r) => r.countryCode === code)?.country ?? getCountryByIso2(code)?.name ?? code,
   );
   const years = yearsLabel(p.years, " and ").replace("up to ", FIRST_YEAR + " to ");
   return [

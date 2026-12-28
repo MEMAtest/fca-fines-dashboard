@@ -140,3 +140,8 @@ it("takes a second question while the first is still being read, and never overw
   expect(screen.queryByText("Old reply")).toBeNull();
   expect(box.value).toContain("monzo");
 });
+it("titles a question about the rules as one, after the page is opened again", async () => {
+  open("?" + new URLSearchParams({ ask: "1", q: "UK customer due diligence fines", want: "rules" }));
+  await waitFor(() => expect((screen.getByRole(ROLE) as HTMLInputElement).value).toBe("UK customer due diligence requirements"));
+  expect(await screen.findByText(/United Kingdom · Customer due diligence/)).toBeTruthy();
+});
