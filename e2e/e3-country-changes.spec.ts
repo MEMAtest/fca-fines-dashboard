@@ -14,7 +14,7 @@ test.describe("Country risk changes surface (Wave E3)", () => {
 
     // Real derived events, not placeholders.
     await expect(page.getByText("Iraq added to the FATF grey list")).toBeVisible();
-    await expect(page.getByText(/on the EU tax blacklist/i).first()).toBeVisible();
+    await expect(page.getByText(/EU tax blacklist updated/i).first()).toBeVisible();
 
     // Grouped, reverse-chronological date headings exist.
     const dateGroups = page.locator(".cx-chg__group");
