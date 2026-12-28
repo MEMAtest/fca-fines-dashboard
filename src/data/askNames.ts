@@ -122,7 +122,8 @@ export function coreTokens(value: string): string[] {
   }
   return tokens;
 }
-const hasLegalEnding = (value: string) => coreTokens(value).length < nameTokens(value).length && !/^the\s+\S+$/i.test(value.trim());
+/** "Plc" or "National Association" marks a full legal name; a leading "the" does not. */
+const hasLegalEnding = (value: string) => { const name = value.trim().replace(/^the\s+/i, ""); return coreTokens(name).length < nameTokens(name).length; };
 const compactKey = (value: string) => coreTokens(value).join("");
 
 /** Consonant outline, so a name written down as it sounded can still be suggested. */

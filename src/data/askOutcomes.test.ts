@@ -171,3 +171,21 @@ it("does not take a firm and a city for a person", () => {
   const held = new NameIndex([{ raw: "jpmorgan chase bank", name: "JPMorgan Chase Bank", n: 14 }, { raw: "jpmorgan securities llc", name: "JPMorgan Securities LLC", n: 9 }, { raw: "peter j london", name: "PETER J LONDON", n: 1 }]);
   expect(understand("jp morgan london fines", new URLSearchParams(), held, 2026, 12).next).toContain("JPMorgan");
 });
+it("still offers a person whose first names match a firm", () => {
+  const held = new NameIndex([...["Michael James Capital LLC", "Michael James Wealth LLC"].map((name) => ({ raw: name.toLowerCase(), name, n: 5 })), { raw: "mr. michael james sample", name: "Mr. Michael James Sample", n: 1 }]);
+  expect(understand("has michael james sample been banned?", new URLSearchParams(), held, 2026, 12).choices?.map(({ label }) => label)).toEqual(["Mr. Michael James Sample"]);
+});
+it("reads a firm the same way with or without “the”", () => {
+  const held = new NameIndex([["Bank of America, National Association", 9], ["Bank of America Corporation", 4], ["Bank of America Securities LLC", 3]].map(([name, n]) => ({ raw: String(name).toLowerCase(), name: String(name), n: Number(n) })));
+  const read = (q: string) => understand(q, new URLSearchParams(), held, 2026, 12).next;
+  expect(read("how much has the bank of america paid")).toBe(read("how much has bank of america paid"));
+  expect(read("how much has the bank of america paid")).toContain("scope=group");
+});
+it("never swaps one person for another with a similar name", () => {
+  const held = new NameIndex(["David Sample", "David Sample Whiting", "Marcelo Example Moretti", "Marcelo Jose Other", "Marcelo Jose Another", "Society for Savings", "Society of Examples", "Mr. Robert Sample Generales"].map((name) => ({ raw: name.toLowerCase(), name, n: 1 })));
+  const reply = (q: string) => { const read = understand(q, new URLSearchParams(), held, 2026, 12); return read.next ? new URLSearchParams(read.next).get("q") : read.choices?.map(({ label }) => label).join(); };
+  expect(reply("has david sample whiting been banned")).toContain('"David Sample Whiting"');
+  expect(reply("has marcelo example moretti been banned")).toContain('"Marcelo Example Moretti"');
+  expect(reply("has society for savings been fined")).toContain('"Society for Savings"');
+  expect(reply("has robert sample generales been banned")).toContain("Mr. Robert Sample Generales");
+});

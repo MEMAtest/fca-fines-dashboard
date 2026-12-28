@@ -12,6 +12,7 @@ import { KINDS, type Outcome } from "../src/data/askOutcomes.js";
 import { relationship } from "../src/data/askRelationships.js";
 import { judge, type Item } from "../src/data/askQuestions/judge.js";
 import { understand } from "../src/data/askUnderstanding.js";
+import { LEGAL_ENDINGS, nameTokens } from "../src/data/askNames.js";
 import { ASK_REGULATOR_CODES } from "../src/data/askRegulators.js";
 import { askNameIndex } from "../server/services/askNameIndex.js";
 import { answerAsk, requestFor, type Run } from "../server/services/askService.js";
@@ -105,7 +106,18 @@ for (const [kind, { said, what }] of Object.entries(KINDS).filter(([, about]) =>
   });
 }
 
-const summary = `${talks.length} conversations read, ${misread} misread. ${asked} answers checked. ${parties} parties checked for outcomes. Slowest ${(slowest.ms / 1000).toFixed(1)}s (“${slowest.q}”). Problems: ${problems.length}.`;
+// 4. Does a full name find that very record, never somebody else's? The log is public, so names are only counted.
+const plainWords = (value: string) => nameTokens(value.normalize("NFD").replace(/\p{M}/gu, "").replace(/[ßẞ]/g, "ss").toLowerCase());
+const fullNames = (await sql`SELECT min(trim(firm_individual)) name FROM public.all_regulatory_fines_trusted WHERE regulator = ANY(${ASK_REGULATOR_CODES}::text[])
+  AND trim(firm_individual) ~ '^[A-Za-z''-]{2,} [A-Za-z''-]{2,} [A-Za-z''-]{3,}$' GROUP BY lower(trim(firm_individual)) ORDER BY md5(lower(trim(firm_individual)) || ${String(week)}) LIMIT 1500`) as unknown as { name: string }[];
+const swapped = fullNames.filter(({ name }) => {
+  const read = understand(`has ${name.toLowerCase()} been fined`, new URLSearchParams(), names);
+  const reply = plainWords([new URLSearchParams(read.next ?? "").get("q") ?? "", ...(read.choices ?? []).map(({ label }) => label)].join(" "));
+  return !plainWords(name).every((word) => reply.includes(word) || LEGAL_ENDINGS.has(word) || word === "the");
+}).length;
+if (swapped > fullNames.length / 200) wrong(`${swapped} of ${fullNames.length} full names led to a different name`);
+
+const summary = `${talks.length} conversations read, ${misread} misread. ${asked} answers checked. ${parties} parties checked for outcomes. ${fullNames.length - swapped} of ${fullNames.length} full names found. Slowest ${(slowest.ms / 1000).toFixed(1)}s (“${slowest.q}”). Problems: ${problems.length}.`;
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Ask weekly check\n\n${summary}\n\n${problems.slice(0, 60).map((item) => "- " + item).join("\n")}\n`);
 await sql.end();

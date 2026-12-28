@@ -211,7 +211,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   // "Forget the topic", "any country", "everything": drop part of the earlier question.
   text = text.replace(/\bnot (?:just|only) [^,¦]*/g, CUT);
   const drop = { industries: false, topics: false, codes: false, countries: false, years: false };
-  text = text.replace(/\b(?:forget|drop|ignore|never ?mind|scrap|remove|clear|take off|get rid of|lose the) (?:about )?([^,¦]*)/g, (_, what: string) => {
+  text = text.replace(/\b(?:forget|drop|ignore|never ?mind|scrap|remove|clear|take off|get rid of|lose the) (?:about )?([^,¦]*)/g, (said: string, what: string) => {
+    // Clear Channel Outdoor is a company.
+    if (names.isWholeName(said.trim().split(/\s+/).slice(0, 3).join(" "))) return said;
     const meanings = tokenise(what).flat().map((token) => token.meaning?.kind);
     if (/\b(?:topics?|themes?|reasons?)\b/.test(what) || meanings.some((kind) => kind === "topic" || kind === "control")) drop.topics = true;
     if (/\bsectors?\b/.test(what) || meanings.includes("sector")) drop.industries = true;
@@ -224,9 +226,17 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   if (/\b(?:any|all|every) regulators?\b/.test(text)) drop.codes = true;
   if (/\b(?:anywhere|everywhere|worldwide|globally|(?:all|any|every|other) countr(?:y|ies)|all over the world)\b/.test(text)) drop.countries = drop.codes = true;
   const typedForm = new Map<string, string>();
+  // "David Johnson Whiting" is somebody on the records: "whiting" is not a slip for "writing".
+  const spelled = new Set(text.split(/[^\p{L}\p{N}\s.&'-]+/u).flatMap((part) => {
+    const words = nameTokens(part);
+    return words.flatMap((_, from) => [2, 3, 4, 5, 6].flatMap((size) => {
+      const name = words.slice(from, from + size), phrase = name.join(" ");
+      return name.length === size && (names.isWholeName(phrase) || (size < 5 && names.people(phrase).some(({ label }) => name.every((word) => nameTokens(label).includes(word))))) ? name : [];
+    }));
+  }));
   // Without the dates, so "last year" is not read as "the last one".
   text = text.replace(/(?<![\p{L}\p{N}])\p{L}{4,}(?![\p{L}\p{N}])/gu, (word) => {
-    if (VOCABULARY.has(word) || inPhrase(word) || isEveryday(word) || names.has(word)) return word;
+    if (spelled.has(word) || VOCABULARY.has(word) || inPhrase(word) || isEveryday(word) || names.has(word)) return word;
     if (word.endsWith("s") && (names.has(word.slice(0, -1)) || VOCABULARY.has(word.slice(0, -1)))) {
       typedForm.set(word.slice(0, -1), word);
       return word.slice(0, -1);
@@ -321,6 +331,13 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (best && !chosen) chosen = best;
     else if (best && chosen && joinedTo(runs, chosen, best)) spans.push(best);
   }
+  // A name of three words or more, exactly as recorded, is never cut down to a shorter one.
+  const inFull = quoted.length ? undefined : runs.flatMap((tokens, run) => tokens.flatMap((_, from) => [3, 4, 5, 6, 7, 8, 9].flatMap((size) => {
+    const part = tokens.slice(from, from + size), phrase = part.map((token) => token.text).join(" ");
+    const known = part.some(isUnknown) || (part.some(isGeneric) && part.every((token) => isGeneric(token) || isFiller(token)));
+    return part.length === size && !isFiller(part[0]) && known && names.isWholeName(phrase) ? [{ run, from, to: from + size, ...strength(part), phrase }] : [];
+  }))).sort((a, b) => b.to - a.to + a.from - b.from)[0];
+  if (inFull && (!chosen || (chosen.run === inFull.run && chosen.from >= inFull.from && chosen.to <= inFull.to))) chosen = inFull;
   // "Capital one", with nothing else said.
   if (!chosen && !quoted.length && runs.length === 1 && runs[0].length > 1 && runs[0].length < 6 && runs[0].every((token) => isGeneric(token) || isUnknown(token) || isFiller(token)) && runs[0].some((token) => !isFiller(token))) {
     const phrase = runs[0].map((token) => token.text).join(" ");
@@ -475,7 +492,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   // "James Staley" is on record as James Edward Staley, not as the nearest spelling of another name.
   // "JP Morgan London" is a well-known firm and a place, not somebody called London.
   const wellKnown = !!chosen && chosen.to - chosen.from > 1 && names.records(chosen.phrase) > 5;
-  const person = quoted.length || wellKnown ? undefined : [...(chosen ? [chosen] : []), ...loose].filter((span) => span.unknown > 1 && !names.has(span.phrase)).map((span) => ({ span, options: names.people(span.phrase) })).find(({ options }) => options.length);
+  const person = quoted.length ? undefined : [...(chosen ? [chosen] : []), ...loose].filter((span) => span.unknown > 1 && !names.has(span.phrase)).map((span) => ({ span, options: names.people(span.phrase).filter(({ label }) => !wellKnown || nameTokens(span.phrase).every((word) => nameTokens(label).includes(word))) })).find(({ options }) => options.length);
   if (person) {
     chosen = person.span;
     readFilters();
