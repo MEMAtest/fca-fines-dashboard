@@ -227,28 +227,37 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   if (/\b(?:anywhere|everywhere|worldwide|globally|(?:all|any|every|other) countr(?:y|ies)|all over the world)\b/.test(text)) drop.countries = drop.codes = true;
   const typedForm = new Map<string, string>();
   // "David Johnson Whiting" is somebody on the records: "whiting" is not a slip for "writing".
-  const spelled = new Set(text.split(/[^\p{L}\p{N}\s.&'-]+/u).flatMap((part) => {
-    const words = nameTokens(part);
-    return words.flatMap((_, from) => [2, 3, 4, 5, 6].flatMap((size) => {
-      const name = words.slice(from, from + size), phrase = name.join(" ");
-      return name.length === size && (names.isWholeName(phrase) || (size < 5 && names.people(phrase).some(({ label }) => name.every((word) => nameTokens(label).includes(word))))) ? name : [];
-    }));
-  }));
+  const stretches = text.split(/[^\p{L}\p{N}\s.&'-]+/u).map((part) => nameTokens(part));
+  const inName = (word: string) => {
+    const phrases = new Set(stretches.flatMap((words) => words.flatMap((_, from) => [2, 3, 4, 5, 6].flatMap((size) => {
+      const name = words.slice(from, from + size);
+      return name.length === size && name.includes(word) ? [name.join(" ")] : [];
+    }))));
+    return [...phrases].slice(0, 40).some((phrase) => {
+      const name = phrase.split(" ");
+      return names.isWholeName(phrase) || (name.length < 5 && names.people(phrase).some(({ label }) => name.every((part) => nameTokens(label).includes(part))));
+    });
+  };
   // Without the dates, so "last year" is not read as "the last one".
-  text = text.replace(/(?<![\p{L}\p{N}])\p{L}{4,}(?![\p{L}\p{N}])/gu, (word) => {
-    if (spelled.has(word) || VOCABULARY.has(word) || inPhrase(word) || isEveryday(word) || names.has(word)) return word;
-    if (word.endsWith("s") && (names.has(word.slice(0, -1)) || VOCABULARY.has(word.slice(0, -1)))) {
+  const corrected = (word: string): string => {
+    if (VOCABULARY.has(word) || inPhrase(word) || isEveryday(word) || names.has(word)) return word;
+    if (word.endsWith("s") && (names.has(word.slice(0, -1)) || VOCABULARY.has(word.slice(0, -1))) && !inName(word)) {
       typedForm.set(word.slice(0, -1), word);
       return word.slice(0, -1);
     }
     const meant = [...nameTokens(word)].length === 1 ? intendedWord(word) : undefined;
-    if (!meant) return word;
+    if (!meant || inName(word)) return word;
     // "loyds" is likelier to be Lloyds than "loads".
     const kind = VOCABULARY.get(meant)?.kind;
     const capital = new RegExp(`(?<=\\S\\s+)${word[0].toUpperCase()}${word.slice(1)}(?![\\p{L}])`, "u").test(question);
     if ((kind === "filler" || kind === "generic") && (capital || names.nearly(word) || question.split(" ").length <= 4)) return word;
     notes.push(`I read “${word}” as “${meant}”.`);
     return meant;
+  };
+  const settled = new Map<string, string>();
+  text = text.replace(/(?<![\p{L}\p{N}])\p{L}{4,}(?![\p{L}\p{N}])/gu, (word) => {
+    if (!settled.has(word)) settled.set(word, corrected(word));
+    return settled.get(word)!;
   });
   // "H20" typed with a zero.
   text = text.replace(/(?<![\p{L}\p{N}£$€])(?=[a-z\d]*[a-z])(?=[a-z\d]*0)[a-z\d]{3,}(?![\p{L}\p{N}])/gu, (word) => (VOCABULARY.has(word) || names.has(word) || !names.has(word.replace(/0/g, "o")) ? word : word.replace(/0/g, "o")));
