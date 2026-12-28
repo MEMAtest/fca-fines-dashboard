@@ -168,7 +168,7 @@ test("production reads the reconciled South Africa, Nigeria and Mexico datastore
 
 test("FCA official source links resolve", async ({ page }) => {
   await assertPublicPage(page, "/regulators/fca", /FCA Fines Database and Enforcement Actions/i);
-  // The annual report link appears before the full regulator summary.
+  await page.getByRole("tab", { name: "Sources and alerts" }).click();
   await expect(page.locator('a[href^="https://www.fca.org.uk/"]').nth(2)).toBeVisible({ timeout: 30_000 });
   const sources = await page.locator('a[href^="https://www.fca.org.uk/"]').evaluateAll((links) =>
     links.map((link) => (link as HTMLAnchorElement).href),
@@ -179,6 +179,7 @@ test("FCA official source links resolve", async ({ page }) => {
 
 test("fines evidence drawer, comparison and monthly chart marks remain interactive", async ({ page }) => {
   await page.goto("/fines", { waitUntil: "domcontentloaded" });
+  await page.getByRole("tab", { name: "Latest actions" }).click();
   const firstRecord = page.locator(".workspace-table tbody tr").first();
   await expect(firstRecord).toBeVisible({ timeout: 30_000 });
   await firstRecord.click();
@@ -201,6 +202,7 @@ test("fines evidence drawer, comparison and monthly chart marks remain interacti
   await saveScreenshot(page, "fines-comparison-drawer");
 
   await page.goto("/fines/actions", { waitUntil: "domcontentloaded" });
+  await page.getByRole("tab", { name: /^Charts/ }).click();
   await expect(page.getByRole("heading", { name: "Fines by month" })).toBeVisible({ timeout: 30_000 });
   await page.locator(".px-stack__plot button").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -212,16 +214,13 @@ test("regulator comparator applies a new regulator and year", async ({ page }) =
   const navigation = page.getByRole("navigation", { name: "Workspace navigation" });
   await expect(page.getByRole("link", { name: "Compare jurisdictions", exact: true }).first()).toHaveAttribute("href", "/compare-jurisdictions");
   await navigation.getByRole("link", { name: "Compare", exact: true }).click();
-  await expect(page.getByLabel("Comparator")).toBeVisible({ timeout: 30_000 });
-  await page.getByLabel("Comparator").selectOption("JFSC");
-  await expect(page.getByLabel("Comparator")).toHaveValue("JFSC");
-  const regulatorComparator = page.locator("section.workspace-card").filter({
-    has: page.getByRole("heading", { name: /Compare .* with another regulator/i }),
-  });
-  await expect(regulatorComparator).toBeVisible();
-  await regulatorComparator.getByLabel("Year").selectOption("2025");
-  await expect(regulatorComparator.getByRole("status")).toContainText("2025");
-  await expect(page.getByRole("heading", { name: "JFSC", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Compare .* with another regulator/i })).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel("Compare with").selectOption("JFSC");
+  await expect(page.getByLabel("Compare with")).toHaveValue("JFSC");
+  const figures = page.getByRole("table", { name: /filters above apply to both/i });
+  await expect(figures.getByRole("columnheader", { name: "JFSC", exact: true })).toBeVisible();
+  await page.getByRole("combobox", { name: "Year", exact: true }).selectOption("2025");
+  await expect(figures).toContainText("2025.");
   await saveScreenshot(page, "regulator-comparison");
 });
 

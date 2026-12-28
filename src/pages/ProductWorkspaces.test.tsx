@@ -6,6 +6,7 @@ import { RegulatorWorkspace } from "./RegulatorWorkspace.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
 import { EvidenceModalProvider } from "../components/EvidenceModalProvider.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
 
 vi.mock("../hooks/useSEO.js", () => ({
   useSEO: vi.fn(),
@@ -89,7 +90,8 @@ const records = [
   },
 ];
 
-vi.mock("../hooks/useUnifiedData.js", () => ({
+vi.mock("../hooks/useUnifiedData.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../hooks/useUnifiedData.js")>()),
   useUnifiedData: vi.fn(({ regulator }: { regulator: string }) => ({
     fines: regulator === "All" ? records : records.filter((record) => record.regulator === regulator),
     stats: null,
@@ -230,10 +232,25 @@ describe("product workspaces", () => {
     render(<MemoryRouter initialEntries={["/regulators/fca/compare"]}><EvidenceModalProvider><Routes><Route path="/regulators/:regulatorCode/compare" element={<RegulatorWorkspace view="compare" />} /></Routes></EvidenceModalProvider></MemoryRouter>);
 
     expect(screen.getByRole("heading", { name: "Compare FCA with another regulator" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "FCA top penalties" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "FCA largest fines" })).toBeInTheDocument();
     expect(useSEO).toHaveBeenCalledWith(expect.objectContaining({
       canonicalPath: "/regulators/fca/compare",
     }));
+  });
+
+  it("takes both regulators' largest fines from the full record, not only the latest rows loaded", () => {
+    const old = { ...records[0], id: "old", firm_individual: "Old record bank", date_issued: "2012-11-15", year_issued: 2012, amount_original: 99_000_000, amount_gbp: 99_000_000, amount_eur: 99_000_000, amount: 99_000_000, currency: "GBP", regulator: "SEC" };
+    vi.mocked(useWorkspaceOverview).mockReturnValue({ data: {
+      metrics: { count: 1822, total: 111_000_000, median: 4_000_000, largest: 99_000_000, largestFirm: "Old record bank", disclosedAmountCount: 900, affectedFirms: 3 },
+      yearly: [], monthly: [], themes: [], sectors: [], firms: [], regulators: [], largestActions: [old],
+    }, loading: false, error: null } as never);
+    try {
+      render(<MemoryRouter initialEntries={["/regulators/fca/compare?compare=SEC"]}><EvidenceModalProvider><Routes><Route path="/regulators/:regulatorCode/compare" element={<RegulatorWorkspace view="compare" />} /></Routes></EvidenceModalProvider></MemoryRouter>);
+      const list = screen.getByRole("heading", { name: "SEC largest fines" }).closest("section")!;
+      expect(within(list).getByRole("button", { name: /Old record bank/ })).toBeInTheDocument();
+    } finally {
+      vi.mocked(useWorkspaceOverview).mockReturnValue({ data: null, loading: false, error: null } as never);
+    }
   });
 
   it("labels secondary destinations accurately and preserves a return path", () => {
