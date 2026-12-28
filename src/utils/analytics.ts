@@ -37,7 +37,8 @@ export function sendProductEvent(name: string, properties: AnalyticsProperties =
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(productEvent),
     keepalive: true,
-  }).catch(() => {
+    // Read the reply to the end, or the browser counts the page as still loading.
+  }).then((response) => response?.arrayBuffer?.()).catch(() => {
     // Product measurement must never block a user journey.
   });
 }

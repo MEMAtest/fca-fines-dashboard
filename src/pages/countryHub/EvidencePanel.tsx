@@ -55,14 +55,14 @@ function PublicEvidence({ m }: { m: HubModel }) {
   const action = publicSurface.fatfAction.action.replaceAll("-", " ");
   return (
     <section className="cp-section">
-      <h2>Public evidence layer</h2>
+      <h2>Evidence sources</h2>
       <div className="cx-card cx-public-evidence">
         <p><strong>FATF action:</strong> {action.charAt(0).toUpperCase() + action.slice(1)}</p>
         <p className="cp-note">{publicSurface.fatfAction.explanation}</p>
         <dl className="cp-signals">
           {publicSurface.contextualSignals.map((signal) => <div key={signal.id}><dt>{signal.label}</dt><dd>{signal.value}</dd></div>)}
         </dl>
-        <details>
+        <details id="evidence-sources">
           <summary>Dates covered by each source</summary>
           <ul>
             {publicSurface.freshness.map((item) => (

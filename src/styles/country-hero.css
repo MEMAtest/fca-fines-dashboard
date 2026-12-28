@@ -25,3 +25,5 @@
   .cp-hero__links { justify-content: flex-start; }
   .cp-hero__links .px-link { min-height: 44px; }
 }
+#evidence-sources { scroll-margin-top: 420px; }
+@media (max-width: 767px) { #evidence-sources { scroll-margin-top: 130px; } }

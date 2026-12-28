@@ -80,7 +80,7 @@ export function OverviewPanel({ m, go }: { m: HubModel; go: (anchor: string) => 
             <p><b>{publicExplanation.statusLabel}</b> · {publicExplanation.confidenceLabel}. {nextPlenaryLabel}.</p>
           </div>
           <div className="cp-hero__links">
-            <button type="button" className="px-link" onClick={() => go("methodology")}><BookOpen size={17} aria-hidden="true" /> View evidence sources</button>
+            <button type="button" className="px-link" onClick={() => go("evidence-sources")}><BookOpen size={17} aria-hidden="true" /> View evidence sources</button>
             <button type="button" className="px-link" onClick={() => go("cx-sec-score")}><ChartColumn size={17} aria-hidden="true" /> View risk drivers</button>
           </div>
         </section>
