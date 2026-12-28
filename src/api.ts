@@ -1,4 +1,5 @@
 import { parseBreachCategories } from "./utils/breachCategories.js";
+import { whileBusy } from "./utils/busy.js";
 import { siteFetch } from "./utils/siteFetch.js";
 import type {
   BreachResponse,
@@ -29,7 +30,12 @@ export class FcaFineCaseRequestError extends Error {
   }
 }
 
-export async function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
+export function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
+  return whileBusy(readJSON<T>(path, init));
+}
+
+/** The same request without the page showing as busy, for work done ahead of time. */
+export async function readJSON<T>(path: string, init?: RequestInit): Promise<T> {
   const response = path.startsWith("/api/site/")
     ? await siteFetch(API_BASE, path, init)
     : await fetch(`${API_BASE}${path}`, init);

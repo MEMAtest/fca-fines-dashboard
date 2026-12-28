@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -122,7 +123,7 @@ export default function JurisdictionComparison() {
     </section>
     <div className="jc-scope" role="status"><strong>Scope</strong><span>{selectedCountries.map((code) => countryOptions.find((country) => country.code === code)?.name).filter(Boolean).join(" · ")}</span><span>{years.length ? years.join(" + ") : "All years"}</span><span>{sector || "All sectors"}</span><button type="button" onClick={() => updateParams(["GB", "SE", "BR"].filter((code) => countryOptions.some((country) => country.code === code)), [], "")}>Reset comparison</button></div>
     <p className="jc-coverage-note">Regulators and reporting periods vary. No matches does not mean no enforcement. Compare the records we track, not enforcement intensity. Broad financial institutions and mixed fintech/payment labels are grouped separately. Unclassified means the original label does not identify a clear sector.</p>
-    {loading && <div className="jc-state" role="status">Loading jurisdiction comparisons…</div>}
+    {loading && <div className="jc-state"><Waiting>Loading jurisdiction comparisons…</Waiting></div>}
     {error && <div className="jc-state jc-state--error" role="alert">{error}<button type="button" onClick={() => setRetryCount(v=>v+1)}>Retry</button></div>}
     {!loading && !error && comparisons.length > 0 && <>
       <section className="jc-cards" aria-label="Jurisdiction summary">{comparisons.map(({ code, name, data }, index) => { const count = data.metrics.count; const priced = data.metrics.disclosedAmountCount ?? 0; return <article className="jc-card" key={code} style={{ "--jc-color": COLORS[index % COLORS.length] } as CSSProperties}><div className="jc-card__name"><span>{name}</span><small>{code}</small></div><strong>{count.toLocaleString("en-GB")}</strong><span className="jc-card__label">{count === 1 ? "action" : "actions"} · {data.metrics.regulatorsInView} {data.metrics.regulatorsInView === 1 ? "regulator" : "regulators"}</span><div className="jc-card__fine"><span>Disclosed fines (GBP)</span><strong>{priced > 0 ? money(data.metrics.total) : "Not available"}</strong><small>{priced > 0 ? `${priced.toLocaleString("en-GB")} with confirmed amounts` : "No confirmed amounts in these records"}</small></div><a href={hrefFor(code)}>Open matching actions <span aria-hidden="true">→</span></a></article>; })}</section>

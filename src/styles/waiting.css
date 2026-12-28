@@ -1,0 +1,25 @@
+/* One look for every wait on the site. */
+.waiting { animation: waiting-in .2s ease-out .25s both; }
+.waiting__text { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--ra-text-secondary); }
+.waiting__mark { flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 2.5px solid #cfe3db; border-top-color: var(--ra-accent-text); border-radius: 50%; animation: waiting-spin .8s linear infinite; }
+.waiting--line { padding: 6px 0; }
+.waiting--panel { display: grid; place-content: center; min-height: 260px; padding: 30px; box-sizing: border-box; }
+.waiting--page { display: grid; place-content: center; min-height: 100vh; }
+.px-button[aria-busy="true"]::before { content: ""; flex: none; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: waiting-spin .8s linear infinite; }
+
+.bones { display: grid; gap: 14px; margin-top: 18px; }
+.bones i { display: block; height: 16px; border-radius: 7px; background: linear-gradient(100deg, #e6eeeb 40%, #f5f9f7 50%, #e6eeeb 60%) 0 0 / 300% 100%; animation: waiting-shine 1.6s linear infinite; }
+.bones i:nth-child(3n + 2) { width: 82%; }
+.bones i:nth-child(3n) { width: 64%; }
+
+.page-progress { position: fixed; inset: 0 0 auto; z-index: 1300; height: 3px; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity .2s ease .15s; }
+.page-progress.is-busy { opacity: 1; transition: opacity .15s ease .4s; }
+.page-progress i { display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--ra-accent-fill); }
+.page-progress.is-busy i { animation: waiting-slide 1.2s ease-in-out infinite; }
+
+@keyframes waiting-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes waiting-spin { to { transform: rotate(360deg); } }
+@keyframes waiting-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes waiting-slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .page-progress i { width: 100%; } }
+@media print { .page-progress, .waiting { display: none; } }

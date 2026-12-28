@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { Fragment, useState, useEffect, useMemo } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
@@ -124,7 +125,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
         <div>
           <h2 id="fca-report-answer-heading">How many fines did the FCA issue in {year}?</h2>
           {loading ? (
-            <p>Loading FCA fines…</p>
+            <Waiting>Loading FCA fines…</Waiting>
           ) : error ? (
             <p>The live total is temporarily unavailable. The official FCA annual fines page remains available below.</p>
           ) : !fines.length ? (
@@ -348,7 +349,7 @@ function LargestFcaFinesLeaderboard() {
           <span className="hub-chip">Current answer</span>
           <h2 id="fca-leaderboard-answer-heading">What is the biggest FCA fine ever?</h2>
           {loading ? (
-            <p>Loading the ranked list of the largest source-linked FCA monetary penalties.</p>
+            <Waiting>Loading the ranked list of the largest source-linked FCA monetary penalties.</Waiting>
           ) : error ? (
             <p>The live ranking is temporarily unavailable. The FCA's own enforcement page remains available below.</p>
           ) : topFines[0] ? (
@@ -516,7 +517,7 @@ function StateOfFcaEnforcementReport() {
           <span className="hub-chip">Data report</span>
           <h2 id="state-of-fca-enforcement-heading">What does the FCA enforcement record show?</h2>
           {loading ? (
-            <p>Loading the full source-linked FCA enforcement record.</p>
+            <Waiting>Loading the full source-linked FCA enforcement record.</Waiting>
           ) : error ? (
             <p>The live report is temporarily unavailable. The FCA's own enforcement page remains available below.</p>
           ) : (

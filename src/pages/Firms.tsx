@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowDownUp, Building2, CaseSensitive, Search } from "lucide-react";
@@ -109,7 +110,7 @@ export function Firms() {
       </div>
 
       {loading ? (
-        <p className="px-empty" role="status">Loading firms...</p>
+        <Waiting shape="panel">Loading firms…</Waiting>
       ) : error ? (
         <p className="px-empty" role="alert">{error}</p>
       ) : (

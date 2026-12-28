@@ -155,6 +155,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const euTotal = parseFloat(euStats[0]?.total || 0);
     const strictnessRatio = euTotal > 0 ? (ukTotal / euTotal) : 0;
 
+    // The same rule as the overview, so the figures on one page come from the same moment.
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
     return res.status(200).json({
       summary: {
         uk: {

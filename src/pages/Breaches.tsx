@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -97,7 +98,7 @@ export function Breaches() {
         </div>
 
         {loading ? (
-          <p className="status">Loading categories...</p>
+          <Waiting rows={6}>Loading categories…</Waiting>
         ) : error ? (
           <p className="status">{error}</p>
         ) : (

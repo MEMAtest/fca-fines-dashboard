@@ -1,3 +1,4 @@
+import { Waiting } from "./Waiting.js";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useUnifiedData } from "../hooks/useUnifiedData.js";
@@ -59,9 +60,7 @@ export function CountryEnforcementLive({ iso2, countryName }: Props) {
   // Nothing to enhance: keep the prerendered static evidence as the sole view.
   if (loading) {
     return (
-      <p className="country-live__status" aria-live="polite">
-        Loading live enforcement figures for {countryName}…
-      </p>
+      <Waiting>Loading live enforcement figures for {countryName}…</Waiting>
     );
   }
   if (error || !stats || stats.totalFines === 0) return null;
