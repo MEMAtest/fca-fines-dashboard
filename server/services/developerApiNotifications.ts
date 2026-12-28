@@ -1,3 +1,4 @@
+import { emailSender } from "./emailSender.js";
 import { SendEmailCommand, SESClient } from "@aws-sdk/client-ses";
 import type { SqlClient } from "../db.js";
 
@@ -40,7 +41,7 @@ async function sendOperatorEmail(message: { to: string; subject: string; text: s
     credentials: { accessKeyId, secretAccessKey },
   });
   const delivery = await ses.send(new SendEmailCommand({
-    Source: process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com",
+    Source: emailSender(),
     Destination: { ToAddresses: [message.to] },
     Message: {
       Subject: { Data: message.subject, Charset: "UTF-8" },

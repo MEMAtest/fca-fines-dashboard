@@ -267,12 +267,12 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Thematic Analysis",
     "date": "3 July 2026",
     "dateISO": "2026-07-03",
-    "readTime": "3 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "fca-fines-enforcement-guide",
     "title": "Financial Conduct Authority (FCA) Fines & Enforcement Guide",
-    "excerpt": "Financial Conduct Authority (FCA) enforcement analysis covering 779 tracked actions across 2013-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Conduct Authority (FCA) enforcement analysis covering 778 tracked actions across 2013-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -303,7 +303,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "3 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "cbi-fines-enforcement-guide",
@@ -312,7 +312,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "3 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "sfc-fines-enforcement-guide",
@@ -339,7 +339,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "3 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "ciro-fines-enforcement-guide",
@@ -375,7 +375,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "5 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "cvm-fines-enforcement-guide",
@@ -384,7 +384,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "5 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "cnbv-fines-enforcement-guide",
@@ -393,7 +393,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "5 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "hkma-fines-enforcement-guide",
@@ -402,7 +402,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "8 min read"
+    "readTime": "9 min read"
   },
   {
     "slug": "asic-fines-enforcement-guide",
@@ -411,7 +411,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "5 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "mas-fines-enforcement-guide",
@@ -425,7 +425,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "occ-fines-enforcement-guide",
     "title": "Office of the Comptroller of the Currency (OCC) Fines & Enforcement Guide",
-    "excerpt": "Office of the Comptroller of the Currency (OCC) enforcement analysis covering 9,296 tracked actions across 1987-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Office of the Comptroller of the Currency (OCC) enforcement analysis covering 5,720 tracked actions across 1987-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -474,7 +474,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "8 min read"
+    "readTime": "7 min read"
   },
   {
     "slug": "fmanz-fines-enforcement-guide",
@@ -483,7 +483,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "5 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "frb-fines-enforcement-guide",
@@ -519,7 +519,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Sector Analysis",
     "date": "16 March 2026",
     "dateISO": "2026-03-16",
-    "readTime": "7 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "fca-fines-march-2026",

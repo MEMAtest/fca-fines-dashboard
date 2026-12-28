@@ -251,18 +251,13 @@ function parseDate(text: string): Date | null {
   return date;
 }
 
-function parseCurrency(text: string): number {
-  if (!text) return 0;
-  let multiplier = 1;
-  if (/billion|bn/i.test(text)) {
-    multiplier = 1_000_000_000;
-  } else if (/million|m/i.test(text)) {
-    multiplier = 1_000_000;
-  } else if (/thousand|k/i.test(text)) {
-    multiplier = 1_000;
-  }
-  const cleaned = text.replace(/[^0-9.-]/g, '');
-  const value = Number(cleaned);
+/** The fine is the first figure in the cell; "£900,000 (and disgorgement of €362,950)" is a £900,000 fine. */
+export function parseCurrency(text: string): number {
+  const match = text?.match(/(\d[\d,]*(?:\.\d+)?)\s*(billion|bn|million|m|thousand|k)?\b/i);
+  if (!match) return 0;
+  const scale = (match[2] ?? '').toLowerCase();
+  const multiplier = scale.startsWith('b') ? 1_000_000_000 : scale.startsWith('m') ? 1_000_000 : scale ? 1_000 : 1;
+  const value = Number(match[1]!.replace(/,/g, ''));
   if (!Number.isFinite(value)) return 0;
   const computed = value * multiplier;
   const maxValue = 9_000_000_000_000_000; // below NUMERIC(18,2) limit

@@ -5,6 +5,8 @@ export interface ArticleBrief {
   consider: string[];
   /** Set only on the day the facts were checked again against the official source. */
   reviewed?: string;
+  /** Official pages the figures were checked against. */
+  sources?: Array<{ label: string; note: string; href: string }>;
   headings: { evidence: string; why: string; consider: string };
 }
 

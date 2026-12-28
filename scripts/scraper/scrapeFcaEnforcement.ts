@@ -143,6 +143,8 @@ function parseGbpAmounts(text: string) {
  * the same text means a final figure exists, so those are not flagged.
  */
 export function isUnimposedFcaPenalty(text: string): boolean {
+  // A final notice that censures instead: "the Authority would have sought to impose a financial penalty of £76,400".
+  if (/\bwould have sought to (?:impose|fine)\b/i.test(text)) return true;
   const proposed = /\b(?:decides? to (?:fine|impose|publicly censure)|proposes? to (?:fine|impose)|would have imposed|serious financial hardship)\b/i.test(text);
   const final = /\b(?:final notices?|tribunal (?:upheld|upholds|ruled|agreed|has (?:upheld|ruled)))\b/i.test(text);
   return proposed && !final;

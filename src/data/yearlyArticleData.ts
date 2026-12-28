@@ -130,8 +130,8 @@ Fines rose again in 2024, led by Barclays, Starling Bank and Citigroup.`,
     title: "FCA Fines 2022: Annual Enforcement Review & Analysis",
     seoTitle: "FCA Fines 2022 | Complete Annual Enforcement Analysis",
     excerpt:
-      "FCA fines in 2022: £215m across 26 fines, led by Santander £107.8m for AML failings and TSB £29.8m for its IT migration.",
-    executiveSummary: `The FCA imposed 26 fines totalling approximately £215 million in 2022. The headline case was Santander UK's £107.8 million fine for serious and persistent gaps in its anti-money laundering controls.
+      "FCA fines in 2022: £215m across 25 fines, led by Santander £107.8m for AML failings and TSB £29.8m for its IT migration.",
+    executiveSummary: `The FCA imposed 25 fines totalling approximately £215 million in 2022. The headline case was Santander UK's £107.8 million fine for serious and persistent gaps in its anti-money laundering controls.
 
 TSB Bank was fined £29.75 million by the FCA for the failed IT migration of April 2018. The PRA fined it separately, taking the total to £48.65 million. Julius Baer International (£18.0 million) and Citigroup Global Markets (£12.6 million) followed.`,
     regulatoryContext: `2022 represented the final preparatory phase before Consumer Duty implementation. The FCA published final rules in July 2022, giving firms until July 2023 for open products. This regulatory development represented the most significant conduct framework change since the Retail Distribution Review.
@@ -425,7 +425,7 @@ The SM&CR bedding-in period would eventually produce individual accountability c
     seoTitle: "FCA Fines 2015 | Complete Annual Enforcement Analysis",
     excerpt:
       "Second-highest year on record: £905m total fines. Barclays £284m FX manipulation fine - largest ever. PPI enforcement intensifies.",
-    executiveSummary: `2015 delivered the second-highest annual fine total in FCA history (approximately £905 million across 40 fines), driven by the continuation and conclusion of FX manipulation cases. In May, Barclays Bank received the largest fine the FCA had ever imposed, £284.4 million for failing to control its foreign exchange business.
+    executiveSummary: `2015 delivered the second-highest annual fine total in FCA history (approximately £905 million across 38 fines), driven by the continuation and conclusion of FX manipulation cases. In May, Barclays Bank received the largest fine the FCA had ever imposed, £284.4 million for failing to control its foreign exchange business.
 
 Alongside wholesale market enforcement, 2015 saw significant retail conduct cases, including Lloyds Banking Group's £117.4 million fine for PPI complaint handling failures - demonstrating the FCA's breadth across both institutional and consumer-facing misconduct.`,
     regulatoryContext: `2015 represented the peak of the post-financial crisis wholesale market enforcement programme. The FX cases followed the LIBOR and EURIBOR manipulation cases of previous years, establishing clear expectations for benchmark and trading conduct across financial markets.
@@ -512,7 +512,7 @@ The Barclays FX case remained outstanding, eventually settling in 2015 for the r
     seoTitle: "FCA Fines 2013 | Complete Annual Enforcement Analysis",
     excerpt:
       "FCA established April 2013. £473m total fines including JPMorgan £138m London Whale and Rabobank £105m LIBOR cases.",
-    executiveSummary: `2013 marked the establishment of the Financial Conduct Authority on 1 April 2013, succeeding the Financial Services Authority. Fines for the calendar year reached approximately £473 million across 46 fines, including those the FSA imposed before April.
+    executiveSummary: `2013 marked the establishment of the Financial Conduct Authority on 1 April 2013, succeeding the Financial Services Authority. Fines for the calendar year reached approximately £474 million across 47 fines, including those the FSA imposed before April.
 
 The year was characterised by two major cases: JPMorgan's £137.6 million fine for the 'London Whale' trading losses, and Rabobank's £105 million LIBOR manipulation penalty. Both cases reflected the FCA's inheritance of complex investigations from the FSA and its capacity to bring them to successful conclusion.`,
     regulatoryContext: `The FCA's creation implemented the recommendations of the Financial Services Act 2012, separating conduct regulation from prudential supervision (which went to the PRA for deposit-takers and major insurers). This 'twin peaks' model aimed to address the perceived failures of the FSA's integrated approach.

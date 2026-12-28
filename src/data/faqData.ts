@@ -34,7 +34,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'What is AML enforcement and which regulators lead globally?',
-    answer: 'Anti-money laundering (AML) enforcement penalises firms for failing to detect and prevent money laundering. The FCA, BaFin, FinCEN (US), AUSTRAC (Australia), and MAS (Singapore) are the most active AML enforcers. Penalties for AML failures have increased sharply worldwide since 2015, often representing the largest fines issued by each regulator.',
+    answer: 'Anti-money laundering (AML) enforcement penalises firms for failing to detect and prevent money laundering. AML enforcers include the FCA, BaFin (Germany), FinCEN (US), AUSTRAC (Australia) and MAS (Singapore). Some AML penalties run to hundreds of millions of pounds, such as the £264.8 million court fine on NatWest in 2021.',
     category: 'Global Enforcement',
     slug: 'aml-enforcement-global',
   },
@@ -46,7 +46,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'What trends are emerging in global financial enforcement?',
-    answer: 'Key trends in 2025-2026 include increased cross-border cooperation between regulators and higher personal accountability for senior managers. AML enforcement continues to intensify globally, and regulators are investing in data-driven surveillance.',
+    answer: 'Themes to watch include financial crime controls and personal accountability. In the UK, the three largest FCA fines of 2025 concerned financial crime controls, while in 2026 the FCA consulted on simplifying the Senior Managers and Certification Regime.',
     category: 'Global Enforcement',
     slug: 'global-enforcement-trends',
   },
@@ -225,7 +225,7 @@ export const faqItems: FAQItem[] = [
   // ── Financial Crime ────────────────────────────────────────────────────────
   {
     question: 'What are the 7 types of financial crime?',
-    answer: 'The seven types usually listed are money laundering, terrorist financing, fraud, bribery and corruption, market abuse and insider dealing, sanctions evasion, and tax evasion facilitation. The FCA enforces market abuse rules and the controls firms must have against financial crime. Other bodies, including the National Crime Agency, Serious Fraud Office, HMRC and OFSI, lead on the rest.',
+    answer: 'There is no single official list of seven. Those often named are money laundering, terrorist financing, fraud, bribery and corruption, market abuse and insider dealing, sanctions evasion, and tax evasion facilitation. The FCA enforces market abuse rules and the controls firms must have against financial crime. Other bodies, including the National Crime Agency, Serious Fraud Office, HMRC and OFSI, lead on the rest.',
     category: 'Financial Crime',
     slug: 'seven-types-financial-crime',
   },
@@ -240,7 +240,7 @@ export const faqItems: FAQItem[] = [
   // ── General ────────────────────────────────────────────────────────────────
   {
     question: 'How much has the FCA fined in total since 2013?',
-    answer: 'Since its establishment in April 2013, the FCA has imposed over £4.9 billion in financial penalties across hundreds of enforcement actions. Fine values vary significantly year to year, with 2014 and 2015 seeing the highest totals due to foreign exchange and LIBOR manipulation cases involving major global banks.',
+    answer: 'The FCA took over from the FSA in April 2013. Penalties since then total about £4.8 billion across hundreds of enforcement actions, or about £4.9 billion counting from January 2013. Fine values vary significantly year to year, with 2014 and 2015 seeing the highest totals due to foreign exchange and LIBOR manipulation cases involving major global banks.',
     category: 'General',
     slug: 'total-fca-fines-since-2013',
     relatedArticle: 'fca-enforcement-trends-2013-2025',
@@ -256,7 +256,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'What is the OCC and why does it have thousands of enforcement actions?',
-    answer: 'The OCC (Office of the Comptroller of the Currency) supervises US national banks and federal savings associations. With over 9,000 tracked enforcement actions dating back to 1987, the OCC has one of the deepest public enforcement records globally. Actions range from cease-and-desist orders to multi-billion-dollar civil money penalties for AML and governance failures.',
+    answer: 'The OCC (Office of the Comptroller of the Currency) supervises US national banks and federal savings associations. Our record holds more than 5,700 OCC orders dating back to 1987. Most are against individuals or are non-monetary. The largest single OCC penalty in the record is US$750 million, on Bank of America in October 2026.',
     category: 'Regulator Profiles',
     slug: 'occ-enforcement-overview',
     relatedArticle: 'occ-enforcement-actions-complete-guide',
@@ -326,7 +326,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'Which regulators issue the most fines by volume versus by total value?',
-    answer: 'By volume, FINRA has the most records here, with over 21,000, followed by Brazil\'s central bank (15,000), Mexico\'s CNBV (12,000), the FDIC (11,000) and the OCC (9,000). Many of those are small or non-monetary actions. By value, US authorities lead, with single penalties above US$1 billion. The FCA has imposed about £4.9 billion since 2013.',
+    answer: 'By volume, FINRA has the most records here, with over 21,000, followed by Brazil\'s central bank (15,000), Mexico\'s CNBV (12,000), the FDIC (11,000) and the OCC (5,700). Many of those are small or non-monetary actions. By value, US authorities lead, with single penalties above US$1 billion. The FCA has imposed about £4.9 billion since 2013.',
     category: 'Global Enforcement',
     slug: 'enforcement-volume-vs-penalty-size',
   },

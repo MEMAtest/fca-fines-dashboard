@@ -472,6 +472,15 @@
       "quote": "Imponer a Twitter International Unlimited Company ... multa por importe de 5.000.000 de euros (cinco millones de euros).",
       "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
       "stableFirm": "twitterinternationalunlimitedcompany"
+    },
+    {
+      "table": "uk_enforcement_actions",
+      "id": "FCA-2022-11-18-fca-issues-final-notice-to-former-ceo-6e9abe26",
+      "expectedAmount": 76400,
+      "newAmount": null,
+      "currency": "GBP",
+      "evidenceUrl": "https://www.fca.org.uk/publication/final-notices/mohammad-ataur-rahman-prodhan-2022.pdf",
+      "quote": "1.2 Were it not for the exceptional circumstances in this matter, the Authority would have sought to impose a financial penalty of £76,400 on Mr Prodhan. (Public censure; no fine.)"
     }
   ],
   "nameCorrections": [
@@ -4332,6 +4341,18 @@
         "firm": "baywaaktiengesellschaft",
         "amount": 2500
       }
+    },
+    {
+      "sourceRowId": "b8e63327-8e64-44ae-9937-6bb7e518601c",
+      "regulator": "FCA",
+      "replacementSourceRowId": "d2cb8397-9643-4cac-8a0e-777194847095",
+      "reason": "The FCA withdrew the 20 March 2015 notice (£93,800) and replaced it with the Further Final Notice to Mr Pope of 16 March 2020, paragraph 1.5."
+    },
+    {
+      "sourceRowId": "9df76312-a841-45ae-ade2-8325e4757b1c",
+      "regulator": "FCA",
+      "replacementSourceRowId": "89341dce-7895-4013-8ffc-1c18fd0f05c2",
+      "reason": "The FCA withdrew the 13 August 2015 notice (£165,900) and replaced it with the Further Final Notice to Mr Shaw of 16 March 2020, paragraph 1.5."
     }
   ],
   "quarantines": [],

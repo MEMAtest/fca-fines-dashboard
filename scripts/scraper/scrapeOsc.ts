@@ -17,7 +17,7 @@ import {
   legacyIdentity,
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
-import { matchStoredOscRows } from "./lib/oscStored.js";
+import { matchStoredOscRows, OSC_NO_DATE } from "./lib/oscStored.js";
 import { oscShares, withNote } from "./lib/sharedAmounts.js";
 
 const OSC_BASE_URL = "https://www.osc.ca";
@@ -298,7 +298,7 @@ function buildOscRecords(
     const { row } = input;
     const share = shares.get(input)!;
     const meta = proceedingMetaByUrl.get(row.proceedingUrl);
-    const dateIssued = meta?.sanctionDate || meta?.noticeDate || "1900-01-01";
+    const dateIssued = meta?.sanctionDate || meta?.noticeDate || OSC_NO_DATE;
 
     return buildEuFineRecord({
       regulator: "OSC",

@@ -1,3 +1,4 @@
+import { emailSender } from "./emailSender.js";
 import { siteUrl } from './emailKit/index.js';
 import { genericVerificationEmail } from './emailTemplates/account.js';
 import { singleFineAlertEmail, weeklyDigestDocument } from './emailTemplates/alerts.js';
@@ -11,7 +12,7 @@ const ses = new SESClient({
   },
 });
 
-const FROM_EMAIL = process.env.SES_FROM_EMAIL?.trim() || 'alerts@memaconsultants.com';
+const FROM_EMAIL = emailSender();
 
 interface SendEmailParams {
   to: string;

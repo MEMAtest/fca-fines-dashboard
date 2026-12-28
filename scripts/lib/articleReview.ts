@@ -7,6 +7,7 @@
  * Uses AWS SES (same pattern as server/services/email.ts).
  */
 
+import { emailSender } from "../../server/services/emailSender.js";
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 import type { QualityReport } from './articleQuality.js';
 import { articleReviewEmail } from '../../server/services/emailTemplates/internal.js';
@@ -19,7 +20,7 @@ const ses = new SESClient({
   },
 });
 
-const FROM_EMAIL = process.env.SES_FROM_EMAIL?.trim() || 'alerts@memaconsultants.com';
+const FROM_EMAIL = emailSender();
 const REVIEW_EMAIL = process.env.BLOG_REVIEW_EMAIL?.trim() || '';
 const REPO = 'MEMAtest/fca-fines-dashboard';
 

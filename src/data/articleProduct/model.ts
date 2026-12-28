@@ -327,7 +327,6 @@ const yearlySections = (article: YearlyArticleMeta): TextSection[] => [
 
 /** Known faults in a regulator's record that a reader needs beside its counts. Remove a note once the record is fixed. */
 const COUNT_NOTES: Record<string, string> = {
-  "occ-fines-enforcement-guide": "Our OCC record holds many orders twice. The true number of actions is lower than the count shown here.",
 };
 
 export function buildArticleModel(article: AnyArticle) {
@@ -343,10 +342,12 @@ export function buildArticleModel(article: AnyArticle) {
   const cases = casesFor(article, template);
   const brief = briefFor(slug);
   const revised = article.revisionManifest?.sources ?? [];
-  const sources: PageLink[] = countryStudyFor(slug)?.sources ?? (study
+  const ownSources: PageLink[] = countryStudyFor(slug)?.sources ?? (study
     ? [{ label: `${study.regulator} Final Notice: ${study.firm}`, note: "The full decision", href: study.noticeUrl }, { label: `${study.regulator} press release`, note: "The announcement", href: study.pressUrl }]
     : article.structuredArticle ? article.structuredArticle.sourceLinks.map((link) => ({ label: link.label, note: link.description, href: link.url }))
       : revised.map((source) => ({ label: source.title || `${source.regulator} official notice`, note: `${source.regulator} official material`, href: source.url })));
+  const seen = new Set<string>();
+  const sources = [...ownSources, ...(brief?.sources ?? [])].filter((source) => !seen.has(source.href) && seen.add(source.href));
   const faqs = article.structuredArticle
     ? article.structuredArticle.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, question: faq.question, answer: faq.answer }))
     : (yearly ? getFaqsForYearlyArticle(article.year) : getFaqsForArticle(slug)).map((faq) => ({ id: faq.slug, question: faq.question, answer: faq.answer }));

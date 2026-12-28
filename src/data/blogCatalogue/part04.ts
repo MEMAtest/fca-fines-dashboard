@@ -240,13 +240,13 @@ For a live, interactive view of H1 2026 enforcement broken down by month, firm, 
     content: `
 ## FCA Fines for Insurance Companies: Sector Enforcement Analysis
 
-**Insurance companies have collectively received hundreds of millions of pounds in FCA fines since 2013.** The largest on our record is £90,688,400, against Lloyds Bank General Insurance and related firms in 2021. Enforcement spans general insurers, life companies, Lloyd's managing agents, and insurance intermediaries. The Consumer Duty is expected to intensify enforcement in this sector from 2026. This analysis examines the full scope of FCA enforcement in the insurance sector, drawing on data spanning over a decade.
+**Insurance companies have collectively received hundreds of millions of pounds in FCA fines since 2013.** The largest on our record is £90,688,400, against Lloyds Bank General Insurance and related firms in 2021. Enforcement spans general insurers, life companies, Lloyd's managing agents, and insurance intermediaries. In July 2026 the FCA reported open Consumer Duty investigations that include insurance firms. This analysis examines the full scope of FCA enforcement in the insurance sector, drawing on data spanning over a decade.
 
 ## The Scale of Insurance Sector Enforcement
 
-Insurance companies have collectively received hundreds of millions of pounds in FCA fines since 2013. The sector accounts for a significant share of total enforcement activity, reflecting both the FCA's strategic focus on insurance markets and the inherent complexity of conduct risk within the industry.
+Insurance companies have collectively received hundreds of millions of pounds in FCA fines since 2013. By value it is a small share of all FCA fines, most of which have fallen on banks.
 
-The penalties range from relatively modest fines against small brokers for systems and controls failings to landmark penalties against major insurers for widespread consumer harm. The FCA has demonstrated willingness to pursue enforcement against the full spectrum of insurance market participants, from Lloyd's managing agents to high street general insurance providers.
+The penalties range from relatively modest fines against small brokers for systems and controls failings to landmark penalties against major insurers for widespread consumer harm.
 
 ## Key Areas of Insurance Enforcement
 
@@ -254,27 +254,23 @@ The penalties range from relatively modest fines against small brokers for syste
 
 Product mis-selling is a recurring theme in FCA enforcement against insurers. Cases typically involve:
 
-- **Payment protection insurance (PPI)** — The largest and most prolonged mis-selling scandal in UK financial services history generated billions in redress costs and significant enforcement penalties. While the PPI deadline passed in August 2019, residual enforcement cases continued for years.
+- **Payment protection insurance (PPI)** — The largest and most prolonged mis-selling scandal in UK financial services history generated billions in redress costs and significant enforcement penalties. The deadline for PPI complaints passed in August 2019.
 
-- **General insurance add-ons** — The FCA's thematic review of general insurance add-on products (2014-2016) revealed widespread poor value and aggressive selling practices. Products including GAP insurance, travel insurance, and gadget insurance were found to deliver extremely low claims ratios, with some products paying out less than 10p for every £1 of premium collected.
+- **General insurance add-ons** — The FCA's 2014 market study of general insurance add-ons found poor value in some products. The claims ratio was below 9% for add-on personal accident cover and about 10% for add-on GAP insurance.
 
-- **Annuity sales practices** — Firms that failed to inform customers of their right to shop around for annuities (the "open market option") faced enforcement action for causing significant consumer detriment. Customers who were not informed of their options typically received annuity rates 10-20% lower than they could have obtained elsewhere.
+- **Annuity sales practices** — Firms that failed to inform customers of their right to shop around for annuities (the "open market option") faced enforcement action for causing significant consumer detriment. The FCA's 2014 review estimated that 8 in 10 people who bought an annuity from their existing provider could have got a better deal on the open market.
 
 ### Claims Handling Failures
 
-The FCA has increasingly focused on how insurers handle claims, recognising that the claims process is where the insurance promise is delivered — or broken. Enforcement actions in this area have targeted:
-
-- **Unreasonable claims delays** — Firms that systematically delayed claims settlement to reduce payouts or improve cash flow positions
-- **Unfair claims rejections** — Patterns of claims being rejected on technicalities or through overly narrow interpretation of policy terms
-- **Poor claims communication** — Failure to keep policyholders informed about claim progress and outcomes
+The FCA has increasingly focused on how insurers handle claims, recognising that the claims process is where the insurance promise is delivered — or broken. In 2018 the FCA fined Liberty Mutual Insurance Europe SE £5,280,800 for failures in overseeing mobile phone insurance claims and complaints handled by a third party. Some claims had been unfairly declined or not adequately investigated.
 
 The Consumer Duty has amplified regulatory expectations around claims handling, with the FCA explicitly identifying claims as a key area where it expects to see demonstrable improvements in customer outcomes.
 
 ### Anti-Money Laundering in Insurance
 
-Insurance companies face the same AML obligations as other financial institutions, but the nature of insurance products creates unique money laundering risks. Life insurance products, particularly those with investment elements, surrender values, and premium flexibility, can be exploited for money laundering purposes.
+The Money Laundering Regulations 2017 apply to insurers and intermediaries in respect of long-term (mainly life) business, not general insurance. Life insurance products, particularly those with investment elements, surrender values, and premium flexibility, can be exploited for money laundering purposes.
 
-The FCA has taken enforcement action against insurers for:
+Weaknesses to check for include:
 
 - Inadequate customer due diligence at onboarding
 - Failure to monitor ongoing business relationships for suspicious activity
@@ -292,21 +288,19 @@ Broader systems and controls failures represent a catch-all category that the FC
 
 ## Lloyd's Market Enforcement
 
-The Lloyd's insurance market occupies a unique position in FCA enforcement. Lloyd's managing agents are authorised and supervised by both the FCA and the Prudential Regulation Authority (PRA), creating dual regulatory exposure. The FCA has pursued enforcement actions against Lloyd's market participants for:
+The Lloyd's insurance market occupies a unique position in FCA enforcement. Lloyd's managing agents are authorised and supervised by both the FCA and the Prudential Regulation Authority (PRA), creating dual regulatory exposure. Key conduct risks for Lloyd's market participants include:
 
-- Conduct failures in delegated authority arrangements, where managing agents failed to oversee coverholders adequately
-- Market abuse in the London Market, including cases involving manipulation of insurance and reinsurance placement processes
+- Weak oversight of coverholders under delegated authority arrangements
 - Poor culture and governance at managing agent level
 
-The Lloyd's market's complex structure — involving managing agents, syndicates, coverholders, and brokers — creates multiple points where conduct risk can materialise, and the FCA has demonstrated its willingness to pursue enforcement at each level.
+The Lloyd's market's structure, involving managing agents, syndicates, coverholders and brokers, creates several points where conduct risk can arise.
 
 ## Insurance Intermediaries
 
-Insurance brokers and intermediaries account for a substantial proportion of FCA enforcement actions in the insurance sector. Common enforcement themes include:
+Insurance brokers and intermediaries have also been fined. Common enforcement themes include:
 
 - **Client money failures** — Brokers that fail to segregate and protect client money properly face some of the most serious regulatory consequences, as client money protection is fundamental to market integrity
 - **Conflict of interest management** — Brokers receiving volume-based commissions or other incentives that create conflicts with their duty to act in customers' best interests
-- **Competence and training** — Intermediaries that fail to ensure their staff are competent to sell and advise on the insurance products they distribute
 
 ## Consumer Duty Impact on Insurance Enforcement
 
@@ -317,7 +311,7 @@ The Consumer Duty, which came into force in July 2023, represents a fundamental 
 3. **Consumer understanding** — Policy documentation and communications must be clear and enable customers to make informed decisions
 4. **Consumer support** — The full customer journey, including claims handling and complaints, must deliver good outcomes
 
-For insurance companies, the Consumer Duty creates a new enforcement standard that is outcomes-focused rather than rules-based. The FCA has signalled that it will use enforcement action to demonstrate what poor outcomes look like, with insurance expected to be among the first sectors to see Consumer Duty enforcement cases.
+For insurance companies, the Consumer Duty adds rules that focus on customer outcomes. In July 2026 the FCA reported 11 open Consumer Duty investigations, including insurance cases. No Consumer Duty fine had been published by 28 December 2026.
 
 ## Trends and Future Outlook
 
@@ -328,8 +322,6 @@ Insurance enforcement trends point toward several developments in 2026 and beyon
 **Climate and ESG-related enforcement** — As insurers make public commitments on climate risk and sustainability, the FCA may pursue enforcement where firms' actions fail to match their disclosures or where greenwashing concerns arise.
 
 **Technology and innovation risk** — The growing use of AI and algorithmic underwriting in insurance creates new conduct risks, particularly around fairness and discrimination. The FCA is actively monitoring how insurers use data and technology in pricing and underwriting decisions.
-
-**Group-wide enforcement** — The FCA has shown increasing willingness to take enforcement action at group level where systemic failures affect multiple entities, rather than pursuing cases against individual subsidiaries in isolation.
 
 ## Compliance Recommendations for Insurers
 

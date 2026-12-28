@@ -1,3 +1,4 @@
+import { emailSender } from "../../server/services/emailSender.js";
 import { sectorSql } from "../../server/services/sectorSql.js";
 import { SECTOR_GROUPS } from "../../src/data/sectorGroups.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
@@ -221,7 +222,7 @@ export function buildMonitorSmokeMessage(monitor: Pick<MonitorRow, "label"> & { 
 async function sendMonitorSmokeEmail(ses: SESClient, monitor: MonitorRow) {
   const message = buildMonitorSmokeMessage(monitor);
   const delivery = await ses.send(new SendEmailCommand({
-    Source: process.env.SES_FROM_EMAIL?.trim() || "alerts@memaconsultants.com",
+    Source: emailSender(),
     Destination: { ToAddresses: [monitor.email] },
     Message: {
       Subject: { Data: message.subject, Charset: "UTF-8" },
