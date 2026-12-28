@@ -412,11 +412,13 @@ export class NameIndex {
    * These are only ever offered, because two people can share a name.
    */
   people(phrase: string): NameOption[] {
+    // "Example Bank’s former officer Alex Example" is a record about Alex Example.
+    const person = (name: string) => name.match(/[’']s\s+former\b.*\b(?:officer|director|executive|manager|president|employee|trader|member|CEO)\s+(.+)$/i)?.[1] ?? name;
     const tokens = nameTokens(phrase);
     const surname = tokens[tokens.length - 1];
     if (tokens.length < 2 || tokens.length > 4 || surname.length < 3 || GENERIC.has(surname) || LEGAL_ENDINGS.has(surname)) return [];
-    const family = (this.words.get(surname) ?? []).map((id) => ({ id, words: nameTokens(this.entries[id].name) }))
-      .filter(({ id, words }) => words.length > 1 && words.length <= 6 && (words[words.length - 1] === surname || words[0] === surname) && !isBusiness(this.entries[id].name) && !isGarbageFirmName(this.entries[id].name));
+    const family = (this.words.get(surname) ?? []).map((id) => ({ id, words: nameTokens(person(this.entries[id].name)) }))
+      .filter(({ id, words }) => words.length > 1 && words.length <= 6 && (words[words.length - 1] === surname || words[0] === surname) && !isBusiness(person(this.entries[id].name)) && !isGarbageFirmName(this.entries[id].name));
     const full = family.filter(({ words }) => tokens.every((token) => words.includes(token)));
     // "Jes Staley" is James: the surname has to be a rare one, and the initial has to agree.
     const alike = full.length || this.distinct(family.map(({ id }) => id)).size > 4 ? full : family.filter(({ words }) => words.some((word) => word !== surname && word[0] === tokens[0][0]));

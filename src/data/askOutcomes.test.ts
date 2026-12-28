@@ -11,7 +11,7 @@ const record = (reason: string) => ({ id: "1", firm: "Alex Example", day: "2026-
 const answer = (n: number, reason = "", wider = 0, more = {}) => ({ n, priced: 0, total: 0, regulators: [], years: [], names: [], themes: [], records: n ? [record(reason)] : [], ...(wider ? { wider: { n: wider, priced: 0, total: 0, q: "", same: 0, words: 0, ...more } } : {}) }) as unknown as Answer;
 const options = { firm: "Alex Example", fines: false, byValue: false, kind: "bans" as const };
 const rows = ["Robin Crispin William Odey", "Upper Tribunal upholds Crispin Odey ban", "James Edward Staley", "JAMES STANLEY GOSSETT", "National Westminster Bank Plc",
-  "The Royal Bank of Scotland plc and National Westminster Bank plc", "HSBC UK Bank plc, HSBC Bank plc, and Marks and Spencer Financial Services plc", "Monzo Bank Limited", "Barclays Bank PLC", "Deutsche Bank AG", "Goldman Sachs & Co. LLC"]
+  "The Royal Bank of Scotland plc and National Westminster Bank plc", "HSBC UK Bank plc, HSBC Bank plc, and Marks and Spencer Financial Services plc", "Monzo Bank Limited", "Citigroup Global Markets Asia Limited’s former responsible officer Richard Charles Heyes", "Barclays Bank PLC", "Deutsche Bank AG", "Goldman Sachs & Co. LLC"]
   .map((name) => ({ raw: name.toLowerCase(), name, n: 1 }));
 const names = new NameIndex(rows);
 const ask = (...turns: string[]) => {
@@ -84,4 +84,27 @@ it("knows how regulators word a ban, and what is not one", () => {
   for (const text of ["FCA proposes ban on debt packager referral fees", "watchdog proposes to ban debt packager referral fees", "in the retail bank sector", "the Act, which prohibits holding out as a provider", "a licence to cultivate a prohibited plant", "FCA bans CMC's misleading adverts", "agreements with candidates that prohibited them from disclosing", "associating while suspended and statutorily disqualified", "the Act prohibits a business operator from providing services"]) expect(isBan(text), text).toBe(false);
   expect(BANS_SQL).not.toContain("LICENCE_OR_PROHIBITION");
   expect(outcomeElsewhere({ ask: "x", askKind: "bans", askYear: "2020" }, { ask: "y", askYear: "" })).toMatchObject({ same: { askKind: "bans", askYear: "", ask: "y" }, words: { askKind: "ban-words" } });
+});
+it("gives the date and the reason for a ban with the same care as whether there was one", () => {
+  const one = answer(1, "The trader agreed to be barred. The firm paid a penalty.");
+  for (const want of ["when", "why"] as const) {
+    const said = directAnswer(want, one, options);
+    expect(said).toContain("1 record for Alex Example that mentions a ban or prohibition (FCA, 23 July 2026)");
+    expect(said).toContain("to see who it applies to");
+    expect(directAnswer(want, answer(1, "The FCA has decided to ban him. He has referred the Decision Notice to the Upper Tribunal."), options)).toContain("not final on this record");
+    expect(directAnswer(want, answer(0, "", 84), options)).toContain("None of the 84");
+  }
+  expect(directAnswer("when", { ...answer(9, "Banned.") }, options)).toContain("The most recent is FCA, dated 23 July 2026.");
+  expect(directAnswer("when", answer(0), { ...options, kind: "fines", fines: true })).toContain("no date to give");
+});
+it("reads an outcome it cannot sort by without changing the subject", () => {
+  for (const typed of ["has barclays lost its licence", "was barclays jailed?"]) {
+    const read = ask(typed), next = new URLSearchParams(read.next);
+    expect(next.get("q"), typed).toMatch(/^"Barclays.*" actions$/);
+    expect(read.notes?.join(), typed).toContain("I can’t pick out");
+    expect(read.notes?.join(), typed).not.toContain("I didn’t use");
+  }
+});
+it("finds a person named inside a record about their old firm", () => {
+  expect(ask("has Richard Heyes been banned?").choices?.map((choice) => choice.label).join()).toContain("Richard Charles Heyes");
 });

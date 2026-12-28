@@ -10,22 +10,28 @@ const list = (items: string[]) => new Intl.ListFormat("en-GB").format(items);
 const plural = (n: number, noun: string) => n.toLocaleString("en-GB") + " " + noun + (n === 1 ? "" : "s");
 
 /** Never a bare "yes": a record can mention a ban on someone else, or one that is not yet final. */
-function whether(kind: "bans" | "warnings", a: Answer, firm: string) {
+function whether(kind: "bans" | "warnings", a: Answer, firm: string, want: Want, byValue: boolean) {
   const what = kind === "bans" ? "a ban or prohibition" : "a warning or censure";
-  const held = a.wider?.n ?? 0;
+  const others = a.wider?.n ?? 0;
   if (!a.n) {
     const same = a.wider?.same ?? 0, words = a.wider?.words;
     if (same) return `We found none for exactly that, but we hold ${plural(same, KINDS[kind].noun)} for ${firm} outside what you asked for.`;
     // Unsure is not the same as no.
-    if (held && words !== 0) return `We hold no confirmed ${KINDS[kind].noun} for ${firm}, but ${words ? `${plural(words, "record")} ${words === 1 ? "uses" : "use"} similar wording` : "we could not check every record"}. Open the records to be sure.`;
-    return (held === 1 ? `The one enforcement record we hold for ${firm} does not mention ${what}.` : held ? `None of the ${plural(held, "enforcement record")} we hold for ${firm} mentions ${what}.` : `We hold no ${KINDS[kind].noun}s for ${firm}.`) + " That does not prove there has been none.";
+    if (others && words !== 0) return `We hold no confirmed ${KINDS[kind].noun} for ${firm}, but ${words ? `${plural(words, "record")} ${words === 1 ? "uses" : "use"} similar wording` : "we could not check every record"}. Open the records to be sure.`;
+    return (others === 1 ? `The one enforcement record we hold for ${firm} does not mention ${what}.` : others ? `None of the ${plural(others, "enforcement record")} we hold for ${firm} mentions ${what}.` : `We hold no ${KINDS[kind].noun}s for ${firm}.`) + " That does not prove there has been none.";
   }
   const listed = a.records.slice(0, 3).filter((record) => hasDate(record.day)).map((record) => `${record.regulator}, ${fullDate(record.day)}`);
   const referred = a.records.filter((record) => isReferred(record.reason ?? "")).length;
   const status = referred && referred === a.n
     ? ` ${a.n === 1 ? "The decision was" : "The decisions were"} referred to the Upper Tribunal, so ${a.n === 1 ? "it is" : "they are"} not final on ${a.n === 1 ? "this record" : "these records"}.`
     : ` Open ${a.n === 1 ? "the record" : "each one"} to see who it applies to and whether it still stands.`;
-  return `We hold ${plural(a.n, "record")} for ${firm} that ${a.n === 1 ? "mentions" : "mention"} ${what}${a.n <= 3 && listed.length === a.n ? ` (${listed.join("; ")})` : ""}.${status}`;
+  const all = a.n <= 3 && listed.length === a.n;
+  const held = `We hold ${plural(a.n, "record")} for ${firm} that ${a.n === 1 ? "mentions" : "mention"} ${what}${all ? ` (${listed.join("; ")})` : ""}.`;
+  // "When was X banned?" takes a ban for granted, so the date comes with the same care as "has X been banned?".
+  if (want === "when" && !all && !byValue && listed.length) return `${held} The most recent is ${listed[0].replace(", ", ", dated ")}.${status}`;
+  const reason = want === "why" && a.n === 1 ? reasonFor(a.records[0]) : "";
+  if (reason) return `${held} According to that record: ${reason}${/not final on this record/.test(reason) ? "" : status}`;
+  return held + status;
 }
 
 /** Each year side by side, for "more than last year?" and "the trend". */
@@ -45,11 +51,12 @@ function byYear(a: Answer, asked: number[]) {
 export function directAnswer(want: Want, a: Answer, options: { firm: string; fines: boolean; byValue: boolean; kind?: Kind; years?: number[] }): string {
   const { firm, fines, byValue } = options;
   const noun = fines ? "fine record" : "enforcement record";
-  if (want === "whether" && firm && (options.kind === "bans" || options.kind === "warnings")) return whether(options.kind, a, firm);
+  if ((want === "whether" || want === "when" || want === "why") && firm && (options.kind === "bans" || options.kind === "warnings")) return whether(options.kind, a, firm, want, byValue);
   if (want === "years") return byYear(a, options.years ?? []);
   if (want === "whether" && firm)
     return a.n ? `Yes. We hold ${plural(a.n, noun)} for ${firm}${a.priced ? `, with ${money(a.total)} disclosed` : ""}.` : `We hold no matching ${noun}s for ${firm}. That does not prove there have been none.`;
-  if (!a.n) return "";
+  if (!a.n) return want === "when" && firm ? `We hold no matching ${noun}s for ${firm}, so there is no date to give.` : "";
+  if (want === "firms" && !byValue && a.n > 5 && a.names.length > 5 && a.names[0].n === 1) return "Every name here has one record, so none stands out.";
   // A record can hold one total shared by several firms, which is not the largest fine on any firm.
   const shared = byValue ? a.records.find((record) => /^unnamed\b/i.test(record.firm) && (record.amount ?? 0) > (a.largest?.amount ?? 0)) : undefined;
   if (want === "largest") return a.largest ? `The largest ${shared ? "against a named firm " : ""}is ${money(a.largest.amount)}: ${a.largest.firm}, ${a.largest.regulator}, ${dated(a.largest.day)}.${shared ? ` A larger ${shared.regulator} record, ${money(shared.amount!)}, does not name one firm.` : ""}` : "None of these records has a confirmed amount, so I can’t say which is largest.";
