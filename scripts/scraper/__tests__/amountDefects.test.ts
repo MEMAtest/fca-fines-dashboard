@@ -78,6 +78,7 @@ describe("FSMA settlement sum", () => {
     expect(extractFsmaSettlementAmount("de betaling van een som van € 85.000 als volgt verdeeld: i) € 50.000 ten aanzien van A; ii) € 35.000 ten aanzien van B; en b. de nominatieve")).toBe(85000);
     const fr = "le paiement d'une somme de ", nl = "de betaling van een som van ";
     expect(extractFsmaSettlementAmount(`${nl}€ 1,5 miljoen; en - de nominatieve`)).toBe(1500000);
+    expect(extractFsmaSettlementAmount(`${nl}€ 2,5 mio, samen met`)).toBeNull();
     expect(extractFsmaSettlementAmount(`${fr}155.000 €, répartie à concurrence de 120.000 € pour A et de 35.000 € pour B, assorti`)).toBe(155000);
     expect(extractFsmaSettlementAmount(`${fr}120.000 € par A et 35.000 € par B, assorti`)).toBe(155000);
     expect(extractFsmaSettlementAmount(`${nl}€ 50.000 voor A en € 35.000 voor B, samen met`)).toBe(85000);
@@ -127,6 +128,9 @@ describe("CNBCZ", () => {
     expect(parseCnbczRuling(appeal("25 000", "20 000"))).toBe(20000);
     expect(parseCnbczRuling(appeal("pokuta ve výši 25 000", "pokuta ve výši 15 000"))).toBe(15000);
     expect(parseCnbczRuling(appeal("90 000", "20 000"))).toBeNull();
+    for (const change of ["pokuta se snižuje na 300 000 Kč", "částka „500 000 Kč“ se nahrazuje částkou „300 000 Kč“", "slova „500 000 Kč (slovy pět set tisíc korun českých)“ zrušují a nahrazují se slovy „300 000 Kč“", "slova „pokuta ve výši 500 000 Kč“ nahrazují slovy „pokuta se neukládá“"])
+      expect(parseCnbczRuling(`rozhodnutí se mění tak, že ${change}. Ve zbytku se potvrzuje. ODŮVODNĚNÍ Napadeným rozhodnutím se ukládá pokuta ve výši 500 000 Kč (slovy pět set tisíc korun českých).`)).toBeNull();
+    expect(parseCnbczRuling("za přestupek I. se ukládá pokuta ve výši 100 000 Kč (slovy sto tisíc korun českých), za přestupek II. pokuta ve výši 200 000 Kč (slovy dvě stě tisíc korun českých). ODŮVODNĚNÍ")).toBeNull();
     expect(parseCnbczRuling("Společnosti A se pokuta neukládá. Společnosti B byla uložena pokuta ve výši 900 000 Kč (slovy devět set tisíc korun českých)")).toBeNull();
     expect(parseCnbczRuling("se ukládá pokuta ve výši 100 000 Kč (slovy sto tisíc korun českých) a dále pokuta ve výši 200 000 Kč (slovy dvě stě tisíc korun českých)")).toBeNull();
     expect(parseCnbczRuling("byla uložena pokuta ve výši 5 400 000 Kč. Ve věci")).toBeNull();
@@ -172,6 +176,8 @@ describe("CNMV and CBI notices", () => {
     const multi = "– A Gesconsult, SA, SGIIC: Multa por importe de 50.000 euros (cincuenta mil euros). – A don Juan Lladó García-Lomas: Multa por importe de 40.000 euros (cuarenta mil euros).";
     expect(extractCnmvFineTotal(multi, "Gesconsult, SA, SGIIC y a don Juan Lladó García-Lomas")).toBeNull();
     expect(cnmvHasMultipleRespondents("don Santiago Reyna Herrero, don Luis Martínez", "")).toBe(true);
+    for (const text of ["multa por importe de 100.000 euros. Segunda: multa de 200.000 euros", "multa por importe de 100.000 euros, y se publica la multa por importe de 100.000 euros", "multa por importe de 100.000 euros. La Audiencia redujo la multa por importe de 100.000 euros a 50.000"])
+      expect(extractCnmvFineTotal(text, "A, SA")).toBeNull();
     expect(extractCnmvFineTotal("sanción de multa por importe de 25.000 euros, a cada uno de ellos", "don A y don B")).toBeNull();
   });
 
@@ -331,6 +337,7 @@ describe("ACPR imposed vs proposed", () => {
     ["une sanction pécuniaire de sept cent mille (700 000) euros. Article 2", 700_000],
     ["une sanction pécuniaire d’un million cinq cent mille euros (1 500 000 euros). Article 2", 1_500_000],
     ["une sanction pécuniaire de 1.500.000 euros. Article 2", 1_500_000],
+    ["une sanction pécuniaire de trois millions d’euros (dont 1 000 000 euros avec sursis). Article 2", 3_000_000],
     ["une sanction pécuniaire de deux millions cinq cent mille euros. Article 2", null],
     ["une sanction pécuniaire de 1 million et demi d’euros. Article 2", null],
   ])("reads the ruling: %s", (ruling, amount) => {

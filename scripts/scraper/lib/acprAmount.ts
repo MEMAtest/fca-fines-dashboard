@@ -15,11 +15,13 @@ const WORDS: Record<string, number> = { un: 1, deux: 2, trois: 3, quatre: 4, cin
 function ruledAmount(ruling: string): number | null {
   const said = ruling.match(/sanction (?:pécuniaire|financière)\s+(?:d['’]un montant )?(?:de |d['’])([^;]{1,90}?(?:euros?|€)(?:\s*\([^)]*\))?)/i)?.[1];
   if (!said) return null;
+  // "(dont 1 000 000 euros avec sursis)" is part of the sum, not the sum.
+  const whole = said.replace(/\s*\(dont\b.*$/i, "");
   // "1 500 000", also in brackets after the words, says it in full.
-  const full = new Set([...said.matchAll(/\d{1,3}(?:[ .\u00a0\u202f]\d{3})+(?!\d)/g)].map((match) => Number(match[0].replace(/\D/g, ""))));
-  if (full.size === 1 && !/\d\s*millions?/i.test(said)) return [...full][0];
+  const full = new Set([...whole.matchAll(/\d{1,3}(?:[ .\u00a0\u202f]\d{3})+(?!\d)/g)].map((match) => Number(match[0].replace(/\D/g, ""))));
+  if (full.size === 1 && !/\d\s*millions?/i.test(whole)) return [...full][0];
   // Otherwise only a plain "2,5 millions d'euros". "Un million cinq cent mille" is left out, not cut short.
-  const plain = said.match(/^(?:(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)|(?:[\p{L}-]+\s+\()?(\d{1,3}(?:,\d+)?)\)?)(?:\s*\([^)]*\))?\s+millions?\s+d['’]euros/iu);
+  const plain = whole.match(/^(?:(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)|(?:[\p{L}-]+\s+\()?(\d{1,3}(?:,\d+)?)\)?)(?:\s*\([^)]*\))?\s+millions?\s+d['’]euros/iu);
   if (!plain) return null;
   return Math.round((plain[1] ? WORDS[plain[1].toLowerCase()] : Number(plain[2].replace(",", "."))) * 1_000_000);
 }

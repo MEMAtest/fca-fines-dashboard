@@ -439,7 +439,15 @@ export function parseCnbczRuling(pdfText: string): number | null {
   const fine = new Set(found).size === 1 ? found[0] : null;
   // On appeal the bank keeps the ruling and changes the sum: slova „750 000 Kč (slovy ...)“ nahrazují slovy „500 000 Kč (slovy ...)“.
   const changed = [...text.matchAll(/slova\s*[„"“”]\s*(?:pokut[auy]\s+ve\s+v[ýy]ši\s+)?(\d[\d .]*)(?:,-)?\s*Kč[^„"“”]{0,120}["“”]?\s*(?:se\s+)?nahrazují\s+slovy\s*:?\s*[„"“”]\s*(?:pokut[auy]\s+ve\s+v[ýy]ši\s+)?(\d[\d .]*)(?:,-)?\s*Kč/giu)];
-  if (changed.length === 0) return fine;
+  if (changed.length === 0) {
+    const ruling = text.split(/OD[ŮU]VODN[ĚE]N[ÍI]/)[0].slice(0, 12_000);
+    // The ruling changes the fine in words not read here. "Změněný výrok zní: ..." gives the new ruling in full.
+    const change = ruling.match(/\bmění(?!\p{L})(.*?)(?:ve\s+zbytku|$)/iu)?.[1] ?? "";
+    if (/pokut|trest|Kč/i.test(change) && !/\bzní\s*:/i.test(change)) return null;
+    if (/pokut\p{L}*\s+(?:se\s+)?(?:snižuje|zrušuje|ruší)/iu.test(ruling)) return null;
+    const stated = new Set([...ruling.matchAll(/pokut[auy]\s+ve\s+v[ýy]ši\s+(\d[\d .]*)(?:,-)?\s*Kč\s*\(slovy/giu)].map((match) => digits(match[1])));
+    return stated.size > 1 ? null : fine;
+  }
   if (changed.length > 1 || (fine !== null && fine !== digits(changed[0][1]))) return null;
   return digits(changed[0][2]) || null;
 }

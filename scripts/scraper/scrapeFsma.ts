@@ -165,6 +165,8 @@ function readFsmaClause(text: string): number | null {
   if (!first) return null;
   const amount = readFsmaSum(first[1]);
   const rest = text.slice(first[0].length);
+  // "€ 2,5 mio" and other short forms of a multiple are not read.
+  if (/^\s*(?:mio|mln|mld|m\b|k\b|duizend|mille|miljard|milliard)/i.test(rest)) return null;
   const clause = rest.slice(0, rest.search(FSMA_CLAUSE_END) >= 0 ? rest.search(FSMA_CLAUSE_END) : 300);
   const others = [...clause.matchAll(new RegExp(FSMA_SUM, "gi"))];
   if (others.length === 0 || /verdeeld|réparti|à\s+concurrence/i.test(clause)) return amount;

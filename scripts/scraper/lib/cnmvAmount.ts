@@ -35,6 +35,8 @@ export function extractCnmvFineTotal(pdfText: string, firm: string): number | nu
     .map((match) => extractAmountFromText(`${match[1]} euros`, EURO).amount)
     .filter((amount): amount is number => amount !== null);
   // A fine that could not be read would make the total too low.
-  if (amounts.length === 0 || amounts.length !== [...text.matchAll(/multa\s+por\s+importe/gi)].length) return null;
+  if (amounts.length === 0 || amounts.length !== [...text.matchAll(/\bmultas?\b/gi)].length) return null;
+  // A fine mentioned again, or changed by a court, would be counted twice.
+  if (/\bla\s+multa\b|\bredu(?:c|j)|\brebaj|\banula/i.test(text)) return null;
   return amounts.reduce((sum, amount) => sum + amount, 0);
 }
