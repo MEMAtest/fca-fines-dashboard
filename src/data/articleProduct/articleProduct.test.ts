@@ -151,7 +151,7 @@ describe("what an article says matches the record beside it", () => {
       const code = guideCode(article.slug);
       if (!code || !article.structuredArticle) continue;
       const count = articleEvidence.counts[code][0].toLocaleString("en-GB");
-      const { crossLinks: _, ...own } = article.structuredArticle;
+      const own = article.structuredArticle;
       for (const [text, written] of JSON.stringify(own).matchAll(/([\d,]+)\+? (?:of its actions|tracked (?:enforcement )?actions|entries across)/g)) expect(written, `${code}: ${text}`).toBe(count);
     }
   });
