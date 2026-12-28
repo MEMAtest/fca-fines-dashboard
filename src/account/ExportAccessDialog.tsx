@@ -128,7 +128,7 @@ export function ExportAccessDialog({ request, reason, onDone }: Props) {
   const resend = () => void run(async () => {
     const problem = await sendCode();
     if (!problem) {
-      setNotice("A new code is on its way. Only the newest one works.");
+      setNotice("A new code is on its way.");
       first.current?.focus();
     }
     return problem;

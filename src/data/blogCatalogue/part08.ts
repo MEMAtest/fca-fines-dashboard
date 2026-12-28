@@ -43,7 +43,7 @@ DR Congo has further to go. It is rated non-compliant on seven recommendations, 
 
 ## The EU list has not caught up
 
-Côte d'Ivoire, DR Congo and Monaco are still on the EU list of high-risk third countries. The European Commission adopted a change on 7 December 2026 that would remove all three, but it was not in force when we last checked on 27 December 2026.
+Côte d'Ivoire, DR Congo and Monaco are still on the EU list of high-risk third countries. The European Commission adopted a change on 7 December 2026 that would remove all three, along with Algeria and Namibia, but it was not in force when we last checked on 27 December 2026. The same change would add Iraq, Kuwait and Papua New Guinea.
 
 Until it is, firms under EU rules still have to treat the three as high-risk third countries. Bulgaria is an EU member state, so it is not on that list.
 

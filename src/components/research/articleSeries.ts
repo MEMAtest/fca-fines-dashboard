@@ -109,11 +109,11 @@ const subject = (code: string) => (data.subjectYears as Record<string, number[]>
 const BY_SLUG: Record<string, () => VisualSpec> = {
   "20-biggest-fca-fines-of-all-time": () => spec("ranked", "The five largest FCA fines", data.fcaFines.largest.map(([firm]) => firm), data.fcaFines.largest.map(([, amount]) => amount), "pounds"),
   "fca-fines-2025-complete-list": () => fineMonths(2025),
-  "fca-fines-database-how-to-search": () => spec("ranked", `Most active regulators, ${NOW}`, data.busiest.map(([code]) => code), data.busiest.map(([, count]) => count)),
+  "fca-fines-database-how-to-search": () => spec("columns", "Number of FCA fines by year", fineYears, data.fcaFines.counts, "fines"),
   "fca-aml-fines-anti-money-laundering": () => pounds("FCA anti-money laundering fines in pounds by year", data.fcaFines.aml),
   "fca-fines-banks-complete-list": () => spec("ranked", "Banking groups with the most FCA fines, in pounds", data.fcaFines.banks.map(([bank]) => bank), data.fcaFines.banks.map(([, amount]) => amount), "pounds"),
   "fca-enforcement-trends-2013-2025": () => pounds("FCA fines in pounds by year", data.fcaFines.amounts, "area"),
-  "fca-final-notices-explained": () => spec("columns", "Number of FCA fines by year", fineYears, data.fcaFines.counts, "fines"),
+  "fca-final-notices-explained": () => spec("area", "Number of FCA fines by year", fineYears, data.fcaFines.counts, "fines"),
   "senior-managers-regime-fca-fines": () => spec("columns", "FCA fines on individuals by year", fineYears, data.fcaFines.people, "fines"),
   "fca-enforcement-outlook-february-2026": () => fcaMonths(2025, [], "area"),
   "fca-fines-individuals-personal-accountability": () => spec("stacked", "FCA fines on individuals and on firms", fineYears, [

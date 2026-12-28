@@ -87,7 +87,7 @@ For boards, treat the regulatory calendar as a control. All six of July's cancel
 
 ## What Comes Next
 
-August brought five fines in a single month. Read [FCA Fines August 2026](/blog/fca-fines-august-2026) for the Taylor, Toni, Nagy, Maraj and Hadjigeorgiou cases. The year is gathered in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), and notices can be searched in [RegActions](/search?q=FCA%20final%20notice%20July%202026).
+August brought five fines in a single month. Read [FCA Fines August 2026](/blog/fca-fines-august-2026) for the Taylor, Toni, Nagy, Maraj and Hadjigeorgiou cases. The year is gathered in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), and notices can be searched in [RegActions](/search?regulator=FCA&year=2026).
 
 ## About the Data
 

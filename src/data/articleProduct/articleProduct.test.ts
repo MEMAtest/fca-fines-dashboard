@@ -7,6 +7,7 @@ import { articleEvidence } from "../articleEvidence.js";
 import { CASE_STUDY_SLUGS, COUNTRY_STUDIES } from "../articleTemplates.js";
 import { getPublicBlogArticles, getPublicYearlyArticles } from "../blogArticles.js";
 import briefs from "./briefs.json" with { type: "json" };
+import { guideCode } from "../../components/research/articleSeries.js";
 import caseStudies from "./caseStudies.json" with { type: "json" };
 import { articleSchema, buildArticleModel, type AnyArticle } from "./model.js";
 import type { ArticleBrief } from "./types.js";
@@ -118,5 +119,40 @@ describe("evidence and structured data", () => {
     expect(ordinaryCase("AFG SARAFI LTD")).toBe("AFG Sarafi Ltd");
     expect(ordinaryCase("PUNTO CASA DE BOLSA, S.A. DE C.V.")).toBe("Punto Casa de Bolsa, S.A. de C.V.");
     expect(ordinaryCase("UBS AG")).toBe("UBS AG");
+  });
+});
+
+describe("what an article says matches the record beside it", () => {
+  const largest = Object.values(fcaChartData.yearly as Record<string, { year: number; largestFine: { amount: number } }>);
+
+  it("never leaves the largest fine of a year out of its table", () => {
+    for (const { year, largestFine } of largest) expect(articleEvidence.fca.years[String(year)][0].gbp, String(year)).toBe(Math.round(largestFine.amount));
+    const names = articleEvidence.fca.largest.map((item) => item.name).join(" | ");
+    for (const name of ["Bank of New York Mellon", "Lloyds Banking Group", "Lloyds Bank General Insurance"]) expect(names).toContain(name);
+  });
+
+  it("counts a regulator's actions once, for the text, the card and the chart", () => {
+    for (const article of getPublicBlogArticles()) {
+      const code = guideCode(article.slug);
+      if (!code) continue;
+      const model = buildArticleModel(article);
+      const [count, first] = articleEvidence.counts[code];
+      const charted = (analysisSeries.regulatorYears as Record<string, number[]>)[code].reduce((sum, value) => sum + value, 0);
+      if (first >= 2019) expect(charted, code).toBe(count);
+      else expect(charted, code).toBeLessThanOrEqual(count);
+      expect(model.brief.takeaway, code).not.toMatch(/[{}]/);
+      const card = model.metrics.find((metric) => metric.label === "Actions tracked");
+      if (card) expect(card.value, code).toBe(count.toLocaleString("en-GB"));
+    }
+  });
+
+  it("links to a case page only where one exists, and lists every FCA action of the month", () => {
+    const all = [...articleEvidence.fca.largest, ...Object.values(articleEvidence.months).flatMap((month) => month.fca)];
+    for (const { href } of all) if (href.startsWith("/fca-fines/")) expect(href).toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(articleEvidence.months["2026-11"].fca).toHaveLength(analysisSeries.fcaMonths["2026"][10]);
+  });
+
+  it("gives every country study its official sources", () => {
+    for (const study of COUNTRY_STUDIES) expect(study.sources.length, study.slug).toBeGreaterThanOrEqual(4);
   });
 });

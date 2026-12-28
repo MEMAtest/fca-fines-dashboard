@@ -93,7 +93,7 @@ For boards, ask whether the firm tracks its FCA fee invoices and regulatory retu
 
 ## What Comes Next
 
-July also closed without a fine. Read [FCA Fines July 2026](/blog/fca-fines-july-2026) for the EFG censure and the month's cancellations. The year to date is in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), and each notice can be opened through [RegActions search](/search?q=FCA%20final%20notice%20June%202026).
+July also closed without a fine. Read [FCA Fines July 2026](/blog/fca-fines-july-2026) for the EFG censure and the month's cancellations. The year to date is in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), and each notice can be opened through [RegActions search](/search?regulator=FCA&year=2026).
 
 ## About the Data
 

@@ -47,7 +47,7 @@ export function money(value: number, currency: string): string {
 }
 
 /** Links that open nothing about the case. */
-const DEAD_LINK = /ws\.spk\.gov\.tr\/help|\/404$/;
+const DEAD_LINK = /ws\.spk\.gov\.tr\/help|\/404$|bafin\.de\/.*meldung_21(?:0721_jpmorgan|1229_deutsche)/;
 /** Registers and open-data pages: real sources, but one page for many cases. */
 const REGISTER = /dados\.cvm\.gov\.br|dadosabertos\.bcb|apps\.occ\.gov\/EASearch|gfsc\.gg\/commission\/enforcement\/public-statements/;
 
@@ -70,9 +70,23 @@ export function ordinaryCase(name: string): string {
   }).join(" ");
 }
 
+/** A notice against several firms lists them all. Keep the group's name or the first firm, never drop the case. */
+export function shortParty(name: string): string {
+  if (name.length <= 90) return name;
+  const group = name.match(/\(together (?:the )?([^"“”()]+?)\s*["“(]/)?.[1];
+  if (group) return group;
+  const first = name.split(/,\s|;\s|\s&\s|\s(?:and|y|e)\s/)[0].trim();
+  return first.length >= 6 && first.length <= 80 && /^\p{Lu}/u.test(first) ? `${first} and others` : name;
+}
+
+/** Our search reads "cyber" as a subject, and does not know "and others". */
+const searchName = (name: string) => name.replace(/ and others$/, "").replace(/^Cyber (?=Quote\b)/, "");
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function toCase(row: EvidenceRow): ArticleCase | null {
   const party = displayPartyName(row.firm, row.category, row.type);
-  const name = ordinaryCase(party.name.replace(NAME_NOISE, "").trim());
+  const name = ordinaryCase(shortParty(party.name.replace(NAME_NOISE, "").trim()));
   // Headlines, cut-off names and names an English reader cannot read do not work as a case name.
   if (party.fromHeadline || name.length < 4 || name.length > 90 || NOT_A_NAME.test(name) || !/[a-z]{2}/i.test(name)) return null;
   const amount = row.amount ?? 0;
@@ -80,9 +94,9 @@ function toCase(row: EvidenceRow): ArticleCase | null {
   const own = row.original && row.currency ? money(row.original, row.currency) : amount ? money(amount, "GBP") : "";
   return {
     name, regulator: row.regulator, date: row.date, gbp: Math.round(amount), penalty: amount > 0 ? own : "",
-    href: row.regulator === "FCA" && amount > 0
+    href: row.regulator === "FCA" && amount > 0 && UUID.test(row.id) // older ids have no page of their own
       ? buildFcaFineCasePath({ year: Number(row.date.slice(0, 4)), firm: row.firm, caseId: row.id })
-      : `/search?q=${encodeURIComponent(name)}&regulator=${encodeURIComponent(row.regulator)}`,
+      : `/search?q=${encodeURIComponent(searchName(name))}&regulator=${encodeURIComponent(row.regulator)}`,
     // OCC links carry another bank's name as their search, so point at the search page itself.
     notice: link.includes("apps.occ.gov/EASearch") ? "https://apps.occ.gov/EASearch" : link,
     ...(REGISTER.test(link) ? { register: true } : {}),
@@ -125,7 +139,7 @@ export function buildMonth(rows: EvidenceRow[], month: string): ArticleMonth {
     themes: top(tally(inMonth.flatMap((row) => groupOf(row).map((group) => group.label))), 5) as Array<[string, number]>,
     noTheme: inMonth.filter((row) => !groupOf(row).length).length,
     cases: pick(inMonth),
-    fca: pick(inMonth.filter((row) => row.regulator === "FCA"), 12),
+    fca: pick(inMonth.filter((row) => row.regulator === "FCA"), 40),
   };
 }
 
@@ -145,7 +159,9 @@ export function buildCountry(iso2: string): ArticleCountry | null {
   };
 }
 
-export function buildArticleEvidence(rows: EvidenceRow[], today: string): ArticleEvidence {
+export interface RecordCount { code: string; count: number; first: number; last: number }
+
+export function buildArticleEvidence(rows: EvidenceRow[], today: string, counts: RecordCount[] = []): ArticleEvidence {
   const fca = rows.filter((row) => row.regulator === "FCA" && (row.amount ?? 0) > 0);
   const since = `${Number(today.slice(0, 4)) - 1}-01-01`;
   const recent = rows.filter((row) => row.date >= since);
@@ -162,6 +178,7 @@ export function buildArticleEvidence(rows: EvidenceRow[], today: string): Articl
   const isos = [...new Set([...BLOG_REGULATOR_CODES.map((code) => REGULATOR_COVERAGE[code]?.countryCode).filter(Boolean) as string[], ...COUNTRY_STUDIES.flatMap((study) => study.countries)])].sort();
   return {
     updated: today,
+    counts: Object.fromEntries([...counts].sort((a, b) => a.code.localeCompare(b.code)).map((row) => [row.code, [row.count, row.first, row.last] as [number, number, number]])),
     regulators: Object.fromEntries(BLOG_REGULATOR_CODES.map((code) => [code, pick(rows.filter((row) => row.regulator === code))])),
     themes: {
       AML: pick(recent.filter(has("AML"))),
@@ -195,13 +212,19 @@ export function renderArticleEvidence(evidence: ArticleEvidence) {
   return `/** GENERATED from the enforcement record and country ratings by scripts/generate-article-evidence.ts. Do not edit by hand. */\nimport type { ArticleEvidence } from "./articleEvidenceTypes.js";\n\nexport const articleEvidence: ArticleEvidence = {\n${body}\n};\n`;
 }
 
-async function loadRows(today: string): Promise<EvidenceRow[]> {
+async function loadRows(today: string): Promise<{ rows: EvidenceRow[]; counts: RecordCount[] }> {
   const url = resolveConnectionString();
-  if (!url) return [];
+  if (!url) return { rows: [], counts: [] };
   const sql = postgres(url, { ssl: url.includes("sslmode=") ? { rejectUnauthorized: false } : undefined, max: 1, connect_timeout: 15 });
   const categories = `CASE WHEN jsonb_typeof(breach_categories) = 'string' THEN (breach_categories #>> '{}')::jsonb ELSE breach_categories END`;
   try {
-    return [...await sql.unsafe<EvidenceRow[]>(
+    // The same record the yearly charts count, over every year we hold.
+    const counts = [...await sql.unsafe<RecordCount[]>(
+      `SELECT regulator AS code, COUNT(*)::int AS count, MIN(EXTRACT(YEAR FROM date_issued)) FILTER (WHERE date_issued >= '1980-01-01')::int AS first, MAX(EXTRACT(YEAR FROM date_issued))::int AS last
+       FROM all_regulatory_fines_trusted WHERE regulator = ANY($1) AND date_issued <= $2::date GROUP BY 1`,
+      [BLOG_REGULATOR_CODES, today],
+    )];
+    const rows = [...await sql.unsafe<EvidenceRow[]>(
       `SELECT public_case_id::text AS id, trim(firm_individual) AS firm, firm_category AS category, breach_type AS type, regulator,
          to_char(date_issued, 'YYYY-MM-DD') AS date, trusted_amount_gbp::float8 AS amount, amount_original::float8 AS original, currency,
          COALESCE(${categories}, '[]'::jsonb) AS themes,
@@ -212,6 +235,7 @@ async function loadRows(today: string): Promise<EvidenceRow[]> {
          AND (date_issued >= '${FIRST_MONTH}-01' OR trusted_amount_gbp > 0)`,
       [PUBLIC_REGULATOR_CODES, today, CYBER_OPERATIONAL_RESILIENCE_ALIASES.map((alias) => `%${alias}%`)],
     )];
+    return { rows, counts };
   } finally {
     await sql.end({ timeout: 5 });
   }
@@ -219,15 +243,15 @@ async function loadRows(today: string): Promise<EvidenceRow[]> {
 
 async function main() {
   const today = new Date().toISOString().slice(0, 10);
-  const rows = await loadRows(today).catch((error) => {
+  const { rows, counts } = await loadRows(today).catch((error) => {
     console.warn(`Article evidence: database not available (${error instanceof Error ? error.message : "unknown"}).`);
-    return [] as EvidenceRow[];
+    return { rows: [] as EvidenceRow[], counts: [] as RecordCount[] };
   });
   if (rows.length < MIN_ROWS) {
     console.log(`Article evidence: ${rows.length} cases available, keeping the committed file.`);
     return;
   }
-  const next = renderArticleEvidence(buildArticleEvidence(rows, today));
+  const next = renderArticleEvidence(buildArticleEvidence(rows, today, counts));
   const undated = (text: string) => text.replace(/ "updated": "[^"]*",\n/, "");
   const changed = undated(next) !== undated(await readFile(OUT, "utf8").catch(() => ""));
   if (process.argv.includes("--write") && changed) await writeFile(OUT, next, "utf8");

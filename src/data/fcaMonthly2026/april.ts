@@ -85,7 +85,7 @@ For boards and non-executive directors, ask whether management reports fee and r
 
 ## What Comes Next
 
-The next fine arrived in [May 2026](/blog/fca-fines-may-2026), against a pension transfer adviser. Browse the full year in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), or search individual notices in [RegActions enforcement search](/search?q=FCA%20final%20notice%202026).
+The next fine arrived in [May 2026](/blog/fca-fines-may-2026), against a pension transfer adviser. Browse the full year in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), or search individual notices in [RegActions enforcement search](/search?regulator=FCA&year=2026).
 
 ## About the Data
 

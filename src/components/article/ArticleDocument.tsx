@@ -97,7 +97,7 @@ function Sources({ links }: { links: PageLink[] }) {
 
 /* ── Case study ─────────────────────────────────────────────────────────── */
 
-const STATUS: Record<StepStatus, string> = { gap: "Gap found", partial: "Partly at fault", "not covered": "Not covered in the notice" };
+const STATUS: Record<StepStatus, string> = { gap: "Gap found", partial: "Some weakness found", "not covered": "Not covered in the notice" };
 
 function ControlJourney({ study }: { study: CaseStudy }) {
   return (
@@ -198,7 +198,7 @@ export function ArticleDocument({ model, actions, after }: { model: ArticleModel
           <p className="ap-dek">{model.dek}</p>
           <p className="ap-dates">
             <span>Published <time dateTime={model.published}>{formatDay(model.published)}</time></span>
-            {model.updated.slice(0, 10) !== model.published.slice(0, 10) && <span>Reviewed <time dateTime={model.updated}>{formatDay(model.updated)}</time></span>}
+            {model.updated.slice(0, 10) !== model.published.slice(0, 10) && <span>{model.reviewed ? "Reviewed" : "Updated"} <time dateTime={model.updated}>{formatDay(model.updated)}</time></span>}
             <span><Clock size={15} aria-hidden="true" />{model.readMinutes} min read</span>
           </p>
         </div>

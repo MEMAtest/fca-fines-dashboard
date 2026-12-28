@@ -38,6 +38,8 @@ export interface ArticleCountry {
 
 export interface ArticleEvidence {
   updated: string;
+  /** Actions on our record for each regulator with a guide: how many, first year, latest year. */
+  counts: Record<string, [number, number, number]>;
   regulators: Record<string, ArticleCase[]>;
   themes: Record<"AML" | "MARKET_ABUSE" | "SANCTIONS" | "CUSTOMERS" | "CYBER", ArticleCase[]>;
   fca: Record<"largest" | "aml" | "banks" | "people" | "insurance" | "conduct", ArticleCase[]> & { years: Record<string, ArticleCase[]> };

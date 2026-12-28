@@ -2213,8 +2213,8 @@ export const fcaChartData = {
  "amlByYear": [
   {
    "year": "2013",
-   "amount": 4725000,
-   "count": 2
+   "amount": 4753000,
+   "count": 3
   },
   {
    "year": "2014",

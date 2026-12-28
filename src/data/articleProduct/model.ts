@@ -27,10 +27,18 @@ export interface BarChart { title: string; bars: Bar[]; reading: string; note?: 
 
 const briefs = briefsRaw as Record<string, ArticleBrief>;
 const caseStudies = caseStudiesRaw as unknown as Record<string, CaseStudy>;
-/** The day the takeaway, implications and checks were last read against each article. */
-export const REVIEWED = "2026-12-28";
+/** The day the takeaway, implications and checks were added to every article. */
+export const UPDATED = "2026-12-28";
 
-export const briefFor = (slug: string): ArticleBrief | null => briefs[slug] ?? null;
+/** "{actions}" and "{years}" in a regulator guide come from the record, so they always match the chart beside them. */
+export function briefFor(slug: string): ArticleBrief | null {
+  const brief = briefs[slug];
+  const count = evidence.counts[guideCode(slug) ?? ""];
+  if (!brief || !count) return brief ?? null;
+  const [actions, first, last] = count;
+  const fill = (text: string) => text.replaceAll("{actions}", actions.toLocaleString("en-GB")).replaceAll("{years}", first === last ? String(first) : `${first}-${last}`);
+  return { ...brief, takeaway: fill(brief.takeaway), points: brief.points.map(fill) };
+}
 export const caseStudyFor = (slug: string): CaseStudy | null => caseStudies[slug] ?? null;
 
 export function formatDay(iso: string): string {
@@ -115,6 +123,8 @@ function monthCharts(key: string, month: ArticleMonth, focus: string | null): Ba
   const regulators = [...month.regulators];
   const fca = (analysisSeries.fcaMonths as Record<string, number[]>)[key.slice(0, 4)]?.[Number(key.slice(5)) - 1];
   if (focus === "FCA" && fca && !regulators.some(([code]) => code === "FCA")) regulators.push(["FCA", fca]);
+  // On an FCA page these charts cover more than the FCA, so their titles say so.
+  const everyone = focus ? ", all regulators" : "";
   const [[lead, leadCount]] = regulators;
   const name = REGULATOR_COVERAGE[lead]?.country;
   const small = month.priced ? Math.round((month.bands[0] / month.priced) * 100) : 0;
@@ -123,10 +133,10 @@ function monthCharts(key: string, month: ArticleMonth, focus: string | null): Ba
       `${lead}${name ? ` (${name})` : ""} published the most, with ${leadCount} of the ${month.actions} actions on our record${focus === "FCA" && fca !== undefined ? `. The FCA published ${fca || "none"}` : ""}.`,
       "Regulators publish in different ways. Some list every small penalty, so a high count is not the same as tougher enforcement.", focus ?? undefined),
   ];
-  if (month.priced >= 10) charts.push(chart(`Penalties by size, ${label}${soFar}`, BANDS.map((band, index) => [band, month.bands[index]]), "action",
+  if (month.priced >= 10) charts.push(chart(`Penalties by size, ${label}${soFar}${everyone}`, BANDS.map((band, index) => [band, month.bands[index]]), "action",
     `${small}% of the ${month.priced} penalties with a published amount were under £100,000${month.bands[3] ? `. ${plural(month.bands[3], "penalty was", "penalties were")} £10 million or more` : ""}.`,
     month.priced < month.actions ? `The other ${plural(month.actions - month.priced, "action")} had no amount we could confirm, so they are left out of this chart.` : undefined));
-  if (month.themes.length > 1) charts.push(chart(`Main subjects, ${label}${soFar}`, month.themes, "action",
+  if (month.themes.length > 1) charts.push(chart(`Main subjects, ${label}${soFar}${everyone}`, month.themes, "action",
     `${month.themes[0][0]} was the most common subject, in ${plural(month.themes[0][1], "action")}.`,
     `${month.noTheme ? `${plural(month.noTheme, "action does", "actions do")} not name a subject. ` : ""}One action can cover more than one subject.`));
   return charts;
@@ -184,19 +194,24 @@ const CASES_BY_SLUG: Record<string, [string, ArticleCase[]]> = {
 const SOURCE_FACTS = /record date: (\d{4}-\d{2}-\d{2})\.(?: Verified penalty amount: ([A-Z]{3}) ([\d.]+)\.)?/;
 const MARKS: Record<string, string> = { GBP: "£", EUR: "€", USD: "$" };
 
+/** Source titles that carry page furniture, or a name our record has since changed. */
+const GONE = /bafin\.de\/EN\/Aufsicht\/BoersenMaerkte\/Massnahmen/;
+const RECORD_NAMES: Record<string, string> = { "Neil Sedgwick Dwane": "Neil Dwane", "Ytane Mamou and Elie Houri": "Ytane Mamou" };
+const recordName = (name: string) => RECORD_NAMES[name] ?? name;
+
 /** The cases an article was written from, when it kept a list of them. */
 function citedCases(article: BlogArticleMeta): ArticleCase[] {
   if (article.revisionManifest) return [];
   return (article.editorialManifest?.sources ?? []).filter((source) => source.official).flatMap((source) => {
-    const name = source.title.match(/ action concerning (.+)$/)?.[1];
+    const name = source.title.match(/ action concerning (.+)$/)?.[1].replace(/^Aktuelles & Presse - /, "");
     const facts = source.excerpt?.match(SOURCE_FACTS);
     if (!name || !facts) return [];
     const [, date, currency, amount] = facts;
     const value = Number(amount);
     return [{
-      name, regulator: source.publisher, date, gbp: 0, notice: source.url,
+      name, regulator: source.publisher, date, gbp: 0, notice: GONE.test(source.url) ? "" : source.url,
       penalty: currency && value > 0 ? `${MARKS[currency] ?? `${currency} `}${value.toLocaleString("en-GB")}` : "",
-      href: `/search?q=${encodeURIComponent(name)}&regulator=${encodeURIComponent(source.publisher)}`,
+      href: /^Hearing adjourned/.test(name) ? `/search?regulator=${encodeURIComponent(source.publisher)}` : `/search?q=${encodeURIComponent(recordName(name))}&regulator=${encodeURIComponent(source.publisher)}`,
     }];
   }).sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -323,21 +338,21 @@ export function buildArticleModel(article: AnyArticle) {
   const cases = casesFor(article, template);
   const brief = briefFor(slug);
   const revised = article.revisionManifest?.sources ?? [];
-  const sources: PageLink[] = study
+  const sources: PageLink[] = countryStudyFor(slug)?.sources ?? (study
     ? [{ label: `${study.regulator} Final Notice: ${study.firm}`, note: "The full decision", href: study.noticeUrl }, { label: `${study.regulator} press release`, note: "The announcement", href: study.pressUrl }]
     : article.structuredArticle ? article.structuredArticle.sourceLinks.map((link) => ({ label: link.label, note: link.description, href: link.url }))
-      : revised.map((source) => ({ label: source.title || `${source.regulator} official notice`, note: `${source.regulator} official material`, href: source.url }));
+      : revised.map((source) => ({ label: source.title || `${source.regulator} official notice`, note: `${source.regulator} official material`, href: source.url })));
   const faqs = article.structuredArticle
     ? article.structuredArticle.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, question: faq.question, answer: faq.answer }))
     : (yearly ? getFaqsForYearlyArticle(article.year) : getFaqsForArticle(slug)).map((faq) => ({ id: faq.slug, question: faq.question, answer: faq.answer }));
   const year = yearly ? (fcaChartData.yearly as Record<string, { totalAmount: number; totalFines: number; avgFine: number; largestFine: { amount: number; firm: string } }>)[String(article.year)] : null;
-  const updated = [article.dateModified ?? "", brief ? REVIEWED : "", article.dateISO].sort().reverse()[0];
+  const updated = [article.dateModified ?? "", brief ? UPDATED : "", article.dateISO].sort().reverse()[0];
   const art: ResearchArt = template === "country" ? RESEARCH_ART.payments : template === "case" ? RESEARCH_ART.controls : heroArtFor(slug);
   const words = [article.excerpt, ...sections.map((section) => section.text), brief ? JSON.stringify(brief) : ""].join(" ").split(/\s+/).length;
   return {
     slug, template, title: article.title, seoTitle: article.seoTitle, dek: article.excerpt, keywords: article.keywords, art,
     pill: PILLS[template] || article.category,
-    published: article.dateISO, updated, readMinutes: Math.max(3, Math.round(words / 220)),
+    published: article.dateISO, updated, reviewed: brief?.reviewed ?? null, readMinutes: Math.max(3, Math.round(words / 220)),
     brief: brief ?? { takeaway: article.excerpt, points: [], why: null, consider: [], headings: { evidence: "What the record shows", why: "Why it matters", consider: "What firms should consider" } },
     findings: part("findings"), evidence: part("evidence"), why: part("why"), consider: part("consider"), data: part("data"),
     faqText: part("faq"), sourceText: part("sources"),
@@ -371,7 +386,7 @@ export function articleSchema(model: ArticleModel, image: string) {
     articleSection: model.pill, keywords: model.keywords.join(", "),
     author: organisation,
     publisher: { "@type": "Organization", name: "RegActions", logo: { "@type": "ImageObject", url: `${SITE}/regactions-mark.png` } },
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE}/blog/${model.slug}`, lastReviewed: model.updated.slice(0, 10) },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE}/blog/${model.slug}`, ...(model.reviewed ? { lastReviewed: model.reviewed } : {}) },
     speakable: { "@type": "SpeakableSpecification", cssSelector: [".ap-takeaway__lead", ".ap-points"] },
     ...(official.length ? { citation: [...new Set(official)].slice(0, 12).map((url) => ({ "@type": "CreativeWork", url })) } : {}),
     ...(model.study ? { about: [{ "@type": "Organization", name: model.study.firm }] } : {}),

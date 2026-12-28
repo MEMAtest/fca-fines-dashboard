@@ -3,6 +3,8 @@ export interface ArticleBrief {
   points: string[];
   why: { compliance: string; management: string; board: string };
   consider: string[];
+  /** Set only on the day the facts were checked again against the official source. */
+  reviewed?: string;
   headings: { evidence: string; why: string; consider: string };
 }
 

@@ -135,7 +135,7 @@ Explore the data yourself through the [free registered RegActions API](https://r
     content: `
 ## The 20 Largest FCA Fines in History
 
-**The largest FCA fine is £284,432,000, imposed on Barclays Bank in May 2015** for failings in its foreign exchange business. Since April 2013 the FCA has imposed about £4.9 billion across more than 330 fines. This list ranks the 20 largest single penalties in the RegActions record as it stood in December 2026.
+**The largest FCA fine is £284,432,000, imposed on Barclays Bank in May 2015** for failings in its foreign exchange business. Since April 2013 the FCA has imposed about £4.9 billion across about 330 fines. This list ranks the 20 largest single penalties in the RegActions record as it stood in December 2026.
 
 ## Top 20 FCA Fines - Complete List
 
@@ -285,7 +285,7 @@ Firms seeking to minimise regulatory risk should ensure their AML controls are g
 
 ## How To Track 2025 FCA Enforcement From Here
 
-The 2025 list is most useful when paired with live monitoring. Use [RegActions search](/search?q=FCA%202025) to inspect the underlying actions, [open the FCA hub](/regulators/fca) for the full regulator view, and use the weekly digest where the question is "what changed since the last committee meeting?"
+The 2025 list is most useful when paired with live monitoring. Use [RegActions search](/search?regulator=FCA&year=2025) to inspect the underlying actions, [open the FCA hub](/regulators/fca) for the full regulator view, and use the weekly digest where the question is "what changed since the last committee meeting?"
 
 When comparing later years with 2025, compliance teams should watch three signals:
 
@@ -352,7 +352,7 @@ Use search for deeper case analysis, digest subscriptions for recurring monitori
     content: `
 ## FCA Fines Database Guide
 
-**The FCA fines database contains all Financial Conduct Authority penalties issued since 2013 — more than 330 fines totalling £4.9 billion.** Users can search by firm name, filter by year, breach category, or penalty amount, and export data for compliance reporting. This guide explains how compliance professionals and risk managers can search and analyse FCA enforcement data effectively.
+**The FCA fines database contains all Financial Conduct Authority penalties issued since 2013 — about 330 fines totalling £4.9 billion.** Users can search by firm name, filter by year, breach category, or penalty amount, and export data for compliance reporting. This guide explains how compliance professionals and risk managers can search and analyse FCA enforcement data effectively.
 
 ## What is the FCA Fines Database?
 
@@ -421,7 +421,7 @@ The key is to treat search as the first step in a monitoring process. A one-off 
 
 FCA final notices are dense, and the headline fine rarely tells the whole story. When reviewing a result, capture the firm name, penalty value, date, breach category, relevant senior-management facts, affected products, and any quoted control failures. The strongest internal reports also link back to the official notice so readers can verify the source.
 
-RegActions is designed to shorten this workflow. Use [enforcement search](/search?q=FCA%20AML) for firm and theme discovery, [FCA regulator intelligence](/regulators/fca) for the wider FCA view, and [board packs](/board-pack) when the search needs to become a committee-ready summary.
+RegActions is designed to shorten this workflow. Use [enforcement search](/search?q=AML&regulator=FCA) for firm and theme discovery, [FCA regulator intelligence](/regulators/fca) for the wider FCA view, and [board packs](/board-pack) when the search needs to become a committee-ready summary.
 
 ## When To Use A Watchlist Or Digest
 
@@ -716,7 +716,7 @@ Culture ultimately determines whether compliance programmes succeed or fail. Thi
     content: `
 ## FCA Enforcement Trends 2013-2025
 
-**FCA fines peaked at £1.47 billion in 2014, driven by the coordinated foreign exchange cases, fell to about £35 million in 2016, then rose again to £568 million in 2021.** Since taking over from the FSA in 2013, the FCA has issued about £4.9 billion across more than 330 fines. This analysis examines enforcement trends and patterns.
+**FCA fines peaked at £1.47 billion in 2014, driven by the coordinated foreign exchange cases, fell to about £35 million in 2016, then rose again to £568 million in 2021.** Since taking over from the FSA in 2013, the FCA has issued about £4.9 billion across about 330 fines. This analysis examines enforcement trends and patterns.
 
 ## Annual FCA Fines Summary
 

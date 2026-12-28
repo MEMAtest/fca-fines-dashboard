@@ -77,7 +77,7 @@ For advisers and pension transfer specialists, the Dunne notice lists what the T
 
 ## What Comes Next
 
-October produced no fine. Read [FCA Fines October 2026](/blog/fca-fines-october-2026). The full year is in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), and each notice can be searched in [RegActions](/search?q=FCA%20final%20notice%20September%202026).
+October produced no fine. Read [FCA Fines October 2026](/blog/fca-fines-october-2026). The full year is in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), and each notice can be searched in [RegActions](/search?regulator=FCA&year=2026).
 
 ## About the Data
 

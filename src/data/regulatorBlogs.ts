@@ -6,6 +6,7 @@
  * coverage assessment, practical watchpoints, and regulator-specific FAQ content.
  */
 
+import { articleEvidence } from "./articleEvidence.js";
 import {
   BLOG_REGULATOR_CODES,
   REGULATOR_COVERAGE,
@@ -87,13 +88,20 @@ function buildCrossLinks(
  * Helper functions for enhanced blog templates (Tier 2 & 3)
  */
 
+/** How many actions we hold and for which years, counted from the record the charts use. */
+function recordOf(coverage: RegulatorCoverage): { actions: string; years: string } {
+  const [count, first, last] = articleEvidence.counts[coverage.code] ?? [];
+  if (!count) return { actions: String(coverage.count), years: coverage.years };
+  return { actions: count.toLocaleString("en-GB"), years: first === last ? String(first) : `${first}-${last}` };
+}
+
 function buildCoverageMetrics(
   code: string,
   coverage: RegulatorCoverage,
 ): StructuredRegulatorMetric[] {
   return [
-    { label: "Years covered", value: coverage.years },
-    { label: "Actions tracked", value: String(coverage.count) },
+    { label: "Years covered", value: recordOf(coverage).years },
+    { label: "Actions tracked", value: recordOf(coverage).actions },
     { label: "Where cases are published", value: describePublicationSurface(coverage) },
     { label: "Native currency", value: coverage.nativeCurrency },
     {
@@ -109,7 +117,7 @@ function buildCoverageAssessment(
   return {
     heading: "What’s included",
     paragraphs: [
-      `This guide covers ${coverage.fullName} records in RegActions from ${coverage.years}.`,
+      `This guide covers ${coverage.fullName} records in RegActions from ${recordOf(coverage).years}.`,
       publicRegulatorScope(coverage),
     ],
     bullets: [
@@ -838,90 +846,98 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       };
     case "MAS":
       return {
-        eyebrow: "Singapore APAC financial hub intelligence",
+        eyebrow: "Singapore's single financial regulator",
         introduction:
-          "Singapore's position as Asia-Pacific's premier financial center—with S$6 trillion assets under management and US$3.4 trillion banking sector—makes MAS essential monitoring for firms tracking regional expansion, fintech innovation, and operational resilience standards. MAS operates as an integrated regulator combining central banking with supervision of banking, insurance, securities, and payments under unified framework, creating holistic oversight that few global peers replicate. The regulator's enforcement approach balances proportionate supervision with robust action on AML/CFT, technology risk, and market conduct, reflecting Singapore's strategic positioning as APAC's most sophisticated financial hub. For compliance teams monitoring Asian market entry, digital banking or cyber resilience, MAS enforcement is a useful comparator.",
+          "The Monetary Authority of Singapore (MAS) is both the central bank and the regulator for banks, insurers, securities firms and payment firms. One regulator therefore sees the whole group, which makes its cases useful for any firm with a Singapore entity.",
         executiveSummary: [
-          "**APAC Financial Hub Dominance:** Singapore's AUM exceeded S$6 trillion (US$4.4 trillion) in 2024, with banking assets of US$3.4 trillion across 132 commercial banks. Financial sector expanded 7% year-on-year Q1 2024, broad-based across insurance, payments, banking, fund management.",
-          "**Integrated Supervision & Enforcement:** MAS conducted 163 investigation cases (July 2023-December 2024), securing 33 criminal convictions with S$4.4 million in financial penalties on institutions plus S$7.16 million in civil penalties. Enforcement priorities: AML/CFT (16 cases), market misconduct (58 cases), unlicensed activities (19 cases).",
-          "**Technology Risk Leadership:** Revised Technology Risk Management guidelines effective May 2024, Cyber Hygiene Notice covering administrative security, patching, network devices, anti-malware, authentication. Cyber and Technology Resilience Experts Panel established September 2024.",
-          "**Fintech Innovation Hub:** Five virtual banking licenses issued (Sea, Grab-Singtel, Ant Group), regulatory sandbox operational since 2016 with Sandbox Express (21-day approval) and Sandbox Plus (financial grants). Payment Services Act expanded October 2024 to cover digital payment token custody and cross-border facilitation.",
+          "**The largest recent action came in July 2025.** MAS imposed penalties totalling S$27.45 million on nine financial institutions for anti-money laundering breaches. All nine had links to people of interest in the major money laundering case of August 2023.",
+          "**The same weaknesses came up again and again.** MAS found all nine fell short on checking where customers' wealth came from, eight on reviewing flagged transactions and five on rating customer risk.",
+          "**Fines are only part of the picture.** Between July 2023 and December 2024 MAS opened 163 cases and secured 33 criminal convictions, alongside S$7.16 million in civil penalties.",
         ],
         sections: [
           {
-            heading: "Why MAS Matters & 2023-2024 Enforcement",
+            heading: "The July 2025 penalties on nine institutions",
             intro:
-              "Singapore's S$6T AUM and US$3.4T banking sector position MAS as APAC's gateway regulator, with fintech leadership and integrated supervision offering a view of regional practice.",
+              "MAS announced the outcome on 4 July 2025, after reviewing institutions connected to the August 2023 case.",
+            bullets: [
+              "Credit Suisse, Singapore Branch: S$5.8 million. This also covers breaches on certain US customer accounts between 2017 and 2023.",
+              "United Overseas Bank: S$5.6 million.",
+              "UBS AG, Singapore Branch: S$3 million.",
+              "UOB Kay Hian: S$2.85 million.",
+              "Citibank's two Singapore entities: S$2.6 million.",
+              "Bank Julius Baer, Singapore Branch: S$2.4 million.",
+              "Blue Ocean Invest: S$2.4 million.",
+              "Trident Trust Company (Singapore): S$1.8 million.",
+              "LGT Bank (Singapore): S$1 million.",
+            ],
             paragraphs: [
-              "**APAC Hub & Enforcement Intensity:** US$3.4T banking assets (132 commercial banks, DBS/OCBC/UOB 48% market share), 7% financial sector growth Q1 2024. MAS opened 163 investigations (July 2023-December 2024): market misconduct 58 cases, unlicensed activities 19, AML/CFT 16. Enforcement: 33 criminal convictions (19 imprisoned), S$4.4M institutional penalties, S$7.16M civil penalties. Major cases: Swiss-Asia S$2.5M (AML controls failed to scale with growth), JPMorgan S$2.4M (relationship manager misconduct—bank failed to prevent/detect).",
-              "**Fintech & Digital Banking Leadership:** Five virtual banking licenses (Sea, Grab-Singtel full licenses; Ant Group wholesale), Payment Services Act expanded October 2024 (digital token custody, cross-border facilitation, mandatory trust/segregated accounts next business day). Regulatory Sandbox (2016), Sandbox Express (21-day approval), up to S$100M AI/Quantum funding. Virtual banking and payment regulation are relevant—particularly for UK/EU firms entering Asian markets.",
-              "**Green Finance & Sustainability:** Mandatory ISSB standards FY2025 for all listed issuers, Scope 1-2 emissions reporting FY2025, Scope 3 FY2026. Transition planning guidelines for banks, insurers, asset managers. Gprnt platform (ESG data infrastructure), Sustainable Finance Association workstreams (carbon markets, transition finance, blended finance). APAC sustainable finance projected ~S$3T over next decade. MAS 'staying the course' signals Asia-Pacific ESG momentum despite Western slowdown.",
+              "Individuals were held to account too. MAS issued four prohibition orders of three to six years, all concerning Blue Ocean Invest, and publicly reprimanded five people at Trident Trust and United Overseas Bank.",
+              "Our own record does not yet hold these nine penalties, so they are missing from the chart and table on this page. [Read the MAS announcement](https://www.mas.gov.sg/regulation/enforcement/enforcement-actions/2025/mas-takes-regulatory-actions-against-9-financial-institutions-for-aml-related-breaches).",
             ],
           },
           {
-            heading: "Priorities & Practical Monitoring",
-            bullets: [
-              "**AML/CFT Top Priority 2025-2026:** Swiss-Asia S$2.5M (controls inadequate for business scale), JPMorgan S$2.4M (relationship manager misconduct) demonstrate enforcement on controls scaling with growth and second-line effectiveness. Board oversight, senior management accountability emphasized. Penalty frameworks under review for proportionate/dissuasive effect.",
-              "**Technology Risk & Cyber Resilience:** Revised Technology Risk Management guidelines (May 2024), Cyber Hygiene Notice (May 2024): administrative security, patching, network devices, anti-malware, authentication. Cyber Resilience Experts Panel (September 2024). Expect enforcement against incident reporting failures, inadequate cyber controls, insufficient business continuity testing.",
-              "**Digital Assets & Payment Services:** Payment Services Act (October 2024): digital token custody, cross-border facilitation, mandatory trust accounts. 19 unlicensed activity cases 2023-2024. Watch for licensing enforcement, custody control failures, consumer protection breaches.",
-              "**Quarterly Enforcement Review:** Monitor mas.gov.au/regulation/enforcement/enforcement-actions. Review biannual Enforcement Reports (January/July: 163 cases, S$4.4M penalties, priorities). Track Annual Report (July) for strategic focus, media releases for significant cases.",
-              "**Regional Expansion Benchmarking:** Use MAS as ASEAN template—frameworks often adopted by Malaysia, Thailand, Indonesia, Philippines. Singapore serves as regional headquarters hub for APAC operations. MAS fintech sandbox demonstrates regulatory openness to innovation.",
+            heading: "Other cases and the wider numbers",
+            paragraphs: [
+              "Two earlier bank and fund manager cases show different failures. Swiss-Asia paid S$2.5 million after its anti-money laundering controls did not grow with its business. JPMorgan paid S$2.4 million because it failed to prevent or detect misconduct by its relationship managers.",
+              "The latest MAS enforcement report covers July 2023 to December 2024. The 163 cases opened included 58 on market misconduct, 19 on unlicensed activity and 16 on money laundering controls. [Read the MAS enforcement report](https://www.mas.gov.sg/publications/monographs-or-information-paper/2025/mas-enforcement-report-2023-2024).",
             ],
           },
         ],
         signals: [
           {
-            title: "Technology Risk & Cyber Resilience Escalation",
+            title: "Source of wealth",
             detail:
-              "Technology Risk Management guidelines (May 2024), Cyber Hygiene Notice (May 2024), Cyber Resilience Experts Panel (September 2024) elevate operational resilience to top priority. Requirements: IT governance, systems development, incident management, administrative security, patching, network devices, anti-malware, authentication. Watch for: delayed incident reporting, inadequate patching, insufficient multi-factor authentication, third-party vendor gaps. MAS expects board/senior management strong oversight.",
+              "MAS found this weakness at all nine institutions in July 2025. Look for files where wealth was described but never backed up with evidence.",
           },
           {
-            title: "AML/CFT Enforcement & Scalability",
+            title: "Flagged transactions",
             detail:
-              "Swiss-Asia S$2.5M (May 2024): controls failed to scale with business growth—AML frameworks must anticipate expansion. JPMorgan S$2.4M: relationship manager misconduct, bank failed to prevent/detect—second-line effectiveness critical. MAS deepening data sharing for suspicious transaction detection, reviewing penalty frameworks for proportionate/dissuasive effect. Watch for: rapid growth where controls lag volumes, inadequate senior management AML oversight, relationship manager misconduct patterns.",
+              "Eight of the nine did not properly review transactions their own systems had flagged. An alert that is closed without a reason is a finding waiting to happen.",
           },
           {
-            title: "Digital Assets, Payment Services & Green Finance",
+            title: "What happens after a suspicious transaction report",
             detail:
-              "Payment Services Act (October 2024): digital token custody, cross-border facilitation, mandatory trust/segregated accounts next business day. 19 unlicensed activity cases 2023-2024. Watch for: licensing enforcement, custody control failures, consumer protection breaches. Green finance: ISSB standards FY2025, Scope 1-2 emissions FY2025, Scope 3 FY2026. Transition planning guidelines for banks/insurers/asset managers, Gprnt ESG platform, APAC sustainable finance ~S$3T projected. MAS 'staying the course' signals Asia-Pacific ESG momentum—watch for sustainability disclosure enforcement post-FY2025, greenwashing investigations.",
+              "MAS criticised two institutions for weak follow-up once a report had been made. Filing the report is the start of the work, not the end.",
           },
         ],
         boardQuestions: [
-          "Does our technology risk framework align with MAS guidelines (May 2024)—IT governance, systems development, operational resilience? Are cyber controls compliant with Cyber Hygiene Notice (administrative security, patching, network devices, anti-malware, MFA)?",
-          "For Singapore/ASEAN operations: Are AML controls designed to scale with anticipated growth (Swiss-Asia S$2.5M for failing to scale)? Do second-line functions detect relationship manager misconduct (JPMorgan S$2.4M)?",
-          "If digital banking/payment/digital asset activities planned: Is licensing compliant with Payment Services Act (October 2024)? Are customer digital holdings segregated per MAS requirements?",
-          "For Singapore exposure: Prepared for ISSB standards FY2025, Scope 1-2 emissions FY2025, Scope 3 FY2026? Does climate transition planning align with MAS guidelines?",
+          "For our highest-risk customers in Singapore, can we show evidence of where their wealth came from?",
+          "Who checks that flagged transactions are reviewed properly, and what did the last check find?",
+          "After we file a suspicious transaction report, who decides what happens to the customer?",
+          "Have our controls grown at the same pace as our customers and transactions?",
         ],
         takeaways: [
-          "APAC Gateway Benchmark: S$6T AUM, US$3.4T banking make MAS a useful comparator across Asia-Pacific and ASEAN—monitor quarterly for regional trends",
-          "Technology/Cyber Priority: MAS guidelines (May 2024), Cyber Hygiene Notice, Experts Panel signal that operational resilience is a top priority",
-          "Fintech Leadership: Virtual banking licenses, Payment Services Act, sandbox demonstrate innovation-friendly regulation with consumer protection—benchmark for Asian digital banking strategies",
-          "Green Finance: ISSB FY2025, Scope 3 FY2026 and transition planning set the Singapore ESG requirements",
+          "Test source of wealth evidence first, because it failed at every institution in the July 2025 action.",
+          "Check how alerts are closed as well as how many are open.",
+          "Expect MAS to act against individuals as well as firms.",
         ],
         faqs: [
           {
-            question:
-              "Why monitor MAS if my firm doesn't operate in Singapore?",
+            question: "What was the largest recent MAS enforcement action?",
             answer:
-              "MAS is relevant across Asia-Pacific as a dominant hub (S$6T AUM, US$3.4T banking, 132 banks). Singapore serves as regional headquarters—MAS frameworks template for ASEAN (Malaysia, Thailand, Indonesia, Philippines). Fintech leadership (virtual banking, Payment Services Act, digital assets) signals regional direction. Technology Risk and Cyber Hygiene rules give an operational resilience benchmark. Valuable for regional expansion, correspondent banking with Singaporean banks, Asian client base.",
+              "On 4 July 2025 MAS imposed penalties totalling S$27.45 million on nine financial institutions for anti-money laundering breaches. The largest single penalty was S$5.8 million, on Credit Suisse's Singapore branch.",
           },
           {
-            question: "How does MAS compare to UK FCA and Swiss FINMA?",
+            question: "How is MAS different from the FCA?",
             answer:
-              "MAS resembles FINMA integrated model (central banking + banking/insurance/securities/payments) but in dynamic APAC growth market. **MAS vs FCA:** MAS integrates monetary policy + financial regulation; FCA separates conduct/prudential (PRA). MAS proportionate graduated enforcement; FCA detailed Final Notices. MAS technology/fintech focus exceeds FCA's. **MAS vs FINMA:** MAS emphasizes fintech/digital banking; FINMA more conservative. MAS statutory fining power; FINMA limited. MAS: ASEAN gateway/APAC hub; FINMA: global wealth/European bridge.",
+              "MAS is the central bank and the regulator for every part of the financial sector in Singapore. In the UK that work is split between the Bank of England, the Prudential Regulation Authority and the FCA.",
           },
           {
-            question:
-              "What's the best way to access MAS enforcement and regulatory updates?",
+            question: "Where does MAS publish its enforcement actions?",
             answer:
-              "Three channels: (1) **Enforcement Actions (mas.gov.sg/regulation/enforcement/enforcement-actions):** Case summaries, penalties—updated as concluded. (2) **Biannual Enforcement Report (July/January):** 163 cases, breakdown by type (market misconduct, AML, unlicensed), statistics, priorities. (3) **Annual Report (July):** Strategic priorities, sectoral analysis, emerging risks. Subscribe to media releases (Swiss-Asia S$2.5M, JPMorgan S$2.4M), track speeches for supervisory focus. Effective coverage: quarterly Enforcement Actions review + biannual Report analysis + Annual Report.",
+              "On its website at mas.gov.sg, under Regulation and then Enforcement. It also publishes a regular enforcement report with case numbers and priorities.",
           },
         ],
         crossLinks: buildCrossLinks(
           "MAS",
           "Monetary Authority of Singapore",
-          "Compare MAS's APAC gateway role, fintech leadership, and integrated supervision with the UK baseline.",
+          "Compare MAS with the UK approach.",
         ),
+        sourceLinks: [
+          { label: "MAS: action against nine institutions, 4 July 2025", url: "https://www.mas.gov.sg/regulation/enforcement/enforcement-actions/2025/mas-takes-regulatory-actions-against-9-financial-institutions-for-aml-related-breaches", description: "Every penalty, the failures found and the action against individuals" },
+          { label: "MAS Enforcement Report 2023/2024", url: "https://www.mas.gov.sg/publications/monographs-or-information-paper/2025/mas-enforcement-report-2023-2024", description: "Case numbers and priorities, July 2023 to December 2024" },
+          { label: "MAS enforcement actions", url: "https://www.mas.gov.sg/regulation/enforcement/enforcement-actions", description: "The regulator's own list of cases" },
+        ],
       };
     case "ASIC":
       return {
@@ -2005,7 +2021,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           },
           {
             label: "Federal Reserve Supervision and Regulation Annual Report",
-            url: "https://www.federalreserve.gov/publications/annual-reports.htm",
+            url: "https://www.federalreserve.gov/publications/annual-report.htm",
             description:
               "Comprehensive annual statistics (published spring) covering enforcement volume, examination/inspection counts, supervisory themes, emerging risks, policy initiatives—November semi-annual updates available",
           },
@@ -2198,7 +2214,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           },
           {
             label: "FSCA Annual Report",
-            url: "https://www.fsca.co.za/Pages/AnnualReports.aspx",
+            url: "https://www.fsca.co.za/",
             description:
               "Comprehensive enforcement statistics, supervisory themes, strategic priorities published annually (September release)—2023/24 report details R943M penalty escalation and investigation volumes",
           },
@@ -2691,7 +2707,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             question: "Is this a complete enforcement history?",
             answer:
-              "No. RegActions tracks 118 actions across 1999-2026 and may not include every notice. Open a case to see its source where available.",
+              "No. Our record may not include every notice the regulator has published. Open a case to see its source where available.",
           },
           {
             question: "Why monitor FinCEN without US operations?",
@@ -2877,7 +2893,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             question: "Is this a complete enforcement history?",
             answer:
-              "No. RegActions tracks 70 actions across 2009-2026 and may not include every notice. Open a case to see its source where available.",
+              "No. Our record may not include every notice the regulator has published. Open a case to see its source where available.",
           },
           {
             question: "What kinds of action does AUSTRAC take?",
@@ -2895,9 +2911,9 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       const coverage = REGULATOR_COVERAGE[code];
       return {
         eyebrow: "Regulatory intelligence",
-        introduction: `This guide covers ${coverage.fullName} enforcement records for ${coverage.years}.`,
+        introduction: `This guide covers ${coverage.fullName} enforcement records for ${recordOf(coverage).years}.`,
         executiveSummary: [
-          `RegActions tracks ${coverage.count} actions across ${coverage.years}.`,
+          `RegActions tracks ${recordOf(coverage).actions} actions across ${recordOf(coverage).years}.`,
         ],
         sections: [],
         signals: [],
@@ -3018,8 +3034,8 @@ The FCA has one of the fullest public enforcement records of any regulator we co
 
 ### Coverage Summary
 
-- **Period**: ${coverage.years}
-- **Total Actions**: ${coverage.count}
+- **Period**: ${recordOf(coverage).years}
+- **Total Actions**: ${recordOf(coverage).actions}
 - **Currency**: ${coverage.defaultCurrency}
 
 ### What the FCA Enforces Most Hard
@@ -3056,7 +3072,7 @@ For UK-regulated firms, the most useful reading is practical: what control faile
 
 ### How To Use RegActions For FCA Monitoring
 
-Use [FCA regulator intelligence](/regulators/fca) to open the live FCA hub, [enforcement search](/search?q=FCA) to find firm or theme-specific actions, and the [FCA enforcement search guide](/blog/fca-fines-database-how-to-search) to understand search workflows. For committee reporting, use [Board Pack](/board-pack) to convert FCA cases into challenge points, exposure themes, and appendix-ready evidence.
+Use [FCA regulator intelligence](/regulators/fca) to open the live FCA hub, [enforcement search](/search?regulator=FCA) to find firm or theme-specific actions, and the [FCA enforcement search guide](/blog/fca-fines-database-how-to-search) to understand search workflows. For committee reporting, use [Board Pack](/board-pack) to convert FCA cases into challenge points, exposure themes, and appendix-ready evidence.
 
 The strongest monitoring setup combines all four surfaces: a regulator hub for the overall picture, search for specific questions, digest or watchlist flows for retention, and board packs for decision-ready reporting.
 
@@ -3084,8 +3100,8 @@ A useful FCA monitoring output should be concise enough for senior readers and d
 
 ### Official Sources
 
-- [FCA news and enforcement stories](https://www.fca.org.uk/news/news-stories)
-- [FCA annual reports](https://www.fca.org.uk/publications/annual-reports)
+- [FCA news](https://www.fca.org.uk/news)
+- [FCA annual report 2025/26](https://www.fca.org.uk/publications/annual-reports/annual-report-2025-26)
 - [FCA Handbook](https://www.handbook.fca.org.uk/)
 
 ### Practical Takeaways
@@ -3112,7 +3128,7 @@ Teams should use it to benchmark peer cases, test whether current controls would
 }
 
 function buildExcerpt(coverage: RegulatorCoverage): string {
-  const base = `${coverage.fullName} (${coverage.code}) enforcement analysis covering ${coverage.count} tracked actions across ${coverage.years}.`;
+  const base = `${coverage.fullName} (${coverage.code}) enforcement analysis covering ${recordOf(coverage).actions} tracked actions across ${recordOf(coverage).years}.`;
   if (coverage.note) {
     return `${base} Includes notes on what the record covers and how to use it in compliance monitoring.`;
   }
