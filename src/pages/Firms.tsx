@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowDownUp, Building2, CaseSensitive, Search } from "lucide-react";
 import { fetchFirms } from "../api.js";
 import { useSEO } from "../hooks/useSEO.js";
 import type { FirmSummary } from "../types.js";
+import { PageHead, SelectField } from "../components/premium/Layout.js";
+import { Pager, pageFrom } from "../components/premium/Pager.js";
+import { FIRM_PAGE_SIZE, FIRM_SORTS, firmLetters, listFirms, type FirmSort } from "./firmsList.js";
+import "../styles/premium.css";
+import "../styles/firms.css";
 
 const currency = new Intl.NumberFormat("en-GB", {
   style: "currency",
@@ -11,9 +17,9 @@ const currency = new Intl.NumberFormat("en-GB", {
 });
 
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "Not recorded";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "Not recorded";
   return date.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -36,8 +42,11 @@ export function Firms() {
   const [firms, setFirms] = useState<FirmSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const letter = params.get("letter") ?? "";
+  const sortParam = params.get("sort");
+  const sort: FirmSort = FIRM_SORTS.some((item) => item.value === sortParam) ? (sortParam as FirmSort) : "total";
   useEffect(() => {
     let mounted = true;
     async function load() {
@@ -61,89 +70,80 @@ export function Firms() {
     };
   }, []);
 
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return firms;
-    return firms.filter((f) => f.name.toLowerCase().includes(term));
-  }, [firms, query]);
+  const ranks = useMemo(() => new Map(firms.map((firm, index) => [firm.slug, index + 1])), [firms]);
+  const letters = useMemo(() => firmLetters(firms), [firms]);
+  const filtered = useMemo(() => listFirms(firms, { query, letter, sort }), [firms, query, letter, sort]);
+  const pages = Math.max(1, Math.ceil(filtered.length / FIRM_PAGE_SIZE));
+  const page = pageFrom(params.get("page"), pages);
+  const shown = filtered.slice((page - 1) * FIRM_PAGE_SIZE, page * FIRM_PAGE_SIZE);
+
+  // Changing what is listed always goes back to the first page.
+  const set = (key: string, value: string) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      if (value) next.set(key, value);
+      else next.delete(key);
+      next.delete("page");
+      return next;
+    }, { replace: true });
 
   return (
-    <div className="hub-page">
-      <div className="hub-container">
-        <header className="hub-hero">
-          <h1>Biggest FCA fines by firm and individual</h1>
-          <p>
-            Everyone fined by the UK’s Financial Conduct Authority since 2013,
-            ranked by total. For other regulators, use the full fines search.
-          </p>
-          <div className="hub-hero__actions">
-            <Link to="/fines?year=0" className="btn btn-primary">
-              See all fines
-            </Link>
-            <Link to="/topics" className="btn btn-ghost">
-              Back to topics
-            </Link>
-          </div>
-        </header>
+    <div className="px-page firms-page">
+      <PageHead icon={Building2} title="Biggest FCA fines by firm and individual" lead="Everyone fined by the UK’s Financial Conduct Authority since 2013, ranked by total. For other regulators, use the full fines search.">
+        <Link to="/fines?year=0" className="px-button px-button--primary">See all fines</Link>
+        <Link to="/topics" className="px-button">Back to topics</Link>
+      </PageHead>
 
-        <div className="hub-card" style={{ marginBottom: "1rem" }}>
-          <div
-            className="hub-card__meta"
-            style={{ justifyContent: "space-between", width: "100%" }}
-          >
-            <span className="hub-chip hub-chip--neutral">
-              {filtered.length} results
-            </span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search firms and individuals..."
-              aria-label="Search firms and individuals"
-              style={{
-                width: "min(420px, 100%)",
-                padding: "0.6rem 0.75rem",
-                borderRadius: "12px",
-                border: "1px solid rgba(148, 163, 184, 0.35)",
-                background: "rgba(255, 255, 255, 0.95)",
-              }}
-            />
-          </div>
-        </div>
+      <div className="px-filters">
+        <label className="px-search">
+          <Search size={18} aria-hidden="true" />
+          <input type="search" value={query} onChange={(e) => set("q", e.target.value)} placeholder="Search firms and individuals..." aria-label="Search firms and individuals" />
+        </label>
+        <SelectField icon={CaseSensitive} label="Starts with" value={letter} onChange={(value) => set("letter", value)}>
+          <option value="">Any</option>
+          {letters.map((item) => <option key={item} value={item}>{item}</option>)}
+        </SelectField>
+        <SelectField icon={ArrowDownUp} label="Sort by" value={sort} onChange={(value) => set("sort", value === "total" ? "" : value)}>
+          {FIRM_SORTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+        </SelectField>
+      </div>
 
-        {loading ? (
-          <p className="status">Loading firms...</p>
-        ) : error ? (
-          <p className="status">{error}</p>
-        ) : (
-          <section className="hub-section">
-            <table className="hub-table">
+      {loading ? (
+        <p className="px-empty" role="status">Loading firms...</p>
+      ) : error ? (
+        <p className="px-empty" role="alert">{error}</p>
+      ) : (
+        <section aria-label="Firms and individuals">
+          <p className="px-note" role="status">{filtered.length.toLocaleString("en-GB")} {filtered.length === 1 ? "result" : "results"}</p>
+          {shown.length ? (
+            <table className="px-table firms-table">
               <thead>
                 <tr>
-                  <th>Entity</th>
-                  <th>Fines</th>
-                  <th>Total</th>
-                  <th>Latest</th>
+                  <th scope="col" title="Rank by total">Rank</th>
+                  <th scope="col">Firm or individual</th>
+                  <th scope="col" className="is-number">Fines</th>
+                  <th scope="col" className="is-number">Latest</th>
+                  <th scope="col" className="is-number">Total</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.slice(0, 250).map((firm) => (
+                {shown.map((firm) => (
                   <tr key={firm.slug}>
-                    <td>
-                      <Link className="hub-link" to={`/firms/${firm.slug}`}>
-                        {firm.name}
-                      </Link>
-                    </td>
-                    <td>{firm.fineCount}</td>
-                    <td>{currency.format(firm.totalAmount)}</td>
-                    <td>{formatDate(firm.latestDate)}</td>
+                    <td className="firms-table__rank">{ranks.get(firm.slug)}</td>
+                    <td className="firms-table__name"><Link className="px-link" to={`/firms/${firm.slug}`}>{firm.name}</Link></td>
+                    <td className="is-number firms-table__count">{firm.fineCount}<span> {firm.fineCount === 1 ? "fine" : "fines"}</span></td>
+                    <td className="is-number firms-table__date">{formatDate(firm.latestDate)}</td>
+                    <td className="is-number firms-table__total">{currency.format(firm.totalAmount)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </section>
-        )}
-      </div>
+          ) : (
+            <p className="px-empty">No name matches. Try fewer letters or another spelling.</p>
+          )}
+          <Pager page={page} pages={pages} label="Firm list pages" />
+        </section>
+      )}
     </div>
   );
 }

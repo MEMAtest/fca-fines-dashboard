@@ -119,3 +119,14 @@
   .px-panel { padding: 16px; }
 }
 @media (max-width: 640px) { .px-info { position: static; } .px-info__tip { left: 16px; right: 16px; top: auto; width: auto; max-width: none; margin-top: 30px; transform: none; } .px-panel__heading, .px-stats dt { position: relative; } }
+
+/* Long lists: hairline rows straight on the page, a page at a time. */
+.px-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; padding: 6px 0; color: var(--ra-text-secondary); font-size: .87rem; }
+.px-pager .is-off { opacity: .5; cursor: default; }
+.px-pager .is-off:hover { border-color: #bdd3cb; background: var(--ra-surface); }
+.px-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.px-table th { padding: 8px 10px; border-bottom: 1px solid var(--ra-ink); color: var(--ra-text-secondary); font-size: .84rem; font-weight: 600; text-align: left; }
+.px-table td { padding: 9px 10px; border-bottom: 1px solid var(--px-line); vertical-align: middle; }
+.px-table .is-number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.px-table tbody tr:hover { background: #f3f5ee; }
+@media (max-width: 640px) { .px-pager .px-button { min-height: 44px; } }
