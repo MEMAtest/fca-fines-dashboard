@@ -511,7 +511,7 @@ The Barclays FX case remained outstanding, eventually settling in 2015 for the r
     title: "FCA Fines 2013: Annual Enforcement Review & Analysis",
     seoTitle: "FCA Fines 2013 | Complete Annual Enforcement Analysis",
     excerpt:
-      "FCA established April 2013. £473m total fines including JPMorgan £138m London Whale and Rabobank £105m LIBOR cases.",
+      "FCA established April 2013. £474m total fines including JPMorgan £138m London Whale and Rabobank £105m LIBOR cases.",
     executiveSummary: `2013 marked the establishment of the Financial Conduct Authority on 1 April 2013, succeeding the Financial Services Authority. Fines for the calendar year reached approximately £474 million across 47 fines, including those the FSA imposed before April.
 
 The year was characterised by two major cases: JPMorgan's £137.6 million fine for the 'London Whale' trading losses, and Rabobank's £105 million LIBOR manipulation penalty. Both cases reflected the FCA's inheritance of complex investigations from the FSA and its capacity to bring them to successful conclusion.`,

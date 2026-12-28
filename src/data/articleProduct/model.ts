@@ -155,9 +155,12 @@ function yearCharts(year: number): BarChart[] {
   const at = years.indexOf(year);
   const rank = [...amounts].sort((a, b) => b - a).indexOf(amounts[at]) + 1;
   const themes = data.breachData.filter((row) => row.category !== "Not classified").slice(0, 6);
+  const untagged = data.breachData.find((row) => row.category === "Not classified");
+  const rest = untagged && untagged.count > 0
+    ? ` A further ${formatValue(untagged.amount, "pounds")} across ${plural(untagged.count, "fine")} has no theme in our record and is not shown.` : "";
   return [
     chart("What the fines were for, by value", themes.map((row) => [subject(row.category), row.amount]), "pounds",
-      themes[0] ? `${subject(themes[0].category)} made up the largest share, at ${formatValue(themes[0].amount, "pounds")} across ${plural(themes[0].count, "fine")}.` : ""),
+      themes[0] ? `${subject(themes[0].category)} made up the largest ${rest ? "tagged " : ""}share, at ${formatValue(themes[0].amount, "pounds")} across ${plural(themes[0].count, "fine")}.${rest}` : ""),
     chart("Total FCA fines, year by year", years.map((value, index) => [String(value), amounts[index]]), "pounds",
       `${year} ranks ${rank} of ${years.length} full years by value. The FCA fined ${formatValue(data.totalAmount, "pounds")} across ${plural(data.totalFines, "fine")}.`, undefined, String(year)),
   ].filter((item) => item.bars.length);

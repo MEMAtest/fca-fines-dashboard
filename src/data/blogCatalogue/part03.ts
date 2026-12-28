@@ -457,12 +457,12 @@ Looking at the past four years of FCA enforcement against wealth-related defenda
 | 2023 | Denis Lee Morgan (BSPS advice) | Ban, no fine | Personal BSPS |
 | 2023 | Andrew Deeney | £397,400 | Personal |
 | 2023 | Nigel Lewis and Susan Jones (BSPS) | Bans; £67,688 to the FSCS | Personal BSPS (payments to the compensation scheme, not fines) |
-| 2026 | Stephen Burdett (pension business integrity) | £265,071 | Personal; set by the Upper Tribunal |
 | 2024 | Oxberry, Martin, Douglas and Cuthbert | £590,544 decided | Reckless pension transfer advice (three referred to the Upper Tribunal) |
 | 2024 | Steven Hodgson and Paul Adams (pension transfer) | Bans; £85,900 to the FSCS | Personal (payments to the compensation scheme) |
 | 2025 | Toni Fox | £567,584 | Personal pension transfer |
 | 2026 | Darren Reynolds | £2.04m | Personal |
 | 2026 | Frank Breuer (Bluesky Wealth Mgmt) | £755k + ban | Personal pension transfer + integrity |
+| 2026 | Stephen Burdett (pension business integrity) | £265,071 | Personal; set by the Upper Tribunal |
 
 Two patterns stand out. First, most monetary penalties in this table are personal, not firm-level. Second, the conduct underlying each case is precisely the kind of "outcome failure" the Consumer Duty would now reach at the firm level: clients receiving advice that did not meet their needs, at fees that did not reflect value, with information they did not understand, and inadequate ongoing support. Consumer Duty enforcement against wealth managers will not be a new category of risk — it will be a more direct route to addressing the same harms that have already produced personal fines.
 

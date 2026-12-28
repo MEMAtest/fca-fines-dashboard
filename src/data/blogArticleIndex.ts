@@ -429,7 +429,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
-    "readTime": "8 min read"
+    "readTime": "9 min read"
   },
   {
     "slug": "fincen-fines-enforcement-guide",
@@ -470,7 +470,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fsca-fines-enforcement-guide",
     "title": "Financial Sector Conduct Authority (FSCA) Fines & Enforcement Guide",
-    "excerpt": "Financial Sector Conduct Authority (FSCA) enforcement analysis covering 611 tracked actions across 2006-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Sector Conduct Authority (FSCA) enforcement analysis covering 609 tracked actions across 2006-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",

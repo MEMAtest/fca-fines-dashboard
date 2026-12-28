@@ -1030,10 +1030,10 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "US national bank supervisory intelligence",
         introduction:
-          "At 30 September 2025 the OCC supervised 961 national banks and federal savings associations, plus 49 federal branches and agencies of foreign banks, holding $16.7 trillion (67% of all US bank assets). Major 2024 cases were led by TD Bank, with a $450M OCC penalty within about $3.1B in total: 92% of transaction volume went unmonitored from January 2018 to April 2024, three laundering networks moved more than $670M through the bank, and it was the first time a national bank pleaded guilty to conspiring to launder money. The OCC also capped the bank's growth. Other major cases: JPMorgan Chase $250M (trade surveillance), Citibank $75M (remediation failures), City National Bank $65M (risk management). Recurring themes: BSA/AML, cybersecurity and fraud, third-party arrangements and commercial property.",
+          "At 30 September 2025 the OCC supervised 961 national banks and federal savings associations, plus 49 federal branches and agencies of foreign banks, holding $16.7 trillion (67% of all US bank assets). The largest single OCC penalty on our record is $750M on Bank of America in October 2026, over BSA/AML. The major 2024 cases were led by TD Bank, with a $450M OCC penalty within about $3.1B in total: 92% of transaction volume went unmonitored from January 2018 to April 2024, three laundering networks moved more than $670M through the bank, and it was the first time a national bank pleaded guilty to conspiring to launder money. The OCC also capped the bank's growth. Other major cases: JPMorgan Chase $250M (trade surveillance), Citibank $75M (remediation failures), City National Bank $65M (risk management). Recurring themes: BSA/AML, cybersecurity and fraud, third-party arrangements and commercial property.",
         executiveSummary: [
           "**Scope:** 961 banks and 49 foreign bank branches and agencies, $16.7T assets (67% of all US bank assets) at September 2025. Tiered: Large/Global ($500B+), Regional/Midsize ($30-500B), Community (<$30B)",
-          "**Major 2024 Cases:** TD Bank $450M OCC (about $3.1B total), JPMorgan $250M, Citibank $75M, City National $65M",
+          "**Major Cases:** Bank of America $750M (October 2026, BSA/AML, the largest single OCC penalty on our record), TD Bank $450M OCC in 2024 (about $3.1B total), JPMorgan $250M, Citibank $75M, City National $65M",
           "**BSA/AML:** TD Bank: 92% of transaction volume unmonitored from January 2018 to April 2024 (about $18.3T of activity), more than $670M moved by laundering networks, first guilty plea by a national bank to conspiring to launder money, US$434B asset cap on its US banks",
           "**Operational Risk:** Cyber threats and fraud, third-party deposit arrangements (July 2024 joint statement), commercial property (office vacancy 13.5% at end 2023, per the OCC)",
         ],
@@ -2229,9 +2229,9 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "New Zealand conduct and climate disclosure leader",
         introduction:
-          "New Zealand's Financial Markets Authority has secured significant penalties, including NZ$2.09M against two Oceania Natural defendants (July 2023, market manipulation) and NZ$3.5M against Cigna (December 2022, fair dealing). With 77 financial institutions newly licensed under Conduct of Financial Institutions (CoFI) regime (March 2025), FMA oversees NZ$123.1B in KiwiSaver assets and ~200 climate reporting entities—a broad remit for a small market. For compliance teams tracking APAC conduct regulation, climate disclosure leadership, and trans-Tasman cooperation with ASIC, FMA provides early regulatory signals particularly relevant as UK/EU firms assess proportionate supervision models.",
+          "New Zealand's Financial Markets Authority has secured significant penalties, including NZ$2.09M against two Oceania Natural defendants (July 2023, market manipulation) and NZ$3.6M against Cigna (December 2022, fair dealing). With 77 financial institutions newly licensed under Conduct of Financial Institutions (CoFI) regime (March 2025), FMA oversees NZ$123.1B in KiwiSaver assets and ~200 climate reporting entities—a broad remit for a small market. For compliance teams tracking APAC conduct regulation, climate disclosure leadership, and trans-Tasman cooperation with ASIC, FMA provides early regulatory signals particularly relevant as UK/EU firms assess proportionate supervision models.",
         executiveSummary: [
-          "**Enforcement:** Cigna NZ$3.5M (December 2022), Vero NZ$3.9M and MAS NZ$2.1M (2023) for fair dealing; NZ$2.09M on two Oceania Natural defendants (2023, market manipulation). About NZ$215M in customer remediation from the FMA-RBNZ conduct and culture work (to June 2024)",
+          "**Enforcement:** Cigna NZ$3.6M (December 2022), Vero NZ$3.9M and MAS NZ$2.1M (2023) for fair dealing; NZ$2.09M on two Oceania Natural defendants (2023, market manipulation). About NZ$215M in customer remediation from the FMA-RBNZ conduct and culture work (to June 2024)",
           "**CoFI Regime Launch:** 77 institutions licensed March 2025 (17 banks, 46 insurers, 14 non-bank deposit takers). Fair Conduct Programmes require treating consumers fairly—a significant change to conduct rules",
           "**Climate Disclosure Leadership:** ~200 Climate Reporting Entities filing annual statements with mandatory GHG emissions assurance (October 2024). First in Australasia, among first globally—FMA enforcing XRB Climate Standards",
           "**KiwiSaver & Twin Peaks:** NZ$123.1B in KiwiSaver at 31 March 2025 (3.39M members, 10.1% annual growth), 1,553 Financial Advice Providers at June 2025, Twin Peaks model (FMA conduct, RBNZ prudential). Trans-Tasman cooperation with ASIC via MoU",
@@ -2242,7 +2242,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             intro:
               "FMA's regulatory innovation, climate disclosure leadership, and trans-Tasman cooperation create cross-border relevance despite modest market size.",
             paragraphs: [
-              "**Conduct Regulation Innovation:** CoFI regime (March 2025) parallels UK FCA Consumer Duty (July 2023)—NZ's Fair Conduct Programme outcomes-focused supervision provides case studies for navigating similar obligations. Fair dealing penalties of NZ$9.5M (Cigna, Vero, MAS; December 2022 to November 2023) raise similar questions to UK pricing practices reviews and insurance value measures.",
+              "**Conduct Regulation Innovation:** CoFI regime (March 2025) parallels UK FCA Consumer Duty (July 2023)—NZ's Fair Conduct Programme outcomes-focused supervision provides case studies for navigating similar obligations. Fair dealing penalties of NZ$9.6M (Cigna, Vero, MAS; December 2022 to November 2023) raise similar questions to UK pricing practices reviews and insurance value measures.",
               "**Climate Disclosure Precedent:** Mandatory climate statements (XRB standards, ISSB-aligned) with GHG emissions assurance from October 2024 make New Zealand an early adopter as EU CSRD and UK TCFD requirements roll out. About 200 entities were expected to report, and a bill before Parliament would narrow that group. The regime is relevant for UK/EU firms preparing similar disclosures.",
               "**Trans-Tasman Integration:** FMA-ASIC cooperation, Trans-Tasman Council on Banking Supervision, mutual recognition framework streamline regulation across Australia-New Zealand. ASIC Regulatory Guide 190 explains cross-border offers under mutual recognition. Divergent enforcement priorities (NZ fair dealing vs Australia DDO) create complexity for firms operating both jurisdictions. KiwiSaver's NZ$123.1B global investment footprint affects UK fund managers marketing to NZ institutions.",
             ],
@@ -2262,7 +2262,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "Fair Dealing Enforcement Surge",
             detail:
-              "NZ$9.5M in penalties from December 2022 to November 2023 (Cigna NZ$3.5M premium/cover misrepresentations, Vero NZ$3.9M multi-policy discount failures, MAS NZ$2.1M) demonstrate FMA prioritizing retail customer outcomes. NZ$215M joint remediation with RBNZ shows systemic focus over punitive fines. CoFI (March 2025) brought 77 licensed institutions under new conduct duties. Watch for: Fair Conduct Programme breaches, unfair pressure/tactics, products not meeting consumer requirements.",
+              "NZ$9.6M in penalties from December 2022 to November 2023 (Cigna NZ$3.6M premium/cover misrepresentations, Vero NZ$3.9M multi-policy discount failures, MAS NZ$2.1M) demonstrate FMA prioritizing retail customer outcomes. NZ$215M joint remediation with RBNZ shows systemic focus over punitive fines. CoFI (March 2025) brought 77 licensed institutions under new conduct duties. Watch for: Fair Conduct Programme breaches, unfair pressure/tactics, products not meeting consumer requirements.",
           },
           {
             title: "Climate Disclosure Regime Changes",
@@ -2291,7 +2291,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             question: "Why monitor FMA without New Zealand operations?",
             answer:
-              "FMA offers a useful comparison for conduct frameworks. CoFI Fair Conduct Programme (March 2025) parallels UK FCA Consumer Duty (July 2023)—NZ outcomes provide insights. Climate disclosure leadership (mandatory assurance October 2024) is relevant to EU CSRD and UK TCFD implementation. Firms offering products across the Tasman should check both regimes. KiwiSaver held NZ$123.1B at 31 March 2025. IOSCO participation feeds international standards. Fair dealing penalties of NZ$9.5M (December 2022 to November 2023) show the focus on consumer harm.",
+              "FMA offers a useful comparison for conduct frameworks. CoFI Fair Conduct Programme (March 2025) parallels UK FCA Consumer Duty (July 2023)—NZ outcomes provide insights. Climate disclosure leadership (mandatory assurance October 2024) is relevant to EU CSRD and UK TCFD implementation. Firms offering products across the Tasman should check both regimes. KiwiSaver held NZ$123.1B at 31 March 2025. IOSCO participation feeds international standards. Fair dealing penalties of NZ$9.6M (December 2022 to November 2023) show the focus on consumer harm.",
           },
           {
             question: "How does FMA compare to ASIC and FCA?",
@@ -2301,7 +2301,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             question: "Best way to access FMA enforcement data?",
             answer:
-              "Three channels: (1) **Enforcement Cases (fma.govt.nz/about-us/enforcement/cases):** Searchable database with case summaries, outcomes, penalties. (2) **Media Releases (fma.govt.nz/news/all-releases/media-releases):** Individual case announcements (Cigna NZ$3.5M, Vero NZ$3.9M, Oceania Natural NZ$2.09M). (3) **Financial Conduct Report (annual):** Strategic priorities, enforcement themes. Effective coverage: quarterly Enforcement Cases review + annual Financial Conduct Report review. CoFI regime (March 2025) creates new guidance publications—monitor for Fair Conduct Programme interpretation.",
+              "Three channels: (1) **Enforcement Cases (fma.govt.nz/about-us/enforcement/cases):** Searchable database with case summaries, outcomes, penalties. (2) **Media Releases (fma.govt.nz/news/all-releases/media-releases):** Individual case announcements (Cigna NZ$3.6M, Vero NZ$3.9M, Oceania Natural NZ$2.09M). (3) **Financial Conduct Report (annual):** Strategic priorities, enforcement themes. Effective coverage: quarterly Enforcement Cases review + annual Financial Conduct Report review. CoFI regime (March 2025) creates new guidance publications—monitor for Fair Conduct Programme interpretation.",
           },
         ],
         sourceLinks: [
@@ -2849,7 +2849,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             question: "Where do the dates and orders come from?",
             answer:
-              "From Capital Markets Tribunal proceeding pages linked from the register, with a small number of older entries using list dates.",
+              "From the Capital Markets Tribunal proceeding pages linked from the register.",
           },
         ],
         crossLinks: buildCrossLinks(
