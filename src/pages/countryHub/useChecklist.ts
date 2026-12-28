@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ActivityId, Answers, Check } from "./treatmentPlan.js";
+import { withDefaults, type Activity, type ActivityId, type Answers, type Check } from "./treatmentPlan.js";
 
 export interface ActivityWork {
   answers: Answers;
+  /** Checks ticked, by Check.key: the key belongs to the exact wording, not to its place in the list. */
   done: string[];
-  /** Points ticked inside a check, by check. */
+  /** Points ticked inside a check, by Check.key. */
   points: Record<string, number[]>;
   notes: Record<string, string>;
 }
 interface Saved { savedAt: string; work: Partial<Record<ActivityId, ActivityWork>> }
 
 export const EMPTY_WORK: ActivityWork = { answers: {}, done: [], points: {}, notes: {} };
-export const checklistKey = (iso2: string) => `regactions:country-checklist:v1:${iso2}`;
+/** v1 filed ticks by position, so one could show against a check nobody had made. Those cannot be trusted and are not read. */
+export const checklistKey = (iso2: string) => `regactions:country-checklist:v2:${iso2}`;
 
 function read(iso2: string): Saved | null {
   try {
@@ -59,16 +61,23 @@ export function useChecklist(iso2: string) {
 export type Checklist = ReturnType<typeof useChecklist>;
 
 /** The checklist as plain text, ready to paste into a customer file. */
-export function checklistText(input: { country: string; activity: string; rating: string; level: string; date: string; checks: Check[]; work: ActivityWork }): string {
-  const { checks, work } = input;
+export function checklistText(input: { country: string; activity: Activity; rating: string; level: string; sanctions: string; date: string; checks: Check[]; work: ActivityWork }): string {
+  const { activity, checks, work } = input;
+  const answers = withDefaults(activity, work.answers);
+  const given = activity.questions.flatMap((question) => {
+    const chosen = question.options.find(([id]) => id === answers[question.id]);
+    return chosen ? [`${question.label.replace(/\?$/, "")}: ${chosen[1]}`] : [];
+  });
   return [
-    `${input.activity}: ${input.country}`,
+    `${activity.title}: ${input.country}`,
     `${input.rating}. Level: ${input.level}. ${input.date}.`,
+    input.sanctions,
+    `${given.join(". ")}.`,
     "",
     ...checks.flatMap((item) => [
-      `[${work.done.includes(item.id) ? "x" : " "}] ${item.title}`,
-      ...item.consider.map((point, index) => `    [${work.points[item.id]?.includes(index) ? "x" : " "}] ${point}`),
-      ...(work.notes[item.id] ? [`    Note: ${work.notes[item.id]}`] : []),
+      `[${work.done.includes(item.key) ? "x" : " "}] ${item.title}`,
+      ...item.consider.map((point, index) => `    [${work.points[item.key]?.includes(index) ? "x" : " "}] ${point}`),
+      ...(work.notes[item.key] ? [`    Note: ${work.notes[item.key]}`] : []),
     ]),
     "",
     "General prompts from RegActions, not legal advice.",

@@ -1,3 +1,4 @@
+import { bandRiskLabel } from "../../components/risk/riskBands.js";
 import { Link } from "react-router-dom";
 import { freshnessDates } from "../../data/countryRiskSurface.js";
 import { formatDate } from "../../data/countryView.js";
@@ -85,7 +86,7 @@ export function AllFigures({ m, open }: { m: HubModel; open?: boolean }) {
   const { publishedScore, publishedBand, rank, globalAverage, publicExplanation, governanceEvidenceRows, frameworkSignals, country } = m;
   const rows: Array<[string, string]> = [
     ["Score", publishedScore === null ? "Not scored" : `${publishedScore.toFixed(1)} / 10`],
-    ["Band", publishedBand ? publishedBand.replace("-", " ") : "Not scored"],
+    ["Band", publishedBand ? bandRiskLabel(publishedBand) : "Not scored"],
     ["Position by risk", rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} of ${rank.total}`],
     ["Global average", globalAverage.toFixed(1)],
     ...publicExplanation.pillars.map((pillar): [string, string] => [pillar.label, pillar.score === null ? "Not available" : `${pillar.score.toFixed(1)} / 10`]),

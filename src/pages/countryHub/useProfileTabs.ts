@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, type KeyboardEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { placeForHash, type Detail, type ProfileTab } from "./details.js";
 
 export type { ProfileTab } from "./details.js";
@@ -24,35 +24,43 @@ export function nextTab<T extends string>(event: KeyboardEvent, ids: T[], curren
 /**
  * The open tab lives in ?tab= and the part of it on screen in ?view=, so any view
  * can be linked to. Older links to an anchor open the place that now holds it.
+ *
+ * An open dialog is a step in the browser history, so Back (the usual way to close
+ * something on a phone) closes it and Back again returns to the tab before.
  */
 export function useProfileTabs(iso2: string | undefined) {
-  const [params, setParams] = useSearchParams();
-  const { hash } = useLocation();
-  const [detail, setDetail] = useState<Detail | null>(null);
+  const navigate = useNavigate();
+  const { pathname, search, hash, state } = useLocation();
+  const { detail = null, opened = false } = (state ?? {}) as { detail?: Detail | null; opened?: boolean };
+  const params = new URLSearchParams(search);
   const tab: ProfileTab = PROFILE_TABS.find((item) => item.id === params.get("tab"))?.id ?? "overview";
   const view = params.get("view");
 
-  const go = useCallback((id: ProfileTab, nextView?: string) => {
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      if (id === "overview") next.delete("tab");
-      else next.set("tab", id);
-      if (nextView) next.set("view", nextView);
-      else next.delete("view");
-      return next;
-    }, { replace: true, preventScrollReset: true });
-    setDetail(null);
-  }, [setParams]);
+  const addressOf = useCallback((id: ProfileTab, nextView?: string) => {
+    const next = new URLSearchParams(search);
+    if (id === "overview") next.delete("tab");
+    else next.set("tab", id);
+    if (nextView) next.set("view", nextView);
+    else next.delete("view");
+    return { pathname, search: next.toString() };
+  }, [pathname, search]);
 
-  const shown = useRef(iso2);
+  /** A new tab is a step; a different part of the same tab, or leaving a dialog, takes the place of the current one. */
+  const go = useCallback((id: ProfileTab, nextView?: string) => {
+    navigate(addressOf(id, nextView), { replace: id === tab || Boolean(detail), preventScrollReset: true });
+  }, [addressOf, detail, navigate, tab]);
+
+  const setDetail = useCallback((next: Detail | null) => {
+    if (next) navigate({ pathname, search }, { replace: Boolean(detail), state: { detail: next, opened: detail ? opened : true }, preventScrollReset: true });
+    else if (opened) navigate(-1);
+    else navigate({ pathname, search }, { replace: true, preventScrollReset: true });
+  }, [detail, navigate, opened, pathname, search]);
+
   useEffect(() => {
-    if (shown.current !== iso2) setDetail(null);
-    shown.current = iso2;
     // Opening a place rewrites the address without the anchor, which must not close it again.
     const place = placeForHash(decodeURIComponent(hash.slice(1)));
     if (!place) return;
-    go(place.tab, place.view);
-    if (place.detail) setDetail(place.detail);
+    navigate(addressOf(place.tab, place.view), { replace: true, preventScrollReset: true, state: place.detail ? { detail: place.detail } : null });
     // Only a new anchor or country should move the reader.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hash, iso2]);

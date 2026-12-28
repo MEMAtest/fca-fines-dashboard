@@ -6,11 +6,13 @@ interface Props {
   value: string;
   options: readonly string[];
   format?: (value: string) => string;
+  /** Shorter wording for the closed field, where a long name would be cut off. */
+  formatChosen?: (value: string) => string;
   /** What an empty choice means. */
   emptyLabel?: string;
   onChange: (value: string) => void;
 }
-export function ScopePicker({label, value, options, format = v => v, emptyLabel = "All", onChange}: Props) {
+export function ScopePicker({label, value, options, format = v => v, formatChosen = format, emptyLabel = "All", onChange}: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -27,7 +29,7 @@ export function ScopePicker({label, value, options, format = v => v, emptyLabel 
     onBlur={e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
     <span>{label}</span>
     <button type="button" ref={trigger} aria-label={label} aria-expanded={open} onClick={()=>setOpen(!open)}>
-      <span>{selected.length > 1 ? selected.length + " selected" : selected.length ? format(selected[0]) : emptyLabel}</span><ChevronDown size={16} aria-hidden="true"/>
+      <span>{selected.length > 1 ? selected.length + " selected" : selected.length ? formatChosen(selected[0]) : emptyLabel}</span><ChevronDown size={16} aria-hidden="true"/>
     </button>
     {open && <div className="scope-picker__menu" role="group" aria-label={label}>
       <div><button type="button" onClick={()=>onChange("All")}>Clear</button><button type="button" onClick={finish}>Done</button></div>

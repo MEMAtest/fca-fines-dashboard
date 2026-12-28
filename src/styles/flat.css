@@ -53,3 +53,6 @@
   .px-page .workspace-table--regulator td:nth-child(1) { grid-area: 2 / 1; color: var(--ra-text-secondary); }
   .px-page .workspace-table.workspace-table--regulator td:is(:nth-child(3), :nth-child(4)) { display: none; }
 }
+
+/* A wide chart must not set the width of the page around it. */
+.workspace-actions-layout { grid-template-columns: minmax(0, 1fr); }

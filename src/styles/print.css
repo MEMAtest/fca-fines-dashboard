@@ -2,7 +2,8 @@
 .print-brand { display: none; }
 
 @media print {
-  @page { size: A4; margin: 16mm 14mm 20mm; }
+  /* The running line belongs to the page margin, where it can never cover the text. */
+  @page { size: A4; margin: 16mm 14mm 20mm; @bottom-center { content: "RegActions · regactions.com · page " counter(page) " of " counter(pages); font: 9px system-ui, sans-serif; color: #526057; } }
   html, body { background: #fff !important; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
@@ -27,7 +28,7 @@
   .print-brand__sources { margin-top: 18px; font: 10px/1.4 system-ui, sans-serif; color: #17211b; break-inside: avoid; }
   .print-brand__sources h3 { font: 700 12px system-ui, sans-serif; margin: 0 0 4px; }
   .print-brand__sources ol { margin: 0 0 6px 16px; padding: 0; word-break: break-all; }
-  .print-brand__footer { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #d7dfda; padding-top: 4px; font: 9px system-ui, sans-serif; color: #526057; text-align: center; background: #fff; }
+  .print-brand__footer { display: none; }
 
   /* Keep content blocks intact across pages */
   table { break-inside: auto; }

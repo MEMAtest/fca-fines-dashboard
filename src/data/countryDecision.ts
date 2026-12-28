@@ -19,6 +19,8 @@ import { GOVERNANCE_VINTAGE } from "./governanceData.js";
 import { boRegisterLabel, boRegisterSignal, getBoRegister } from "./boRegisters.js";
 import { CPI_YEAR, type CpiEntry } from "./cpiData.js";
 import type { FatfStatus } from "./fatfStatus.js";
+import { isEuHighRiskListed } from "./euHighRiskList.js";
+import { isEuTaxListed } from "./euTaxList.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function fmt(iso: string): string {
@@ -47,6 +49,8 @@ export interface BusinessImpactRow {
   driver: string;
 }
 
+export type EnhancedScope = "every" | "triggers" | "standard";
+
 /** One row of "what firms should consider": the factor, why it matters, what to do. */
 export interface ConsiderationRow {
   key: string;
@@ -65,6 +69,8 @@ export interface CountryDecision {
   treatment: string;
   /** Short label for the treatment card. Same rules as `treatment`. */
   treatmentHeadline: string;
+  /** Whether enhanced checks apply to every relationship, only where a trigger is present, or not by default. */
+  enhancedScope: EnhancedScope;
   /**
    * 4-5 deterministic, profile-derived checklist items for the recommended
    * treatment card. Same country always yields the same list; different risk
@@ -209,6 +215,18 @@ export function treatmentHeadline(input: DecisionInput): string {
   return "Standard Due Diligence";
 }
 
+/** How far enhanced checks reach. The treatment sentence and the working checklists both follow this. */
+function enhancedScope(input: DecisionInput): EnhancedScope {
+  const band = input.riskResult.band;
+  const sanctioned = input.sanctionsCoverageComplete && Boolean(input.sanctionsTier);
+  if (
+    input.fatf || !input.scoreAvailable || isEuHighRiskListed(input.iso2) || hasBroadSectoralSanctions(input)
+    || (input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions))
+    || band === "very-high" || (band === "high" && sanctioned)
+  ) return "every";
+  return band === "low" ? "standard" : "triggers";
+}
+
 function treatmentFor(input: DecisionInput): string {
   const countermeasures = input.fatf?.requiredAction === "countermeasures";
   const enhancedDueDiligence = input.fatf?.requiredAction === "enhanced-due-diligence";
@@ -226,7 +244,7 @@ function treatmentFor(input: DecisionInput): string {
   // due diligence." under "Standard Due Diligence"), which spent a line saying
   // nothing. Each now says what the treatment covers and where it stops.
   const sanctionsTier = input.sanctionsCoverageComplete ? input.sanctionsTier : undefined;
-  if (band === "very-high" || (band === "high" && sanctionsTier) || hasBroadSectoralSanctions(input) || input.fatf)
+  if (enhancedScope(input) === "every")
     return "Enhanced due diligence on every relationship, with senior approval and enhanced ongoing monitoring.";
   // Below the high band, a narrow measure (the arms embargo that covers Hong
   // Kong, for example) adds a sanctions check and leaves the level of due
@@ -327,6 +345,8 @@ function treatmentOverlays(input: DecisionInput): string[] {
         : `FATF treatment overlay: ${action} (not a score input)`,
     );
   }
+  if (isEuHighRiskListed(input.iso2)) out.push("On the EU high-risk country list, which sets a minimum score and calls for enhanced checks");
+  if (isEuTaxListed(input.iso2)) out.push("On the EU tax blacklist (Annex I), which is context and not a score input");
   out.push(`Sanctions: ${statementFor(input).headline}`);
   return out;
 }
@@ -373,11 +393,17 @@ function bandClause(input: DecisionInput): string {
   return `the ${bandLabel(input.riskResult.band).toLowerCase()} country-risk band applies`;
 }
 
-/** One step down, floored at Standard. A mitigant can relax an activity, not clear it. */
+/**
+ * One step down, from Elevated only. A mitigant such as an open register can relax
+ * an activity, but not below the enhanced checks the country as a whole calls for.
+ */
 function softer(level: ImpactLevel): ImpactLevel {
-  if (level === "Enhanced") return "Elevated";
-  if (level === "Elevated") return "Standard";
-  return level;
+  return level === "Elevated" ? "Standard" : level;
+}
+
+/** Who prohibits most dealings, e.g. "US". Regimes in the same programme list can be much narrower. */
+function prohibitedBy(input: DecisionInput): string {
+  return [...new Set((input.sanctions?.programs ?? []).filter((item) => item.tier === "comprehensive").map((item) => (item.imposer === "OFAC" ? "US" : item.imposer)))].join(" and ");
 }
 
 function governanceRiskFor(input: DecisionInput, key: string): number | null {
@@ -392,11 +418,6 @@ function statementFor(input: DecisionInput) {
     sanctions: input.sanctions,
     coverageComplete: input.sanctionsCoverageComplete,
   });
-}
-
-function sanctionsImposers(input: DecisionInput): string {
-  const imposers = [...new Set((input.sanctions?.programs ?? []).map((programme) => programme.imposer))];
-  return imposers.length ? imposers.join(", ") : "";
 }
 
 /**
@@ -417,7 +438,8 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
   const base = baselineLevel(input);
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   const tier = input.sanctionsCoverageComplete ? input.sanctionsTier : undefined;
-  const imposers = sanctionsImposers(input);
+  // The statement says who imposes what. Listing every regime beside the strictest tier once told UK firms that Iran was under a comprehensive UK programme.
+  const sanctionsLine = statementFor(input).headline;
   const broadSectoral = hasBroadSectoralSanctions(input);
   // Only an arms embargo or a claims clause, with or without named-party lists.
   const narrowSectoral = tier === "sectoral" && !broadSectoral;
@@ -442,8 +464,8 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
     ? {
         activity: "Customer onboarding",
         level: "Restricted",
-        implication: "Most new relationships cannot be established without a licence or exemption.",
-        driver: `Comprehensive ${imposers || "country-wide"} sanctions programme.`,
+        implication: `${prohibitedBy(input)} sanctions prohibit most new relationships without a licence or exemption.`,
+        driver: sanctionsLine,
       }
     : {
         activity: "Customer onboarding",
@@ -460,7 +482,7 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
           : corruption !== null && corruption >= 6
             ? `Corruption and integrity risk ${corruption.toFixed(1)}/10, so the ${boRegisterLabel(boRegister.status).toLowerCase()} register needs independent corroboration.`
             : publicRegister
-              ? `A public beneficial-ownership register${boRegister.since ? `, live since ${boRegister.since},` : ""} allows ownership to be checked directly.`
+              ? `A public beneficial-ownership register${boRegister.since ? `, live since ${boRegister.since},` : ""} allows ownership to be checked directly${base === "Enhanced" ? `, but ${bandClause(input)}` : ""}.`
               : `Beneficial-ownership register: ${boRegisterSignal(input.iso2).toLowerCase()}.`,
       };
 
@@ -468,8 +490,8 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
     ? {
         activity: "Payments and transactions",
         level: "Restricted",
-        implication: "Payments are prohibited except under a licence or a recognised exemption.",
-        driver: `Comprehensive ${imposers || "country-wide"} sanctions programme.`,
+        implication: `${prohibitedBy(input)} sanctions prohibit payments unless a licence or exemption covers them.`,
+        driver: sanctionsLine,
       }
     : {
         activity: "Payments and transactions",
@@ -479,10 +501,10 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
           ? sanctionsGapDriver
           : narrowSectoral
             ? namedParties
-              ? `Targeted ${imposers} measures reach named parties in the payment chain.`
+              ? `${sanctionsLine} Check every party in the payment chain.`
               : narrowDriver
           : tier
-            ? `${tier.charAt(0).toUpperCase()}${tier.slice(1)} ${imposers} measures reach named parties in the payment chain.`
+            ? `${sanctionsLine} Check every party in the payment chain.`
             : fatfListed
               ? `FATF ${input.fatf!.listing === "call-for-action" ? "call for action" : "increased monitoring"} applies to this jurisdiction.`
               : `No country sanctions apply, so ${bandClause(input)}.`,
@@ -493,7 +515,7 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
         activity: "Trade and export activity",
         level: "Restricted",
         implication: "Goods, services and end users need licence checks before any commitment.",
-        driver: `Comprehensive ${imposers || "country-wide"} sanctions programme reaches most goods and end users.`,
+        driver: sanctionsLine,
       }
     : {
         activity: "Trade and export activity",
@@ -510,11 +532,11 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
           : narrowSectoral
             ? narrowDriver
           : tier === "sectoral"
-            ? `Sectoral ${imposers} measures restrict defined goods and sectors.`
+            ? `${sanctionsLine} Sectoral measures restrict defined goods and services.`
             : countermeasures
               ? "FATF countermeasures apply, which reach trade finance and correspondent routing."
               : tier
-                ? `Targeted ${imposers} measures apply to named parties rather than to sectors.`
+                ? `${sanctionsLine} These name people and companies, not sectors.`
                 : `No sectoral or comprehensive trade measures are identified, so ${bandClause(input)}.`,
       };
 
@@ -531,13 +553,13 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
             : base,
     implication: "Assess state ownership, government links and political exposure.",
     driver: comprehensive
-      ? "State-linked entities are within the scope of the comprehensive programme."
+      ? `State-linked companies are within the scope of the ${prohibitedBy(input)} programme.`
       : corruption === null
         ? "Governance evidence is unavailable for this jurisdiction, so state linkage cannot be discounted."
         : corruption >= 6.5
           ? `Corruption and integrity risk ${corruption.toFixed(1)}/10 raises the chance of undisclosed state or political interest.`
           : corruption <= 3
-            ? `Corruption and integrity risk ${corruption.toFixed(1)}/10; declared ownership and control are more likely to be complete.`
+            ? `Corruption and integrity risk ${corruption.toFixed(1)}/10; declared ownership and control are more likely to be complete${base === "Enhanced" ? `, but ${bandClause(input)}` : ""}.`
             : `Corruption and integrity risk ${corruption.toFixed(1)}/10, and ${bandClause(input)}.`,
   };
 
@@ -550,7 +572,7 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
       : fatfListed
         ? `FATF status was last reviewed ${fmt(input.lastPlenary)} and can change at any plenary.`
         : broadSectoral
-          ? `Sectoral ${imposers} measures are in force and are amended often.`
+          ? `${sanctionsLine} The measures are amended often.`
         : stability !== null && stability >= 6
           ? `Political stability risk ${stability.toFixed(1)}/10 makes the picture liable to change.`
           : `No listing or instability signal applies, so ${bandClause(input)}; status changes still follow designations and FATF plenary outcomes.`,
@@ -572,8 +594,6 @@ function businessImpact(input: DecisionInput): BusinessImpactRow[] {
 function considerations(input: DecisionInput): ConsiderationRow[] {
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   const tier = input.sanctionsCoverageComplete ? input.sanctionsTier : undefined;
-  const imposers = sanctionsImposers(input);
-  const programmes = [...new Set((input.sanctions?.programs ?? []).map((programme) => programme.program))];
   const boRegister = getBoRegister(input.iso2);
   const effectiveness = input.currentPillars?.find((pillar) => pillar.key === "effectiveness");
   const safeguards = input.currentPillars?.find((pillar) => pillar.key === "safeguards");
@@ -582,9 +602,9 @@ function considerations(input: DecisionInput): ConsiderationRow[] {
   const sanctionsWhy = !input.sanctionsCoverageComplete
     ? statementFor(input).headline
     : comprehensive
-      ? `A comprehensive ${imposers} programme applies${programmes.length ? ` (${programmes.slice(0, 2).join("; ")})` : ""}, reaching most dealings rather than named parties alone.`
+      ? `${statementFor(input).headline} The ${prohibitedBy(input)} programme reaches most dealings, not only named parties.`
       : tier
-        ? `${tier.charAt(0).toUpperCase()}${tier.slice(1)} ${imposers} measures are in force, so exposure depends on the specific parties and sectors involved.`
+        ? `${statementFor(input).headline} Exposure depends on the parties and sectors involved.`
         : statementFor(input).headline;
 
   const fatfWhy = input.fatf
@@ -619,7 +639,7 @@ function considerations(input: DecisionInput): ConsiderationRow[] {
     {
       key: "fatf",
       factor: "AML/CFT effectiveness",
-      why: fatfWhy,
+      why: isEuHighRiskListed(input.iso2) ? `${fatfWhy} It is also on the EU high-risk country list.` : fatfWhy,
       mitigants: input.fatf
         ? ["Apply enhanced due diligence proportionate to the listing.", "Monitor plenary outcomes for status changes."]
         : ["Maintain risk-based AML/CFT controls and independent testing.", "Apply enhanced review where transaction patterns warrant it."],
@@ -794,6 +814,7 @@ export function buildDecision(input: DecisionInput): CountryDecision {
     verdictParagraph: v.paragraph,
     treatment: treatmentFor(input),
     treatmentHeadline: treatmentHeadline(input),
+    enhancedScope: enhancedScope(input),
     treatmentChecklist: treatmentChecklist(input),
     scoreDrivers: drivers,
     treatmentOverlays: treatmentOverlays(input),

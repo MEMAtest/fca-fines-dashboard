@@ -43,7 +43,7 @@ export function DriversView({ m, view: asked, go, open }: { m: HubModel; view: s
         </div>
         <RiskDial score={publishedScore} band={publishedBand} missing={unscoredStatusLabel(country.iso2)} />
         <div>
-          <h3>Weighted contribution to the score</h3>
+          <h3>Each part and its weight</h3>
           <ul className="cv-weights">
             {pillars.map((item) => {
               const PillarIcon = PILLAR_ICON[item.key];
@@ -128,8 +128,9 @@ function Overlays({ m, open }: { m: HubModel; open: OpenDetail }) {
   return (
     <div className="cv-overlays">
       <div><strong>FATF listing</strong><p>{m.statusHeading}. {m.nextPlenaryLabel}.</p></div>
+      <div><strong>EU lists</strong><p>{[m.euHighRisk && "On the EU high-risk list, which sets a minimum score", m.euTaxListed && "On the EU tax blacklist (Annex I)"].filter(Boolean).join(". ") || "Not on the EU high-risk list or tax blacklist"}.</p>{(m.euHighRisk || m.euTaxListed) && <button type="button" className="cv-link" onClick={() => open({ kind: "source", id: m.euHighRisk ? "eu-high-risk" : "eu-tax-list" })}>About this list <ArrowRight size={15} aria-hidden="true" /></button>}</div>
       <div><strong>Sanctions</strong><p>{m.sanctionsStatement.headline}</p><button type="button" className="cv-link" onClick={() => open({ kind: "indicators" })}>Who imposes what <ArrowRight size={15} aria-hidden="true" /></button></div>
-      <div><strong>Company ownership</strong><p>{ownership.score === null ? "No ownership score is available" : `Transparency risk ${ownership.score.toFixed(1)}/10`}. Register: {m.boRegisterAccess.label.toLowerCase()}.</p><button type="button" className="cv-link" onClick={() => open({ kind: "ownership" })}>Ownership detail <ArrowRight size={15} aria-hidden="true" /></button></div>
+      <div><strong>Company ownership</strong><p>{ownership.score === null ? "No ownership score is available" : `Transparency risk ${ownership.score.toFixed(1)}/10`}. Register: {m.boRegisterAccess.label.toLowerCase().replace(/^register /, "")}.</p><button type="button" className="cv-link" onClick={() => open({ kind: "ownership" })}>Ownership detail <ArrowRight size={15} aria-hidden="true" /></button></div>
     </div>
   );
 }

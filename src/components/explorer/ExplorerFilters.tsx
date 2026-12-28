@@ -107,7 +107,7 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
           {country.includes(",") ? <option value={country}>{country}</option> : null}
           {COUNTRIES.map((item) => <option key={item.iso2} value={item.iso2}>{item.name}</option>)}
         </SelectField>
-        <ScopePicker label="Regulator" options={REGULATORS.map((item) => item.code)} value={regulator} format={regulatorLabel} onChange={(value) => update({ regulator: value === "All" ? null : value })} />
+        <ScopePicker label="Regulator" options={REGULATORS.map((item) => item.code)} value={regulator} format={regulatorLabel} formatChosen={(code) => code} onChange={(value) => update({ regulator: value === "All" ? null : value })} />
         <ScopePicker label="Breach type" options={subjects} value={breachCategory} format={formatBreachCategory} onChange={(value) => update({ theme: value === "All" ? null : value })} />
         <SelectField label="Year" value={year ? String(year) : ""} onChange={(value) => update({ year: value, month: value ? month : null })}>
           <option value="">All</option>

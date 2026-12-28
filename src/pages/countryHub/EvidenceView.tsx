@@ -30,7 +30,7 @@ const SOURCE_ICON: Record<string, typeof Scale> = {
 };
 
 export function EvidenceView({ m, view: asked, go, open, active }: { m: HubModel; view: string | null; go: Go; open: OpenDetail; active: boolean }) {
-  const { country, publishedScore, publishedBand, statusHeading, decision, publicExplanation } = m;
+  const { country, publishedScore, publishedBand, statusHeading, decision, publicExplanation, lists } = m;
   const views = localRegisters.has(country.iso2) ? VIEWS : VIEWS.filter((item) => item.id !== "enforcement");
   const view = views.find((item) => item.id === asked)?.id ?? "library";
   const show = (next: View) => go("evidence", next === "library" ? undefined : next);
@@ -41,7 +41,7 @@ export function EvidenceView({ m, view: asked, go, open, active }: { m: HubModel
           <dt>Country risk score</dt>
           <dd>{publishedScore === null ? "Not scored" : <><b>{publishedScore.toFixed(1)}</b> / 10</>} <RiskPill band={publishedBand} missing={unscoredStatusLabel(country.iso2)} /></dd>
         </div>
-        <Fact icon={Layers} label="FATF status" tone={m.view.fatf ? "alert" : undefined}>{statusHeading}</Fact>
+        <Fact icon={Layers} label="FATF and EU lists" tone={lists.length ? "alert" : undefined}>{lists.join(", ") || statusHeading}</Fact>
         <Fact icon={ShieldCheck} label="Recommended treatment">{decision.treatmentHeadline}</Fact>
         <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
       </dl>
