@@ -10,7 +10,7 @@
  * - Coverage: the existing interactive GlobeHero, left untouched, wrapped in its
  *   own section (see note below — it cannot be sliced apart without editing a
  *   file this task does not own)
- * - Enforcement briefing (existing DigestSubscribeForm, restyled)
+ * - Weekly email (existing DigestSubscribeForm, restyled)
  * - Research: latest published articles (real, from the same data module Blog.tsx uses)
  * - Coverage rail: scrolling regulator logo strip (live regulator list)
  * - Quick links (existing, kept — internal links to /roadmap, /features, /blog)
@@ -725,7 +725,7 @@ function FourWaysInSection() {
 }
 
 /* ============================================================================
- * Enforcement briefing (existing DigestSubscribeForm, restyled)
+ * Weekly email (existing DigestSubscribeForm, restyled)
  * ==========================================================================*/
 
 function BriefingSection() {
@@ -733,7 +733,7 @@ function BriefingSection() {
     <section className="ra-briefing">
       <div className="ra-briefing__inner">
         <div className="ra-briefing__copy">
-          <span className="ra-eyebrow ra-eyebrow--light">Enforcement briefing</span>
+          <span className="ra-eyebrow ra-eyebrow--light">Weekly email</span>
           <h2 className="ra-briefing__title">The week's enforcement, in one email</h2>
           <p className="ra-briefing__body">
             What was published, which control failed, and the source notice cited underneath. No paywall, no

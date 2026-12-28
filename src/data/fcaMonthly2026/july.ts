@@ -26,13 +26,13 @@ export const fcaFinesJuly2026: BlogArticleMeta = {
 | Public censures | 1 (Equity for Growth (Securities) Limited) |
 | Prohibition orders | 1 (Dharmendra Solanki) |
 | Firm authorisation cancellations | 6 |
-| Year to date, January to July | 9 fines, 16,842,723 pounds |
+| Year to date, January to July | 9 fines, £16,842,723 |
 
 ## Equity for Growth: a censure because the firm is in liquidation
 
 The [Final Notice to Equity for Growth (Securities) Limited](https://www.fca.org.uk/publication/final-notices/equity-for-growth-securities-limited-july-2026.pdf), dated 27 July and published on 30 July 2026, publishes a statement of censure under section 205 of the Financial Services and Markets Act 2000. The reason for a censure instead of a fine is stated openly: the High Court wound the firm up on 25 March 2026 on a petition filed by the FCA.
 
-The FCA records the penalty it would have imposed. It would have been 386,467 pounds, made up of 96,367 pounds of disgorgement and a punitive element of 290,100 pounds, after the 30% settlement discount that does not apply to disgorgement. Without the discount the figure would have been 510,767 pounds. The Official Receiver, as liquidator, agreed to resolve the matter.
+The FCA records the penalty it would have imposed. It would have been £386,467, made up of £96,367 of disgorgement and a punitive element of £290,100, after the 30% settlement discount that does not apply to disgorgement. Without the discount the figure would have been £510,767. The Official Receiver, as liquidator, agreed to resolve the matter.
 
 The conduct concerned financial promotions for minibonds. Between 1 January 2018 and 31 August 2019 the firm approved seven promotions for four unregulated minibond issuers, which its appointed representatives and other introducers used to sell the bonds, earning commissions of 15% to 27.5% of the money they raised. The FCA found that the promotions failed the fair, clear and not misleading rule in COBS 4.2.1(1)R because they did not disclose the level or range of commission, that commission was deducted from the whole investment fund, or that the total could not be calculated at the point of investment. Investors who invested directly were unknowingly subsidising commissions paid on introduced money, and the notice says none of them had been given an accurate picture of the risk to their capital or the likelihood of the stated returns.
 
@@ -79,7 +79,7 @@ For boards, treat the regulatory calendar as a control. All six of July's cancel
 
 ## Key Takeaways
 
-- **No fine, but a recorded penalty figure.** The FCA stated that it would have imposed 386,467 pounds on Equity for Growth, had the firm not been in liquidation.
+- **No fine, but a recorded penalty figure.** The FCA stated that it would have imposed £386,467 on Equity for Growth, had the firm not been in liquidation.
 - **Promotions carry liability.** The FCA found seven promotions did not disclose commission levels of up to 27.5%.
 - **Complaints tails can be fatal.** The FCA's winding-up petition rested on liabilities linked to future Ombudsman awards.
 - **Convictions end careers.** A former money laundering reporting officer was banned after pleading guilty to money laundering.

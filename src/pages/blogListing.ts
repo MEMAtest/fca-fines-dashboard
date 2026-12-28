@@ -1,5 +1,6 @@
 /** Article facts, filters and links behind the Analysis page (/blog). */
 import { getPublicBlogArticles, getPublicYearlyArticles, type BlogArticleMeta } from "../data/blogArticles.js";
+import { countryStudyFor, isCaseStudy } from "../data/articleTemplates.js";
 import { REGULATOR_COVERAGE } from "../data/regulatorCoverage.js";
 import { searchResearchArticles, type ResearchMatchKind } from "../data/researchSearch.js";
 import { coveredMonth, guideCode } from "../components/research/articleSeries.js";
@@ -27,9 +28,11 @@ export const byNewestArticle = (left: BlogArticle, right: BlogArticle): number =
 
 export const byOldestArticle = (left: BlogArticle, right: BlogArticle): number => byNewestArticle(right, left);
 
-export type ArticleTypeKey = "monthly" | "guide" | "study" | "explainer" | "analysis";
+export type ArticleTypeKey = "monthly" | "case" | "country" | "guide" | "study" | "explainer" | "analysis";
 export const TYPE_LABELS: Record<ArticleTypeKey, string> = {
-  monthly: "Monthly round-up",
+  monthly: "Monthly fines review",
+  case: "Enforcement case study",
+  country: "Country risk analysis",
   guide: "Regulator guide",
   study: "Data study",
   explainer: "Explainer",
@@ -39,6 +42,8 @@ export const TYPE_LABELS: Record<ArticleTypeKey, string> = {
 const EXPLAINERS = new Set(["Database Guide", "Regulatory Guide", "SM&CR"]);
 
 export function articleType(article: BlogArticle): ArticleTypeKey {
+  if (isCaseStudy(article.slug)) return "case";
+  if (countryStudyFor(article.slug)) return "country";
   if (guideCode(article.slug)) return "guide";
   if (article.category === "Data Studies") return "study";
   if (coveredMonth(article.slug) || /^enforcement-(weekly|spotlight)-/.test(article.slug)) return "monthly";
@@ -58,8 +63,8 @@ export const TOPICS: ReadonlyArray<{ key: TopicKey; label: string }> = [
 /** Each article sits in one topic, so the counts add up. Read from its address. */
 export function topicOf(article: BlogArticle): TopicKey {
   const { slug } = article;
-  if (guideCode(slug) || /-vs-/.test(slug)) return "country";
-  if (/aml|money-laundering|sanctions|kyc|payments/.test(slug)) return "crime";
+  if (guideCode(slug) || countryStudyFor(slug) || /-vs-/.test(slug)) return "country";
+  if (/aml|money-laundering|sanctions|kyc|payments|financial-crime/.test(slug)) return "crime";
   if (/board|consumer|wealth|individuals|senior-managers|conduct|cyber|dora/.test(slug)) return "governance";
   if (/^fca-fines-|biggest|trends|database/.test(slug)) return "penalties";
   return "enforcement";
@@ -67,7 +72,8 @@ export function topicOf(article: BlogArticle): TopicKey {
 
 /** The small label above a headline. */
 export function kickerFor(article: BlogArticle): string {
-  if (guideCode(article.slug)) return "Regulator guide";
+  const type = articleType(article);
+  if (type === "guide" || type === "case" || type === "country") return TYPE_LABELS[type];
   return TOPICS.find((topic) => topic.key === topicOf(article))!.label;
 }
 
@@ -152,16 +158,16 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
   {
     title: "FCA fines and enforcement",
     description:
-      "Move from monthly FCA commentary into the live regulator hub and source-backed enforcement records.",
+      "Monthly reviews, every FCA action on our record and links to the official notices.",
     links: [
       {
-        label: "FCA fines 2026 cluster",
-        description: "Follow the monthly FCA enforcement pathway.",
+        label: "All FCA fines in 2026",
+        description: "See this year's fines and reviews together.",
         to: "/topics/fca-fines-2026",
       },
       {
-        label: "FCA regulator hub",
-        description: "Open the live FCA data workspace.",
+        label: "FCA profile",
+        description: "See the FCA's record, trends and largest fines.",
         to: "/regulators/fca",
       },
       {
@@ -174,11 +180,11 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
   {
     title: "AML and financial crime controls",
     description:
-      "Connect payments, sanctions, and money-laundering analysis into practical control review material.",
+      "Money laundering, sanctions and payments cases, and the controls that failed.",
     links: [
       {
-        label: "AML enforcement cluster",
-        description: "Start with the complete AML pathway.",
+        label: "AML enforcement",
+        description: "See AML cases and articles together.",
         to: "/topics/aml-enforcement",
       },
       {
@@ -188,7 +194,7 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
       },
       {
         label: "FCA AML fines",
-        description: "Review the FCA-specific AML enforcement record.",
+        description: "See the FCA's fines for weak AML controls.",
         to: "/blog/fca-aml-fines-anti-money-laundering",
       },
     ],
@@ -196,26 +202,26 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
   {
     title: "Consumer Duty and accountability",
     description:
-      "Use individual-accountability and Consumer Duty insight to spot governance and conduct-risk signals.",
+      "How regulators act on poor customer outcomes, and when they fine individuals.",
     links: [
       {
-        label: "Consumer Duty cluster",
-        description: "Open the customer-outcomes pathway.",
+        label: "Consumer Duty cases",
+        description: "See cases about customer outcomes.",
         to: "/topics/consumer-duty-enforcement",
       },
       {
         label: "Consumer Duty three years in",
-        description: "Track how the regime is becoming enforceable.",
+        description: "What has and has not been enforced so far.",
         to: "/blog/consumer-duty-three-years-enforcement",
       },
       {
         label: "Wealth managers and Consumer Duty",
-        description: "See where advice and suitability risk is emerging.",
+        description: "Where advice and suitability problems show up.",
         to: "/blog/wealth-managers-consumer-duty-enforcement",
       },
       {
         label: "Individual accountability",
-        description: "Review personal fines, bans, and SM&CR themes.",
+        description: "Personal fines, bans and the Senior Managers Regime.",
         to: "/blog/fca-fines-individuals-personal-accountability",
       },
     ],
@@ -223,11 +229,11 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
   {
     title: "Market abuse and disclosure",
     description:
-      "Connect insider dealing, disclosure, surveillance, and market integrity analysis across regulators.",
+      "Insider dealing, late disclosure and weak surveillance, across regulators.",
     links: [
       {
-        label: "Market abuse cluster",
-        description: "Open the market integrity pathway.",
+        label: "Market abuse cases",
+        description: "See market abuse cases and articles together.",
         to: "/topics/market-abuse-enforcement",
       },
       {
@@ -243,18 +249,18 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
     ],
   },
   {
-    title: "Board and advisory workflows",
+    title: "For boards",
     description:
-      "Turn enforcement themes into board packs, governance reviews, and advisory support for regulated firms.",
+      "Turn what regulators did into questions and papers for your board.",
     links: [
       {
-        label: "Governance topic cluster",
-        description: "Open the board reporting pathway.",
+        label: "Governance cases",
+        description: "See governance cases and board guides.",
         to: "/topics/board-reporting-governance",
       },
       {
         label: "Create board pack",
-        description: "Generate a board-ready enforcement pack.",
+        description: "Build a board pack from the enforcement record.",
         to: "/board-pack",
       },
       {
@@ -264,7 +270,7 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
       },
       {
         label: "MEMA compliance support",
-        description: "Get implementation support for regulated firms.",
+        description: "Speak to a compliance consultant.",
         href: "https://memaconsultants.com",
       },
     ],

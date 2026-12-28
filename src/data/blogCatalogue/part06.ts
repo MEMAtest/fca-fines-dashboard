@@ -279,14 +279,12 @@ This case underscores that **no firm—crypto or traditional—can afford weak A
     slug: "fca-fines-july-2025",
     title: "FCA Final Notices: July 2025 Enforcement Actions Analysed",
     seoTitle: "FCA Final Notices: July 2025 Enforcement Actions Analysed | RegActions",
-    excerpt: "This report reviews nine FCA final notices from July 2025, covering governance, AML, reporting, and controls. Only source-verified monetary amounts are included, ensuring an evidence-led analysis of enforcement outcomes.",
+    excerpt: "This report reviews nine FCA final notices from July 2025, covering governance, AML, reporting, and controls. The nine penalties total £67,021,982, led by Barclays Bank plc and Monzo Bank Limited.",
     content: `## July 2025 Overview
 
 RegActions identified nine FCA final notices dated in July 2025 within the source set for this report. The notices concern five firms and four individuals, addressing individual integrity, regulatory cooperation, transaction reporting, money-laundering risk management, client money account controls, retail bank conduct, and listing rules.
 
-Only one monetary amount in the dataset meets the RegActions verification rule for use in this article. The FCA imposed a £10,000 financial penalty on Markos Theodosi Markou. The other eight notices describe financial penalties or related enforcement outcomes, but their amounts are not treated as verified here. Those values are therefore excluded from the monthly monetary total.
-
-This distinction is important. It does not mean the other actions were non-monetary. It means this report does not repeat a figure unless the evidence record supports it as a verified penalty amount. The underlying FCA notice remains the authoritative source for each case.
+The penalties in the nine notices total £67,021,982. Barclays Bank plc accounts for £39,314,700 and Monzo Bank Limited for £21,091,300. The underlying FCA notice remains the authoritative source for each case.
 
 The month is notable for the range of duties represented in a compact set of actions. Three individual cases concern integrity, openness with the regulator, or responsibility for listing rule compliance. Firm cases address transaction reporting, financial crime controls, client money account processes, and broader governance obligations.
 
@@ -294,17 +292,17 @@ The month is notable for the range of duties represented in a compact set of act
 
 ### Sigma Broking Limited, 29 July 2025
 
-The FCA final notice refers to breaches of Principle 3 and the Markets in Financial Instruments Regulation in connection with transaction reporting. The source classifies the case in the trading firm sector and records that a financial penalty was imposed. Its amount is not verified for this report.
+The FCA final notice refers to breaches of Principle 3 and the Markets in Financial Instruments Regulation in connection with transaction reporting. The source classifies the case in the trading firm sector and records that a financial penalty of £1,087,300 was imposed.
 
 ### Jean-Noel Alba, 25 July 2025
 
-The final notice records breaches of APER 1 and APER 4, together with Individual Conduct Rules 1 and 3. The source describes failures relating to integrity and dealing openly with the FCA. It records a prohibition and a fine, but the monetary amount is not verified for use in this report.
+The final notice records breaches of APER 1 and APER 4, together with Individual Conduct Rules 1 and 3. The source describes failures relating to integrity and dealing openly with the FCA. It records a prohibition and a fine of £1,049,500.
 
-The case provides direct evidence of personal accountability across both the earlier approved person framework and the conduct rules. The relevant monthly signal is the combination of conduct findings, a prohibition, and a financial sanction, not an unverified figure.
+The case provides direct evidence of personal accountability across both the earlier approved person framework and the conduct rules. The relevant monthly signal is the combination of conduct findings, a prohibition, and a financial sanction.
 
 ### James Edward Staley, 23 July 2025
 
-The FCA issued its final notice after the Upper Tribunal decision dated 26 June 2025. The notice concerns Individual Conduct Rules 1 and 3 and Senior Manager Conduct Rule 4. The source records a financial penalty and a prohibition from holding senior management functions. The amount is not verified here.
+The FCA issued its final notice after the Upper Tribunal decision dated 26 June 2025. The notice concerns Individual Conduct Rules 1 and 3 and Senior Manager Conduct Rule 4. The source records a financial penalty of £1,107,307 and a prohibition from holding senior management functions.
 
 This action adds a senior management case to the month’s accountability record. The evidence supports the stated rule breaches and outcomes. It does not support broader claims in this article about enforcement strategy, future tribunal cases, or likely sanctions for other managers.
 
@@ -312,11 +310,11 @@ This action adds a senior management case to the month’s accountability record
 
 The final notice concerns a breach of Principle 2, the requirement to conduct business with due skill, care, and diligence. The FCA record states the breach occurred between 9 January 2015 and 23 April 2021. It relates to failures to identify, assess, monitor, and manage money-laundering risks associated with banking services for one corporate customer.
 
-This is the month’s directly evidenced financial crime control case. It connects the Principle 2 finding to customer-specific money-laundering risk management. Any financial penalty amount is excluded because the article’s source record does not verify it for monetary reporting.
+This is the month’s directly evidenced financial crime control case. It connects the Principle 2 finding to customer-specific money-laundering risk management. The penalty was £39,314,700.
 
 ### Barclays Bank UK plc, 14 July 2025
 
-The FCA record states Barclays Bank UK plc breached Principle 3 and SYSC 6.1.1R. It attributes the breach to inadequate organisation, control, and risk management systems for opening client money accounts. The amount associated with the action is not verified in this report.
+The FCA record states Barclays Bank UK plc breached Principle 3 and SYSC 6.1.1R. It attributes the breach to inadequate organisation, control, and risk management systems for opening client money accounts. The penalty was £3,093,600.
 
 Although this notice and the Barclays Bank plc notice share a publication date, they address different control questions. One concerns money-laundering risk management for a corporate customer. The other concerns systems and controls for client money account opening. They are presented separately to preserve that distinction.
 
@@ -324,21 +322,19 @@ Although this notice and the Barclays Bank plc notice share a publication date, 
 
 The FCA issued a final notice after the Supreme Court rejected Mr Markou’s application to appeal the Court of Appeal judgment dated 17 December 2024. The notice records a breach of Statement of Principle 1, concerning integrity, in the mortgages sector. It imposes a £10,000 financial penalty and a prohibition.
 
-This is the only case in the July source set with a monetary amount verified under the RegActions evidence rule. It therefore accounts for the full £10,000 verified monthly total reported here. No figure from another July record has been added to that total.
-
 ### Monzo Bank Limited, 8 July 2025
 
-The final notice refers to breaches of Principle 3 and section 55L of the Financial Services and Markets Act. The source describes conduct in the retail banks sector and records that a financial penalty was imposed. The amount is not verified for this report.
+The final notice refers to breaches of Principle 3 and section 55L of the Financial Services and Markets Act. The source describes conduct in the retail banks sector and records that a financial penalty of £21,091,300 was imposed.
 
 ### Craig Donaldson, 2 July 2025
 
-The FCA final notice states Craig Donaldson was knowingly concerned in a contravention of Listing Rule 1.3.3R. The source records a financial penalty. Its amount is not verified under the evidence rule applied to this report.
+The FCA final notice states Craig Donaldson was knowingly concerned in a contravention of Listing Rule 1.3.3R. The source records a financial penalty of £167,325.
 
 The case is reported as an individual listing rule action. No further characterisation of motive, loss, or market effect is made because those points are not established by the supplied record.
 
 ### David Arden, 2 July 2025
 
-The FCA final notice states David Arden was knowingly concerned in a contravention of Listing Rule 1.3.3R. It records that a financial penalty was imposed, but the amount is not verified for this report.
+The FCA final notice states David Arden was knowingly concerned in a contravention of Listing Rule 1.3.3R. It records that a financial penalty of £100,950 was imposed.
 
 Mr Arden’s case and Mr Donaldson’s case are separate records. They share the same date and rule reference, so the report keeps both in view while avoiding an unsupported assumption that every factual finding or sanction detail was identical.
 
@@ -348,7 +344,7 @@ The nine notices form four clear evidence groups. Individual accountability appe
 
 Firm-level systems and controls appear in three distinct forms. Sigma Broking Limited concerns transaction reporting. Barclays Bank plc concerns the management of money-laundering risks for a corporate banking customer. Barclays Bank UK plc concerns controls for opening client money accounts. Monzo Bank Limited adds a Principle 3 and section 55L action in the retail bank sector.
 
-The monetary evidence is much narrower than the action count. Nine notices are in scope, but only one amount is verified for use in the monthly total. RegActions therefore reports £10,000 as the verified total and labels the remaining amounts as not verified. This avoids presenting a partial or uncertain sum as a complete measure of FCA penalties.
+By value, the month is concentrated. Barclays Bank plc and Monzo Bank Limited together account for £60,406,000 of the £67,021,982 total.
 
 The source set supports description, classification, and comparison of the recorded duties. It does not establish a trend from one month, the FCA’s reason for publication timing, or the likely direction of later enforcement. Those questions require a longer period and additional official evidence.
 
@@ -367,7 +363,7 @@ These are evidence-led questions, not findings about another firm’s controls. 
 ## Key Takeaways
 
 * Nine FCA final notices dated in July 2025 are included in the reviewed source set.
-* Markos Theodosi Markou’s £10,000 penalty is the only monetary amount verified for this report.
+* The nine penalties total £67,021,982, with Barclays Bank plc (£39,314,700) and Monzo Bank Limited (£21,091,300) the largest.
 * The Jean-Noel Alba and James Edward Staley notices combine individual conduct findings with prohibition outcomes.
 * The two Barclays notices address different controls: money-laundering risk management and client money account opening.
 * Sigma Broking Limited’s notice concerns Principle 3 and MiFIR transaction reporting obligations.
@@ -376,8 +372,6 @@ These are evidence-led questions, not findings about another firm’s controls. 
 ## About the Data
 
 This report uses nine RegActions records linked to official FCA final notices dated from 2 July to 29 July 2025. It covers every action in that monthly source cohort. The chart groups those records by the breach themes stored in the evidence dataset.
-
-RegActions includes a monetary figure only when the source record satisfies its verified penalty rule. A notice may describe a fine while its amount remains excluded from this article’s total. That is an evidence status decision, not a statement that the underlying action was non-monetary.
 
 Readers should use the linked FCA notice as the authoritative case source. RegActions provides the structured monthly view, the evidence status, and the cross-case comparison.`,
     category: "FCA Fines 2025",
@@ -483,7 +477,7 @@ This analysis uses 16 topic-filtered actions linked to official regulatory sourc
     excerpt: "This analysis covers 12 global enforcement actions from 27 July to 10 August 2026, including a USD 20 million AML fine for UBS, a German financial reporting penalty, and diverse sanctions from SEBI, BaFin, and CIRO.",
     content: `## Overview
 
-Between 27 July and 10 August 2026, six regulators across the United States, Germany, and India announced twelve public enforcement actions. These actions primarily targeted Anti-Money Laundering (AML) deficiencies, financial reporting failures, and individual conduct breaches, underscoring a sustained global regulatory focus on these core areas.
+Between 27 July and 10 August 2026, six regulators announced twelve public enforcement actions. These actions primarily targeted Anti-Money Laundering (AML) deficiencies, financial reporting failures, and individual conduct breaches, underscoring a sustained global regulatory focus on these core areas.
 
 In the United States, FINRA imposed a USD 20 million fine on UBS Financial Services Inc. for AML programme failures related to monitoring foreign currency wire transactions from 2019 to 2023. In Germany, BaFin levied a EUR 20,000 penalty on Aktuelles & Presse - Leo International Precision Health AG for financial reporting violations under the Securities Trading Act (WpHG). BaFin also issued a non-monetary order requiring Norddeutsche Landesbank Girozentrale (Nord/LB) to implement adequate measures to remedy significant AML and terrorism financing control deficiencies concerning customer data updates.
 
@@ -499,7 +493,7 @@ In Germany, BaFin issued a EUR 20,000 penalty against Aktuelles & Presse - Leo I
 
 SEBI issued multiple final orders, all of which involved non-monetary actions. The regulator issued an order against Unregistered Investment Adviser, Mr. Mohit Gupta (Proprietor of Safe Trading)​. It also issued final orders concerning Religare Enterprises Limited, trading activities of certain entities in the scrip of SecureKloud Technologies Ltd., and the unauthorised pledge of immovable property of Zee Entertainment Enterprises Ltd. No monetary penalties were verified for these SEBI actions.
 
-FINRA also suspended Thomas Warren Jaobs in all capacities for two months for violating rules concerning outside business activities. While a fine was referenced, the specific monetary amount was not verified in the provided source.
+FINRA also suspended Thomas Warren Jacobs in all capacities for two months for violating rules concerning outside business activities. He was also fined USD 2,500.
 
 These actions demonstrate a continued focus on core regulatory obligations across jurisdictions, including AML controls, financial reporting transparency, and registration requirements.
 
@@ -527,9 +521,7 @@ The recent actions demonstrate regulators' continued use of a dual-tool approach
 
 * FINRA fined UBS Financial Services Inc. USD 20,000,000 for failing to implement adequate AML policies and procedures from January 2019 through June 2023.
 * BaFin issued a EUR 20,000 fine to Aktuelles & Presse - Leo International Precision Health AG for breaches of the German Securities Trading Act, specifically failing to disclose its annual report's availability.
-* FINRA suspended Thomas Warren Jaobs for two months and fined him USD 2,500 for engaging in an outside business activity without notifying State Farm from August 2021 to May 2025.
-* CIRO sanctioned Tiffany Lee Felker.
-* CIRO sanctioned Tanziba Tahsin.
+* FINRA suspended Thomas Warren Jacobs for two months and fined him USD 2,500 for engaging in an outside business activity without notifying State Farm from August 2021 to May 2025.
 * SEBI issued a final order concerning Unregistered Investment Adviser, Mr. Mohit Gupta (Proprietor of Safe Trading)​.
 
 ## About the Data
@@ -606,11 +598,11 @@ Third, procedural enforcement for failures to comply with investigations attract
 
 The week's enforcement actions highlight a dual regulatory focus. CIRO sanctioned Scotia Securities Inc. and RBC Dominion Securities Inc. These actions underscore the scrutiny of internal compliance and supervisory frameworks. Such findings indicate firms must maintain robust oversight systems, particularly for sales and advisory functions, to meet regulatory standards.
 
-Concurrently, the SEC pursued fraud in high-risk investment segments. Charges were brought against a Boiler Room Operator and Three Entities. The SEC also charged the Toms River Trio in Connection with an alleged fraud. Additionally, Private Fund Adviser Adit Ventures Management, its CEO, and Affiliated General Partners faced charges. These cases involved alleged misconduct in alternative and pre-IPO investment offerings. This pattern suggests regulators demand enhanced due diligence from firms marketing such products, especially when targeting specific retail investor groups or communities.
+Concurrently, the SEC pursued fraud in high-risk investment segments. Charges were brought against Andrew Spaventa and three entities he controlled. The SEC also charged three Toms River, New Jersey residents over an alleged affinity fraud. Additionally, Private Fund Adviser Adit Ventures Management, its CEO, and Affiliated General Partners faced charges. These cases involved alleged misconduct in alternative and pre-IPO investment offerings. This pattern suggests regulators demand enhanced due diligence from firms marketing such products, especially when targeting specific retail investor groups or communities.
 
 Furthermore, the SFC's criminal prosecution of Mr Oliver Chow Pak Wah demonstrates regulatory resolve. The prosecution is for non-compliance with SFC notices in market manipulation investigations. This shows regulators will use coercive measures to uphold their information-gathering authority. A comprehensive compliance programme must address conduct risks at both individual and entity levels. It must also ensure procedural integrity in daily operations and regulatory investigations.
 
-These cases collectively highlight the importance of robust internal controls. Firms must ensure adherence to regulatory standards across all operations. The CIRO actions against Scotia Securities Inc. and RBC Dominion Securities Inc. reinforce this, showing a focus on the adequacy of supervisory systems. The SEC's charges against the Boiler Room Operator and Three Entities, the Toms River Trio, and Private Fund Adviser Adit Ventures Management, its CEO, and Affiliated General Partners, further illustrate this. These cases involved alleged fraud in investment offerings. They underscore the need for rigorous due diligence. The SFC's prosecution of Mr Oliver Chow Pak Wah also demonstrates the consequences of failing to comply with regulatory notices. This highlights the importance of cooperation during investigations. Firms should review their compliance frameworks to ensure they meet evolving regulatory expectations.
+These cases collectively highlight the importance of robust internal controls. Firms must ensure adherence to regulatory standards across all operations. The CIRO actions against Scotia Securities Inc. and RBC Dominion Securities Inc. reinforce this, showing a focus on the adequacy of supervisory systems. The SEC's charges against Andrew Spaventa and three entities, the three Toms River residents, and Private Fund Adviser Adit Ventures Management, its CEO, and Affiliated General Partners, further illustrate this. These cases involved alleged fraud in investment offerings. They underscore the need for rigorous due diligence. The SFC's prosecution of Mr Oliver Chow Pak Wah also demonstrates the consequences of failing to comply with regulatory notices. This highlights the importance of cooperation during investigations. Firms should review their compliance frameworks to ensure they meet evolving regulatory expectations.
 
 ## Key Takeaways
 
@@ -663,11 +655,11 @@ Regulatory actions highlight a focus on corporate disclosure under the Market Ab
 
 BaFin sanctioned flatexDEGIRO SE with a fine of EUR 1,000,000 for not immediately disclosing inside information. Schaeffler AG received a fine of EUR 180,000 from BaFin for a MAR breach. DEUTZ Aktiengesellschaft was fined EUR 148,000 by BaFin for failing to disclose inside information. TeamViewer SE was also sanctioned by BaFin for a MAR breach.
 
-The FMAAT imposed a fine of EUR 375,000 on CA Immobilien Anlagen Aktiengesellschaft. This sanction was for a breach of ad-hoc reporting obligations under Article 17 of MAR. The company failed to disclose inside information directly concerning it as soon as possible.
+The FMAAT imposed a fine of EUR 375,000 on CA Immobilien Anlagen Aktiengesellschaft. This sanction was for a breach of ad-hoc reporting obligations under Article 17 of MAR. The company failed to disclose inside information directly concerning it as soon as possible. The Austrian penal order is not final.
 
 BaFin also took action against ECHOS Holding AG, imposing a fine of EUR 10,000. This fine was for failing to publish procedural information under the German Securities Trading Act. These actions against issuers underscore a regulatory priority: ensuring timely and complete market disclosure. The penalties vary, with the largest verified fine exceeding EUR 1 million.
 
-These cases demonstrate a consistent regulatory stance across different firms. The penalties reflect the severity of the disclosure failures. For instance, flatexDEGIRO SE's fine was significantly higher than others. This suggests the nature of the undisclosed information or the impact of the delay was more substantial. The FMAAT's action against CA Immobilien Anlagen Aktiengesellschaft also highlights the importance of prompt disclosure. The breach involved failing to disclose inside information directly concerning the company. This indicates a focus on information that could directly influence investment decisions.
+These cases demonstrate a consistent regulatory stance across different firms. The penalties reflect the severity of the disclosure failures. Among the inside information cases described here, the fine on flatexDEGIRO SE was higher than those on Schaeffler AG and DEUTZ. Talanx AG's EUR 1,095,000 fine, over a publication notice, was higher still. The FMAAT's action against CA Immobilien Anlagen Aktiengesellschaft also highlights the importance of prompt disclosure. The breach involved failing to disclose inside information directly concerning the company. This indicates a focus on information that could directly influence investment decisions.
 
 BaFin's enforcement against Schaeffler AG and DEUTZ Aktiengesellschaft further illustrates this trend. Both firms were fined for MAR breaches related to insider information. The specific amounts, EUR 180,000 and EUR 148,000 respectively, show a calibrated response. The action against ECHOS Holding AG, though for a smaller amount, reinforces the broad scope of disclosure requirements. It covered procedural information under the German Securities Trading Act. This indicates that regulatory scrutiny extends beyond just financial results or major corporate events. It includes any information deemed relevant for market transparency.
 
@@ -689,6 +681,8 @@ For trading firms and broker-dealers, the focus shifts to governance and surveil
 * BaFin imposed a penalty on TeamViewer SE on 20 July 2026 for failing to promptly disclose that it had been the victim of a cyberattack, which constituted insider information.
 
 ## About the Data
+
+Not every record is a sanction. One AMF decision, dated 12 March 2025, cleared Denys Sournac, Stéphane Reynouard, Patrick Orliange and SR Capital in an insider dealing matter. Some Austrian FMA penal orders in the set, including the one on CA Immobilien, were not final.
 
 This analysis uses 30 topic-filtered actions linked to official regulatory sources across 9 regulators: AMF, FCA, BaFin, DFSA, FMAAT, FMANZ, SEC, FINRA, SFC. The records cover 2024-11-26 to 2026-08-13. 13 records contain a monetary penalty verified against the evidence contract. Monetary values retain their source currency; GBP-normalised values are reserved for explicitly labelled aggregate charts. Other records may describe cancellations, prohibitions, investigations, orders or sanctions whose monetary value is not verified. The selection supports this article's analysis but is not a complete catalogue of every action in the period.`,
     category: "Enforcement Analysis",
@@ -737,7 +731,7 @@ The enforcement data for this period reveals a distinct focus on technical repor
 
 In contrast, the FCA's recorded actions targeted individuals within the wealth management and private banking sector for breaches of conduct rules and integrity standards. The regulator issued Final Notices against Denisz Andras Nagy for failing to act with integrity and to be open and co-operative, and against Sanjay Maraj for similar breaches with an additional Anti-Money Laundering component. In both cases, the FCA imposed a combination of a financial penalty and a prohibition order. This demonstrates a dual-track enforcement strategy where technical, firm-level reporting breaches are pursued alongside individual accountability for core conduct and financial crime failings.
 
-The collective data indicates that while BaFin addressed systemic information gaps in cross-border services, the FCA focused on personal responsibility for governance and control weaknesses. The absence of verified monetary figures for most actions suggests that the regulatory impact often extends beyond fines to include prohibitions and public censure, particularly for individuals.
+The collective data indicates that while BaFin addressed systemic information gaps in cross-border services, the FCA focused on personal responsibility for governance and control weaknesses. Regulatory impact also extends beyond fines to prohibitions, particularly for individuals.
 
 ## Regulatory Implications
 
@@ -746,9 +740,9 @@ The enforcement actions from BaFin, the FMAAT, and the FCA underscore a dual reg
 ## Key Takeaways
 
 * BaFin fined pferdewetten.de AG €250,000 on 28 August 2026 for not publishing its half-yearly financial report for 2025 on time.
-* BaFin issued penalties to bunq B. V. on 26 August 2026 for incorrect and omitted reports to the BaFin account comparison.
-* BaFin also issued penalties to BforBank SA on 26 August 2026 for omitted reports to the BaFin account comparison.
-* Wise Europe SA received penalties from BaFin on 26 August 2026 for omitted reports to the BaFin account comparison.
+* BaFin issued penalties totalling EUR 28,000 to bunq B. V. on 26 August 2026 for incorrect and omitted reports to the BaFin account comparison.
+* BaFin also issued penalties totalling EUR 27,500 to BforBank SA on 26 August 2026 for omitted reports to the BaFin account comparison.
+* Wise Europe SA received penalties totalling EUR 16,000 from BaFin on 26 August 2026 for omitted reports to the BaFin account comparison.
 * The FCA prohibited Denisz Andras Nagy on 25 August 2026 for failing to act with integrity and failing to be open and co-operative.
 * The FCA also prohibited Sanjay Maraj on 25 August 2026 for failing to act with integrity and failing to be open and co-operative.
 

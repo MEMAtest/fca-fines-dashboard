@@ -14,7 +14,7 @@ export const blogCataloguePart07: BlogArticleMeta[] = [
 
 Recent enforcement actions underscore the persistent and widespread nature of consumer protection failings across multiple jurisdictions and firm types. Regulators are targeting breaches ranging from misleading representations to suitability and execution failures.
 
-In New Zealand, the Financial Markets Authority (FMA) has taken action against several financial institutions. Kiwibank was warned for failing to apply age-based fee waivers, resulting in over NZD 812,500 in overcharges to more than 8,600 customers. Tower Limited was ordered to pay a court penalty for misleading multi-policy discount claims that led to customer overcharges. ANZ Bank New Zealand Limited admitted to breaches of fair dealing laws, agreeing to pay a sum to the Crown in lieu of a penalty for wrongly applying fees and interest.
+In New Zealand, the Financial Markets Authority (FMA) has taken action against several financial institutions. Kiwibank was warned for failing to apply age-based fee waivers, resulting in over NZD 912,000 in overcharges to more than 8,600 customers. Tower Limited was ordered to pay a court penalty for misleading multi-policy discount claims that led to customer overcharges. ANZ Bank New Zealand Limited admitted to breaches of fair dealing laws, agreeing to pay a sum to the Crown in lieu of a penalty for wrongly applying fees and interest.
 
 In the UK, the Financial Conduct Authority (FCA) cancelled the permissions of Able Data Services Ltd under consumer credit powers. In the US, FINRA sanctioned tastytrade, Inc. for failing to conduct reasonable best execution reviews, and sanctioned Robert Settimio Cupello for recommending unsuitable variable annuity exchanges to senior customers.
 
@@ -24,7 +24,7 @@ These cases illustrate a common enforcement focus on direct consumer harm, wheth
 
 The Austrian Financial Market Authority (FMA) imposed a fine of EUR 45,000 on Kurant GmbH for breaches of due diligence obligations under anti-money laundering and terrorist financing laws. The FMA concluded these proceedings in an accelerated manner. In a separate action, the FMA fined NOTARTREUHANDBANK AG EUR 127,500 for breaches of due diligence obligations for the prevention of money laundering and terrorist financing, noting that NOTARTREUHANDBANK AG did not have appropriate strategies, controls, and procedures in place.
 
-In New Zealand, the Financial Markets Authority (FMA) has pursued several consumer protection cases. Kiwibank received a warning for failing to apply age-based fee waivers to certain joint account customers. This resulted in overcharges of NZD 812,500 to more than 8,600 customers over 13 years. The FMA attributed this to system limitations and internal control gaps.
+In New Zealand, the Financial Markets Authority (FMA) has pursued several consumer protection cases. Kiwibank received a warning for failing to apply age-based fee waivers to certain joint account customers. This resulted in overcharges of over NZD 912,000 to more than 8,600 customers over 13 years. Separately, the High Court had ordered Kiwibank to pay a NZD 812,500 civil penalty for false or misleading representations to some customers. The FMA attributed this to system limitations and internal control gaps.
 
 Other FMA actions involved non-monetary outcomes. Tower Limited was ordered to pay a court penalty for misleading representations that led to customer overcharges. ANZ Bank New Zealand Limited admitted to breaching fair dealing laws. It agreed to pay an amount to the Crown in lieu of a pecuniary penalty under an Enforceable Undertaking. The breaches included wrongly applying fees and interest for unarranged overdrafts. ANZ Bank New Zealand Limited also failed to provide required disclosure information to some customers.
 
@@ -38,7 +38,7 @@ The table below summarises the verified monetary penalties.
 
 ## Analysis
 
-The enforcement data reveals distinct patterns in regulatory focus and common operational failures. The Financial Markets Authority (FMA) in New Zealand demonstrates a consistent approach to consumer harm, prioritising restitution and civil penalties for systemic control failures. Kiwibank was warned and faced a civil penalty of NZD 812,500 for overcharging more than 8,600 customers due to system limitations preventing correct fee waivers. Similarly, Tower Limited was ordered to pay a penalty for misleading discount representations that resulted in customer overcharges, and ANZ Bank New Zealand Limited admitted to breaches of fair dealing laws, agreeing to pay an amount to the Crown. These cases highlight a regulatory emphasis on remediating widespread consumer detriment stemming from inadequate systems and misleading information, with outcomes often combining financial penalties and enforceable undertakings to correct conduct and compensate affected customers. In contrast, FINRA's actions against US firms and individuals focus on specific suitability and procedural breaches, often without a verified monetary penalty. tastytrade, Inc. failed to conduct reasonable best execution reviews by routing all equity orders exclusively to market makers paying for order flow. Robert Settimio Cupello recommended unsuitable variable annuity exchanges to senior customers without a proper comparative analysis, and Chad M. Rogers impersonated customers to facilitate account transfers. These cases underscore failures in supervisory controls, suitability assessments, and ethical standards, with regulatory outcomes centred on disciplinary measures rather than quantified consumer redress. The comparison illustrates how FMA NZ actions frequently address quantifiable financial harm to a broad customer base, while FINRA's AWCs often target individual or firm-level misconduct that undermines market integrity and investor protection, even where a specific monetary loss is not verified.
+The enforcement data reveals distinct patterns in regulatory focus and common operational failures. The Financial Markets Authority (FMA) in New Zealand demonstrates a consistent approach to consumer harm, prioritising restitution and civil penalties for systemic control failures. Kiwibank was warned over overcharging more than 8,600 customers due to system limitations preventing correct fee waivers, and had earlier been ordered to pay a NZD 812,500 civil penalty for misleading representations. Similarly, Tower Limited was ordered to pay a penalty for misleading discount representations that resulted in customer overcharges, and ANZ Bank New Zealand Limited admitted to breaches of fair dealing laws, agreeing to pay an amount to the Crown. These cases highlight a regulatory emphasis on remediating widespread consumer detriment stemming from inadequate systems and misleading information, with outcomes often combining financial penalties and enforceable undertakings to correct conduct and compensate affected customers. In contrast, FINRA's actions against US firms and individuals focus on specific suitability and procedural breaches, often without a verified monetary penalty. tastytrade, Inc. failed to conduct reasonable best execution reviews by routing all equity orders exclusively to market makers paying for order flow. Robert Settimio Cupello recommended unsuitable variable annuity exchanges to senior customers without a proper comparative analysis, and Chad M. Rogers impersonated customers to facilitate account transfers. These cases underscore failures in supervisory controls, suitability assessments, and ethical standards, with regulatory outcomes centred on disciplinary measures rather than quantified consumer redress. The comparison illustrates how FMA NZ actions frequently address quantifiable financial harm to a broad customer base, while FINRA's AWCs often target individual or firm-level misconduct that undermines market integrity and investor protection, even where a specific monetary loss is not verified.
 
 ## Regulatory Implications
 
@@ -56,7 +56,7 @@ Collectively, these actions signal that regulators expect firms to proactively i
 
 * Firms must implement appropriate strategies, controls, and procedures to meet due diligence obligations for preventing money laundering and terrorist financing.
 * The FMA AT sanctioned NOTARTREUHANDBANK AG for breaches of due diligence obligations with a fine of EUR 127,500.
-* Kiwibank failed to apply age-based fee waivers, resulting in NZD 812,500 in overcharges to over 8,600 customers.
+* Kiwibank failed to apply age-based fee waivers, resulting in over NZD 912,000 in overcharges to over 8,600 customers.
 * tastytrade, Inc. failed to conduct reasonable, regular, and rigorous reviews to ensure best execution for customer orders.
 * Robert Settimio Cupello recommended six variable annuity exchanges to senior customers without a reasonable basis for suitability.
 * Tower Limited was ordered to pay a penalty for misleading representations that resulted in customer overcharges.
@@ -84,7 +84,7 @@ This analysis uses 11 topic-filtered actions linked to official regulatory sourc
     excerpt: "An analysis of 19 global enforcement actions from September 2026 reveals a focus on organisational failures, disclosure breaches, and supervisory defiance.",
     content: `## Overview
 
-September 2026 saw a high volume of supervisory and organisational actions, with European authorities issuing monetary penalties. BaFin fined H2 Core AG EUR 50,000 for financial reporting failures and a.i.s. AG EUR 15,000 for securities disclosure violations. De Nederlandsche Bank (DNB) fined GMG Europe B.V. EUR 59,770 for capital shortfalls.
+September 2026 saw a high volume of supervisory and organisational actions, with European authorities issuing monetary penalties. Germany's Federal Office of Justice fined H2 Core AG EUR 50,000 and BaFin fined a.i.s. AG EUR 15,000 for securities disclosure violations. De Nederlandsche Bank (DNB) fined GMG Europe B.V. EUR 59,770.
 
 Several significant non-monetary actions were also recorded. BaFin ordered Cadence Growth Capital GmbH to submit specific contracts and documents to fulfil its anti-money laundering due diligence obligations. The UK Financial Conduct Authority (FCA) issued final notices against Professional Liability Network and O B Payments Ltd.
 
@@ -92,9 +92,9 @@ These actions highlight a continued regulatory focus on financial reporting, sec
 
 ## Key Enforcement Actions
 
-In September 2026, European and Hong Kong regulators took enforcement actions, including fines for reporting and capital breaches, alongside non-monetary orders.
+In September 2026, European and Hong Kong regulators took enforcement actions, including fines, alongside non-monetary orders.
 
-BaFin imposed two fines for securities reporting violations: H2 Core AG was fined EUR 50,000 for financial reporting failures, and a.i.s. AG received a fine of EUR 15,000 for failing to disclose public access details for its 2025 annual financial information. De Nederlandsche Bank (DNB) fined GMG Europe B.V. EUR 59,770 for capital shortfalls.
+The Federal Office of Justice fined H2 Core AG EUR 50,000, a penalty it had set on 17 June 2026. BaFin fined a.i.s. AG EUR 15,000 for failing to disclose public access details for its 2025 annual financial information. De Nederlandsche Bank (DNB) fined GMG Europe B.V. EUR 59,770.
 
 BaFin also issued two non-monetary orders. It instructed Cadence Growth Capital GmbH to submit contracts and documents to demonstrate compliance with anti-money laundering due diligence obligations concerning Placement Agents. BaFin ordered Landwirtschaftliche Rentenbank to rectify organisational deficiencies and hold additional capital until these governance issues are resolved.
 
@@ -104,11 +104,11 @@ These actions highlight a continued regulatory focus on financial integrity, mar
 
 | Regulator | Firm/Individual | Amount (EUR) |
 |---|---|---|
-| BaFin | H2 Core AG | 50,000 |
+| Federal Office of Justice (Germany) | H2 Core AG | 50,000 |
 | DNB | GMG Europe B.V. | 59,770 |
 | BaFin | a.i.s. AG | 15,000 |
 
-BaFin's actions against H2 Core AG and a.i.s. AG demonstrate a focus on timely and transparent financial disclosures. The DNB's fine on GMG Europe B.V. highlights the importance of maintaining adequate capital. These monetary penalties serve as a deterrent against non-compliance.
+The actions against H2 Core AG and a.i.s. AG concern financial disclosure. These monetary penalties serve as a deterrent against non-compliance.
 
 Non-monetary actions by BaFin against Cadence Growth Capital GmbH and Landwirtschaftliche Rentenbank address systemic issues. Cadence Growth Capital GmbH's order focused on anti-money laundering due diligence, while Landwirtschaftliche Rentenbank's order addressed organisational deficiencies and capital requirements. These directives aim to improve internal controls and governance.
 
@@ -116,7 +116,7 @@ The SFC's suspension of Cloudbreak Pharma Inc. shares indicates a strong stance 
 
 ## Analysis
 
-September 2026 enforcement data shows regulatory divergence. European actions, led by BaFin and DNB, feature monetary penalties for specific technical and reporting failures. BaFin fined H2 Core AG EUR 50,000 for financial reporting failures and a.i.s. AG EUR 15,000 for a securities disclosure violation related to its 2025 annual financial information. DNB fined GMG Europe B.V. EUR 59,770 for banking supervision breaches. These actions address breaches of defined statutory obligations.
+September 2026 enforcement data shows regulatory divergence. European actions feature monetary penalties. The Federal Office of Justice fined H2 Core AG EUR 50,000 and BaFin fined a.i.s. AG EUR 15,000 for a securities disclosure violation related to its 2025 annual financial information. DNB fined GMG Europe B.V. EUR 59,770. These actions address breaches of defined statutory obligations.
 
 North American actions, as seen with FINRA, focus on individual conduct and procedural integrity. FINRA took action against J.P. Morgan Securities LLC for failing to establish procedures to ensure customers received required margin account disclosures. FINRA also took action against Daniel G. Diaz, who was barred for refusing to provide on-the-record testimony, and Daniel Schmid, who was sanctioned for providing false testimony and withholding documents to conceal an improper customer loan.
 
@@ -181,9 +181,9 @@ This analysis uses 19 topic-filtered actions linked to official regulatory sourc
     excerpt: "Global enforcement actions from 14–23 September 2026 highlight regulatory focus on reporting failures, anti-money laundering (AML) control outsourcing, and investment fraud.",
     content: `## Overview
 
-This week's enforcement actions highlight regulatory focus on reporting and compliance failures. Germany's BaFin imposed two financial penalties. Raiffeisenbank Reute-Gaisbeuren eG received a €12,500 fine for deficient and omitted reports to the BaFin account comparison system and breaches of information obligations. The Bundesamt für Justiz fined Accentro Real Estate AG €50,000 for financial reporting failures.
+This week's enforcement actions highlight regulatory focus on reporting and compliance failures. Raiffeisenbank Reute-Gaisbeuren eG received a €12,500 fine for deficient and omitted reports to the BaFin account comparison system and breaches of information obligations. A record dated 14 September 2026 reports a €50,000 fine on Accentro Real Estate AG for financial reporting failures, which the Bundesamt für Justiz imposed on 31 March 2025.
 
-BaFin also took action against Volksbank Düsseldorf Neuss eG regarding anti-money laundering deficiencies, specifically concerning the outsourcing of its money laundering officer function. The Dutch regulator DNB acted against Erez Corporate Service B.V. for serious non-compliance with trust office supervision rules and for failing to commission a required audit. These actions underscore the ongoing scrutiny of financial institutions across Europe.
+BaFin imposed fines totalling €210,000 on Volksbank Düsseldorf Neuss eG over anti-money laundering deficiencies, in a case concerning the outsourcing of its money laundering officer function. The Dutch regulator DNB acted against Erez Corporate Service B.V. for serious non-compliance with trust office supervision rules and for failing to commission a required audit. These actions underscore the ongoing scrutiny of financial institutions across Europe.
 
 Regulators are increasingly vigilant regarding adherence to reporting standards and anti-money laundering protocols. Firms must ensure robust internal controls and compliance frameworks. The penalties issued reflect the seriousness with which these breaches are viewed, suggesting a continued emphasis on transparency and accountability within the financial sector.
 
@@ -191,9 +191,9 @@ Regulators are increasingly vigilant regarding adherence to reporting standards 
 
 Regulatory bodies have recently taken action against firms and individuals for various breaches, including monetary penalties and non-monetary enforcement measures.
 
-BaFin imposed two distinct monetary penalties. Raiffeisenbank Reute-Gaisbeuren eG received a fine of EUR 12,500 for submitting erroneous and omitted reports to the BaFin account comparison system and for a breach of information obligations. Separately, Accentro Real Estate AG faced an administrative fine of EUR 50,000, levied by the Federal Office of Justice for financial reporting failures.
+BaFin imposed monetary penalties. Raiffeisenbank Reute-Gaisbeuren eG received a fine of EUR 12,500 for submitting erroneous and omitted reports to the BaFin account comparison system and for a breach of information obligations. BaFin also imposed fines totalling EUR 210,000 on Volksbank Düsseldorf Neuss eG. Separately, the Federal Office of Justice imposed an administrative fine of EUR 50,000 on Accentro Real Estate AG for financial reporting failures on 31 March 2025.
 
-Other regulators pursued significant non-monetary actions. The SEC charged CMI Capital LLC and its founder and manager, Michael D. Williams, in relation to an alleged fraudulent investment scheme targeting current and retired law enforcement officers in South Florida. The defendants have agreed to a bifurcated settlement in connection with these charges.
+Other regulators took further action. The SEC charged CMI Capital LLC and its founder and manager, Michael D. Williams, in relation to an alleged fraudulent investment scheme targeting current and retired law enforcement officers in South Florida. The defendants have agreed to a bifurcated settlement in connection with these charges.
 
 In the Netherlands, DNB issued an order subject to penalty against Erez Corporate Service B.V. for serious non-compliance with the Act on the Supervision of Trust Offices 2018. This highlights the continued regulatory focus on anti-money laundering controls within the trust sector. These enforcement actions demonstrate a range of regulatory responses to different types of non-compliance across the financial industry. They underscore the commitment of regulators to maintaining market integrity and protecting investors, and highlight the importance of robust compliance frameworks for all financial entities. Firms must ensure accurate reporting and adherence to all regulatory requirements, and individuals must uphold ethical standards in their investment activities. The diverse nature of these actions reflects the broad scope of regulatory oversight and the varied challenges faced by financial institutions today. Regulators continue to adapt their strategies to address emerging risks effectively.
 
@@ -201,7 +201,7 @@ In the Netherlands, DNB issued an order subject to penalty against Erez Corporat
 
 The German Federal Financial Supervisory Authority (BaFin) imposed an administrative fine of EUR 12,500 on Raiffeisenbank Reute-Gaisbeuren eG for incorrect and omitted reports to the BaFin account comparison system and for a breach of information duties. BaFin also took action against Vivid Money S.A. for omitted reports to the BaFin account comparison system and breaches of information duties. These cases highlight a supervisory focus on accurate regulatory disclosures.
 
-Separately, the Dutch central bank (DNB) issued an enforcement order against Erez Corporate Service B.V. for serious non-compliance with the Dutch Act on the Supervision of Trust Offices 2018. DNB issued a second order against Erez Corporate Service B.V. for failing to commission a required external audit. Both DNB actions against Erez Corporate Service B.V. are non-monetary remedial measures, demonstrating that regulators expect stringent operational standards from compliance functions.
+Separately, the Dutch central bank (DNB) issued an enforcement order against Erez Corporate Service B.V. for serious non-compliance with the Dutch Act on the Supervision of Trust Offices 2018. DNB issued a second order against Erez Corporate Service B.V. for failing to commission a required external audit. The first is an order subject to penalty and the second is recorded as a fine for failing to commission an audit. No amount was verified for either.
 
 Regulators are addressing both the inputs and structural safeguards of compliance. BaFin's actions correct flawed data submissions, while DNB's measures reinforce governance and independent oversight of critical compliance service providers. These actions demonstrate a broad regulatory effort to ensure financial integrity and compliance across different operational aspects. The cases underscore the importance of accurate reporting and robust governance, and highlight the consequences of failing to meet these standards. Regulators are clearly focused on both data quality and oversight structures, ensuring a comprehensive approach to financial supervision.
 
@@ -220,7 +220,7 @@ The actions this week underscore a regulatory focus on core operational and gove
 * BaFin imposed a penalty of €12,500 on Raiffeisenbank Reute-Gaisbeuren eG on 22 September 2026.
 * This penalty was for incorrect and omitted reports to the BaFin account comparison system.
 * The bank also violated information obligations, contributing to the BaFin penalty.
-* The Federal Office of Justice issued an administrative fine of €50,000 against Accentro Real Estate AG on 14 September 2026.
+* The Federal Office of Justice fined Accentro Real Estate AG €50,000 on 31 March 2025, in a record dated 14 September 2026.
 * The DNB issued an order subject to penalty against Erez Corporate Service B.V. on 17 September 2026.
 * This order was for serious non-compliance with the Act on the Supervision of Trust Offices 2018.
 
@@ -242,12 +242,12 @@ This analysis uses 11 topic-filtered actions linked to official regulatory sourc
   {
     id: "ai-sanctions-compliance-enforcement",
     slug: "sanctions-compliance-enforcement",
-    title: "Sanctions Compliance Failures: A Cross-Regulator Enforcement Analysis",
-    seoTitle: "Sanctions Compliance Failures: A Cross-Regulator Enforcement Analysis | RegActions",
-    excerpt: "An analysis of 30 enforcement actions reveals a global focus on sanctions compliance failures, with significant activity from CIRO and ACPR targeting firms and individuals.",
+    title: "Control Failings in AML, Client Protection and Supervision",
+    seoTitle: "Control Failings in AML, Client Protection and Supervision | RegActions",
+    excerpt: "Selected enforcement cases from CIRO, the ACPR, the Central Bank of Ireland, FINRA and the Central Bank of the UAE on anti-money laundering, client protection and supervision, not breaches of sanctions rules.",
     content: `## Overview
 
-The dataset details a concentrated period of sanctions activity from late 2025 to early 2026, involving five distinct enforcement actions across four regulators. The Canadian Investment Regulatory Organisation (CIRO) sanctioned Louis Josh Lieff in January 2026. In November 2025, the Central Bank of Ireland (CBI) issued a settlement notice for Coinbase Europe Limited, with sanctions confirmed by the High Court.
+This analysis looks at enforcement cases from late 2025 to early 2026. They concern anti-money laundering, client protection and supervision failings rather than breaches of financial sanctions rules. The Canadian Investment Regulatory Organisation (CIRO) sanctioned Louis Josh Lieff in January 2026. In November 2025, the Central Bank of Ireland (CBI) issued a settlement notice for Coinbase Europe Limited, with sanctions confirmed by the High Court.
 
 Concurrently, the French Prudential Control and Resolution Authority (ACPR) took action against two firms for anti-money laundering and counter-terrorist financing (AML/CFT) failures. It sanctioned Banque Chaabi du Maroc in November 2025 and MONEYGRAM International SA in March 2026. Separately, the Central Bank of the UAE (CBUAE) imposed administrative and financial sanctions on five unnamed insurance brokers in May 2025.
 
@@ -285,13 +285,13 @@ This bifurcation highlights CIRO's individual disciplinary actions. It also show
 
 Enforcement actions demonstrate a clear regulatory expectation for integrated compliance frameworks that extend beyond traditional financial crime. Regulators are applying sanctions for control deficiencies in areas directly linked to client protection and operational supervision.
 
-In May 2026, the ACPR sanctioned Société Générale, in its capacity as an insurance intermediary, for failures in client protection and pre-contractual information obligations. Similarly, the Central Bank of the UAE imposed administrative and financial sanctions on five insurance brokers in May 2025 for compliance breaches. These actions underscore that client safeguarding is a core component of sanctions compliance for intermediaries.
+In May 2026, the ACPR sanctioned Société Générale, in its capacity as an insurance intermediary, for failures in client protection and pre-contractual information obligations. Similarly, the Central Bank of the UAE imposed administrative and financial sanctions on five insurance brokers in May 2025 for compliance breaches.
 
 Supervisory failures in electronic communications are also a direct source of liability. In April 2026, FINRA sanctioned MCAP LLC for violating Rules 3110 and 2010, citing a systemic failure to establish and maintain a reasonably designed system to supervise such communications from October 2017 to May 2024. The firm's procedures did not identify responsible personnel for reviewing principals' communications.
 
 Furthermore, regulators are holding firms accountable for foundational anti-financial crime controls. In March 2026, the ACPR issued a sanctions decision against MONEYGRAM International SA, a foreign payment institution, concerning the fight against money laundering and terrorist financing. The Central Bank of Ireland also confirmed sanctions against Coinbase Europe Limited via a High Court settlement in November 2025.
 
-These cases collectively indicate that sanctions compliance is not a siloed function. Regulators demand frameworks that holistically address client protection, communication surveillance, and anti-financial crime obligations as interconnected elements of governance.
+These cases collectively indicate that regulators expect frameworks that holistically address client protection, communication surveillance, and anti-financial crime obligations as interconnected elements of governance.
 
 ## Key Takeaways
 
@@ -309,7 +309,7 @@ This analysis uses 30 topic-filtered actions linked to official regulatory sourc
     readTime: "6 min read",
     date: "30 September 2026",
     dateISO: "2026-09-30",
-    keywords: ["sanctions compliance","enforcement actions","CIRO","ACPR","regulatory scrutiny","compliance failures","cross-border"],
+    keywords: ["anti-money laundering enforcement","enforcement actions","CIRO","ACPR","regulatory scrutiny","compliance failures","cross-border"],
     status: "published",
     generatedBy: "ai",
     generatedAt: "2026-09-30T09:16:01.228Z",

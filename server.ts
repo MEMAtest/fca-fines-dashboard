@@ -33,8 +33,6 @@ import {
 } from "./server/services/fcaFineCases.js";
 import searchHandler from "./api/search.js";
 import globeStatsHandler from "./api/globe/stats.js";
-import enforcementBriefingHandler from "./api/agentic/enforcement-briefing.js";
-import agenticWorkbenchHandler from "./api/agentic/workbench.js";
 import unifiedSearchHandler from "./api/unified/search.js";
 import siteUnifiedSearchHandler from "./api/site/unified/search.js";
 import unifiedStatsHandler from "./api/unified/stats.js";
@@ -303,14 +301,6 @@ app.get("/api/search", async (req, res) => {
 
 app.get("/api/globe/stats", async (req, res) => {
   await globeStatsHandler(req as any, res as any);
-});
-
-app.post("/api/agentic/enforcement-briefing", async (req, res) => {
-  await enforcementBriefingHandler(req as any, res as any);
-});
-
-app.post("/api/agentic/workbench", async (req, res) => {
-  await agenticWorkbenchHandler(req as any, res as any);
 });
 
 app.get("/api/unified/search", async (req, res) => {

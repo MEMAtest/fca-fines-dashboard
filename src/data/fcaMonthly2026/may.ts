@@ -27,7 +27,7 @@ export const fcaFinesMay2026: BlogArticleMeta = {
 | Firms fined | 0 |
 | Prohibition orders | 1 (Frank Breuer) |
 | Other Final Notices published | 5 |
-| Year to date, January to May | 9 fines, 16,842,723 pounds |
+| Year to date, January to May | 9 fines, £16,842,723 |
 
 ## Frank Breuer: insurance gaps, unauthorised payments and a lifetime ban
 
@@ -37,9 +37,9 @@ The notice sets out three strands of conduct.
 
 **Advising without insurance cover.** From 1 April 2019 Bluesky had no professional indemnity insurance for defined benefit pension transfer advice. Mr Breuer knew this and carried on arranging transfers, the first of them on 2 May 2019. After telling the FCA on 8 July 2019 that the firm would stop transfers while he arranged cover, he deliberately continued, and gave the FCA information that was not candid or truthful. Pension providers' data shows at least 16 transfers after the cover lapsed.
 
-**Payments that breached a voluntary requirement.** In October 2019 Bluesky asked the FCA to impose a requirement that it must not dispose of or reduce the value of its assets outside the ordinary course of business. Mr Breuer understood it to be in force from that month, although an administrative error meant it took legal effect only on 13 October 2020. Between October 2019 and January 2023 he paid dividends of 457,500 pounds to himself and his wife, made a further 189,250 pounds of other payments to himself and borrowed 273,000 pounds from the firm.
+**Payments that breached a voluntary requirement.** In October 2019 Bluesky asked the FCA to impose a requirement that it must not dispose of or reduce the value of its assets outside the ordinary course of business. Mr Breuer understood it to be in force from that month, although an administrative error meant it took legal effect only on 13 October 2020. Between October 2019 and January 2023 he paid dividends of £457,500 to himself and his wife, made a further £189,250 of other payments to himself and borrowed £273,000 from the firm.
 
-**Routing money through a connected company.** After repaying a 200,000 pound loan, he had the firm pay 203,197.87 pounds to PM Ltd, Bluesky's appointed representative, of which he was also sole director, and then moved 212,265.97 pounds from PM Ltd to his own account. The FCA concluded that he did this deliberately, knowing the payments were not permitted.
+**Routing money through a connected company.** After repaying a 200,000 pound loan, he had the firm pay £203,197.87 to PM Ltd, Bluesky's appointed representative, of which he was also sole director, and then moved £212,265.97 from PM Ltd to his own account. The FCA concluded that he did this deliberately, knowing the payments were not permitted.
 
 The FCA's conclusion is that Mr Breuer made a substantial direct financial gain at the expense of customers. The prohibition order bars Mr Breuer from performing any function in relation to any regulated activity and took effect on the date of the notice, 12 May 2026. PM Ltd, the appointed representative at the centre of the payments, was dissolved on 22 July 2025, and the conduct in the notice dates from 2019 to 2023. Years can pass between conduct and a published outcome, so historic payments and arrangements stay relevant.
 

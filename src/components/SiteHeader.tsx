@@ -18,7 +18,6 @@ const NAV_LINKS = [
   { to: "/fines", label: "Fines" },
   { to: "/search", label: "Enforcement Explorer" },
   { to: "/blog", label: "Research" },
-  { to: "/intelligence", label: "Enforcement Briefing" },
   { to: "/countries", label: "Countries" },
 ];
 
@@ -77,7 +76,6 @@ function getBreadcrumbs(pathname: string) {
     if (seg === "dashboard") label = "Data";
     else if (seg === "board-pack") label = "Board Pack";
     else if (seg === "search") label = "Enforcement Explorer";
-    else if (seg === "intelligence") label = "Enforcement Briefing";
     else if (seg === "fines") label = "Fines";
     else if (seg === "uk-enforcement") label = "UK Enforcement";
     else if (seg === "blog") label = "Research";

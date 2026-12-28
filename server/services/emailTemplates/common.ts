@@ -23,7 +23,7 @@ export const links = {
   fines: () => `${siteUrl()}/fines`,
   contact: () => `${siteUrl()}/contact`,
   countryChanges: () => `${siteUrl()}/countries/changes`,
-  intelligence: () => `${siteUrl()}/intelligence`,
+  research: () => `${siteUrl()}/blog`,
   ops: () => `${siteUrl()}/ops`,
 };
 

@@ -240,7 +240,7 @@ For a live, interactive view of H1 2026 enforcement broken down by month, firm, 
     content: `
 ## FCA Fines for Insurance Companies: Sector Enforcement Analysis
 
-**Insurance companies have collectively received hundreds of millions of pounds in FCA fines since 2013, with mis-selling (particularly PPI), claims handling failures, and AML deficiencies driving the largest penalties.** Enforcement spans general insurers, life companies, Lloyd's managing agents, and insurance intermediaries. The Consumer Duty is expected to intensify enforcement in this sector from 2026. This analysis examines the full scope of FCA enforcement in the insurance sector, drawing on data spanning over a decade.
+**Insurance companies have collectively received hundreds of millions of pounds in FCA fines since 2013.** The largest on our record is £90,688,400, against Lloyds Bank General Insurance and related firms in 2021. Enforcement spans general insurers, life companies, Lloyd's managing agents, and insurance intermediaries. The Consumer Duty is expected to intensify enforcement in this sector from 2026. This analysis examines the full scope of FCA enforcement in the insurance sector, drawing on data spanning over a decade.
 
 ## The Scale of Insurance Sector Enforcement
 
@@ -252,7 +252,7 @@ The penalties range from relatively modest fines against small brokers for syste
 
 ### Mis-selling and Product Governance
 
-Product mis-selling remains the single largest driver of FCA enforcement action against insurers. Cases typically involve:
+Product mis-selling is a recurring theme in FCA enforcement against insurers. Cases typically involve:
 
 - **Payment protection insurance (PPI)** — The largest and most prolonged mis-selling scandal in UK financial services history generated billions in redress costs and significant enforcement penalties. While the PPI deadline passed in August 2019, residual enforcement cases continued for years.
 

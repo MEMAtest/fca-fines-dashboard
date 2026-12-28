@@ -15,7 +15,7 @@ export const fcaFinesApril2026: BlogArticleMeta = {
   content: `
 ## FCA Fines April 2026: No Penalties, One Censure, Seven Cancellations
 
-**The FCA published no monetary penalty in April 2026, but the month was not quiet: its largest outcome was a public censure of Sapia Partners LLP, paired with a voluntary payment of 19,637,950 pounds to the clients of the collapsed WealthTek business.** The FCA's own 2026 fines page lists no fine dated in April. The Final Notices published in the month instead cancelled permissions, refused one annulment request and censured a firm that failed to protect client money.
+**The FCA published no monetary penalty in April 2026, but the month was not quiet: its largest outcome was a public censure of Sapia Partners LLP, paired with a voluntary payment of £19,637,950 to the clients of the collapsed WealthTek business.** The FCA's own 2026 fines page lists no fine dated in April. The Final Notices published in the month instead cancelled permissions, refused one annulment request and censured a firm that failed to protect client money.
 
 ## April 2026 at a Glance
 
@@ -27,13 +27,13 @@ export const fcaFinesApril2026: BlogArticleMeta = {
 | Part 4A permission cancellations | 6 |
 | Payment institution registration cancellations | 1 (Owenico Finance Ltd) |
 | Annulment application refused | 1 (Thomas Plenderleith Adamson) |
-| Year to date, January to April | 8 fines, 16,087,723 pounds |
+| Year to date, January to April | 8 fines, £16,087,723 |
 
 ## Sapia Partners: a censure with a 19.6 million pound payment
 
-The FCA's [Final Notice to Sapia Partners LLP](https://www.fca.org.uk/publication/final-notices/sapia-partners-llp-2026.pdf), dated 20 April 2026, imposes a public censure under section 205 of the Financial Services and Markets Act 2000. It is not a fine. Sapia agreed to make a voluntary payment of 19,637,950 pounds, to be distributed to WealthTek's clients under the distribution plan run by WealthTek's joint special administrators.
+The FCA's [Final Notice to Sapia Partners LLP](https://www.fca.org.uk/publication/final-notices/sapia-partners-llp-2026.pdf), dated 20 April 2026, imposes a public censure under section 205 of the Financial Services and Markets Act 2000. It is not a fine. Sapia agreed to make a voluntary payment of £19,637,950, to be distributed to WealthTek's clients under the distribution plan run by WealthTek's joint special administrators.
 
-The notice explains why the FCA stopped short of a penalty. Sapia accepted the failings, cooperated from the outset and agreed the payment with the help of its ultimate parent company. Without those factors the FCA says it would also have imposed a financial penalty of 10,588,600 pounds, reduced to 7,412,000 pounds after the 30% settlement discount.
+The notice explains why the FCA stopped short of a penalty. Sapia accepted the failings, cooperated from the outset and agreed the payment with the help of its ultimate parent company. Without those factors the FCA says it would also have imposed a financial penalty of £10,588,600, reduced to £7,412,000 after the 30% settlement discount.
 
 The failing concerned client money. Sapia was responsible for compliance with the client money rules (CASS 7) for money held for clients of its network of appointed representatives, including WealthTek, which it had appointed under its former name, Vertus, in 2013. The notice records that Sapia recognised the importance of separating the people who made payments out of client money accounts from those who carried out reconciliations, yet failed to take sufficient steps to ensure that separation operated in practice. The same individuals at Vertus approved payments and carried out reconciliations, and the notice records a breach of Principle 10 and the client money organisational arrangements rule over a period running from January 2014 to October 2020.
 
@@ -77,11 +77,11 @@ For boards and non-executive directors, ask whether management reports fee and r
 
 ## Key Takeaways
 
-- **No fines, real consequences.** The FCA 2026 fines page lists no fine dated April 2026, yet Sapia Partners agreed to pay 19,637,950 pounds to WealthTek's clients.
-- **A censure is a separate outcome.** Sapia received a public censure under section 205. The FCA records that it would otherwise have imposed a penalty of 10,588,600 pounds.
+- **No fines, real consequences.** The FCA 2026 fines page lists no fine dated April 2026, yet Sapia Partners agreed to pay £19,637,950 to WealthTek's clients.
+- **A censure is a separate outcome.** Sapia received a public censure under section 205. The FCA records that it would otherwise have imposed a penalty of £10,588,600.
 - **Unpaid fees end authorisation.** Six Part 4A permission cancellations in the month rested on failure to pay fees and levies.
 - **Annulment is hard to win.** The FCA refused Adamson's application because the firm had not shown activity, explanation or remediation.
-- **Totals run in clusters.** Eight fines worth 16,087,723 pounds had been published by the end of April, with nothing since March.
+- **Totals run in clusters.** Eight fines worth £16,087,723 had been published by the end of April, with nothing since March.
 
 ## What Comes Next
 

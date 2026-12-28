@@ -11,11 +11,11 @@ export const fcaFinesOctober2026: BlogArticleMeta = {
   seoTitle:
     "FCA Fines October 2026 | No New Penalties, Prohibitions and Authorisation Cancellations",
   excerpt:
-    "The FCA published no new fine in October 2026. Two convicted individuals were banned, three firms lost their authorisation, and the year's total stayed at 19.8 million pounds.",
+    "The FCA published no new fine in October 2026. Two convicted individuals were banned, three firms lost their authorisation, and the year's total stayed at £19.8 million.",
   content: `
 ## FCA Fines October 2026: No New Fines, Two Bans and Three Cancellations
 
-**The FCA published no new monetary penalty in October 2026, leaving the year's total at 19 fines worth 19,832,006 pounds.** The FCA's 2026 fines page lists no fine dated after 30 September. The page records its last update as 21 October 2026, so a fine published later in October could still be added. The month's five Final Notices banned two individuals convicted of dishonesty offences and ended the authorisation of three firms. It was the fourth month of 2026 without a fine, after April, June and July.
+**The FCA published no new monetary penalty in October 2026, leaving the year's total at 19 fines worth £19,832,006.** The FCA's 2026 fines page lists no fine dated after 30 September. The page records its last update as 21 October 2026, so a fine published later in October could still be added. The month's five Final Notices banned two individuals convicted of dishonesty offences and ended the authorisation of three firms. It was the fourth month of 2026 without a fine, after April, June and July.
 
 ## October 2026 at a Glance
 
@@ -25,7 +25,7 @@ export const fcaFinesOctober2026: BlogArticleMeta = {
 | Final Notices published | 5 |
 | Prohibition orders | 2 (Joseph Molloy, John Burford) |
 | Firm authorisation cancellations | 3 |
-| Year to date, January to October | 19 fines, 19,832,006 pounds |
+| Year to date, January to October | 19 fines, £19,832,006 |
 | Months with at least one fine in 2026 | 6 of 10 |
 
 ## Two prohibition orders after criminal convictions
@@ -84,10 +84,10 @@ For boards and non-executive directors, ask for a quarterly confirmation that fe
 
 ## Key Takeaways
 
-- **No new fine in October.** The FCA's 2026 fines page lists none after 30 September, so the year's total remains 19,832,006 pounds.
+- **No new fine in October.** The FCA's 2026 fines page lists none after 30 September, so the year's total remains £19,832,006.
 - **Convictions end careers.** Joseph Molloy and John Burford were banned after dishonesty convictions, with no penalty attached.
 - **Basic breaches end authorisations.** Three firms lost permission over unpaid fees, missed returns or failing to cooperate.
-- **Payments follow earlier decisions.** The Odey penalty was due in October and the Fenech penalty on 1 October, so money changed hands without a new notice.
+- **Payments follow earlier decisions.** The Odey penalty was due in October and the Fenech penalty on 1 October, so both fell due in a month with no new fine. We have not seen confirmation that either was paid.
 - **Contested cases queue at the Tribunal.** Several announced decisions have been referred and will not become fines until the Tribunal rules.
 
 ## What Comes Next
@@ -96,7 +96,7 @@ For boards and non-executive directors, ask for a quarterly confirmation that fe
 
 ## About the Data
 
-Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), whose own total of 19,832,006 pounds matches RegActions' stored records fine for fine. The monthly values were calculated twice from independent queries. The FCA page records its last update as 21 October 2026, so a fine published later in October and not yet listed cannot be ruled out. Notice dates are those stated in each notice.
+Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-stories/2026-fines), whose own total of £19,832,006 matches RegActions' stored records fine for fine. The monthly values were calculated twice from independent queries. The FCA page records its last update as 21 October 2026, so a fine published later in October and not yet listed cannot be ruled out. Notice dates are those stated in each notice.
   `,
   category: "FCA Fines 2026",
   readTime: "7 min read",
