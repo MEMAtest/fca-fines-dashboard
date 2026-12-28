@@ -94,7 +94,57 @@ export function reviewCmvmTables(html: string) {
   return { source: CMVM_DECISIONS_URL, reviewOnly: true, tables, rows, held, candidates };
 }
 
-export async function loadCmvmDecisionReview() {
+/** A decision the register publishes without naming anyone. */
+export interface CmvmUnnamedDecision {
+  proceeding: string;
+  /** Offence wording as printed in the register. */
+  issue: string;
+  decisionDate: string;
+  outcome: "fine" | "reprimand";
+  /** The fine as printed, before any suspension; null for a reprimand. */
+  imposedEur: number | null;
+  suspended: "no" | "partly" | "fully";
+  challenged: boolean;
+  decisionUrl: string | null;
+}
+
+/**
+ * Since 2024 the CMVM withholds the party's name in almost every decision, so these rows are the only
+ * public record of its current work. One plain sanction per row; a decision that lists several parties
+ * ("Arguida X ... Arguida Y") has no single amount and is counted as held.
+ */
+export function readCmvmUnnamedDecisions(html: string) {
+  reviewCmvmTables(html); // the same layout checks: throws when the register's shape has changed
+  const $ = load(html);
+  $("br, p").after(" ");
+  const decisions = new Map<string, CmvmUnnamedDecision>();
+  let held = 0;
+  $("table tr").each((_, row) => {
+    const cells = $(row).children("td");
+    if (cells.length !== 7) return;
+    const [proceeding, party, issue, decision, challenged] = cells.toArray().map(cell => clean($(cell).text()));
+    if (!/^\d+\/\d{4}$/.test(proceeding) || !/^\[Divulgação em regime de anonimato\]$/i.test(party)) return;
+    const match = decision.match(
+      /^(\d{1,2})\/(\d{2})\/(\d{4}) Decisão (?:Admoestação|Coimas?:\s*€\s*([1-9]\d{0,2}(?:\.\d{3})*)(?:\s*\((parcialmente )?(suspensa)\))?)$/i,
+    );
+    const decisionDate = match ? `${match[3]}-${match[2]}-${match[1].padStart(2, "0")}` : "";
+    const id = proceeding.replace(/^0+(?=\d)/, "");
+    if (!match || !issue || !/^(?:Não|Sim)$/i.test(challenged) || Number.isNaN(Date.parse(decisionDate)) ||
+        new Date(decisionDate).toISOString().slice(0, 10) !== decisionDate ||
+        decisionDate > new Date().toISOString().slice(0, 10) || decisions.has(id)) { held++; return; }
+    decisions.set(id, {
+      proceeding, issue, decisionDate,
+      outcome: match[4] ? "fine" : "reprimand",
+      imposedEur: match[4] ? Number(match[4].replace(/\./g, "")) : null,
+      suspended: match[6] ? (match[5] ? "partly" : "fully") : "no",
+      challenged: /^Sim$/i.test(challenged),
+      decisionUrl: officialDecision(cells.eq(3).find("a[href]").first().attr("href") ?? ""),
+    });
+  });
+  return { decisions: [...decisions.values()], held };
+}
+
+async function fetchCmvmRegister() {
   const { default: puppeteer } = await import("puppeteer");
   const browser = await puppeteer.launch({ headless: true });
   try {
@@ -106,10 +156,20 @@ export async function loadCmvmDecisionReview() {
     if (![CMVM_DECISIONS_URL, CMVM_DECISIONS_URL.replace("/Content?", "/ContentDynamic?")].includes(page.url())) {
       throw new Error("CMVM archive redirected away from the decisions page");
     }
-    return reviewCmvmTables(await page.content());
+    return await page.content();
   } finally {
     await browser.close();
   }
+}
+
+export async function loadCmvmDecisionReview() {
+  return reviewCmvmTables(await fetchCmvmRegister());
+}
+
+/** One read of the register: its unnamed decisions, and the clearly named ones for the review list. */
+export async function loadCmvmRegister() {
+  const html = await fetchCmvmRegister();
+  return { ...readCmvmUnnamedDecisions(html), named: reviewCmvmTables(html).candidates };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
