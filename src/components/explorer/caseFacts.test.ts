@@ -40,6 +40,15 @@ describe("case facts", () => {
     expect(review.disclosed).toBe(false);
     expect(review.note).toMatch(/still checking/);
   });
+
+  it("never says a suspended fine or a shared amount was not a penalty", () => {
+    for (const summary of ["Fined €10,000 (case 1/2026). The whole fine is suspended.", "Fined €10,000 (case 1/2026). The fine is partly suspended.", "This amount is shared and counted once."]) {
+      const money = amountConfidence(record({ monetary_penalty_status: "undisclosed", summary }));
+      expect(money.disclosed).toBe(false);
+      expect(money.note).not.toMatch(/did not carry/);
+    }
+    expect(amountConfidence(record({ monetary_penalty_status: "none" })).note).toMatch(/did not carry/);
+  });
 });
 
 describe("tidySummary", () => {
