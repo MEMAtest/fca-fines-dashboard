@@ -5,13 +5,14 @@ import type { FineRecord } from "../../types.js";
 import type { EvidenceCase } from "../../utils/evidenceCase.js";
 import { displayFirmName } from "../../utils/firmName.js";
 import { formatRecordDate } from "../../utils/recordDate.js";
+import { caseStudyFor } from "../../data/articleTemplates.js";
 import { CaseSummary } from "../CaseSummary.js";
 import { CountryFlag } from "../CountryFlag.js";
 import { sourceStatusCopy } from "../EvidenceModalProvider.js";
 import { IconTile } from "../premium/Layout.js";
 import { RegulatorMark } from "../RegulatorMark.js";
 import { WatchFirmButton } from "../WatchFirmButton.js";
-import { actionTags, amountConfidence, controlChecks, fallbackHeadline, splitSummary, subjectTags } from "./caseFacts.js";
+import { actionTags, amountConfidence, controlChecks, fallbackHeadline, inSentence, splitSummary, subjectTags } from "./caseFacts.js";
 import { RegulatorRecord } from "./RegulatorRecord.js";
 
 interface Props {
@@ -38,6 +39,7 @@ export function CaseOverview({ record, evidence, inPack, onTogglePack, onOpenFul
     ? "Open regulator list"
     : evidence.sourceStatus === "official_unverified" ? "Open regulator page" : "Open official notice";
   const similar = subjects[0];
+  const study = caseStudyFor(record);
 
   return (
     <aside className="case-overview" aria-label="Case overview">
@@ -57,7 +59,7 @@ export function CaseOverview({ record, evidence, inPack, onTogglePack, onOpenFul
           {inPack ? <Check size={16} aria-hidden="true" /> : <ShoppingBasket size={16} aria-hidden="true" />}
           {inPack ? "In board pack" : "Add to board pack"}
         </button>
-        <button type="button" className="px-button px-button--small" onClick={onOpenFull}><FileSearch size={16} aria-hidden="true" /> Open full case</button>
+        <button type="button" className="px-button px-button--small" onClick={onOpenFull}><FileSearch size={16} aria-hidden="true" /> Case details</button>
         {link ? <a className="px-button px-button--small" href={link} target="_blank" rel="noopener noreferrer">{linkLabel} <ExternalLink size={15} aria-hidden="true" /></a> : null}
       </div>
 
@@ -65,6 +67,8 @@ export function CaseOverview({ record, evidence, inPack, onTogglePack, onOpenFul
         <IconTile icon={Target} />
         <p>{headline ?? fallbackHeadline(record)}</p>
       </div>
+
+      {study ? <p className="case-overview__study"><Link className="px-link" to={`/blog/${study}`}>Read our case study: what happened and what to check</Link></p> : null}
 
       <dl className="case-overview__amount">
         <dt>Amount</dt>
@@ -108,7 +112,7 @@ export function CaseOverview({ record, evidence, inPack, onTogglePack, onOpenFul
       <RegulatorRecord regulator={record.regulator} />
 
       <div className="case-overview__more">
-        {similar ? <Link className="px-link" to={`/search?regulator=${encodeURIComponent(record.regulator)}&theme=${encodeURIComponent(similar.code)}`}>More {similar.label.toLowerCase()} cases from {record.regulator}</Link> : null}
+        {similar ? <Link className="px-link" to={`/search?regulator=${encodeURIComponent(record.regulator)}&theme=${encodeURIComponent(similar.code)}`}>More {inSentence(similar.label)} cases from {record.regulator}</Link> : null}
         <Link className="px-link" to={`/search?q=${encodeURIComponent(name)}`}>Search for this name</Link>
         <WatchFirmButton firmName={name} variant="text" source="search_result" />
       </div>

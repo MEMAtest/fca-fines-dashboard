@@ -252,21 +252,21 @@ export const faqItems: FAQItem[] = [
     answer: 'The SEC enforces US securities law through civil and administrative proceedings, with penalties regularly exceeding $100 million for major cases. It pursues insider trading, fraud, market manipulation, and registration violations, with more than 1,800 enforcement actions tracked here. The SEC can also refer criminal matters to the Department of Justice for prosecution.',
     category: 'Regulator Profiles',
     slug: 'sec-enforcement-overview',
-    relatedArticle: 'sec-enforcement-guide-fines-data',
+    relatedArticle: 'sec-fines-enforcement-guide',
   },
   {
     question: 'What is the OCC and why does it have thousands of enforcement actions?',
     answer: 'The OCC (Office of the Comptroller of the Currency) supervises US national banks and federal savings associations. Our record holds more than 5,700 OCC orders dating back to 1987. Most are against individuals or are non-monetary. The largest single OCC penalty in the record is US$750 million, on Bank of America in October 2026.',
     category: 'Regulator Profiles',
     slug: 'occ-enforcement-overview',
-    relatedArticle: 'occ-enforcement-actions-complete-guide',
+    relatedArticle: 'occ-fines-enforcement-guide',
   },
   {
     question: 'How does the Central Bank of Ireland enforce financial regulation?',
     answer: 'The Central Bank of Ireland (CBI) uses an Administrative Sanctions Procedure to impose fines for regulatory breaches across banking, insurance, and investment sectors. Post-Brexit, the CBI has gained strategic importance as firms relocate EU operations to Dublin. With more than 120 tracked enforcement actions, the CBI increasingly focuses on AML, conduct, and governance failures.',
     category: 'Regulator Profiles',
     slug: 'cbi-enforcement-overview',
-    relatedArticle: 'cbi-ireland-enforcement-guide',
+    relatedArticle: 'cbi-fines-enforcement-guide',
   },
   {
     question: 'What enforcement powers does the AMF have in France?',
@@ -397,7 +397,7 @@ export const faqItems: FAQItem[] = [
     answer: 'The US imposes the largest. FinCEN\'s US$3.4 billion penalty on Binance in 2023 is its largest ever, and its US$1.3 billion penalty on TD Bank in 2024 is the largest on a bank. In Australia, Westpac paid A$1.3 billion in 2020. In the UK, NatWest was fined £264.8 million in 2021 after a criminal conviction brought by the FCA.',
     category: 'Financial Crime',
     slug: 'aml-fines-comparison-global',
-    relatedArticle: 'global-aml-enforcement-comparison-2026',
+    relatedArticle: 'state-of-global-aml-enforcement-h1-2026',
   },
   {
     question: 'Which regulators are most active in sanctions evasion enforcement?',

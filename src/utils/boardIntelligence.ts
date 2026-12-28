@@ -184,12 +184,12 @@ const BOARD_PILLAR_DEFINITIONS: Array<{
 }> = [
   {
     id: "financial-crime",
-    label: "Financial crime / AML",
+    label: "AML and sanctions",
     themeIds: ["aml-controls", "sanctions-screening"],
   },
   {
     id: "governance",
-    label: "Governance / accountability",
+    label: "Governance, systems and controls",
     themeIds: ["governance-accountability", "systems-and-controls"],
   },
   {

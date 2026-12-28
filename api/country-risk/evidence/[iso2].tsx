@@ -46,8 +46,9 @@ const styles = StyleSheet.create({
   date: { width: "12%", color: colours.muted },
   callout: { borderLeft: `3 solid ${colours.gold}`, backgroundColor: colours.wash, padding: 9, marginTop: 7 },
   source: { marginTop: 3, fontSize: 7, color: colours.muted },
-  footerLeft: { position: "absolute", bottom: 22, left: 34, color: colours.muted, fontSize: 7 },
-  footerRight: { position: "absolute", bottom: 22, right: 34, color: colours.muted, fontSize: 7 },
+  // From the top: with a line height on the page, the PDF library drops anything placed from the bottom.
+  footerLeft: { position: "absolute", top: 811, left: 34, color: colours.muted, fontSize: 7 },
+  footerRight: { position: "absolute", top: 811, right: 34, color: colours.muted, fontSize: 7 },
 });
 
 const shortDate = (value: string) => value ? value.slice(0, 10) : "";

@@ -58,6 +58,9 @@ export function humanizeSegment(segment: string) {
     .join(" ");
 }
 
+/** Addresses that only group other pages. They have no page of their own, so the trail skips them. */
+const NO_PAGE = new Set(["/methodology", "/guide", "/countries/compare", "/fca-fines", "/fca-fines/firms", "/board-pack/shared"]);
+
 function getBreadcrumbs(pathname: string, asking = false) {
   const crumbs: Array<{ to: string; label: string }> = [
     { to: "/", label: "Home" },
@@ -73,6 +76,7 @@ function getBreadcrumbs(pathname: string, asking = false) {
   for (let i = 0; i < segments.length; i += 1) {
     const seg = segments[i];
     current += `/${seg}`;
+    if (NO_PAGE.has(current) && i < segments.length - 1) continue;
 
     let label = seg;
     if (seg === "dashboard") label = "Data";

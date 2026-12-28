@@ -18,6 +18,16 @@ describe("SiteHeader research navigation", () => {
     expect(screen.getByText("Topics", { selector: ".site-header__crumb-current" })).toBeInTheDocument();
   });
 
+  it("does not link the page trail to addresses that have no page", () => {
+    for (const path of ["/methodology/enforcement", "/guide/fca-enforcement", "/countries/compare/uk-vs-france"]) {
+      const { unmount } = render(<MemoryRouter initialEntries={[path]}><SiteHeader /></MemoryRouter>);
+      const trail = [...document.querySelectorAll(".site-header__breadcrumbs a")].map((link) => link.getAttribute("href"));
+      expect(trail).toContain("/");
+      for (const missing of ["/methodology", "/guide", "/countries/compare"]) expect(trail).not.toContain(missing);
+      unmount();
+    }
+  });
+
   it("uses product labels that describe each destination", () => {
     render(<MemoryRouter initialEntries={["/fines"]}><SiteHeader /></MemoryRouter>);
     const mainNavigation = screen.getByRole("navigation", { name: "Main navigation" });

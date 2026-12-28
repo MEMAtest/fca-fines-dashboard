@@ -199,7 +199,7 @@ function sanctionsEvents(): ChangeEvent[] {
       kind: "sanctions",
       title: `Sanctions information updated (${SANCTIONS_APPROVED_SNAPSHOT.countryCount} countries)`,
       detail: `We rechecked country sanctions against the official US (OFAC), UK, EU and UN lists. They cover ${SANCTIONS_APPROVED_SNAPSHOT.countryCount} countries and ${SANCTIONS_APPROVED_SNAPSHOT.approvedCount} programmes.`,
-      href: "/countries/methodology/v3",
+      href: "/countries/methodology",
     },
   ];
 

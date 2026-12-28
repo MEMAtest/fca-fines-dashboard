@@ -1,3 +1,4 @@
+import { postForm } from "../utils/postForm.js";
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ArrowLeft, CheckCircle, ExternalLink, Mail, Rss } from "lucide-react";
@@ -74,13 +75,7 @@ function ChangesSubscribe() {
     }
     setStatus("submitting");
     try {
-      const res = await fetch("/api/alerts/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, topic: "country-changes" }),
-      });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.error || "Failed to subscribe");
+      await postForm("/api/alerts/subscribe", { email, topic: "country-changes" }, "Something went wrong and you are not signed up yet. Please try again in a minute.");
       setStatus("success");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to subscribe");
