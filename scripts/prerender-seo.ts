@@ -1597,7 +1597,7 @@ function renderCountryFatfBody(
   )} · <a href="${escapeHtml(CPI_SOURCE)}" rel="noopener">${escapeHtml(
     `TI CPI (${CPI_LICENCE}, display only)`,
   )}</a></p>`;
-  const publicEvidenceHtml = `<h2>Public evidence layer</h2><p><strong>${escapeHtml(
+  const publicEvidenceHtml = `<h2>Evidence sources</h2><p><strong>${escapeHtml(
     `FATF action: ${publicSurface.fatfAction.action.replaceAll("-", " ")}`,
   )}</strong>. ${escapeHtml(publicSurface.fatfAction.explanation)}</p><h3>Contextual signals (not scored)</h3><ul>${publicSurface.contextualSignals
     .map((signal) => `<li>${escapeHtml(`${signal.label}: ${signal.value} (${signal.state}, as of ${signal.effectiveAt ?? "not available"})`)}</li>`)
