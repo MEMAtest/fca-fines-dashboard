@@ -1023,5 +1023,6 @@
 {"turns":[{"q":"jail sentences in hong kong","want":{"countries":["HK"]}}]},
 {"turns":[{"q":"bank of ireland fines","want":{"firm":"bank of ireland"}}]},
 {"turns":[{"q":"jp morgan london fines","want":{"firm":"jpmorgan"}}]},
-{"turns":[{"q":"how much has the bank of america paid","want":{"firm":"bank of america"}}]}
+{"turns":[{"q":"how much has the bank of america paid","want":{"firm":"bank of america"}}]},
+{"turns":[{"q":"which firms lost their authorisation in cyprus","want":{"countries":["CY"]}}]}
 ]

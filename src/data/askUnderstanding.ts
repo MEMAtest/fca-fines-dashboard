@@ -189,7 +189,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const notes: string[] = [];
   const quoted: string[] = [];
   // "Any sanctions against Barclays" asks about penalties, not breaches of sanctions law.
-  const plain = spokenYears(lower.replace(/\bn[- ]twenty[- ]six\b/g, "n26").replace(/\bjay pee\b/g, "jp").replace(/\b(?:and )?a (?:little )?bit\b/g, " ").replace(/\bin the dog ?house\b/g, "fined").replace(/\b(bann?e?d?|bans|barred|prohibited|suspended) for life\b/g, "$1").replace(/\bh s b (?:c|see|sea)\b/g, "hsbc")).replace(/\bfor sanction\b/g, "for sanctions").replace(/≥\s*/g, "at least ").replace(/≤\s*/g, "up to ").replace(/\bsanctions (?=(?:against|on|for|imposed|issued|from|by|given)\b)/g, "penalties ");
+  const plain = spokenYears(lower.replace(/\bn[- ]twenty[- ]six\b/g, "n26").replace(/\bjay pee\b/g, "jp").replace(/\b(?:and )?a (?:little )?bit\b/g, " ").replace(/\bin the dog ?house\b/g, "fined").replace(/\b(los[et]|losing|revoked|withdrawn|withdrew|cancelled) (its|their|his|her|the) authori[sz]ations?\b/g, "$1 $2 licence").replace(/\b(bann?e?d?|bans|barred|prohibited|suspended) for life\b/g, "$1").replace(/\bh s b (?:c|see|sea)\b/g, "hsbc")).replace(/\bfor sanction\b/g, "for sanctions").replace(/≥\s*/g, "at least ").replace(/≤\s*/g, "up to ").replace(/\bsanctions (?=(?:against|on|for|imposed|issued|from|by|given)\b)/g, "penalties ");
   let text = plain.replace(/["“”]([^"“”]+)["“”]/g, (_, name) => (quoted.push(name.trim()), CUT));
   const sums = readAmounts(text, notes);
   const showing = alone ? [] : params.get("period") ? [Number(params.get("period"))] : prior.years;

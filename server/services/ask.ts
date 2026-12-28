@@ -11,7 +11,7 @@ import { sectorSql } from "./sectorSql.js";
 import { OUTCOME_SQL } from "./askOutcomeSql.js";
 import { isOutcome } from "../../src/data/askOutcomes.js";
 import { ASK_REGULATOR_CODES, BANK_OF_ENGLAND } from "../../src/data/askRegulators.js";
-import { FINE_BY_SOURCE_SQL } from "./askFineSource.js";
+import { FINE_BY_SOURCE_SQL, REPEATED_NOTICE_SQL } from "./askFineSource.js";
 import { FINE_WORDING_IDS_SQL, FINE_WORDING_SQL } from "./fineWordingIndex.js";
 
 // “Mexico” finds “México”: the same letters are swapped in the search and in the records.
@@ -104,6 +104,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  OR (trusted_amount_gbp>0 AND summary ~* '(pays|paid|agreed to pay) (a )?[$£€][0-9.,]+ (million |billion |thousand )?penalty')
  OR ${wording} END)`);
   }
+  if (!p.controlCodes.length) rules.push(REPEATED_NOTICE_SQL);
   // Pick out the firm first: the wording checks for fines are slow over every record.
   let source = named ? `(SELECT * FROM public.all_regulatory_fines_trusted WHERE ${named} OFFSET 0) firm_records` : "public.all_regulatory_fines_trusted";
   if (p.controlCodes.length) {
