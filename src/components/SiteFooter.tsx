@@ -16,6 +16,7 @@ const FOOTER_COUNTRY_ISO2 = [
 
 const EXPLORE_LINKS: Array<[string, string]> = [
   ["Country risk reports", "/countries"],
+  ["Customer check", "/customer-check"],
   ["Regulator data hub", "/regulators"],
   ["Enforcement topics", "/topics"],
   ["Breach categories", "/breaches"],

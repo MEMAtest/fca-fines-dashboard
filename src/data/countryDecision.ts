@@ -183,7 +183,7 @@ export function hasComprehensiveSanctions(sanctions?: CountrySanctions): boolean
 }
 
 /** An arms embargo, or a bar on settling certain old claims, restricts little ordinary business. */
-const NARROW_MEASURE = /arms embargo on|satisfying of certain claims/i;
+export const NARROW_MEASURE = /arms embargo on|satisfying of certain claims/i;
 
 /**
  * Sectoral sanctions that reach ordinary business, as for Russia. The catalogue
