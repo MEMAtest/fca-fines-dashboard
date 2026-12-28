@@ -81,3 +81,4 @@
 .board-pack-panel .board-pack-dashboard__comparison > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 7px 0; border: 0; border-top: 1px solid var(--ra-border); border-radius: 0; background: none; text-align: left; }
 .board-pack-panel .board-pack-dashboard__comparison > div:first-child { border-top: 0; }
 .board-pack-panel .board-pack-dashboard__comparison small { grid-column: 1 / -1; grid-row: 2; margin: 0; text-align: left; }
+.board-pack-dashboard__card--wide > .board-pack-dashboard__evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 24px; }

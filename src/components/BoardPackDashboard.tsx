@@ -434,7 +434,7 @@ export function BoardPackDashboard({
             ))}
           </div>
         </section>
-        <section className="board-pack-dashboard__card">
+        <section className="board-pack-dashboard__card board-pack-dashboard__card--wide">
           <div className="board-pack-dashboard__card-heading">
             <FileSearch size={19} />
             <h2>Key evidence</h2>
