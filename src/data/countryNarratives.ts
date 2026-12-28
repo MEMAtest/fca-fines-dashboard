@@ -753,7 +753,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
   "CO": {
     "summary": "Colombia has corruption as its primary governance weakness and broadly elevated risk across all four domains, though political stability is a partial moderating factor.",
     "whyItMatters": [
-      "Corruption (WGI elevated risk) is the weakest domain and the largest single risk contributor, reflecting persistent integrity challenges.",
+      "Corruption (WGI elevated risk) is the weakest domain and the largest single governance concern, reflecting persistent integrity challenges.",
       "Rule of law and institutions is the most heavily weighted domain and indicates meaningful but not extreme institutional weakness.",
       "Colombia sits just above the global median on the World Bank governance indicators.",
       "The CPI reading confirms a moderately elevated corruption environment, broadly aligned with the WGI-based model."
@@ -3635,7 +3635,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
       "Voice and accountability (moderate) and rule of law (moderate) are the strongest governance domains, reflecting a functioning constitutional democracy.",
       "The CPI reading indicates meaningful but incomplete anti-corruption progress."
     ],
-    "analysis": "South Africa's governance profile is shaped by a governance picture that is mixed in character. Corruption is the weakest domain and the largest single risk contributor. Rule of law and voice and accountability reflect functioning democratic and legal institutions. Political stability (moderate) is at a moderate level. South Africa is not on the FATF grey or black list and carries no sanctions. The CPI reading indicates moderate corruption perceptions, consistent with the risk picture.",
+    "analysis": "South Africa's governance profile is shaped by a governance picture that is mixed in character. Corruption is the weakest domain and the largest single governance concern. Rule of law and voice and accountability reflect functioning democratic and legal institutions. Political stability (moderate) is at a moderate level. South Africa is not on the FATF grey or black list and carries no sanctions. The CPI reading indicates moderate corruption perceptions, consistent with the risk picture.",
     "outlook": "Anti-corruption and AML/CFT reform progress will be the critical determinants of the risk trajectory. The February 2027 FATF plenary is a near-term monitoring point, and sustained compliance with FATF standards will be important for maintaining the current status.",
     "keyWatchpoints": [
       "Monitor anti-corruption enforcement outcomes and the effectiveness of anti-state-capture measures.",
@@ -3647,7 +3647,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
   "ZM": {
     "summary": "Zambia is shaped by elevated corruption and rule-of-law weaknesses, but offset by relatively stable political conditions and the absence of FATF listing or sanctions.",
     "whyItMatters": [
-      "Corruption (WGI elevated risk) is the weakest governance domain and the largest single risk contributor.",
+      "Corruption (WGI elevated risk) is the weakest governance domain and the largest single governance concern.",
       "Rule of law and institutions (elevated) indicates meaningful weaknesses in the reliability of legal and judicial mechanisms.",
       "Political stability is the strongest domain, which moderates the overall picture compared to other elevated-risk peers.",
       "The CPI reading is broadly aligned with the WGI assessment and reflects a moderate-to-elevated corruption environment."
@@ -3665,7 +3665,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     "summary": "Zimbabwe has one of the weakest governance profiles in the region, reflecting severely weak corruption, rule-of-law and accountability indicators, with no FATF listing or sanctions currently recorded.",
     "whyItMatters": [
       "Corruption (WGI severe risk) is the highest reading across the four governance domains and is the main governance concern.",
-      "Rule of law and institutions (40% weighting) is the most heavily weighted domain and is severely impaired, signalling deep structural deficiencies in legal and judicial reliability.",
+      "Rule of law and institutions is severely impaired, signalling deep structural deficiencies in legal and judicial reliability.",
       "The CPI reading places Zimbabwe among the most corruption-affected countries in the world by perception.",
       "Zimbabwe sits well below the median of assessed jurisdictions on the World Bank governance indicators, meaning most countries have stronger AML-relevant governance frameworks."
     ],
