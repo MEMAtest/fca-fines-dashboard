@@ -3,10 +3,15 @@ import { flushSync } from "react-dom";
 
 const REVEAL = "ra:reveal";
 
-/** Opens whichever tab holds this part of the page, then returns the part, ready to scroll to. */
-export function revealSection(id: string): HTMLElement | null {
+// Asked for before the page finished loading: the tabs take it up when they appear.
+let waiting: { id: string; path: string; then?: (target: HTMLElement) => void } | null = null;
+
+/** Opens whichever tab holds this part of the page, then hands it over, now or once it has loaded. */
+export function revealSection(id: string, then?: (target: HTMLElement) => void) {
   window.dispatchEvent(new CustomEvent(REVEAL, { detail: id }));
-  return document.getElementById(id);
+  const target = document.getElementById(id);
+  waiting = target ? null : { id, path: window.location.pathname, then };
+  if (target) then?.(target);
 }
 
 /**
@@ -27,7 +32,13 @@ export function SectionTabs({ tabs, label, name = "home" }: { tabs: { id: string
     };
     const onReveal = (event: Event) => { show(String((event as CustomEvent).detail)); };
     const onHash = () => { show(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView?.({ block: "center" }); };
-    const first = window.setTimeout(onHash);
+    const first = window.setTimeout(() => {
+      const asked = waiting?.path === window.location.pathname ? waiting : null;
+      const target = asked && show(asked.id);
+      if (!target) return onHash();
+      waiting = null;
+      asked.then?.(target);
+    });
     window.addEventListener(REVEAL, onReveal);
     window.addEventListener("hashchange", onHash);
     return () => { window.clearTimeout(first); window.removeEventListener(REVEAL, onReveal); window.removeEventListener("hashchange", onHash); };

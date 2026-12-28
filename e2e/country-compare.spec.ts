@@ -149,7 +149,8 @@ test.describe('Email me when this changes', () => {
         sent.push(route.request().postDataJSON());
         await route.fulfill({ json: { success: true } });
       });
-      await page.route('**/api/site/unified/search**', (route) => route.fulfill({ json: { results: [], pagination: { total: 0, limit: 100, offset: 0 } } }));
+      // Slow on purpose: Watch must still work when pressed before the page has finished loading.
+      await page.route('**/api/site/unified/search**', async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.fulfill({ json: { results: [], pagination: { total: 0, limit: 100, offset: 0 } } }); });
       await page.goto(path);
       const card = page.locator('#email-me');
       // On a regulator page the form sits in a tab, and Watch opens it.
