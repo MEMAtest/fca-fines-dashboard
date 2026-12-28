@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, ArrowUpDown, BarChart3, Check, LayoutGrid, Plus, X } from "lucide-react";
 import { CountryFlag } from "../../components/CountryFlag.js";
 import { SelectField } from "../../components/premium/Layout.js";
+import { Pager, pageFrom } from "../../components/premium/Pager.js";
 import { RiskSpectrum } from "../../components/risk/RiskSpectrum.js";
 import { BANDS_ASCENDING, RISK_BANDS } from "../../components/risk/riskBands.js";
 import { comparePath } from "../../data/countryCompare.js";
@@ -19,6 +20,8 @@ export interface Selection {
   toggleCompare: (iso2: string) => void;
   clearCompare: () => void;
 }
+
+export const RATINGS_PAGE_SIZE = 20;
 
 export function CompareTray({ compare, comparing, toggleCompare, clearCompare }: Omit<Selection, "selected">) {
   if (!comparing && compare.length === 0) return null;
@@ -82,9 +85,9 @@ function CardGrid({ rows, compare, toggleCompare }: { rows: CountryIndexEntry[] 
   );
 }
 
-function ChartList({ rows }: { rows: CountryIndexEntry[] }) {
+function ChartList({ rows, start }: { rows: CountryIndexEntry[]; start: number }) {
   return (
-    <ol className="co-bars">
+    <ol className="co-bars" start={start}>
       {rows.map((entry) => (
         <li key={entry.country.iso2}>
           <Link to={countryPath(entry.country)}>
@@ -116,10 +119,16 @@ export function RatingsTab({ index, counts, regions, sanctionsReady, ...selectio
   const filtered = FILTER_KEYS.some((key) => filters[key]);
   const browse = useRef<HTMLElement>(null);
   const { selected, compare, toggleCompare } = selection;
+  const pages = Math.max(1, Math.ceil(rows.length / RATINGS_PAGE_SIZE));
+  const page = pageFrom(params.get("page"), pages);
+  const first = (page - 1) * RATINGS_PAGE_SIZE;
+  const shown = rows.slice(first, first + RATINGS_PAGE_SIZE);
   const selectedAdded = compare.some((entry) => entry.country.iso2 === selected.country.iso2);
 
   const set = (changes: Record<string, string>) => setParams((current) => {
     const next = new URLSearchParams(current);
+    // A new filter or order starts again at the first page.
+    next.delete("page");
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);
@@ -137,7 +146,7 @@ export function RatingsTab({ index, counts, regions, sanctionsReady, ...selectio
   return (
     <>
       <div className="co-ratings">
-        <section className="px-panel co-spectrum" aria-labelledby="co-spectrum-title">
+        <section className="co-spectrum" aria-labelledby="co-spectrum-title">
           <h2 id="co-spectrum-title">Global country risk spectrum</h2>
           <p>Country risk score from 0 (lower risk) to 10 (very high risk).</p>
           <RiskSpectrum score={selected.score} band={selected.band} name={selected.country.name} missing={unscoredStatusLabel(selected.country.iso2)} />
@@ -161,7 +170,7 @@ export function RatingsTab({ index, counts, regions, sanctionsReady, ...selectio
           <h2 id="co-browse-title">Browse all jurisdictions</h2>
           <div className="px-segmented" role="group" aria-label="How to show the list">
             <button type="button" aria-pressed={view === "chart"} onClick={() => set({ view: "chart" })}><BarChart3 size={16} aria-hidden="true" /> Chart view</button>
-            <button type="button" aria-pressed={view === "cards"} onClick={() => set({ view: "" })}><LayoutGrid size={16} aria-hidden="true" /> Profile cards</button>
+            <button type="button" aria-pressed={view === "cards"} onClick={() => set({ view: "" })}><LayoutGrid size={16} aria-hidden="true" /> List view</button>
           </div>
         </div>
         <div className="px-filters">
@@ -179,7 +188,8 @@ export function RatingsTab({ index, counts, regions, sanctionsReady, ...selectio
         </p>
         {rows.length === 0
           ? <p className="px-empty">No jurisdictions match these filters.</p>
-          : view === "chart" ? <ChartList rows={rows} /> : <CardGrid rows={rows} compare={compare} toggleCompare={toggleCompare} />}
+          : view === "chart" ? <ChartList rows={shown} start={first + 1} /> : <CardGrid rows={shown} compare={compare} toggleCompare={toggleCompare} />}
+        <Pager page={page} pages={pages} label="Country list pages" />
       </section>
       <CompareTray {...selection} />
     </>

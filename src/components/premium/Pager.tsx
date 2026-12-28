@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { MouseEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 /** "?page=N" wins over everything else already in the address. A bad or too-large value is held in range. */
@@ -18,11 +19,16 @@ export function Pager({ page, pages, label, param = "page" }: { page: number; pa
     const query = params.toString();
     return `${pathname}${query ? `?${query}` : ""}${hash}`;
   };
+  // Start the new page at the top of its list, not down at the buttons.
+  const toList = (event: MouseEvent) => {
+    const list = event.currentTarget.closest("nav")?.previousElementSibling;
+    requestAnimationFrame(() => list?.scrollIntoView?.({ block: "start" }));
+  };
   const step = (next: number, words: string, back: boolean) => {
     const inner = <>{back ? <ChevronLeft size={16} aria-hidden="true" /> : null}{words}{back ? null : <ChevronRight size={16} aria-hidden="true" />}</>;
     return next < 1 || next > pages
       ? <span className="px-button px-button--small is-off" aria-disabled="true">{inner}</span>
-      : <Link className="px-button px-button--small" to={to(next)} preventScrollReset={false}>{inner}</Link>;
+      : <Link className="px-button px-button--small" to={to(next)} onClick={toList}>{inner}</Link>;
   };
   return (
     <nav className="px-pager" aria-label={label}>
