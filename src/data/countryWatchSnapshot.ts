@@ -5,6 +5,7 @@
  * was last told, so nothing has to be logged by hand for an email to go out.
  */
 import type { Country } from "./countries.js";
+import type { WatchTopic } from "./pageWatch.js";
 import { buildCountryView } from "./countryView.js";
 import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
 import { isEuTaxListed } from "./euTaxList.js";
@@ -26,7 +27,7 @@ export interface CountrySnapshot {
   methodology: string;
 }
 
-export interface CountryChange { country: string; what: string; before: string; after: string }
+export interface CountryChange { country: string; topic: WatchTopic; what: string; before: string; after: string }
 
 /** A smaller move than this is source noise, not news. */
 const SCORE_STEP = 0.5;
@@ -58,19 +59,19 @@ export function snapshotChanges(country: string, before: CountrySnapshot, after:
   // Say so when it was our scoring rule that moved, not the country.
   const ours = isScoreRuleChange(iso2, before.methodology, after.methodology) ? " (we changed our scoring rule)" : "";
   const changes: CountryChange[] = [];
-  const text = (what: string, from: string | null, to: string | null) => {
-    if (from !== null && to !== null && from !== to) changes.push({ country, what, before: sentence(from), after: sentence(to) });
+  const text = (topic: WatchTopic, what: string, from: string | null, to: string | null) => {
+    if (from !== null && to !== null && from !== to) changes.push({ country, topic, what, before: sentence(from), after: sentence(to) });
   };
-  text("FATF status", before.fatf, after.fatf);
-  if (before.sanctionsKey !== after.sanctionsKey) text("Sanctions", before.sanctions, after.sanctions);
-  text("EU tax list", before.euTaxList, after.euTaxList);
+  text("fatf", "FATF status", before.fatf, after.fatf);
+  if (before.sanctionsKey !== after.sanctionsKey) text("sanctions", "Sanctions", before.sanctions, after.sanctions);
+  text("eu-tax", "EU tax list", before.euTaxList, after.euTaxList);
   // The advice is worked out from the sanctions check, so a gap there is not advice changing.
-  if (after.sanctions !== null && before.sanctions !== null) text(`Recommended due diligence${ours}`, before.dueDiligence, after.dueDiligence);
+  if (after.sanctions !== null && before.sanctions !== null) text("due-diligence", `Recommended due diligence${ours}`, before.dueDiligence, after.dueDiligence);
   // A new scoring method moves every country at once; that is our change, not theirs.
   if (sameMethod(before, after) && before.score !== after.score) {
     const moved = before.score === null || after.score === null || Math.abs(after.score - before.score) >= SCORE_STEP - 1e-9;
     const label = (score: number | null) => score === null ? "Not scored" : `${score.toFixed(1)} out of 10`;
-    if (moved) changes.push({ country, what: `Risk score${ours}`, before: label(before.score), after: label(after.score) });
+    if (moved) changes.push({ country, topic: "score", what: `Risk score${ours}`, before: label(before.score), after: label(after.score) });
   }
   return changes;
 }

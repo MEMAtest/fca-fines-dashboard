@@ -7,17 +7,16 @@ import { Panel } from "../premium/Layout.js";
 import { RegulatorMark } from "../RegulatorMark.js";
 import { countOf, REGIONS, sortRegulators, type ActionCounts, type RegionFilter, type SortMode } from "./model.js";
 
-/** How many of each region show before "Show all". */
-const FIRST = 4;
-
 interface Props {
+  /** How many of each region show before "Show all". */
+  first: number;
   counts: ActionCounts | null;
   region: RegionFilter;
   selected: string;
   onSelect: (code: string) => void;
 }
 
-export function RegulatorDirectory({ counts, region, selected, onSelect }: Props) {
+export function RegulatorDirectory({ first, counts, region, selected, onSelect }: Props) {
   const [sort, setSort] = useState<SortMode>("actions_desc");
   const [all, setAll] = useState(false);
   const groups = REGIONS.filter((group) => region === "all" || group.key === region);
@@ -31,11 +30,18 @@ export function RegulatorDirectory({ counts, region, selected, onSelect }: Props
       title="Regulator directory"
       sub="Pick one to see it above, or use the arrow to open its profile."
       aside={(
+        <div className="reg-directory__tools">
+        {region === "all" ? (
+          <button type="button" className="px-button px-button--small" aria-expanded={all} onClick={() => setAll((value) => !value)}>
+            {all ? "Show fewer" : `Show all ${total}`}
+          </button>
+        ) : null}
         <select aria-label="Sort regulators" value={sort} onChange={(event) => setSort(event.target.value as SortMode)}>
           <option value="actions_desc">Most actions first</option>
           <option value="actions_asc">Fewest actions first</option>
           <option value="name_asc">Name A to Z</option>
         </select>
+        </div>
       )}
     >
       {groups.map((group) => {
@@ -48,7 +54,7 @@ export function RegulatorDirectory({ counts, region, selected, onSelect }: Props
                 const count = countOf(counts, item.code);
                 return (
                   // Every profile link stays in the page, so search engines and "find in page" see all of them.
-                  <li key={item.code} className={`reg-tile${selected === item.code ? " is-selected" : ""}`} hidden={region === "all" && !all && index >= FIRST && selected !== item.code}>
+                  <li key={item.code} className={`reg-tile${selected === item.code ? " is-selected" : ""}`} hidden={region === "all" && !all && index >= first && selected !== item.code}>
                     <button type="button" aria-pressed={selected === item.code} onClick={() => onSelect(item.code)}>
                       <RegulatorMark regulator={item.code} size="small" />
                       <span className="reg-tile__text">
@@ -65,11 +71,6 @@ export function RegulatorDirectory({ counts, region, selected, onSelect }: Props
           </div>
         );
       })}
-      {region === "all" ? (
-        <button type="button" className="px-button reg-directory__all" aria-expanded={all} onClick={() => setAll((value) => !value)}>
-          {all ? "Show fewer" : `Show all ${total}`}
-        </button>
-      ) : null}
     </Panel>
   );
 }

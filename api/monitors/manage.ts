@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSqlClient } from "../../server/db.js";
+import { watchTopics } from "../../src/data/pageWatch.js";
 
 const sql = getSqlClient();
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -14,8 +15,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "PATCH") {
     const status = req.body?.status === "paused" ? "paused" : req.body?.status === "active" ? "active" : null;
     const frequency = ["daily", "weekly", "monthly"].includes(req.body?.frequency) ? req.body.frequency : null;
-    if (!status && !frequency) return res.status(400).json({ error: "No valid update supplied" });
-    const [monitor] = await sql`UPDATE public.monitor_profiles SET status = COALESCE(${status}, status), frequency = COALESCE(${frequency}, frequency), updated_at = now() WHERE management_token = ${token}::uuid RETURNING id, label, scope, frequency, status, last_run_at, last_result_count, new_item_count`;
+    // "All topics" is stored as no list, so a topic added later is included.
+    const choosing = Array.isArray(req.body?.topics) && req.body.topics.length > 0;
+    const topics = choosing ? watchTopics(req.body.topics) : null;
+    if (!status && !frequency && !choosing) return res.status(400).json({ error: "No valid update supplied" });
+    const [monitor] = await sql`UPDATE public.monitor_profiles SET status = COALESCE(${status}, status), frequency = COALESCE(${frequency}, frequency), scope = CASE WHEN ${choosing}::boolean THEN (scope - 'topics') || ${JSON.stringify(topics ? { topics } : {})}::jsonb ELSE scope END, updated_at = now() WHERE management_token = ${token}::uuid RETURNING id, label, scope, frequency, status, last_run_at, last_result_count, new_item_count`;
     return monitor ? res.status(200).json({ monitor }) : res.status(404).json({ error: "Monitor not found" });
   }
   if (req.method === "DELETE") {

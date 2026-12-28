@@ -4,8 +4,7 @@ const FINE_HISTORICAL_ONLY = "(?:(?:previous|prior|historical|earlier) (?:fine|p
 const FINE_ACTUAL_EVENT = "(?:was|were|has been|have been) fined|imposed (?:a |the )?(?:financial )?fine|(?:a |the )?fine (?:was )?imposed|ordered to pay (?:a )?fine|agreed to pay (?:a )?(?:financial )?penalt(?:y|ies)|paid (?:a )?fine|levied (?:a )?fine|issued (?:a )?fine";
 const FINE_POTENTIAL_OR_FUTURE = "(?:potential|possible|proposed|prospective|threatened|anticipated) (?:financial )?(?:fine|penalt(?:y|ies)|sanction)|faces? (?:a )?(?:(?:potential|possible|proposed|prospective|threatened|anticipated) )?(?:fine|penalt(?:y|ies)|sanction)|(?:may|might|could|would|will) be fined|(?:may|might|could|would|will) face (?:a )?(?:fine|penalt(?:y|ies)|sanction)|(?:fine|penalt(?:y|ies)|sanction) may be imposed|(?:fine|penalt(?:y|ies)|sanction) could be imposed";
 
-/** SQL predicates kept aligned with classifyEnforcementOutcome for Fines filters. */
-export function enforcementOutcomePredicate(outcome: string, alias = ""): string | null {
+function outcomeParts(alias: string) {
   const column = (name: string) => `${alias ? `${alias}.` : ""}${name}`;
   const categories = `CASE
     WHEN jsonb_typeof(${column("breach_categories")}) = 'array' THEN COALESCE((
@@ -20,7 +19,8 @@ export function enforcementOutcomePredicate(outcome: string, alias = ""): string
   // text. Normalize non-ASCII characters to separators before PostgreSQL's
   // equivalent \y tests, so those boundaries agree across runtimes.
   const text = `regexp_replace(${joinedText}, '[^[:ascii:]]+', ' ', 'g')`;
-  const matches = (pattern: string) => `${text} ~* '\\y(?:${pattern})\\y'`;
+  // Cleaning the text is the slow part, so it is done once for each record and every pattern reads the result.
+  const matches = (pattern: string) => `cleaned.wording ~* '\\y(?:${pattern})\\y'`;
   const informational = matches("guidance|consultation|discussion paper|policy statement|annual report|framework|speech|market study|thematic review");
   const trustedAmount = `(NOT COALESCE(${column("requires_amount_review")}, FALSE) AND (COALESCE(${column("amount_gbp")}, 0) > 0 OR COALESCE(${column("amount_eur")}, 0) > 0))`;
   const monetaryWording = matches("fine[ds]?|financial penalty|monetary penalty|monetary sanction|civil (money )?penalty|administrative penalty|penalty of|penalised|penalized");
@@ -35,15 +35,40 @@ export function enforcementOutcomePredicate(outcome: string, alias = ""): string
     matches("settle(d|ment)|undertaking|accepted findings and sanctions|letter of acceptance.{0,20}waiver.{0,20}consent|awc"),
     matches("non monetary order|supervisory sanction|enforcement action|administrative action|disciplinary action"),
   ].join(" OR ");
-  const monetary = `(${trustedAmount} OR (${monetaryWording} AND NOT ${informational}))`;
-  const final = `(${trustedAmount} OR (${monetaryWording} AND NOT ${informational}) OR (${outcomeWording}) OR ${finalWording})`;
+  const namedFine = `(${monetaryWording} AND NOT ${informational})`;
+  const otherFinal = `(${outcomeWording} OR ${finalWording})`;
   const alert = matches("investor alert|consumer alert|fraud alert|scam alert|warning list|illegal operator|unauthori[sz]ed (firm|entity|operator|provider)|blacklist(ed)?");
   const pending = matches("charg(ed|es)|proceedings? (commenced|filed|opened|pending)|complaint filed|hearing scheduled|investigation (opened|ongoing|underway)|show cause notice|notice of allegations");
 
-  if (outcome === "Monetary") return monetary;
-  if (outcome === "Non-monetary") return `(${final} AND NOT ${monetary})`;
-  if (outcome === "Pending and alerts") return `((${alert} AND NOT ${final}) OR (${pending} AND NOT ${final} AND NOT ${alert}))`;
-  return null;
+  return {
+    trustedAmount, text,
+    // "fine" and "final" are concluded; "open" is an alert or a case still running.
+    wording: `CASE WHEN ${namedFine} THEN 'fine' WHEN ${otherFinal} THEN 'final' WHEN ${alert} OR ${pending} THEN 'open' END`,
+  };
+}
+
+/** What the wording alone says: 'fine', 'final', 'open' or null. */
+export function outcomeWordingSql(alias = ""): string {
+  const { text, wording } = outcomeParts(alias);
+  return `(SELECT ${wording} FROM (SELECT ${text} AS wording OFFSET 0) AS cleaned)`;
+}
+
+const WORDING_FOR = new Map([["Monetary", "fine"], ["Non-monetary", "final"], ["Pending and alerts", "open"]]);
+
+/**
+ * SQL predicates kept aligned with classifyEnforcementOutcome for Fines filters.
+ * `says` answers "does the wording say this?". By default it reads the text; outcomeIndex.ts looks it up.
+ */
+export function enforcementOutcomePredicate(
+  outcome: string,
+  alias = "",
+  says = (wanted: string) => `COALESCE(${outcomeWordingSql(alias)} = '${wanted}', FALSE)`,
+): string | null {
+  const wanted = WORDING_FOR.get(outcome);
+  if (!wanted) return null;
+  // A trusted amount settles it without reading the text.
+  const { trustedAmount } = outcomeParts(alias);
+  return outcome === "Monetary" ? `(${trustedAmount} OR ${says(wanted)})` : `(NOT ${trustedAmount} AND ${says(wanted)})`;
 }
 
 /**

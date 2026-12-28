@@ -205,6 +205,7 @@ for (const regulator of ["FCA", "BDI"] as const) {
     }
     await checkWidths(page, ".column-chart");
     if (regulator === "BDI") {
+      await page.getByRole("tab", { name: "Cases", exact: true }).click();
       await page.locator(".workspace-table tbody tr").first().press("Enter");
       const evidence = page.getByRole("dialog");
       await expect(evidence).toContainText("Example firm 0");

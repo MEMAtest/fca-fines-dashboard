@@ -64,7 +64,7 @@ export function buildHubModel(
     ? persistedScoreHistory
     : trendSource === "weekly-snapshots" ? snapshotHistory
     : persistedScoreHistory.length ? persistedScoreHistory : scoreHistory;
-  const tiles = controlTiles(publishedBand);
+  const tiles = controlTiles(publishedBand, decision.treatmentHeadline);
   // Country-specific monitoring items from the grounded narrative (unique per country).
   const watchpointsAll = getNarrative(country.iso2)?.keyWatchpoints ?? [];
   const regulatorySignal = getRegulatorySignalCountry(country.iso2);
@@ -165,6 +165,7 @@ export function buildHubModel(
     sanctions: sanctionsStatement.state,
     sanctionsLine: sanctionsStatement.headline,
     enhanced: decision.enhancedScope,
+    callForAction: view.fatf?.listing === "call-for-action",
     enhancedReason: riskLists ? `${country.name} is ${onLists}.`
       : decision.enhancedScope === "every" && sanctionsStatement.state !== "none" ? sanctionsStatement.headline
         : publishedBand ? `${country.name} is rated ${bandRiskLabel(publishedBand).toLowerCase()}.` : `No score is published for ${country.name}.`,

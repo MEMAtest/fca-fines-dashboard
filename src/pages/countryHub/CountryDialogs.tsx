@@ -210,7 +210,7 @@ function CheckDetail({ m, activity: id, check, close, list }: Shared & { activit
     <InsightDialog className="cv-dialog cv-dialog--wide" eyebrow={`${m.country.name} · ${activity.title}${choice ? ` · ${choice}` : ""}`} title={item.title} lead={item.summary} onClose={close}
       footer={(
         <>
-          <label className="cv-note-field"><span>Your notes</span><input type="text" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Kept on this device. Leave out customer names." /></label>
+          <label className="cv-note-field"><span>Your notes</span><input type="text" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Leave out customer names." /></label>
           <button type="button" className="cv-button" onClick={close}>Cancel</button>
           <button type="button" className="cv-button cv-button--main" onClick={add}>Add to checklist</button>
         </>
@@ -231,7 +231,7 @@ function CheckDetail({ m, activity: id, check, close, list }: Shared & { activit
           <h3>Evidence that could help</h3>
           <ul className="cv-tags">{item.evidence.map((entry) => <li key={entry}>{entry}</li>)}</ul>
           <p className="cv-warn">{item.caution}</p>
-          <p className="cv-note">A general prompt, not a legal requirement.</p>
+          <p className="cv-note">General prompt, not legal advice. Some of these points are legal duties for regulated firms.</p>
         </div>
       </div>
     </InsightDialog>

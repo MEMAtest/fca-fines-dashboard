@@ -3,6 +3,7 @@ import postgres from "postgres";
 import { buildServerlessPostgresOptions, resolveConnectionString } from "../../server/db.js";
 import { activityPeriod } from "../../server/services/activityPeriod.js";
 import { buildOverviewFilter, categoryExpression } from "../../server/services/overviewFilter.js";
+import { outcomeCondition } from "../../server/services/outcomeIndex.js";
 import { sectorSql } from "../../server/services/sectorSql.js";
 import { themeGroupSql } from "../../server/services/themeGroupSql.js";
 import { currentNoticeUrl } from "../../src/utils/sourceLinks.js";
@@ -26,7 +27,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const years = [...new Set((query.year ?? "").split(",").map(Number).filter((year) => Number.isInteger(year) && year > 1900))];
     const period = activityPeriod(years, new Date());
     // The dates below stand in for the year, except when picking separate years out of a longer span.
-    const filter = buildOverviewFilter({ ...query, year: years.length > 1 ? query.year : undefined, month: undefined });
+    const filter = buildOverviewFilter(
+      { ...query, year: years.length > 1 ? query.year : undefined, month: undefined },
+      await outcomeCondition(query.outcome, (text, values) => sql.unsafe(text, values as any[])),
+    );
     const params = [...filter.params, period.from, period.to];
     const scope = filter.conditions.join(" AND ");
     const from = `$${params.length - 1}::date`;

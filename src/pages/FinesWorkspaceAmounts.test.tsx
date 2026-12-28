@@ -53,13 +53,16 @@ describe("Enforcement counts without confirmed fine amounts", () => {
         expect(await screen.findByRole("button", { name: /Year 2026.*184 actions/i })).toBeInTheDocument();
       } else {
         expect(screen.getByText("Example firm")).toBeInTheDocument();
+        if (view === "actions") fireEvent.click(await screen.findByRole("tab", { name: "Charts for the last 12 months" }));
         expect(await screen.findByRole("heading", { name: view === "analytics" ? "Actions by year" : "Actions by month" })).toBeInTheDocument();
         expect(screen.queryByRole("group", { name: "Show charts by" })).toBeNull();
         if (view === "actions") {
+          fireEvent.click(screen.getByRole("tab", { name: "The cases" }));
           fireEvent.click(screen.getByRole("button", { name: "Example firm" }));
           expect(screen.getByText("Example action")).toBeInTheDocument();
           expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
         } else {
+          fireEvent.click(screen.getByRole("tab", { name: view === "analytics" ? "Latest actions and firms" : "Latest actions" }));
           expect(screen.getByRole("link", { name: "View all" })).toHaveAttribute("href", "/fines/actions?regulator=BDI");
         }
       }

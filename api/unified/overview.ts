@@ -6,9 +6,11 @@ import { currentNoticeUrl } from "../../src/utils/sourceLinks.js";
 import { buildServerlessPostgresOptions, resolveConnectionString } from "../../server/db.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 import { buildOverviewFilter, categoryExpression } from "../../server/services/overviewFilter.js";
+import { outcomeCondition } from "../../server/services/outcomeIndex.js";
 
 const databaseUrl = resolveConnectionString() || "";
-const sql = postgres(databaseUrl, buildServerlessPostgresOptions(databaseUrl));
+// Three at a time: these figures are nine separate counts, and in single file a first visitor waited for all of them.
+const sql = postgres(databaseUrl, { ...buildServerlessPostgresOptions(databaseUrl), max: 3 });
 
 function number(value: unknown) {
   const parsed = Number(value ?? 0);
@@ -25,12 +27,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
 
   try {
-    const { regulator, country, year, breachCategory, sector, q, outcome, currency = "GBP" } = req.query as Record<string, string>;
+    const { regulator, country, year, month, breachCategory, sector, q, outcome, currency = "GBP" } = req.query as Record<string, string>;
     const includeSourceCheck = (req.query as Record<string, string>).includeSourceCheck !== "false";
     const amountColumn = currency === "EUR" ? "amount_eur" : "amount_gbp";
     const trustedAmount = `CASE WHEN requires_amount_review THEN NULL ELSE ${amountColumn} END`;
     const trustedFineAmount = `CASE WHEN fines.requires_amount_review THEN NULL ELSE fines.${amountColumn} END`;
-    const { conditions, params, countries } = buildOverviewFilter(req.query as Record<string, string>);
+    const { conditions, params, countries } = buildOverviewFilter(
+      req.query as Record<string, string>,
+      await outcomeCondition(outcome, (text, values) => sql.unsafe(text, values as any[])),
+    );
     const where = `WHERE ${conditions.join(" AND ")}`;
     const prioritizedThemes = breachCategory?.split(",").map((value) => value.trim()).filter(Boolean) ?? [];
     const themeOrder = prioritizedThemes.length
@@ -40,6 +45,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Keep alternatives available when a theme or sector is already selected.
     const facetCodes = regulator ? regulator.split(",").map(code => code.trim()).filter(Boolean) : PUBLIC_REGULATOR_CODES;
     const facetWhere = "facet_rows.regulator = ANY($1)" + (countries.length > 1 ? " AND facet_rows.country_code = ANY($2::text[])" : country ? " AND facet_rows.country_code = $2" : "");
+    // With only a regulator or country chosen, the theme and sector lists are already the full choice.
+    const everyFacetInView = ![year, month, breachCategory, sector, q, outcome].some((value) => value?.trim());
     const facetParams = countries.length > 1 ? [facetCodes, countries] : country ? [facetCodes, country] : [facetCodes];
 
     const [summary, byYear, byMonth, byRegulator, byTheme, bySector, byFirm, filterFacets, largestActions] = await Promise.all([
@@ -47,14 +54,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       sql.unsafe(`SELECT year_issued AS year, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} GROUP BY year_issued ORDER BY year_issued`, params),
       sql.unsafe(`SELECT year_issued AS year, month_issued AS month, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} GROUP BY year_issued, month_issued ORDER BY year_issued, month_issued`, params),
       sql.unsafe(`SELECT regulator AS label, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} GROUP BY regulator ORDER BY amount DESC`, params),
-      sql.unsafe(`SELECT category.value AS label, COUNT(DISTINCT fines.id)::int AS count, COALESCE(SUM(${trustedFineAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted fines CROSS JOIN LATERAL jsonb_array_elements_text(${categoryExpression}) category(value) ${where.replaceAll(/\bregulator\b/g, "fines.regulator").replaceAll("country_code", "fines.country_code").replaceAll("year_issued", "fines.year_issued").replaceAll("month_issued", "fines.month_issued").replaceAll("firm_category", "fines.firm_category").replaceAll("firm_individual", "fines.firm_individual").replaceAll("summary", "fines.summary").replaceAll("breach_type", "fines.breach_type").replaceAll("breach_categories", "fines.breach_categories")} GROUP BY category.value ${themeOrder} LIMIT 60`, themeParams),
+      sql.unsafe(`SELECT category.value AS label, COUNT(DISTINCT fines.id)::int AS count, COALESCE(SUM(${trustedFineAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted fines CROSS JOIN LATERAL jsonb_array_elements_text(${categoryExpression}) category(value) ${where} GROUP BY category.value ${themeOrder}${everyFacetInView ? "" : " LIMIT 60"}`, themeParams),
       sql.unsafe(`SELECT ${sectorSql} AS label, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} GROUP BY 1 ORDER BY amount DESC`, params),
       sql.unsafe(`SELECT MAX(firm_individual) AS label, COUNT(*)::int AS count, COALESCE(SUM(${trustedAmount}),0)::numeric AS amount FROM public.all_regulatory_fines_trusted ${where} AND firm_category IS DISTINCT FROM 'Unnamed party' GROUP BY lower(trim(firm_individual)) ORDER BY amount DESC LIMIT 20`, params),
-      sql.unsafe(`SELECT ARRAY(SELECT DISTINCT category.value FROM public.all_regulatory_fines_trusted AS facet_rows CROSS JOIN LATERAL jsonb_array_elements_text(COALESCE(CASE WHEN jsonb_typeof(facet_rows.breach_categories) = 'string' THEN (facet_rows.breach_categories #>> '{}')::jsonb ELSE facet_rows.breach_categories END, jsonb_build_array(COALESCE(facet_rows.breach_type, 'Other / not classified')))) AS category(value) WHERE ${facetWhere} ORDER BY category.value) AS themes, ARRAY(SELECT DISTINCT ${sectorSql} FROM public.all_regulatory_fines_trusted AS facet_rows WHERE ${facetWhere} ORDER BY 1) AS sectors`, facetParams),
+      everyFacetInView ? null : sql.unsafe(`SELECT ARRAY(SELECT DISTINCT category.value FROM public.all_regulatory_fines_trusted AS facet_rows CROSS JOIN LATERAL jsonb_array_elements_text(COALESCE(CASE WHEN jsonb_typeof(facet_rows.breach_categories) = 'string' THEN (facet_rows.breach_categories #>> '{}')::jsonb ELSE facet_rows.breach_categories END, jsonb_build_array(COALESCE(facet_rows.breach_type, 'Other / not classified')))) AS category(value) WHERE ${facetWhere} ORDER BY category.value) AS themes, ARRAY(SELECT DISTINCT ${sectorSql} FROM public.all_regulatory_fines_trusted AS facet_rows WHERE ${facetWhere} ORDER BY 1) AS sectors`, facetParams),
       sql.unsafe(`SELECT id, regulator, regulator_full_name, country_code, country_name, firm_individual, firm_category, amount_original, currency, amount_gbp, amount_eur, date_issued, year_issued, month_issued, breach_type, breach_categories, summary, notice_url, source_url, public_case_id AS canonical_case_id, duplicate_count, amount_quality, requires_amount_review, amount_verification_url, amount_override_reason, source_link_status, source_checked_at, source_http_status, source_official_domain_match, source_content_hash, created_at FROM public.all_regulatory_fines_trusted ${where} AND ${trustedAmount} > 0 ORDER BY ${trustedAmount} DESC, public_case_id ASC, id ASC LIMIT 10`, params),
     ]);
 
     const total = number(summary[0]?.total);
+    const names = (rows: Record<string, unknown>[]) => rows.map((row) => String(row.label)).sort((a, b) => a.localeCompare(b, "en"));
     const mapBreakdown = (rows: Record<string, unknown>[]) => rows.map((row) => ({ label: String(row.label ?? "Other"), count: number(row.count), amount: number(row.amount), share: total ? (number(row.amount) / total) * 100 : 0 }));
     return res.status(200).json({
       metrics: {
@@ -79,7 +87,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
       yearly: byYear.map((row) => ({ key: String(row.year), label: String(row.year), year: number(row.year), count: number(row.count), amount: number(row.amount) })),
       monthly: byMonth.map((row) => ({ key: `${row.year}-${String(row.month).padStart(2,"0")}`, label: new Intl.DateTimeFormat("en-GB",{month:"short",year:"2-digit"}).format(new Date(number(row.year), number(row.month)-1, 1)), year: number(row.year), month: number(row.month), count: number(row.count), amount: number(row.amount) })),
-      themes: mapBreakdown(byTheme),
+      themes: mapBreakdown(byTheme.slice(0, 60)),
       regulators: mapBreakdown(byRegulator),
       sectors: mapBreakdown(bySector),
       firms: mapBreakdown(byFirm),
@@ -91,8 +99,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         { key: "10m_100m", label: "£10m to £100m", count: number(summary[0]?.bucket_10m_100m) },
         { key: "100m_plus", label: "£100m+", count: number(summary[0]?.bucket_100m_plus) },
       ],
-      availableThemes: Array.isArray(filterFacets?.[0]?.themes) ? filterFacets[0].themes.map(String) : [],
-      availableSectors: Array.isArray(filterFacets?.[0]?.sectors) ? filterFacets[0].sectors.map(String) : [],
+      availableThemes: everyFacetInView ? names(byTheme) : Array.isArray(filterFacets?.[0]?.themes) ? filterFacets[0].themes.map(String) : [],
+      availableSectors: everyFacetInView ? names(bySector) : Array.isArray(filterFacets?.[0]?.sectors) ? filterFacets[0].sectors.map(String) : [],
       largestActions: largestActions.map(row => ({
         ...row, notice_url: currentNoticeUrl(row.notice_url), source_url: currentNoticeUrl(row.source_url),
       })),

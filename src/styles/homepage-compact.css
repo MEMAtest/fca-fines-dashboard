@@ -37,8 +37,41 @@
 .homepage .homepage-faq .homepage-contact__actions { margin-top: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
 .homepage .homepage-faq .homepage-contact__actions > span { font-size: .95rem; }
 
+/* What the month tells us sits under the map, beside the list it explains. */
+.homepage .ra-monthly__where { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.homepage .ra-monthly__analysis { display: block; min-height: 0; padding: .9rem 1.1rem 1rem; border: 0; border-radius: 12px; background: #eef1e6; box-shadow: none; color: var(--ra-ink); }
+.homepage :is(.ra-monthly__analysis-icon, .ra-monthly__analysis-rule) { display: none; }
+.homepage .ra-monthly__analysis-copy strong { font-size: 1.1rem; }
+.homepage .ra-monthly__analysis-copy > span { color: var(--ra-ink); font-size: .9rem; }
+.homepage .ra-monthly__analysis-copy b { color: inherit; }
+.homepage .ra-monthly__analysis-copy small { color: var(--ra-text-secondary); font-size: .8125rem; }
+.homepage .ra-monthly__analysis-link { margin-top: .3rem; padding: 0; background: none; color: var(--ra-accent-text); }
+.homepage .ra-monthly__analysis-link:hover { background: none; text-decoration: underline; }
+.homepage .ra-monthly__lede { max-width: none; }
+
+/* The same three totals are beside the search box, so they do not float over the globe as well. */
+.homepage .ra-hero__side :is(.hero-stat-card, .floating-stat) { display: none; }
+
+@media (min-width: 901px) {
+  .homepage .ra-monthly-map, .homepage :is(.ra-monthly-map__svg, .ra-monthly-map__loading) { min-height: 0; height: 215px; }
+}
 @media (min-width: 1025px) {
   .homepage .ra-hero__title { font-size: 2.85rem; }
+  .homepage .ra-hero__inner { align-items: center; padding-top: 1.2rem; padding-bottom: 1.2rem; }
+  .homepage .ra-hero__side .globe-container { max-width: 440px; margin: 0 auto; }
+  /* The coverage list on one line: how many, the logos, the map. */
+  .homepage .ra-rail-section { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 1.5rem; padding: .9rem max(2rem, calc((100% - 1200px) / 2 + 2rem)); box-sizing: border-box; border: 0; }
+  .homepage .ra-rail-section__head { display: contents; }
+  .homepage .ra-rail-section__title { margin: 0; font-size: 1.1rem; }
+  .homepage .ra-rail-section__track-wrap { grid-column: 2; grid-row: 1; padding: 0; }
+  .homepage .ra-rail-section__cta { grid-column: 3; }
+  .homepage .ra-tour__inner { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+  .homepage .ra-tour__title { font-size: 1.3rem; }
+  .homepage .ra-tour__card-body { font-size: .88rem; line-height: 1.45; }
+  .homepage .ra-briefing__inner { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+  .homepage .ra-briefing__title { font-size: 1.25rem; }
+  .homepage .ra-briefing__copy { flex-basis: 720px; }
+  .homepage .ra-briefing__body { max-width: none; font-size: .92rem; }
 }
 @media (max-width: 768px) {
   .homepage .homepage-faq .faq-list { grid-template-columns: minmax(0, 1fr); }
@@ -48,7 +81,13 @@
   .homepage .ra-tour__card { padding: .7rem .6rem; }
   .homepage .ra-tour__card-body { display: none; }
   .homepage .ra-tour__card-title { font-size: 1.05rem; }
-  .homepage .home-tabs__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px .75rem 0; }
+  .homepage .home-tabs__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px .5rem 0; }
   .homepage .home-tabs__list button { padding: 6px 4px; font-size: .86rem; }
   .homepage .home-tabs :is(.ra-monthly__inner, .ra-week__inner, .ra-research__inner) { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .homepage .ra-hero__inner { gap: .8rem; }
+  .homepage .ra-hero__side .globe-container { max-width: 270px; margin: 0 auto; }
+  .homepage .home-tabs .ra-monthly-map { display: none; }
+  .homepage .ra-rail-section__head { display: flex; flex-wrap: nowrap; align-items: center; gap: .8rem; padding: 0 1.25rem .8rem; }
+  .homepage .ra-rail-section__title { margin: 0; font-size: 1.15rem; }
+  .homepage .ra-tour__title { font-size: 1.25rem; }
 }

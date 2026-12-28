@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { Bell, BellRing } from "lucide-react";
-import { resolvePageWatch } from "../data/pageWatch.js";
+import { resolvePageWatch, WATCH_TOPICS, watchTopics, type WatchTopic } from "../data/pageWatch.js";
 import { setWatchState, watchState, WATCH_EVENT, type WatchState } from "../utils/pageWatchState.js";
+import { revealSection } from "./SectionTabs.js";
 import "../styles/page-watch.css";
 
 export function useWatchState(path: string): WatchState {
@@ -26,7 +27,7 @@ export function PageWatchButton({ path }: { path: string }) {
       type="button"
       className={`cx-btn${state === "on" ? " cx-btn--on" : ""}`}
       onClick={() => {
-        const card = document.getElementById("email-me");
+        const card = revealSection("email-me");
         card?.scrollIntoView?.({ behavior: "smooth", block: "center" });
         card?.querySelector<HTMLElement>("input, button, a")?.focus({ preventScroll: true });
       }}
@@ -36,8 +37,30 @@ export function PageWatchButton({ path }: { path: string }) {
   );
 }
 
+const EVERY_TOPIC = WATCH_TOPICS.map((topic) => topic.id);
+
+/** Tick boxes for what to hear about. The last one cannot be unticked: an alert about nothing is not an alert. */
+export function WatchTopics({ value, onChange }: { value: WatchTopic[]; onChange: (next: WatchTopic[]) => void }) {
+  return (
+    <fieldset className="page-watch__topics">
+      <legend>Tell me about</legend>
+      {WATCH_TOPICS.map((topic) => {
+        const on = value.includes(topic.id);
+        return (
+          <label key={topic.id}>
+            <input type="checkbox" checked={on} disabled={on && value.length === 1}
+              onChange={() => onChange(on ? value.filter((id) => id !== topic.id) : EVERY_TOPIC.filter((id) => id === topic.id || value.includes(id)))} />
+            <span>{topic.label}</span>
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}
+
 export function PageWatchCard({ path }: { path: string }) {
-  const watch = useMemo(() => resolvePageWatch(path), [path]);
+  const [topics, setTopics] = useState<WatchTopic[]>(EVERY_TOPIC);
+  const watch = useMemo(() => resolvePageWatch(path, watchTopics(topics)), [path, topics]);
   const state = useWatchState(watch?.path ?? path);
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
@@ -56,7 +79,7 @@ export function PageWatchCard({ path }: { path: string }) {
       const response = await fetch("/api/monitors/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "page_watch", email: email.trim(), scope: { path: watch.path } }),
+        body: JSON.stringify({ kind: "page_watch", email: email.trim(), scope: watch.countries.length ? { path: watch.path, topics } : { path: watch.path } }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "We could not send the confirmation email. Please try again.");
@@ -86,13 +109,14 @@ export function PageWatchCard({ path }: { path: string }) {
             <p className="page-watch__small">Use the link in any of our emails to pause or unsubscribe. <button type="button" className="page-watch__again" onClick={() => setAgain(true)}>Use another email address</button></p>
           ) : (
             <form onSubmit={submit}>
+              {watch.countries.length > 0 && <WatchTopics value={topics} onChange={setTopics} />}
               <label htmlFor={inputId}>Email address</label>
               <div className="page-watch__row">
                 <input id={inputId} type="email" required autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} />
                 <button type="submit" disabled={sending}>{sending ? "Sending…" : "Email me"}</button>
               </div>
               {error ? <p className="page-watch__error" role="alert">{error}</p> : null}
-              <p className="page-watch__small">No account needed. Unsubscribe with one click. <a href="/privacy">Privacy</a></p>
+              <p className="page-watch__small">No account needed. {watch.countries.length > 0 ? "Change topics or unsubscribe" : "Unsubscribe"} from any email. <a href="/privacy">Privacy</a></p>
             </form>
           )}
         </>

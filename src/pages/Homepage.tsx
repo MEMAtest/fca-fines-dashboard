@@ -1,7 +1,7 @@
 /**
  * Homepage — redesign stage 2.
  *
- * Structure (top to bottom; the month, week and research sections share one tabbed space):
+ * Structure (top to bottom; the month, week, research and questions sections share one tabbed space):
  * - Hero: search-first, real stat tiles, "try" chips built from live theme data
  * - Ticker: scrolling rail of the most recent enforcement actions (live)
  * - This month's five largest disclosed fines + deterministic observations (live)
@@ -14,8 +14,7 @@
  * - Research: latest published articles (real, from the same data module Blog.tsx uses)
  * - Coverage rail: scrolling regulator logo strip (live regulator list)
  * - Quick links (existing, kept — internal links to /roadmap, /features, /blog)
- * - FAQ (existing content, restyled to match "Before you ask")
- * - Contact (a strip linking to /contact; the form moved to its own page)
+ * - Common questions, with the line about getting in touch, are the last tab
  * - Footer (existing homepage-specific footer, kept)
  *
  * All figures are fetched live from /api/unified/overview (unfiltered — the
@@ -183,10 +182,10 @@ export function Homepage() {
           { id: 'month', label: 'Largest fines this month', content: <MonthlyTopFinesSection /> },
           { id: 'week', label: 'Latest actions and totals', content: <WeeklyEnforcementSection /> },
           ...(LATEST_ARTICLES.length ? [{ id: 'research', label: 'Latest research', content: <ResearchSection /> }] : []),
+          { id: 'questions', label: 'Common questions', content: <QuestionsSection /> },
         ]}
       />
       <FourWaysInSection />
-
 
       <Suspense fallback={null}>
         <CountryModal
@@ -197,30 +196,6 @@ export function Homepage() {
 
       <BriefingSection />
       <CoverageRailSection />
-
-      {/* FAQ Section */}
-      <section className="homepage-faq">
-        <div className="homepage-faq__container">
-          <h2 className="homepage-faq__title">Before You Ask</h2>
-
-          <div className="faq-list">
-            {HOMEPAGE_FAQS.map((faq) => (
-              <FAQItem key={faq.slug} id={faq.slug} question={faq.question} answer={faq.answer} />
-            ))}
-          </div>
-
-          <div className="homepage-contact__actions">
-            <span>Something you need that is not here? Coverage requests, data access, API use and more.</span>
-            <Link className="homepage-contact__cta" to="/contact">
-              Contact the team <ArrowRight size={15} />
-            </Link>
-            <a href="mailto:contact@memaconsultants.com">
-              contact@memaconsultants.com
-            </a>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }
@@ -330,7 +305,35 @@ function MonthlyTopFinesSection() {
         {!error && results && results.length > 0 && insights && (
           <div className="ra-monthly__content">
             <div className="ra-monthly__showcase">
-              <MonthlyFinesMap records={results} />
+              <div className="ra-monthly__where">
+                <MonthlyFinesMap records={results} />
+                <aside className="ra-monthly__analysis" aria-label="What this month tells us">
+                  <span className="ra-monthly__analysis-icon" aria-hidden="true">
+                    <i /><i /><i />
+                  </span>
+                  <span className="ra-monthly__analysis-rule" aria-hidden="true" />
+                  <span className="ra-monthly__analysis-copy">
+                    <strong>What this month tells us</strong>
+                    <span>
+                      The displayed top {countWord} total is <b>{gbpCompact(insights.total)}</b>.
+                      {insights.dominantTheme && insights.dominantThemeCount > 1
+                        ? ` ${formatBreachCategory(insights.dominantTheme)} is the clearest shared theme, appearing in ${insights.dominantThemeCount} of ${resultCount} actions.`
+                        : ''}
+                      {insights.soleCountry
+                        ? ` All ${resultCount} were published by ${insights.soleCountry} regulators.`
+                        : ` ${insights.regulatorCount} regulators across ${insights.countryCount} jurisdictions feature.`}
+                      {' '}The largest represents {insights.largestSharePct}% of the displayed value.
+                    </span>
+                    <small>
+                      Amounts still being checked are left out. Other currencies are converted to pounds at the rate on the
+                      notice date, and money credited between regulators is counted once.
+                    </small>
+                  </span>
+                  <button type="button" className="ra-monthly__analysis-link" onClick={() => setShowMonth(true)}>
+                    See the whole month <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </aside>
+              </div>
 
               <div className="ra-monthly__ranking">
                 <nav className="ra-monthly__switcher" aria-label="Explore fines analysis">
@@ -384,33 +387,6 @@ function MonthlyTopFinesSection() {
                 </ol>
               </div>
             </div>
-
-            <aside className="ra-monthly__analysis" aria-label="What this month tells us">
-              <span className="ra-monthly__analysis-icon" aria-hidden="true">
-                <i /><i /><i />
-              </span>
-              <span className="ra-monthly__analysis-rule" aria-hidden="true" />
-              <span className="ra-monthly__analysis-copy">
-                <strong>What this month tells us</strong>
-                <span>
-                  The displayed top {countWord} total is <b>{gbpCompact(insights.total)}</b>.
-                  {insights.dominantTheme && insights.dominantThemeCount > 1
-                    ? ` ${formatBreachCategory(insights.dominantTheme)} is the clearest shared theme, appearing in ${insights.dominantThemeCount} of ${resultCount} actions.`
-                    : ''}
-                  {insights.soleCountry
-                    ? ` All ${resultCount} were published by ${insights.soleCountry} regulators.`
-                    : ` ${insights.regulatorCount} regulators across ${insights.countryCount} jurisdictions feature.`}
-                  {' '}The largest represents {insights.largestSharePct}% of the displayed value.
-                </span>
-                <small>
-                  Amounts still being checked are left out. Other currencies are converted to pounds at the rate on the
-                  notice date, and money credited between regulators is counted once.
-                </small>
-              </span>
-              <button type="button" className="ra-monthly__analysis-link" onClick={() => setShowMonth(true)}>
-                See the whole month <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            </aside>
           </div>
         )}
       </div>
@@ -798,6 +774,28 @@ function CoverageRailSection() {
         <div className="ra-rail-section__track">
           {rail}
           {rail}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function QuestionsSection() {
+  return (
+    <section className="homepage-faq">
+      <div className="homepage-faq__container">
+        <h2 className="homepage-faq__title">Before you ask</h2>
+        <div className="faq-list">
+          {HOMEPAGE_FAQS.map((faq) => (
+            <FAQItem key={faq.slug} id={faq.slug} question={faq.question} answer={faq.answer} />
+          ))}
+        </div>
+        <div className="homepage-contact__actions">
+          <span>Something you need that is not here? Coverage requests, data access, API use and more.</span>
+          <Link className="homepage-contact__cta" to="/contact">
+            Contact the team <ArrowRight size={15} />
+          </Link>
+          <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>
         </div>
       </div>
     </section>

@@ -1,0 +1,42 @@
+/* The country report on paper. Only in the page while printing. */
+.pr { display: none; }
+@media print {
+  .pr { display: block; font: 9.5pt/1.4 var(--ra-font-sans, system-ui, sans-serif); color: #17211b; }
+  /* Everything below comes from .pr, so the screen's tabs and links are not printed as well. */
+  .cv-page.px-page { max-width: none; padding: 0; }
+  .cv-page > :not(.pr) { display: none !important; }
+  body:has(.pr) :is(.print-brand__sources h3, .print-brand__sources ol) { display: none; }
+  .pr section { margin: 0 0 14px; break-inside: auto; }
+  .pr h2 { margin: 0 0 5px; padding-top: 8px; border-top: 1px solid #0b4a3a; font: 700 13pt/1.25 var(--ra-font-serif, serif); break-after: avoid; }
+  .pr h3 { margin: 6px 0 2px; font-size: 10pt; break-after: avoid; }
+  .pr-checks { break-inside: avoid; }
+  .pr p { margin: 0 0 6px; }
+  .pr small { display: block; font-size: 8pt; line-height: 1.35; color: #4b5b52; overflow-wrap: anywhere; }
+  .pr table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .pr th { padding: 3px 8px 3px 0; border-bottom: 1px solid #93a69c; text-align: left; font-weight: 700; }
+  .pr td { padding: 4px 8px 4px 0; border-bottom: 1px solid #dde4df; vertical-align: top; }
+  .pr tr, .pr li, .pr-answer { break-inside: avoid; }
+  .pr ul { margin: 0; padding-left: 14px; }
+  .pr li { margin-bottom: 3px; }
+  .pr-answer { display: grid; grid-template-columns: 170px 1fr; gap: 10px 26px; align-items: center; padding: 12px 14px; background: #edf3ee; }
+  .pr .pr-figure { margin: 0; }
+  .pr-answer .cv-scale { grid-column: 2; margin: 0; padding: 0; }
+  .pr-figure b { font: 700 25pt/1 var(--ra-font-serif, serif); }
+  .pr-figure span { display: block; margin-top: 3px; font-size: 12pt; font-weight: 700; }
+  .pr-answer dl { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.6fr 1fr 1fr; gap: 12px; margin: 0; }
+  .pr-answer dt { font-size: 8pt; color: #4b5b52; }
+  .pr-answer dd { margin: 0; font-weight: 700; }
+  .pr .pr-note { grid-column: 1 / -1; margin: 0; }
+  .pr-checks ul { columns: 2; column-gap: 24px; padding: 0; list-style: none; }
+  .pr-checks li { display: flex; gap: 7px; margin-bottom: 6px; }
+  .pr-checks li > span { font-size: 13pt; line-height: 1; }
+  .pr .pr-small { font-size: 8pt; color: #4b5b52; }
+  .pr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .pr-figures > div { columns: 2; column-gap: 26px; }
+  .pr-figures table { margin-bottom: 10px; break-inside: avoid; }
+  .pr-figures td:last-child, .pr-figures th:last-child { width: 62px; text-align: right; }
+  .pr-sources td { padding-block: 3px; }
+  .pr-sources td:nth-child(1) { width: 40%; } .pr-sources td:nth-child(3) { width: 13%; } .pr-sources td:nth-child(4) { width: 23%; }
+  .print-brand__title { margin: 0 0 4px; font: 700 20pt/1.2 var(--ra-font-serif, serif); }
+  .print-brand__sources { margin-top: 0; }
+}

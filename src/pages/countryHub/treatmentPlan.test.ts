@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCountryView, pageCountries } from "../../data/countryView.js";
+import { NARRATIVES } from "../../data/countryNarratives.js";
 import { buildHubModel } from "./model.js";
 import { ACTIVITIES, activityById, checksFor, firmPlaceNote, withDefaults, type Position } from "./treatmentPlan.js";
 import { checklistText, EMPTY_WORK } from "./useChecklist.js";
@@ -25,7 +26,8 @@ describe("treatment checklists", () => {
           const checks = checksFor(activity.id, answers, position);
           expect(new Set(checks.map((item) => item.id)).size).toBe(checks.length);
           for (const item of checks) {
-            expect(item.consider).toHaveLength(3);
+            expect(item.consider.length).toBeGreaterThanOrEqual(3);
+            expect(item.consider.length).toBeLessThanOrEqual(5);
             expect(item.consider.every(Boolean) && item.evidence.length > 0 && Boolean(item.caution) && Boolean(item.summary)).toBe(true);
           }
         }
@@ -71,10 +73,34 @@ describe("treatment checklists", () => {
       const ids = checksFor("onboarding", {}, m.position);
       const enhanced = ids.find((item) => item.id === "enhanced");
       expect(Boolean(enhanced), country.name).toBe(m.decision.enhancedScope !== "standard");
-      if (m.lists.some((item) => item.startsWith("FATF") || item === "EU high-risk list")) expect(enhanced?.title, country.name).toBe("Apply enhanced checks");
+      if (m.position.callForAction || m.lists.includes("EU high-risk list")) expect(enhanced?.title, country.name).toBe("Apply enhanced checks");
     }
     expect(positionOf("MC").enhancedReason).toBe("Monaco is on the EU high-risk list.");
     expect(positionOf("KP").enhancedReason).toBe("North Korea is on the FATF black list and the EU high-risk list.");
+  });
+
+  // Money Laundering Regulations 2017, reg 33 as amended from 30 June 2026: only the FATF call for action list is automatic.
+  it("does not treat a grey listing alone as a legal duty to apply enhanced checks", () => {
+    for (const iso2 of ["KW", "PG"]) {
+      const { m } = positions.find((item) => item.country.iso2 === iso2)!;
+      expect(m.decision.enhancedScope, iso2).toBe("triggers");
+      expect(m.decision.treatment, iso2).toContain("FATF does not call for enhanced checks because of a grey listing alone");
+      expect(checksFor("onboarding", {}, m.position).find((item) => item.id === "enhanced")!.title, iso2).toBe("Decide if enhanced checks are needed");
+    }
+    for (const { country, m } of positions) {
+      const words = JSON.stringify([m.decision, NARRATIVES[country.iso2] ?? ""]);
+      expect(words, country.name).not.toMatch(/gr[ea]y.?list[^.]{0,60}(requires?|expectations)[^.]{0,40}enhanced due diligence/i);
+    }
+  });
+
+  it("asks for everything UK rules require for the FATF call for action list", () => {
+    for (const iso2 of ["IR", "KP", "MM"]) {
+      for (const activity of ACTIVITIES) {
+        const step = checksFor(activity.id, {}, positionOf(iso2)).find((item) => item.id === "enhanced")!;
+        const words = step.consider.join(" ");
+        for (const duty of ["more information on the customer and its owners", "reasons for the transactions", "funds and wealth", "senior approval", "more often"]) expect(words, `${iso2} ${activity.id}`).toContain(duty);
+      }
+    }
   });
 
   it("changes with the answers and ignores one it does not know", () => {

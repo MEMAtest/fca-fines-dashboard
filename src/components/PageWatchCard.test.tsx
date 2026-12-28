@@ -19,10 +19,22 @@ describe("Watch", () => {
     expect(screen.getByRole("button", { name: "Watch" })).toBeVisible();
     ask();
     expect(await screen.findByRole("status")).toHaveTextContent("We sent a link to a@example.com");
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ kind: "page_watch", email: "a@example.com", scope: { path: "/countries/lebanon" } });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ kind: "page_watch", email: "a@example.com", scope: { path: "/countries/lebanon", topics: ["fatf", "sanctions", "eu-tax", "due-diligence", "score"] } });
     expect(screen.getByRole("button", { name: "Confirm by email to watch" })).toBeVisible();
     setWatchState("/countries/lebanon", "on");
     expect(await screen.findByRole("button", { name: "Watching" })).toBeVisible();
+  });
+
+  it("sends only the topics left ticked, says so in the promise, and always keeps one", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    page();
+    for (const name of ["EU tax list", "Recommended due diligence", "Risk score"]) fireEvent.click(screen.getByRole("checkbox", { name }));
+    expect(screen.getByText(/only when Lebanon's FATF status or sanctions changes/)).toBeVisible();
+    fireEvent.click(screen.getByRole("checkbox", { name: "FATF status" }));
+    expect(screen.getByRole("checkbox", { name: "Sanctions" })).toBeDisabled();
+    ask();
+    await screen.findByRole("status");
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).scope).toEqual({ path: "/countries/lebanon", topics: ["sanctions"] });
   });
 
   it("shows the reason and keeps the form when the request fails", async () => {

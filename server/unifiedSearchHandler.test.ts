@@ -232,14 +232,14 @@ describe("unified search theme filtering", () => {
   });
 
   it("uses the same outcome scope for page records and the exact filtered total", async () => {
-    unsafe.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "247" }]);
+    unsafe.mockResolvedValueOnce([{ n: 0 }]).mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "247" }]);
     const req = { method: "GET", query: { outcome: "Monetary", regulator: "FCA", year: "2025", limit: "100", offset: "200" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any;
     const res = response();
 
     await handler(req, res);
 
-    const [recordsSql, recordParams] = unsafe.mock.calls[0];
-    const [countSql, countParams] = unsafe.mock.calls[1];
+    const [recordsSql, recordParams] = unsafe.mock.calls[1];
+    const [countSql, countParams] = unsafe.mock.calls[2];
     expect(recordsSql).toContain("requires_amount_review");
     expect(recordsSql).toContain("financial penalty");
     expect(countSql).toContain("requires_amount_review");

@@ -283,10 +283,10 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
       "The CPI reading is consistent with the weak governance picture."
     ],
     "analysis": "Bosnia and Herzegovina combines a weak governance profile with FATF grey listing; the country was added to the FATF increased monitoring list at the June 2026 plenary. Corruption is the weakest domain at an elevated level, followed by voice and accountability and rule of law and institutions. Political stability is relatively better. No sanctions apply. The CPI reading is aligned with the elevated risk assessment.",
-    "outlook": "Bosnia and Herzegovina will remain under FATF increased monitoring until it addresses the identified strategic deficiencies. Progress is typically assessed at subsequent plenaries. Firms should apply enhanced due diligence for the duration of the grey-listing and monitor FATF progress reports closely. The next plenary is scheduled for February 2027, which represents the earliest opportunity for a formal status update.",
+    "outlook": "Bosnia and Herzegovina will remain under FATF increased monitoring until it addresses the identified strategic deficiencies. Progress is typically assessed at subsequent plenaries. Firms should weigh the grey listing in their risk assessment for as long as it lasts and monitor FATF progress reports closely. The next plenary is scheduled for February 2027, which represents the earliest opportunity for a formal status update.",
     "keyWatchpoints": [
       "Monitor FATF progress reports and plenary outcomes for updates on the grey-list status and any action plan milestones.",
-      "Apply enhanced due diligence to all transactions and relationships with a Bosnian and Herzegovinian nexus, as required under applicable AML frameworks.",
+      "Weigh the grey listing in the risk assessment of customers and transactions linked to Bosnia and Herzegovina, and apply enhanced checks where the risk is higher.",
       "Track domestic legislative and regulatory reforms aimed at addressing FATF-identified deficiencies.",
       "Watch for any changes to sanctions exposure, which is currently nil but could shift given the regional context."
     ]
@@ -1824,7 +1824,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
   "KW": {
     "summary": "Kuwait's profile is driven by its current FATF grey-list status, layered on an otherwise moderate governance picture.",
     "whyItMatters": [
-      "Kuwait is currently on the FATF grey list, meaning it is subject to enhanced monitoring for strategic AML/CFT deficiencies.",
+      "Kuwait is currently on the FATF grey list, meaning it is subject to increased monitoring for strategic AML/CFT deficiencies.",
       "Voice and accountability is the weakest governance domain (elevated), reflecting constraints on political participation and transparency.",
       "Corruption risk (moderate) is moderate by regional standards but remains an area of concern, supported by a CPI reading.",
       "Political stability is the strongest governance dimension (strong), reflecting relatively low internal conflict exposure."
@@ -1881,9 +1881,9 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
       "No sanctions programmes currently apply."
     ],
     "analysis": "Laos combines a weak governance profile with current FATF grey listing. The governance picture reflects severe corruption and weak voice and accountability, with rule of law also weak. Political stability (strong) is the standout relative strength. The CPI reading supports the picture of entrenched corruption. FATF grey-list status, last reviewed 30 October 2026, signals identified strategic AML/CFT deficiencies and an active remediation process. No sanctions apply. Laos sits below the median of assessed jurisdictions on the World Bank governance indicators.",
-    "outlook": "Laos faces a demanding remediation path to exit the FATF grey list. Progress will depend on addressing the strategic deficiencies identified by FATF, which requires both legislative reform and effective enforcement capacity. The February 2027 plenary represents a key milestone for assessing whether Laos has made sufficient progress. Until exit is confirmed, firms should apply enhanced due diligence in line with FATF Recommendation 20 expectations for grey-listed jurisdictions.",
+    "outlook": "Laos faces a demanding remediation path to exit the FATF grey list. Progress will depend on addressing the strategic deficiencies identified by FATF, which requires both legislative reform and effective enforcement capacity. The February 2027 plenary represents a key milestone for assessing whether Laos has made sufficient progress. Until exit is confirmed, firms should weigh the grey listing in their risk assessment, although FATF does not call for enhanced due diligence because of a grey listing alone.",
     "keyWatchpoints": [
-      "FATF grey-list status requires firms to apply enhanced due diligence to transactions involving Laos; monitor the February 2027 plenary for progress updates.",
+      "FATF grey-list status should count in the risk assessment of transactions involving Laos; monitor the February 2027 plenary for progress updates.",
       "Track domestic AML/CFT legislative and enforcement developments against the FATF action plan.",
       "Assess beneficial ownership transparency and real-sector oversight, given corruption (severe) and accountability (elevated) readings.",
       "Review exposure to border-trade, gaming, and special economic zone sectors, which present elevated typology risk in the regional context."
@@ -2628,10 +2628,10 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
       "Papua New Guinea is on the FATF grey list (last reviewed October 2026), adding formal increased-monitoring obligations to an already weak governance profile.",
       "Corruption risk is elevated, the weakest domain, reflecting endemic corruption challenges within government and business environments.",
       "Rule of law and institutions is elevated, indicating material weaknesses in judicial and regulatory infrastructure.",
-      "No sanctions are in force, but the grey-list status alone requires enhanced due diligence from regulated firms."
+      "No sanctions are in force, but regulated firms should weigh the grey-list status in their risk assessment."
     ],
     "analysis": "Papua New Guinea combines a weak governance profile with current FATF grey listing; no sanctions apply. Corruption (elevated) and rule of law and institutions (elevated) are the weakest governance domains. Voice and accountability is moderate and political stability is moderate. The CPI reading confirms severe corruption concerns. The country sits below the global midpoint on the World Bank governance indicators.",
-    "outlook": "Resolution of FATF grey-list status is the most direct lever on Papua New Guinea's risk profile. Exit from the grey list would ease the FATF overlay, though the governance picture would remain elevated absent structural improvements to anti-corruption and rule of law. Firms should treat the country as a higher-risk jurisdiction requiring enhanced due diligence until FATF status changes.",
+    "outlook": "Resolution of FATF grey-list status is the most direct lever on Papua New Guinea's risk profile. Exit from the grey list would ease the FATF overlay, though the governance picture would remain elevated absent structural improvements to anti-corruption and rule of law. Firms should treat the country as a higher-risk jurisdiction in their risk assessment until FATF status changes.",
     "keyWatchpoints": [
       "Progress on the FATF action plan and timing of any grey-list exit.",
       "Anti-corruption developments and enforcement capacity at national level.",
@@ -3536,7 +3536,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     "analysis": "The British Virgin Islands presents an unusual risk profile: World Bank WGI governance domain data are not published, so the governance picture is evidence-limited, and the FATF grey-list designation is the defining risk signal. The grey list designation, last reviewed on 30 October 2026, indicates that FATF has identified strategic deficiencies in the jurisdiction's AML and CFT framework and has engaged it under increased monitoring. No sanctions apply. No CPI data are available. The absence of WGI data limits the ability to contextualise governance strength independently of the FATF signal.",
     "outlook": "Progress on the FATF action plan is the single most important forward indicator for the British Virgin Islands. Removal from the grey list would ease the FATF overlay, leaving an evidence-limited governance picture in the absence of quantified WGI data. Conversely, failure to demonstrate sufficient progress could sustain or deepen monitoring status. Firms should review the outcomes of the February 2027 plenary and monitor the BVI government's published AML reform updates.",
     "keyWatchpoints": [
-      "FATF grey list status requires enhanced due diligence on BVI-domiciled entities and structures; firms should document their rationale for any business accepted.",
+      "FATF grey list status should count in the risk assessment of BVI-domiciled entities and structures; firms should document their rationale for any business accepted.",
       "February 2027 FATF plenary is a key event: monitor whether the BVI is retained on, removed from, or further escalated within the grey list.",
       "Absence of WGI governance domain data makes independent risk calibration difficult; supplement with regulatory guidance and third-party country risk assessments.",
       "High volume of international business companies registered in the BVI warrants robust beneficial ownership verification procedures."

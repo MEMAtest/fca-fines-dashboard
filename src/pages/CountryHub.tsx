@@ -135,7 +135,7 @@ export function CountryHub() {
         <a href={FATF_SOURCE_URL} target="_blank" rel="noopener noreferrer">FATF sources</a>
       </div>
 
-      {PrintReport && <PrintReport m={m} />}
+      {PrintReport && <PrintReport m={m} list={list} />}
       {detail && (
         <Suspense fallback={null}>
           <CountryDialogs detail={detail} m={m} go={go} open={setDetail} close={() => setDetail(null)} list={list} />
