@@ -8,6 +8,8 @@ import {
   normalizeWhitespace,
 } from "./lib/euFineHelpers.js";
 import { unnamedParty } from "./lib/entityName.js";
+import type postgres from "postgres";
+import type { DbReadyRecord } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const OFAC_BASE_URL = "https://ofac.treasury.gov";
@@ -111,6 +113,42 @@ export function buildOfacRecords(entries: OfacPenaltyEntry[]) {
   }));
 }
 
+export interface StoredPenalty { contentHash: string; firm: string; dateIssued: string; amount: number | null; updatedAt: string }
+
+/**
+ * OFAC serves one PDF at several addresses (/media/… and /system/files/…) and in December 2026
+ * swapped the ones it links to, so every penalty was stored a second time. A record we do not
+ * hold takes the identity of the row with the same party, date and amount.
+ */
+export function matchStoredPenalties(records: DbReadyRecord[], stored: StoredPenalty[]): number {
+  const held = new Set(stored.map((row) => row.contentHash));
+  const taken = new Set(records.map((record) => record.contentHash));
+  const newest = [...stored].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  let matched = 0;
+  for (const record of records) {
+    if (held.has(record.contentHash)) continue;
+    const row = newest.find((item) => !taken.has(item.contentHash) && item.firm === record.firmIndividual
+      && item.dateIssued === record.dateIssued && item.amount === record.amount);
+    if (!row) continue;
+    record.contentHash = row.contentHash;
+    taken.add(row.contentHash);
+    matched += 1;
+  }
+  return matched;
+}
+
+async function matchStored(sql: postgres.Sql, records: DbReadyRecord[]) {
+  const rows = await sql`
+    SELECT content_hash, firm_individual, date_issued::text AS date_issued, amount::float8 AS amount, COALESCE(updated_at, created_at)::text AS updated_at
+    FROM eu_fines e WHERE regulator = 'OFAC'
+      AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)`;
+  const matched = matchStoredPenalties(records, rows.map((row) => ({
+    contentHash: String(row.content_hash), firm: String(row.firm_individual), dateIssued: String(row.date_issued),
+    amount: row.amount === null ? null : Number(row.amount), updatedAt: String(row.updated_at ?? ""),
+  })));
+  if (matched) console.log(`🔗 ${matched} OFAC penalties matched to the row already stored`);
+}
+
 export async function loadOfacLiveRecords() {
   const currentYear = new Date().getUTCFullYear();
   const years = (process.env.OFAC_YEARS || String(currentYear))
@@ -136,6 +174,7 @@ export async function main() {
     region: "North America",
     liveLoader: loadOfacLiveRecords,
     testLoader: loadOfacLiveRecords,
+    matchStored,
     qualityContract: {
       minimumPreparedRecords: 1,
       preparedBatchScope: "incremental",

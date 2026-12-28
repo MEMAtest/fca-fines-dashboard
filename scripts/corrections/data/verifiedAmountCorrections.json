@@ -2260,6 +2260,888 @@
         "firm": "adanienterpriseslimited",
         "amount": 275000000
       }
+    },
+    {
+      "sourceRowId": "e3500ce7-1b10-448c-8870-6edc07360c08",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "4a2ad51f-2b33-4b30-9ba9-1ac3d1c86b14",
+      "reason": "Same BaFin action stored twice (same notice link): 2024-10-08.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2024_10_08_panamax_aktiengesellschaft.html",
+      "stableFirm": "panamaxaktiengesellschaftbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2024_10_08_panamax_aktiengesellschaft.html",
+        "firm": "panamaxaktiengesellschaft",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "0dd5cbca-1523-4400-8a04-1d6bb5dc706f",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "2a77f327-9fd2-4675-a2c1-a45e35a819dd",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-02-03.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_02_03_gateway_real_estate_ag_2.html",
+      "stableFirm": "gatewayrealestateagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_02_03_gateway_real_estate_ag_2.html",
+        "firm": "gatewayrealestateag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "14a431a0-c269-452e-9909-0419e9a88377",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "8af4dd6e-a9d1-474b-8612-65efd3f98c6f",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-05-04.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_047_zhongde_waste_technology.html",
+      "stableFirm": "zhongdewastetechnologyagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_047_zhongde_waste_technology.html",
+        "firm": "zhongdewastetechnologyag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "05995ceb-2571-474d-84b0-f64bf56e5d37",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "db144c7c-ba51-4ff2-91e7-287b98c91f22",
+      "reason": "Same BaFin action stored twice (same notice link): 2025-12-17.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_12_17_ihs_nr_2_gs_gmbh.html",
+      "stableFirm": "ihsnr2gsgmbhbafin",
+      "stableAmount": 625,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_12_17_ihs_nr_2_gs_gmbh.html",
+        "firm": "ihsnr2gsgmbh",
+        "amount": 625
+      }
+    },
+    {
+      "sourceRowId": "cc16a7e3-08cb-493b-ba1d-b40bce7cfcad",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "c1fc594e-6dd3-4cee-8075-fd520de0ec7b",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-05-04.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_047_zhongde_waste_technology2.html",
+      "stableFirm": "zhongdewastetechnologyagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_047_zhongde_waste_technology2.html",
+        "firm": "zhongdewastetechnologyag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "d20ec25f-7aa5-4770-87de-e38b05a381a4",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "c2342e54-ca45-4fe6-b99f-4b70915234f0",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-01-15.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_15_ttl_beteiligungs-und_grundbesitz-ag_2.html",
+      "stableFirm": "ttlbeteiligungsundgrundbesitzagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_15_ttl_beteiligungs-und_grundbesitz-ag_2.html",
+        "firm": "ttlbeteiligungsundgrundbesitzag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "b2d81c13-4637-4de4-a6b7-d4a9551be522",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "ab650ee0-8f8f-4120-8888-c01fcd009f2a",
+      "reason": "Same BaFin action stored twice (same notice link): 2025-05-13.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_13_roy_asset_holding2.html",
+      "stableFirm": "royassetholdingsebafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_13_roy_asset_holding2.html",
+        "firm": "royassetholdingse",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "edd979cb-35f9-432f-99ef-a0b9c3d8aa7c",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "3a4e3cee-084b-4897-848f-b81a87e2614d",
+      "reason": "Same BaFin action stored twice (same notice link): 2025-05-13.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_13_varta.html",
+      "stableFirm": "vartaaktiengesellschaftbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_13_varta.html",
+        "firm": "vartaaktiengesellschaft",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "de58c616-63ec-4549-ad52-ea1803df9277",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "1366b10a-4925-4239-a373-c55c67aee91a",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-01-23.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_23_baywa_ag_2.html",
+      "stableFirm": "baywaaktiengesellschaftbafin",
+      "stableAmount": 2500,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_23_baywa_ag_2.html",
+        "firm": "baywaaktiengesellschaft",
+        "amount": 2500
+      }
+    },
+    {
+      "sourceRowId": "259a8ecb-a3ba-407e-b105-9fa85b0caab1",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "6371e53e-2944-4eee-ab0e-1b4432f56b6e",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-01-15.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_15_pferdewetten_de_ag_1.html",
+      "stableFirm": "pferdewettendeagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_15_pferdewetten_de_ag_1.html",
+        "firm": "pferdewettendeag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "a42d3850-4640-4aba-84d4-c507bafcfae6",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "043f5e56-967d-4dff-a1a4-97411ded86a8",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-01-23.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_23_baywa_ag_1.html",
+      "stableFirm": "baywaaktiengesellschaftbafin",
+      "stableAmount": 2500,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_23_baywa_ag_1.html",
+        "firm": "baywaaktiengesellschaft",
+        "amount": 2500
+      }
+    },
+    {
+      "sourceRowId": "b4c35572-0412-4bbb-a2c1-55d25c1ba67c",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "0bce36d7-c0e0-4ebf-8c4a-5069cb9a6988",
+      "reason": "Same BaFin action stored twice (same notice link): 2023-11-30.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2023_11_30_gerry_weber.html",
+      "stableFirm": "gerryweberinternationalagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2023_11_30_gerry_weber.html",
+        "firm": "gerryweberinternationalag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "26382257-a081-4623-af6d-91958f2fdfd1",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "a3371964-3c98-46e4-b500-6cbea4e1217c",
+      "reason": "Same BaFin action stored twice (same notice link): 2025-05-13.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_13_varta2.html",
+      "stableFirm": "vartaaktiengesellschaftbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2025_05_13_varta2.html",
+        "firm": "vartaaktiengesellschaft",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "b3394ce1-3e38-4ad5-8196-1ea0bd49c0c8",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "1ba5195d-5817-4e90-bdf4-ed44ce522ef8",
+      "reason": "Same BaFin action stored twice (same notice link): 2023-11-30.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2023_11_30_gerry_weber2.html",
+      "stableFirm": "gerryweberinternationalagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2023_11_30_gerry_weber2.html",
+        "firm": "gerryweberinternationalag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "0ba2c026-874b-4841-ba03-1aa1ae180970",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "a8ea85dd-8000-4c43-bd5d-450243d48b20",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-01-15.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_15_pferdewetten_de_ag_2.html",
+      "stableFirm": "pferdewettendeagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_15_pferdewetten_de_ag_2.html",
+        "firm": "pferdewettendeag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "6bb525c4-8e57-4f9a-b202-26ce896edc12",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "21995a01-8bcd-4902-8969-f512a1fe65cb",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-01-15.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_15_ttl_beteiligungs-und_grundbesitz-ag_1.html",
+      "stableFirm": "ttlbeteiligungsundgrundbesitzagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_01_15_ttl_beteiligungs-und_grundbesitz-ag_1.html",
+        "firm": "ttlbeteiligungsundgrundbesitzag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "cdd8c4af-9a0a-4242-b21e-c0c329446875",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "e66fc410-a688-4394-b197-8d20422c13bd",
+      "reason": "Same BaFin action stored twice (same notice link): 2026-02-03.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_02_03_gateway_real_estate_ag_1.html",
+      "stableFirm": "gatewayrealestateagbafin",
+      "stableAmount": 50000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_02_03_gateway_real_estate_ag_1.html",
+        "firm": "gatewayrealestateag",
+        "amount": 50000
+      }
+    },
+    {
+      "sourceRowId": "13ea1db8-e314-46a6-8468-f7e3a1e00962",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "69a86531-fd88-4c71-b6e2-d38e589169a5",
+      "reason": "Same TWFSC action stored twice (same notice link): 2021-09-06.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "sinopacfuturescoltd",
+      "stableAmount": 120000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "sinopacfuturescoltd",
+        "amount": 120000
+      }
+    },
+    {
+      "sourceRowId": "adf29fb1-673d-4303-9558-ed7459f0e1bd",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "9cbaac5f-e3be-4557-90da-d51cca1df925",
+      "reason": "Same TWFSC action stored twice (same notice link): 2014-10-14.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "richerssecuritiesinvestmentconsultingcoltd",
+      "stableAmount": 2400000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "richerssecuritiesinvestmentconsultingcoltd",
+        "amount": 2400000
+      }
+    },
+    {
+      "sourceRowId": "5a33b20a-9e5f-4ba0-91fd-a18da646c89f",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "1ad98378-c0cc-4438-9c41-07aa2d6c42a0",
+      "reason": "Same TWFSC action stored twice (same notice link): 2023-09-19.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "horizonsecuritiescoltd",
+      "stableAmount": 480000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "horizonsecuritiescoltd",
+        "amount": 480000
+      }
+    },
+    {
+      "sourceRowId": "8369f8a9-a552-40fe-8707-ea476354917b",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "49255fe9-1e58-497b-9577-4bca5ff03fdd",
+      "reason": "Same TWFSC action stored twice (same notice link): 2023-02-22.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "horizonsecuritiescoltd",
+      "stableAmount": 240000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "horizonsecuritiescoltd",
+        "amount": 240000
+      }
+    },
+    {
+      "sourceRowId": "debe0b58-54ea-4149-8f9b-d50179223615",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "ef6c6257-cadd-4439-b0e1-b826d4d2261d",
+      "reason": "Same TWFSC action stored twice (same notice link): 2014-10-14.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "chengchuangsecuritiesinvestmentconsultingcoltd",
+      "stableAmount": 1200000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "chengchuangsecuritiesinvestmentconsultingcoltd",
+        "amount": 1200000
+      }
+    },
+    {
+      "sourceRowId": "70a4b431-e651-4d20-abbd-7c61029f9bba",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "19df7f18-00a9-407d-8a0b-757310eb1f0b",
+      "reason": "Same TWFSC action stored twice (same notice link): 2022-12-07.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "masterlinksecuritiescoltd",
+      "stableAmount": 240000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "masterlinksecuritiescoltd",
+        "amount": 240000
+      }
+    },
+    {
+      "sourceRowId": "949051c4-d804-4046-900a-7652e944e245",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "4f56fca7-88ee-44db-b7a3-46198b8e3de7",
+      "reason": "Same TWFSC action stored twice (same notice link): 2025-10-31.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "masterlinkfuturescoltd",
+      "stableAmount": 240000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "masterlinkfuturescoltd",
+        "amount": 240000
+      }
+    },
+    {
+      "sourceRowId": "85f5e84a-99af-4075-ad22-be9eb03421ab",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "14cac84b-69b7-4db7-9b09-6c07fcd52390",
+      "reason": "Same TWFSC action stored twice (same notice link): 2023-02-09.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "masterlinksecuritiescoltd",
+      "stableAmount": 480000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "masterlinksecuritiescoltd",
+        "amount": 480000
+      }
+    },
+    {
+      "sourceRowId": "093b0f1b-87c4-4af2-b5fb-df371e5517f8",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "67093a7a-1f73-4ef6-ba7a-7f4fc52b54a3",
+      "reason": "Same TWFSC action stored twice (same notice link): 2021-09-07.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "ctbcsecuritiescoltd",
+      "stableAmount": 120000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "ctbcsecuritiescoltd",
+        "amount": 120000
+      }
+    },
+    {
+      "sourceRowId": "b1515abb-5e27-48a4-a401-9b28fcd8b6bf",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "496f780e-03fc-4a4a-b7d4-10b453e96132",
+      "reason": "Same TWFSC action stored twice (same notice link): 2024-12-10.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "taiwancooperativesecuritiesinvestmenttrustcoltd",
+      "stableAmount": 600000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "taiwancooperativesecuritiesinvestmenttrustcoltd",
+        "amount": 600000
+      }
+    },
+    {
+      "sourceRowId": "be13aa5c-8107-4590-b787-c853c1ef1fb6",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "39cc7ccb-9bcf-4b38-aef0-8398ea22ab35",
+      "reason": "Same TWFSC action stored twice (same notice link): 2023-02-17.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "megasecuritiescoltd",
+      "stableAmount": 480000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "megasecuritiescoltd",
+        "amount": 480000
+      }
+    },
+    {
+      "sourceRowId": "112fe528-998c-4977-9dd5-54b69e2a10eb",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "6dd584a6-09cc-4faf-ba2b-8c09b04293fc",
+      "reason": "Same TWFSC action stored twice (same notice link): 2020-05-14.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "richerssecuritiesinvestmentconsultingcoltd",
+      "stableAmount": 1100000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "richerssecuritiesinvestmentconsultingcoltd",
+        "amount": 1100000
+      }
+    },
+    {
+      "sourceRowId": "ebbb0875-caba-4dbf-af36-46ba2330c868",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "16357c3d-9bd9-494e-9b80-393e9f20f797",
+      "reason": "Same TWFSC action stored twice (same notice link): 2022-05-04.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "fubonsecuritiescoltd",
+      "stableAmount": 120000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "fubonsecuritiescoltd",
+        "amount": 120000
+      }
+    },
+    {
+      "sourceRowId": "1552132d-4720-4d3e-a780-3e7cf7d34711",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "01b1fcc6-be74-4c2c-b65b-cb1f9beb325e",
+      "reason": "Same TWFSC action stored twice (same notice link): 2025-08-22.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "cathaysecuritiesinvestmenttrustcoltd",
+      "stableAmount": 600000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "cathaysecuritiesinvestmenttrustcoltd",
+        "amount": 600000
+      }
+    },
+    {
+      "sourceRowId": "2fa681dd-e22a-4081-9e88-32b0f50d19c5",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "bdc89775-1c23-4f1b-b54c-f023d672d7f9",
+      "reason": "Same TWFSC action stored twice (same notice link): 2024-07-05.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "huananinvestmenttrustcoltd",
+      "stableAmount": 600000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "huananinvestmenttrustcoltd",
+        "amount": 600000
+      }
+    },
+    {
+      "sourceRowId": "979c6802-b7c7-4492-bf84-276cfcf6104f",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "0ff8eb4a-8129-4b80-af3f-d7d5e4a6d00d",
+      "reason": "Same TWFSC action stored twice (same notice link): 2022-10-05.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "masterlinksecuritiescoltd",
+      "stableAmount": 240000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "masterlinksecuritiescoltd",
+        "amount": 240000
+      }
+    },
+    {
+      "sourceRowId": "93b2fed8-bbc3-484a-9faa-baa470a08aa3",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "d149fd55-79d7-4fc6-95c8-cb8e04fef754",
+      "reason": "Same TWFSC action stored twice (same notice link): 2024-12-09.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "taiwancooperativesecuritiesinvestmenttrustcoltd",
+      "stableAmount": 120000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "taiwancooperativesecuritiesinvestmenttrustcoltd",
+        "amount": 120000
+      }
+    },
+    {
+      "sourceRowId": "283bca2b-b91d-412b-ab86-2c1df356aa65",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "94b2960d-6122-48fa-9f17-860f4385a143",
+      "reason": "Same TWFSC action stored twice (same notice link): 2023-10-26.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "megasecuritiescoltd",
+      "stableAmount": 240000,
+      "replacementStable": {
+        "url": "https://www.sfb.gov.tw/en/home.jsp",
+        "firm": "megasecuritiescoltd",
+        "amount": 240000
+      }
+    },
+    {
+      "sourceRowId": "c6f3978c-9410-44ef-b4f4-30043561b50e",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "b24043d3-da8d-4a2d-a0e9-df605269911c",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2026-07-31.",
+      "stableUrl": "https://www.asic.gov.au/online-services/search-asic-registers/infringement-notices-register",
+      "stableFirm": "mainfreightdistributionptylimited",
+      "stableAmount": 594000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+        "firm": "mainfreightdistributionptylimited",
+        "amount": 594000
+      }
+    },
+    {
+      "sourceRowId": "ff176013-9258-45a6-9000-c55ea500e5ed",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "f418a167-27de-4ada-a571-7c939847c597",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-20.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "grilldptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "grilldptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "396a8468-affb-4091-a6dc-85fcc0227d31",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "7edfa5de-9e8f-45e0-852c-c238f11d9cc4",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-27.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "frankgreenholdingsptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "frankgreenholdingsptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "6d4b3e63-7888-4fe8-b2c9-d1a6246000ae",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "bcdcc612-3979-4fec-8609-07ac5b0081dc",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-22.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "pearlcorporationofaustraliaptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "pearlcorporationofaustraliaptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "8e334308-d03a-4333-bf31-1a879ce15dfe",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "9e0fe4c9-1488-44bb-9290-522728108099",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-17.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "mccainfoodsaustptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "mccainfoodsaustptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "1ee1ac02-c698-4937-9c8f-b6085a6087d7",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "fa1f32c1-4fde-449a-b39c-525e83c26b72",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2026-07-31.",
+      "stableUrl": "https://www.asic.gov.au/online-services/search-asic-registers/infringement-notices-register",
+      "stableFirm": "owensgroupaustraliaptylimited",
+      "stableAmount": 594000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+        "firm": "owensgroupaustraliaptylimited",
+        "amount": 594000
+      }
+    },
+    {
+      "sourceRowId": "955ed00f-d850-4b88-8081-a83cb6490aed",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "c9706ee6-7eba-467b-9bfc-27b3903c23f1",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2026-07-31.",
+      "stableUrl": "https://www.asic.gov.au/online-services/search-asic-registers/infringement-notices-register",
+      "stableFirm": "mainfreightholdingsptyltd",
+      "stableAmount": 594000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-188mr-asic-warns-companies-to-lodge-financial-reports-on-time-after-mainfreight-group-pays-594-000-in-infringement-notices",
+        "firm": "mainfreightholdingsptyltd",
+        "amount": 594000
+      }
+    },
+    {
+      "sourceRowId": "be8130b0-3b22-4810-82f4-cefeea049a94",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "c091ad7c-849a-41ed-a339-eed7a95a6544",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-22.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "bingleeelectricsptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "bingleeelectricsptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "7e3a880a-8873-4ece-9c91-00884b7272ff",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "8d6a5be5-5e65-4f88-86ed-8952a488605b",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-13.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "harrisscarfeptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "harrisscarfeptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "877f7604-a9c4-49cf-885f-65d209af1484",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "f6a47ea8-c9db-40e7-bdaf-244136a2bbc4",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2026-06-03.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-hm-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "inditexaustraliaptyltd",
+      "stableAmount": 596000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+        "firm": "inditexaustraliaptyltd",
+        "amount": 596000
+      }
+    },
+    {
+      "sourceRowId": "636847eb-07e3-4205-a184-aee7cae7d4a6",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "e6373e7e-9639-4e1a-8c4d-bf6b12967e48",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-27.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "bobjanecorporationptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "bobjanecorporationptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "7fdb6b0d-ff0d-47b0-8841-82fb963b72d0",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "a0f3e1b4-9ec3-4552-a1f3-4872bb11fbb0",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-27.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "globalretailbrandsptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "globalretailbrandsptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "85165352-ebdd-4405-a46f-3b04b5ffe7e6",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "7eb4c9c0-89dd-4431-be02-29833db87ff5",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2016-09-09.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-308mr-cba-pays-180-000-in-penalties-and-will-write-off-25-million-in-loan-balances",
+      "stableFirm": "commonwealthbankofaustralia",
+      "stableAmount": 2500000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-308mr-cba-pays-180-000-in-penalties-and-will-write-off-2-5-million-in-loan-balances",
+        "firm": "commonwealthbankofaustralia",
+        "amount": 2500000
+      }
+    },
+    {
+      "sourceRowId": "07c0cbfb-a272-49e8-91f7-05f8bd95b0f5",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "76ae085a-3798-4967-8fc0-92c66dfdec41",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-22.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "whitefoxboutiqueptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "whitefoxboutiqueptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "11251d60-5499-4eb0-8b92-9e40145b96d0",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "c3ada9ce-c4f8-42de-9e61-cf97f32836b2",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2026-05-22.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-hm-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "sephoraaustraliaptyltd",
+      "stableAmount": 596000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+        "firm": "sephoraaustraliaptyltd",
+        "amount": 596000
+      }
+    },
+    {
+      "sourceRowId": "786bcd6c-1aef-40e3-8896-338577a02468",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "eedf2ad5-97bf-4c25-aa42-e88013d60140",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-14.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "outdoorsupacentreptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "outdoorsupacentreptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "c4be0567-9917-458d-b666-27f231c5c95c",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "07c962f4-d168-45bc-9c1d-7eeb523ba44c",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-26.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "mjbalegroupptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "mjbalegroupptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "c12af4d7-e719-44c1-8217-05ee06810549",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "f9a10e4c-89fd-4b2c-9e20-ec02392821ba",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2025-11-22.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-22-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+      "stableFirm": "ajeholdcoptyltd",
+      "stableAmount": 2200000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-298mr-asic-issues-over-2-2-million-in-infringement-notices-to-12-large-proprietary-companies-for-alleged-failure-to-lodge-financial-reports",
+        "firm": "ajeholdcoptyltd",
+        "amount": 2200000
+      }
+    },
+    {
+      "sourceRowId": "69e3973c-11c1-4f2f-b9ff-2d3ed3f6cadb",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "0a08b8d8-80dd-474d-a1cb-cb0daa5d76c4",
+      "reason": "Same ASIC action stored twice (same firm, date, amount and text): 2026-06-03.",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-hm-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "hmhennesmauritzptyltd",
+      "stableAmount": 596000,
+      "replacementStable": {
+        "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-111mr-fashion-and-beauty-retailers-trading-under-the-zara-h-m-and-sephora-brands-pay-596-000-in-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+        "firm": "hmhennesmauritzptyltd",
+        "amount": 596000
+      }
+    },
+    {
+      "sourceRowId": "4140a6bc-f671-4680-aad2-4ceb2d14792e",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "1ce2dd2e-4472-4e3f-b6a9-13e23dba379b",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-09-10.",
+      "stableUrl": "https://ofac.treasury.gov/media/936911/download",
+      "stableFirm": "unnamedindividualofac",
+      "stableAmount": 1427230,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-09/20260910_individual.pdf",
+        "firm": "unnamedindividualofac",
+        "amount": 1427230
+      }
+    },
+    {
+      "sourceRowId": "cb9822f1-d2c3-4a11-b69c-56b3d8c28487",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "b93369b0-961e-4683-bd7e-c706d8ff4031",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-02-25.",
+      "stableUrl": "https://ofac.treasury.gov/media/935041/download",
+      "stableFirm": "unnamedindividualofac",
+      "stableAmount": 3777000,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-02/20260225_individual.pdf",
+        "firm": "unnamedindividualofac",
+        "amount": 3777000
+      }
+    },
+    {
+      "sourceRowId": "de033d1e-9fee-4fea-9036-f4cba9669225",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "6bb002a5-bec8-43fd-8027-facc83607e8d",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-10-09.",
+      "stableUrl": "https://ofac.treasury.gov/media/937206/download",
+      "stableFirm": "pegasusworldwidelogistics",
+      "stableAmount": 175015,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-10/20261009_pegasus.pdf",
+        "firm": "pegasusworldwidelogistics",
+        "amount": 175015
+      }
+    },
+    {
+      "sourceRowId": "9259627c-48cb-4e55-9b84-119f075cfd16",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "1d863652-e50e-43e7-989a-80b744126b98",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-02-12.",
+      "stableUrl": "https://ofac.treasury.gov/media/935006/download",
+      "stableFirm": "imgacademyllc",
+      "stableAmount": 1720000,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-02/20260212_img_academy.pdf",
+        "firm": "imgacademyllc",
+        "amount": 1720000
+      }
+    },
+    {
+      "sourceRowId": "3dfea197-bc80-4a44-9a5d-0e60673996e6",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "506e3b74-103d-4e34-a6bd-33fb55815dd7",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-10-13.",
+      "stableUrl": "https://ofac.treasury.gov/media/937231/download",
+      "stableFirm": "bankofamericana",
+      "stableAmount": 11662930,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-10/20261013_bank_of_america.pdf",
+        "firm": "bankofamericana",
+        "amount": 11662930
+      }
+    },
+    {
+      "sourceRowId": "869a7aaa-b71b-4346-a615-e56fd873997a",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "5d71bc3b-1197-4a47-b9ac-d3262a5f6d53",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-03-17.",
+      "stableUrl": "https://ofac.treasury.gov/media/935351/download",
+      "stableFirm": "tradestationsecuritiesinc",
+      "stableAmount": 1110661,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-03/20260317_tradestation.pdf",
+        "firm": "tradestationsecuritiesinc",
+        "amount": 1110661
+      }
+    },
+    {
+      "sourceRowId": "1b1fca8a-feca-4aed-9e03-f7fd3e829832",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "bcfed16f-d522-424a-9adf-6a3f558198b1",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-06-01.",
+      "stableUrl": "https://ofac.treasury.gov/media/935651/download",
+      "stableFirm": "fticonsultinginc",
+      "stableAmount": 1050000,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-05/20260601_fti.pdf",
+        "firm": "fticonsultinginc",
+        "amount": 1050000
+      }
+    },
+    {
+      "sourceRowId": "43545f67-1d05-4b15-a573-0b240246e060",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "f737b2cb-85ce-47e6-8255-882961265791",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-08-12.",
+      "stableUrl": "https://ofac.treasury.gov/media/936706/download",
+      "stableFirm": "ricelakeweighingsystemsinc",
+      "stableAmount": 60764,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-08/20260812_rice_lake.pdf",
+        "firm": "ricelakeweighingsystemsinc",
+        "amount": 60764
+      }
+    },
+    {
+      "sourceRowId": "8d621eee-099f-4e92-88cb-20084071d28c",
+      "regulator": "OFAC",
+      "replacementSourceRowId": "035a2736-563b-47e6-8fe0-1c6e50822dd4",
+      "reason": "Same OFAC action stored twice (byte-identical PDFs): 2026-10-27.",
+      "stableUrl": "https://ofac.treasury.gov/media/937281/download",
+      "stableFirm": "extremenetworksinc",
+      "stableAmount": 1529685,
+      "replacementStable": {
+        "url": "https://ofac.treasury.gov/system/files/2026-10/20261027_extreme_networks.pdf",
+        "firm": "extremenetworksinc",
+        "amount": 1529685
+      }
     }
   ],
   "quarantines": [],
@@ -2298,6 +3180,12 @@
       "sourceRowId": "c0147040-22c3-434d-9e26-48ed4f4ec4f0",
       "evidenceUrl": "https://www.dnb.nl/en/general-news/enforcement-measures-2026/fine-for-trust-office-international-trust-services-b-v-for-failing-to-commission-an-audit/",
       "quote": "failing to commission an audit Enforcement measures Read aloud De Nederlandsche Bank (DNB) imposed a fine of €29,700 on trust International Trust Services B (fresh scheduled DNB run https://github.com/MEMAtest/fca-fines-dashboard/actions/runs/43645793925)"
+    },
+    {
+      "sourceRowId": "bdc8068a-dd67-4506-b25c-e618181ee620",
+      "evidenceUrl": "https://ofac.treasury.gov/system/files/2026-05/20260518_ael.pdf",
+      "quote": "Adani Enterprises Limited (AEL) ... has agreed to pay $275,000,000 to settle its potential civil liability for apparent violations of OFAC sanctions on Iran.",
+      "reviewedBy": "research-live-review"
     }
   ],
   "amountOverrides": [

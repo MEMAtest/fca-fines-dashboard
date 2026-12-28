@@ -27,7 +27,7 @@ const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrectio
   nameCorrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedName: string; newName: string; reason: string }>;
   quarantines?: Array<{ sourceRowId: string; evidenceUrl: string; reason: string }>;
   /** Open amount reviews resolved by fresh official text (matched figure or a correction above). */
-  reviewReleases?: Array<{ sourceRowId: string; evidenceUrl: string; quote: string }>;
+  reviewReleases?: Array<{ sourceRowId: string; evidenceUrl: string; quote: string; reviewedBy?: string }>;
   suppressions: Array<{ sourceRowId: string; regulator: string; replacementSourceRowId: string | null; reason: string; sourceDeleted?: boolean }>;
   /** Per-URL verified amount overrides: they survive re-ingest because the canonical view joins them by notice URL. */
   amountOverrides?: Array<{ regulator: string; evidenceUrl: string; amount: number | null; currency: string; qualityStatus: "verified_override" | "not_disclosed"; reason: string }>;
@@ -159,8 +159,8 @@ async function main() {
       if (status !== "required") continue;
       if (apply) {
         const res = await sql.unsafe(
-          `UPDATE public.regulatory_case_amount_reviews SET review_status = 'approved', reason = reason || ' | released: ' || $2::text, evidence_url = $3, reviewed_by = 'fresh-dnb-run', reviewed_at = now(), updated_at = now() WHERE source_row_id = $1 AND review_status = 'required'`,
-          [r.sourceRowId, r.quote.slice(0, 500), r.evidenceUrl],
+          `UPDATE public.regulatory_case_amount_reviews SET review_status = 'approved', reason = reason || ' | released: ' || $2::text, evidence_url = $3, reviewed_by = $4, reviewed_at = now(), updated_at = now() WHERE source_row_id = $1 AND review_status = 'required'`,
+          [r.sourceRowId, r.quote.slice(0, 500), r.evidenceUrl, r.reviewedBy ?? "fresh-dnb-run"],
         );
         if (res.count !== 1) { failures.push(`${r.sourceRowId}: review release matched ${res.count} rows`); continue; }
       }

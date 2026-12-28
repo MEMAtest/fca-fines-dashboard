@@ -2427,7 +2427,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "US securities enforcement intelligence",
         introduction:
-          "The SEC is the world's largest securities enforcement agency, with over 1,700 tracked actions spanning fraud, insider trading, market manipulation, and registration violations. For any firm with US securities exposure, SEC enforcement patterns are essential monitoring — and increasingly relevant to UK firms as cross-border cooperation intensifies.",
+          `The SEC is the world's largest securities enforcement agency, with ${recordOf(REGULATOR_COVERAGE.SEC).actions} tracked actions spanning fraud, insider trading, market manipulation, and registration violations. For any firm with US securities exposure, SEC enforcement patterns are essential monitoring — and increasingly relevant to UK firms as cross-border cooperation intensifies.`,
         executiveSummary: [
           "**Enforcement Scale:** The SEC Division of Enforcement employs over 1,300 staff and pursues 700+ standalone actions annually, with total monetary remedies frequently exceeding $4 billion per year.",
           "**Cross-Border Relevance:** Parallel investigations between SEC and FCA have become standard for major cross-border cases.",
@@ -2507,9 +2507,9 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Indian securities enforcement intelligence",
         introduction:
-          "SEBI is one of the highest-volume securities enforcers globally, with 408+ tracked actions targeting insider trading, market manipulation, and corporate governance failures across India's rapidly growing capital markets. India's retail investor participation boom makes SEBI enforcement increasingly relevant for international firms with Indian exposure.",
+          `SEBI is one of the highest-volume securities enforcers globally, with ${recordOf(REGULATOR_COVERAGE.SEBI).actions} tracked actions targeting insider trading, market manipulation, and corporate governance failures across India's rapidly growing capital markets. India's retail investor participation boom makes SEBI enforcement increasingly relevant for international firms with Indian exposure.`,
         executiveSummary: [
-          "**High Enforcement Volume:** SEBI pursues 408+ tracked actions across insider trading, market manipulation, intermediary misconduct, and corporate governance failures — one of the highest volumes in APAC.",
+          `**High Enforcement Volume:** SEBI pursues ${recordOf(REGULATOR_COVERAGE.SEBI).actions} tracked actions across insider trading, market manipulation, intermediary misconduct, and corporate governance failures — one of the highest volumes in APAC.`,
           "**Broad Powers:** SEBI can impose monetary penalties, debarment orders, disgorgement of unlawful gains, and directions to stock exchanges — combining administrative and quasi-judicial authority.",
           "**Growth Market:** India's capital market growth (NSE is the world's largest derivatives exchange by volume) is expanding SEBI's enforcement mandate and international relevance.",
         ],
@@ -2575,7 +2575,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
             question:
               "How does SEBI compare to other APAC securities regulators?",
             answer:
-              "SEBI has one of the highest enforcement volumes in APAC (408+ tracked actions), particularly for insider trading. ASIC focuses more on consumer protection, MAS on AML, and the SFC on market misconduct. SEBI's administrative model differs from ASIC's litigation approach.",
+              `SEBI has one of the highest enforcement volumes in APAC (${recordOf(REGULATOR_COVERAGE.SEBI).actions} tracked actions), particularly for insider trading. ASIC focuses more on consumer protection, MAS on AML, and the SFC on market misconduct. SEBI's administrative model differs from ASIC's litigation approach.`,
           },
         ],
         crossLinks: buildCrossLinks(
@@ -2588,7 +2588,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Canadian SRO enforcement intelligence",
         introduction:
-          "CIRO is Canada's unified self-regulatory organisation, formed in 2023 from the merger of IIROC and MFDA. With 279 tracked enforcement actions, CIRO provides intelligence on North American dealer conduct standards, supervisory expectations, and SRO enforcement — useful for firms benchmarking against both US FINRA and Canadian frameworks.",
+          `CIRO is Canada's unified self-regulatory organisation, formed in 2023 from the merger of IIROC and MFDA. With ${recordOf(REGULATOR_COVERAGE.CIRO).actions} tracked enforcement actions, CIRO provides intelligence on North American dealer conduct standards, supervisory expectations, and SRO enforcement — useful for firms benchmarking against both US FINRA and Canadian frameworks.`,
         executiveSummary: [
           "**Unified Canadian SRO:** CIRO merged IIROC and MFDA in 2023, creating a single SRO covering investment dealers and mutual fund dealers across Canada — simplifying the regulatory landscape for cross-border firms.",
           "**Conduct-Focused Enforcement:** CIRO enforcement targets unsuitable recommendations, supervisory failures, conduct breaches, and compliance deficiencies through disciplinary hearings and settlement agreements.",
@@ -2663,7 +2663,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "US anti-money laundering enforcement",
         introduction:
-          "FinCEN publishes civil money penalties and related anti-money laundering and Bank Secrecy Act enforcement outcomes in the United States. RegActions tracks 118 of its actions across 1999-2026. It may not include every notice.",
+          `FinCEN publishes civil money penalties and related anti-money laundering and Bank Secrecy Act enforcement outcomes in the United States. RegActions tracks ${recordOf(REGULATOR_COVERAGE.FINCEN).actions} of its actions across ${recordOf(REGULATOR_COVERAGE.FINCEN).years}. It may not include every notice.`,
         executiveSummary: [
           "**What is published:** civil money penalties and related AML/BSA outcomes, as individual official notices.",
           "**Who should watch it:** firms licensed, operating or serving clients in the United States.",
@@ -2725,7 +2725,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "US sanctions enforcement",
         introduction:
-          "The Office of Foreign Assets Control (OFAC) enforces US economic sanctions. It publishes an annual table of civil penalties, settlements and findings of violation. RegActions tracks 9 actions, all from 2026, so this is a small record.",
+          `The Office of Foreign Assets Control (OFAC) enforces US economic sanctions. It publishes an annual table of civil penalties, settlements and findings of violation. RegActions tracks ${recordOf(REGULATOR_COVERAGE.OFAC).actions} actions for ${recordOf(REGULATOR_COVERAGE.OFAC).years}, so this is a small record.`,
         executiveSummary: [
           "**What OFAC does:** it administers and enforces US economic sanctions.",
           "**What is published:** civil penalties, settlements and findings of violation in an official annual table.",
@@ -2752,7 +2752,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             title: "A record covering one year",
             detail:
-              "With 9 actions from 2026, this cannot show how activity has changed over time.",
+              `With ${recordOf(REGULATOR_COVERAGE.OFAC).actions} actions for ${recordOf(REGULATOR_COVERAGE.OFAC).years}, this cannot show how activity has changed over time.`,
           },
         ],
         boardQuestions: [
@@ -2769,7 +2769,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
           {
             question: "Is this a complete enforcement history?",
             answer:
-              "No. RegActions tracks 9 actions from 2026. Check the official OFAC table for the current position.",
+              `No. RegActions tracks ${recordOf(REGULATOR_COVERAGE.OFAC).actions} actions for ${recordOf(REGULATOR_COVERAGE.OFAC).years}. Check the official OFAC table for the current position.`,
           },
           {
             question: "What does OFAC enforce?",
@@ -2787,7 +2787,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Ontario unpaid sanctions",
         introduction:
-          "The Ontario Securities Commission (OSC) record here comes from its register of individuals and companies with unpaid sanctions: administrative penalties, disgorgement orders and costs. It is not a record of every OSC enforcement action. RegActions tracks 653 entries across 2003-2026.",
+          `The Ontario Securities Commission (OSC) record here comes from its register of individuals and companies with unpaid sanctions: administrative penalties, disgorgement orders and costs. It is not a record of every OSC enforcement action. RegActions tracks ${recordOf(REGULATOR_COVERAGE.OSC).actions} entries across ${recordOf(REGULATOR_COVERAGE.OSC).years}.`,
         executiveSummary: [
           "**What the record is:** the OSC unpaid sanctions register, with dates and orders taken from Capital Markets Tribunal proceeding pages where available.",
           "**What it is not:** a complete list of Ontario enforcement, because sanctions that have been paid are outside the register.",
@@ -2849,7 +2849,7 @@ function getRegulatorProfile(code: string): RegulatorProfile {
       return {
         eyebrow: "Australian anti-money laundering enforcement",
         introduction:
-          "AUSTRAC publishes the enforcement actions it has taken in Australia, including court proceedings, enforceable undertakings, infringement notices and remedial directions. RegActions tracks 70 of its actions across 2009-2026. It may not include every notice.",
+          `AUSTRAC publishes the enforcement actions it has taken in Australia, including court proceedings, enforceable undertakings, infringement notices and remedial directions. RegActions tracks ${recordOf(REGULATOR_COVERAGE.AUSTRAC).actions} of its actions across ${recordOf(REGULATOR_COVERAGE.AUSTRAC).years}. It may not include every notice.`,
         executiveSummary: [
           "**What is published:** court proceedings, enforceable undertakings, infringement notices and remedial directions.",
           "**Who should watch it:** firms licensed, operating or serving clients in Australia.",
