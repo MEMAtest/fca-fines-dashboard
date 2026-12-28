@@ -183,7 +183,8 @@ test("fines evidence drawer, comparison and monthly chart marks remain interacti
   await expect(firstRecord).toBeVisible({ timeout: 30_000 });
   await firstRecord.click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Close evidence summary" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto("/fines/compare", { waitUntil: "domcontentloaded" });
   const yearButtons = page.locator("section.workspace-card", {

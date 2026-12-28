@@ -204,7 +204,7 @@ test.describe('Enforcement Explorer', () => {
 
     await expect(page.getByLabel('Search enforcement evidence')).toHaveValue('Coinbsae Europe Limited');
     await expect(page).toHaveURL(/q=Coinbsae(?:\+|%20)Europe(?:\+|%20)Limited/);
-    await expect(page.getByRole('status')).toHaveText('No exact results for “Coinbsae Europe Limited”. Showing results for “coinbase europe limited”.');
+    await expect(page.locator('p[role="status"]')).toHaveText('No exact results for “Coinbsae Europe Limited”. Showing results for “coinbase europe limited”.');
     await expect(page.getByRole('button', { name: 'Coinbase Europe Limited', exact: true })).toBeVisible();
     await expect(page.getByText('1 result', { exact: true })).toBeVisible();
   });
