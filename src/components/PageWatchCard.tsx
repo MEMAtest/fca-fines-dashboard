@@ -4,7 +4,7 @@ import { resolvePageWatch } from "../data/pageWatch.js";
 import { setWatchState, watchState, WATCH_EVENT, type WatchState } from "../utils/pageWatchState.js";
 import "../styles/page-watch.css";
 
-function useWatchState(path: string): WatchState {
+export function useWatchState(path: string): WatchState {
   const [state, setState] = useState<WatchState>("off");
   useEffect(() => {
     const read = () => setState(watchState(path));

@@ -11,7 +11,7 @@ import { snapshotSeries } from "../../data/scoreMovers.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../../data/sanctionsApprovedData.js";
 import { comparePairSlug } from "../../data/countryCompare.js";
 import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
-import { CPI_YEAR, CPI_TOTAL } from "../../data/cpiData.js";
+import { CPI_TOTAL } from "../../data/cpiData.js";
 import { COUNTRY_RISK_SOURCES } from "../../data/countryRiskSources.js";
 import { latestCountryRiskSourceCheck } from "../../data/countryRiskPresentation.js";
 import { buildCountryRiskV3PublicExplanation } from "../../data/countryRiskV3Presentation.js";
@@ -100,11 +100,11 @@ export function buildHubModel(
     sanctions: view.sanctions,
     coverageComplete: view.sanctionsCoverageComplete,
   });
+  // What the rating rests on. The corruption index is context, so it is not listed here.
   const sources = [
-    `World Bank — Worldwide Governance Indicators (${GOVERNANCE_VINTAGE})`,
-    `Transparency International — CPI ${CPI_YEAR}`,
-    `FATF — consolidated ratings (plenary ${formatDate(view.lastPlenary)})`,
-    `UN, UK, EU and US country sanctions`,
+    `FATF ratings and lists (${formatDate(view.lastPlenary)} plenary)`,
+    `World Bank governance indicators (${GOVERNANCE_VINTAGE})`,
+    "UN, UK, EU and US country sanctions",
   ];
 
   // ── Regulators & legal framework module ──────────────────────────────────

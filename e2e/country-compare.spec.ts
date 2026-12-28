@@ -42,7 +42,7 @@ test.describe('Country compare pages', () => {
   });
 
   test('peer-card "Compare ->" link navigates to a compare page', async ({ page }) => {
-    await page.goto('/countries/malta?tab=evidence');
+    await page.goto('/countries/malta?tab=evidence&view=comparison');
     // The peer list "Compare ->" links are revealed on hover via CSS. Hover the
     // owning row to reveal, then click. A curated Compare link always exists in
     // the peer card.
@@ -60,28 +60,67 @@ test.describe('Country compare pages', () => {
 
 test.describe('Country page item-14 signals + height', () => {
   test('shows the FATF mutual-evaluation line and BO-register line', async ({ page }) => {
-    await page.goto('/countries/malta?tab=evidence');
+    await page.goto('/countries/malta?tab=evidence&view=regulators');
+    await page.getByRole('button', { name: 'Full regulatory detail' }).click();
     await expect(page.locator('.cx-regf')).toContainText(/Last mutual evaluation: \d{4}/);
     await expect(page.locator('.cx-regf')).toContainText(/BO register/);
     await page.screenshot({ path: '/tmp/d2_country_signals.png', fullPage: true });
   });
 
-  test('the rating comes first, onboarding next, and the guidance is open without an accordion', async ({ page }) => {
+  test('each tab fits one desktop screen and the detail opens over it', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const slug of ['united-states', 'lebanon']) {
+    for (const slug of ['united-states', 'lebanon', 'iran']) {
       await page.goto(`/countries/${slug}`);
       const answers = page.getByRole('region', { name: 'Key answer' });
       await expect(answers).toBeInViewport();
       await expect(answers).toContainText('/ 10');
-      await expect(page.getByRole('region', { name: 'What matters for onboarding' })).toContainText('What to check');
-      await expect(page.locator('.cx-srcs')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Watch', exact: true })).toBeVisible();
-      // One tab click away, then open: no accordion hides the guidance.
-      for (const [tab, ids] of [['Treatment', ['cx-sec-consider', 'cx-sec-treatment']], ['Risk drivers', ['cx-sec-score']]] as const) {
-        await page.getByRole('tab', { name: tab }).click();
-        for (const id of ids) await expect(page.locator(`#${id} .cx-card`).first()).toBeVisible();
+      for (const tab of ['Risk overview', 'Risk drivers', 'Treatment', 'Evidence']) {
+        await page.getByRole('tab', { name: tab, exact: true }).click();
+        const panel = page.getByRole('tabpanel', { name: tab, exact: true });
+        await expect(panel).toBeVisible();
+        const bottom = await panel.evaluate((element) => element.getBoundingClientRect().bottom + window.scrollY);
+        expect(bottom, `${slug} ${tab}`).toBeLessThanOrEqual(900);
       }
+      await page.getByRole('tab', { name: 'Risk overview', exact: true }).click();
+      await page.getByRole('button', { name: 'What matters for onboarding' }).click();
+      await expect(page.getByRole('dialog')).toContainText('What to check');
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
     }
+  });
+
+  test('the checklist follows the answers and is still there after a reload', async ({ page }) => {
+    await page.goto('/countries/malta?tab=treatment');
+    const checks = page.getByRole('list', { name: 'Checks for customer onboarding' });
+    await expect(checks).toContainText('Verify the company');
+    await page.getByRole('button', { name: 'Trust', exact: true }).click();
+    await expect(checks).toContainText('Verify the trust');
+    await checks.getByRole('button', { name: /Verify the trust/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('checkbox')).toHaveCount(3);
+    for (const box of await dialog.getByRole('checkbox').all()) await box.check();
+    await dialog.getByRole('button', { name: 'Add to checklist' }).click();
+    await expect(checks.getByRole('checkbox', { name: 'Verify the trust: done' })).toBeChecked();
+    await page.getByRole('button', { name: 'Save checklist' }).click();
+    await page.reload();
+    await expect(checks.getByRole('checkbox', { name: 'Verify the trust: done' })).toBeChecked();
+  });
+
+  test('links to the old sections open the place that holds them now', async ({ page }) => {
+    await page.goto('/countries/malta#methodology');
+    await expect(page.getByRole('tab', { name: 'Methodology' })).toHaveAttribute('aria-selected', 'true');
+    await page.goto('/countries/lebanon#controls');
+    await expect(page.getByRole('dialog', { name: 'Recommended controls' })).toBeVisible();
+  });
+
+  test('printing still gives the whole report', async ({ page }) => {
+    await page.goto('/countries/malta');
+    await page.waitForTimeout(4000);
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    for (const id of ['cx-sec-score', 'cx-sec-treatment', 'cx-sec-consider']) await expect(page.locator(`.cv-print #${id}`)).toBeAttached();
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(page.locator('.cv-print')).toHaveCount(0);
   });
 });
 
@@ -100,7 +139,7 @@ test('on a phone the answers come before the local register', async ({ page }) =
 
 test.describe('Email me when this changes', () => {
   for (const [path, promise] of [
-    ['/countries/lebanon', "only when Lebanon's FATF status"],
+    ['/countries/lebanon#email-me', "only when Lebanon's FATF status"],
     ['/countries/compare/afghanistan-vs-north-korea', "only when either country's FATF status"],
     ['/regulators/fca', 'only when RegActions records new FCA enforcement actions'],
   ]) {
@@ -118,7 +157,7 @@ test.describe('Email me when this changes', () => {
       await card.getByRole('button', { name: 'Email me' }).click();
       await expect(card.getByRole('status')).toContainText('Check your inbox');
       await expect(card).not.toContainText('Watching');
-      expect(sent).toEqual([{ kind: 'page_watch', email: 'reader@example.com', scope: { path } }]);
+      expect(sent).toEqual([{ kind: 'page_watch', email: 'reader@example.com', scope: { path: path.split('#')[0] } }]);
     });
   }
 });

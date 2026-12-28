@@ -49,21 +49,22 @@ test.describe("Country risk changes surface (Wave E3)", () => {
     await expect(page.getByText(/Double opt-in/i)).toBeVisible();
   });
 
-  test("a country WITH events shows the Recent developments card", async ({ page }) => {
+  test("a country WITH events shows the latest one and opens the rest", async ({ page }) => {
     // Iraq was added to the FATF grey list this cycle — it has events.
     await page.goto("/countries/iraq");
-    const card = page.locator(".cx-chg-card");
-    await expect(card).toBeVisible();
-    await expect(card.getByText(/Recent developments/i)).toBeVisible();
-    await expect(card.getByRole("link", { name: /All country-risk changes/i })).toBeVisible();
+    const card = page.getByTestId("country-changes");
+    await expect(card).toContainText("Recent developments");
+    await expect(card).toContainText(/\d{4}\./);
+    await card.getByRole("button", { name: "View recent developments" }).click();
+    await expect(page.getByRole("dialog").getByRole("link", { name: "All country changes" })).toBeVisible();
     await page.screenshot({ path: "/tmp/e3_country_with_card.png", fullPage: true });
   });
 
-  test("a country WITHOUT events omits the card entirely", async ({ page }) => {
+  test("a country WITHOUT events says so", async ({ page }) => {
     // Canada has no derived per-country change event.
     await page.goto("/countries/canada");
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.locator(".cx-chg-card")).toHaveCount(0);
+    await expect(page.getByTestId("country-changes")).toContainText("No change is on record");
     await page.screenshot({ path: "/tmp/e3_country_no_card.png", fullPage: true });
   });
 

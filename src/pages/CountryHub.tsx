@@ -1,5 +1,5 @@
 import { siteFetch } from "../utils/siteFetch.js";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { countrySlug, getCountryBySlug } from "../data/countries.js";
@@ -11,16 +11,20 @@ import "../styles/country-hub.css";
 import "./countryHub/answers.css";
 import "../styles/country-profile.css";
 import "../styles/country-profile-cards.css";
-import { PageWatchCard } from "../components/PageWatchCard.js";
+import "../styles/country-view.css";
 import { buildHubModel, type HubModel } from "./countryHub/model.js";
 import { HubHeader, HubLinks } from "./countryHub/HubHeader.js";
-import { OverviewPanel } from "./countryHub/OverviewPanel.js";
-import { DriversPanel } from "./countryHub/DriversPanel.js";
-import { TreatmentPanel } from "./countryHub/TreatmentPanel.js";
-import { EvidencePanel } from "./countryHub/EvidencePanel.js";
+import { OverviewView } from "./countryHub/OverviewView.js";
+import { DriversView } from "./countryHub/DriversView.js";
+import { TreatmentView } from "./countryHub/TreatmentView.js";
+import { EvidenceView } from "./countryHub/EvidenceView.js";
+import { useChecklist } from "./countryHub/useChecklist.js";
+import { usePrintReport } from "./countryHub/usePrintReport.js";
 import { countrySeo } from "../data/pageSeo.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { useProfileTabs, PROFILE_TABS } from "./countryHub/useProfileTabs.js";
+
+const CountryDialogs = lazy(() => import("./countryHub/CountryDialogs.js"));
 
 export function CountryHub() {
   const { slug } = useParams<{ slug: string }>();
@@ -61,7 +65,9 @@ export function CountryHub() {
       });
     return () => controller.abort();
   }, [country]);
-  const { tab, openTab, go, onTabKey } = useProfileTabs(country?.iso2);
+  const { tab, view: part, go, onTabKey, detail, setDetail } = useProfileTabs(country?.iso2);
+  const list = useChecklist(country?.iso2 ?? "");
+  const PrintReport = usePrintReport();
 
   if (!country || !view) {
     return (
@@ -78,15 +84,15 @@ export function CountryHub() {
   }
   const m: HubModel = { ...buildHubModel(country, view, slug, persistedScoreHistory), country, view, slug };
   const panels = {
-    overview: <OverviewPanel m={m} go={go} />,
-    drivers: <DriversPanel m={m} go={go} />,
-    treatment: <TreatmentPanel m={m} />,
-    evidence: <EvidencePanel m={m} />,
+    overview: <OverviewView m={m} go={go} open={setDetail} />,
+    drivers: <DriversView m={m} view={tab === "drivers" ? part : null} go={go} open={setDetail} />,
+    treatment: <TreatmentView m={m} view={tab === "treatment" ? part : null} go={go} open={setDetail} list={list} />,
+    evidence: <EvidenceView m={m} view={tab === "evidence" ? part : null} go={go} open={setDetail} active={tab === "evidence"} />,
   };
 
   return (
-    <div className="px-page cp-page" key={country.iso2}>
-      <HubHeader m={m} />
+    <div className="px-page cp-page cv-page" key={country.iso2}>
+      <HubHeader m={m} onWatch={() => setDetail({ kind: "watch", tab: "settings" })} />
 
       <div className="px-tabs cp-tabs" role="tablist" aria-label="Report sections" onKeyDown={onTabKey}>
         {PROFILE_TABS.map((item) => (
@@ -98,7 +104,7 @@ export function CountryHub() {
             aria-selected={tab === item.id}
             aria-controls={`cp-panel-${item.id}`}
             tabIndex={tab === item.id ? 0 : -1}
-            onClick={() => openTab(item.id)}
+            onClick={() => go(item.id)}
           >
             {item.label}
           </button>
@@ -107,14 +113,14 @@ export function CountryHub() {
 
       <HubLinks m={m} />
 
-      {/* Every section stays in the page, so search engines, in-page search and print keep it. */}
+      {/* All four tabs stay in the page, so moving between them is instant and search engines see them. */}
       {PROFILE_TABS.map((item) => (
         <div
           key={item.id}
           id={`cp-panel-${item.id}`}
           role="tabpanel"
           aria-labelledby={`cp-tab-${item.id}`}
-          className="cp-panel"
+          className="cp-panel cv-panel"
           data-panel={item.id}
           hidden={tab !== item.id}
         >
@@ -122,14 +128,19 @@ export function CountryHub() {
         </div>
       ))}
 
-      <PageWatchCard path={`/countries/${countrySlug(country)}`} />
-
       <div className="cp-foot">
         <span data-print-asof={formatDate(view.lastPlenary)}>
           FATF status as of {formatDate(view.lastPlenary)} plenary: <strong>{m.statusHeading}</strong>
         </span>
         <a href={FATF_SOURCE_URL} target="_blank" rel="noopener noreferrer">FATF sources</a>
       </div>
+
+      {PrintReport && <PrintReport m={m} />}
+      {detail && (
+        <Suspense fallback={null}>
+          <CountryDialogs detail={detail} m={m} go={go} open={setDetail} close={() => setDetail(null)} list={list} />
+        </Suspense>
+      )}
     </div>
   );
 }
