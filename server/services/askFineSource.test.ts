@@ -4,7 +4,7 @@ import { NameIndex } from "../../src/data/askNames.js";
 import { FINE_BY_SOURCE_SQL, ON_OFFICER_SQL, PARTY_SQL, REPEATED_NOTICE_SQL } from "./askFineSource.js";
 
 it("counts an amount as a fine only where the source or the notice says it is one", () => {
-  for (const code of ["SPK", "ECB", "CBI", "TWFSC", "CBUAE"]) expect(FINE_BY_SOURCE_SQL).toContain(`'${code}'`);
+  for (const code of ["SPK", "ECB", "CBI", "TWFSC", "CBUAE", "ACPR", "CNBCZ", "CNMV", "FSMA"]) expect(FINE_BY_SOURCE_SQL).toContain(`'${code}'`);
   // Ontario lists unpaid debts, and SEC amounts can be repaid profit.
   for (const code of ["OSC", "SEC", "FSCA", "CYSEC", "FMANZ"]) expect(FINE_BY_SOURCE_SQL).not.toContain(`'${code}'`);
   expect(FINE_BY_SOURCE_SQL).toContain("requires_amount_review IS NOT TRUE");
@@ -37,4 +37,8 @@ it("does not say a company was fined when its responsible person was", () => {
 
 it("knows the other ways Taiwan says a fine was on a person, and leaves joint cases with the company", () => {
   for (const said of ["persons? responsible", "persons?[- ]in[- ]charge", "representative", "and|,) its "]) expect(ON_OFFICER_SQL).toContain(said);
+});
+
+it("shows the company, not the headline an old BaFin record was filed under", () => {
+  expect(PARTY_SQL).toContain("'^(?:(.{2,}?): BaFin .*|BaFin orders (.{2,}?) to .*|BaFin makes voting rights notification for (.+))$','\\\\1\\\\2\\\\3')".replaceAll("\\\\", "\\"));
 });
