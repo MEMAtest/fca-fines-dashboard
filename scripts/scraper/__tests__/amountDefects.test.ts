@@ -4,6 +4,7 @@ import { buildEuFineRecord, parseLargestAmountFromText } from "../lib/euFineHelp
 import { extractCbiPenalty } from "../lib/cbiAmount.js";
 import { cnmvHasMultipleRespondents, extractCnmvFineTotal } from "../lib/cnmvAmount.js";
 import { locateIvassColumns, parseIvassWorkbookRows, parseItalianNumber } from "../scrapeIvass.js";
+import { acprPartyName } from "../scrapeAcpr.js";
 import { extractFsmaSettlementAmount } from "../scrapeFsma.js";
 import { isNgsecCourtNews, parseNgsecAmount } from "../scrapeNgsec.js";
 import { parseOccAmount } from "../scrapeOcc.js";
@@ -397,4 +398,17 @@ describe("Central Bank of Ireland wordings", () => {
     ["repay €21,800; a separate monetary sanction of €65,400 (or three times the financial loss avoided by the Subject) reduced to €45,780 following application of the discount", 45780],
     ["reprimanded INBS and imposed the maximum applicable fine of €5 million. INBS does not have any assets.", null],
   ])("%s", (text, amount) => expect(extractCbiPenalty(text)).toBe(amount));
+});
+
+describe("ACPR party names", () => {
+  it.each([
+    ["l’Office des postes et télécommunications de Nouvelle-Calédonie", "Office des postes et télécommunications de Nouvelle-Calédonie"],
+    ["société ASSUREVER, intermédiaire d’assurance", "ASSUREVER"],
+    ["Société Générale, prise en sa qualité d’intermédiaire d’assurance", "Société Générale"],
+    ["société d'exploitation OR ET CHANGE", "société d'exploitation OR ET CHANGE"],
+    ["société SGP, procédure n° 2017-09", "SGP"],
+    ["A, procédure n° 2018-01", "A, procédure n° 2018-01"],
+    ["l'établissement A", "l'établissement A"],
+    ["BNP PARIBAS", "BNP PARIBAS"],
+  ])("%s", (raw, name) => expect(acprPartyName(raw)).toBe(name));
 });
