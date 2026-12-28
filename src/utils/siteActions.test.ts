@@ -71,7 +71,14 @@ describe("site action tracking", () => {
     expect(where(/as (unknown as )?ExportGrant\b/, ["account/exportGrant.ts"])).toEqual([]);
   });
 
-  // Printing is not an export. The one other route to a file is the print window used for the records PDF.
+  // The browser's own print menu stays open to everyone; our "Print / save PDF" buttons do not.
+  it("opens the print window only after the sign-up", () => {
+    expect(where(/window\??\.print\b|\.print\(\)|\[["']print["']\]/, ["utils/fileDownload.ts", "utils/exportPdf.ts"])).toEqual([]);
+    const helper = readFileSync("src/utils/fileDownload.ts", "utf8");
+    expect(helper.indexOf("window.print()")).toBeGreaterThan(helper.indexOf("export function printPage(grant: ExportGrant) {\n  spendExportGrant(grant);"));
+  });
+
+  // The one other route to a file is the print window used for the records PDF.
   it("opens the export print window only from the gated exporter", () => {
     expect(where(/exportPdfDocument|["']\.\/exportPdf\.js["']/, ["utils/export.ts", "utils/exportPdf.ts"])).toEqual([]);
     expect(where(/href=\{?[^>\n]*\/api\/(country-risk|regulatory-signal)\/evidence/)).toEqual([]);

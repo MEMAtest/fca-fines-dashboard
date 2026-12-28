@@ -2,7 +2,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import { getSqlClient, type SqlClient } from "../../server/db.js";
 import {
-  CODE_MAX_TRIES, accountConfigured, allowMethod, hashCode, issueSession, sameHash, sessionCookie, unavailable,
+  MAX_LIVE_CODES, accountConfigured, allowMethod, giveBack, hashCode, issueSession, limitsFor, sameHash, sessionCookie,
+  take, unavailable,
 } from "../../server/services/exportAccount.js";
 
 const schema = z.object({
@@ -11,6 +12,8 @@ const schema = z.object({
   name: z.string().trim().max(120).optional(),
   organisation: z.string().trim().max(200).optional(),
 });
+
+const TOO_MANY = "Too many wrong tries. Please try again in an hour.";
 
 const expired = (res: VercelResponse) =>
   res.status(400).json({ error: "code_expired", message: "That code has expired or been used. Ask for a new one." });
@@ -40,27 +43,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const sql = getSqlClient();
-    // The try is counted before the comparison, so parallel guesses cannot get more than the limit.
-    const [pending] = await sql(
-      `UPDATE export_sign_in_codes SET attempts = attempts + 1
-        WHERE id = (SELECT id FROM export_sign_in_codes WHERE email = $1 AND consumed_at IS NULL ORDER BY id DESC LIMIT 1)
-          AND consumed_at IS NULL AND expires_at > NOW() AND attempts < $2
-       RETURNING id, code_hash, name, organisation, weekly_digest, attempts`,
-      [email, CODE_MAX_TRIES],
+    // Counted before the comparison, so parallel guesses cannot get more than the limit.
+    const now = new Date();
+    const limits = limitsFor("try", email, req);
+    const left = await take(sql, limits, now);
+    if (left === null) {
+      res.setHeader("Retry-After", "3600");
+      return res.status(429).json({ error: "too_many_tries", message: TOO_MANY });
+    }
+    const live = await sql(
+      `SELECT id, code_hash, name, organisation, weekly_digest FROM export_sign_in_codes
+        WHERE email = $1 AND consumed_at IS NULL AND expires_at > NOW()
+        ORDER BY id DESC LIMIT $2`,
+      [email, MAX_LIVE_CODES],
     );
-    if (!pending) return expired(res);
-    if (!sameHash(String(pending.code_hash), hashCode(email, code)!)) {
-      return Number(pending.attempts) >= CODE_MAX_TRIES
-        ? res.status(400).json({ error: "too_many_tries", message: "Too many wrong tries. Ask for a new code." })
+    if (!live.length) {
+      // Nothing to guess at, so nothing is counted.
+      await giveBack(sql, limits, now);
+      return expired(res);
+    }
+    const given = hashCode(email, code)!;
+    const pending = live.filter((row) => sameHash(String(row.code_hash), given))[0];
+    if (!pending) {
+      return left === 0
+        ? res.status(429).json({ error: "too_many_tries", message: TOO_MANY })
         : res.status(400).json({ error: "wrong_code", message: "That code is not right. Check the email and try again." });
     }
+    // Only wrong guesses count.
+    await giveBack(sql, limits, now);
 
     const [member] = await sql("SELECT name, organisation FROM export_members WHERE email = $1", [email]);
     const name = member?.name || parsed.data.name || pending.name;
     const organisation = member?.organisation || parsed.data.organisation || pending.organisation;
     if (!name || !organisation) {
-      // Right code, details still needed: it stays usable and the try is not counted.
-      await sql("UPDATE export_sign_in_codes SET attempts = attempts - 1 WHERE id = $1", [pending.id]);
+      // Right code, details still needed: it stays usable.
       return res.status(200).json({ ok: true, needsDetails: true });
     }
 
@@ -69,6 +85,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       [pending.id],
     );
     if (!used.length) return expired(res);
+    // Signed in: any other codes for this address are no longer needed.
+    await sql("UPDATE export_sign_in_codes SET consumed_at = NOW() WHERE email = $1 AND consumed_at IS NULL", [email]);
     const [saved] = await sql(
       `INSERT INTO export_members (email, name, organisation, weekly_digest, verified_at)
        VALUES ($1, $2, $3, $4, NOW())

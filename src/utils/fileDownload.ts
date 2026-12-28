@@ -21,6 +21,12 @@ export function saveFile(grant: ExportGrant, content: Blob | string, filename: s
   trackDownload(grant.what, grant.format);
 }
 
+/** "Print / save PDF". The browser's own print menu is not affected; prints are counted on beforeprint. */
+export function printPage(grant: ExportGrant) {
+  spendExportGrant(grant);
+  window.print();
+}
+
 export function saveCsvFile(grant: ExportGrant, csv: string, filename: string) {
   saveFile(grant, new Blob([withBom(csv)], { type: "text/csv;charset=utf-8" }), filename);
 }

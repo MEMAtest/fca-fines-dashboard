@@ -134,13 +134,15 @@ export function ExportAccessDialog({ request, reason, onDone }: Props) {
     return problem;
   });
 
-  const file = describeFile(request);
+  // "Print / save PDF" ends in the browser's print window, not a download.
+  const printing = request.what === "printed page";
+  const then = printing ? "The print window opens when you finish." : `Your ${describeFile(request)} downloads when you finish.`;
   const title = { email: "Sign up to export", code: "Check your email", details: "One last step", failed: "Your export did not start" }[step];
   const lead = {
-    email: `Exporting is free. We ask for your email so we know who uses the data. Your ${file} downloads when you finish.`,
+    email: `Exporting is free. We ask for your email so we know who uses the data. ${then}`,
     code: <>We sent a 6-digit code. It lasts 15 minutes.<b>{email.trim()}</b></>,
-    details: "Your email is confirmed. Tell us who you are and your file will download.",
-    failed: "Nothing was downloaded. We could not reach RegActions to check your sign-in.",
+    details: `Your email is confirmed. Tell us who you are and ${printing ? "the print window will open" : "your file will download"}.`,
+    failed: "Nothing was exported. We could not reach RegActions to check your sign-in.",
   }[step];
   const message = (
     <>
@@ -192,7 +194,7 @@ export function ExportAccessDialog({ request, reason, onDone }: Props) {
             <input name="organisation" autoComplete="organization" required maxLength={200} value={organisation} onChange={(event) => setOrganisation(event.target.value)} />
           </label>
           {message}
-          <button type="submit" className="export-access__main" disabled={busy} data-track="export finish sign up">{busy ? "Preparing…" : "Download my file"}</button>
+          <button type="submit" className="export-access__main" disabled={busy} data-track="export finish sign up">{busy ? "Preparing…" : printing ? "Open print window" : "Download my file"}</button>
           <p className="export-access__small">We keep these with your email and the exports you take. <a href="/privacy" target="_blank" rel="noreferrer">Privacy notice</a></p>
         </form>
       )}

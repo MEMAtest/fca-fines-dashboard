@@ -13,8 +13,23 @@ import { exportCodeEmail } from "./emailTemplates/account.js";
 export const ACCOUNT_COOKIE = "ra_account";
 export const SESSION_TTL_SECONDS = 180 * 24 * 60 * 60;
 export const CODE_TTL_MINUTES = 15;
-export const CODE_MAX_TRIES = 5;
-export const CODES_PER_HOUR = 5;
+/**
+ * Hourly caps, counted in fixed clock hours. The tight ones are per address and
+ * network together, so colleagues behind one office address do not use up each
+ * other's, and one outsider cannot use up anyone's. The per-address ceilings are
+ * what bounds an attacker who has many networks.
+ */
+export const CODE_LIMITS = { pair: 5, address: 15, network: 40 };
+export const TRY_LIMITS = { pair: 5, address: 50, network: 30 };
+/** A code stays usable until it expires, so both sides of an hour boundary can be live at once. */
+export const MAX_LIVE_CODES = 2 * CODE_LIMITS.address;
+/**
+ * Worst case for guessing one address in one clock hour, from any number of
+ * networks with the most codes live: TRY_LIMITS.address x MAX_LIVE_CODES in a
+ * million = 50 x 30 / 1,000,000 = 0.15%. From a single network it is
+ * 5 x 30 / 1,000,000 = 0.015%.
+ */
+export const WORST_GUESS_ODDS_PER_HOUR = (TRY_LIMITS.address * MAX_LIVE_CODES) / 1_000_000;
 const SESSION_CONTEXT = "regactions-export-session-v1";
 const CODE_CONTEXT = "regactions-export-code-v1";
 
@@ -46,7 +61,7 @@ export function sameHash(left: string, right: string): boolean {
 }
 
 /** Keyed, so the address itself is never stored. */
-export function limiterKey(kind: "email" | "network", value: string, env: NodeJS.ProcessEnv = process.env): string | null {
+export function limiterKey(kind: string, value: string, env: NodeJS.ProcessEnv = process.env): string | null {
   const hash = keyed(CODE_CONTEXT, `${kind}:${value}`, env);
   return hash ? `${kind}:${hash}` : null;
 }
@@ -57,18 +72,54 @@ export function networkAddress(req: VercelRequest): string {
   return first || req.socket?.remoteAddress || "unknown";
 }
 
-/** Counts one code against an hourly bucket. Throws when the count cannot be read. */
-export async function countCode(sql: SqlClient, key: string, now: Date): Promise<boolean> {
-  const rows = await sql(
-    `INSERT INTO export_code_rate (bucket, window_start, sent)
-     VALUES ($1, date_trunc('hour', $2::timestamptz), 1)
-     ON CONFLICT (bucket, window_start) DO UPDATE SET sent = export_code_rate.sent + 1
-     RETURNING sent`,
-    [key, now.toISOString()],
-  );
-  const sent = Number(rows[0]?.sent);
-  if (!Number.isFinite(sent) || sent < 1) throw new Error("Code limiter returned nothing");
-  return sent <= CODES_PER_HOUR;
+export interface Limit { bucket: string; max: number }
+
+/** The three buckets one request counts against: who from where, the address, the network. */
+export function limitsFor(action: "code" | "try", email: string, req: VercelRequest): Limit[] {
+  const caps = action === "code" ? CODE_LIMITS : TRY_LIMITS;
+  const network = networkAddress(req);
+  return [
+    { bucket: limiterKey(`${action}-pair`, `${email}|${network}`)!, max: caps.pair },
+    { bucket: limiterKey(`${action}-address`, email)!, max: caps.address },
+    { bucket: limiterKey(`${action}-network`, network)!, max: caps.network },
+  ];
+}
+
+/** Gives back what was counted: a send that failed, a right code, or a request that was refused. */
+export async function giveBack(sql: SqlClient, limits: Limit[], now: Date): Promise<void> {
+  for (const { bucket } of limits) {
+    await sql(
+      "UPDATE export_code_rate SET used = used - 1 WHERE bucket = $1 AND window_start = date_trunc('hour', $2::timestamptz) AND used > 0",
+      [bucket, now.toISOString()],
+    );
+  }
+}
+
+/**
+ * Counts one request against every limit, before anything is done with it.
+ * A refused request is not counted, so being over one cap cannot fill another.
+ * Returns how many are left on the first limit, or null when refused. Throws
+ * when the count cannot be read.
+ */
+export async function take(sql: SqlClient, limits: Limit[], now: Date): Promise<number | null> {
+  let left = 0;
+  for (const [index, { bucket, max }] of limits.entries()) {
+    const rows = await sql(
+      `INSERT INTO export_code_rate (bucket, window_start, used)
+       VALUES ($1, date_trunc('hour', $2::timestamptz), 1)
+       ON CONFLICT (bucket, window_start) DO UPDATE SET used = export_code_rate.used + 1
+       RETURNING used`,
+      [bucket, now.toISOString()],
+    );
+    const used = Number(rows[0]?.used);
+    if (!Number.isFinite(used) || used < 1) throw new Error("Code limiter returned nothing");
+    if (used > max) {
+      await giveBack(sql, limits.slice(0, index + 1), now);
+      return null;
+    }
+    if (index === 0) left = max - used;
+  }
+  return left;
 }
 
 /** Old codes, counters and long-unused accounts. The periods match the privacy notice. */

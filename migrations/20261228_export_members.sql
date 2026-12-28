@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS export_sign_in_codes (
   name TEXT,
   organisation TEXT,
   weekly_digest BOOLEAN NOT NULL DEFAULT FALSE,
-  attempts INTEGER NOT NULL DEFAULT 0,
   expires_at TIMESTAMPTZ NOT NULL,
   consumed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -28,11 +27,11 @@ CREATE TABLE IF NOT EXISTS export_sign_in_codes (
 CREATE INDEX IF NOT EXISTS idx_export_codes_email ON export_sign_in_codes (email, id DESC);
 CREATE INDEX IF NOT EXISTS idx_export_codes_created ON export_sign_in_codes (created_at);
 
--- Codes sent per hour, by keyed hash of the email or network address.
+-- Codes sent and wrong guesses per hour, by keyed hash of the email and network address.
 CREATE TABLE IF NOT EXISTS export_code_rate (
   bucket TEXT NOT NULL,
   window_start TIMESTAMPTZ NOT NULL,
-  sent INTEGER NOT NULL DEFAULT 0,
+  used INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (bucket, window_start)
 );
 
@@ -47,3 +46,17 @@ CREATE TABLE IF NOT EXISTS export_log (
 );
 CREATE INDEX IF NOT EXISTS idx_export_log_created ON export_log (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_export_log_member ON export_log (member_id);
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'fca_app') THEN
+    GRANT SELECT, INSERT, UPDATE, DELETE ON public.export_members TO fca_app;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON public.export_sign_in_codes TO fca_app;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON public.export_code_rate TO fca_app;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON public.export_log TO fca_app;
+    GRANT USAGE, SELECT ON SEQUENCE public.export_members_id_seq TO fca_app;
+    GRANT USAGE, SELECT ON SEQUENCE public.export_sign_in_codes_id_seq TO fca_app;
+    GRANT USAGE, SELECT ON SEQUENCE public.export_log_id_seq TO fca_app;
+  END IF;
+END
+$$;

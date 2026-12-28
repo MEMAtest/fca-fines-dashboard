@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FineRecord } from "../types.js";
 import { ActionDrawer } from "../components/ActionDrawer.js";
 import { ExportMenu } from "../components/ExportMenu.js";
+import { PrintButton } from "../components/PrintBrand.js";
 import { FineTotalsModal } from "../components/FineTotalsModal.js";
 import { CountryDecisionPack } from "../pages/CountryDecisionPack.js";
 import { FatfList } from "../pages/countries/FatfList.js";
@@ -94,6 +95,18 @@ describe("every export is behind the sign-up", () => {
     await act(async () => { fireEvent.submit(document.querySelector("form")!); });
     await bothWays(() => click(label), { what: "country decision pack", format });
     expect(files[0]).toMatch(new RegExp(`\\.${format}$`));
+  });
+
+  it("Print / save PDF", async () => {
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    render(<PrintButton />);
+    await click(/print \/ save pdf/i);
+    expect(access.asked.slice(-1)[0]).toMatchObject({ what: "printed page", format: "pdf" });
+    expect(print).not.toHaveBeenCalled();
+    access.allow = true;
+    await click(/print \/ save pdf/i);
+    expect(print).toHaveBeenCalledTimes(1);
   });
 
   it("the shared exporter refuses a made-up or used grant", async () => {

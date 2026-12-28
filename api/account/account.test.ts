@@ -6,16 +6,25 @@ const db = vi.hoisted(() => {
   type Row = Record<string, unknown>;
   const state = {
     codes: [] as Row[], members: [] as Row[], log: [] as Row[], digest: new Map<string, Row>(),
-    rate: new Map<string, number>(), failing: null as RegExp | null, statements: [] as string[],
+    rate: new Map<string, number>(), nextId: 0, failing: null as RegExp | null, statements: [] as string[],
   };
   const sql = async (text: string, params: unknown[] = []): Promise<Row[]> => {
     state.statements.push(text);
     if (state.failing?.test(text)) throw new Error("database down");
     const s = text.replace(/\s+/g, " ").trim();
     if (s.startsWith("INSERT INTO export_code_rate")) {
-      const key = String(params[0]);
+      const key = `${params[0]}@${String(params[1]).slice(0, 13)}`;
       state.rate.set(key, (state.rate.get(key) ?? 0) + 1);
-      return [{ sent: state.rate.get(key) }];
+      return [{ used: state.rate.get(key) }];
+    }
+    if (s.startsWith("UPDATE export_code_rate SET used = used - 1")) {
+      const key = `${params[0]}@${String(params[1]).slice(0, 13)}`;
+      state.rate.set(key, Math.max(0, (state.rate.get(key) ?? 0) - 1));
+      return [];
+    }
+    if (s.startsWith("DELETE FROM export_sign_in_codes WHERE id")) {
+      state.codes = state.codes.filter((c) => c.id !== params[0]);
+      return [];
     }
     if (s.startsWith("DELETE FROM")) return [];
     if (s.startsWith("UPDATE export_sign_in_codes SET consumed_at = NOW() WHERE email")) {
@@ -24,19 +33,13 @@ const db = vi.hoisted(() => {
     }
     if (s.startsWith("INSERT INTO export_sign_in_codes")) {
       const [email, code_hash, name, organisation, weekly_digest, expires_at] = params;
-      state.codes.push({ id: state.codes.length + 1, email, code_hash, name, organisation, weekly_digest, expires_at, attempts: 0, consumed_at: null });
-      return [];
+      const id = (state.nextId += 1);
+      state.codes.push({ id, email, code_hash, name, organisation, weekly_digest, expires_at, consumed_at: null });
+      return [{ id }];
     }
-    if (s.startsWith("UPDATE export_sign_in_codes SET attempts = attempts + 1")) {
-      const row = state.codes.filter((c) => c.email === params[0] && !c.consumed_at).slice(-1)[0];
-      if (!row || new Date(String(row.expires_at)).getTime() <= Date.now() || Number(row.attempts) >= Number(params[1])) return [];
-      row.attempts = Number(row.attempts) + 1;
-      return [{ ...row }];
-    }
-    if (s.startsWith("UPDATE export_sign_in_codes SET attempts = attempts - 1")) {
-      const row = state.codes.find((c) => c.id === params[0])!;
-      row.attempts = Number(row.attempts) - 1;
-      return [];
+    if (s.startsWith("SELECT id, code_hash")) {
+      return state.codes.filter((c) => c.email === params[0] && !c.consumed_at && new Date(String(c.expires_at)).getTime() > Date.now())
+        .reverse().slice(0, Number(params[1])).map((c) => ({ ...c }));
     }
     if (s.startsWith("UPDATE export_sign_in_codes SET consumed_at = NOW() WHERE id")) {
       const row = state.codes.find((c) => c.id === params[0] && !c.consumed_at);
@@ -81,6 +84,7 @@ vi.mock("@aws-sdk/client-ses", () => ({
   },
 }));
 
+import { MAX_LIVE_CODES, TRY_LIMITS, WORST_GUESS_ODDS_PER_HOUR } from "../../server/services/exportAccount.js";
 import start from "./start.js";
 import verify from "./verify.js";
 import session from "./session.js";
@@ -118,7 +122,7 @@ async function signUp(extra: object = {}) {
 }
 
 beforeEach(() => {
-  Object.assign(db.state, { codes: [], members: [], log: [], digest: new Map(), rate: new Map(), failing: null, statements: [] });
+  Object.assign(db.state, { codes: [], members: [], log: [], digest: new Map(), rate: new Map(), nextId: 0, failing: null, statements: [] });
   mail.sent = [];
   mail.fail = false;
   vi.stubEnv("CRON_SECRET", "test-secret");
@@ -152,13 +156,37 @@ describe("POST /api/account/start", () => {
     expect(db.state.statements.filter((s) => /\b(FROM|INTO|UPDATE) export_members\b/.test(s) && !s.includes("DELETE"))).toEqual([]);
   });
 
-  it("limits codes to five an hour for one address and for one network", async () => {
-    for (let i = 0; i < 5; i += 1) expect((await begin({}, { ip: `198.51.100.${i}` })).status).toBe(200);
-    const sixth = await begin({}, { ip: "198.51.100.9" });
-    expect(sixth).toMatchObject({ status: 429, body: { error: "too_many_codes" }, headers: { "Retry-After": "3600" } });
-    for (let i = 0; i < 5; i += 1) await call(start, { email: `p${i}@example.test` }, { ip: "203.0.113.7" });
-    expect((await call(start, { email: "p9@example.test" }, { ip: "203.0.113.7" })).status).toBe(429);
-    expect(mail.sent).toHaveLength(10);
+  const from = (ip: string, email = EMAIL) => call(start, { email }, { ip });
+
+  it("allows five codes an hour for one address from one network", async () => {
+    for (let i = 0; i < 5; i += 1) expect((await from("192.0.2.1")).status).toBe(200);
+    expect(await from("192.0.2.1")).toMatchObject({ status: 429, body: { error: "too_many_codes" }, headers: { "Retry-After": "3600" } });
+  });
+
+  it("does not lock out colleagues behind one office address, up to forty codes an hour", async () => {
+    for (let i = 0; i < 40; i += 1) expect((await from("203.0.113.7", `p${i}@example.test`)).status).toBe(200);
+    expect((await from("203.0.113.7", "p40@example.test")).status).toBe(429);
+  });
+
+  it("stops one outsider using up someone's codes, and caps one address at fifteen", async () => {
+    for (let i = 0; i < 20; i += 1) await from("198.51.100.1");
+    // The refused requests were not counted, so the owner is unaffected.
+    expect((await from("192.0.2.1")).status).toBe(200);
+    for (let i = 0; i < 5; i += 1) await from("198.51.100.2");
+    for (let i = 0; i < 4; i += 1) await from("198.51.100.3");
+    expect((await from("198.51.100.4")).status).toBe(429);
+    expect(mail.sent).toHaveLength(15);
+  });
+
+  it("does not count a send that failed, and keeps the code already in the inbox", async () => {
+    await from("192.0.2.1");
+    const delivered = lastCode();
+    mail.fail = true;
+    for (let i = 0; i < 10; i += 1) expect((await from("192.0.2.1")).status).toBe(502);
+    mail.fail = false;
+    expect(db.state.codes).toHaveLength(1);
+    for (let i = 0; i < 4; i += 1) expect((await from("192.0.2.1")).status).toBe(200);
+    expect((await call(verify, { email: EMAIL, code: delivered, ...details }, { ip: "192.0.2.1" })).status).toBe(200);
   });
 
   it("sends nothing when the limit cannot be checked", async () => {
@@ -190,7 +218,7 @@ describe("POST /api/account/verify", () => {
     const asks = await call(verify, { email: EMAIL, code });
     expect(asks).toMatchObject({ status: 200, body: { needsDetails: true } });
     expect(asks.headers["Set-Cookie"]).toBeUndefined();
-    expect(db.state.codes[0]).toMatchObject({ attempts: 0, consumed_at: null });
+    expect(db.state.codes[0]).toMatchObject({ consumed_at: null });
     const done = await call(verify, { email: EMAIL, code, ...details });
     expect(done).toMatchObject({ status: 200, body: { signedIn: true, email: EMAIL } });
     expect(done.headers["Set-Cookie"]).toMatch(/^ra_account=v1\.1\.\d+\.[0-9a-f]{64}; Path=\/api\/account; Max-Age=15552000; HttpOnly; Secure; SameSite=Lax$/);
@@ -213,19 +241,48 @@ describe("POST /api/account/verify", () => {
     expect(replies.map((r) => r.status).sort()).toEqual([200, 400]);
   });
 
-  it("stops after five wrong tries, even for the right code", async () => {
+  const guess = (code: string, ip: string) => call(verify, { email: EMAIL, code, ...details }, { ip });
+
+  it("stops one network after five wrong tries, without locking the owner out", async () => {
     await begin();
-    for (let i = 0; i < 4; i += 1) expect((await call(verify, { email: EMAIL, code: wrong() })).body).toMatchObject({ error: "wrong_code" });
-    expect((await call(verify, { email: EMAIL, code: wrong() })).body).toMatchObject({ error: "too_many_tries" });
-    expect((await call(verify, { email: EMAIL, code: lastCode(), ...details })).status).toBe(400);
-    expect(db.state.members).toEqual([]);
+    for (let i = 0; i < 4; i += 1) expect((await guess(wrong(), "198.51.100.1")).body).toMatchObject({ error: "wrong_code" });
+    expect(await guess(wrong(), "198.51.100.1")).toMatchObject({ status: 429, body: { error: "too_many_tries" } });
+    expect((await guess(lastCode(), "198.51.100.1")).status).toBe(429);
+    expect((await guess(lastCode(), "192.0.2.10")).status).toBe(200);
   });
 
-  it("refuses an expired code and an older code", async () => {
+  it("limits wrong tries from one network across many addresses", async () => {
+    for (let i = 0; i < 7; i += 1) await call(start, { email: `p${i}@example.test` }, { ip: "192.0.2.50" });
+    const tries: number[] = [];
+    for (let i = 0; i < 31; i += 1) {
+      tries.push((await call(verify, { email: `p${Math.floor(i / 5)}@example.test`, code: "000000" }, { ip: "203.0.113.9" })).status);
+    }
+    expect(tries[30]).toBe(429);
+  });
+
+  it("keeps guessing infeasible even from many networks", async () => {
+    expect(MAX_LIVE_CODES).toBe(30);
+    expect(WORST_GUESS_ODDS_PER_HOUR).toBe(0.0015);
+    await begin();
+    let compared = 0;
+    for (let i = 0; i < 100; i += 1) {
+      const reply = await guess(wrong(), `198.51.100.${i}`);
+      if (reply.body?.error === "wrong_code") compared += 1;
+    }
+    expect(compared).toBe(TRY_LIMITS.address);
+  });
+
+  it("accepts any unexpired code, then cancels the rest", async () => {
     await begin();
     const first = lastCode();
     await begin();
-    if (first !== lastCode()) expect((await call(verify, { email: EMAIL, code: first, ...details })).status).toBe(400);
+    const second = lastCode();
+    expect((await call(verify, { email: EMAIL, code: first, ...details })).status).toBe(200);
+    expect((await call(verify, { email: EMAIL, code: second, ...details })).body).toMatchObject({ error: "code_expired" });
+  });
+
+  it("refuses an expired code", async () => {
+    await begin();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(Date.now() + 16 * 60_000);
     expect(await call(verify, { email: EMAIL, code: lastCode(), ...details })).toMatchObject({ status: 400, body: { error: "code_expired" } });

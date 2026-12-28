@@ -106,7 +106,7 @@ describe("requireExportAccess", () => {
   it("allows nothing when the check fails, and offers a retry", async () => {
     mount();
     const { result } = await ask();
-    expect(screen.getByRole("dialog", { name: "Your export did not start" })).toHaveTextContent("Nothing was downloaded");
+    expect(screen.getByRole("dialog", { name: "Your export did not start" })).toHaveTextContent("Nothing was exported");
     await act(async () => press("Try again"));
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
     answer("export", yes);
