@@ -5546,6 +5546,18 @@
       "regulator": "FTDK",
       "replacementSourceRowId": "45500ccb-bfef-4c49-a6b8-fe824789a237",
       "reason": "Older copy of the same judgment; its amount was the length of a prison sentence in days."
+    },
+    {
+      "sourceRowId": "c6d9f21f-8aa1-44bf-8e1a-b4fb1921868f",
+      "regulator": "CBI",
+      "replacementSourceRowId": "4ff0b91d-64e5-48f1-a572-dc1086ef58e0",
+      "reason": "The same settlement notice of April 2013, published at more than one address."
+    },
+    {
+      "sourceRowId": "cbc6c667-2932-457b-9a3c-a55e7b2767cf",
+      "regulator": "CBI",
+      "replacementSourceRowId": "4ff0b91d-64e5-48f1-a572-dc1086ef58e0",
+      "reason": "The same settlement notice of April 2013, published at more than one address."
     }
   ],
   "quarantines": [],

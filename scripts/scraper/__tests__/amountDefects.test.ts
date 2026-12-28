@@ -332,3 +332,15 @@ describe("hash identity survives the parser fix", () => {
     expect(fixedNull.contentHash).toBe(oldNull.contentHash);
   });
 });
+
+describe("Central Bank of Ireland wordings", () => {
+  it.each([
+    ["The Central Bank of Ireland fines H. & P. Car Sales Limited (the “Firm”) €1,540.00 in relation to a failure to hold cover.", 1540],
+    ["The Central Bank of Ireland fined Octagon Online Services Limited (the “Firm” or “Octagon”) €105,000 in relation to a breach.", 105000],
+    ["Central Bank of Ireland imposes ﬁne on Provident Personal Credit Limited of €105,000 in respect of consumer protection failures.", 105000],
+    ["The Financial Regulator has reprimanded the firm and fined it €15,000. These breaches were discovered later.", 15000],
+    ["It reprimanded DEPFA ACS BANK and required it to pay a monetary penalty in the sum of €250,000.", 250000],
+    ["repay €21,800; a separate monetary sanction of €65,400 (or three times the financial loss avoided by the Subject) reduced to €45,780 following application of the discount", 45780],
+    ["reprimanded INBS and imposed the maximum applicable fine of €5 million. INBS does not have any assets.", null],
+  ])("%s", (text, amount) => expect(extractCbiPenalty(text)).toBe(amount));
+});
