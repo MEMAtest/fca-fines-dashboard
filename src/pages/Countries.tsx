@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { lazy, Suspense, useMemo, type KeyboardEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ExternalLink, GitCompareArrows } from "lucide-react";
@@ -18,7 +19,7 @@ const CountryMovers = lazy(() => import("../components/CountryMovers.js"));
 const MatrixTab = lazy(() => import("./countries/MatrixTab.js").then((module) => ({ default: module.MatrixTab })));
 const FatfList = lazy(() => import("./countries/FatfList.js").then((module) => ({ default: module.FatfList })));
 const OffshoreCentres = lazy(() => import("./countryHub/OffshoreCentres.js").then((module) => ({ default: module.OffshoreCentres })));
-const opening = <p className="co-opening" role="status">Opening…</p>;
+const opening = <div className="co-opening"><Waiting>Opening…</Waiting></div>;
 
 /** The default /countries page: one header, five views of the same 214 ratings. */
 function GlobalIndex() {

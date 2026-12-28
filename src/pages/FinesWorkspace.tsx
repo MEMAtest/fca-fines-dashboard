@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { SectionTabs } from "../components/SectionTabs.js";
 import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
@@ -494,7 +495,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
       <ProductWorkspaceShell scope="fines">
         <div className="workspace-page px-page">
           {pageHeading}
-          <div className="workspace-loading">Loading the enforcement workspace...</div>
+          <div className="workspace-loading"><Waiting>Loading the records…</Waiting></div>
         </div>
       </ProductWorkspaceShell>
     );

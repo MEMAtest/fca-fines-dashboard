@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchFcaFirmHub } from "../api.js";
@@ -114,7 +115,7 @@ export function FcaFirmHub() {
         </header>
 
         {loading ? (
-          <p className="status">Loading firm...</p>
+          <Waiting rows={6}>Loading firm…</Waiting>
         ) : error ? (
           <p className="status">{error}</p>
         ) : !firm ? (

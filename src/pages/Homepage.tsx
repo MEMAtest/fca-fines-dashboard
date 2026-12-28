@@ -22,6 +22,7 @@
  * is hardcoded to a single regulator or a snapshot number. See homepage.css.
  */
 
+import { Waiting } from "../components/Waiting.js";
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useState, Suspense, lazy, type FormEvent, type KeyboardEvent } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
@@ -293,7 +294,7 @@ function MonthlyTopFinesSection() {
         )}
 
         {!error && !results && (
-          <p className="ra-monthly__status" role="status">Loading this month’s largest fines…</p>
+          <Waiting rows={6}>Loading this month’s largest fines…</Waiting>
         )}
 
         {!error && results && results.length === 0 && (

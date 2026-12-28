@@ -6,7 +6,7 @@ import { NameIndex } from "../data/askNames.js";
 import { understand } from "../data/askUnderstanding.js";
 
 const fetchJSON = vi.hoisted(() => vi.fn());
-vi.mock("../api.js", () => ({ fetchJSON }));
+vi.mock("../api.js", () => ({ fetchJSON, readJSON: fetchJSON }));
 import { AskRegActions } from "./AskRegActions.js";
 
 const names = new NameIndex([{ raw: "monzo bank limited", name: "Monzo Bank Limited", n: 1 }, { raw: "starling bank limited", name: "Starling Bank Limited", n: 1 }]);
@@ -124,4 +124,19 @@ it("never labels an answer as plain English", async () => {
   open("?" + new URLSearchParams({ ask: "1", q: '"Monzo Bank Limited" fines' }));
   await screen.findByText("Key insights");
   expect(document.body.textContent).not.toMatch(/plain english/i);
+});
+it("takes a second question while the first is still being read, and never overwrites what is being typed", async () => {
+  let release: (value: unknown) => void = () => undefined;
+  const answers = fetchJSON.getMockImplementation()!;
+  fetchJSON.mockImplementation((url: string) => (String(url).includes("askRead") && String(url).includes("slow") ? new Promise((resolve) => { release = resolve; }) : answers(url)));
+  open("?ask=1");
+  type("slow question");
+  const box = screen.getByRole(ROLE) as HTMLInputElement;
+  type("has monzo been fined");
+  const reads = () => fetchJSON.mock.calls.filter(([url]) => String(url).includes("askRead")).length;
+  expect(reads()).toBe(2);
+  release({ error: "Old reply" });
+  await Promise.resolve();
+  expect(screen.queryByText("Old reply")).toBeNull();
+  expect(box.value).toContain("monzo");
 });

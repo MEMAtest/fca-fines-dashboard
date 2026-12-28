@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchYears } from "../api.js";
@@ -69,7 +70,7 @@ export function Years() {
         </header>
 
         {loading ? (
-          <p className="status">Loading years...</p>
+          <Waiting rows={6}>Loading years…</Waiting>
         ) : error ? (
           <p className="status">{error}</p>
         ) : (

@@ -1,3 +1,4 @@
+import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -110,7 +111,7 @@ export function BreachHub() {
         </header>
 
         {loading ? (
-          <p className="status">Loading topic...</p>
+          <Waiting rows={6}>Loading topic…</Waiting>
         ) : error ? (
           <p className="status">{error}</p>
         ) : !category ? (

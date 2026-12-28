@@ -148,7 +148,7 @@ function fromFca(text: string, firm: string, themes: string[]): string {
   if (plain && /^For /.test(plain) && !cites(plain)) return `The FCA acted against ${firm} for ${lower(plain.slice(4)).replace(/\.$/, "")}.`;
   const worded = all.filter((sentence) => !NOT_THE_REASON.test(sentence));
   const release = text.match(/^(.{10,300}?)[\s.]*Last updated:/)?.[1];
-  const pending = /\breferred\b[^.]*\bTribunal\b/i.test(text) ? " The decision was referred to the Upper Tribunal, so its findings were provisional." : "";
+  const pending = /\breferred\b[^.]*\bTribunal\b/i.test(text) ? " The decision was referred to the Upper Tribunal, so it is not final on this record." : "";
   if (release) {
     // A press release: its opening sentences, or its headline when those only cover procedure.
     const said = worded.slice(0, 2);

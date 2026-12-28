@@ -1,3 +1,4 @@
+import { Waiting } from "./Waiting.js";
 import { csvCell } from "../utils/csvFile.js";
 import { useMemo, useState } from "react";
 import {
@@ -528,7 +529,7 @@ export function ComparisonView({
         </div>
       )}
       {loading ? (
-        <p className="status">Loading comparison data…</p>
+        <Waiting>Loading comparison data…</Waiting>
       ) : (
         <>
           <div className="panel__chart panel__chart--compact">

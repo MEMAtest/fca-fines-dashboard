@@ -262,7 +262,11 @@ export type Answer = {
   names: Bucket[];
   companyCount?: number | null;
   /** What is held for the firm when nothing matched every filter. */
-  wider?: { n: number; priced: number; total: number; q: string };
+  wider?: { n: number; priced: number; total: number; q: string;
+    /** Of those, how many are of the kind asked about, and how many use any wording to do with it. */
+    same?: number | null; words?: number | null };
+  /** Other records for the firm that do not clearly state a fine. */
+  unclear?: number;
   largest?: (Pick<AskRecord, "day" | "regulator" | "firm" | "url"> & { amount: number } & Partial<Pick<AskRecord, "reason" | "headline" | "topics">>) | null;
   /** Date of the newest record, leaving out those with no date. */
   latest?: string | null;

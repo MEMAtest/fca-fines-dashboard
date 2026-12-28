@@ -1,3 +1,4 @@
+import { Waiting } from "./Waiting.js";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
 
 interface MonthlyComparisonChartProps {
@@ -57,7 +58,7 @@ export function MonthlyComparisonChart({
       </p>
       <div className="panel__chart panel__chart--compact">
         {loading ? (
-          <p className="status">Loading comparison data…</p>
+          <Waiting>Loading comparison data…</Waiting>
         ) : data.length === 0 ? (
           <p className="status">No comparison data available. Select different years.</p>
         ) : (

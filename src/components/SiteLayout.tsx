@@ -4,6 +4,7 @@ import { SiteFooter } from "./SiteFooter.js";
 import { useEffect } from "react";
 import { EvidenceModalProvider } from "./EvidenceModalProvider.js";
 import { PrintBrand, PrintSources } from "./PrintBrand.js";
+import { PageProgress } from "./Waiting.js";
 import { ScrollToTop } from "./ScrollToTop.js";
 import { ExportAccessHost } from "../account/ExportAccessHost.js";
 import { canonicalizeAnalyticsPath } from "../utils/analyticsPath.js";
@@ -30,6 +31,7 @@ function PageviewTracker() {
 export function SiteLayout() {
   return (
     <EvidenceModalProvider>
+      <PageProgress />
       <PageviewTracker />
       <ScrollToTop />
       <SiteHeader />
