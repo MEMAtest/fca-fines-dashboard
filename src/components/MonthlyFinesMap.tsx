@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import { COUNTRY_COORDS } from '../data/globeCoverage.js';
-import { useRiskTopology } from './mapShared.js';
+import { useRiskTopology } from './worldShapes.js';
 
 interface MonthlyFineMapRecord {
   regulator: string;

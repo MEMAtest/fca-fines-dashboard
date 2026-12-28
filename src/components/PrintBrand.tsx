@@ -84,7 +84,7 @@ export function PrintBrand() {
         <div className="print-brand__meta"><span data-print-asof-label /><span data-print-url /></div>
       </header>
       <h2 className="print-brand__title" data-print-title />
-      <footer className="print-brand__footer"><span>RegActions · <span data-print-footer-url /></span></footer>
+      <div className="print-brand__footer"><span>RegActions · <span data-print-footer-url /></span></div>
     </div>
   );
 }

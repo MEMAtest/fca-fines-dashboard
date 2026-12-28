@@ -19,10 +19,10 @@ import { computeCountryRiskCurrent } from "../data/countryRiskMethodology.js";
 import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
 import {
   BAND_COLOUR,
-  useRiskTopology,
   buildFeatureMeta,
   type FeatureMeta,
 } from "./mapShared.js";
+import { useRiskTopology } from "./worldShapes.js";
 
 // Unscored neighbours on a light map. Was #334155, which only worked against
 // the dark panel the map used to sit on.

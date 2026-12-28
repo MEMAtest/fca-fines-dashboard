@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { getCountryByIso2 } from "./countries.js";
 import { buildCompareView } from "./countryCompare.js";
 import { buildCountryView, pageCountries } from "./countryView.js";
-import { countrySeo, fatfListSeo, fcaSeo } from "./pageSeo.js";
+import { countrySeo, fatfListSeo } from "./pageSeo.js";
+import { fcaSeo } from "./regulatorSeo.js";
 
 const seo = (iso2: string) => countrySeo(buildCountryView(getCountryByIso2(iso2)!));
 

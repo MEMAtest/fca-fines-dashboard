@@ -32,7 +32,7 @@ import {
 } from "../data/regulatorCoverage.js";
 import { getCountryByIso2, countrySlug } from "../data/countries.js";
 import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
-import { fcaSeo, regulatorSeo } from "../data/pageSeo.js";
+import { fcaSeo, regulatorSeo } from "../data/regulatorSeo.js";
 import { publicRegulatorScope } from "../data/publicRegulatorScope.js";
 import { useDebounce } from "../hooks/useDebounce.js";
 import { useSEO } from "../hooks/useSEO.js";

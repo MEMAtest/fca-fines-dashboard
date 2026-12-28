@@ -192,3 +192,4 @@
   .co-bars a { min-height: 46px; grid-template-columns: 22px minmax(0, 1fr) 34px 70px; gap: 8px; }
   .co-tray__actions { margin-left: 0; }
 }
+.co-opening { min-height: 70vh; margin: 0; padding: 24px 0; color: var(--ra-text-secondary); }
