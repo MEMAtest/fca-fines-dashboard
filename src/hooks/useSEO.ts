@@ -1,3 +1,4 @@
+import { listingDescription, listingTitle } from "../utils/searchListing.js";
 import { useEffect } from 'react';
 
 interface SEOConfig {
@@ -24,7 +25,8 @@ const SITE_NAME = 'RegActions';
 export function useSEO(config: SEOConfig) {
   useEffect(() => {
     // Set document title
-    document.title = config.title;
+    const title = listingTitle(config.title);
+    document.title = title;
 
     // Helper to set or create meta tag
     const setMetaTag = (name: string, content: string, property = false) => {
@@ -50,12 +52,12 @@ export function useSEO(config: SEOConfig) {
     };
 
     // Primary meta tags
-    setMetaTag('title', config.title);
-    setMetaTag('description', config.description);
+    setMetaTag('title', title);
+    setMetaTag('description', listingDescription(config.description));
     // Real routes recovered client-side from the 404 shell must not keep its
     // noindex — reset robots for every SEO'd page (the NotFound page sets its
     // own noindex).
-    setMetaTag('robots', config.robots || 'index, follow');
+    setMetaTag('robots', config.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     if (config.keywords) {
       setMetaTag('keywords', config.keywords);
     }
@@ -140,7 +142,7 @@ export function useSEO(config: SEOConfig) {
 
     // Cleanup function to reset to defaults when component unmounts
     return () => {
-      document.title = 'RegActions | Global Regulatory Fines & Enforcement Intelligence';
+      document.title = 'RegActions: Regulatory Fines and Enforcement Database';
       document.querySelector('link[rel="next"]')?.remove();
       document.querySelector('link[rel="prev"]')?.remove();
     };

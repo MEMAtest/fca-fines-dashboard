@@ -260,7 +260,7 @@ export const topicClusters: TopicCluster[] = [
     slug: "consumer-duty-enforcement",
     title: "Consumer Duty Enforcement",
     eyebrow: "Retail conduct and outcomes",
-    seoTitle: "Consumer Duty Enforcement | FCA Outcomes, Advice and Wealth Managers",
+    seoTitle: "Consumer Duty Enforcement: Outcomes, Advice, Wealth Managers",
     description:
       "Consumer Duty enforcement, covering FCA outcomes, advice suitability, wealth management, fair value, customer understanding and board evidence.",
     keywords:

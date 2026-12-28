@@ -93,7 +93,8 @@ import {
 } from "../src/data/countryView.js";
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
 import { countrySeo, fatfListSeo } from "../src/data/pageSeo.js";
-import { fcaSeo, regulatorSeo } from "../src/data/regulatorSeo.js";
+import { fcaFirmSeo, fcaSeo, firmSeo, regulatorSeo } from "../src/data/regulatorSeo.js";
+import { firstToFit, listingDescription, listingTitle } from "../src/utils/searchListing.js";
 import { countryBrief } from "../src/data/countryBrief.js";
 import { buildSanctionsStatement } from "../src/data/countrySanctionsStatement.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";
@@ -378,7 +379,7 @@ export function buildFcaFineCasePageMeta(
   const firmTitle = record.firm.length > 72 ? `${record.firm.slice(0, 69).trim()}...` : record.firm;
   const sourceCheckedDate = String(record.sourceCheckedAt || "").match(/^(\d{4}-\d{2}-\d{2})/)?.[1];
   const dateModified = sourceCheckedDate || String(record.dateIssued || "").slice(0, 10) || undefined;
-  const title = `${firmTitle} FCA Fine: ${amount} (${record.year}) | RegActions`;
+  const title = firstToFit(`${firmTitle} FCA Fine: ${amount} (${record.year}) | RegActions`, `${firmTitle} FCA Fine: ${amount} (${record.year})`, `${firmTitle}: ${amount} FCA Fine`, `FCA Fine ${record.year}, ${amount}: ${firmTitle}`);
   const description = `Source-linked record of the ${amount} FCA monetary penalty for ${record.firm}, dated ${formatDate(record.dateIssued)}. Review the case facts and official source.`;
   const extraJsonLd = indexability.indexable ? [{
     "@context": "https://schema.org",
@@ -2048,9 +2049,9 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   pages.push({
     path: "/",
     title:
-      "RegActions | Global Regulatory Fines & Enforcement Intelligence",
+      "RegActions: Regulatory Fines and Enforcement Database",
     description:
-      `Track fines from ${PUBLIC_REGULATOR_COUNT} configured live global financial regulators including BaFin, SEC, FCA, AMF, and more. Analyze current source-linked enforcement actions from 2013-2026 with interactive charts, breach categories, and compliance insights.`,
+      `Search fines and enforcement actions from ${PUBLIC_REGULATOR_COUNT} financial regulators, including the FCA, SEC and BaFin. Each case links to the official notice.`,
     keywords:
       "regulatory fines, financial regulator fines, enforcement actions, BaFin fines, SEC fines, FCA fines, AMF fines, CNMV fines, global fines database, multi-regulator tracker, financial compliance",
     ogType: "website",
@@ -2183,7 +2184,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   );
 
   for (const workspace of [
-    { path: "/fines", title: "Regulatory Fines Database | Global Enforcement Actions", description: "Search the RegActions regulatory fines database: compare financial penalties, enforcement actions, breach themes and official source evidence across global regulators." },
+    { path: "/fines", title: "Regulatory Fines Database: Search Global Enforcement Actions", description: "Search regulatory fines from regulators worldwide by firm, country, year and theme. Free, updated daily, with a link to the official notice for each case." },
     { path: "/fines/actions", title: "Regulatory Enforcement Actions | Search Fines by Regulator", description: "Search source-linked regulatory enforcement actions by regulator, jurisdiction, year, firm and breach theme across the RegActions evidence base." },
     { path: "/fines/analytics", title: "Regulatory Fines Analytics | Trends, Themes and Penalties", description: "Analyse regulatory fines by year, regulator, sector and breach theme, with transparent totals and source-linked enforcement evidence." },
     { path: "/fines/compare", title: "Compare Regulatory Fines | Enforcement Benchmarks", description: "Compare regulatory fines and enforcement activity across years, regulators and breach themes using the RegActions public evidence base." },
@@ -2530,8 +2531,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     let firmHubIndexableCount = 0;
     for (const firm of firmHubs) {
       const path = `/fca-fines/firms/${firm.slug}`;
-      const title = `${firm.firm} FCA Fines: Penalties & Enforcement History | RegActions`;
-      const description = `The FCA has fined ${firm.firm} ${formatMoney(firm.totalAmount, "GBP")} across ${firm.fineCount} penalt${firm.fineCount === 1 ? "y" : "ies"}. Source-linked case history, breach breakdown and official notices.`;
+      const { title, description } = fcaFirmSeo(firm);
       const faqItems = buildFcaFirmHubFaqItems(firm);
       pages.push({
         path,
@@ -3153,7 +3153,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   pages.push({
     path: "/countries",
     title: `Global Country Risk Ratings ${fatfYear} | RegActions`,
-    description: `Country-risk methodology v3 for ${globalIndexCount} jurisdictions: ${globalIndexComplete} complete, ${globalIndexProvisional} provisional and ${globalIndexInsufficient} insufficient-data results.`,
+    description: `Risk scores for ${globalIndexCount} countries, with FATF grey and black list status, sanctions and corruption. Free to use, and every score shows its sources.`,
     keywords: `country risk ratings, country risk score, AML country risk, FATF status by country, sanctions by country, high-risk countries`,
     ogType: "website",
     dateModified: COUNTRY_PAGE_DATE,
@@ -3524,7 +3524,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   pages.push({
     path: "/guide/fca-enforcement",
     title:
-      "How FCA Enforcement Works: Investigation, Final Notices and Penalties | RegActions",
+      "How FCA Enforcement Works: Investigation to Final Notice",
     description:
       "Learn how the FCA enforcement process works, including investigations, Warning and Decision Notices, Final Notices and financial penalty calculations.",
     keywords:
@@ -3661,7 +3661,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     years.slice(0, 25).forEach((y: any) => {
       const indexable = y.fineCount >= MIN_ENTITY_ACTIONS_FOR_INDEX;
       const title = `FCA Fines ${y.year} | ${y.fineCount} fines totalling ${gbp.format(y.totalAmount)}`;
-      const description = `Every FCA fine issued in ${y.year}: ${y.fineCount} fines totalling ${gbp.format(y.totalAmount)}.`;
+      const description = `Every FCA fine issued in ${y.year}: ${y.fineCount} fines totalling ${gbp.format(y.totalAmount)}. See who was fined, how much and why, with links to the notices.`;
       pages.push({
         path: `/years/${y.year}`,
         title,
@@ -3712,8 +3712,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       const indexable =
         f.fineCount >= MIN_FIRM_ACTIONS_FOR_INDEX ||
         f.totalAmount >= MIN_FIRM_TOTAL_FOR_INDEX_GBP;
-      const title = `${f.name} Enforcement History | ${f.fineCount} actions totalling ${gbp.format(f.totalAmount)}`;
-      const description = `Explore regulatory enforcement actions for ${f.name}. ${f.fineCount} actions totalling ${gbp.format(f.totalAmount)} across 2013-2026.`;
+      const { title, description } = firmSeo(f);
       pages.push({
         path: `/firms/${f.slug}`,
         title,
@@ -3749,6 +3748,21 @@ async function buildPageMetas(): Promise<PageMeta[]> {
 // Replace <head> content in the HTML template
 // ---------------------------------------------------------------------------
 
+/**
+ * Sent for addresses the app can open but the build did not write out. It says nothing
+ * about which page it is: the home page's file here told Google to ignore the address.
+ */
+function renderAppShell(template: string): string {
+  return template
+    .replace(/<title>[\s\S]*?<\/title>/, "<title>RegActions</title>")
+    .replace(/\s*<meta\s+name="(?:title|description|keywords|twitter:url|twitter:title|twitter:description)"[^>]*>/g, "")
+    .replace(/\s*<meta\s+property="og:(?:url|title|description)"[^>]*>/g, "")
+    .replace(/\s*<link\s+rel="canonical"[^>]*>/, "")
+    .replace(/\s*<link\s+rel="alternate"\s+hreflang="x-default"[^>]*>/, "")
+    .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "")
+    .replace('<div id="root"></div>', () => `<div id="root">${SITE_FOOTER_HTML}</div>`);
+}
+
 function renderPage(template: string, meta: PageMeta): string {
   const fullUrl = `${BASE_URL}${meta.path}`;
   const canonicalPath = meta.path === "/" ? "/" : meta.path;
@@ -3759,19 +3773,19 @@ function renderPage(template: string, meta: PageMeta): string {
   // Replace <title>
   html = html.replace(
     /<title>[\s\S]*?<\/title>/,
-    `<title>${escapeHtml(meta.title)}</title>`,
+    () => `<title>${escapeHtml(listingTitle(meta.title))}</title>`,
   );
 
   // Replace meta[name="title"]
   html = html.replace(
     /<meta\s+name="title"\s+content="[^"]*"\s*\/?>/,
-    `<meta name="title" content="${escapeHtml(meta.title)}" />`,
+    () => `<meta name="title" content="${escapeHtml(listingTitle(meta.title))}" />`,
   );
 
   // Replace meta[name="description"] — use [^>]* to avoid catastrophic backtracking
   html = html.replace(
     /<meta\s+name="description"[^>]*\/>/,
-    `<meta name="description" content="${escapeHtml(meta.description)}" />`,
+    () => `<meta name="description" content="${escapeHtml(listingDescription(meta.description))}" />`,
   );
 
   // Replace meta[name="keywords"]
@@ -4238,6 +4252,7 @@ async function main() {
   if (!existsSync(notFoundDir)) mkdirSync(notFoundDir, { recursive: true });
   writeFileSync(join(notFoundDir, "index.html"), notFoundHtml, "utf-8");
   console.log("  Created 404.html (noindex not-found shell).");
+  writeFileSync(join(DIST, "app-shell.html"), renderAppShell(template), "utf-8");
 
   // Generate a sitemap index plus section-specific URL sets. Splitting does not
   // manufacture crawl demand, but it lets Search Console expose whether core,

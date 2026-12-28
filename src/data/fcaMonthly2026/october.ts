@@ -9,7 +9,7 @@ export const fcaFinesOctober2026: BlogArticleMeta = {
   slug: "fca-fines-october-2026",
   title: "FCA Fines October 2026: No New Fines, Two Bans and Three Cancellations",
   seoTitle:
-    "FCA Fines October 2026 | No New Penalties, Prohibitions and Authorisation Cancellations",
+    "FCA Fines October 2026: No New Fines, Two Bans",
   excerpt:
     "The FCA published no new fine in October 2026. Two convicted individuals were banned, three firms lost their authorisation, and the year's total stayed at £19.8 million.",
   content: `

@@ -51,7 +51,7 @@ function generatePillarSchema() {
 export function PillarPage() {
   useSEO({
     title:
-      "How FCA Enforcement Works: Investigation, Final Notices and Penalties | RegActions",
+      "How FCA Enforcement Works: Investigation to Final Notice",
     description:
       "Learn how the FCA enforcement process works, including investigations, Warning and Decision Notices, Final Notices and financial penalty calculations.",
     keywords:

@@ -13,6 +13,8 @@
  * the tree (EU tax list, Egmont, FATF mutual-evaluation links, BO registers).
  */
 
+import { firstToFit } from "../utils/searchListing.js";
+import rankedComparePairs from "./rankedComparePairs.json" with { type: "json" };
 import { FATF_LAST_PLENARY } from "./fatfStatus.js";
 import {
   COUNTRIES,
@@ -373,7 +375,7 @@ export function buildCompareView(a: Country, b: Country): CompareView {
 
   const verdict = buildVerdict(sideA, sideB);
   const canonicalPath = comparePath(a, b);
-  const title = `${a.name} vs ${b.name}: Which Is Higher Risk? (${FATF_LAST_PLENARY.slice(0, 4)})`;
+  const title = firstToFit(`${a.name} vs ${b.name}: Which Is Higher Risk? (${FATF_LAST_PLENARY.slice(0, 4)})`, `${a.name} vs ${b.name}: Which Is Higher Risk?`, `${a.name} vs ${b.name}: Risk Compared`, `${a.name} vs ${b.name}`);
   const metaDescription = compareMetaDescription(sideA, sideB);
 
   return { a: sideA, b: sideB, rows, verdict, canonicalPath, title, metaDescription };
@@ -667,6 +669,11 @@ export function emittedComparePairs(): { a: Country; b: Country; slug: string }[
     for (const comparator of compareComparatorDetails(country.iso2, 5)) {
       add(country, comparator.country);
     }
+  }
+  // Pages Google already shows stay built, even when a score moves and nothing links to them.
+  for (const slug of rankedComparePairs) {
+    const pair = parseComparePair(slug);
+    if (pair) add(pair.a, pair.b);
   }
   return out;
 }

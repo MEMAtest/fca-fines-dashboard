@@ -9,7 +9,7 @@ export const fcaFinesNovember2026: BlogArticleMeta = {
   slug: "fca-fines-november-2026",
   title: "FCA Fines November 2026: Two Court Fines and 11 Cancellations",
   seoTitle:
-    "FCA Fines November 2026 | Finfluencer Court Fines, 11 Cancellations and Year Total",
+    "FCA Fines November 2026: Finfluencer Court Fines",
   excerpt:
     "The FCA imposed no fine of its own in November 2026. A court fined two finfluencers, 11 firms lost their permission or registration, and the FCA's own total for the year stayed at £19.8 million.",
   content: `

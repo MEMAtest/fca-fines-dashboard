@@ -9,7 +9,7 @@ export const fcaFinesMay2026: BlogArticleMeta = {
   slug: "fca-fines-may-2026",
   title: "FCA Fines May 2026: Frank Breuer's £755,000 Pension Transfer Penalty",
   seoTitle:
-    "FCA Fines May 2026 | Frank Breuer £755,000 Fine and Ban, Monthly Tracker",
+    "FCA Fines May 2026: Frank Breuer £755,000 Fine and Ban",
   excerpt:
     "The FCA fined former Bluesky Wealth Management director Frank Breuer £755,000 and banned him in May 2026, the month's only penalty, alongside four permission cancellations.",
   content: `

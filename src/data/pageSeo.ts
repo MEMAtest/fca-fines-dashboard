@@ -3,8 +3,9 @@
  * and the live page both call these, so a searcher and a visitor see one answer.
  */
 import { getCountryByIso2 } from "./countries.js";
-import { formatDate, type CountryView } from "./countryView.js";
+import type { CountryView } from "./countryView.js";
 import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
+import { firstToFit } from "../utils/searchListing.js";
 import { FATF_LAST_PLENARY, FATF_RECENT_CHANGES, FATF_STATUS } from "./fatfStatus.js";
 
 export interface PageSeo { title: string; description: string }
@@ -18,14 +19,14 @@ export function countrySeo(view: CountryView): PageSeo {
     name, iso2, sanctions: view.sanctions, coverageComplete: view.sanctionsCoverageComplete,
   });
   const sanctioned = view.sanctionsCoverageComplete && Boolean(view.sanctions?.programs.length);
-  const score = view.riskV3.score === null ? "" : ` Risk score: ${view.riskV3.score.toFixed(1)} out of 10.`;
+  const score = view.riskV3.score === null ? "" : ` Risk score ${view.riskV3.score.toFixed(1)} out of 10.`;
   return {
     title: list
-      ? `${name} FATF Status ${YEAR}: ${list === "black list" ? "Black" : "Grey"} List, Sanctions, Risk`
+      ? firstToFit(`${name} FATF Status ${YEAR}: ${list === "black list" ? "Black" : "Grey"} List, Sanctions, Risk`, `${name}: FATF ${list === "black list" ? "Black" : "Grey"} List ${YEAR}`)
       : sanctioned
-        ? `Is ${name} Sanctioned? Sanctions and FATF Status ${YEAR}`
-        : `${name} Country Risk ${YEAR}: FATF Status and Sanctions`,
-    description: `${name} is ${list ? `on the FATF ${list}` : "not on the FATF grey or black list"} (${formatDate(FATF_LAST_PLENARY)}). ${sanctions.headline}${score} See what firms should check.`,
+        ? firstToFit(`Is ${name} Sanctioned? Sanctions and FATF Status ${YEAR}`, `Is ${name} Sanctioned? (${YEAR})`)
+        : firstToFit(`${name} Country Risk ${YEAR}: FATF Status and Sanctions`, `${name} Country Risk ${YEAR}: FATF and Sanctions`, `${name} Country Risk ${YEAR}`),
+    description: `${name} is ${list ? `on the FATF ${list}` : "not on the FATF grey or black list"}.${score} ${sanctions.headline.replace(`${name} is `, "It is ")}`,
   };
 }
 

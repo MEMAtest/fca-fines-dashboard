@@ -106,7 +106,7 @@ describe("product workspaces", () => {
 
     expect(screen.getByRole("heading", { name: "Regulatory Fines Database" })).toBeInTheDocument();
     expect(useSEO).toHaveBeenCalledWith(expect.objectContaining({
-      title: "Regulatory Fines Database | Global Enforcement Actions | RegActions",
+      title: "Regulatory Fines Database: Search Global Enforcement Actions",
       canonicalPath: "/fines",
       keywords: expect.stringContaining("regulatory fines database"),
     }));

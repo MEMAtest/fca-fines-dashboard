@@ -1,3 +1,4 @@
+import { fcaFirmSeo } from "../data/regulatorSeo.js";
 import { Waiting } from "../components/Waiting.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -36,10 +37,10 @@ export function FcaFirmHub() {
 
   useSEO({
     title: firm
-      ? `${firm.firm} FCA Fines: Penalties & Enforcement History | RegActions`
+      ? fcaFirmSeo(firm).title
       : "FCA Fines by Firm | RegActions",
     description: firm
-      ? `The FCA has fined ${firm.firm} ${currency.format(firm.totalAmount)} across ${firm.fineCount} penalt${firm.fineCount === 1 ? "y" : "ies"}. Source-linked case history, breach breakdown and official notices.`
+      ? fcaFirmSeo(firm).description
       : "Source-linked FCA enforcement history for firms and individuals fined by the Financial Conduct Authority.",
     keywords: firm
       ? `${firm.firm} FCA fine, ${firm.firm} FCA fines, ${firm.firm} Financial Conduct Authority penalty`

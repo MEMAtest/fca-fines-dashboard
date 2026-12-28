@@ -9,7 +9,7 @@ export const fcaFinesSeptember2026: BlogArticleMeta = {
   slug: "fca-fines-september-2026",
   title: "FCA Fines September 2026: Odey £1.53m and Three Tribunal Outcomes",
   seoTitle:
-    "FCA Fines September 2026 | Crispin Odey, Vector Wealth and Pension Transfer Penalties",
+    "FCA Fines September 2026: Crispin Odey and Four More Fines",
   excerpt:
     "September 2026 brought five FCA fines worth £1,875,883, led by £1,529,374 on Crispin Odey after the Upper Tribunal upheld every allegation of lack of integrity.",
   content: `

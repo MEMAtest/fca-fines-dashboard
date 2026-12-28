@@ -4,8 +4,8 @@ import type { FinesWorkspaceView } from "../pages/FinesWorkspace.js";
 export function finesPageSeo(view: FinesWorkspaceView) {
   return view === "overview"
     ? {
-        title: "Regulatory Fines Database | Global Enforcement Actions | RegActions",
-        description: "Search the RegActions regulatory fines database: compare financial penalties, enforcement actions, breach themes and official source evidence across global regulators.",
+        title: "Regulatory Fines Database: Search Global Enforcement Actions",
+        description: "Search regulatory fines from regulators worldwide by firm, country, year and theme. Free, updated daily, with a link to the official notice for each case.",
         keywords: "regulatory fines, regulatory fines database, financial regulatory penalties, enforcement actions, fines tracker",
       }
     : view === "actions"
