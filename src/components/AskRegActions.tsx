@@ -1,5 +1,6 @@
 import { KeyInsights, Lessons, Ownership, RecurringThemes, RegulatorComparison, WithoutLargest } from "./AskAnalysis.js";
 import { AskExplore, type View } from "./ask/AskExplore.js";
+import { RULE_TOPICS } from "../data/askContext.js";
 import { AskCountries, AskRules } from "./ask/AskContext.js";
 import { AskRecords, RecordDetail } from "./ask/AskRecords.js";
 import { describe, focusFor, pointsBack } from "../data/askDialogue.js";
@@ -55,7 +56,7 @@ export function AskRegActions() {
   // Going back shows the question as it was typed, not the wording it was turned into.
   const typed = useRef(new Map<string, string>());
   if (prompt.url) typed.current.set(prompt.url, prompt.question);
-  const question = typed.current.get(params.toString()) ?? (describe(p) === q ? q.replaceAll('"', "") : q);
+  const question = typed.current.get(params.toString()) ?? (describe(p) === q ? q.replaceAll('"', "").replace(/ (?:fines|actions)\b(?=[^a-z]*$)/, (said) => ({ rules: " requirements", country: " risk" })[params.get("want") ?? ""] ?? said) : q);
   // The box keeps the question that was asked; focusing it selects the lot, ready for the next one.
   // Words being typed while an answer arrives are never replaced.
   const typing = useRef(false);
@@ -246,10 +247,10 @@ export function AskRegActions() {
           ? profile?.family.parent + " · documented group"
           : p.firm
       : "",
-    p.codes.join(" + ") ||
-      "All " + ASK_REGULATOR_CODES.length + " regulators",
+    // A country whose regulators we do not cover has no regulators to list.
+    p.codes.join(" + ") || (want === "country" && a?.context?.places.every((place) => !place.covered) ? "" : "All " + ASK_REGULATOR_CODES.length + " regulators"),
     p.countries.map((code) => (regions.includes(code) ? code : (getCountryByIso2(code)?.name ?? code))).join(" + "),
-    p.controlCodes.map(formatBreachCategory).join(" or "),
+    p.controlCodes.map((code) => RULE_TOPICS[code] ?? formatBreachCategory(code)).join(" or "),
     p.topics.map(formatBreachCategory).join(" or "),
     p.industries.join(" or "),
     p.minimum ? (p.atLeast ? "At least " : "Over ") + money(p.minimum) : "",

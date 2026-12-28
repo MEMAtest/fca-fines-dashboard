@@ -71,7 +71,7 @@
 
 .ask-explore > .px-button { margin-top: 18px; }
 .ask-explore h2 { font-size: 1.5rem; }
-.ask-views { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; overflow: hidden; border: 1px solid #bcd3ca; border-radius: 10px; background: var(--px-mint); }
+.ask-views { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 16px; overflow: hidden; border: 1px solid #bcd3ca; border-radius: 10px; background: var(--px-mint); }
 .ask-views button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 8px; border: 0; background: none; color: #0b4a39; font: 600 .95rem/1.1 var(--ra-font-sans); cursor: pointer; }
 .ask-views button + button { border-left: 1px solid #bcd3ca; }
 .ask-views button:hover { background: var(--px-tile); }
@@ -177,7 +177,8 @@
 .ask-rules li { border-left: 3px solid var(--px-line, #d9e0ea); padding-left: 12px; display: grid; gap: 4px; justify-items: start; }
 .ask-rules li p { margin: 0; }
 .ask-rules li small { color: var(--px-muted, #55617a); }
-.ask-places dl { margin: 8px 0 12px; display: grid; gap: 10px; }
+.ask-places dl { margin: 8px 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 24px; }
 .ask-places dt { font-size: .85rem; color: var(--px-muted, #55617a); }
 .ask-places dd { margin: 2px 0 0; font-weight: 600; }
-.ask-answer .ask-rules { margin: 4px 0 20px; }
+.ask-answer .ask-rules { margin: 18px 0 20px; }
+.ask-rules .px-link + .px-note, .ask-rules > .px-link { margin-top: 12px; }
