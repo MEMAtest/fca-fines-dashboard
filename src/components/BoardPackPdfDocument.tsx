@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   kpis: { flexDirection: "row", gap: 8, marginBottom: 16 },
   kpi: { flex: 1, minHeight: 62, padding: 10, border: `1 solid ${colours.line}`, borderRadius: 6 },
   kpiLabel: { color: colours.muted, fontSize: 6.8, textTransform: "uppercase", marginBottom: 7 },
-  kpiValue: { fontSize: 17, fontWeight: 700 },
+  kpiValue: { fontSize: 17, fontWeight: 700, lineHeight: 1.3 },
   kpiMeta: { marginTop: 4, color: colours.muted, fontSize: 7 },
   grid: { flexDirection: "row", gap: 10, marginBottom: 12 },
   card: { flex: 1, padding: 12, border: `1 solid ${colours.line}`, borderRadius: 6 },
@@ -95,7 +95,8 @@ const styles = StyleSheet.create({
   controlEvidenceHeading: { fontSize: 8.5, fontWeight: 700, marginBottom: 2 },
   controlEvidenceText: { fontSize: 8, lineHeight: 1.45 },
   controlEvidenceMeta: { fontSize: 7, color: colours.muted, lineHeight: 1.4 },
-  footer: { position: "absolute", left: 34, right: 34, bottom: 18, flexDirection: "row", justifyContent: "space-between", color: colours.muted, fontSize: 7 },
+  // Placed from the top: with a line height on the page, the PDF library silently drops anything placed from the bottom.
+  footer: { position: "absolute", left: 34, right: 34, top: 814, flexDirection: "row", justifyContent: "space-between", color: colours.muted, fontSize: 7 },
 });
 
 function PageHeader({ profile, generatedLabel, section }: { profile: BoardFirmProfile; generatedLabel: string; section: string }) {
@@ -107,7 +108,7 @@ function PageFooter() {
 }
 
 function Bullets({ items, limit = 8 }: { items: string[]; limit?: number }) {
-  return <View>{items.slice(0,limit).map((item) => <View style={styles.bullet} key={item}><Text style={styles.bulletMark}>+</Text><Text style={styles.bulletText}>{item.replaceAll("—", "-")}</Text></View>)}</View>;
+  return <View>{items.slice(0,limit).map((item) => <View style={styles.bullet} key={item} wrap={false}><Text style={styles.bulletMark}>+</Text><Text style={styles.bulletText}>{item.replaceAll("—", "-")}</Text></View>)}</View>;
 }
 
 function titleCase(value: string) {
@@ -201,7 +202,7 @@ export function BoardPackPdfDocument({ pack, profile, generatedLabel, controlSum
         </View> : null}
         <Text style={styles.cardTitle}>Automatically matched cases</Text>
         <View style={styles.table}><View style={styles.tableHeader}><Text style={[styles.colWide,styles.th]}>Firm / individual</Text><Text style={[styles.col,styles.th]}>Regulator</Text><Text style={[styles.col,styles.th]}>Date</Text><Text style={[styles.colWide,styles.th]}>Reason</Text></View>{pack.notableCases.slice(0,8).map((item)=><View style={styles.tableRow} key={item.id}><View style={styles.colWide}><Text style={styles.td}>{item.firm}</Text>{item.sourceUrl && <Link src={item.sourceUrl} style={styles.sourceLink}>Open verified evidence</Link>}</View><Text style={[styles.col,styles.td]}>{item.regulator}</Text><Text style={[styles.col,styles.td]}>{new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(new Date(item.dateIssued))}</Text><Text style={[styles.colWide,styles.td]}>{item.reason.replaceAll("·","|").replaceAll("—","-")}</Text></View>)}</View>
-        <View style={styles.grid}><View style={styles.card}><Text style={styles.cardTitle}>Methodology</Text><Bullets items={pack.appendix.methodology} limit={5}/></View><View style={styles.card}><Text style={styles.cardTitle}>Important limitations</Text><Bullets items={["Public records may omit non-monetary outcomes or confidential supervisory activity.","Currency normalisation supports comparison but does not restate the original legal outcome.","Theme classification is a decision-support aid and should be checked against the source notice.","RegActions does not infer firm-specific control effectiveness from enforcement history alone."]}/></View></View>
+        <View style={styles.grid} wrap={false}><View style={styles.card}><Text style={styles.cardTitle}>Methodology</Text><Bullets items={pack.appendix.methodology} limit={5}/></View><View style={styles.card}><Text style={styles.cardTitle}>Important limitations</Text><Bullets items={["Public records may omit non-monetary outcomes or confidential supervisory activity.","Currency normalisation supports comparison but does not restate the original legal outcome.","Theme classification is a decision-support aid and should be checked against the source notice.","RegActions does not infer firm-specific control effectiveness from enforcement history alone."]}/></View></View>
         <PageFooter />
       </Page>
       <Page size="A4" style={styles.page}>

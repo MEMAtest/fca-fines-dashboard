@@ -18,4 +18,15 @@ export const countryStudyFor = (slug: string) => COUNTRY_STUDIES.find((study) =>
 /** Enforcement case studies. Their steps, timeline and figures are in articleProduct/caseStudies.json. */
 export const CASE_STUDY_SLUGS: readonly string[] = ["monzo-fca-fine-financial-crime-controls-case-study"];
 
+/** The enforcement action each case study is about, as the regulator published it. */
+const STUDIED_CASES = [
+  { slug: "monzo-fca-fine-financial-crime-controls-case-study", regulator: "FCA", date: "2025-07-08", firm: "monzo bank" },
+];
+
+/** The address of our case study of one action, if we have written it up. */
+export const caseStudyFor = (action: { regulator: string; date_issued: string; firm_individual: string }) =>
+  STUDIED_CASES.find((study) => study.regulator === action.regulator
+    && action.date_issued.startsWith(study.date)
+    && action.firm_individual.toLowerCase().startsWith(study.firm))?.slug ?? null;
+
 export const isCaseStudy = (slug: string) => CASE_STUDY_SLUGS.includes(slug);

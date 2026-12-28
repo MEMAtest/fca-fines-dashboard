@@ -1,5 +1,6 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
 import { Mail, CheckCircle, AlertCircle } from 'lucide-react';
+import { postForm } from '../utils/postForm.js';
 import { trackEvent } from '../utils/analytics.js';
 
 interface DigestSubscribeFormProps {
@@ -35,17 +36,7 @@ export function DigestSubscribeForm({
     trackEvent('digest_subscribe_start', { source, frequency });
 
     try {
-      const response = await fetch('/api/digest/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, frequency }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to subscribe');
-      }
+      await postForm('/api/digest/subscribe', { email, frequency }, 'Something went wrong and you are not signed up yet. Please try again in a minute.');
 
       setStatus('success');
       trackEvent('digest_subscribe_success', { source, frequency });
