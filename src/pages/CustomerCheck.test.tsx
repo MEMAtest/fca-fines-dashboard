@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { CustomerCheck } from "./CustomerCheck.js";
@@ -29,5 +29,27 @@ describe("customer check page", () => {
     fireEvent.change(country(3), { target: { value: "FR" } });
     expect(screen.queryByRole("heading", { name: "High risk" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Your result" })).toBeTruthy();
+  });
+
+  it("loads nothing that gives away the chosen countries", () => {
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Try an example" }));
+    expect(document.querySelectorAll("img")).toHaveLength(0);
+  });
+
+  it("is still there after opening a country report and going back, until you start again", () => {
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Try an example" }));
+    cleanup();
+    open();
+    expect(screen.getByRole("heading", { name: "High risk" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start again" }));
+    expect((country(1) as HTMLSelectElement).value).toBe("");
+  });
+
+  it("moves the keyboard to the next row when one is removed", async () => {
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Remove link 2" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Link 2: what it is")));
   });
 });

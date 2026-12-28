@@ -32,6 +32,7 @@ import { describe, it, expect } from "vitest";
 
 import { pageCountries } from "./countryView.js";
 import { getNarrative, NARRATIVES } from "./countryNarratives.js";
+import { OVERALL_CLAIM, splitSentences } from "./narrativeClaims.js";
 import { isFatfListed, getFatfStatus } from "./fatfStatus.js";
 import { isSanctioned } from "./sanctionsStatus.js";
 
@@ -369,5 +370,24 @@ describe("narrative-v2 reconciliation: whole-corpus engine-agnosticism", () => {
       const n = getNarrative(iso)!;
       expect(/[—–]/.test(JSON.stringify(n)), iso).toBe(false);
     }
+  });
+});
+
+describe("the written analysis never argues with the score", () => {
+  const sentences = Object.entries(NARRATIVES).flatMap(([iso2, narrative]) =>
+    Object.values(narrative).flat().flatMap((text: string) => splitSentences(text).map((sentence) => `${iso2}: ${sentence}`)));
+
+  it("does not say how risky a country is overall, or what drives its score", () => {
+    expect(sentences.filter((sentence) => OVERALL_CLAIM.test(sentence))).toEqual([]);
+  });
+
+  it("does not quote scoring weights", () => {
+    expect(sentences.filter((sentence) => /weight(ed)?( at)? \d+%|\d+% weighting/.test(sentence))).toEqual([]);
+  });
+
+  it("catches the wording that was live on Panama until 28 December 2026", () => {
+    expect(OVERALL_CLAIM.test("Panama sits above the global midpoint, broadly in line with its moderate risk picture.")).toBe(true);
+    expect(OVERALL_CLAIM.test("Corruption is the primary risk driver.")).toBe(true);
+    expect(OVERALL_CLAIM.test("Screen payments to neighbouring high-risk jurisdictions.")).toBe(false);
   });
 });
