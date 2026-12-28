@@ -67,7 +67,7 @@ function fetchCachedPublicRead<T>(path: string): Promise<T> {
 export function fetchFines(year: number) {
   const yearParam = year === 0 ? 0 : year;
   return fetchJSON<ListResponse>(
-    `/api/fca-fines/list?year=${yearParam}&limit=5000`,
+    `/api/site/fca-fines/list?year=${yearParam}&limit=5000`,
   );
 }
 
@@ -675,7 +675,7 @@ export function fetchUKEnforcementSearch(
 
   const queryString = queryParams.toString();
   return fetchJSON<UKEnforcementSearchResponse>(
-    `/api/uk-enforcement/search${queryString ? `?${queryString}` : ""}`,
+    `/api/site/uk-enforcement/search${queryString ? `?${queryString}` : ""}`,
   );
 }
 

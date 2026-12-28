@@ -4,7 +4,6 @@ import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
 import {
-  listFines,
   getStats,
   getTrends,
   getNotifications,
@@ -24,7 +23,6 @@ import {
 } from "./server/services/hubs.js";
 import {
   getUKEnforcementStats,
-  listUKEnforcementActions,
 } from "./server/services/ukEnforcement.js";
 import { getUKEnforcementHealth } from "./server/services/ukEnforcementHealth.js";
 import {
@@ -34,6 +32,10 @@ import {
 import searchHandler from "./api/search.js";
 import globeStatsHandler from "./api/globe/stats.js";
 import unifiedSearchHandler from "./api/unified/search.js";
+import finesListHandler from "./api/fca-fines/list.js";
+import siteFinesListHandler from "./api/site/fca-fines/list.js";
+import ukEnforcementSearchHandler from "./api/uk-enforcement/search.js";
+import siteUkEnforcementSearchHandler from "./api/site/uk-enforcement/search.js";
 import siteUnifiedSearchHandler from "./api/site/unified/search.js";
 import unifiedStatsHandler from "./api/unified/stats.js";
 import unifiedCompareHandler from "./api/unified/compare.js";
@@ -58,15 +60,11 @@ const distDir = path.resolve(__dirname, "dist");
 app.use(express.static(distDir));
 
 app.get("/api/fca-fines/list", async (req, res) => {
-  try {
-    const year = Number(req.query.year || "0");
-    const limit = Math.min(Number(req.query.limit || "500"), 5000);
-    const rows = await listFines(year, limit);
-    res.json({ success: true, data: rows });
-  } catch (error) {
-    console.error("List endpoint error:", error);
-    res.status(500).json({ success: false, error: "Failed to fetch fines" });
-  }
+  await finesListHandler(req as any, res as any);
+});
+
+app.get("/api/site/fca-fines/list", async (req, res) => {
+  await siteFinesListHandler(req as any, res as any);
 });
 
 app.get("/api/fca-fines/stats", async (req, res) => {
@@ -262,17 +260,11 @@ app.get("/api/fca-fines/:caseId", async (req, res) => {
 });
 
 app.get("/api/uk-enforcement/search", async (req, res) => {
-  try {
-    const data = await listUKEnforcementActions(
-      req.query as Record<string, string>,
-    );
-    res.json(data);
-  } catch (error) {
-    console.error("UK enforcement search endpoint error:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to fetch UK enforcement data" });
-  }
+  await ukEnforcementSearchHandler(req as any, res as any);
+});
+
+app.get("/api/site/uk-enforcement/search", async (req, res) => {
+  await siteUkEnforcementSearchHandler(req as any, res as any);
 });
 
 app.get("/api/uk-enforcement/stats", async (req, res) => {
