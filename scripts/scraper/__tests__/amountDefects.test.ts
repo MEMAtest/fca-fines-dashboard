@@ -7,7 +7,7 @@ import { locateIvassColumns, parseIvassWorkbookRows, parseItalianNumber } from "
 import { extractFsmaSettlementAmount } from "../scrapeFsma.js";
 import { isNgsecCourtNews, parseNgsecAmount } from "../scrapeNgsec.js";
 import { parseOccAmount } from "../scrapeOcc.js";
-import { isCnbczProceedingNotice, parseCnbczAmount } from "../scrapeCnbcz.js";
+import { isCnbczProceedingNotice, parseCnbczAmount, parseCnbczRuling } from "../scrapeCnbcz.js";
 import { parseSfcAmount } from "../scrapeSfc.js";
 import { classifyCysecAction, isCysecNonMonetaryAction, parseCysecAmount } from "../scrapeCysec.js";
 import { buildFscaRecord } from "../scrapeFsca.js";
@@ -69,6 +69,21 @@ describe("FSMA settlement sum", () => {
     expect(extractFsmaSettlementAmount("règlement transactionnel16 aux conditions suivantes : − le paiement d'une somme de 250.000 € ; et − la publication")).toBe(250000);
     expect(extractFsmaSettlementAmount("onder volgende voorwaarden: - De betaling van een som van € 75.000; en - De nominatieve bekendmaking")).toBe(75000);
     expect(extractFsmaSettlementAmount("le paiement d'une somme de 20.000 € ; et")).toBe(20000);
+    expect(extractFsmaSettlementAmount("stelt de betaling voor van de som van € 1.942,20, samen met de nominatieve bekendmaking")).toBe(1942.2);
+    expect(extractFsmaSettlementAmount("le paiement d’une somme de quarante mille euros (40.000 EUR), assorti de la publication")).toBe(40000);
+    expect(extractFsmaSettlementAmount("le paiement d’une somme d’1 million d’euros ; - son engagement")).toBe(1000000);
+    expect(extractFsmaSettlementAmount("de betaling voor van de globale som (voor de 4 voormelde partijen tezamen genomen) van 60.000 euro, waarbij")).toBe(60000);
+    // Each party's own sum: the case total. A total followed by its split is not added up again.
+    expect(extractFsmaSettlementAmount("le paiement d'une somme de 120 000 € par A et de 35 000 € par B ; et − la publication")).toBe(155000);
+    expect(extractFsmaSettlementAmount("de betaling van een som van € 85.000 als volgt verdeeld: i) € 50.000 ten aanzien van A; ii) € 35.000 ten aanzien van B; en b. de nominatieve")).toBe(85000);
+    const fr = "le paiement d'une somme de ", nl = "de betaling van een som van ";
+    expect(extractFsmaSettlementAmount(`${nl}€ 1,5 miljoen; en - de nominatieve`)).toBe(1500000);
+    expect(extractFsmaSettlementAmount(`${nl}€ 2,5 mio, samen met`)).toBeNull();
+    expect(extractFsmaSettlementAmount(`${fr}155.000 €, répartie à concurrence de 120.000 € pour A et de 35.000 € pour B, assorti`)).toBe(155000);
+    expect(extractFsmaSettlementAmount(`${fr}120.000 € par A et 35.000 € par B, assorti`)).toBe(155000);
+    expect(extractFsmaSettlementAmount(`${nl}€ 50.000 voor A en € 35.000 voor B, samen met`)).toBe(85000);
+    expect(extractFsmaSettlementAmount(`${fr}75.000 €, compte tenu d'un avantage estimé entre 20.000 € et de 30.000 €, assorti`)).toBeNull();
+    expect(extractFsmaSettlementAmount("stelt de Auditeur aan de heer X de betaling voor van de som van 14.541 €; en stelt de Auditeur aan mevrouw Y de betaling voor van de som van 12.500 €, samen met de nominatieve bekendmaking. Gedaan te Brussel. X heeft er nota van genomen: de betaling van de som van 14.541 €")).toBe(27041);
     expect(extractFsmaSettlementAmount("aucun montant")).toBeNull();
   });
 });
@@ -104,6 +119,22 @@ describe("CNBCZ", () => {
   it("uses only the anchored fine phrase, not capital or statutory ceilings (Zeus capital)", () => {
     const decision = "pokuta ve výši 350 000 Kč. Pokuta až do výše 10 000 000 Kč. celkové výši 109 735 577 Kč. Vlastní kapitál 1 962 000 Kč";
     expect(parseCnbczAmount(decision)).toBe(350000);
+    const ruling = "za což se jí ukládá podle § 616 odst. 5 písm. a) ZISIF pokuta ve výši 25 000 Kč (slovy dvacet pět tisíc korun českých).";
+    expect(parseCnbczRuling(`${ruling} Zákon umožňuje uložit pokutu až do výše 150 000 000 Kč. Jiné společnosti byla uložena pokuta ve výši 5 400 000 Kč. Ve věci`)).toBe(25000);
+    expect(parseCnbczRuling("z a c o ž s e jí u k l á d á podle § 616 odst. 5 pokuta ve výši 500 000,- Kč (slovy pět set tisíc korun českých)")).toBe(500000);
+    expect(parseCnbczRuling("a za to se jí ukládá pokuta ve výši 3 000 000 Kč (tři milióny korun českých)")).toBe(3000000);
+    // Changed on appeal: the new sum, not the one it replaces.
+    const appeal = (from: string, to: string) => `mění tak, že ve výroku I. se slova „${from} Kč (slovy dvacet pět tisíc korun českých)“ nahrazují slovy „${to} Kč (slovy ...)“. Výrok I. zněl: ${ruling}`;
+    expect(parseCnbczRuling(appeal("25 000", "20 000"))).toBe(20000);
+    expect(parseCnbczRuling(appeal("pokuta ve výši 25 000", "pokuta ve výši 15 000"))).toBe(15000);
+    expect(parseCnbczRuling(appeal("90 000", "20 000"))).toBeNull();
+    for (const change of ["pokuta se snižuje na 300 000 Kč", "částka „500 000 Kč“ se nahrazuje částkou „300 000 Kč“", "slova „500 000 Kč (slovy pět set tisíc korun českých)“ zrušují a nahrazují se slovy „300 000 Kč“", "slova „pokuta ve výši 500 000 Kč“ nahrazují slovy „pokuta se neukládá“"])
+      expect(parseCnbczRuling(`rozhodnutí se mění tak, že ${change}. Ve zbytku se potvrzuje. ODŮVODNĚNÍ Napadeným rozhodnutím se ukládá pokuta ve výši 500 000 Kč (slovy pět set tisíc korun českých).`)).toBeNull();
+    expect(parseCnbczRuling("za přestupek I. se ukládá pokuta ve výši 100 000 Kč (slovy sto tisíc korun českých), za přestupek II. pokuta ve výši 200 000 Kč (slovy dvě stě tisíc korun českých). ODŮVODNĚNÍ")).toBeNull();
+    expect(parseCnbczRuling("Společnosti A se pokuta neukládá. Společnosti B byla uložena pokuta ve výši 900 000 Kč (slovy devět set tisíc korun českých)")).toBeNull();
+    expect(parseCnbczRuling("se ukládá pokuta ve výši 100 000 Kč (slovy sto tisíc korun českých) a dále pokuta ve výši 200 000 Kč (slovy dvě stě tisíc korun českých)")).toBeNull();
+    expect(parseCnbczRuling("byla uložena pokuta ve výši 5 400 000 Kč. Ve věci")).toBeNull();
+    expect(parseCnbczRuling(`${ruling} Druhé společnosti se ukládá pokuta ve výši 50 000 Kč (slovy padesát tisíc korun českých).`)).toBeNull();
     expect(parseCnbczAmount("Vlastní kapitál 8 000 000 000 Kč, platby v celkové výši 109 735 577 Kč")).toBeNull();
   });
 });
@@ -145,6 +176,8 @@ describe("CNMV and CBI notices", () => {
     const multi = "– A Gesconsult, SA, SGIIC: Multa por importe de 50.000 euros (cincuenta mil euros). – A don Juan Lladó García-Lomas: Multa por importe de 40.000 euros (cuarenta mil euros).";
     expect(extractCnmvFineTotal(multi, "Gesconsult, SA, SGIIC y a don Juan Lladó García-Lomas")).toBeNull();
     expect(cnmvHasMultipleRespondents("don Santiago Reyna Herrero, don Luis Martínez", "")).toBe(true);
+    for (const text of ["multa por importe de 100.000 euros. Segunda: multa de 200.000 euros", "multa por importe de 100.000 euros, y se publica la multa por importe de 100.000 euros", "multa por importe de 100.000 euros. La Audiencia redujo la multa por importe de 100.000 euros a 50.000"])
+      expect(extractCnmvFineTotal(text, "A, SA")).toBeNull();
     expect(extractCnmvFineTotal("sanción de multa por importe de 25.000 euros, a cada uno de ellos", "don A y don B")).toBeNull();
   });
 
@@ -294,6 +327,27 @@ describe("ACPR imposed vs proposed", () => {
   it("Abeille Vie: EUR 3.5m imposed, not the proposed EUR 4m", () => {
     const text = "ABEILLE VIE Procédure no 2022-03 ––––– Blâme et sanction pécuniaire de 3,5 millions d’euros ––––– Audience du 28 septembre 2023 Décision rendue le 12 octobre 2023. Mme Gérard a proposé à la Commission de prononcer un blâme et une sanction pécuniaire de 4 millions d’euros par une décision publiée sous une forme nominative pendant 5 ans ; Ses fonds propres s’élevaient, en 2022, à 2,3 milliards d’euros environ.";
     expect(extractAcprSanctionAmount(text)).toBe(3500000);
+  });
+
+  it.each([
+    ["une sanction pécuniaire d’un million d’euros ; Article 2", 1_000_000],
+    ["une sanction pécuniaire de deux millions d’euros. Article 2", 2_000_000],
+    ["une sanction pécuniaire de quarante (40) millions d’euros ; Article 2", 40_000_000],
+    ["une sanction financière de trois cent mille euros (300 000 €). Article 3", 300_000],
+    ["une sanction pécuniaire de sept cent mille (700 000) euros. Article 2", 700_000],
+    ["une sanction pécuniaire d’un million cinq cent mille euros (1 500 000 euros). Article 2", 1_500_000],
+    ["une sanction pécuniaire de 1.500.000 euros. Article 2", 1_500_000],
+    ["une sanction pécuniaire de trois millions d’euros (dont 1 000 000 euros avec sursis). Article 2", 3_000_000],
+    ["une sanction pécuniaire de deux millions cinq cent mille euros. Article 2", null],
+    ["une sanction pécuniaire de 1 million et demi d’euros. Article 2", null],
+  ])("reads the ruling: %s", (ruling, amount) => {
+    expect(extractAcprSanctionAmount(`une sanction pécuniaire de 1,5 million d’euros était proposée. PAR CES MOTIFS DÉCIDE : Article 1er – Il est prononcé un blâme, ainsi qu’${ruling}`)).toBe(amount);
+  });
+
+  it("keeps no amount when the ruling orders none, whatever sums the decision quotes", () => {
+    const quoted = "Le chiffre d’affaires était de 33 193 euros et une sanction pécuniaire de 1,1 million d’euros avait été demandée.";
+    expect(extractAcprSanctionAmount(`${quoted} DÉCIDE : Article 1er – La société A est mise hors de cause. Article 2 – La présente décision sera publiée.`)).toBeNull();
+    expect(extractAcprSanctionAmount(`${quoted} D ÉCIDE : A R T I C L E 1 E R – L’examen de l’affaire est renvoyé à une date ultérieure.`)).toBeNull();
   });
 
   it("ignores the proposal even when only the proposal sentence names a sanction", () => {

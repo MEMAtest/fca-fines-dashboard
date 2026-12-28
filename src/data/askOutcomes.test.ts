@@ -202,3 +202,8 @@ it("takes the American Bank of England only when the question names it that way"
   for (const typed of ["has the US bank Bank of England been fined?", "what about the US bank called Bank of England?"]) expect(firm(typed)).toContain('"Bank of England"');
   for (const typed of ["show us Bank of England fines", "American firms fined by the Bank of England"]) expect(firm(typed)).not.toContain('"Bank of England"');
 });
+it("does not take “show us” for a country, or the US group for its German bank", () => {
+  expect(ask("show us FCA fines").params.get("q")).toBe("FCA fines");
+  const banks = new NameIndex(["J.P. Morgan", "J.P. Morgan SE", "JP Morgan SE"].map((name) => ({ raw: name.toLowerCase(), name, n: 1 })));
+  expect(banks.raws("J.P. Morgan SE", "company").sort()).toEqual(["j.p. morgan se", "jp morgan se"]);
+});

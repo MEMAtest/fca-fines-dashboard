@@ -279,7 +279,9 @@ export class NameIndex {
   /** Records to include for a chosen name: every spelling of it, or every name starting with it. */
   raws(label: string, scope: string): string[] {
     const ids = scope === "group" ? this.prefixIds(label) : this.wholeIds(label);
-    return [...new Set(ids.map((id) => this.entries[id].raw))];
+    const raws = [...new Set(ids.map((id) => this.entries[id].raw))];
+    // J.P. Morgan SE is the German bank. A record that only says "J.P. Morgan" is about the US group.
+    return scope !== "group" && /^j\.? ?p\.? ?morgan se$/i.test(label.trim()) ? raws.filter((raw) => /\bse$/.test(raw)) : raws;
   }
 
   private option(phrase: string): NameOption | undefined {

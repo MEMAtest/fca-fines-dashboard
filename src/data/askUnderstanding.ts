@@ -162,7 +162,8 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const scrapped = /^(?:ok |no |actually )*(?:forget|scrap|ignore|never ?mind|drop) (?:that|it|this|all that|all of that)\b[ ,.]*/i;
   const turnsTo = /^(?:(?:ok|okay|now|right|so|and)[ ,]+)*(?:tell me about|let'?s talk about|moving on to|different question)\b(?! (?:it|that|this|them|those|these|the)\b)/i;
   const alone = !old || !!prior.error || [restart, scrapped, turnsTo].some((pattern) => pattern.test(raw));
-  const question = raw.replace(restart, "").replace(scrapped, "") || raw;
+  // "Show us" is a person speaking, not a country.
+  const question = (raw.replace(restart, "").replace(scrapped, "") || raw).replace(/\b(show|tell|give|get|find|let|help|send) us\b/gi, "$1 me");
   if (!alone) {
     const focus = focusFor(question);
     if (focus) return { focus };

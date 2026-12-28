@@ -382,11 +382,13 @@ async function enrichCnbczEntry(entry: CnbczListEntry, shouldExtractPdf: boolean
   // Only the anchored "pokuta ... ve výši X Kč" form. The generic fallback
   // picked up capital, payment totals and statutory ceilings from long
   // decisions (Zeus capital, 2026-03-30: CZK 8,000,000,000).
-  const amount = parseCnbczAmount(textCorpus);
-  // Hash identity keeps the pre-fix chain (anchored phrase, then the generic parser).
+  const register = `${detail.caseName} ${detail.participants} ${detail.verdictText} `;
+  const amount = parseCnbczAmount(register) ?? parseCnbczRuling(pdfText);
+  // Hash identity keeps the pre-fix chain (anchored phrase, then the generic parser), and leaves
+  // out the PDF, which some runs cannot read, so that a stored record is always found again.
   const legacyAmountIdentity =
-    parseCnbczAmount(textCorpus)
-    ?? legacyIdentity(() => parseLargestAmountFromText(textCorpus, {
+    parseCnbczAmount(register)
+    ?? legacyIdentity(() => parseLargestAmountFromText(register, {
       currency: "CZK",
       symbols: ["Kč", "CZK"],
       keywords: ["pokuta", "pokuty", "sankce", "penále", "penale"],
@@ -418,6 +420,38 @@ async function enrichCnbczEntry(entry: CnbczListEntry, shouldExtractPdf: boolean
   });
 }
 
+/**
+ * The fine a decision imposes. Only the ruling writes the figure out in words
+ * straight after it: "ukládá ... pokuta ve výši 100 000 Kč (slovy: sto tisíc ...)".
+ * Decisions also quote legal maximums, earlier fines and other companies' fines.
+ * Some rulings space the word out ("u k l á d á"), write "500 000,- Kč", or leave out "slovy" or "Kč".
+ */
+export function parseCnbczRuling(pdfText: string): number | null {
+  const text = normalizeWhitespace(pdfText);
+  const digits = (value: string) => Number(value.replace(/\D/g, ""));
+  const found = [...text.matchAll(/(?<!\p{L})u ?k ?l ?[áa] ?d ?[áa](?!\p{L}).{0,300}?pokut[auy]\s+ve\s+v[ýy]ši\s+(\d[\d .]*)(?:,-)?\s*(?:Kč)?\s*\((?:slovy|[a-zá-ž ]{3,60}korun)/giu)]
+    .flatMap((match) => {
+      // "... a dále pokuta ve výši 200 000 Kč (slovy ...)": a second fine in the same ruling.
+      const next = text.slice(match.index + match[0].length, match.index + match[0].length + 220).match(/(?:a|dále)\s+(?:dále\s+)?pokut[auy]\s+ve\s+v[ýy]ši\s+(\d[\d .]*)(?:,-)?\s*Kč\s*\(slovy/iu);
+      return [digits(match[1]), ...(next ? [digits(next[1])] : [])];
+    }).filter((amount) => amount > 0);
+  // Two different fines may be on two parties.
+  const fine = new Set(found).size === 1 ? found[0] : null;
+  // On appeal the bank keeps the ruling and changes the sum: slova „750 000 Kč (slovy ...)“ nahrazují slovy „500 000 Kč (slovy ...)“.
+  const changed = [...text.matchAll(/slova\s*[„"“”]\s*(?:pokut[auy]\s+ve\s+v[ýy]ši\s+)?(\d[\d .]*)(?:,-)?\s*Kč[^„"“”]{0,120}["“”]?\s*(?:se\s+)?nahrazují\s+slovy\s*:?\s*[„"“”]\s*(?:pokut[auy]\s+ve\s+v[ýy]ši\s+)?(\d[\d .]*)(?:,-)?\s*Kč/giu)];
+  if (changed.length === 0) {
+    const ruling = text.split(/OD[ŮU]VODN[ĚE]N[ÍI]/)[0].slice(0, 12_000);
+    // The ruling changes the fine in words not read here. "Změněný výrok zní: ..." gives the new ruling in full.
+    const change = ruling.match(/\bmění(?!\p{L})(.*?)(?:ve\s+zbytku|$)/iu)?.[1] ?? "";
+    if (/pokut|trest|Kč/i.test(change) && !/\bzní\s*:/i.test(change)) return null;
+    if (/pokut\p{L}*\s+(?:se\s+)?(?:snižuje|zrušuje|ruší)/iu.test(ruling)) return null;
+    const stated = new Set([...ruling.matchAll(/pokut[auy]\s+ve\s+v[ýy]ši\s+(\d[\d .]*)(?:,-)?\s*Kč\s*\(slovy/giu)].map((match) => digits(match[1])));
+    return stated.size > 1 ? null : fine;
+  }
+  if (changed.length > 1 || (fine !== null && fine !== digits(changed[0][1]))) return null;
+  return digits(changed[0][2]) || null;
+}
+
 export async function loadCnbczLiveRecords() {
   const flags = getCliFlags();
   const entries = await loadCnbczEntries(flags.limit && flags.limit > 0 ? flags.limit : null);
@@ -435,6 +469,10 @@ export async function main() {
   await runScraper({
     name: "🇨🇿 Czech National Bank Final Decisions Scraper",
     liveLoader: loadCnbczLiveRecords,
+    // Earlier runs left copies of many decisions; they take the same amount, or they would show as separate cases.
+    matchStoredByNotice: true,
+    // A night when a PDF cannot be read must not blank an amount already read from it.
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
     testLoader: loadCnbczLiveRecords,
   });
 }
