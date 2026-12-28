@@ -23,7 +23,8 @@ import {
 } from "lucide-react";
 import type { FineRecord } from "../types.js";
 import { exportData } from "../utils/export.js";
-import { trackDownload } from "../utils/siteActions.js";
+import { requireExportAccess } from "../account/exportAccess.js";
+import { saveFile } from "../utils/fileDownload.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 
 // Helper to safely get numeric value
@@ -191,7 +192,10 @@ export function ComparisonView({
   async function handleExport() {
     if (!filteredRecords.length) return;
     try {
+      const grant = await requireExportAccess({ what: "fines records", format: "csv", rows: filteredRecords.length });
+      if (!grant) return;
       await exportData({
+        grant,
         filename: `fca-comparison-${primaryYear}-vs-${comparisonYear}`,
         format: "csv",
         records: filteredRecords,
@@ -880,7 +884,7 @@ function buildCategorySummary(
     .sort((a, b) => b.current + b.previous - (a.current + a.previous));
 }
 
-function exportCategorySummary(
+async function exportCategorySummary(
   data: Array<{
     category: string;
     current: number;
@@ -890,10 +894,12 @@ function exportCategorySummary(
   filename: string,
   format: "csv" | "json",
 ) {
+  const grant = await requireExportAccess({ what: "comparison summary", format, rows: data.length });
+  if (!grant) return;
   if (format === "json") {
     const payload = JSON.stringify(data, null, 2);
     const blob = new Blob([payload], { type: "application/json" });
-    triggerDownload(blob, `${filename}.json`);
+    saveFile(grant, blob, `${filename}.json`);
     return;
   }
   const rows = ["Category,Current,Previous,Delta"];
@@ -901,17 +907,5 @@ function exportCategorySummary(
     rows.push([row.category, row.current, row.previous, row.delta].map((c) => csvCell(c)).join(","));
   });
   const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-  triggerDownload(blob, `${filename}.csv`);
-}
-
-function triggerDownload(blob: Blob, filename: string) {
-  trackDownload("comparison summary", filename.endsWith(".json") ? "json" : "csv");
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.setAttribute("download", filename);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  saveFile(grant, blob, `${filename}.csv`);
 }

@@ -196,11 +196,11 @@ test.describe("Quick Board Pack", () => {
     await page.route("**/api/board-pack/evidence", fulfillBoardPackEvidence);
   });
 
-  test("renders a no-account builder with a live committee preview", async ({ page }) => {
+  test("renders the builder with a live committee preview", async ({ page }) => {
     await page.goto("/board-pack");
     await expect(page.getByRole("heading", { level: 1, name: /Create a committee-ready enforcement brief/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Build your pack" })).toBeVisible();
-    await expect(page.getByText(/No account is required/i)).toBeVisible();
+    await expect(page.getByText(/free with a quick email sign-up/i)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Executive takeaways" })).toBeVisible();
     // The default fixture has fewer than three verified in-scope cases. It
     // must describe the evidence gap rather than manufacture a pressure chart.
@@ -221,7 +221,8 @@ test.describe("Quick Board Pack", () => {
     await expect(page.getByRole("button", { name: "APAC" })).toHaveClass(/is-selected/);
   });
 
-  test("downloads the PDF directly without posting a lead", async ({ page }) => {
+  test("downloads the PDF for a signed-up visitor without posting a lead", async ({ page }) => {
+    await page.route("**/api/account/export", (route) => route.fulfill({ json: { ok: true, email: "alex@example.test" } }));
     await page.goto("/board-pack");
     let leadRequests = 0;
     await page.route("**/api/board-pack/leads", async (route) => {
@@ -239,7 +240,7 @@ test.describe("Quick Board Pack", () => {
       await download.saveAs(process.env.BOARD_PACK_PDF_QA_PATH);
     }
     expect(leadRequests).toBe(0);
-    await expect(page.getByRole("status")).toContainText(/No account or contact details were required/i);
+    await expect(page.getByRole("status")).toContainText(/Your board pack has downloaded/i);
   });
 
   test("keeps the advisory request separate and privacy-aware", async ({ page }) => {

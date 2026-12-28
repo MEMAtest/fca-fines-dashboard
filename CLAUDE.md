@@ -30,7 +30,7 @@ npm run check:live-freshness  # Check scraper health
 - **Animations:** Framer Motion
 - **Email:** Resend API + AWS SES
 - **Scraping:** Cheerio (HTML) + Puppeteer (JS-heavy sites)
-- **No auth** — public dashboard
+- **Reading is public; exporting data needs a free sign-up** (emailed code, `api/account/*`). Get permission with `requireExportAccess` (`src/account/`) before loading export data; only `src/utils/fileDownload.ts` may create a download
 
 ## Directory Structure
 
@@ -88,6 +88,7 @@ npm run check:live-freshness  # Check scraper health
 **Alerts (4):** `/api/alerts/{subscribe,verify/[token],unsubscribe/[token],resend-verification}`
 **Digest (3):** `/api/digest/{subscribe,verify/[token],unsubscribe/[token]}`
 **Watchlist (3):** `/api/watchlist/{add,verify/[token],unsubscribe/[token]}`
+**Account (5):** `/api/account/{start,verify,session,sign-out,export}` — tables in `migrations/20261228_export_members.sql`
 **Other:** `/api/homepage/stats`, `/api/contact`, `/api/daily-digest`, `/api/search`, `/api/pageview`
 
 ## Environment Variables

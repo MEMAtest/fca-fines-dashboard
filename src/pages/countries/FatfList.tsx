@@ -1,5 +1,6 @@
 import { csvCell } from "../../utils/csvFile.js";
-import { trackDownload } from "../../utils/siteActions.js";
+import { saveFile } from "../../utils/fileDownload.js";
+import { requireExportAccess } from "../../account/exportAccess.js";
 import {
   useMemo,
   useState,
@@ -187,7 +188,9 @@ export function FatfList() {
   const shownBlack = filterSort(black);
   const shownGrey = filterSort(grey);
 
-  const downloadCsv = () => {
+  const downloadCsv = async () => {
+    const grant = await requireExportAccess({ what: "fatf list", format: "csv", rows: listed.length });
+    if (!grant) return;
     const rows = [
       ["Country", "List", "Region", "Status change", "Since"],
       ...listed.map((l) => [
@@ -201,13 +204,7 @@ export function FatfList() {
     const csv = rows
       .map((r) => r.map((c) => csvCell(c)).join(","))
       .join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `fatf-monitoring-${FATF_LAST_PLENARY}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    trackDownload("fatf list", "csv");
+    saveFile(grant, new Blob([csv], { type: "text/csv" }), `fatf-monitoring-${FATF_LAST_PLENARY}.csv`);
   };
 
   const kpis = [
@@ -237,7 +234,7 @@ export function FatfList() {
           <Link to="/countries/changes" className="mon__changes-link">
             What changed →
           </Link>
-          <button type="button" className="mon__download" onClick={downloadCsv}>
+          <button type="button" className="mon__download" onClick={() => void downloadCsv()}>
             <Download size={16} /> Download report
           </button>
         </div>

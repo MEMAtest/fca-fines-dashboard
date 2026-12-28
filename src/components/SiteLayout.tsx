@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { EvidenceModalProvider } from "./EvidenceModalProvider.js";
 import { PrintBrand, PrintSources } from "./PrintBrand.js";
 import { ScrollToTop } from "./ScrollToTop.js";
+import { ExportAccessHost } from "../account/ExportAccessHost.js";
 import { canonicalizeAnalyticsPath } from "../utils/analyticsPath.js";
 import { startSiteActionTracking } from "../utils/siteActions.js";
 
@@ -38,6 +39,7 @@ export function SiteLayout() {
       </main>
       <PrintSources />
       <SiteFooter />
+      <ExportAccessHost />
     </EvidenceModalProvider>
   );
 }

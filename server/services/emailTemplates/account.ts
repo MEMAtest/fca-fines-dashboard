@@ -221,3 +221,25 @@ export function monitorVerificationEmail(input: {
   });
 }
 
+
+/** The 6-digit code that signs someone up to export data. */
+export function exportCodeEmail(input: { code: string; minutes: number; recipient?: string | null; now?: Date }): BuiltEmail {
+  const subject = `${input.code} is your RegActions code`;
+  const intro = 'Enter this code on RegActions to finish your export.';
+  const { html, text } = renderEmailDocument({
+    title: subject,
+    preheader: intro,
+    label: 'Account',
+    date: input.now,
+    blocks: [
+      eyebrow(['Account', 'Export']),
+      headline('Your code'),
+      lede(intro),
+      headline(input.code, { top: 4 }),
+      smallPrint(`The code works once and expires in ${input.minutes} minutes.`),
+      smallPrint("If you didn't ask for it, you can ignore this email. Nothing will happen."),
+    ],
+    footer: { recipient: input.recipient },
+  });
+  return { subject, html, text };
+}

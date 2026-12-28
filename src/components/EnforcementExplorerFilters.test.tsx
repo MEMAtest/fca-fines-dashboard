@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { describeResolvedScope, EnforcementExplorer, rememberCorrection, shouldAdoptLocationSearchParams } from "./EnforcementExplorer.js";
 import { fetchSearchCorrection, fetchUnifiedSearch } from "../api.js";
 
+const access = vi.hoisted(() => ({ require: vi.fn(async () => null) }));
+vi.mock("../account/exportAccess.js", () => ({ requireExportAccess: access.require }));
 vi.mock("../api.js", () => ({
   fetchUnifiedSearch: vi.fn().mockResolvedValue({ results: [], pagination: { total: 0 } }),
   fetchSearchCorrection: vi.fn().mockResolvedValue({}),
@@ -89,6 +91,20 @@ function currentSearchParams() {
   const location = screen.getByTestId("location").textContent ?? "";
   return new URLSearchParams(location.split("?")[1] ?? "");
 }
+
+describe("EnforcementExplorer export", () => {
+  it("asks for the export sign-up and makes no file when refused", async () => {
+    vi.mocked(fetchUnifiedSearch).mockResolvedValueOnce({ results: [resultRecord("Corrected Ltd")], pagination: { total: 1 } } as never);
+    const made = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: made });
+    renderExplorer();
+    const button = screen.getByRole("button", { name: "Export" });
+    await waitFor(() => expect(button).toBeEnabled());
+    await act(async () => { fireEvent.click(button); });
+    expect(access.require).toHaveBeenCalledWith({ what: "fines records", format: "csv", rows: 1 });
+    expect(made).not.toHaveBeenCalled();
+  });
+});
 
 describe("EnforcementExplorer filter URL state", () => {
   it("retains selected controls in the URL/API request and restores them through history", async () => {

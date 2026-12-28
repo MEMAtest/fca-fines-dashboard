@@ -1,6 +1,7 @@
 /**
  * Shared CSV file helpers: UTF-8 BOM (so Excel reads accents correctly),
  * spreadsheet formula-injection guard and a source/as-of footer row.
+ * Saving the file is done by utils/fileDownload.ts.
  */
 
 /** Neutralise values a spreadsheet would execute (= + - @ tab CR) with a leading apostrophe. */
@@ -25,16 +26,4 @@ export const CSV_BOM = "﻿";
 
 export function withBom(csv: string): string {
   return csv.startsWith(CSV_BOM) ? csv : CSV_BOM + csv;
-}
-
-export function downloadCsvFile(csv: string, filename: string) {
-  const blob = new Blob([withBom(csv)], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
 }
