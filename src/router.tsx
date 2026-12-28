@@ -277,11 +277,6 @@ const Regulators = lazyPage(() =>
 const Search = lazyPage(() =>
   import("./pages/Search.js").then((module) => ({ default: module.Search })),
 );
-const Intelligence = lazyPage(() =>
-  import("./pages/Intelligence.js").then((module) => ({
-    default: module.Intelligence,
-  })),
-);
 const EnforcementMethodology = lazyPage(() =>
   import("./pages/EnforcementMethodology.js").then((module) => ({
     default: module.EnforcementMethodology,
@@ -580,25 +575,9 @@ const router = createBrowserRouter([
         element: <Suspense fallback={ROUTE_FALLBACK}><Monitor /></Suspense>,
       },
       {
+        // Retired: it covered the same ground as Research. The server sends a permanent redirect.
         path: "/intelligence",
-        element: (
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "100vh",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                Loading intelligence...
-              </div>
-            }
-          >
-            <Intelligence />
-          </Suspense>
-        ),
+        element: <Navigate to="/blog" replace />,
       },
       {
         path: "/uk-enforcement",

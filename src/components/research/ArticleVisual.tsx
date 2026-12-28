@@ -68,10 +68,9 @@ export function ArticleVisual({ article, size = "card" }: { article: ArticleRef 
           <span>{visual.unit} in {visual.labels[single]}<small>{visual.title}</small></span>
         </figcaption>
       )}
-      {size !== "thumb" && !(size === "card" && single !== null) && (
+      {(size === "card" ? single === null : size === "feature" && visual.series.length > 1) && (
         <figcaption>
-          {visual.title}
-          {size === "feature" && visual.partial && <span className="an-legend">{visual.partial}</span>}
+          {size === "card" && visual.title}
           {visual.series.length > 1 && (
             <span className="an-legend">
               {visual.series.map((item, index) => <span key={item.name}><i className={`an-bar--${index}`} />{item.name}</span>)}

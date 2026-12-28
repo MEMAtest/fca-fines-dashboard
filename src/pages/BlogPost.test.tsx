@@ -1,193 +1,73 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BlogPost } from "./BlogPost.js";
-import { formatRevisionDate } from "./articleParts.js";
 
 vi.mock("../hooks/useSEO.js", () => ({
   useSEO: vi.fn(),
   injectStructuredData: vi.fn(() => () => undefined),
 }));
 
-vi.mock("../components/YearlyArticleCharts.js", () => ({
-  yearlyFCAData: {},
-  MonthlyFinesChart: () => <div data-testid="monthly-fines-chart" />,
-  BreachCategoryChart: () => <div data-testid="breach-category-chart" />,
-  TopFirmsChart: () => <div data-testid="top-firms-chart" />,
-  YearOverYearChart: () => <div data-testid="year-over-year-chart" />,
-}));
-
-vi.mock("../components/MainArticleCharts.js", () => {
-  const MockChart = () => <div data-testid="mock-chart" />;
-  return {
-    Top20FinesChart: MockChart,
-    Top20BreachTypesChart: MockChart,
-    AMLFinesChart: MockChart,
-    AMLTrendChart: MockChart,
-    BankFinesComparisonChart: MockChart,
-    AllYearsEnforcementChart: MockChart,
-    FinalNoticesBreakdownChart: MockChart,
-    SMCREnforcementChart: MockChart,
-    Fines2025MonthlyChart: MockChart,
-    Fines2025BreachChart: MockChart,
-    CumulativeFinesChart: MockChart,
-    Q1_2026_EnforcementChart: MockChart,
-    Enforcement2026BreakdownChart: MockChart,
-    InsuranceFinesChart: MockChart,
-    InsuranceBreachChart: MockChart,
-    InsuranceTrendChart: MockChart,
-    Jan2026EnforcementChart: MockChart,
-    HistoricalJanuaryChart: MockChart,
-    EnforcementTrendOutlookChart: MockChart,
-    EnforcementPriorityChart: MockChart,
-    HistoricalFebruaryChart: MockChart,
-    Feb2026ThemesChart: MockChart,
-    IndividualVsFirmChart: MockChart,
-    TopIndividualFinesChart: MockChart,
-    IndividualActionTypesChart: MockChart,
-  };
-});
-
-function renderBlogPost(slug: string) {
+function open(slug: string) {
   return render(
     <MemoryRouter initialEntries={[`/blog/${slug}`]}>
-      <Routes>
-        <Route path="/blog/:slug" element={<BlogPost />} />
-      </Routes>
+      <Routes><Route path="/blog/:slug" element={<BlogPost />} /></Routes>
     </MemoryRouter>,
   );
 }
 
-describe("BlogPost", () => {
-  it("formats revision timestamps using the UK calendar date", () => {
-    expect(formatRevisionDate("2026-10-21T16:59:54.000Z")).toBe("21 October 2026");
+const PARTS = ["Executive takeaway", "The evidence", "Why it matters", "What to consider", "Explore further"];
+
+describe("Research article page", () => {
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => void store.set(key, value), removeItem: (key: string) => void store.delete(key), clear: () => store.clear() });
   });
 
-  it("renders the revised cyber article with preserved publication date and current sources", () => {
-    const { container } = renderBlogPost("cyber-operational-resilience-enforcement");
+  it("shows the five parts, with links to each", () => {
+    open("fca-fines-november-2026");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("FCA Fines November 2026");
+    const contents = within(screen.getByRole("navigation", { name: "In this article" }));
+    for (const part of PARTS) expect(contents.getByRole("link", { name: part })).toBeInTheDocument();
+    expect(screen.getAllByText("See the figures").length).toBeGreaterThanOrEqual(3);
+  });
 
-    expect(screen.getByRole("heading", { level: 1, name: "Cyber incident lessons from Equiniti and ICE" }))
-      .toBeInTheDocument();
+  it("keeps the first publication date and the official sources of a revised article", () => {
+    open("cyber-operational-resilience-enforcement");
+    expect(screen.getByRole("heading", { level: 1, name: "Cyber incident lessons from Equiniti and ICE" })).toBeInTheDocument();
     expect(screen.getByText("16 September 2026")).toHaveAttribute("datetime", "2026-09-16");
-    expect(screen.getByText("21 October 2026")).toHaveAttribute("datetime", "2026-10-21T16:09:58.305Z");
-    expect(screen.getByRole("heading", { name: "Official sources cited" })).toBeInTheDocument();
-
-    const sourceLinks = screen.getAllByRole("link", { name: /SEC official notice/ });
-    expect(sourceLinks).toHaveLength(2);
-    expect(sourceLinks.map((link) => link.getAttribute("href"))).toEqual([
-      "https://www.sec.gov/newsroom/press-releases/2024-101",
-      "https://www.sec.gov/newsroom/press-releases/2024-63",
-    ]);
-    // The old cover had headline text baked in; only the wordless illustration may show.
-    expect(container.querySelector('.blog-article-hero img[src^="/blog/images/"]')).not.toBeInTheDocument();
-    expect(screen.queryByTestId("mock-chart")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("monthly-fines-chart")).not.toBeInTheDocument();
+    const sources = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(sources).toContain("https://www.sec.gov/newsroom/press-releases/2024-101");
+    expect(sources).toContain("https://www.sec.gov/newsroom/press-releases/2024-63");
   });
 
-  it("renders structured regulator analysis for non-FCA guides", () => {
-    renderBlogPost("bafin-fines-enforcement-guide");
-
-    expect(
-      screen.getByRole("heading", {
-        name: /Federal Financial Supervisory Authority/i,
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Executive Summary" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Signals Worth Tracking" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Questions For Compliance Leaders" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Compliance Takeaways" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Official Sources" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /BaFin Annual Report 2024/i }),
-    ).toHaveAttribute(
-      "href",
-      "https://www.bafin.de/SharedDocs/Downloads/EN/Jahresbericht/dl_jb_2024_en.pdf?__blob=publicationFile&v=2",
-    );
-    expect(
-      screen.getByText(/Governance Under Supervisory Pressure/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", {
-        name: /Why does BaFin matter if a firm mainly benchmarks against the FCA\?/i,
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /BaFin regulator hub/i }),
-    ).toHaveAttribute("href", "/regulators/bafin");
-    expect(
-      screen.getByRole("button", { name: /Open Regulator Hub/i }),
-    ).toBeInTheDocument();
+  it("puts a regulator guide in the same layout, with its sources and questions", () => {
+    open("bafin-fines-enforcement-guide");
+    for (const part of PARTS) expect(screen.getAllByText(part).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link").some((link) => link.getAttribute("href") === "/regulators/bafin")).toBe(true);
+    expect(screen.getByRole("link", { name: /BaFin Annual Report 2024/i })).toHaveAttribute("href", expect.stringContaining("bafin.de"));
+    expect(screen.getByText(/Why does BaFin matter if a firm mainly benchmarks against the FCA\?/i)).toBeInTheDocument();
   });
 
-  it("keeps the FCA regulator guide on the legacy markdown path", () => {
-    renderBlogPost("fca-fines-enforcement-guide");
-
-    expect(
-      screen.getByRole("heading", {
-        name: /Financial Conduct Authority \(FCA\) Fines & Enforcement Guide/i,
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", {
-        name: "How To Read FCA Enforcement",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Explore RegActions Data Hub/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /Open Regulator Hub/i }),
-    ).not.toBeInTheDocument();
+  it("shows the control journey and timeline of a case study", () => {
+    open("monzo-fca-fine-financial-crime-controls-case-study");
+    expect(screen.getByRole("heading", { name: "Where the controls failed" })).toBeInTheDocument();
+    expect(screen.getAllByText("Gap found").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "How the case unfolded" })).toBeInTheDocument();
   });
 
-  it("renders SFC-specific regulator analysis instead of the generic fallback", () => {
-    renderBlogPost("sfc-fines-enforcement-guide");
-
-    expect(
-      screen.getByText(/Hong Kong enforcement intelligence/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Why SFC Matters" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Intermediary Standards" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", {
-        name: /Why is the SFC guide important for non-Hong-Kong firms\?/i,
-      }),
-    ).toBeInTheDocument();
+  it("remembers saved articles and ticked checks on this device", () => {
+    const first = open("fca-fines-november-2026");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    first.unmount();
+    open("fca-fines-november-2026");
+    expect(screen.getByRole("button", { name: "Saved" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("checkbox")[0]).toBeChecked();
   });
 
-  it("publishes the controlled monthly report with its release date and official evidence links", () => {
-    renderBlogPost("fca-fines-july-2025");
-
-    expect(screen.getByRole("heading", {
-      name: "FCA Final Notices: July 2025 Enforcement Actions Analysed",
-    })).toBeInTheDocument();
-    expect(screen.getByText("24 July 2026")).toHaveAttribute(
-      "datetime",
-      "2026-07-24",
-    );
-    expect(screen.getByRole("heading", { name: "Official sources reviewed" }))
-      .toBeInTheDocument();
-    expect(screen.getByRole("link", {
-      name: /FCA action concerning Markos Theodosi Markou/i,
-    })).toHaveAttribute(
-      "href",
-      "https://www.fca.org.uk/publication/final-notices/markos-theodosi-markou-2025.pdf",
-    );
-    expect(screen.getAllByRole("link", { name: /FCA action concerning/i }))
-      .toHaveLength(9);
+  it("says so when the address is wrong", () => {
+    open("no-such-article");
+    expect(screen.getByRole("heading", { level: 1, name: "Article not found" })).toBeInTheDocument();
   });
 });

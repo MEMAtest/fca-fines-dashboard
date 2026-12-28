@@ -45,8 +45,8 @@ The absence of firm-level fines in January should not be interpreted as reduced 
     `,
     category: "FCA Fines 2026",
     readTime: "6 min read",
-    date: "January 2026",
-    dateISO: "2026-01-31",
+    date: "11 February 2026",
+    dateISO: "2026-02-11",
     featured: true,
     keywords: [
       "FCA fines January 2026",
@@ -106,8 +106,8 @@ The FCA's 2026 enforcement activity will likely accelerate through Q2 and Q3 as 
     `,
     category: "Trends Analysis",
     readTime: "5 min read",
-    date: "February 2026",
-    dateISO: "2026-02-10",
+    date: "11 February 2026",
+    dateISO: "2026-02-11",
     keywords: [
       "FCA enforcement 2026",
       "FCA predictions 2026",
@@ -184,8 +184,8 @@ This page will be updated throughout February 2026 as new enforcement actions ar
     `,
     category: "FCA Fines 2026",
     readTime: "5 min read",
-    date: "February 2026",
-    dateISO: "2026-02-01",
+    date: "15 February 2026",
+    dateISO: "2026-02-15",
     featured: true,
     keywords: [
       "FCA fines February 2026",
@@ -207,7 +207,7 @@ This page will be updated throughout February 2026 as new enforcement actions ar
     content: `
 ## FCA Fines for Individuals: The Complete Guide to Personal Accountability
 
-**Since 2013, the FCA has fined hundreds of individuals, issued over 120 prohibition orders banning people from financial services, and pursued criminal prosecutions carrying up to 7 years' imprisonment.** Individual actions now account for 40-55% of all FCA enforcement cases by number, up from 25-35% pre-SM&CR. In January 2026, 100% of enforcement actions targeted individuals. This analysis examines the full scope of FCA enforcement against individuals, drawing on data from 2013 to 2026.
+**Since 2013, the FCA has fined hundreds of individuals, issued over 120 prohibition orders banning people from financial services, and pursued criminal prosecutions.** In January 2026, 100% of enforcement actions targeted individuals. This analysis examines the full scope of FCA enforcement against individuals, drawing on data from 2013 to 2026.
 
 ## The Scale of Individual Enforcement
 
@@ -223,7 +223,7 @@ The FCA can impose unlimited financial penalties on individuals who breach regul
 
 Notable individual fines include:
 
-- **Darren Anthony Reynolds** — £2,040,000 (January 2026) for acting as a corrupt and dishonest financial adviser
+- **Darren Anthony Reynolds** — £2,037,892 (January 2026) for acting as a corrupt and dishonest financial adviser
 - **Ian Hannam** — £450,000 (2014) for market abuse while serving as JP Morgan's Global Chairman of Equity Capital Markets
 - **Paul Flowers** — £75,842 (2017) for acting without integrity as Chairman of Co-operative Bank
 
@@ -248,8 +248,8 @@ The FCA has criminal prosecution powers for offences including insider dealing, 
 
 Key criminal enforcement areas include:
 
-- **Insider dealing** (Criminal Justice Act 1993) — carrying a maximum sentence of 7 years' imprisonment
-- **Market manipulation** (Financial Services Act 2012) — carrying a maximum sentence of 7 years' imprisonment
+- **Insider dealing** (Criminal Justice Act 1993)
+- **Market manipulation** (Financial Services Act 2012)
 - **Misleading statements** — covering false or misleading impressions created to induce investment activity
 
 ### Voluntary Requirements and Agreements
@@ -260,7 +260,7 @@ In some cases, the FCA agrees voluntary requirements with individuals as an alte
 
 The SM&CR, fully implemented across all FCA-regulated firms since December 2019, has fundamentally changed the landscape of individual accountability. The regime imposes three key obligations:
 
-**The Duty of Responsibility** requires senior managers to take reasonable steps to prevent regulatory breaches in their areas of responsibility. This reverses the traditional burden of proof — the FCA does not need to prove that the individual caused the breach, only that they failed to take reasonable steps to prevent it.
+**The Duty of Responsibility** requires senior managers to take reasonable steps to prevent regulatory breaches in their areas of responsibility.
 
 **Conduct Rules** apply to all staff who can cause harm to the firm or its customers. The rules require individuals to act with integrity, act with due skill and care, be open and cooperative with regulators, and pay due regard to the interests of customers.
 
@@ -269,8 +269,6 @@ The SM&CR, fully implemented across all FCA-regulated firms since December 2019,
 ## Individual Enforcement Trends 2013–2026
 
 Analysis of FCA enforcement data reveals several clear trends in individual accountability:
-
-**Rising proportion of individual actions.** Between 2013 and 2018, individual actions typically accounted for 25-35% of total FCA enforcement cases. Since 2019 (post-SM&CR implementation), this has risen to 40-55%, with January 2026 reaching 100%.
 
 **Increasing use of prohibition orders.** The FCA has become more willing to use prohibition orders alongside or instead of financial penalties, reflecting the view that removing unsuitable individuals from the industry is more effective than financial deterrence alone.
 

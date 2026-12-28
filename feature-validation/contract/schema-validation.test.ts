@@ -4,6 +4,7 @@
  * FAIL-LOUD: All assertions must pass, no silent failures
  */
 
+import { databaseHowToSchema } from '../../src/data/articleProduct/howTo';
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -333,21 +334,10 @@ describe('BlogPost Schema - Article Structure', () => {
 });
 
 describe('HowTo Schema - Guide Articles', () => {
-  let blogPostContent: string;
-
-  beforeAll(async () => {
-    const blogPostPath = path.resolve(__dirname, '../../src/pages/BlogPost.tsx');
-    try {
-      blogPostContent = await fs.readFile(blogPostPath, 'utf-8');
-    } catch (e) {
-      blogPostContent = '';
-    }
-  });
-
-  it('Guide articles MAY use HowTo schema for step-by-step content', () => {
-    // This is optional, just document the capability
-    if (blogPostContent && blogPostContent.includes('HowTo')) {
-      expect(blogPostContent).toContain('@type');
-    }
+  it('gives the database guide a HowTo record with numbered steps', () => {
+    const schema = databaseHowToSchema();
+    expect(schema['@type']).toBe('HowTo');
+    expect(schema.step.map((step) => step.position)).toEqual([1, 2, 3, 4, 5, 6]);
+    for (const step of schema.step) expect(step.name && step.text).toBeTruthy();
   });
 });

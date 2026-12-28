@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { useSEO } from "../hooks/useSEO.js";
 import "../styles/about.css";
+import { ExportAccountLine } from "../account/ExportAccountLine.js";
 
 export function Privacy() {
   useSEO({
     title: "Privacy Notice | RegActions",
-    description: "How RegActions and MEMA Consultants use personal information, including API registrations and Board Pack requests.",
+    description: "How RegActions and MEMA Consultants use personal information, including export sign-ups, API registrations and Board Pack requests.",
   });
   return (
     <div className="about-page">
@@ -13,12 +14,18 @@ export function Privacy() {
         <div className="about-hero__grid"><div className="about-hero__content">
           <p className="about-eyebrow">Privacy</p>
           <h1>Privacy notice</h1>
-          <p>Last updated 27 December 2026</p>
+          <p>Last updated 28 December 2026</p>
         </div></div>
       </section>
       <section className="about-section">
         <h2>Who we are</h2>
         <p>RegActions is a public regulatory enforcement intelligence platform built and operated by MEMA Consultants. Questions or rights requests can be sent to <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>.</p>
+        <h2>Signing up to export data</h2>
+        <p>Reading the site needs no account. To download data (spreadsheets, PDFs and other files) you sign up free with your email address, and the first time your name and organisation. We email a 6-digit code to check the address is yours.</p>
+        <p>We keep your name, organisation, email address, whether you asked for the weekly digest, when you signed up, and a record of each export: what it was, the file format, the number of rows, the page and the time. We use this to know who uses the data and what is useful, and to protect the service from abuse, on the basis of our legitimate interests in running it. Signing up is not marketing consent. The weekly digest is a separate choice that starts unticked, and every digest has an unsubscribe link.</p>
+        <p>While a code is waiting we store only a scrambled (keyed hash) form of it, and of your email and network address to limit how many codes can be sent and how many wrong tries can be made. These are cleared after a day. When you sign in we set one cookie so you stay signed in for up to 180 days. You can sign out from any export, or at the bottom of the page.</p>
+        <p>We delete your sign-up and export record after 24 months without an export. To have them deleted sooner, email <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>.</p>
+        <ExportAccountLine check />
         <h2>Board Pack downloads</h2>
         <p>When you request a Board Pack, we collect your name, work email address, organisation, selected firm profile, consent choices, request time, IP address and browser information. We use these details to provide the requested PDF, record the request, protect the service from abuse, maintain an audit trail and notify the MEMA board advisory team.</p>
         <p>We only use your email for marketing follow-up when you select the separate optional marketing consent box. You can withdraw that consent at any time by emailing us.</p>

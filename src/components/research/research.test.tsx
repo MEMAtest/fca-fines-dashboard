@@ -5,7 +5,7 @@ import { buildAnalysisSeries } from "../../../scripts/generate-analysis-series.j
 import { analysisSeries } from "../../data/analysisSeries.js";
 import { fcaChartData } from "../../data/fcaChartData.js";
 import { Blog } from "../../pages/Blog.js";
-import { blogArticles, detectRegulators, filterArticles, typeOptions, yearlyArticlesMeta, TOPICS } from "../../pages/blogListing.js";
+import { articleType, blogArticles, byNewestArticle, detectRegulators, filterArticles, typeOptions, yearlyArticlesMeta, TOPICS } from "../../pages/blogListing.js";
 import { describeVisual, visualFor } from "./articleSeries.js";
 import { movers } from "./MovingNow.js";
 
@@ -50,7 +50,8 @@ describe("record series", () => {
 
 describe("article pictures", () => {
   it("gives every article a real series with words for it", () => {
-    for (const article of [...blogArticles, ...yearlyArticlesMeta.map((item) => ({ ...item, category: "Yearly review" }))]) {
+    // Country analyses and case studies bring their own charts.
+    for (const article of [...blogArticles.filter((item) => !["case", "country"].includes(articleType(item))), ...yearlyArticlesMeta.map((item) => ({ ...item, category: "Yearly review" }))]) {
       const visual = visualFor(article);
       expect(visual.form, article.slug).not.toBe("tile");
       expect(describeVisual(visual), article.slug).toContain(visual.title);
@@ -86,7 +87,7 @@ describe("research listing", () => {
   it("leads with the newest article and keeps it for later on this device", () => {
     render(<MemoryRouter><Blog /></MemoryRouter>);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Research");
-    const lead = screen.getByRole("article", { name: "FCA Fines November 2026: Two Court Fines and 11 Cancellations" });
+    const lead = screen.getByRole("article", { name: blogArticles.slice().sort(byNewestArticle)[0].title });
     expect(screen.queryByRole("button", { name: /^Saved \(/ })).not.toBeInTheDocument();
     fireEvent.click(within(lead).getByRole("button", { name: "Save for later" }));
     fireEvent.click(screen.getByRole("button", { name: "Saved (1)" }));

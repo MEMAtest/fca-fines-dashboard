@@ -119,7 +119,7 @@ describe('Global Positioning Language', () => {
     const filePath = path.resolve(__dirname, '../../src/pages/Blog.tsx');
     const content = await fs.readFile(filePath, 'utf-8');
 
-    expect(content).toContain('<h1>Research</h1>');
+    expect(content).toContain('title="Research"');
   });
 
   it('Blog.tsx must NOT have "FCA Benchmarks" in H1', async () => {
@@ -139,7 +139,7 @@ describe('Global Positioning Language', () => {
     const filePath = path.resolve(__dirname, '../../src/pages/Blog.tsx');
     const content = await fs.readFile(filePath, 'utf-8');
 
-    expect(content).toContain('<h1>Research</h1>');
+    expect(content).toContain('title="Research"');
     expect(content).not.toContain('Trending topics');
     expect(content).not.toContain('Biggest FCA Fines');
   });

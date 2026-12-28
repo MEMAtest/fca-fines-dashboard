@@ -1,20 +1,17 @@
 /* A short Research page: the lead, nine stories as rows, and the rest behind tabs. */
-.rj .rj-masthead h1 { font-size: clamp(2.4rem, 4vw, 3.4rem); }
-.rj .rj-masthead p { margin-top: 4px; font-size: 1.1rem; }
 .rj .rj-topics { margin-top: 14px; padding: 4px 0; }
-.rj .rj-topics button { font-size: .875rem; letter-spacing: 0; text-transform: none; }
 .rj .rj-lead { margin-top: 16px; }
-.rj .rj-lead h2 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); }
+.rj .rj-lead h2 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); }
 .rj .rj-library { margin-top: 20px; }
 .rj .rj-controls { margin-bottom: 10px; }
 .rj .rj-grid--grid { gap: 0 29px; }
-.rj .rj-grid--grid > .rj-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; gap: 2px 14px; padding: 14px 0; border-top: 1px solid var(--rj-rule); }
+.rj .rj-grid--grid > .rj-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-content: start; gap: 2px 14px; padding: 14px 0; border-top: 1px solid var(--rj-rule); }
 .rj .rj-grid--grid > .rj-card::before { content: none; }
-.rj .rj-grid--grid > .rj-card > .rj-art { grid-row: 1 / span 3; width: 104px; height: 78px; aspect-ratio: auto; margin: 0; object-fit: cover; }
+.rj .rj-grid--grid > .rj-card > .rj-art { grid-row: 1 / span 4; width: 104px; height: 78px; aspect-ratio: auto; margin: 0; object-fit: cover; }
 .rj .rj-grid--grid > .rj-card > :not(.rj-art) { grid-column: 2; }
 .rj .rj-grid--grid .rj-kicker { display: none; }
-.rj .rj-grid--grid > .rj-card :is(h3, h4) { font-size: 1.05rem; line-height: 1.25; }
-.rj .rj-grid--grid .rj-card__summary { display: none; }
+.rj .rj-grid--grid > .rj-card :is(h3, h4) { font-size: 1.2rem; line-height: 1.25; }
+.rj .rj-grid--grid .rj-card__summary { -webkit-line-clamp: 2; font-size: 1rem; line-height: 1.5; }
 .rj .rj-grid--grid .rj-save { width: 40px; height: 36px; }
 @media (min-width: 640px) { .rj .rj-grid--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .rj .rj-grid--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

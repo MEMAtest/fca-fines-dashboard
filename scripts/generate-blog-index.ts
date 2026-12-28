@@ -23,6 +23,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getPublicBlogArticles } from "../src/data/blogArticles.js";
+import { buildArticleModel, formatDay } from "../src/data/articleProduct/model.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "src", "data", "blogArticleIndex.ts");
@@ -34,6 +35,8 @@ export interface BlogArticleCard {
   category: string;
   date: string;
   dateISO: string;
+  /** As shown on the article itself. */
+  readTime: string;
 }
 
 export function buildBlogIndexSource(): string {
@@ -44,8 +47,9 @@ export function buildBlogIndexSource(): string {
       title: article.title,
       excerpt: article.excerpt,
       category: article.category,
-      date: article.date,
+      date: formatDay(article.dateISO),
       dateISO: article.dateISO,
+      readTime: `${buildArticleModel(article).readMinutes} min read`,
     }))
     .sort((left, right) => right.dateISO.localeCompare(left.dateISO));
 
@@ -70,6 +74,8 @@ export interface BlogArticleCard {
   category: string;
   date: string;
   dateISO: string;
+  /** As shown on the article itself. */
+  readTime: string;
 }
 
 /** Published articles, newest first. */

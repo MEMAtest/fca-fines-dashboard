@@ -3,7 +3,12 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
 import { OffshoreCentres } from "./OffshoreCentres.js";
 
-it("compares selected centres, distinguishes tax commitments and preserves print scope", () => {
+vi.mock("../../account/exportAccess.js", async () => {
+  const { mintExportGrant } = await import("../../account/exportGrant.js");
+  return { requireExportAccess: async () => mintExportGrant("printed page", "pdf") };
+});
+
+it("compares selected centres, distinguishes tax commitments and preserves print scope", async () => {
   const print = vi.spyOn(window, "print").mockImplementation(() => {});
   render(<MemoryRouter initialEntries={["/countries?view=offshore&base=PA"]}><OffshoreCentres /></MemoryRouter>);
   const cards = () => screen.getAllByRole("article");
@@ -26,7 +31,7 @@ it("compares selected centres, distinguishes tax commitments and preserves print
   fireEvent.change(screen.getByLabelText("Sort other centres"), {target:{value:"score"}});
   expect(cards()[0].textContent).toContain("Panama");
   fireEvent.click(screen.getByText("Print / save PDF"));
-  expect(print).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(print).toHaveBeenCalledOnce());
   print.mockRestore();
   fireEvent.change(screen.getByLabelText("Compare with"), {target:{value:"BM"}});
   expect(cards()).toHaveLength(8);

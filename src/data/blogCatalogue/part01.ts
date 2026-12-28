@@ -135,7 +135,7 @@ Explore the data yourself through the [free registered RegActions API](https://r
     content: `
 ## The 20 Largest FCA Fines in History
 
-**The largest FCA fine is £284,432,000, imposed on Barclays Bank in May 2015** for failings in its foreign exchange business. Since April 2013 the FCA has imposed about £4.9 billion across more than 330 fines. This list ranks the 20 largest single penalties in the RegActions record as it stood in December 2026.
+**The largest FCA fine is £284,432,000, imposed on Barclays Bank in May 2015** for failings in its foreign exchange business. Since April 2013 the FCA has imposed about £4.9 billion across about 330 fines. This list ranks the 20 largest single penalties in the RegActions record as it stood in December 2026.
 
 ## Top 20 FCA Fines - Complete List
 
@@ -192,8 +192,8 @@ For a comprehensive overview of how FCA enforcement works — from investigation
     `,
     category: "FCA Fines List",
     readTime: "12 min read",
-    date: "January 2025",
-    dateISO: "2025-01-15",
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
     featured: true,
     keywords: [
       "biggest FCA fines",
@@ -263,10 +263,6 @@ Barclays was fined for failing to manage money laundering risks in its relations
 
 Monzo was fined for weak financial crime controls and for opening accounts for high-risk customers after the FCA had told it to stop.
 
-### Ongoing Investigations in 2025
-
-The FCA's published priorities for the year covered several areas. Consumer Duty compliance represents a major focus as the regulation beds in, while crypto asset firms face heightened scrutiny given sector-wide concerns. Payment services providers and insurance intermediaries also feature prominently in the regulator's enforcement pipeline.
-
 ## FCA Fines 2025 vs Previous Years
 
 | Year | Total Fines | Number of Actions |
@@ -281,25 +277,17 @@ The FCA's published priorities for the year covered several areas. Consumer Duty
 
 ### Focus on Financial Crime
 
-The FCA continues to prioritise AML and financial crime enforcement in 2025, maintaining the trajectory established over recent years. Several major fines have already been issued, with the regulator demonstrating that firms of all sizes face meaningful consequences for control failures in this area. For context on historical AML enforcement, see our [FCA AML fines analysis](/blog/fca-aml-fines-anti-money-laundering).
+Financial crime controls were the main theme of 2025 by value, led by the Nationwide, Barclays and Monzo cases. For context on historical AML enforcement, see our [FCA AML fines analysis](/blog/fca-aml-fines-anti-money-laundering).
 
-### Consumer Duty Enforcement Commences
+## Lessons From The 2025 Fines
 
-2025 marks the first full year of Consumer Duty enforcement, bringing firms under close regulatory scrutiny. The FCA is examining product governance arrangements, assessing whether fair value assessments are robust and evidence-based, reviewing customer communications for clarity and accuracy, and evaluating how firms identify and support vulnerable customers.
-
-### Crypto and Digital Assets
-
-Enforcement activity against crypto firms has intensified, targeting both unregistered operators and those registered but failing AML requirements. The FCA has made clear that operating in the digital asset space does not exempt firms from meeting the same standards expected of traditional financial services providers.
-
-## Avoiding FCA Fines in 2025
-
-Firms seeking to minimise regulatory risk should ensure their AML controls are genuinely effective, with transaction monitoring capable of detecting suspicious activity. Consumer Duty implementation requires thorough gap analysis and meaningful remediation rather than a superficial compliance exercise. Governance structures must provide clear accountability under SM&CR — see our [SM&CR enforcement analysis](/blog/senior-managers-regime-fca-fines) — supported by appropriate investment in compliance technology and regular, role-specific training for all staff. For more context on the biggest penalties, explore our [20 biggest FCA fines of all time](/blog/20-biggest-fca-fines-of-all-time).
+Firms seeking to minimise regulatory risk should ensure their AML controls are genuinely effective, with transaction monitoring capable of detecting suspicious activity. Governance structures must provide clear accountability under SM&CR — see our [SM&CR enforcement analysis](/blog/senior-managers-regime-fca-fines) — supported by appropriate investment in compliance technology and regular, role-specific training for all staff. For more context on the biggest penalties, explore our [20 biggest FCA fines of all time](/blog/20-biggest-fca-fines-of-all-time).
 
 ## How To Track 2025 FCA Enforcement From Here
 
-The 2025 list is most useful when paired with live monitoring. Use [RegActions search](/search?q=FCA%202025) to inspect the underlying actions, [open the FCA hub](/regulators/fca) for the full regulator view, and use the weekly digest where the question is "what changed since the last committee meeting?"
+The 2025 list is most useful when paired with live monitoring. Use [RegActions search](/search?regulator=FCA&year=2025) to inspect the underlying actions, [open the FCA hub](/regulators/fca) for the full regulator view, and use the weekly digest where the question is "what changed since the last committee meeting?"
 
-Compliance teams should watch three signals:
+When comparing later years with 2025, compliance teams should watch three signals:
 
 - whether financial crime control cases keep dominating the penalty total;
 - whether Consumer Duty moves from supervision into public enforcement;
@@ -325,7 +313,7 @@ Nationwide Building Society's £44 million penalty was the largest listed 2025 F
 
 ### What themes dominated FCA fines in 2025?
 
-Financial crime and AML controls dominated the penalty value, with Consumer Duty, payments, crypto, and individual accountability forming important watch areas.
+Financial crime and AML controls dominated the penalty value. More than half of all penalties fell on individuals.
 
 ### Should firms only track monetary fines?
 
@@ -333,7 +321,7 @@ No. Monetary fines are important, but permissions cancellations, restrictions, s
 
 ### How often should this list be reviewed?
 
-Compliance teams should review the current-year list before each risk committee or board cycle, and after major FCA announcements. The practical value comes from asking whether a new case changes the firm's control priorities, not from counting fines in isolation.
+Compliance teams should review the 2025 list alongside the current-year list before each risk committee or board cycle, and after major FCA announcements. The practical value comes from asking whether a new case changes the firm's control priorities, not from counting fines in isolation.
 
 ### How can RegActions help after the initial review?
 
@@ -341,8 +329,8 @@ Use search for deeper case analysis, digest subscriptions for recurring monitori
     `,
     category: "FCA Fines 2025",
     readTime: "8 min read",
-    date: "January 2025",
-    dateISO: "2025-01-18",
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
     featured: true,
     keywords: [
       "FCA fines 2025",
@@ -364,7 +352,7 @@ Use search for deeper case analysis, digest subscriptions for recurring monitori
     content: `
 ## FCA Fines Database Guide
 
-**The FCA fines database contains all Financial Conduct Authority penalties issued since 2013 — more than 330 fines totalling £4.9 billion.** Users can search by firm name, filter by year, breach category, or penalty amount, and export data for compliance reporting. This guide explains how compliance professionals and risk managers can search and analyse FCA enforcement data effectively.
+**The FCA fines database contains all Financial Conduct Authority penalties issued since 2013 — about 330 fines totalling £4.9 billion.** Users can search by firm name, filter by year, breach category, or penalty amount, and export data for compliance reporting. This guide explains how compliance professionals and risk managers can search and analyse FCA enforcement data effectively.
 
 ## What is the FCA Fines Database?
 
@@ -394,6 +382,7 @@ Search for fines within specific ranges to understand the distribution of penalt
 
 | Year | Total Amount | Number of Fines |
 |------|-------------|-----------------|
+| 2013 | £473.2 million | 46 |
 | 2014 | £1.47 billion | 40 |
 | 2015 | £905.2 million | 40 |
 | 2016 | £35.3 million | 23 |
@@ -432,13 +421,11 @@ The key is to treat search as the first step in a monitoring process. A one-off 
 
 FCA final notices are dense, and the headline fine rarely tells the whole story. When reviewing a result, capture the firm name, penalty value, date, breach category, relevant senior-management facts, affected products, and any quoted control failures. The strongest internal reports also link back to the official notice so readers can verify the source.
 
-RegActions is designed to shorten this workflow. Use [enforcement search](/search?q=FCA%20AML) for firm and theme discovery, [FCA regulator intelligence](/regulators/fca) for the wider FCA view, and [board packs](/board-pack) when the search needs to become a committee-ready summary.
+RegActions is designed to shorten this workflow. Use [enforcement search](/search?q=AML&regulator=FCA) for firm and theme discovery, [FCA regulator intelligence](/regulators/fca) for the wider FCA view, and [board packs](/board-pack) when the search needs to become a committee-ready summary.
 
 ## When To Use A Watchlist Or Digest
 
 Use a watchlist where a specific firm, competitor, or group entity matters. Use the weekly digest where the theme matters more than one entity. For example, an MLRO may watch peer banks while also subscribing to weekly enforcement updates for AML, sanctions, and payments-firm signals.
-
-This distinction matters for retention. The most valuable RegActions user is not the person who reads one article and leaves; it is the person who turns a search into an ongoing monitoring habit.
 
 ## Frequently Asked Questions
 
@@ -456,8 +443,8 @@ The FCA publishes enforcement information through several official channels. Fin
     `,
     category: "Database Guide",
     readTime: "10 min read",
-    date: "January 2025",
-    dateISO: "2025-01-10",
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
     featured: true,
     keywords: [
       "how to search FCA fines database",
@@ -562,8 +549,8 @@ For the full picture of FCA enforcement — including how fines are calculated a
     `,
     category: "AML Fines",
     readTime: "11 min read",
-    date: "December 2024",
-    dateISO: "2024-12-20",
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
     keywords: [
       "FCA AML fines",
       "anti-money laundering fines",
@@ -708,8 +695,8 @@ Culture ultimately determines whether compliance programmes succeed or fail. Thi
     `,
     category: "Banking Fines",
     readTime: "10 min read",
-    date: "November 2024",
-    dateISO: "2024-11-15",
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
     keywords: [
       "FCA fines banks",
       "FCA fines Barclays",
@@ -729,7 +716,7 @@ Culture ultimately determines whether compliance programmes succeed or fail. Thi
     content: `
 ## FCA Enforcement Trends 2013-2025
 
-**FCA fines peaked at £1.47 billion in 2014, driven by the coordinated foreign exchange cases, fell to about £35 million in 2016, then rose again to £568 million in 2021.** Since taking over from the FSA in 2013, the FCA has issued about £4.9 billion across more than 330 fines. This analysis examines enforcement trends and patterns.
+**FCA fines peaked at £1.47 billion in 2014, driven by the coordinated foreign exchange cases, fell to about £35 million in 2016, then rose again to £568 million in 2021.** Since taking over from the FSA in 2013, the FCA has issued about £4.9 billion across about 330 fines. This analysis examines enforcement trends and patterns.
 
 ## Annual FCA Fines Summary
 
@@ -786,8 +773,8 @@ For a comprehensive overview of every aspect of FCA enforcement — from the big
     `,
     category: "Trends Analysis",
     readTime: "9 min read",
-    date: "January 2025",
-    dateISO: "2025-01-12",
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
     keywords: [
       "FCA enforcement trends",
       "FCA fines history",
@@ -842,8 +829,8 @@ For a comprehensive overview of the entire FCA enforcement process — from inve
     `,
     category: "Regulatory Guide",
     readTime: "8 min read",
-    date: "October 2024",
-    dateISO: "2024-10-25",
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
     keywords: [
       "FCA final notices",
       "FCA decision notices",
@@ -900,8 +887,8 @@ For a comprehensive overview of all aspects of FCA enforcement — from the bigg
     `,
     category: "SM&CR",
     readTime: "10 min read",
-    date: "September 2024",
-    dateISO: "2024-09-18",
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
     keywords: [
       "senior managers regime",
       "SM&CR fines",

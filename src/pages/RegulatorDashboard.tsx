@@ -27,6 +27,7 @@ import { useSEO } from "../hooks/useSEO.js";
 import { useUnifiedData } from "../hooks/useUnifiedData.js";
 import type { FineRecord } from "../types.js";
 import { exportData } from "../utils/export.js";
+import { requireExportAccess } from "../account/exportAccess.js";
 import "../styles/regulator-dashboard.css";
 
 const LazyFineTotalsModal = lazy(() =>
@@ -708,7 +709,10 @@ export function RegulatorDashboard() {
   async function handleQuickExport() {
     try {
       if (!filteredFines.length) return;
+      const grant = await requireExportAccess({ what: "fines records", format: "csv", rows: filteredFines.length });
+      if (!grant) return;
       await exportData({
+        grant,
         filename: `${coverageCode.toLowerCase()}-dashboard-${year || "all"}`,
         format: "csv",
         records: filteredFines,

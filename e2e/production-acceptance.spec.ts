@@ -225,16 +225,24 @@ test("regulator comparator applies a new regulator and year", async ({ page }) =
   await saveScreenshot(page, "regulator-comparison");
 });
 
-test("Board Pack downloads a renderable, committee-ready PDF without authentication", async ({ page }) => {
+// A real code cannot be read from here: the live check sees the sign-up, then answers it in this browser only,
+// so the PDF itself is still produced and checked.
+test("Board Pack asks for the free sign-up, then downloads a committee-ready PDF", async ({ page }) => {
   await page.goto("/board-pack", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText(/No account is required/i)).toBeVisible();
+  await expect(page.getByText(/free with a quick email sign-up/i)).toBeVisible();
   await page.getByLabel("Organisation name").fill("Production acceptance check");
+  await page.getByRole("button", { name: /^Download PDF$/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Sign up to export" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+
+  await page.route("**/api/account/export", (route) => route.fulfill({ json: { ok: true } }));
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: /^Download PDF$/ }).click();
   const download = await downloadPromise;
   await mkdir(artifactDirectory, { recursive: true });
   await download.saveAs(path.join(artifactDirectory, "board-pack.pdf"));
-  await expect(page.getByRole("status")).toContainText(/No account or contact details were required/i);
+  await expect(page.getByRole("status")).toContainText(/Your board pack has downloaded/i);
 });
 
 test("390px mobile smoke has no horizontal overflow on the public workspaces", async ({ browser }) => {

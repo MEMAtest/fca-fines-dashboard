@@ -44,11 +44,11 @@ const BANK_GROUPS: Array<[string, RegExp]> = [
   ["JPMorgan", /jp ?morgan/i], ["Citi", /citibank|citigroup/i], ["Credit Suisse", /credit suisse/i],
   ["Santander", /santander/i], ["Standard Chartered", /standard chartered/i],
 ];
-const bankGroup = (name: string) => BANK_GROUPS.find(([, pattern]) => pattern.test(name))?.[0] ?? null;
+export const bankGroup = (name: string) => BANK_GROUPS.find(([, pattern]) => pattern.test(name))?.[0] ?? null;
 const INSURER = /insurance|assurance|aviva|prudential|homeserve|swinton|towergate/i;
 // Group names that match an insurer but are a bank or an asset manager.
 const NOT_INSURANCE = /co-operative bank|aviva investors/i;
-const isInsurance = (row: FineRow) => !isPerson(row.firm) && !NOT_INSURANCE.test(row.firm) && (row.sector === "Insurance" || INSURER.test(row.firm));
+export const isInsurance = (row: FineRow) => !isPerson(row.firm) && !NOT_INSURANCE.test(row.firm) && (row.sector === "Insurance" || INSURER.test(row.firm));
 
 const sum = (rows: FineRow[]) => Math.round(rows.reduce((total, row) => total + row.amount, 0));
 const year = (row: FineRow) => Number(row.date.slice(0, 4));

@@ -22,7 +22,9 @@ import { FineAmount } from "./FineAmount.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { displayFirmName } from "../utils/firmName.js";
 import { trackEvent } from "../utils/analytics.js";
-import { trackDownload } from "../utils/siteActions.js";
+import { saveFile } from "../utils/fileDownload.js";
+import { requireExportAccess } from "../account/exportAccess.js";
+import { ExportAccountLine } from "../account/ExportAccountLine.js";
 
 interface ActionDrawerProps {
   open: boolean;
@@ -52,7 +54,9 @@ function hasDisclosedAmount(record: FineRecord, amount: number) {
   return record.amount_disclosed ?? amount > 0;
 }
 
-function downloadCsv(records: FineRecord[], surface: string, regulator?: string) {
+async function downloadCsv(records: FineRecord[], surface: string, regulator?: string) {
+  const grant = await requireExportAccess({ what: "case list", format: "csv", rows: records.length });
+  if (!grant) return;
   const rows = [
     ["Date", "Firm or individual", "Regulator", "Breach type", "Amount GBP", "Source"],
     ...records.map((record) => [
@@ -70,14 +74,8 @@ function downloadCsv(records: FineRecord[], surface: string, regulator?: string)
     [rows.map((row) => row.map(escapeCsv).join(",")).join("\n")],
     { type: "text/csv;charset=utf-8" },
   );
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `regactions-${new Date().toISOString().slice(0, 10)}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  saveFile(grant, blob, `regactions-${new Date().toISOString().slice(0, 10)}.csv`);
   trackEvent("evidence_export_completed", { format: "csv", surface, regulator });
-  trackDownload("case list", "csv");
 }
 
 export function ActionDrawer({
@@ -189,12 +187,14 @@ export function ActionDrawer({
           <div><strong>{new Set(records.map((record) => record.firm_individual)).size}</strong><span>Firms / individuals</span></div>
         </div>
 
+        <ExportAccountLine check />
+
         <div className="action-drawer__tools">
           <label>
             <Search size={16} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search these actions" />
           </label>
-          <button type="button" onClick={() => downloadCsv(visible, surface, regulator)}>
+          <button type="button" disabled={!visible.length} onClick={() => void downloadCsv(visible, surface, regulator)}>
             <Download size={16} /> Export CSV
           </button>
           {onApplyFilter && (

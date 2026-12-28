@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { FineRecord } from "../types.js";
 import { ActionDrawer } from "./ActionDrawer.js";
 
+vi.mock("../account/exportAccess.js", async () => {
+  const { mintExportGrant } = await import("../account/exportGrant.js");
+  return { requireExportAccess: async () => mintExportGrant("case list", "csv") };
+});
+vi.mock("../account/ExportAccountLine.js", () => ({ ExportAccountLine: () => null }));
 vi.mock("./EvidenceModalProvider.js", () => ({
   useEvidenceModal: () => ({ openEvidence: vi.fn() }),
 }));
@@ -80,7 +85,7 @@ describe("ActionDrawer amounts", () => {
     ]);
     fireEvent.click(screen.getByRole("button", { name: /export csv/i }));
 
-    expect(exportedBlob).toBeDefined();
+    await vi.waitFor(() => expect(exportedBlob).toBeDefined());
     const csv = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));

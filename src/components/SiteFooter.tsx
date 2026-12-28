@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { getCountryByIso2, countrySlug } from "../data/countries.js";
 import { MeridianMark } from "./RegActionsLogo.js";
 import "../styles/site-footer.css";
+import { ExportAccountLine } from "../account/ExportAccountLine.js";
 
 // Top-traffic-likely country risk reports surfaced in the footer of every page.
 // Mirrors FOOTER_COUNTRY_ISO2 in scripts/prerender-seo.ts so the prerendered
@@ -110,6 +111,7 @@ export function SiteFooter() {
         <span className="site-footer__bottom-mono">
           Sourced from official regulator publications
         </span>
+        <ExportAccountLine />
       </div>
     </footer>
   );

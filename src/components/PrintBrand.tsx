@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Printer } from "lucide-react";
 import "../styles/print.css";
+import { requireExportAccess } from "../account/exportAccess.js";
+import { printPage } from "../utils/fileDownload.js";
 
 /** Pages that offer a branded print / PDF export. */
 export function isPrintablePath(pathname: string): boolean {
@@ -103,12 +105,14 @@ export function PrintSources() {
 }
 
 export function PrintButton({ className = "cx-btn" }: { className?: string }) {
-  const onClick = () => {
+  const onClick = async () => {
+    const grant = await requireExportAccess({ what: "printed page", format: "pdf", rows: 1 });
+    if (!grant) return;
     preparePrint();
-    window.print();
+    printPage(grant);
   };
   return (
-    <button type="button" className={className} onClick={onClick} data-print-button>
+    <button type="button" className={className} onClick={() => void onClick()} data-print-button>
       <Printer size={14} aria-hidden="true" /> Print / save PDF
     </button>
   );

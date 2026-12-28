@@ -10,7 +10,7 @@
  * - Coverage: the existing interactive GlobeHero, left untouched, wrapped in its
  *   own section (see note below — it cannot be sliced apart without editing a
  *   file this task does not own)
- * - Enforcement briefing (existing DigestSubscribeForm, restyled)
+ * - Weekly email (existing DigestSubscribeForm, restyled)
  * - Research: latest published articles (real, from the same data module Blog.tsx uses)
  * - Coverage rail: scrolling regulator logo strip (live regulator list)
  * - Quick links (existing, kept — internal links to /roadmap, /features, /blog)
@@ -712,7 +712,7 @@ function FourWaysInSection() {
 }
 
 /* ============================================================================
- * Enforcement briefing (existing DigestSubscribeForm, restyled)
+ * Weekly email (existing DigestSubscribeForm, restyled)
  * ==========================================================================*/
 
 function BriefingSection() {
@@ -728,11 +728,11 @@ function BriefingSection() {
           </p>
         </div>
         <button type="button" className="ra-briefing__open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          Get the briefing <ArrowRight size={16} aria-hidden="true" />
+          Get the weekly email <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
       {open && (
-        <InsightDialog title="Get the enforcement briefing" onClose={() => setOpen(false)}>
+        <InsightDialog title="Get the weekly email" onClose={() => setOpen(false)}>
           <DigestSubscribeForm source="homepage_hero" />
         </InsightDialog>
       )}

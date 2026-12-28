@@ -42,7 +42,7 @@ Our 2026 pages track the fines that followed.`,
       "Monzo FCA fine",
       "FCA annual review 2025",
     ],
-    dateISO: "2025-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2024,
@@ -82,7 +82,7 @@ Firms that serve customers in financial difficulty should expect the FCA to keep
       "FCA enforcement 2024",
       "FCA annual review 2024",
     ],
-    dateISO: "2024-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2023,
@@ -122,7 +122,7 @@ Fines rose again in 2024, led by Barclays, Starling Bank and Citigroup.`,
       "Guaranty Trust Bank FCA fine",
       "FCA annual review 2023",
     ],
-    dateISO: "2023-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2022,
@@ -162,7 +162,7 @@ The Consumer Duty implementation deadline created significant work for 2023, wit
       "FCA enforcement 2022",
       "FCA annual review 2022",
     ],
-    dateISO: "2022-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2021,
@@ -206,7 +206,7 @@ The Consumer Duty consultation published in December 2021 signalled the next maj
       "FCA enforcement 2021",
       "money laundering prosecution UK",
     ],
-    dateISO: "2021-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2020,
@@ -250,7 +250,7 @@ The FCA's 'Dear CEO' letters during 2020 signalled post-pandemic priorities, inc
       "COVID-19 FCA",
       "FCA enforcement 2020",
     ],
-    dateISO: "2020-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2019,
@@ -292,7 +292,7 @@ The cryptoasset registration deadline of January 2020 set up inevitable enforcem
       "SM&CR extension",
       "correspondent banking AML",
     ],
-    dateISO: "2019-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2018,
@@ -306,7 +306,7 @@ The cryptoasset registration deadline of January 2020 set up inevitable enforcem
 The year represented a strategic recalibration following the major FX and LIBOR enforcement programmes, with the FCA focusing on cultural change and proactive supervision rather than solely backward-looking punishment.`,
     regulatoryContext: `2018 saw MiFID II implementation consume significant industry and regulatory resource. The new transaction reporting requirements and best execution obligations required substantial systems investment, with the FCA prioritising implementation support over enforcement during the bedding-in period.
 
-The Senior Managers and Certification Regime continued its staged rollout, with smaller deposit-takers brought into scope. The regime's effectiveness in driving individual accountability was beginning to be tested through enforcement investigations.
+The Senior Managers and Certification Regime continued its staged rollout. The regime's effectiveness in driving individual accountability was beginning to be tested through enforcement investigations.
 
 The FCA's Business Plan for 2018/19 emphasised 'transforming culture in financial services' - a recognition that compliance alone is insufficient without underlying behavioural change. This philosophical shift influenced both supervisory approach and enforcement prioritisation.`,
     keyEnforcementThemes: [
@@ -334,7 +334,7 @@ The cyber security precedent set by Tesco Bank would prove increasingly relevant
       "cyber security FCA",
       "FCA annual review 2018",
     ],
-    dateISO: "2018-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2017,
@@ -347,8 +347,6 @@ The cyber security precedent set by Tesco Bank would prove increasingly relevant
 
 Total fines reached approximately £229.5 million across 13 fines, with AML failures accounting for the majority of the value. The year marked a shift from the FX/benchmark manipulation cases that dominated 2014-15 towards financial crime enforcement.`,
     regulatoryContext: `2017 saw increasing international coordination on AML enforcement, with the Deutsche Bank case reflecting parallel investigations in the US and Germany. The UK's position as a global financial centre creates particular exposure to cross-border money laundering, making effective controls essential.
-
-The FCA published its first Annual Perimeter Report, reflecting increased focus on ensuring firms operate within the regulatory perimeter and that unregulated activities do not create harm.
 
 The Senior Managers and Certification Regime implementation continued, with 'extended scope' firms preparing for December 2018 requirements. The regime's emphasis on clear accountability was influencing both firm governance and the FCA's enforcement targeting.`,
     keyEnforcementThemes: [
@@ -376,7 +374,7 @@ The transaction reporting theme would evolve as MiFID II approached, with new re
       "FCA enforcement 2017",
       "money laundering fine",
     ],
-    dateISO: "2017-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2016,
@@ -418,7 +416,7 @@ The SM&CR bedding-in period would eventually produce individual accountability c
       "FCA annual review 2016",
       "consumer protection FCA",
     ],
-    dateISO: "2016-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2015,
@@ -460,7 +458,7 @@ The PPI enforcement signalled that retail conduct would remain a priority even a
       "Lloyds PPI fine",
       "FCA enforcement 2015",
     ],
-    dateISO: "2015-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2014,
@@ -505,7 +503,7 @@ The Barclays FX case remained outstanding, eventually settling in 2015 for the r
       "RBS FCA fine",
       "record FCA fines",
     ],
-    dateISO: "2014-12-31",
+    dateISO: "2026-01-18",
   },
   {
     year: 2013,
@@ -549,6 +547,6 @@ The regulatory emphasis on cultural change would evolve from rhetoric to operati
       "FCA enforcement 2013",
       "FCA first year",
     ],
-    dateISO: "2013-12-31",
+    dateISO: "2026-01-18",
   },
 ];

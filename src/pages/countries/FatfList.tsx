@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownUp, Download, ExternalLink, Search } from "lucide-react";
+import { requireExportAccess } from "../../account/exportAccess.js";
 import { CountryFlag } from "../../components/CountryFlag.js";
 import { SelectField } from "../../components/premium/Layout.js";
 import { countrySlug, getCountryByIso2, type Country } from "../../data/countries.js";
@@ -12,7 +13,7 @@ import {
 import { fatfListSeo } from "../../data/pageSeo.js";
 import { useSEO } from "../../hooks/useSEO.js";
 import { csvCell } from "../../utils/csvFile.js";
-import { trackDownload } from "../../utils/siteActions.js";
+import { saveCsvFile } from "../../utils/fileDownload.js";
 import "../../styles/countries.css";
 import "../../styles/fatf-list.css";
 
@@ -48,7 +49,9 @@ const COUNTERMEASURES = new Intl.ListFormat("en-GB").format(
 const byName = (a: Listed, b: Listed) => a.country.name.localeCompare(b.country.name);
 const recent = (item: Listed) => (item.isNew ? 2 : item.isUpdated ? 1 : 0);
 
-function downloadCsv() {
+async function downloadCsv() {
+  const grant = await requireExportAccess({ what: "fatf list", format: "csv", rows: LISTED.length });
+  if (!grant) return;
   const rows = [
     ["Country", "List", "Region", "Status change", "Since"],
     ...LISTED.map(({ country, fatf, isNew, isUpdated }) => [
@@ -59,13 +62,7 @@ function downloadCsv() {
       fatf.since ?? "",
     ]),
   ];
-  const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `fatf-monitoring-${FATF_LAST_PLENARY}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
-  trackDownload("fatf list", "csv");
+  saveCsvFile(grant, rows.map((row) => row.map(csvCell).join(",")).join("\n"), `fatf-monitoring-${FATF_LAST_PLENARY}.csv`);
 }
 
 function Names({ of }: { of: string[] }) {

@@ -35,7 +35,8 @@ import { useWorkspaceReturn } from "../hooks/useWorkspaceReturn.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { useBoardPackEvidence } from "../hooks/useBoardPackEvidence.js";
 import { trackEvent } from "../utils/analytics.js";
-import { trackDownload } from "../utils/siteActions.js";
+import { saveFile } from "../utils/fileDownload.js";
+import { requireExportAccess } from "../account/exportAccess.js";
 import {
   buildBoardPack,
   buildControlChecklist,
@@ -96,7 +97,7 @@ function toggle<T>(items: T[], item: T) {
 export function BoardIntelligence() {
   useSEO({
     title: "Quick Board Pack | RegActions",
-    description: "Create and download a concise external enforcement-pressure board brief without an account.",
+    description: "Create and download a concise external enforcement-pressure board brief. Free to download with a quick email sign-up.",
   });
 
   const [profile, setProfile] = useLocalStorage<BoardFirmProfile>(
@@ -366,6 +367,8 @@ export function BoardIntelligence() {
       return;
     }
 
+    const grant = await requireExportAccess({ what: "board pack", format: "pdf", rows: serverPack.selectedCases?.length ?? 0 });
+    if (!grant) return;
     setDownloading(true);
     trackEvent("board_pack_pdf_download_started", { archetype: profile.archetypeId });
     try {
@@ -387,15 +390,9 @@ export function BoardIntelligence() {
           previousSnapshot={savedSnapshot}
         />,
       ).toBlob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `${safeProfile.firmName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-regactions-board-pack.pdf`;
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
-      trackDownload("board pack", "pdf");
+      saveFile(grant, blob, `${safeProfile.firmName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-regactions-board-pack.pdf`);
       trackEvent("board_pack_pdf_downloaded", { archetype: profile.archetypeId, access: "direct" });
-      setStatus("Your board pack has downloaded. No account or contact details were required.");
+      setStatus("Your board pack has downloaded.");
     } catch (caught) {
       trackEvent("board_pack_pdf_download_error", { archetype: profile.archetypeId });
       setStatus(caught instanceof Error ? caught.message : "Unable to create the PDF. Please try again.");
@@ -471,7 +468,7 @@ export function BoardIntelligence() {
         <div>
           <span className="board-quick__eyebrow"><Sparkles size={15}/> Quick Board Pack</span>
           <h1>Create a committee-ready enforcement brief</h1>
-          <p>Choose the organisation profile and risk lens, review external enforcement pressure, then download a structured PDF. No account is required. </p>
+          <p>Choose the organisation profile and risk lens, review external enforcement pressure, then download a structured PDF. The download is free with a quick email sign-up.</p>
           <div className="board-quick__assurance"><span><CheckCircle2 size={14}/> Public enforcement evidence</span><span><CheckCircle2 size={14}/> Your controls are not scored unless you add evidence</span><span><CheckCircle2 size={14}/> Direct PDF download</span></div>
         </div>
         <div className="board-quick__hero-actions">

@@ -2,7 +2,11 @@ import { ArrowRight, Bookmark, BookmarkCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { RESEARCH_ART, type ResearchArt } from "../../data/researchArt.js";
 import { kickerFor, type BlogArticle } from "../../pages/blogListing.js";
+import { BLOG_ARTICLE_INDEX } from "../../data/blogArticleIndex.js";
 import { ArtImage } from "./ArtImage.js";
+
+/** The date and reading time each article shows on its own page. */
+const CARDS = new Map(BLOG_ARTICLE_INDEX.map((card) => [card.slug, card]));
 
 export interface SaveProps {
   saved: string[];
@@ -10,7 +14,8 @@ export interface SaveProps {
 }
 
 function Byline({ article }: { article: BlogArticle }) {
-  return <p className="rj-byline"><time dateTime={article.dateISO}>{article.date}</time><span>{article.readTime}</span></p>;
+  const card = CARDS.get(article.slug);
+  return <p className="rj-byline"><time dateTime={article.dateISO}>{card?.date ?? article.date}</time><span>{card?.readTime ?? article.readTime}</span></p>;
 }
 
 function SaveButton({ article, saved, onToggle, words = false }: { article: BlogArticle; words?: boolean } & SaveProps) {

@@ -7,6 +7,8 @@ import { useUnifiedData } from "../hooks/useUnifiedData.js";
 import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
 import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
 
+const access = vi.hoisted(() => ({ require: vi.fn(async (): Promise<unknown> => null) }));
+vi.mock("../account/exportAccess.js", () => ({ requireExportAccess: access.require }));
 vi.mock("../hooks/useSEO.js", () => ({ useSEO: vi.fn(), injectStructuredData: vi.fn(() => () => undefined) }));
 vi.mock("../api.js", () => ({
   fetchUnifiedOverview: vi.fn(async () => ({ metrics: { count: 1, total: 100 } })),
@@ -139,6 +141,14 @@ describe("Fines search", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Export" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("above the safe 10,000-record export limit");
+    expect(fetchWorkspaceRecords).not.toHaveBeenCalled();
+  });
+
+  it("loads no records for an export until the visitor has signed up", async () => {
+    vi.mocked(useUnifiedData).mockReturnValue({ fines: latest, stats: null, loading: false, error: null, total: 1 } as never);
+    render(<MemoryRouter initialEntries={["/fines/actions"]}><EvidenceModalProvider><FinesWorkspace view="actions" /></EvidenceModalProvider></MemoryRouter>);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Export" })); });
+    expect(access.require).toHaveBeenCalledWith(expect.objectContaining({ what: "fines records", format: "csv" }));
     expect(fetchWorkspaceRecords).not.toHaveBeenCalled();
   });
 

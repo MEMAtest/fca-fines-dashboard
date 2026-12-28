@@ -125,15 +125,15 @@ test.describe('Build & Pre-rendering', () => {
 
       // Should have year-specific content
       expect(html).toContain('2024');
-      expect(html).toContain('Annual Analysis');
-      expect(html).toContain('article:section" content="Annual Analysis"');
+      expect(html).toContain('article:section" content="Annual fines review"');
 
       const jsonLd = extractJsonLdBlocks(html).find((block) =>
         typeof block['@type'] === 'string' && block['@type'].includes('Article'),
       );
       expect(jsonLd).toBeTruthy();
-      expect(jsonLd.datePublished).toBe('2024-12-31');
-      expect(jsonLd.dateModified).toBe('2024-12-31');
+      // The real dates, not the year the review covers.
+      expect(jsonLd.datePublished).toMatch(/^2026-01-18/);
+      expect(jsonLd.dateModified >= jsonLd.datePublished).toBe(true);
     });
 
     test('should have pre-rendered all 10 blog articles', () => {

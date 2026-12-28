@@ -11,11 +11,11 @@ export const fcaFinesJune2026: BlogArticleMeta = {
   seoTitle:
     "FCA Fines June 2026 | No Penalties, CACEIS UK Censure and Prohibition Orders",
   excerpt:
-    "No FCA fine was published in June 2026, but CACEIS UK was censured and agreed to pay 31.7 million pounds to WealthTek clients, and the FCA banned three individuals.",
+    "No FCA fine was published in June 2026, but CACEIS UK was censured and agreed to pay £31.7 million to WealthTek clients, and the FCA banned three individuals.",
   content: `
 ## FCA Fines June 2026: No Fines, a CACEIS UK Censure and Three Bans
 
-**The FCA published no monetary penalty in June 2026, but it censured the bank CACEIS UK over weak financial crime controls and secured a voluntary payment of 31,714,068 pounds for the clients of the failed WealthTek business.** The FCA's 2026 fines page lists no fine dated in June. The month's nine Final Notices instead produced one censure, three prohibition orders for people convicted of fraud-related offences, and five cancellations of firm authorisations.
+**The FCA published no monetary penalty in June 2026, but it censured the bank CACEIS UK over weak financial crime controls and secured a voluntary payment of £31,714,068 for the clients of the failed WealthTek business.** The FCA's 2026 fines page lists no fine dated in June. The month's nine Final Notices instead produced one censure, three prohibition orders for people convicted of fraud-related offences, and five cancellations of firm authorisations.
 
 ## June 2026 at a Glance
 
@@ -26,17 +26,17 @@ export const fcaFinesJune2026: BlogArticleMeta = {
 | Public censures | 1 (CACEIS UK) |
 | Prohibition orders | 3 (Peter Currie, Andrew Currie, Daniel Pugh) |
 | Firm authorisation cancellations | 5 |
-| Year to date, January to June | 9 fines, 16,842,723 pounds |
+| Year to date, January to June | 9 fines, £16,842,723 |
 
 ## CACEIS UK: the second WealthTek censure
 
-The [Final Notice to CACEIS BANK (UK Branch)](https://www.fca.org.uk/publication/final-notices/caceis-uk-branch-final-notice-2026.pdf), dated 19 June and published on 25 June 2026, imposes a public censure under section 205 of the Financial Services and Markets Act 2000. As with the April censure of [Sapia Partners](/blog/fca-fines-april-2026), the FCA did not fine the firm. CACEIS UK agreed to make a voluntary payment of 31,714,068 pounds, distributed to WealthTek's clients under the plan run by WealthTek's joint special administrators.
+The [Final Notice to CACEIS BANK (UK Branch)](https://www.fca.org.uk/publication/final-notices/caceis-uk-branch-final-notice-2026.pdf), dated 19 June and published on 25 June 2026, imposes a public censure under section 205 of the Financial Services and Markets Act 2000. As with the April censure of [Sapia Partners](/blog/fca-fines-april-2026), the FCA did not fine the firm. CACEIS UK agreed to make a voluntary payment of £31,714,068, distributed to WealthTek's clients under the plan run by WealthTek's joint special administrators.
 
-The FCA records that, without the firm's cooperation and the payment, it would have imposed a financial penalty of 32,988,540 pounds, reduced to 23,091,900 pounds after the 30% settlement discount. The payment is therefore a settlement of the harm, not a fine, and it does not appear in the FCA's fines total.
+The FCA records that, without the firm's cooperation and the payment, it would have imposed a financial penalty of £32,988,540, reduced to £23,091,900 after the 30% settlement discount. The payment is therefore a settlement of the harm, not a fine, and it does not appear in the FCA's fines total.
 
 The notice describes a custody bank that did not act on warning signs. CACEIS UK took WealthTek on as a client in October 2020, when WealthTek still traded as Vertus. Register checks showed that WealthTek lacked the permission needed to hold client assets, but the bank did not complete those checks before migrating the accounts and kept opening accounts after the problem surfaced again in 2021 and December 2022. It also missed a restriction the FCA had placed on WealthTek's authorisation that stopped it holding client money.
 
-Monitoring was weak too. The first transaction alert on a WealthTek account exposed gaps in the bank's know-your-customer information, yet the notice finds no sufficient action on that alert or on the 15 that followed within more than two years. Credits into WealthTek's client accounts over the period totalled more than 314 million pounds. The FCA's [press release](https://www.fca.org.uk/news/press-releases/caceis-uk-censured-pay-31-million-wealthtek-clients-weak-financial-crime-controls) frames the case as weak financial crime controls.
+Monitoring was weak too. The first transaction alert on a WealthTek account exposed gaps in the bank's know-your-customer information, yet the notice finds no sufficient action on that alert or on the 15 that followed within more than two years. Credits into WealthTek's client accounts over the period totalled more than £314 million. The FCA's [press release](https://www.fca.org.uk/news/press-releases/caceis-uk-censured-pay-31-million-wealthtek-clients-weak-financial-crime-controls) frames the case as weak financial crime controls.
 
 The lesson for banks and platforms that serve other regulated firms is direct: check the client's permissions on the Financial Services Register at onboarding and again when something changes, and treat an unexplained gap as a reason to stop opening accounts.
 
@@ -59,7 +59,7 @@ Five more Final Notices ended a firm's regulated status.
 
 ## Other June signals
 
-Two June announcements were not Final Notices. On 11 June the FCA announced a [decision to fine Carlos Ricardo Fuenmayor](https://www.fca.org.uk/news/press-releases/fca-decides-fine-carlos-ricardo-fuenmayor-disclosure-failures) 99,600 pounds for disclosure failures. He has referred the Decision Notice to the Upper Tribunal, so it is not a final penalty and is not counted here. On 4 June the FCA opened an [investigation into a second motor finance claims management company](https://www.fca.org.uk/news/press-releases/fca-launches-investigation-second-motor-finance-claims-management-company), Consultation Claims Limited.
+Two June announcements were not Final Notices. On 11 June the FCA announced a [decision to fine Carlos Ricardo Fuenmayor](https://www.fca.org.uk/news/press-releases/fca-decides-fine-carlos-ricardo-fuenmayor-disclosure-failures) £99,600 for disclosure failures. He has referred the Decision Notice to the Upper Tribunal, so it is not a final penalty and is not counted here. On 4 June the FCA opened an [investigation into a second motor finance claims management company](https://www.fca.org.uk/news/press-releases/fca-launches-investigation-second-motor-finance-claims-management-company), Consultation Claims Limited.
 
 ## The first half of 2026
 
@@ -85,15 +85,15 @@ For boards, ask whether the firm tracks its FCA fee invoices and regulatory retu
 
 ## Key Takeaways
 
-- **No fine, large outcome.** CACEIS UK agreed to pay 31,714,068 pounds to WealthTek clients under a censure, which the FCA counts separately from fines.
+- **No fine, large outcome.** CACEIS UK agreed to pay £31,714,068 to WealthTek clients under a censure, which the FCA counts separately from fines.
 - **Control failures, not one transaction.** The bank kept opening accounts after register checks showed missing permissions.
 - **Convictions lead to bans.** Three individuals were prohibited after fraud-related convictions.
 - **Basic obligations still end authorisations.** Unpaid fees, missing returns and lapsed registrations led to five cancellations.
-- **Half-year totals are concentrated.** Nine fines worth 16,842,723 pounds were published between January and May, with none in June.
+- **Half-year totals are concentrated.** Nine fines worth £16,842,723 were published between January and May, with none in June.
 
 ## What Comes Next
 
-July also closed without a fine. Read [FCA Fines July 2026](/blog/fca-fines-july-2026) for the EFG censure and the month's cancellations. The year to date is in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), and each notice can be opened through [RegActions search](/search?q=FCA%20final%20notice%20June%202026).
+July also closed without a fine. Read [FCA Fines July 2026](/blog/fca-fines-july-2026) for the EFG censure and the month's cancellations. The year to date is in the [FCA fines 2026 topic hub](/topics/fca-fines-2026), and each notice can be opened through [RegActions search](/search?regulator=FCA&year=2026).
 
 ## About the Data
 

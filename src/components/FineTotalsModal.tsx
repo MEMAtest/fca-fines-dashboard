@@ -5,6 +5,7 @@ import { Modal } from "./Modal.js";
 import { ExportMenu } from "./ExportMenu.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import { exportData } from "../utils/export.js";
+import { requireExportAccess } from "../account/exportAccess.js";
 import {
   getBestRecordSourceUrl,
   getRecordListingUrl,
@@ -278,7 +279,10 @@ export function FineTotalsModal({
 
   async function handleExport(format: "csv" | "xlsx") {
     try {
+      const grant = await requireExportAccess({ what: "fines records", format, rows: sorted.length });
+      if (!grant) return;
       await exportData({
+        grant,
         filename: `fines-drilldown-${year || "all"}`,
         format,
         records: sorted,
