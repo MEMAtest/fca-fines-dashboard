@@ -561,7 +561,7 @@ async function assertPreparedCountContinuity(
 
 /** The right date for one an earlier run recorded wrongly; any other date is returned unchanged. */
 export function correctLatestDate(recorded: string | null, corrections: Record<string, string> = {}): string | null {
-  return recorded !== null && Object.hasOwn(corrections, recorded) ? corrections[recorded] : recorded;
+  return recorded === null ? null : (corrections[recorded] ?? recorded);
 }
 
 /**

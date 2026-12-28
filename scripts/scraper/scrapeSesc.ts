@@ -572,6 +572,15 @@ export async function main() {
     // Until 28 December 2026 the day a notice was translated was stored as its date.
     correctedLatestDates: { "2026-12-25": "2026-12-21" },
     afterUpsert: async (sql, records) => {
+      // An update leaves the stored date alone, so rows first saved under a wrong day are moved here.
+      const hashes = records.map((record) => record.contentHash);
+      const days = records.map((record) => record.dateIssued);
+      const moved = await sql`
+        UPDATE eu_fines e SET date_issued = n.day::date, year_issued = extract(year FROM n.day::date)::int,
+               month_issued = extract(month FROM n.day::date)::int, updated_at = now()
+          FROM unnest(${hashes}::text[], ${days}::text[]) AS n(hash, day)
+         WHERE e.regulator = 'SESC' AND e.content_hash = n.hash AND e.date_issued::date <> n.day::date`;
+      if (moved.count) console.log(`📅 SESC: ${moved.count} notices moved to the day they were issued`);
       await retireStaleRows({
         sql,
         table: 'eu_fines',

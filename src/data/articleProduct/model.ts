@@ -176,8 +176,9 @@ const GUIDE_TABLES: Record<string, { title?: string; note: string; amountLabel?:
   TWFSC: { title: "Taiwan FSC penalties on our record", note: "Our record does not yet hold the NT$22 million Bank of Taiwan fine described in this article." },
   OSC: { title: "The largest unpaid OSC sanctions on our record", note: "These are amounts still owed under past orders, and can include money to be handed back and costs.", amountLabel: "Amount owed" },
   SESC: { title: "The largest penalties recommended by the SESC, on our record", note: "The SESC recommends a penalty and the Financial Services Agency decides. Dates are those of the recommendation. Cases where the notice names nobody are left out.", amountLabel: "Penalty recommended" },
+  CNBV: { note: "Each row is one fine. The totals given in this article add together several fines on the same firm." },
   FSCA: { note: "Dates are those in the FSCA's register, which can differ by a few days from the date of the decision." },
-  FMANZ: { note: "Dates are when the FMA published its case page, which can be some time after the court's decision." },
+  FMANZ: { note: "Most dates are when the FMA published its case page, which can be some time after the court's decision." },
 };
 const FROM_RECORD = "Taken from our enforcement record. Each name opens our page or search for the case, and each notice opens the regulator's own document or register.";
 const { fca, themes } = evidence;

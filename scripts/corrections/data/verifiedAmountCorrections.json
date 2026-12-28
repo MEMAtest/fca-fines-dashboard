@@ -4707,6 +4707,11 @@
   "quarantines": [],
   "reviewReleases": [
     {
+      "sourceRowId": "637aeeb3-18c2-4408-bcd0-55b25077e68c",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/vero/",
+      "quote": "The Auckland High Court has ordered Vero Insurance New Zealand Limited to pay a penalty of $3.9 million for failing to apply multi-policy discounts to customers"
+    },
+    {
       "sourceRowId": "e6495c01-d7bc-4493-9b14-965b8d76d500",
       "evidenceUrl": "https://www.dnb.nl/en/general-news/enforcement-measures-2026/fine-for-ccv-group-b-v-for-lack-of-sira/",
       "quote": "Resolved by the verified correction for this row from fresh DNB notice text, run https://github.com/MEMAtest/fca-fines-dashboard/actions/runs/43645793925"
@@ -4936,6 +4941,16 @@
     }
   ],
   "recordRepairs": [
+    {
+      "id": "637aeeb3-18c2-4408-bcd0-55b25077e68c",
+      "regulator": "FMANZ",
+      "expectedDate": "2024-07-03",
+      "dateIssued": "2023-10-12",
+      "noticeUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/vero/",
+      "breachType": "Failing to apply multi-policy discounts to customers",
+      "summary": "In October 2023 the Auckland High Court ordered Vero Insurance New Zealand Limited to pay a penalty of $3.9 million for failing to apply multi-policy discounts to customers, following proceedings brought by the FMA. Vero admitted breaching the fair dealing provisions of the Financial Markets Conduct Act.",
+      "reason": "The penalty was ordered on 12 October 2023; the stored date was when the case page changed."
+    },
     {
       "id": "85a1950c-0cd1-4af3-a64a-6f47e0e21f8d",
       "regulator": "ESMA",

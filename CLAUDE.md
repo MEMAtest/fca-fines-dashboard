@@ -128,6 +128,7 @@ FCA_YEARS=2026,2025         # Years to scrape
 - **Correcting one row can uncover its old copies** — the site hides copies only while they match, so list every raw `eu_fines` copy in `suppressions` in the same change (`verifiedAmountCorrections.json`)
 - **AUSTRAC has one page per case since Dec 2026** — `scripts/scraper/lib/austracCases.ts` reads them; the date is the day the court ordered the penalty, not the day the case began
 - **ASIC headlines can give a group's total** — each company's own amount is in the release text; `sharesHeadlineAmount` holds the total until checked
+- **Name the party, not the company the case is about** — SESC and SEBI titles often name a company whose shares were traded. `lib/sescCase.ts` and `extractSebiParty` return no party when the notice names none, and the notice's own title is shown
 - **An article is marked checked only when every claim in it was** — `reviewed` and `sources` in `articleProduct/briefs.json`
 - **Build has 3 steps:** `vite build` → `generate-og-images.ts` → `prerender-seo.ts`
 - **Dev requires two processes:** Vite frontend (5173) + Express API (4000). Vite proxies `/api` to Express
