@@ -9,6 +9,7 @@ import postgres from "postgres";
 import { parseAsk, regionCountries, type Answer } from "../src/data/ask.js";
 import { directAnswer } from "../src/data/askAnswer.js";
 import { KINDS, type Outcome } from "../src/data/askOutcomes.js";
+import { relationship } from "../src/data/askRelationships.js";
 import { judge, type Item } from "../src/data/askQuestions/judge.js";
 import { understand } from "../src/data/askUnderstanding.js";
 import { ASK_REGULATOR_CODES } from "../src/data/askRegulators.js";
@@ -68,7 +69,7 @@ await each(due, async ([address, q]) => {
   const years = request.askYear ? [Number(request.askYear)] : plan.years;
   if (years.length && answer.records.some((record) => record.day && !years.includes(Number(String(new Date(record.day).toISOString()).slice(0, 4))) && Math.abs(Number(String(new Date(record.day).toISOString()).slice(5, 7)) - 6) < 5)) wrong(`A record from another year: “${q}”`);
   if (request.askKind !== "actions" || plan.topics.length || plan.controlCodes.length || plan.industries.length || plan.minimum || plan.maximum || request.askScope === "verified" || /^tsb\b/i.test(plan.firm)) return;
-  const raws = plan.firm ? names.raws(plan.firm, request.askScope) : [];
+  const raws = plan.firm ? names.raws(request.askScope === "group" ? relationship(plan.firm)?.family.brand ?? plan.firm : plan.firm, request.askScope) : [];
   if (plan.firm && !raws.length) return;
   const [count] = await sql`SELECT count(DISTINCT (regulator, coalesce(public_case_id::text, id::text)))::int n FROM public.all_regulatory_fines_trusted
     WHERE regulator = ANY(${plan.codes.length ? plan.codes : ASK_REGULATOR_CODES}::text[])
@@ -86,8 +87,10 @@ for (const [kind, { said, what }] of Object.entries(KINDS).filter(([, about]) =>
     WHERE regulator = ANY(${ASK_REGULATOR_CODES}::text[]) AND (summary ~* ${"(" + said.source.replace(/\\b/g, "\\y").replace(/\(\?:/g, "(") + ")"}) = ${match} AND length(trim(firm_individual)) BETWEEN 6 AND 80 AND firm_individual !~* '^(unnamed|unknown)'
     GROUP BY lower(trim(firm_individual)) ORDER BY md5(lower(trim(firm_individual)) || ${String(week) + kind}) LIMIT 30`;
   const chosen = [...(await pick(true)), ...(await pick(false))] as unknown as { name: string }[];
-  await each(chosen, async ({ name }) => {
-    const request = { ask: `"${name.replaceAll('"', "")}" actions`, askScope: "company", askKind: kind, askYear: "" };
+  await each(chosen, async ({ name: recorded }) => {
+    // Written as the site writes it: quotation marks inside a name are left out.
+    const name = recorded.replace(/["“”]/g, "");
+    const request = { ask: `"${name}" actions`, askScope: "company", askKind: kind, askYear: "" };
     const { status, body } = await answerAsk(run, request);
     if (status !== 200) return wrong(`No answer about ${kind} for one party`);
     parties++;

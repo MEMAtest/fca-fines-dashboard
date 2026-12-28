@@ -219,7 +219,7 @@ export function parseAsk(input: string, now = new Date().getUTCFullYear()) {
   if (
     !input.trim() ||
     input.length > 400 ||
-    firm.length > 120 ||
+    firm.length > 300 ||
     !Number.isFinite(minimum)
   )
     error = "Enter a short enforcement question.";

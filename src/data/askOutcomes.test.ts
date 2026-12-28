@@ -167,3 +167,7 @@ it("does not quote our own “fined €0” lead-in", () => {
   const dnb = { ...answer(1), records: [{ ...record("Example B.V. fined €0 by DNB for De Nederlandsche Bank (DNB) revoked the trust office licence of Example B.V. on 5 May 2021."), regulator: "DNB" }] } as unknown as Answer;
   expect(recordWords("licences", dnb)[0].text).toBe("De Nederlandsche Bank (DNB) revoked the trust office licence of Example B.V. on 5 May 2021.");
 });
+it("does not take a firm and a city for a person", () => {
+  const held = new NameIndex([{ raw: "jpmorgan chase bank", name: "JPMorgan Chase Bank", n: 14 }, { raw: "jpmorgan securities llc", name: "JPMorgan Securities LLC", n: 9 }, { raw: "peter j london", name: "PETER J LONDON", n: 1 }]);
+  expect(understand("jp morgan london fines", new URLSearchParams(), held, 2026, 12).next).toContain("JPMorgan");
+});

@@ -33,3 +33,15 @@ describe("finding the company someone means", () => {
     expect(distance("abc", "xyz", 1)).toBe(2);
   });
 });
+
+it("offers an everyday name the records only hold in full", () => {
+  const held = new NameIndex([{ raw: "national westminster bank plc", name: "National Westminster Bank Plc", n: 3 }, { raw: "b y b casa de cambio", name: "B Y B Casa de Cambio", n: 2 }]);
+  const match = held.resolve("natwets");
+  expect(match.kind === "choices" && match.options.map((option) => option.label)).toEqual(["National Westminster Bank Plc"]);
+  expect(held.startsWith(["national", "westminster"])).toBe(true);
+  expect(held.startsWith(["by", "b"])).toBe(false);
+});
+it("finds the Bank of Ireland under its formal name", () => {
+  const held = new NameIndex([{ raw: "the governor and company of the bank of ireland", name: "The Governor and Company of the Bank of Ireland", n: 3 }, { raw: "bank of ireland mortgage bank", name: "Bank of Ireland Mortgage Bank", n: 1 }]);
+  expect(held.raws("Bank of Ireland", "group")).toHaveLength(2);
+});

@@ -64,7 +64,7 @@ function findNames(runs: Token[][], names: NameIndex): Span[] {
       // "Wire card" and "by bit" are one word on the records.
       const pair = tokens.slice(from, from + 2);
       const heard = pair.length === 2 && pair.some(isUnknown) && pair.every((token) => isUnknown(token) || isFiller(token)) ? names.asOneWord(pair[0].text + " " + pair[1].text) : undefined;
-      if (heard && !names.has(pair[0].text + " " + pair[1].text.slice(0, 1))) spans.push({ run, from, to: from + 2, unknown: 2, strong: 2, phrase: heard });
+      if (heard && !names.startsWith([pair[0].text, pair[1].text.slice(0, 1)])) spans.push({ run, from, to: from + 2, unknown: 2, strong: 2, phrase: heard });
       const opener = isFiller(tokens[from]) && tokens[from].text !== "first" && tokens[from].text !== "the";
       if (opener && FUNCTION_WORDS.has(tokens[from].text)) continue;
       for (let to = from + 1; to <= Math.min(tokens.length, from + 9); to++) {
@@ -189,7 +189,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const notes: string[] = [];
   const quoted: string[] = [];
   // "Any sanctions against Barclays" asks about penalties, not breaches of sanctions law.
-  const plain = spokenYears(lower.replace(/\bn[- ]twenty[- ]six\b/g, "n26").replace(/\bjay pee\b/g, "jp").replace(/\bh s b (?:c|see|sea)\b/g, "hsbc")).replace(/\bfor sanction\b/g, "for sanctions").replace(/≥\s*/g, "at least ").replace(/≤\s*/g, "up to ").replace(/\bsanctions (?=(?:against|on|for|imposed|issued|from|by|given)\b)/g, "penalties ");
+  const plain = spokenYears(lower.replace(/\bn[- ]twenty[- ]six\b/g, "n26").replace(/\bjay pee\b/g, "jp").replace(/\b(?:and )?a (?:little )?bit\b/g, " ").replace(/\bin the dog ?house\b/g, "fined").replace(/\bh s b (?:c|see|sea)\b/g, "hsbc")).replace(/\bfor sanction\b/g, "for sanctions").replace(/≥\s*/g, "at least ").replace(/≤\s*/g, "up to ").replace(/\bsanctions (?=(?:against|on|for|imposed|issued|from|by|given)\b)/g, "penalties ");
   let text = plain.replace(/["“”]([^"“”]+)["“”]/g, (_, name) => (quoted.push(name.trim()), CUT));
   const sums = readAmounts(text, notes);
   const showing = alone ? [] : params.get("period") ? [Number(params.get("period"))] : prior.years;
@@ -473,7 +473,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     }
   };
   // "James Staley" is on record as James Edward Staley, not as the nearest spelling of another name.
-  const person = quoted.length ? undefined : [...(chosen ? [chosen] : []), ...loose].filter((span) => span.unknown > 1 && !names.has(span.phrase)).map((span) => ({ span, options: names.people(span.phrase) })).find(({ options }) => options.length);
+  // "JP Morgan London" is a well-known firm and a place, not somebody called London.
+  const wellKnown = !!chosen && chosen.to - chosen.from > 1 && names.records(chosen.phrase) > 5;
+  const person = quoted.length || wellKnown ? undefined : [...(chosen ? [chosen] : []), ...loose].filter((span) => span.unknown > 1 && !names.has(span.phrase)).map((span) => ({ span, options: names.people(span.phrase) })).find(({ options }) => options.length);
   if (person) {
     chosen = person.span;
     readFilters();
