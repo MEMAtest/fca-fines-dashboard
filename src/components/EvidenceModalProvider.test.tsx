@@ -71,6 +71,17 @@ describe("EvidenceModalProvider", () => {
     expect(screen.getByRole("link", { name: /Open official source/i })).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  it("offers our case study on the case it is about, and on no other", () => {
+    const monzo = { ...verifiedEvidence, entity: "Monzo Bank Limited", dateIssued: "2025-07-08" };
+    const { unmount } = renderEvidence(monzo);
+    fireEvent.click(screen.getByText("Open Alpha evidence"));
+    expect(screen.getByRole("link", { name: /Read our case study/ })).toHaveAttribute("href", "/blog/monzo-fca-fine-financial-crime-controls-case-study");
+    unmount();
+    renderEvidence();
+    fireEvent.click(screen.getByText("Open Alpha evidence"));
+    expect(screen.queryByRole("link", { name: /Read our case study/ })).toBeNull();
+  });
+
   it("fails closed when no reliable official source is available", () => {
     renderEvidence({
       ...verifiedEvidence,
