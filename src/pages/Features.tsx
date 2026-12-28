@@ -52,7 +52,7 @@ const FEATURES = [
     icon: Download,
     title: 'Downloads',
     description: 'Take the records with you, with a link back to the official source.',
-    highlights: ['Download search results as a spreadsheet (CSV)', 'Print or save regulator pages as PDF', 'Board packs as PDF'],
+    highlights: ['Download search results as a spreadsheet (CSV)', 'Print or save regulator pages as PDF', 'Board packs as PDF', 'Free with a quick email sign-up'],
     to: '/fines',
     cta: 'Open the fines database',
   },

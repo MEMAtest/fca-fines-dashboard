@@ -1,7 +1,8 @@
 import { matchingEntries, publicationCount, rangeFor, scopeNotes } from "./LocalRegister.js";
+import { PrintButton } from "../../components/PrintBrand.js";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowDownUp, ExternalLink, GitCompareArrows, Printer } from "lucide-react";
+import { ArrowDownUp, ExternalLink, GitCompareArrows } from "lucide-react";
 import { CountryFlag } from "../../components/CountryFlag.js";
 import { countrySlug, getCountryByIso2 } from "../../data/countries.js";
 import { buildCountryView, formatDate } from "../../data/countryView.js";
@@ -75,7 +76,7 @@ export function OffshoreCentres() {
         <SelectField icon={ArrowDownUp} label="Sort other centres" value={order} onChange={sort}>
           <option value="name">A to Z</option><option value="score">Highest risk score first</option>
         </SelectField>
-        <button type="button" className="px-button" onClick={() => window.print()}><Printer size={18} aria-hidden="true" /> Print / save PDF</button>
+        <PrintButton className="px-button" />
       </div>
     </header>
     <fieldset><legend>Choose centres to compare</legend>

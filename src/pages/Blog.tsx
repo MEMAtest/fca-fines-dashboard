@@ -1,7 +1,8 @@
-import { Bookmark, Grid2X2, List, Search, X } from "lucide-react";
+import { BookOpenText, Bookmark, Grid2X2, List, Search, X } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { NextSteps, TopicPathways, YearlyReviews } from "../components/research/LibraryFooter.js";
+import { PageHead } from "../components/premium/Layout.js";
 import { SectionTabs } from "../components/SectionTabs.js";
 import { MovingNow } from "../components/research/MovingNow.js";
 import { LeadStory, StoryCard } from "../components/research/ResearchCards.js";
@@ -132,17 +133,13 @@ export function Blog() {
   return (
     <div className="rj">
       <div className="rj-wrap">
-        <header className="rj-masthead">
-          <div>
-            <h1>Research</h1>
-            <p>Understanding regulatory action, financial crime and control failures.</p>
-          </div>
+        <PageHead icon={BookOpenText} title="Research" lead="What regulators did, why it matters and what firms should check, with links to the official notices.">
           <div className="rj-search">
             <Search size={20} aria-hidden="true" />
             <input type="search" aria-label="Search research" placeholder="Search research" value={query} onChange={(event) => updateParams({ q: event.target.value })} />
             {query && <button type="button" onClick={() => updateParams({ q: null })} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>}
           </div>
-        </header>
+        </PageHead>
 
         <nav className="rj-topics" aria-label="Research topics">
           <button type="button" aria-pressed={topic === ALL_VALUE} onClick={() => updateParams({ topic: null })}>All research</button>

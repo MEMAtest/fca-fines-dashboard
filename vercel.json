@@ -4,6 +4,7 @@
   "regions": ["fra1"],
   "trailingSlash": false,
   "redirects": [
+    { "source": "/intelligence", "destination": "/blog", "permanent": true },
     { "source": "/sectors/bank", "destination": "/sectors/banking", "permanent": true },
     { "source": "/breaches/financial-crime-and-aml", "destination": "/breaches/aml", "permanent": true },
     { "source": "/breaches/public-censure", "destination": "/breaches", "permanent": true },
@@ -230,12 +231,6 @@
       "maxDuration": 300
     },
     "api/digest-subscribers.ts": {
-      "maxDuration": 60
-    },
-    "api/agentic/enforcement-briefing.ts": {
-      "maxDuration": 60
-    },
-    "api/agentic/workbench.ts": {
       "maxDuration": 60
     },
     "api/board-pack/retry-leads.ts": {

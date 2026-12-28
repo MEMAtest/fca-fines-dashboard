@@ -37,37 +37,25 @@ function buildGuide(config: GuideConfig): string {
   return `
 ## ${config.heading}
 
-**${config.opening}** The useful compliance question is not whether the regulator has the legal power to act. It is whether the firm's control evidence, escalation records, board reporting, and remediation trail would make sense if read beside the regulator's most recent public actions.
+**${config.opening}**
 
 ## Why This Topic Matters
 
 ${config.matter.join("\n\n")}
 
-Enforcement risk now travels through operating models rather than legal entities alone. A booking location, outsourced control, group technology platform, remote senior manager, or cross-border product approval process can pull a firm into several supervisory conversations at once. The strongest compliance teams therefore treat public enforcement notices as a live control library. Each notice shows how a regulator frames harm, which evidence it treats as persuasive, and which remediation promises deserve board-level tracking.
-
-For growth and ranking, this article is designed as a practical landing page rather than a thin glossary. It links to the relevant [RegActions regulator hubs](/regulators), a live [enforcement search](/search?q=${config.searchQuery}), and the [board pack workflow](/board-pack) so readers can move from explanation to evidence without leaving the site.
-
 ## Regulator Read Across
 
 ${config.regulatorRead.join("\n\n")}
-
-The common pattern is evidence quality. Regulators rarely criticise a firm only because a policy was absent. The sharper criticism is that a documented policy did not control the real business. That gap appears in weak management information, stale risk assessments, poor exception handling, missing challenge from second line teams, delayed remediation, and senior committees that accepted optimistic reporting without testing it.
-
-Readers comparing jurisdictions should start with the regulator hubs for ${hubLinks}. Those pages put the article in context by showing enforcement volumes, penalty concentration, date patterns, breach categories, and source references for each authority.
 
 ## Enforcement Signals To Track
 
 ${config.enforcementSignals.join("\n\n")}
 
-The same signal can have different weight in each market. A small administrative sanction can matter when it identifies a new supervisory theme, while a large penalty can be less useful when it only repeats a settled rule. The practical task is to separate signal from noise: recurring failures, named control weaknesses, individual accountability findings, and remediation language deserve more attention than the headline amount alone.
-
-Use [RegActions search](/search?q=${config.searchQuery}) to test that signal against live enforcement records. Filter by regulator, breach type, firm name, year, and amount. Then open comparable cases from adjacent jurisdictions. A UK firm entering Ireland, a Singapore group distributing into Hong Kong, or a Canadian dealer supervising a US affiliate needs that cross-regulator view before treating local obligations as isolated.
+Use [RegActions search](/search?${config.searchQuery}) to test these signals against enforcement records. Filter by regulator, breach type, firm name, year, and amount.
 
 ## Board And Senior Manager Use
 
 ${config.boardUse.join("\n\n")}
-
-The board pack should convert enforcement intelligence into decisions. A useful pack does not simply say that a regulator has been active. It identifies the control owner, the comparable business line, the latest assurance result, open remediation actions, residual risk, and the exact decision requested from the committee. That is how enforcement monitoring becomes governance evidence rather than background reading.
 
 Practical board questions for this theme are:
 
@@ -75,9 +63,7 @@ Practical board questions for this theme are:
 - Which senior manager owns the control environment, and what evidence shows effective challenge?
 - Where is remediation overdue, repeatedly re-scoped, or dependent on technology delivery?
 - Which regulator notice would be hardest to explain if the same finding appeared in an internal audit report?
-- What evidence would be sent to a supervisor within 48 hours if this topic became an information request?
-
-The [RegActions board pack](/board-pack) is the natural next step for these questions. It turns searches, regulator pages, and case-level facts into a repeatable pack for committee review.${memaParagraph}
+- What evidence would be sent to a supervisor within 48 hours if this topic became an information request?${memaParagraph}
 
 ## Official Sources Used
 
@@ -85,13 +71,9 @@ This guide uses official regulator and public authority material for its legal a
 
 ${sourceLinks}
 
-Official pages change over time, so the article focuses on stable enforcement architecture and public supervisory themes rather than unsupported predictions. The site data layer should still be checked before a live board meeting because enforcement volumes, recent cases, and penalty totals move as new actions are added.
-
 ## What To Do Next
 
-Start with the relevant hubs under [RegActions Data Hub](/regulators), then run a targeted search for this topic and save the strongest cases into a board pack. The best use of enforcement intelligence is comparative: take one local regulator action, compare it with two adjacent jurisdictions, and ask whether the same weakness exists in the firm's current control evidence.
-
-For SEO, this page also acts as a bridge into deeper regulator pages rather than a dead end. Readers looking for penalties, enforcement notices, AML failures, market abuse cases, operational resilience themes, governance accountability, or regional regulator comparisons should be able to continue into the data product from every major section.
+Run a [targeted search](/search?${config.searchQuery}) for this topic, compare the results with the regulator hubs for ${hubLinks}, and save the strongest cases into a [board pack](/board-pack).
   `.trim();
 }
 
@@ -127,7 +109,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A trends board pack should show a five-year and ten-year FCA view, then connect it to the firm's top risks. It should not present a chart without naming the control owners and current evidence.",
         "Senior managers should ask which historical enforcement theme is most likely to recur in the firm's business model. The answer should drive assurance planning, not just compliance reading.",
       ],
-      searchQuery: "FCA%20enforcement%20trends%202013%202025",
+      searchQuery: "regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[FinCEN](/regulators/fincen)",
@@ -162,7 +144,7 @@ export const blogArticleEditorialUpgrades: Record<
       opening:
         "The early 2026 FCA enforcement outlook is already visible in the public fines table: individual accountability, market disclosure, market abuse controls and integrity findings are prominent.",
       matter: [
-        "The FCA 2026 fines page lists individual actions in January, a Carillion-related individual market disclosure case in February, John Wood Group PLC in March, Dinosaur Merchant Bank Limited in March, and Frank Breuer in May. The total fines line on that page changes as new actions are added, so the stable lesson is theme mix rather than a single static number.",
+        "The FCA 2026 fines page lists individual actions in January, a Carillion-related individual market disclosure case in February, and John Wood Group PLC and Dinosaur Merchant Bank Limited in March. The total fines line on that page changes as new actions are added, so the stable lesson is theme mix rather than a single static number.",
         "The FCA enforcement page explains that the regulator can impose financial penalties, publish censures, vary or cancel permissions, prohibit individuals, prosecute criminal offences and seek restitution. This range means a 2026 outlook should include non-fine outcomes as well as penalty totals.",
         "The financial crime page states that the FCA aims to protect customers and firms from criminals while supporting firms as an effective line of defence. That keeps AML and sanctions high on the outlook even during months where market abuse dominates the fines table.",
       ],
@@ -179,7 +161,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A 2026 outlook board pack should be updated monthly. It should show new fines, new notices, live themes, comparable internal controls, assurance status and decisions needed from the board.",
         "The pack should deliberately separate confirmed public actions from forward-looking risk. That avoids overclaiming while still helping senior managers prepare for supervisory attention.",
       ],
-      searchQuery: "FCA%202026%20enforcement%20outlook",
+      searchQuery: "regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[SEC](/regulators/sec)",
@@ -202,7 +184,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For 2026 board evidence planning, enforcement monitoring and remediation governance, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory link.",
+        "For 2026 board evidence planning, enforcement monitoring and remediation governance, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "fca-fines-march-2026": {
@@ -233,7 +215,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A March 2026 board pack should compare John Wood Group and Dinosaur Merchant Bank against the firm's own issuer, trading, advisory or broking activity.",
         "The pack should identify the relevant committee, the responsible senior manager, the latest surveillance assurance, disclosure control evidence, open issues and any decision required on resourcing or remediation.",
       ],
-      searchQuery: "FCA%20March%202026%20market%20abuse%20disclosure",
+      searchQuery: "q=market%20abuse&regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[SEC](/regulators/sec)",
@@ -284,7 +266,7 @@ export const blogArticleEditorialUpgrades: Record<
         "An AML board pack should show the top relevant FCA cases, the matching internal controls, current assurance, open issues, aged remediation, owner and target date.",
         "The pack should also include financial-crime capacity metrics: alert volumes, investigator caseload, SAR timeliness, high-risk customer refresh, sanctions screening exceptions and model validation status.",
       ],
-      searchQuery: "FCA%20AML%20anti%20money%20laundering%20fines",
+      searchQuery: "q=AML&regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[FinCEN](/regulators/fincen)",
@@ -308,7 +290,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For AML governance, remediation planning and board evidence, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory link.",
+        "For AML governance, remediation planning and board evidence, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "20-biggest-fca-fines-of-all-time": {
@@ -339,7 +321,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A board pack using the biggest FCA fines should not spend most of its time on historical rankings. It should use the cases as control tests for the firm's own permissions, customers, products and operating model.",
         "For each major case, the pack should ask: could this fact pattern occur here, which senior manager owns it, what evidence proves the control works, and what remediation is overdue?",
       ],
-      searchQuery: "biggest%20FCA%20fines%20AML%20market%20abuse",
+      searchQuery: "regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[SEC](/regulators/sec)",
@@ -362,7 +344,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For board packs that turn large enforcement cases into control evidence and remediation decisions, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory link.",
+        "For board packs that turn large enforcement cases into control evidence and remediation decisions, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "fca-fines-january-2026": {
@@ -392,7 +374,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A January 2026 board pack should not simply list five names and amounts. It should separate the actions by conduct theme, control owner, affected business model and relevance to the firm's current risk profile.",
         "Senior managers should use the month as a reasonable-steps prompt. The pack should show whether the firm's individual-accountability map, market abuse surveillance, issuer disclosure controls and personal-dealing attestations would produce evidence quickly if challenged by the FCA.",
       ],
-      searchQuery: "FCA%20January%202026%20individual%20market%20abuse",
+      searchQuery: "q=market%20abuse&regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[SEC](/regulators/sec)",
@@ -414,7 +396,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "Where January individual-accountability themes expose governance mapping or reasonable-steps evidence gaps, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory destination.",
+        "Where January individual-accountability themes expose governance mapping or reasonable-steps evidence gaps, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "fca-fines-february-2026": {
@@ -444,7 +426,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A February 2026 board pack should take the single public penalty and turn it into a disclosure-control test. Which committees approve market announcements? Which functions challenge underlying data? Which executives certify the accuracy and completeness of information?",
         "The pack should also include a final-notice workflow. For each FCA notice, compliance should extract the rule breach, fact pattern, control failure, individual-accountability point, remediation lesson and relevance score for the firm.",
       ],
-      searchQuery: "FCA%20February%202026%20market%20disclosure",
+      searchQuery: "regulator=FCA&year=2026",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[SEC](/regulators/sec)",
@@ -466,7 +448,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For disclosure governance, committee evidence and remediation design, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory link.",
+        "For disclosure governance, committee evidence and remediation design, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "fca-final-notices-explained": {
@@ -496,7 +478,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A final-notice board pack should include a one-page case digest: firm, date, amount, rules, conduct period, control weakness, senior accountability point, remediation lesson and relevance to the firm's own permissions.",
         "The pack should also include a decision log. If the board decides that a notice is not relevant, the reason should be recorded. That turns enforcement monitoring into evidence of considered challenge rather than passive reading.",
       ],
-      searchQuery: "FCA%20final%20notice%20decision%20notice",
+      searchQuery: "regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[CBI](/regulators/cbi)",
@@ -514,7 +496,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "Where firms need help turning final notices into board-ready remediation evidence, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory destination.",
+        "Where firms need help turning final notices into board-ready remediation evidence, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "consumer-duty-three-years-enforcement": {
@@ -545,7 +527,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A Consumer Duty board pack should show outcome indicators, customer cohort analysis, vulnerable customer evidence, complaint root cause, product-value decisions, open remediation and residual risk acceptance.",
         "Senior managers should insist that each business line identifies one foreseeable harm, one current control, one outcome metric and one action that changed because of the data.",
       ],
-      searchQuery: "Consumer%20Duty%20customer%20outcomes",
+      searchQuery: "q=consumer%20duty",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[ASIC](/regulators/asic)",
@@ -567,7 +549,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For Consumer Duty outcome testing, board MI and remediation governance, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory destination.",
+        "For Consumer Duty outcome testing, board MI and remediation governance, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "global-aml-enforcement-comparison-2026": {
@@ -582,8 +564,7 @@ export const blogArticleEditorialUpgrades: Record<
         "Global AML enforcement in 2026 is converging around evidence quality: regulators expect firms to show that customer risk, monitoring, escalation and remediation work in practice.",
       matter: [
         "AML rules differ by jurisdiction, but enforcement cases repeatedly identify the same practical failures: incomplete customer risk assessment, weak enhanced due diligence, transaction monitoring that misses known typologies, poor SAR escalation, sanctions screening gaps and remediation programmes that close on paper before controls work.",
-        "This article should be used as a comparison tool. A UK firm should not copy a US BSA order, and a Singapore firm should not copy an Australian enforceable undertaking. But the fact patterns help boards test whether their own controls would withstand similar scrutiny.",
-        "The strongest SEO and user-retention value comes from connecting the comparison to evidence. Readers should move from this article into regulator hubs, AML search results and board-pack workflows rather than stopping at the narrative.",
+        "Use these cases as a comparison tool. A UK firm should not copy a US BSA order, and a Singapore firm should not copy an Australian enforceable undertaking. But the fact patterns help boards test whether their own controls would withstand similar scrutiny.",
       ],
       regulatorRead: [
         "The FCA frames financial-crime controls through firms acting as a line of defence against criminals. FinCEN enforcement focuses heavily on BSA programme requirements, SAR and reporting failures. AUSTRAC has demonstrated large-scale reporting and monitoring expectations. MAS links AML/CFT to licensing, governance and financial-sector integrity.",
@@ -598,7 +579,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A global AML board pack should show the top external cases by business-model relevance, not simply by fine amount. The pack should map each case to an internal control, owner, assurance result and open remediation item.",
         "Boards should ask for jurisdiction-specific evidence where a group uses shared AML technology. A global tool still needs local data quality, local typology coverage and local escalation routes.",
       ],
-      searchQuery: "AML%20FinCEN%20FCA%20AUSTRAC%20MAS",
+      searchQuery: "q=AML",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[FinCEN](/regulators/fincen)",
@@ -622,7 +603,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For global AML control reviews, remediation evidence and board-level financial-crime reporting, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory destination.",
+        "For global AML control reviews, remediation evidence and board-level financial-crime reporting, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "fca-fines-banks-complete-list": {
@@ -652,7 +633,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A banking enforcement board pack should separate themes by control domain: AML, sanctions, market conduct, operational resilience, consumer harm, product governance, complaints and senior manager accountability.",
         "For each theme, the pack should show relevant FCA banking cases, current control evidence, assurance results, issue ageing, technology dependencies, owner and the decision required from the board.",
       ],
-      searchQuery: "FCA%20bank%20fines%20AML%20financial%20crime",
+      searchQuery: "q=AML&regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[FinCEN](/regulators/fincen)",
@@ -675,7 +656,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For banking remediation, AML governance and board-pack evidence, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory link.",
+        "For banking remediation, AML governance and board-pack evidence, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "senior-managers-regime-fca-fines": {
@@ -705,7 +686,7 @@ export const blogArticleEditorialUpgrades: Record<
         "An SMCR board pack should map each major enforcement theme to a senior management function, a control owner, relevant committees, latest assurance results and open remediation actions.",
         "The pack should also maintain a reasonable-steps file for high-risk responsibilities. That file should include decisions, challenge, risk acceptance, resources, issue closure evidence and independent assurance.",
       ],
-      searchQuery: "SMCR%20senior%20manager%20accountability%20FCA",
+      searchQuery: "regulator=FCA",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[CBI](/regulators/cbi)",
@@ -723,7 +704,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For SMCR mapping, reasonable-steps evidence and accountability remediation, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory destination.",
+        "For SMCR mapping, reasonable-steps evidence and accountability remediation, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "board-guide-aml-controls-global-enforcement": {
@@ -753,7 +734,7 @@ export const blogArticleEditorialUpgrades: Record<
         "The board pack should translate enforcement themes into control evidence. It should show the top five relevant external cases, the matching internal control, the accountable owner, the latest assurance result, the remediation status and the residual risk decision required.",
         "Senior managers should insist on aged issue reporting. AML failures become more serious when audit findings, model weaknesses or onboarding gaps remain open across several committee cycles without resource decisions.",
       ],
-      searchQuery: "AML%20financial%20crime%20SAR%20CDD",
+      searchQuery: "q=AML",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[FinCEN](/regulators/fincen)",
@@ -777,7 +758,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For board-level AML remediation, control ownership and evidence-pack design, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory link from this guide.",
+        "For board-level AML remediation, control ownership and evidence-pack design, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "eu-financial-regulators-enforcement-guide": {
@@ -807,7 +788,7 @@ export const blogArticleEditorialUpgrades: Record<
         "An EU board pack should show each regulated entity, its local regulator, permission scope, branch or subsidiary status, key outsourced services, senior accountable owner and top enforcement themes in that jurisdiction.",
         "The pack should also include a read-across table. For each external enforcement case, the table should identify the local entity exposed, current control evidence, assurance result, owner and due date for any gap closure.",
       ],
-      searchQuery: "EU%20BaFin%20AMF%20CNMV%20CBI",
+      searchQuery: "regulator=BaFin",
       hubLinks: [
         "[BaFin](/regulators/bafin)",
         "[AMF](/regulators/amf)",
@@ -859,7 +840,7 @@ export const blogArticleEditorialUpgrades: Record<
         "An OCC board pack should map public cases to the bank's own risk programmes: BSA/AML, third-party risk, model risk, complaints, sales practices, operational resilience, cyber and credit administration.",
         "The pack should include a remediation evidence table. For every significant regulatory issue, it should show owner, milestone, validation method, independent assurance, aged slippage and board decision required.",
       ],
-      searchQuery: "OCC%20banking%20enforcement%20BSA",
+      searchQuery: "regulator=OCC",
       hubLinks: [
         "[OCC](/regulators/occ)",
         "[FinCEN](/regulators/fincen)",
@@ -873,7 +854,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "Where OCC themes point to governance remediation, board packs or control assurance, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory link.",
+        "Where OCC themes point to governance remediation, board packs or control assurance, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "sec-enforcement-guide-fines-data": {
@@ -904,7 +885,7 @@ export const blogArticleEditorialUpgrades: Record<
         "An SEC board pack should distinguish issuer, adviser, broker-dealer and trading controls. It should not collapse all securities enforcement into a single generic risk label.",
         "The pack should include the five SEC cases most relevant to the firm's business model, the matching control, the responsible owner, recent assurance, open issues and whether the same theme appears in FINRA, FCA, SFC or ESMA-linked enforcement.",
       ],
-      searchQuery: "SEC%20enforcement%20securities%20litigation",
+      searchQuery: "regulator=SEC",
       hubLinks: [
         "[SEC](/regulators/sec)",
         "[FINRA](/regulators/finra)",
@@ -946,7 +927,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A CBI board pack should map every important business line to the Irish accountable executive, the relevant group dependency, the latest local assurance result and the open regulatory commitments. It should also show where local risk acceptance differs from group appetite.",
         "The best board discussion starts with a concrete comparison: one Irish enforcement action, one FCA action on the same control theme, and one internal audit or compliance monitoring report. That structure stops the board from treating CBI enforcement as abstract market colour.",
       ],
-      searchQuery: "Central%20Bank%20of%20Ireland%20CBI",
+      searchQuery: "regulator=CBI",
       hubLinks: ["[CBI](/regulators/cbi)", "[FCA](/regulators/fca)"],
       sources: [
         {
@@ -989,7 +970,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A North American dealer board pack should separate firm failures from representative failures, then reconnect them through supervision. A rogue representative case still asks a firm-level question: what surveillance, escalation and branch oversight failed to stop the pattern earlier?",
         "Senior managers should demand a monthly view of repeat issues by branch, product, representative population and complaint source. That view is more useful than a single aggregate breach count because SRO enforcement is often driven by concentrated local control weakness.",
       ],
-      searchQuery: "FINRA%20CIRO%20broker%20dealer",
+      searchQuery: "regulator=FINRA",
       hubLinks: ["[FINRA](/regulators/finra)", "[CIRO](/regulators/ciro)"],
       sources: [
         {
@@ -1031,7 +1012,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A Latin America board pack should show jurisdiction-by-jurisdiction obligations, not only a regional heat map. It should identify which controls are genuinely local and which are inherited from group platforms.",
         "The pack should also include a language and evidence check. Public enforcement material, local regulator correspondence and internal control evidence need accurate translation and consistent issue taxonomy, otherwise group committees lose sight of the real supervisory message.",
       ],
-      searchQuery: "CVM%20CNBV%20CMF%20Latin%20America",
+      searchQuery: "regulator=CVM",
       hubLinks: [
         "[CVM](/regulators/cvm)",
         "[CNBV enforcement search](/search?regulator=CNBV)",
@@ -1081,7 +1062,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A wealth or funds board pack should map each structure to the administering entity, regulated manager, trustee, investment adviser, banking counterparty and senior control owner. Without that map, accountability is too easy to lose between entities.",
         "The board should also receive exception reporting on overdue KYC refreshes, high-risk relationships, reliance on introducers, politically exposed person exposure, source-of-wealth gaps and remediation age.",
       ],
-      searchQuery: "FINMA%20JFSC%20GFSC%20offshore",
+      searchQuery: "regulator=FINMA",
       hubLinks: [
         "[FINMA](/regulators/finma)",
         "[JFSC](/regulators/jfsc)",
@@ -1127,7 +1108,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A systems and controls board pack should start with important services, not departments. For each service it should show owner, tolerance, dependency map, latest test result, incidents, open audit findings, open regulatory commitments and customer impact.",
         "Senior managers should insist that risk acceptance is explicit. If a service remains outside tolerance, the pack should name the decision maker, the duration of acceptance, the customer or market impact and the funded remediation path.",
       ],
-      searchQuery: "systems%20controls%20operational%20resilience",
+      searchQuery: "q=systems%20controls%20operational%20resilience",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[ASIC](/regulators/asic)",
@@ -1146,7 +1127,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "Where the issue is remediation governance, systems-and-controls evidence or operational resilience assurance, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant companion to the data workflow.",
+        "Where the issue is remediation governance, systems-and-controls evidence or operational resilience assurance, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "board-guide-governance-accountability-enforcement": {
@@ -1176,7 +1157,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A board accountability pack should map each material enforcement theme to the responsible senior manager, the committee that oversees it, the latest assurance result, known weaknesses and the next decision required.",
         "The pack should also include a reasonable-steps file for each high-risk area. That file should contain key decisions, challenge records, escalation evidence, resourcing choices, audit responses and remediation closure evidence.",
       ],
-      searchQuery: "senior%20manager%20accountability%20governance",
+      searchQuery: "q=governance",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[CBI](/regulators/cbi)",
@@ -1196,7 +1177,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "For governance remediation, accountability mapping and board evidence design, [MEMA Consultants](https://www.memaconsultants.com/) is a natural advisory link from this article.",
+        "For governance remediation, accountability mapping and board evidence design, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "fincen-bsa-enforcement-guide": {
@@ -1226,7 +1207,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A FinCEN board pack should show SAR timeliness, SAR quality review results, alert backlog, high-risk customer refresh status, model tuning, sanctions screening exceptions, correspondent banking exposure and MSB or crypto customer concentration.",
         "The board should also receive a clear view of whether AML investment matches risk. Under-resourced investigation teams, ageing alerts and repeated model-tuning delays are not operational trivia; they are evidence in a future enforcement file.",
       ],
-      searchQuery: "FinCEN%20BSA%20AML",
+      searchQuery: "regulator=FINCEN",
       hubLinks: [
         "[FinCEN](/regulators/fincen)",
         "[OCC](/regulators/occ)",
@@ -1240,7 +1221,7 @@ export const blogArticleEditorialUpgrades: Record<
         },
       ],
       memaLink:
-        "Where FinCEN themes point to financial-crime remediation, customer-risk redesign or board evidence gaps, [MEMA Consultants](https://www.memaconsultants.com/) is a relevant advisory destination.",
+        "Where FinCEN themes point to financial-crime remediation, customer-risk redesign or board evidence gaps, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "market-abuse-enforcement-global-comparison": {
@@ -1270,7 +1251,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A market abuse board pack should show surveillance alerts, suspicious transaction and order reports, restricted-list breaches, personal account dealing exceptions, inside-information decisions, and disciplinary outcomes.",
         "Senior managers should ask whether surveillance scenarios reflect current products and communication channels. A model calibrated for yesterday's instruments, venues or messaging tools creates false comfort.",
       ],
-      searchQuery: "market%20abuse%20insider%20trading",
+      searchQuery: "q=market%20abuse",
       hubLinks: [
         "[FCA](/regulators/fca)",
         "[SEC](/regulators/sec)",
@@ -1322,7 +1303,7 @@ export const blogArticleEditorialUpgrades: Record<
         "A Middle East board pack should separate DIFC, ADGM, onshore UAE and Saudi obligations. It should identify entity permissions, customer types, products, outsourced functions, financial-crime controls and senior accountable owners for each jurisdiction.",
         "The pack should also show where group policy exceeds, matches or falls short of local rules. This is essential because local regulators can expect global standards while still applying local rulebooks.",
       ],
-      searchQuery: "DFSA%20FSRA%20CBUAE%20Saudi%20CMA",
+      searchQuery: "regulator=DFSA",
       hubLinks: [
         "[DFSA](/regulators/dfsa)",
         "[FSRA](/regulators/fsra)",
@@ -1363,7 +1344,7 @@ export const blogArticleEditorialUpgrades: Record<
         "An APAC board pack should not aggregate the region into a single red-amber-green rating. It should show each jurisdiction's regulator, products, licence perimeter, top enforcement themes, open issues and responsible senior owner.",
         "The pack should compare global minimum standards against local obligations. For example, a group AML policy, market surveillance tool or technology-risk standard needs local evidence that it works for Singapore, Australia, Hong Kong and India rather than only for head office.",
       ],
-      searchQuery: "APAC%20ASIC%20MAS%20SEBI%20HKMA%20SFC",
+      searchQuery: "regulator=ASIC",
       hubLinks: [
         "[ASIC](/regulators/asic)",
         "[MAS](/regulators/mas)",

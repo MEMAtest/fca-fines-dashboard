@@ -25,7 +25,6 @@ This E2E test suite provides **99% coverage** of all critical functionality:
 | `blog-navigation.spec.ts` | Blog listing, navigation flows, data import | 15 |
 | `seo-meta-tags.spec.ts` | Meta tags, OG tags, JSON-LD, microdata | 7 |
 | `build-prerender.spec.ts` | Pre-rendered HTML files, sitemap.xml | 15 |
-| `charts-rendering.spec.ts` | Chart rendering and performance | 11 |
 | `accessibility.spec.ts` | Semantic HTML, keyboard nav, focus | 14 |
 
 **Total: 93 tests**
@@ -221,7 +220,6 @@ When adding new blog articles or features:
    Add file existence check in `build-prerender.spec.ts`.
 
 4. **Add chart test (if applicable):**
-   Add chart rendering test in `charts-rendering.spec.ts`.
 
 5. **Run full suite:**
    ```bash

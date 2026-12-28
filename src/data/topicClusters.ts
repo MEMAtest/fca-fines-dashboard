@@ -169,7 +169,7 @@ export const topicClusters: TopicCluster[] = [
       },
       {
         label: "Search FCA 2026 actions",
-        href: "/search?q=FCA%202026",
+        href: "/search?regulator=FCA&year=2026",
         description: "Search records by firm, date, breach and regulator.",
       },
       {
@@ -229,7 +229,7 @@ export const topicClusters: TopicCluster[] = [
     supportingLinks: [
       {
         label: "Search AML actions",
-        href: "/search?q=AML%20anti-money%20laundering",
+        href: "/search?q=AML",
         description: "Find AML and financial-crime enforcement records.",
       },
       {

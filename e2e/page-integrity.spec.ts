@@ -38,7 +38,6 @@ const ROUTES = [
   "/fines/actions",
   "/search",
   "/blog",
-  "/intelligence",
   "/countries",
   "/countries/cuba",
   "/regulators",

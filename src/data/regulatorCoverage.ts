@@ -1312,12 +1312,6 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
         description:
           "Official AUSTRAC enforcement-actions page covering court proceedings, enforceable undertakings, infringement notices, and remedial directions.",
       },
-      {
-        label: "AUSTRAC media release RSS",
-        url: "https://www.austrac.gov.au/news-and-media/media-release",
-        description:
-          "Official AUSTRAC media-release surface that advertises the media RSS feed for freshness monitoring.",
-      },
     ],
   },
   MAS: {

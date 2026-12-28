@@ -46,7 +46,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'What trends are emerging in global financial enforcement?',
-    answer: 'Key trends in 2025-2026 include increased cross-border cooperation between regulators, rising penalties for crypto and digital asset firms, greater focus on ESG and greenwashing enforcement, and higher personal accountability for senior managers. AML enforcement continues to intensify globally, and regulators are investing in data-driven surveillance.',
+    answer: 'Key trends in 2025-2026 include increased cross-border cooperation between regulators and higher personal accountability for senior managers. AML enforcement continues to intensify globally, and regulators are investing in data-driven surveillance.',
     category: 'Global Enforcement',
     slug: 'global-enforcement-trends',
   },
@@ -201,7 +201,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'What are the biggest FCA fines in 2026?',
-    answer: 'The biggest FCA fine in 2026, as of late December, is £12,993,700 on John Wood Group in March. The next largest are on individuals: Darren Reynolds (£2,037,892, January) and Crispin Odey (£1,529,374, September). Equifax was fined £781,000 in December. The year\'s total is about £20.6 million across 22 penalties.',
+    answer: 'The biggest FCA fine in 2026, as of late December, is £12,993,700 on John Wood Group in March. The next largest are on individuals: Darren Reynolds (£2,037,892, January) and Crispin Odey (£1,529,374, September). Equifax was fined £781,000 on 17 December, taking the total on the FCA\'s 2026 fines page to £20,613,006.',
     category: 'By Year',
     slug: 'biggest-fca-fines-2026',
     relatedArticle: 'fca-fines-january-2026',
@@ -451,7 +451,7 @@ export function getFaqCategories(): FAQItem['category'][] {
 }
 
 /** Generate FAQPage JSON-LD schema for a set of FAQ items. */
-export function generateFaqSchema(items: FAQItem[]) {
+export function generateFaqSchema(items: Array<Pick<FAQItem, 'question' | 'answer'>>) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

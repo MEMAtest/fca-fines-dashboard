@@ -32,7 +32,7 @@ describe('personaDigestEmail', () => {
 
     expect(email.html).toContain('This week&#39;s enforcement themes');
     expect(email.html).toContain('Safeguarding');
-    expect(email.text).toContain('Generate a fresh briefing');
+    expect(email.text).toContain('Read our latest research');
   });
 
   it('keeps internal fallback details and mismatched briefing counts out of client copy', () => {

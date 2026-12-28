@@ -18,7 +18,6 @@ const NAV_LINKS = [
   { to: "/fines", label: "Fines" },
   { to: "/search", label: "Enforcement Explorer" },
   { to: "/blog", label: "Research" },
-  { to: "/intelligence", label: "Enforcement Briefing" },
   { to: "/countries", label: "Countries" },
 ];
 
@@ -48,12 +47,14 @@ function isRegulatorActive(overviewPath: string, pathname: string) {
 
 const ACRONYMS = new Set([
   "aml", "api", "bsps", "cass", "dora", "eu", "faq", "fatf", "fca", "ict", "psr", "sec", "smcr", "uk", "us",
+  // Regulators with a guide.
+  "mas", "asic", "amf", "cnmv", "cbi", "sfc", "afm", "dnb", "ciro", "sebi", "twfsc", "cvm", "cnbv", "hkma", "occ", "ofac", "ofsi", "finma", "sesc", "fsca", "fmanz", "frb", "osc", "austrac",
 ]);
 
 export function humanizeSegment(segment: string) {
   return segment
     .split(/[_-]+/)
-    .map((word) => ACRONYMS.has(word) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) => word === "bafin" ? "BaFin" : word === "fincen" ? "FinCEN" : ACRONYMS.has(word) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
 
@@ -77,7 +78,6 @@ function getBreadcrumbs(pathname: string, asking = false) {
     if (seg === "dashboard") label = "Data";
     else if (seg === "board-pack") label = "Board Pack";
     else if (seg === "search") label = asking ? "Ask RegActions" : "Enforcement Explorer";
-    else if (seg === "intelligence") label = "Enforcement Briefing";
     else if (seg === "fines") label = "Fines";
     else if (seg === "uk-enforcement") label = "UK Enforcement";
     else if (seg === "blog") label = "Research";

@@ -33,8 +33,6 @@ import {
 } from "./server/services/fcaFineCases.js";
 import searchHandler from "./api/search.js";
 import globeStatsHandler from "./api/globe/stats.js";
-import enforcementBriefingHandler from "./api/agentic/enforcement-briefing.js";
-import agenticWorkbenchHandler from "./api/agentic/workbench.js";
 import unifiedSearchHandler from "./api/unified/search.js";
 import siteUnifiedSearchHandler from "./api/site/unified/search.js";
 import unifiedStatsHandler from "./api/unified/stats.js";
@@ -44,6 +42,11 @@ import unifiedActivityHandler from "./api/unified/activity.js";
 import boardPackLeadHandler from "./api/board-pack/leads.js";
 import boardPackEvidenceHandler from "./api/board-pack/evidence.js";
 import regulatorSourceStatusHandler from "./api/regulator-source-status.js";
+import accountStartHandler from "./api/account/start.js";
+import accountVerifyHandler from "./api/account/verify.js";
+import accountSessionHandler from "./api/account/session.js";
+import accountSignOutHandler from "./api/account/sign-out.js";
+import accountExportHandler from "./api/account/export.js";
 
 const app = express();
 app.use(cors());
@@ -305,14 +308,6 @@ app.get("/api/globe/stats", async (req, res) => {
   await globeStatsHandler(req as any, res as any);
 });
 
-app.post("/api/agentic/enforcement-briefing", async (req, res) => {
-  await enforcementBriefingHandler(req as any, res as any);
-});
-
-app.post("/api/agentic/workbench", async (req, res) => {
-  await agenticWorkbenchHandler(req as any, res as any);
-});
-
 app.get("/api/unified/search", async (req, res) => {
   await unifiedSearchHandler(req as any, res as any);
 });
@@ -343,6 +338,26 @@ app.post("/api/board-pack/leads", async (req, res) => {
 
 app.post("/api/board-pack/evidence", async (req, res) => {
   await boardPackEvidenceHandler(req as any, res as any);
+});
+
+app.post("/api/account/start", async (req, res) => {
+  await accountStartHandler(req as any, res as any);
+});
+
+app.post("/api/account/verify", async (req, res) => {
+  await accountVerifyHandler(req as any, res as any);
+});
+
+app.get("/api/account/session", async (req, res) => {
+  await accountSessionHandler(req as any, res as any);
+});
+
+app.post("/api/account/sign-out", async (req, res) => {
+  await accountSignOutHandler(req as any, res as any);
+});
+
+app.post("/api/account/export", async (req, res) => {
+  await accountExportHandler(req as any, res as any);
 });
 
 app.get("/api/regulator-source-status", async (req, res) => {

@@ -17,7 +17,7 @@
 - [FATF grey list](https://regactions.com/countries/fatf-grey-list): FATF grey and black lists, current as of the latest plenary.
 - [Country risk methodology (v1)](https://regactions.com/countries/methodology) and [v2](https://regactions.com/countries/methodology/v2).
 - [Developer API docs](https://regactions.com/developers): registered, key-authenticated endpoints with per-key usage limits.
-- [Blog / insights](https://regactions.com/blog): analysis of enforcement trends.
+- [Research](https://regactions.com/blog): monthly fines reviews, country risk analyses, enforcement case studies and regulator guides. Each article gives the main finding first, then the evidence with links to official notices, why it matters, and what firms should check.
 - [About](https://regactions.com/about), [Terms of use](https://regactions.com/terms) and [Privacy](https://regactions.com/privacy).
 
 ## Datasets

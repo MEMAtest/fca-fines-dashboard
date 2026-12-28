@@ -6,6 +6,8 @@ import { buildBoardPack } from "../utils/boardIntelligence.js";
 import { useBoardPackEvidence } from "../hooks/useBoardPackEvidence.js";
 import { BoardIntelligence } from "./BoardIntelligence.js";
 
+const access = vi.hoisted(() => ({ require: vi.fn(async () => null) }));
+vi.mock("../account/exportAccess.js", () => ({ requireExportAccess: access.require }));
 vi.mock("../hooks/useSEO.js", () => ({ useSEO: vi.fn() }));
 const evidenceState = vi.hoisted(() => ({ pack: null as any, totalConsidered: 1, methodologyVersion: "board-pack-evidence-v1", analysisDate: "2026-10-17T00:00:00.000Z", loading: false, error: null as string | null, controlEvidenceAvailable: true, selectedCaseResolutions: [] as Array<{ requestedId: string; canonicalCaseId: string }> }));
 vi.mock("../hooks/useBoardPackEvidence.js", () => ({ useBoardPackEvidence: vi.fn(() => evidenceState) }));
@@ -45,13 +47,13 @@ describe("BoardIntelligence quick pack", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders a no-account builder without the old NorthStar profile toolbar", () => {
+  it("renders the builder without the old NorthStar profile toolbar", () => {
     renderPage();
     expect(screen.getByRole("heading", { name: /Create a committee-ready enforcement brief/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Build your pack/i })).toBeInTheDocument();
     expect(screen.queryByText(/Active profile/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/NorthStar Compliance Profile/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/No account is required/i)).toBeInTheDocument();
+    expect(screen.getByText(/free with a quick email sign-up/i)).toBeInTheDocument();
   });
 
   it("updates the live preview as the organisation changes", () => {
@@ -65,7 +67,15 @@ describe("BoardIntelligence quick pack", () => {
     fireEvent.change(screen.getByLabelText(/Organisation name/i), { target: { value: "Acme Payments Ltd" } });
     expect(screen.getByRole("button", { name: /^Download PDF$/i })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByText(/No account is required/i)).toBeInTheDocument();
+    expect(screen.getByText(/free with a quick email sign-up/i)).toBeInTheDocument();
+  });
+
+  it("asks for the export sign-up before building the PDF, and stops if refused", async () => {
+    renderPage();
+    fireEvent.change(screen.getByLabelText(/Organisation name/i), { target: { value: "Acme Payments Ltd" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Download PDF$/i }));
+    await waitFor(() => expect(access.require).toHaveBeenCalledWith(expect.objectContaining({ what: "board pack", format: "pdf" })));
+    expect(screen.queryByText("Creating PDF...")).not.toBeInTheDocument();
   });
 
   it("supports explicit region selection", () => {

@@ -37,7 +37,7 @@ const DELIVERED = [
   {
     icon: Database,
     title: "Printable pages and downloads",
-    body: "Print or save regulator and country pages as PDF, and download records as a spreadsheet.",
+    body: "Print or save regulator and country pages as PDF, and download records as a spreadsheet with a free email sign-up.",
     to: "/regulators",
     cta: "Choose a regulator",
   },

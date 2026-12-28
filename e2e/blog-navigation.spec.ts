@@ -54,7 +54,7 @@ test.describe('Blog Navigation', () => {
         page.waitForURL(/\/blog\/[^/]+$/),
         page.getByRole('link', { name: 'Read the research' }).click(),
       ]);
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
+      await expect(page.locator('h1.ap-title')).toBeVisible();
     });
 
     test('should navigate to yearly article when yearly card is clicked', async ({ page }) => {
@@ -66,8 +66,8 @@ test.describe('Blog Navigation', () => {
         page.locator('.yearly-card').first().click(),
       ]);
 
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
-      await expect(page.locator('.blog-card-category')).toContainText('Annual Analysis');
+      await expect(page.locator('h1.ap-title')).toBeVisible();
+      await expect(page.locator('.ap-pill')).toHaveText('Annual fines review');
     });
   });
 
@@ -76,10 +76,9 @@ test.describe('Blog Navigation', () => {
       await page.goto('/blog/fca-fines-2025-complete-list');
 
       // Should load article directly (full page, not modal)
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
+      await expect(page.locator('h1.ap-title')).toBeVisible();
 
-      // Back button should work
-      await page.locator('a.blog-post-back').click();
+      await page.locator('header').getByRole('link', { name: 'Research' }).last().click();
       await expect(page).toHaveURL('/blog');
     });
 
@@ -87,30 +86,15 @@ test.describe('Blog Navigation', () => {
       await page.goto('/blog/fca-fines-2024-annual-review');
 
       // Should load article directly
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
-      await expect(page.locator('.blog-card-category')).toContainText('Annual Analysis');
+      await expect(page.locator('h1.ap-title')).toBeVisible();
+      await expect(page.locator('.ap-pill')).toHaveText('Annual fines review');
     });
 
-    test('should navigate from article to data hub via CTA button', async ({ page }) => {
-      await page.goto('/blog/20-biggest-fca-fines-of-all-time');
-
-      // Wait for article to render
-      await expect(page.locator('h1.blog-post-title')).toBeVisible();
-
-      // Click "Explore RegActions Data Hub" button
-      await page.locator('.blog-cta-button').click();
-
-      // Should navigate to the canonical public data hub
-      await expect(page).toHaveURL('/regulators');
-    });
-
-    test('should redirect singular payments article slug to canonical plural slug', async ({ page }) => {
+    test('should redirect the old payments address to the AML guide', async ({ page }) => {
       await page.goto('/blog/payments-firm-fca-aml-enforcement');
 
-      await expect(page).toHaveURL('/blog/payments-firms-fca-aml-enforcement');
-      await expect(page.locator('h1.blog-post-title')).toContainText(
-        "FCA Payments Enforcement: Why It's Permissions, Not Fines",
-      );
+      await expect(page).toHaveURL('/blog/fca-aml-fines-anti-money-laundering');
+      await expect(page.locator('h1.ap-title')).toBeVisible();
     });
   });
 
@@ -137,7 +121,7 @@ test.describe('Blog Navigation', () => {
   });
 
   test.describe('Topic pathways', () => {
-    test('should expose topic pathways for retention and SEO journeys', async ({ page }) => {
+    test('should expose topic links', async ({ page }) => {
       await page.goto('/blog');
 
       await page.getByRole('tab', { name: 'Browse by theme' }).click();
@@ -145,18 +129,18 @@ test.describe('Blog Navigation', () => {
       const pathways = page.locator('.rj-pathways');
       await expect(pathways).toBeVisible();
       await expect(pathways.locator('h2')).toContainText(
-        'Explore enforcement themes by use case',
+        'Browse by topic',
       );
       await expect(pathways.locator('.insights-pathway-card')).toHaveCount(5);
 
       await expect(
-        pathways.getByRole('link', { name: /FCA fines 2026 cluster/i }),
+        pathways.getByRole('link', { name: /All FCA fines in 2026/i }),
       ).toHaveAttribute('href', '/topics/fca-fines-2026');
       await expect(
-        pathways.getByRole('link', { name: /AML enforcement cluster/i }),
+        pathways.getByRole('link', { name: /^AML enforcement/i }),
       ).toHaveAttribute('href', '/topics/aml-enforcement');
       await expect(
-        pathways.getByRole('link', { name: /Market abuse cluster/i }),
+        pathways.getByRole('link', { name: /Market abuse cases/i }),
       ).toHaveAttribute('href', '/topics/market-abuse-enforcement');
       await expect(
         pathways.getByRole('link', { name: /Create board pack/i }),

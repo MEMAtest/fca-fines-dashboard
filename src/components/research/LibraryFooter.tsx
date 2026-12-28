@@ -40,7 +40,7 @@ export function TopicPathways() {
   return (
     <section className="rj-section insights-pathways rj-pathways" aria-labelledby="topic-pathways-heading">
       <div className="rj-section__head">
-        <h2 id="topic-pathways-heading">Explore enforcement themes by use case</h2>
+        <h2 id="topic-pathways-heading">Browse by topic</h2>
         <p>Start with the research, then move into the data, regulator pages or a board pack. <Link to="/topics">View all topics</Link></p>
       </div>
       <div className="rj-pathways__grid">
@@ -71,7 +71,7 @@ export function NextSteps() {
         <h2 id="rj-data-title">Check the record yourself</h2>
         <p>
           Every chart here comes from our enforcement record of {REGULATOR_COUNT} regulators. Search the cases,
-          filter by year, firm or subject, and export what you need.
+          filter by year, firm or subject, and export what you need with a free sign-up.
         </p>
         <p className="rj-next__actions">
           <Link className="rj-button rj-button--solid" to="/regulators">Explore all regulators</Link>

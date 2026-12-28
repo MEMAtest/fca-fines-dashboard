@@ -23,7 +23,7 @@ describe("SiteHeader research navigation", () => {
     const mainNavigation = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(mainNavigation).getByRole("link", { name: "Fines" })).toHaveAttribute("href", "/fines");
     expect(within(mainNavigation).getByRole("link", { name: "Enforcement Explorer" })).toHaveAttribute("href", "/search");
-    expect(within(mainNavigation).getByRole("link", { name: "Enforcement Briefing" })).toHaveAttribute("href", "/intelligence");
+    expect(within(mainNavigation).queryByRole("link", { name: "Enforcement Briefing" })).toBeNull();
   });
 
   it("leaves individual FCA case breadcrumbs to the evidence page", () => {

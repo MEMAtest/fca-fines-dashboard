@@ -9,7 +9,8 @@ import {
   type CountryDecisionDraft, type CountryDecisionPack as FrozenPack, type CountryDecisionPackSection,
 } from "../data/countryDecisionPack.js";
 import { useSEO } from "../hooks/useSEO.js";
-import { trackDownload } from "../utils/siteActions.js";
+import { saveFile } from "../utils/fileDownload.js";
+import { requireExportAccess } from "../account/exportAccess.js";
 import "../styles/country-decision-pack.css";
 
 function SectionRows({ section }: { section: CountryDecisionPackSection }) {
@@ -19,17 +20,6 @@ function SectionRows({ section }: { section: CountryDecisionPackSection }) {
       <dd>{text}</dd>
     </div>)}
   </dl>;
-}
-
-function download(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = name;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export function CountryDecisionPack() {
@@ -76,16 +66,23 @@ function DecisionWorkspace({ iso2 }: { iso2: string }) {
     }
   }
 
+  async function downloadJson() {
+    if (!pack) return;
+    const grant = await requireExportAccess({ what: "country decision pack", format: "json", rows: 1 });
+    if (grant) saveFile(grant, new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" }), `${fileName}.json`);
+  }
+
   async function downloadPdf() {
     if (!pack) return;
+    const grant = await requireExportAccess({ what: "country decision pack", format: "pdf", rows: 1 });
+    if (!grant) return;
     setPdfState("working");
     try {
       const [{ pdf }, { CountryDecisionPackPdf }] = await Promise.all([
         import("@react-pdf/renderer"), import("../components/CountryDecisionPackPdf.js"),
       ]);
       const blob = await pdf(<CountryDecisionPackPdf pack={pack} />).toBlob();
-      download(blob, `${fileName}.pdf`);
-      trackDownload("country decision pack", "pdf");
+      saveFile(grant, blob, `${fileName}.pdf`);
       setPdfState("idle");
     } catch {
       setPdfState("failed");
@@ -127,7 +124,7 @@ function DecisionWorkspace({ iso2 }: { iso2: string }) {
           <button type="button" className="decision-pack__primary" onClick={downloadPdf} disabled={pdfState === "working"}>
             <Download size={16} aria-hidden="true" /> {pdfState === "working" ? "Preparing PDF…" : "Download PDF"}
           </button>
-          <button type="button" onClick={() => download(new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" }), `${fileName}.json`)}>
+          <button type="button" onClick={() => void downloadJson()}>
             <FileText size={16} aria-hidden="true" /> Download JSON
           </button>
           <button type="button" disabled={pdfState === "working"} onClick={() => { setPack(null); setPdfState("idle"); }}>Return to draft</button>

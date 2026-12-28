@@ -2,9 +2,13 @@ import type { FineRecord } from "../types.js";
 import { getBestRecordSourceUrl } from "./sourceLinks.js";
 import { trackEvent } from "./analytics.js";
 import { trackDownload } from "./siteActions.js";
-import { csvFooterRow, downloadCsvFile } from "./csvFile.js";
+import { csvFooterRow } from "./csvFile.js";
+import { saveCsvFile, saveFile } from "./fileDownload.js";
+import { spendExportGrant, type ExportGrant } from "../account/exportGrant.js";
 
 export interface ExportOptions {
+  /** From requireExportAccess: nothing is exported without it. */
+  grant: ExportGrant;
   filename: string;
   format: "csv" | "xlsx" | "json" | "pdf" | "png";
   records: FineRecord[];
@@ -52,6 +56,7 @@ function formatRecords(
 }
 
 export async function exportData({
+  grant,
   filename,
   format,
   records,
@@ -75,15 +80,11 @@ export async function exportData({
         asOf,
         typeof window === "undefined" ? "https://regactions.com" : `https://regactions.com${window.location.pathname}`,
       );
-      downloadCsvFile(`${body}\r\n${footer}`, `${filename}.csv`);
+      saveCsvFile(grant, `${body}\r\n${footer}`, `${filename}.csv`);
       break;
     }
     case "json": {
-      downloadBlob(
-        JSON.stringify(formatted, null, 2),
-        `${filename}.json`,
-        "application/json",
-      );
+      saveFile(grant, new Blob([JSON.stringify(formatted, null, 2)], { type: "application/json" }), `${filename}.json`);
       break;
     }
     case "xlsx": {
@@ -125,12 +126,16 @@ export async function exportData({
       const summarySheet = XLSX.utils.json_to_sheet(summary);
       XLSX.utils.book_append_sheet(workbook, summarySheet, "Summary");
 
-      XLSX.writeFile(workbook, `${filename}.xlsx`);
+      const bytes = XLSX.write(workbook, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
+      saveFile(grant, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `${filename}.xlsx`);
       break;
     }
     case "pdf": {
+      // Made through the print window rather than as a download, so it is checked and counted here.
+      spendExportGrant(grant);
       const { exportPdfDocument } = await import("./exportPdf.js");
       await exportPdfDocument(filename, formatted, records);
+      trackDownload("fines records", format);
       break;
     }
     case "png": {
@@ -141,10 +146,7 @@ export async function exportData({
         target: HTMLElement,
       ) => Promise<HTMLCanvasElement>;
       const canvas = await html2canvas(element);
-      const link = document.createElement("a");
-      link.href = canvas.toDataURL("image/png");
-      link.download = `${filename}.png`;
-      link.click();
+      saveFile(grant, canvas.toDataURL("image/png"), `${filename}.png`);
       break;
     }
     default:
@@ -160,17 +162,4 @@ export async function exportData({
         ? "enforcement_workspace"
         : "other_workspace";
   trackEvent("evidence_export_completed", { format, surface });
-  trackDownload("fines records", format);
-}
-
-function downloadBlob(content: string, filename: string, type: string) {
-  const blob = new Blob([content], { type });
-  const url = window.URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.setAttribute("download", filename);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.URL.revokeObjectURL(url);
 }

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { exportData } from "../utils/export.js";
+import { requireExportAccess } from "../account/exportAccess.js";
+import { ExportAccountLine } from "../account/ExportAccountLine.js";
 import type { FineRecord } from "../types.js";
 
 interface ExportMenuProps {
@@ -35,7 +37,10 @@ export function ExportMenu({
   ) {
     try {
       setLoadingFormat(format);
+      const grant = await requireExportAccess({ what: "fines records", format, rows: records.length });
+      if (!grant) return;
       await exportData({
+        grant,
         filename,
         format,
         records,
@@ -71,6 +76,7 @@ export function ExportMenu({
               {loadingFormat === item.format ? "Working…" : item.label}
             </button>
           ))}
+          <ExportAccountLine check />
         </div>
       )}
     </div>

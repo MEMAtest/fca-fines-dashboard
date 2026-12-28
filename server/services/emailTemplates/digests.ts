@@ -145,7 +145,7 @@ export function personaDigestEmailDocument(input: PersonaDigestInput): BuiltEmai
     }
     if (!briefing.fallbackUsed && briefing.executiveSummary) themeBlocks.push(paragraph(briefing.executiveSummary));
     themeBlocks.push(...storyList(briefing.keyThemes.slice(0, 3).map((t) => ({ title: t.title, summary: t.narrative }))));
-    themeBlocks.push(...buttons([{ label: 'Generate a fresh briefing', href: links.intelligence(), variant: 'secondary' }], { top: 0 }));
+    themeBlocks.push(...buttons([{ label: 'Read our latest research', href: links.research(), variant: 'secondary' }], { top: 0 }));
   }
 
   const blocks: Block[] = [

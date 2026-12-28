@@ -12,6 +12,7 @@ import { blogCataloguePart04 } from "./blogCatalogue/part04.js";
 import { blogCataloguePart05 } from "./blogCatalogue/part05.js";
 import { blogCataloguePart06 } from "./blogCatalogue/part06.js";
 import { blogCataloguePart07 } from "./blogCatalogue/part07.js";
+import { blogCataloguePart08 } from "./blogCatalogue/part08.js";
 import { yearlyArticleData } from "./yearlyArticleData.js";
 import type {
   ArticleStatus,
@@ -138,6 +139,7 @@ const baseBlogArticles: BlogArticleMeta[] = [
   ...blogCataloguePart05,
   ...blogCataloguePart06,
   ...blogCataloguePart07,
+  ...blogCataloguePart08,
   {
     id: "ai-board-guide-aml-controls",
     slug: "board-guide-aml-controls",
@@ -154,7 +156,7 @@ FINRA censured and fined MCAP LLC USD 15,000 for failing to conduct any independ
 
 Banca d'Italia sanctioned Banco di Credito Paolo Azzoaglio Spa for AML violations; the monetary amount is not verified. The CBUAE revoked the licence of Omda Exchange, struck it off the register, and imposed a financial sanction following AML and regulatory failures; the monetary amount is not verified.
 
-These actions demonstrate that regulators impose significant penalties for non-compliance. Consequences range from fines to the loss of operating licences. Diligent oversight of AML programmes is a critical board responsibility. The cases are illustrative, not exhaustive, of the broader regulatory landscape. They represent a snapshot of enforcement activity within the specified period. Boards can use these examples to benchmark their own control environments.
+The outcomes range from fines to the loss of operating licences. Diligent oversight of AML programmes is a critical board responsibility. The cases are illustrative, not exhaustive, of the broader regulatory landscape. They represent a snapshot of enforcement activity within the specified period. Boards can use these examples to benchmark their own control environments.
 
 ## Analysis
 The selected enforcement actions reveal recurring deficiencies in three core areas of anti-money laundering control frameworks. These patterns persist across multiple firms and regulators, indicating systemic weaknesses rather than isolated lapses. The failure to conduct adequate independent testing is a primary concern. MCAP LLC, for instance, failed to conduct any independent testing of its AML programme in 2021 and 2022. Its testing in 2023 and 2024 was deemed unreasonable by FINRA, which imposed a censure and a verified fine of USD 15,000. This case underscores that the mere existence of a testing function is insufficient; the testing must be both performed and reasonable in scope and execution. A second pattern involves the absence of risk-based procedures tailored to specific products or customer types. The Ultima Global Markets (USA), Inc. was fined USD 100,000 by FINRA for a programme that failed to detect suspicious activity in low-priced securities transactions within correspondent accounts. Similarly, UBS Financial Services Inc. lacked procedures for monitoring foreign currency wires, while Outset Global Trading Limited's programme was not reasonably designed for its role in executing transactions in thinly traded low-priced securities. These cases demonstrate that generic AML programmes are inadequate for firms with specialised business lines. The third critical gap is in the fundamental design and implementation of suspicious activity monitoring programmes. FINRA found that RBC Capital Markets, LLC failed to develop and implement a programme reasonably designed to detect and report suspicious transactions from February 2016 through September 2023. Beta Capital Securities LLC d/b/a Creand Securities had a similar failure from October 2019 to July 2023. These prolonged periods of non-compliance highlight a foundational weakness: the failure to establish a monitoring system capable of meeting its core objective. The convergence of these three failure modes across different firms suggests that effective AML governance requires boards to scrutinise not just policy documents but the operational reality of testing, risk-based tailoring, and transaction monitoring efficacy.
@@ -196,10 +198,6 @@ export const blogArticles: BlogArticleMeta[] = baseBlogArticles.map(
 );
 
 
-function formatYearlyArticleDate(year: number): string {
-  return `31 December ${year}`;
-}
-
 function estimateReadTime(article: YearlyArticleSource): string {
   const words = [
     article.executiveSummary,
@@ -219,8 +217,9 @@ export const yearlyArticles: YearlyArticleMeta[] = yearlyArticleData.map(
     content: "",
     category: "Annual Analysis",
     readTime: estimateReadTime(article),
-    date: formatYearlyArticleDate(article.year),
-    dateISO: `${article.year}-12-31`,
+    // The day the reviews went live, not the end of the year they cover.
+    date: "18 January 2026",
+    dateISO: "2026-01-18",
   }),
 );
 

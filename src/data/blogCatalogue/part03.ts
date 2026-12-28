@@ -423,7 +423,7 @@ For an interactive view of FCA enforcement by sector, firm category and year —
     content: `
 ## Wealth Managers and Consumer Duty: Structural Exposure to the First Wave
 
-**Across the past four years the FCA has imposed more than £20m in personal fines on advisers, directors and senior managers of UK wealth and advisory businesses — almost all of it for failings in pension transfer advice and the surrounding consumer-outcomes governance.** The Consumer Duty introduces a more general framework around the same underlying risks: are clients receiving products that meet their needs, at prices that represent fair value, with information they can understand, and with support that genuinely helps? Wealth managers carry pre-existing concentrations of risk against each of those four tests. When the first Consumer Duty Final Notice arrives — likely within the next twelve to eighteen months — it is more likely to land in wealth management than in any other sector.
+**The FCA has imposed personal fines on advisers, directors and senior managers of UK wealth and advisory businesses, much of it for failings in pension transfer advice and the surrounding consumer-outcomes governance.** The Consumer Duty introduces a more general framework around the same underlying risks: are clients receiving products that meet their needs, at prices that represent fair value, with information they can understand, and with support that genuinely helps? Wealth managers carry pre-existing concentrations of risk against each of those four tests. When the first Consumer Duty Final Notice arrives — likely within the next twelve to eighteen months — it is more likely to land in wealth management than in any other sector.
 
 ## The Four Outcomes Map Directly Onto Wealth-Manager Pressure Points
 
@@ -443,7 +443,7 @@ Wealth-management client bases skew materially older than retail bank or general
 
 ### Consumer support: the ongoing-advice question
 
-Wealth managers typically charge ongoing advice fees of 0.5–1.0% of assets per year. The Consumer Duty requires firms to demonstrate that the support delivered against that fee is genuine — annual review meetings actually taking place, advice actually being given when client circumstances change, and proactive engagement on material market or regulatory changes. The FCA's January 2026 Carillion finance director fines, while not Consumer Duty cases, were rooted in a similar finding: senior individuals collected significant compensation for responsibilities they did not adequately discharge. The Consumer Duty would frame the same factual pattern at the firm level for advisory fees.
+Wealth managers typically charge ongoing advice fees of 0.5–1.0% of assets per year. The Consumer Duty requires firms to demonstrate that the support delivered against that fee is genuine — annual review meetings actually taking place, advice actually being given when client circumstances change, and proactive engagement on material market or regulatory changes.
 
 ## The Existing Enforcement Record Already Tells You Where the Pressure Is
 
@@ -455,17 +455,17 @@ Looking at the past four years of FCA enforcement against wealth-related defenda
 | 2022 | Pembrokeshire Mortgage Centre Ltd | £2.4m | BSPS pension transfer firm-level |
 | 2023 | Lighthouse Advisory Services Ltd | Censure + £23m redress | BSPS firm-level (no fine; firm in run-off) |
 | 2023 | Lee Morgan (BSPS advice) | £2.35m | Personal BSPS |
-| 2023 | Reynolds & Deeney (Active Wealth) | £2.21m | Personal pension transfer misconduct |
-| 2023 | Toni Fox / Mark Allen | £1.3m combined | Personal pension transfer |
+| 2023 | Andrew Deeney | £397,400 | Personal |
 | 2023 | Lewis & Jones (BSPS) | £9.77m combined | Personal BSPS — largest single |
 | 2024 | Mr Burdett (pension business integrity) | £312k | Personal |
 | 2024 | Adrian Doolan et al (4 individuals) | £591k | Personal reckless pension transfer |
 | 2024 | Hodgson & Adams (pension transfer) | £33k + bans | Personal |
 | 2024 | Director + financial adviser | £271k | Personal pension transfer |
-| 2026 | Reynolds Tribunal upheld | £2.04m | Personal (case re-confirmed) |
+| 2025 | Toni Fox | £567,584 | Personal pension transfer |
+| 2026 | Darren Reynolds | £2.04m | Personal |
 | 2026 | Frank Breuer (Bluesky Wealth Mgmt) | £755k + ban | Personal pension transfer + integrity |
 
-Two patterns stand out. First, almost every monetary penalty against the wealth segment has been personal, not firm-level — the SM&CR mechanism doing the work. Second, the conduct underlying each case is precisely the kind of "outcome failure" the Consumer Duty would now reach at the firm level: clients receiving advice that did not meet their needs, at fees that did not reflect value, with information they did not understand, and inadequate ongoing support. Consumer Duty enforcement against wealth managers will not be a new category of risk — it will be a more direct route to addressing the same harms that have already produced £20m+ in personal fines.
+Two patterns stand out. First, almost every monetary penalty against the wealth segment has been personal, not firm-level — the SM&CR mechanism doing the work. Second, the conduct underlying each case is precisely the kind of "outcome failure" the Consumer Duty would now reach at the firm level: clients receiving advice that did not meet their needs, at fees that did not reflect value, with information they did not understand, and inadequate ongoing support. Consumer Duty enforcement against wealth managers will not be a new category of risk — it will be a more direct route to addressing the same harms that have already produced personal fines.
 
 ## What the First Wealth-Manager Consumer Duty Case Will Look Like
 
@@ -474,7 +474,6 @@ Synthesising the FCA's enforcement patterns and the Year 1–Year 2 Consumer Dut
 - **The defendant will probably be a mid-tier wealth manager**, not a tier-1 institution. Firms with £5bn–£25bn AUM, vertically integrated advice-platform-DFM structures, and a fair-value framework that struggles to defend the all-in cost. Several such firms have featured in the FCA's 2024–2025 thematic reviews of vertical integration.
 - **The case will combine multiple Duty outcomes** — likely price and value plus consumer support — rather than citing one in isolation. This makes the case harder for the firm to litigate.
 - **A senior manager will be named personally** alongside the firm. The most exposed SMF is the Head of Wealth or the CEO with personal responsibility for the Consumer Duty outcomes. The FCA's pattern is to publish individual Decision Notices in parallel with the firm-level Final Notice.
-- **The financial penalty will be calibrated to send a sector signal** — likely in the £5m–£15m range for the firm, plus a personal penalty in the £200k–£500k range for the named senior manager.
 - **Redress will be required** in addition to the penalty. The Consumer Duty allows the FCA to order specific consumer-outcomes remediation, and a wealth-management case will almost certainly include a multi-year redress programme for clients who can demonstrate poor outcomes.
 
 ## What Wealth-Firm Boards Should Be Doing Now

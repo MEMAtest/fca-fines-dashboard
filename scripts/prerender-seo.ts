@@ -11,7 +11,7 @@
  * served directly to crawlers with correct meta tags.
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -47,11 +47,13 @@ import {
 } from "../src/data/blogArticles.js";
 import {
   faqItems,
-  getFaqsForArticle,
-  getFaqsForYearlyArticle,
   getHomepageFaqs,
   generateFaqSchema,
 } from "../src/data/faqData.js";
+
+import { articleSchema } from "../src/data/articleProduct/model.js";
+import { databaseHowToSchema } from "../src/data/articleProduct/howTo.js";
+import { renderResearchArticle } from "./lib/researchArticleHtml.js";
 
 const blogArticles = getPublicBlogArticles();
 const yearlyArticles = getPublicYearlyArticles();
@@ -177,6 +179,13 @@ const gbp = new Intl.NumberFormat("en-GB", {
   maximumFractionDigits: 0,
 });
 
+/** The built stylesheet of a page that loads on demand, for example "BlogPost". Null before a build. */
+function builtStylesheet(name: string): string | null {
+  const folder = join(DIST, "assets");
+  const file = existsSync(folder) ? readdirSync(folder).find((entry) => entry.startsWith(`${name}-`) && entry.endsWith(".css")) : undefined;
+  return file ? `/assets/${file}` : null;
+}
+
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -263,6 +272,7 @@ interface PageMeta {
   breadcrumbLabel?: string; // Short name for last breadcrumb item (defaults to humanized slug)
   bodyContent?: string; // Pre-rendered HTML body for SSG (injected into #root)
   ogImage?: string; // Custom OG image URL
+  stylesheet?: string; // Name of the page's own built stylesheet, so the static page looks right before the script runs
   noindex?: boolean; // Emit robots noindex for pages that should not compete in search
   includeInSitemap?: boolean; // Defaults true; false keeps a page out of crawl-priority sitemaps
   rssAlternates?: Array<{ title: string; href: string }>; // Extra RSS feed alternates
@@ -398,55 +408,6 @@ export function buildFcaFineCasePageMeta(
     includeInSitemap: indexability.indexable,
     extraJsonLd,
   };
-}
-
-// ---------------------------------------------------------------------------
-// Markdown → HTML renderer (pure regex, mirrors src/utils/articleMarkdown.tsx renderMarkdownContent)
-// ---------------------------------------------------------------------------
-
-function renderMarkdownToHtml(content: string): string {
-  const html = content
-    .replace(/(\|.+\|\n)+/g, (tableBlock) => {
-      const rows = tableBlock.trim().split("\n");
-      let html = "<table><thead>";
-      let inBody = false;
-      rows.forEach((row) => {
-        if (/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(row)) {
-          html += "</thead><tbody>";
-          inBody = true;
-          return;
-        }
-        const cells = row
-          .split("|")
-          .filter(Boolean)
-          .map((cell) => cell.trim());
-        const cellTag = !inBody ? "th" : "td";
-        html += `<tr>${cells.map((cell) => `<${cellTag}>${cell}</${cellTag}>`).join("")}</tr>`;
-      });
-      html += inBody ? "</tbody></table>" : "</thead></table>";
-      return html;
-    })
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
-    .replace(/^#### (.+)$/gm, "<h4>$1</h4>")
-    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
-    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/^\- (.+)$/gm, "<li>$1</li>")
-    .replace(/(<li>.*<\/li>\n?)+/g, "<ul>$&</ul>");
-
-  return html
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map((block) => {
-      if (/^<(h2|h3|h4|table|ul|ol|div|section)\b/i.test(block)) return block;
-      return `<p>${block.replace(/\n/g, "<br />")}</p>`;
-    })
-    .join("");
-}
-
-function wrapArticleShell(title: string, renderedContent: string): string {
-  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">${escapeHtml(title)}</h1><div class="seo-doc__body">${renderedContent}</div></article></div></div>`;
 }
 
 function renderStaticPageBody(
@@ -1199,98 +1160,6 @@ function regulatorCountryLinkHtml(code: string): string {
 }
 
 /**
- * Related-links block for a prerendered blog article. We do NOT retro-edit the
- * article body; we only append a small block where a cheap article↔regulator
- * mapping exists (the per-regulator guides, slug `<code>-fines-enforcement-guide`,
- * generated in regulatorBlogs.ts). Links to the regulator hub + its country page.
- * Returns "" when no mapping is available, so most articles are unchanged.
- */
-function regulatorCodeForBlogSlug(slug: string): string | null {
-  const match = /^([a-z0-9]+)-fines-enforcement-guide$/.exec(slug);
-  if (!match) return null;
-  const upper = match[1].toUpperCase();
-  // Match case-insensitively against real coverage codes (e.g. "BaFin").
-  const code = Object.keys(REGULATOR_COVERAGE).find(
-    (c) => c.toUpperCase() === upper,
-  );
-  return code ?? null;
-}
-
-/**
- * Anchor text for a blog guide -> regulator hub link.
- *
- * The hubs rank but do not convert: /regulators/fca sits page-2 for "fca
- * enforcement actions" (pos 16.8), "fca enforcement notices" (15.4) and "fca
- * final notices" (12.3), and /regulators/mas is pos 9.5 overall (Search
- * Console, 28d to 2026-08-15). Anchor text is one of the few on-site relevance
- * signals left, and the previous anchor ("<Full Name> (CODE) enforcement data")
- * carried none of those phrases.
- *
- * Rotated deterministically by slug so the corpus covers several query shapes
- * instead of repeating one identical anchor across every guide — which would
- * both waste the coverage and read as templated link-building.
- */
-function regulatorHubAnchor(code: string, slug: string): string {
-  const variants = [
-    `${code} fines and enforcement actions`,
-    `${code} enforcement notices and penalties`,
-    `${code} fines database`,
-  ];
-  let hash = 0;
-  for (let i = 0; i < slug.length; i += 1) {
-    hash = (hash * 31 + slug.charCodeAt(i)) % 1_000_003;
-  }
-  return variants[hash % variants.length];
-}
-
-function renderBlogRelatedLinks(slug: string): string {
-  const code = regulatorCodeForBlogSlug(slug);
-  const isFcaArticle = code === "FCA" || /^fca-|[-_]fca[-_]/i.test(slug);
-  if (!code && !isFcaArticle) return "";
-  const items = new Map<string, string>();
-  if (code) {
-    const coverage = REGULATOR_COVERAGE[code];
-    if (coverage) {
-      items.set(
-        `/regulators/${code.toLowerCase()}`,
-        regulatorHubAnchor(code, slug),
-      );
-      const country = coverage.countryCode
-        ? getCountryByIso2(coverage.countryCode)
-        : undefined;
-      if (country) items.set(`/countries/${countrySlug(country)}`, `${country.name} country risk report`);
-    }
-  }
-  if (isFcaArticle) {
-    items.set("/regulators/fca", "FCA fines database and enforcement actions");
-    items.set("/topics/fca-fines-2026", "FCA fines in 2026 monthly report");
-    items.set(`/topics/${LARGEST_FCA_FINES_SLUG}`, "Largest FCA fines ranked");
-  }
-  const list = Array.from(items, ([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join("");
-  return `<section class="seo-doc__related"><h2>Related on RegActions</h2><ul>${list}</ul></section>`;
-}
-
-function renderEditorialSources(article: (typeof blogArticles)[number]): string {
-  const revisionSources = article.revisionManifest?.sources;
-  const sources = article.revisionManifest
-    ? (revisionSources || []).map((source) => ({
-        url: source.url,
-        title: source.title || `${source.regulator} official notice`,
-        publisher: source.regulator,
-      }))
-    : article.editorialManifest?.sources.filter((source) => source.official) ?? [];
-  if (sources.length === 0) return "";
-  const items = sources.map((source) =>
-    `<li><a href="${escapeHtml(source.url)}" rel="noopener">${escapeHtml(source.title)}</a> — ${escapeHtml(source.publisher)} official material</li>`,
-  ).join("");
-  const note = article.revisionManifest
-    ? "Open the official regulator material cited by this revision. RegActions analysis does not replace the official notice."
-    : "Open the regulator material used by the editorial and regulatory review gates. RegActions analysis does not replace the official notice.";
-  const heading = article.revisionManifest ? "Official sources cited" : "Official sources reviewed";
-  return `<section class="seo-doc__sources"><h2>${heading}</h2><p>${note}</p><ul>${items}</ul></section>`;
-}
-
-/**
  * Visible FAQ block for a country page. The answer text here is byte-identical to
  * the FAQPage JSON-LD (both come from `buildCountryFaqs`), satisfying Google's
  * requirement that the marked-up answer match the on-page answer.
@@ -1980,78 +1849,19 @@ function renderEnforcementMethodologyBody(): string {
 }
 
 function renderBlogListingBody(): string {
-  const sortedArticles = [...blogArticles].sort((a, b) =>
-    b.dateISO.localeCompare(a.dateISO),
-  );
-  const lead = sortedArticles[0];
-  const articlesHtml = sortedArticles
-    .slice(0, 16)
-    .map(
-      (article) =>
-        `<article><h2><a href="/blog/${article.slug}">${escapeHtml(article.title)}</a></h2><p>${escapeHtml(article.excerpt)}</p><p><time datetime="${article.dateISO}">${escapeHtml(article.date)}</time> · ${escapeHtml(article.category)} · ${escapeHtml(article.readTime)}</p></article>`,
-    )
-    .join("");
-  const categoryLinks = [
-    ["FCA fines 2026", "/topics/fca-fines-2026"],
+  const sorted = [...blogArticles].sort((a, b) => b.dateISO.localeCompare(a.dateISO));
+  const entry = (article: (typeof sorted)[number], heading: string) =>
+    `<article><${heading}><a href="/blog/${article.slug}">${escapeHtml(article.title)}</a></${heading}><p>${escapeHtml(article.excerpt)}</p><p><time datetime="${article.dateISO}">${escapeHtml(article.date)}</time> · ${escapeHtml(article.readTime)}</p></article>`;
+  const topics = [
+    ["FCA fines in 2026", "/topics/fca-fines-2026"],
     ["AML enforcement", "/topics/aml-enforcement"],
     ["Consumer Duty", "/topics/consumer-duty-enforcement"],
     ["Market abuse", "/topics/market-abuse-enforcement"],
-    ["Board reporting", "/board-pack"],
-    ["MEMA compliance support", "https://memaconsultants.com"],
-  ]
-    .map(([label, href]) => `<li><a href="${href}">${label}</a></li>`)
-    .join("");
-
-  return `<div class="seo-doc seo-doc--insights"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Research</h1><div class="seo-doc__body"><p>Understanding regulatory action, financial crime and control failures. Analysis of FCA fines, AML fines and enforcement actions from global financial regulators.</p><h2>Latest research</h2><p><a href="/blog/${lead.slug}">${escapeHtml(lead.title)}</a> — ${escapeHtml(lead.excerpt)}</p><h2>Browse recent research</h2>${articlesHtml}<h2>Explore Enforcement Themes</h2><p>Use these crawlable topic pathways to move from insight into regulator hubs, board workflows, and advisory support.</p><ul>${categoryLinks}</ul><h2>Use The Intelligence</h2><p>Move from analysis to evidence: <a href="/regulators">open regulator hubs</a>, <a href="/search">search enforcement records</a>, or <a href="/board-pack">build a board pack</a>.</p></div></article></div></div>`;
+    ["Board packs", "/board-pack"],
+  ].map(([label, href]) => `<li><a href="${href}">${label}</a></li>`).join("");
+  const yearly = yearlyArticles.map((article) => `<li><a href="/blog/${article.slug}">${escapeHtml(article.title)}</a></li>`).join("");
+  return `<div class="seo-doc seo-doc--insights"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Research</h1><div class="seo-doc__body"><p>What regulators did, why it matters and what firms should check, with links to the official notices.</p><h2>Latest research</h2>${sorted.map((article) => entry(article, "h3")).join("")}<h2>FCA fines year by year</h2><ul>${yearly}</ul><h2>Browse by topic</h2><ul>${topics}</ul><h2>Check the record yourself</h2><p><a href="/fines">Search the fines database</a>, <a href="/regulators">open a regulator profile</a> or <a href="/countries">compare country risk</a>. For advice, <a href="https://memaconsultants.com">speak to MEMA Consultants</a>.</p><p><a href="/search">Search all enforcement records</a></p></div></article></div></div>`;
 }
-
-// HowTo schema for database guide
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  name: "How to Search the Global Regulatory Fines Database",
-  description:
-    `Step-by-step guide to searching and filtering enforcement actions from ${PUBLIC_REGULATOR_COUNT} configured live global financial regulators using RegActions.`,
-  step: [
-    {
-      "@type": "HowToStep",
-      position: 1,
-      name: "Navigate to Data Hub",
-      text: "Open the RegActions regulator intelligence hub at regactions.com/regulators to access the complete database of regulatory fines and enforcement actions from global financial regulators.",
-      url: `${BASE_URL}/regulators`,
-    },
-    {
-      "@type": "HowToStep",
-      position: 2,
-      name: "Search by Firm",
-      text: "Use the search bar to find fines by firm or individual name. Type a company name to filter results instantly across all regulators.",
-    },
-    {
-      "@type": "HowToStep",
-      position: 3,
-      name: "Filter by Year",
-      text: "Select a specific year from the year dropdown to view all regulatory fines issued in that period, from 2013 to the current year.",
-    },
-    {
-      "@type": "HowToStep",
-      position: 4,
-      name: "Filter by Breach Category",
-      text: "Choose a breach category such as AML, Market Abuse, or Consumer Protection to see fines grouped by the type of regulatory failure.",
-    },
-    {
-      "@type": "HowToStep",
-      position: 5,
-      name: "Filter by Amount",
-      text: "Use the advanced filters to set a minimum and maximum fine amount, helping you identify the largest or smallest penalties.",
-    },
-    {
-      "@type": "HowToStep",
-      position: 6,
-      name: "Export Data",
-      text: "Click the export button to download the filtered results as a CSV file for further analysis in Excel or other tools.",
-    },
-  ],
-};
 
 // ---------------------------------------------------------------------------
 // Per-page @graph generation (BreadcrumbList, Dataset, WebPage, SearchAction)
@@ -2417,7 +2227,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
           workspace.description,
           [
             { heading: "Evidence-first analysis", body: "Open the actions behind every chart, table and comparison, then follow the available links to official regulator evidence." },
-            { heading: "Public working views", body: "Filters and guided comparisons are available without an account. Saved views remain on the user's device." },
+            { heading: "Public working views", body: "Filters and guided comparisons are open to everyone. Downloading records needs a free email sign-up. Saved views remain on the user's device." },
             ...(workspace.path === "/fines" ? [
               { heading: "FCA fines database", body: "Use the regulator page for the broad Financial Conduct Authority enforcement view, totals and official evidence.", href: "/regulators/fca", linkLabel: "Open the FCA fines database" },
               { heading: "FCA fines 2026", body: "Open the current-year report for monthly totals and source-linked monetary penalties.", href: "/topics/fca-fines-2026", linkLabel: "Read the FCA fines 2026 report" },
@@ -2455,13 +2265,14 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   pages.push({
     path: "/privacy",
     title: "Privacy Notice | RegActions",
-    description: "How RegActions and MEMA Consultants use personal information, including API registrations and Board Pack requests.",
+    description: "How RegActions and MEMA Consultants use personal information, including export sign-ups, API registrations and Board Pack requests.",
     keywords: "RegActions privacy, Board Pack privacy, MEMA Consultants",
     ogType: "website",
     bodyContent: renderStaticPageBody(
       "Privacy Notice",
       "How RegActions and MEMA Consultants use and protect personal information.",
       [
+        { heading: "Signing up to export data", body: "To download data you sign up free with your email, name and organisation. We email a 6-digit code to check the address. We keep your name, organisation, email, digest choice and a record of each export (what, format, number of rows, page and time), so we know who uses the data and can protect the service. We rely on our legitimate interest in that, and signing up is not marketing consent. We delete this after 24 months without an export. Email contact@memaconsultants.com to have it deleted sooner." },
         { heading: "Board Pack downloads", body: "Board Pack request details are used to provide the requested service, protect it from abuse and record consent choices." },
         { heading: "Developer API registration and use", body: "API applications record the organisation, responsible contact, work email, intended use, requested term, expected volume, submission time and a pseudonymised network fingerprint. Registered API usage records the key and organisation identifiers, endpoint, request time, outcome and proportionate technical information for metering and security; response contents are not written to the usage log." },
       ],
@@ -2552,7 +2363,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         },
         {
           heading: "Report And Escalate",
-          body: "Download records as a spreadsheet and build a board pack as a PDF, with links to the official sources.",
+          body: "Download records as a spreadsheet and build a board pack as a PDF, with links to the official sources. Downloads are free with a quick email sign-up.",
         },
       ],
     ),
@@ -2601,30 +2412,6 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         {
           heading: "What happens to your message",
           body: "Your message reaches the team directly. Contacting RegActions does not add you to a mailing list; the enforcement digest is a separate, one-click subscription.",
-        },
-      ],
-    ),
-  });
-
-  pages.push({
-    path: "/intelligence",
-    title: "RegActions Intelligence | Enforcement Briefing Workbench",
-    description:
-      "Build enforcement briefings and compliance intelligence from regulator actions, precedent cases, watchlist themes, and board-level risk questions.",
-    keywords:
-      "enforcement intelligence, regulatory briefing, compliance intelligence workbench, regulator precedent analysis",
-    ogType: "website",
-    bodyContent: renderStaticPageBody(
-      "RegActions Intelligence",
-      "Use RegActions intelligence workflows to turn enforcement data into briefings, precedent analysis, and practical compliance questions.",
-      [
-        {
-          heading: "Briefings From Evidence",
-          body: "The intelligence workspace supports regulator, theme, and firm-led analysis grounded in the enforcement data layer.",
-        },
-        {
-          heading: "Compliance Use Cases",
-          body: "Use it to prepare internal briefings, identify relevant precedents, and frame board or committee questions from official enforcement evidence.",
         },
       ],
     ),
@@ -3801,154 +3588,28 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     jsonLd: generateFaqSchema(faqItems),
   });
 
-  // 6. Blog articles (Article schema + FAQPage schema where mapped + SSG body + OG images)
-  for (const article of blogArticles) {
-    const articleFaqs = getFaqsForArticle(article.slug);
-    const articleOgImage = article.revisionManifest
-      ? OG_IMAGE
-      : `${BASE_URL}/og/${article.slug}.png`;
-    // Append a small related-links block (regulator hub + its country page) where
-    // a cheap article↔regulator mapping exists. Body copy itself is untouched.
-    const relatedLinks = renderBlogRelatedLinks(article.slug);
-    const editorialSources = renderEditorialSources(article);
-    const revisionDates = article.dateModified
-      ? `<p class="article-publication-dates">Published <time datetime="${escapeHtml(article.dateISO)}">${escapeHtml(article.date)}</time> · Updated <time datetime="${escapeHtml(article.dateModified)}">${escapeHtml(new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${article.dateModified.slice(0, 10)}T12:00:00.000Z`)))}</time></p>`
-      : "";
-    const renderedBody = wrapArticleShell(
-      article.title,
-      `${revisionDates}${renderMarkdownToHtml(article.content)}${editorialSources}${relatedLinks}`,
-    );
-    const extraLd: object[] = [];
-    if (articleFaqs.length > 0) extraLd.push(generateFaqSchema(articleFaqs));
-    // HowTo schema for database guide
-    if (article.id === "fca-fines-database-guide") extraLd.push(HOWTO_SCHEMA);
+  // 6. Research articles, yearly reviews included. The body is the same component the site renders.
+  for (const article of [...blogArticles, ...yearlyArticles]) {
+    const ogImage = "revisionManifest" in article && article.revisionManifest ? OG_IMAGE : `${BASE_URL}/og/${article.slug}.png`;
+    const { model, html } = renderResearchArticle(article);
     pages.push({
       path: `/blog/${article.slug}`,
       title: article.seoTitle,
       description: article.excerpt,
       keywords: article.keywords.join(", "),
       ogType: "article",
-      datePublished: article.dateISO,
-      dateModified: article.dateModified || article.dateISO,
-      articleSection: article.category,
+      datePublished: model.published,
+      dateModified: model.updated,
+      articleSection: model.pill,
       breadcrumbLabel: article.title,
-      bodyContent: renderedBody,
-      ogImage: articleOgImage,
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "Article",
-        headline: article.seoTitle,
-        description: article.excerpt,
-        datePublished: article.dateISO,
-        dateModified: article.dateModified || article.dateISO,
-        author: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: "https://regactions.com",
-          description:
-            "Regulatory enforcement intelligence platform",
-        },
-        publisher: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          logo: { "@type": "ImageObject", url: `${BASE_URL}/regactions-mark.png` },
-        },
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": `${BASE_URL}/blog/${article.slug}`,
-        },
-        keywords: article.keywords.join(", "),
-        articleSection: article.category,
-        image: {
-          "@type": "ImageObject",
-          url: articleOgImage,
-          width: 1200,
-          height: 630,
-          caption:
-            "RegActions - Global Regulatory Fines & Enforcement Intelligence",
-        },
-      },
-      extraJsonLd: extraLd,
-    });
-  }
-
-  // 7. Yearly review articles (AnalysisNewsArticle schema + FAQPage schema + SSG body + OG images)
-  const buildDate = todayISO();
-  for (const article of yearlyArticles) {
-    const yearlyFaqs = getFaqsForYearlyArticle(article.year);
-    const yearEnd = `${article.year}-12-31`;
-    const clampedDateModified = clampISODate(yearEnd, buildDate);
-    const yearlyOgImage = `${BASE_URL}/og/${article.slug}.png`;
-
-    // Build SSG body for yearly articles from structured sections
-    const yearlyBodyParts = [
-      `<h2>Executive Summary</h2>${article.executiveSummary
-        .split("\n\n")
-        .map((p) => `<p>${p}</p>`)
-        .join("")}`,
-      `<h2>Regulatory Context</h2>${article.regulatoryContext
-        .split("\n\n")
-        .map((p) => `<p>${p}</p>`)
-        .join("")}`,
-      `<h2>Key Enforcement Themes</h2><ul>${article.keyEnforcementThemes.map((t) => `<li>${t}</li>`).join("")}</ul>`,
-      `<h2>Professional Insight</h2>${article.professionalInsight
-        .split("\n\n")
-        .map((p) => `<p>${p}</p>`)
-        .join("")}`,
-      `<h2>Looking Ahead</h2>${article.lookingAhead
-        .split("\n\n")
-        .map((p) => `<p>${p}</p>`)
-        .join("")}`,
-    ].join("");
-    const yearlyBody = wrapArticleShell(article.title, yearlyBodyParts);
-
-    pages.push({
-      path: `/blog/${article.slug}`,
-      title: article.seoTitle,
-      description: article.excerpt,
-      keywords: article.keywords.join(", "),
-      ogType: "article",
-      datePublished: article.dateISO,
-      dateModified: clampedDateModified,
-      articleSection: "Annual Analysis",
-      breadcrumbLabel: article.title,
-      bodyContent: yearlyBody,
-      ogImage: yearlyOgImage,
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "AnalysisNewsArticle",
-        headline: article.seoTitle,
-        description: article.excerpt,
-        datePublished: article.dateISO,
-        dateModified: clampedDateModified,
-        author: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: "https://regactions.com",
-          description:
-            "Regulatory enforcement intelligence platform",
-        },
-        publisher: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          logo: { "@type": "ImageObject", url: `${BASE_URL}/regactions-mark.png` },
-        },
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": `${BASE_URL}/blog/${article.slug}`,
-        },
-        keywords: article.keywords.join(", "),
-        articleSection: "Annual Analysis",
-        image: {
-          "@type": "ImageObject",
-          url: yearlyOgImage,
-          width: 1200,
-          height: 630,
-          caption:
-            "RegActions - Global Regulatory Fines & Enforcement Intelligence",
-        },
-      },
-      extraJsonLd: yearlyFaqs.length > 0 ? [generateFaqSchema(yearlyFaqs)] : [],
+      bodyContent: html,
+      ogImage,
+      jsonLd: articleSchema(model, ogImage),
+      extraJsonLd: [
+        ...(model.faqs.length ? [generateFaqSchema(model.faqs)] : []),
+        ...(article.id === "fca-fines-database-guide" ? [databaseHowToSchema()] : []),
+      ],
+      stylesheet: "BlogPost",
     });
   }
 
@@ -4215,6 +3876,8 @@ function renderPage(template: string, meta: PageMeta): string {
 
   // Inject JSON-LD and article meta before </head>
   const headInjections: string[] = [];
+  const pageStyles = meta.stylesheet ? builtStylesheet(meta.stylesheet) : null;
+  if (pageStyles) headInjections.push(`<link rel="stylesheet" href="${pageStyles}" />`);
 
   if (meta.ogType === "article") {
     // Article meta tags

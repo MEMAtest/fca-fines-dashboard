@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import { useEvidenceBasket } from "../hooks/useEvidenceBasket.js";
 import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
+import type { FineRecord } from "../types.js";
 import { exportData } from "../utils/export.js";
+import { requireExportAccess } from "../account/exportAccess.js";
 import { formatRecordDate } from "../utils/recordDate.js";
 import { useEvidenceModal } from "./EvidenceModalProvider.js";
 import { CaseOverview } from "./explorer/CaseOverview.js";
@@ -19,6 +21,11 @@ import "../styles/enforcement-explorer.css";
 import "../styles/explorer-case.css";
 
 export { describeResolvedScope, rememberCorrection, shouldAdoptLocationSearchParams } from "./explorer/useExplorerSearch.js";
+
+async function exportCases(records: FineRecord[]) {
+  const grant = await requireExportAccess({ what: "fines records", format: "csv", rows: records.length });
+  if (grant) await exportData({ grant, filename: "regactions-enforcement-evidence", format: "csv", records });
+}
 
 export function EnforcementExplorer() {
   const search = useExplorerSearch();
@@ -57,7 +64,7 @@ export function EnforcementExplorer() {
       <PageHead icon={Binoculars} title="Enforcement Explorer" lead="Find enforcement actions, see what went wrong and take the lessons.">
         <Link className="px-button" to="/compare-jurisdictions"><Scale size={18} aria-hidden="true" /> Compare</Link>
         <WorkspaceSaveMenu label="Enforcement Explorer" />
-        <button className="px-button" type="button" onClick={() => exportData({ filename: "regactions-enforcement-evidence", format: "csv", records: selectedOnPage.length ? selectedOnPage : records })} disabled={!records.length} title={selectedOnPage.length ? "Exports the cases you ticked on this page" : "Exports the cases on this page"}>
+        <button className="px-button" type="button" onClick={() => void exportCases(selectedOnPage.length ? selectedOnPage : records)} disabled={!records.length} title={selectedOnPage.length ? "Exports the cases you ticked on this page" : "Exports the cases on this page"}>
           <Download size={18} aria-hidden="true" /> Export
         </button>
       </PageHead>

@@ -1,44 +1,45 @@
 import { Fragment } from "react";
 
-/** Article text is stored with light Markdown. These turn it into page content. */
-export function renderMarkdownContent(content: string) {
-  const html = content
-    .replace(/(\|.+\|\n)+/g, (tableBlock) => {
-      const rows = tableBlock.trim().split("\n");
-      let html = "<table><thead>";
-      let inBody = false;
-      rows.forEach((row) => {
-        if (/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(row)) {
-          html += "</thead><tbody>";
-          inBody = true;
-          return;
-        }
-        const cells = row
-          .split("|")
-          .filter(Boolean)
-          .map((cell) => cell.trim());
-        const cellTag = !inBody ? "th" : "td";
-        html += `<tr>${cells.map((cell) => `<${cellTag}>${cell}</${cellTag}>`).join("")}</tr>`;
-      });
-      html += inBody ? "</tbody></table>" : "</thead></table>";
-      return html;
-    })
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
-    .replace(/^#### (.+)$/gm, "<h4>$1</h4>")
-    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
-    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/^\- (.+)$/gm, "<li>$1</li>")
-    .replace(/(<li>.*<\/li>\n?)+/g, "<ul>$&</ul>");
+const RULE = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
+
+function table(block: string): string {
+  const rows = block.trim().split("\n");
+  const ruled = rows.some((row) => RULE.test(row));
+  let body = !ruled;
+  let head = "";
+  let lines = "";
+  for (const row of rows) {
+    if (RULE.test(row)) { body = true; continue; }
+    const cells = row.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+    if (body) lines += `<tr>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`;
+    else head += `<tr>${cells.map((cell) => `<th scope="col">${cell}</th>`).join("")}</tr>`;
+  }
+  return `<div class="ap-table" tabindex="0" role="region" aria-label="Table"><table>${head ? `<thead>${head}</thead>` : ""}<tbody>${lines}</tbody></table></div>\n\n`;
+}
+
+/**
+ * Article text is stored with light Markdown. This turns it into page content.
+ * `level` is the heading level that "##" becomes, so a section can sit under the page's own headings.
+ */
+export function renderMarkdownContent(content: string, level = 2) {
+  const heading = (marks: number) => `h${Math.min(6, level + marks - 2)}`;
+  const list = (tag: "ul" | "ol") => (block: string) => `<${tag}>${block.trim().replace(/\n+/g, "")}</${tag}>\n\n`;
+  const html = `${content.trim()}\n`
+    .replace(/(?:^\|.+\|[ \t]*\n)+/gm, table)
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, href) => /^https?:\/\/(?!(?:www\.)?regactions\.com)/.test(href)
+      ? `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>` : `<a href="${href}">${text}</a>`)
+    .replace(/^(#{2,4}) (.+)$/gm, (_, marks: string, text: string) => `\n\n<${heading(marks.length)}>${text}</${heading(marks.length)}>\n\n`)
+    .replace(/^[-*][ \t]+(.+)$/gm, "<li>$1</li>")
+    .replace(/(?:^<li>.*<\/li>\n(?:[ \t]*\n(?=<li>))?)+/gm, list("ul"))
+    .replace(/^\d+\.[ \t]+(.+)$/gm, "<li>$1</li>")
+    .replace(/(?:^<li>.*<\/li>\n(?:[ \t]*\n(?=<li>))?)+/gm, list("ol"))
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
   return html
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean)
-    .map((block) => {
-      if (/^<(h2|h3|h4|table|ul|ol|div|section)\b/i.test(block)) return block;
-      return `<p>${block.replace(/\n/g, "<br />")}</p>`;
-    })
+    .map((block) => (/^<(h[2-6]|table|ul|ol|div|section)\b/i.test(block) ? block : `<p>${block.replace(/\n/g, "<br />")}</p>`))
     .join("");
 }
 
