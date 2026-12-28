@@ -11,7 +11,11 @@ const TOKEN_REFRESH_MS = 15 * 60 * 1000;
 
 function ensureToken(base: string): Promise<void> {
   tokenInflight ??= fetch(`${base}/api/site/token`, { credentials: "same-origin", cache: "no-store" })
-    .then(() => { tokenFetchedAt = Date.now(); })
+    .then(async (response) => {
+      tokenFetchedAt = Date.now();
+      // Read the reply to the end, or the browser keeps this request open for the life of the page.
+      await response.arrayBuffer();
+    })
     .catch(() => undefined)
     .finally(() => { tokenInflight = null; });
   return tokenInflight;
