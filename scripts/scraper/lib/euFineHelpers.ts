@@ -135,6 +135,8 @@ export interface ParsedEnforcementRecord {
   dateIssued: string;
   breachType: string;
   breachCategories: string[];
+  /** The notice itself was read, so its subject replaces a stored one. */
+  subjectFromNotice?: boolean;
   summary: string;
   finalNoticeUrl: string | null;
   sourceUrl: string;
@@ -163,6 +165,8 @@ export interface DbReadyRecord {
   monthIssued: number;
   breachType: string;
   breachCategories: string[];
+  /** The notice itself was read, so its subject replaces a stored one. */
+  subjectFromNotice?: boolean;
   summary: string;
   finalNoticeUrl: string | null;
   sourceUrl: string;
@@ -724,6 +728,7 @@ export function buildEuFineRecord(record: ParsedEnforcementRecord): DbReadyRecor
     monthIssued: issuedAt.getUTCMonth() + 1,
     breachType: record.breachType,
     breachCategories: record.breachCategories.length > 0 ? record.breachCategories : ['OTHER'],
+    subjectFromNotice: record.subjectFromNotice,
     summary: record.summary,
     finalNoticeUrl: record.finalNoticeUrl,
     sourceUrl: record.sourceUrl,

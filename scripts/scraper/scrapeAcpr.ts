@@ -13,6 +13,7 @@ import {
   legacyIdentity,
   parseLocalizedDayMonthYear,
 } from "./lib/euFineHelpers.js";
+import { acprSubject, noticeCategories } from "./lib/nationalNoticeSubject.js";
 import { extractAcprSanctionAmount } from "./lib/acprAmount.js";
 import { runScraper } from "./lib/runScraper.js";
 
@@ -135,30 +136,6 @@ export function acprPartyName(raw: string) {
   return name.length < 3 ? raw : name;
 }
 
-function categorizeAcprRecord(text: string) {
-  const normalized = text.toLowerCase();
-  const categories: string[] = [];
-
-  if (
-    normalized.includes("blanchiment")
-    || normalized.includes("aml")
-    || normalized.includes("terrorisme")
-  ) {
-    categories.push("AML");
-  }
-  if (normalized.includes("contrôle interne") || normalized.includes("controle interne")) {
-    categories.push("CONTROLS");
-  }
-  if (normalized.includes("gouvernance")) {
-    categories.push("GOVERNANCE");
-  }
-  if (normalized.includes("assurance")) {
-    categories.push("INSURANCE");
-  }
-
-  return categories.length > 0 ? categories : ["PRUDENTIAL_SUPERVISION"];
-}
-
 function isPlaceholderEntity(name: string) {
   const normalized = normalizeWhitespace(name)
     .replace(/[\[\]]/g, "")
@@ -207,7 +184,7 @@ async function enrichAcprEntry(entry: AcprArchiveEntry) {
     currency: "EUR",
     dateIssued: entry.dateIssued,
     breachType: detail.title,
-    breachCategories: categorizeAcprRecord(textCorpus),
+    ...noticeCategories(acprSubject(pdfText), pdfText, "PRUDENTIAL_SUPERVISION"),
     summary: detail.title,
     finalNoticeUrl: detail.pdfUrl,
     sourceUrl: entry.detailUrl,
