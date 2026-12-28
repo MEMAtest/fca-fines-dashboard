@@ -19,7 +19,8 @@
 
 /* Flat builder and preview: the page is the sheet, hairlines do the separating. */
 .board-quick .board-quick__hero { padding-bottom: 0; margin-bottom: 0; }
-.board-quick .board-quick__eyebrow { display: none; }
+.board-quick:not(.board-quick--shared) .board-quick__eyebrow { display: none; }
+.board-quick--shared .board-quick__eyebrow { letter-spacing: 0; text-transform: none; font-size: .875rem; }
 .board-quick .board-quick__hero h1 { margin-top: 0; max-width: none; }
 .board-quick .board-quick__hero p { max-width: 68ch; margin-top: .4rem; }
 .board-quick .board-quick__assurance { margin-top: .6rem; }
@@ -54,3 +55,29 @@
   .board-pack-dashboard .board-pack-dashboard__kpis article { padding-inline: 8px; }
   .board-pack-dashboard .board-pack-dashboard__kpis article:nth-child(odd) { border-left: 0; }
 }
+
+/* Summary: two filled columns. On phones the conclusion follows the takeaways. */
+.board-pack-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+.board-pack-summary > div { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.board-pack-summary .board-pack-dashboard__card:last-child { border-bottom: 0; }
+@media screen and (max-width: 1024px) {
+  .board-pack-summary { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .board-pack-summary > div { display: contents; }
+  .board-pack-summary .board-pack-dashboard__conclusion { order: 1; }
+  .board-pack-summary .board-pack-dashboard__card { order: 2; }
+  .board-pack-summary .board-pack-dashboard__card--takeaways { order: 0; }
+}
+
+/* The builder is part of the page, never its own scroll box, so no group is cut off. */
+.board-quick .board-quick__form { position: static; max-height: none; overflow: visible; }
+.board-quick .board-quick__form > label small { display: block; padding-bottom: 12px; }
+.board-quick__group > fieldset { padding-bottom: 14px; }
+.board-quick .board-quick__choice-grid { grid-template-columns: minmax(0, 1fr); }
+.board-quick .board-quick__choice-grid button { padding: .45rem .7rem; }
+.board-quick .board-quick__group > fieldset { margin-top: 0; }
+
+/* Evidence coverage: one full-width row per measure. */
+.board-pack-panel .board-pack-dashboard__comparison { display: block; padding: 0; border: 0; background: none; }
+.board-pack-panel .board-pack-dashboard__comparison > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 7px 0; border: 0; border-top: 1px solid var(--ra-border); border-radius: 0; background: none; text-align: left; }
+.board-pack-panel .board-pack-dashboard__comparison > div:first-child { border-top: 0; }
+.board-pack-panel .board-pack-dashboard__comparison small { grid-column: 1 / -1; grid-row: 2; margin: 0; text-align: left; }

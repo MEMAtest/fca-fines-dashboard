@@ -112,7 +112,9 @@ export function BoardPackDashboard({
   record,
 }: BoardPackDashboardProps) {
   // One section on screen at a time. The others are only hidden on screen, so printing gives the whole pack.
-  const [tab, setTab] = useState<TabId>("summary");
+  // Someone who arrives with cases already picked sees those first.
+  const [chosen, setTab] = useState<TabId | null>(null);
+  const tab: TabId = chosen ?? (pack.selectedCases.length > 0 ? "evidence" : "summary");
   const tabsId = useId();
   const tabs = TABS.filter((item) => item.id !== "record" || record);
   const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -240,6 +242,8 @@ export function BoardPackDashboard({
 
       <div {...panelProps("summary")}>
         <div className="board-pack-dashboard__grid">
+        <div className="board-pack-summary board-pack-dashboard__card--wide">
+          <div>
         <section className="board-pack-dashboard__card board-pack-dashboard__card--takeaways">
           <div className="board-pack-dashboard__card-heading">
             <Target size={19} />
@@ -253,11 +257,20 @@ export function BoardPackDashboard({
               </li>
             ))}
           </ul>
-          <div className="board-pack-dashboard__conclusion">
-            <strong>Key conclusion</strong>
-            <p>{pack.summaryHeadline}</p>
-          </div>
         </section>
+        <section className="board-pack-dashboard__card">
+          <div className="board-pack-dashboard__card-heading">
+            <TrendingUp size={19} />
+            <h2>Why this matters now</h2>
+          </div>
+          <ul className="board-pack-dashboard__plain-list">
+            {pack.whyNowBullets.slice(0, 4).map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
+          </ul>
+        </section>
+          </div>
+          <div>
         <section className="board-pack-dashboard__card">
           <div className="board-pack-dashboard__card-heading">
             <BarChart3 size={19} />
@@ -293,17 +306,12 @@ export function BoardPackDashboard({
             </ol>
           </div>}
         </section>
-        <section className="board-pack-dashboard__card">
-          <div className="board-pack-dashboard__card-heading">
-            <TrendingUp size={19} />
-            <h2>Why this matters now</h2>
+          <div className="board-pack-dashboard__conclusion">
+            <strong>Key conclusion</strong>
+            <p>{pack.summaryHeadline}</p>
           </div>
-          <ul className="board-pack-dashboard__plain-list">
-            {pack.whyNowBullets.slice(0, 4).map((bullet) => (
-              <li key={bullet}>{bullet}</li>
-            ))}
-          </ul>
-        </section>
+          </div>
+        </div>
         {analystNote.trim() && (
           <section className="board-pack-dashboard__card board-pack-dashboard__card--wide board-pack-dashboard__advisory">
             <div className="board-pack-dashboard__card-heading">

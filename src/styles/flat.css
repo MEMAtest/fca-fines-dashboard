@@ -6,7 +6,7 @@
 :is(.reg-page, .workspace-page.px-page) .px-row { padding: 10px 0; border-width: 1px 0 0; border-radius: 0; background: none; box-shadow: none; }
 :is(.reg-page, .workspace-page.px-page) .px-row:first-of-type { border-top: 0; }
 :is(.reg-page, .workspace-page.px-page) .px-row + .px-row { margin-top: 0; }
-:is(.reg-page, .workspace-page.px-page) .px-grid { column-gap: 32px; }
+@media (min-width: 1024px) { :is(.reg-page, .workspace-page.px-page) .px-grid { column-gap: 32px; } }
 
 /* Regulators */
 .reg-page .reg-uk .px-row { border-top: 1px solid var(--px-line); }
