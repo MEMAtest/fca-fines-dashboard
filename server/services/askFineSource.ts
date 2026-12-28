@@ -41,8 +41,8 @@ export const REPEATED_NOTICE_SQL = `(CASE
  ELSE false END) IS NOT TRUE`;
 
 /** Taiwan often fines a company's responsible person, and the record is filed under the company. */
-export const ON_OFFICER_SQL = `(regulator='TWFSC' AND breach_type ~* '(responsible persons?|persons? in charge) (who acts on behalf )?of ')`;
+export const ON_OFFICER_SQL = `(regulator='TWFSC' AND regexp_replace(breach_type,'governing responsible persons|as the (responsible person|person responsible)',' ','gi') ~* '\\y(responsible persons?|persons? responsible|persons?[- ]in[- ]charge|representative)\\y' AND breach_type !~* '(\\yand|,) its ')`;
 /** Who a record is about, as a reader should see it. */
-export const PARTY_SQL = `CASE WHEN ${ON_OFFICER_SQL} AND firm_individual !~* 'responsible person|person in charge|^(associated|employee|former)' THEN 'Responsible person of ' || firm_individual
+export const PARTY_SQL = `CASE WHEN ${ON_OFFICER_SQL} AND firm_individual !~* 'responsible person|person responsible|person in charge|^(associated|employee|former)' THEN 'Responsible person of ' || firm_individual
  WHEN regulator='BaFin' AND firm_individual LIKE '${PRESS}%' THEN substr(firm_individual,${PRESS.length + 1})
  ELSE firm_individual END`;

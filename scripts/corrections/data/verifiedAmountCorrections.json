@@ -844,6 +844,50 @@
       "quote": "idømt 60 dages ubetinget fængsel; the 500.000 kr. was the share purchase, not a fine",
       "stableUrl": "https://www.finanstilsynet.dk/tilsyn/inspektionsredegoerelser-og-afgoerelser/2019/sep/insiderhandel_200919",
       "stableFirm": "unnamedindividualftdk"
+    },
+    {
+      "table": "eu_fines",
+      "id": "37c6700a-b8d3-49a0-9f85-c1525bfaee06",
+      "expectedAmount": 1000000,
+      "newAmount": null,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/fi/liitteet-lehdistotiedotteet/2018/en/toimituskirja_johtokunnan_paatoksesta_nordea_070317.pdf",
+      "quote": "The FIN-FSA imposes a penalty payment not exceeding EUR 1 million (the legal maximum; the release does not give each company's amount)",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/liitteet-lehdistotiedotteet/2018/en/toimituskirja_johtokunnan_paatoksesta_nordea_070317.pdf",
+      "stableFirm": "nordeabankabpublfinnishbranchhelsinkiareacooperativebankalexandriapankkiiriliikeoyjinvestiumltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "dbb883cb-7ebf-46bd-af74-3440c411521c",
+      "expectedAmount": 6000,
+      "newAmount": 10000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/toimituskirja_julkinen_1_.pdf",
+      "quote": "Lehtoranta €6,000 Piccirillo €3,000 Natural person €1,000",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/toimituskirja_julkinen_1_.pdf",
+      "stableFirm": "arilehtorantamichaelpiccirilloandapersoncloselyassociatedwithapersondischargingmanagerialresponsibilities"
+    },
+    {
+      "table": "eu_fines",
+      "id": "ce09f263-34a7-41d3-9528-01d441c47113",
+      "expectedAmount": 9000,
+      "newAmount": 18000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/toimituskirja_jalovaara_29012025-1.pdf",
+      "quote": "Jalovaara EUR 4,000 Halonen EUR 5,000 Paananen EUR 9,000",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/toimituskirja_jalovaara_29012025-1.pdf",
+      "stableFirm": "pekkajalovaarajarmohalonenahtipaananen"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e639f03e-f52f-4818-8717-5ae872e164d4",
+      "expectedAmount": 5000,
+      "newAmount": 7500,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/toimituskirja-finanssivalvonnan-paatoksesta-301126.pdf",
+      "quote": "a combined penalty payment of EUR 2,500 on one natural person and a combined penalty payment of EUR 5,000 on another natural person",
+      "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/toimituskirja-finanssivalvonnan-paatoksesta-301126.pdf",
+      "stableFirm": "onenaturalpersonandacombinedpenaltypaymentofeur5000onanothernaturalperson"
     }
   ],
   "nameCorrections": [
@@ -895,6 +939,34 @@
       "expectedName": "Preventing Money Laundering; Terrorist Financing",
       "newName": "Nada express osk",
       "reason": "The notice title names Nada express osk; the subject had been stored as the name."
+    },
+    {
+      "table": "eu_fines",
+      "id": "b41d8662-e05d-4b26-ab43-aa972771d05f",
+      "expectedName": "J.P",
+      "newName": "J.P. Morgan SE",
+      "reason": "The notice names J.P. Morgan SE; the name had been cut at its first full stop."
+    },
+    {
+      "table": "eu_fines",
+      "id": "ea9d239b-afc5-4d22-a8d1-8bc36decdf7b",
+      "expectedName": "J.P",
+      "newName": "J.P. Morgan SE",
+      "reason": "The notice names J.P. Morgan SE; the name had been cut at its first full stop."
+    },
+    {
+      "table": "eu_fines",
+      "id": "e639f03e-f52f-4818-8717-5ae872e164d4",
+      "expectedName": "one natural person and a combined penalty payment of EUR 5,000 on another natural person",
+      "newName": "Unnamed individuals (FINFSA)",
+      "reason": "The release names neither person; part of its sentence had been stored as the name."
+    },
+    {
+      "table": "eu_fines",
+      "id": "5fac53d2-b4f1-4683-a301-d4ca6080a647",
+      "expectedName": "Person Responsible",
+      "newName": "ANAX Technology Corp.",
+      "reason": "The title names the company whose responsible person was fined; only the words Person Responsible had been stored."
     }
   ],
   "suppressions": [
