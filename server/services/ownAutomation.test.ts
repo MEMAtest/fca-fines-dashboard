@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildProductFunnelEvent } from "../../src/utils/productAnalyticsContract.js";
 import { isOwnAutomation, OWN_AUTOMATION_USER_AGENT } from "./ownAutomation.js";
@@ -36,6 +37,23 @@ describe("our own checks are not visitors", () => {
     await pageview({ method: "GET", query: { path: "/" }, headers: { "user-agent": OWN_AUTOMATION_USER_AGENT } } as any, res);
     expect(recordPageview).toHaveBeenCalledTimes(1);
     expect(res.code).toBe(204);
+    await pageview({ method: "GET", query: { path: "/" }, headers: { "user-agent": CHROME.replace("Chrome/", "HeadlessChrome/") } } as any, response());
+    expect(recordPageview).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not load the shared visit counter in a test browser", () => {
+    const page = readFileSync("index.html", "utf8");
+    const script = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]).find((text) => text.includes("ownedAnalytics"))!;
+    const loads = (webdriver: boolean) => {
+      const appendChild = vi.fn();
+      new Function("navigator", "window", "document", script)(
+        { webdriver }, { location: { hostname: "regactions.com", pathname: "/" } },
+        { createElement: () => ({ dataset: {} }), body: { appendChild } },
+      );
+      return appendChild.mock.calls.length;
+    };
+    expect(loads(false)).toBe(1);
+    expect(loads(true)).toBe(0);
   });
 
   it("answers our own product events without recording them", async () => {
