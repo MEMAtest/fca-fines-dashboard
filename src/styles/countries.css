@@ -115,14 +115,14 @@
 .co-members h3 { display: flex; align-items: baseline; gap: 8px; margin: 0; padding-top: 6px; font: 600 .9rem/1.35 var(--ra-font-sans); }
 .co-members h3 i { flex: none; width: 11px; height: 11px; border-radius: 3px; }
 .co-members h3 span { color: var(--ra-text-secondary); font-weight: 500; }
-.co-members ul { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; }
-.co-members a { min-height: 34px; padding: 0; gap: 7px; border: 0; background: none; }
-.co-members a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.co-spotlight .co-members ul { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; }
+.co-spotlight .co-members a { min-height: 34px; padding: 0; gap: 7px; border: 0; background: none; }
+.co-spotlight .co-members a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 640px) {
   .co-layers { display: none; }
   .co-layers__pick { display: flex; margin-bottom: 12px; }
   .co-members { grid-template-columns: minmax(0, 1fr); }
-  .co-members a { min-height: 44px; }
+  .co-spotlight .co-members a { min-height: 44px; }
 }
 .co-mappanel { align-self: start; }
 
