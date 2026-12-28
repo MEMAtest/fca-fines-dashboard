@@ -448,7 +448,11 @@ export function AskRegActions() {
                 {!!a.unsectored && (
                   <p className="px-note">
                     {count(a.unsectored, "more record")} {a.unsectored === 1 ? "matches" : "match"} the rest of your question but {a.unsectored === 1 ? "does" : "do"} not say what type of firm it was.{" "}
-                    <button type="button" className="px-link" onClick={() => go(new URLSearchParams({ ask: "1", q: describe({ ...p, industries: [] }), ...(kind === "fines" ? {} : { kind }), ...(year ? { period: year } : {}) }).toString(), "All types of firm")}>See every type of firm</button>
+                    <button type="button" className="px-link" onClick={() => {
+                      const next = new URLSearchParams(params);
+                      next.set("q", describe({ ...p, industries: [] }));
+                      go(next.toString(), "All types of firm");
+                    }}>See every type of firm</button>
                   </p>
                 )}
                 {!a.n && !nowhere && (

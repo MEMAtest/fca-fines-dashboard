@@ -37,6 +37,8 @@ export function sectorGroup(label?: string | null, regulator?: string) {
   const key = label?.trim().toLowerCase();
   return !key || key === "n/a" || key === UNKNOWN_SECTOR.toLowerCase() ? UNKNOWN_SECTOR : index.get(key) ?? UNCLASSIFIED;
 }
+/** The sector the server gave a record, which also knows UK firms by name, or else the one its category says. */
+export const recordSector = (record: { sector?: string | null; firm_category: string | null; regulator: string }) => record.sector || sectorGroup(record.firm_category, record.regulator);
 export function selectedSector(label?: string | null) {
   return !label || label === "All" ? "All" : label.split(",").map(part => sectorGroup(part)).join(",");
 }

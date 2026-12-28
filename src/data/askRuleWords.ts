@@ -1,16 +1,20 @@
 import type { Plan } from "./ask.js";
 
 /** Words that say a question is about cases, not about what the rules require. */
-const CASES = /\b(?:breach(?:e[sd]|ing)?|br[eo]ak(?:s|ing)?|broken?|violat\w+|fail(?:ed|ing|ure|ures|s)?|flout\w*|not (?:meeting|following|complying)|fined|penali[sz]ed|sanctioned|banned)\b/;
-const MONEY = /\b(?:fines?|penalt(?:y|ies)|cases|actions?|paid)\b/;
+const CASES = /\b(?:breach(?:e[sd]|ing)?|br[eo]ak(?:s|ing)?|broken?|violat\w+|fail(?:ed|ing|ure|ures|s)?|flout\w*|not (?:meeting|following|complying)|fined|penali[sz]ed|punished|sanctioned|banned|in trouble|(?:do|did|done|doing) wrong)\b/;
+/** "Report a breach" and "sanctioned customers" are part of what the rules ask, not of a case. */
+const NOT_CASES = /\b(?:report\w*|notify\w*|disclos\w*) (?:of )?(?:an? |any |all |the |our |data |security )*breach(?:es)?\b|\bbreach (?:report|notif)\w*|\bsanctioned (?:persons?|people|customers?|clients?|individuals?|entit(?:y|ies)|part(?:y|ies)|countr(?:y|ies)|names?)\b/g;
+/** "Did Barclays comply with the rules?" asks about its record. */
+const COMPLIED = /^(?:so |and )?(?:did|has|have|had|was|were)\b.*\b(?:compl(?:y|ied|iant)|me[et]t?|follow(?:ed)?|kept)\b/;
+const MONEY = /\b(?:fines?|penalt(?:y|ies)|cases|actions?|paid|enforcement)\b/;
 const RULES = /\b(?:requirements?|obligations?|rules?|laws?|regulations|legislation|regulatory duties)\b/;
-const MUST = /\b(?:must|have to|has to|need|needs|need to|needs to|required|require|requires|supposed to|should (?:a |an |the )?(?:firms?|banks?|we|i|compan(?:y|ies)|insurers?|brokers?))\b/;
+const MUST = /\b(?:must|have to|has to|need|needs|need to|needs to|required|require|requires|supposed to|expect|expects|expected|should (?:(?:an?|the|all|every|our|my|\w+ing|payments?|crypto|investment|credit|insurance|small|large|uk|us|eu) ){0,3}(?:firms?|banks?|we|i|compan(?:y|ies)|insurers?|brokers?))\b/;
 const DOING = /\bhow (?:do|should|can|must) (?:i|we|you|firms?|banks?|compan(?:y|ies))\b.*\b(?:report|verify|identify|screen|monitor|safeguard|protect|handle|check|comply|assess|notify|freeze)\b/;
 
 /** What a firm must do, rather than who was penalised: "what are the KYC requirements in the UK?" */
 export function asksRules(text: string): boolean {
   // "Fined for breaching AML requirements" and "which rules did Starling break" are about cases.
-  if (CASES.test(text)) return false;
+  if (aboutCases(text) || COMPLIED.test(text)) return false;
   // "Capital requirements fines" wants the fines; "sanctions requirements and fines" wants both.
   if (MONEY.test(text) && !(RULES.test(text) && /\b(?:and|plus|with)\b|&/.test(text))) return false;
   if (RULES.test(text) || DOING.test(text) || /\bwhat (?:is|does) (?:the )?(?:consumer duty|travel rule|dora|mica|smcr|sm&cr)\b/.test(text) || /\bthresholds?\b/.test(text)) return true;
@@ -19,7 +23,9 @@ export function asksRules(text: string): boolean {
 }
 
 /** Whether a question is about what went wrong. */
-export const aboutCases = (text: string) => CASES.test(text);
+export function aboutCases(text: string) {
+  return CASES.test(text.replace(NOT_CASES, " "));
+}
 
 /** How risky a country is, or whether it is on a list: "is Nigeria on the FATF grey list?" */
 export const asksRisk = (text: string) =>
@@ -48,6 +54,6 @@ export function impliedRules(text: string, p: Pick<Plan, "topics" | "controlCode
     controls: kept.flatMap(({ control }) => (control && !has(control) ? [control] : [])),
     topics: kept.flatMap(({ topic }) => (topic && !has(topic) ? [topic] : [])),
     countries: placed ? [] : [...new Set(kept.flatMap(({ country }) => country ?? []))],
-    used: /^(?:complaints?|transactions?|trades|suspicio(?:us|n)|adverti\w+|marketing|accounts?|opening|senior|onboard\w*)$/,
+    used: /^(?:complaints?|transactions?|trades|suspicio(?:us|n)|adverti\w+|marketing|accounts?|opening|senior|onboard\w*|fast|soon|quickly|incidents?)$/,
   };
 }

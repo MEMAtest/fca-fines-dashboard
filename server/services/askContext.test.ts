@@ -21,14 +21,14 @@ const none = { regulators: [], themes: [] };
 describe("what a question asks for", () => {
   it.each([
     "What are the KYC requirements in the UK?", "FCA requirements on transaction reporting", "AML requirements for crypto firms in the UAE", "what must banks do about sanctions screening in the US",
-    "What are the rules on safeguarding in Ireland?", "what does the law say about market abuse in Singapore", "Do payment firms have to safeguard client money in the UK?", "what are my obligations on complaints handling in the UK",
+    "What are the rules on safeguarding in Ireland?", "what does the law say about market abuse in Singapore", "Do payment firms have to safeguard client money in the UK?", "what are my obligations on complaints handling in the UK", "what must banks do about sanctioned customers in the UK", "what should a payments firm do about sanctions in the EU",
   ])("reads “%s” as a question about the rules", (q) => {
     const { want, error, notes } = read(q);
     expect(error).toBeUndefined();
     expect(want).toBe("rules");
     expect(notes?.join(" ") ?? "").not.toMatch(/didn’t (?:use|recognise)/);
   });
-  it.each(["Which rules did Starling Bank break?", "firms fined for breaching AML requirements", "UK fines for transaction reporting failures", "FCA fines last year"])("reads “%s” as a question about cases", (q) => {
+  it.each(["did Starling Bank comply with the rules", "Has Starling Bank met its obligations", "what did Starling Bank do wrong under the rules", "who got in trouble over AML rules", "which banks were punished under the money laundering regulations", "enforcement under the money laundering regulations", "Which rules did Starling Bank break?", "firms fined for breaching AML requirements", "UK fines for transaction reporting failures", "FCA fines last year"])("reads “%s” as a question about cases", (q) => {
     expect(read(q).want).not.toBe("rules");
   });
   it.each(["Which sectors are fined most in the UK?", "FCA fines by sector", "what types of firms get fined in France"])("breaks “%s” down by type of firm", (q) => {
@@ -52,6 +52,9 @@ describe("what a question asks for", () => {
   });
   it.each(["capital requirements fines UK", "risk assessment failures UK", "UK sanctions fines", "which banks have to pay the biggest fines", "do I need to worry about Starling Bank", "Nigeria fines"])("keeps “%s” as a question about cases", (q) => {
     expect(["rules", "country"]).not.toContain(read(q).want);
+  });
+  it.each(["What are the whistleblowing rules in the UK?", "conflicts of interest requirements UK", "do we have to report a breach to the FCA"])("says so when we hold no rules on “%s”", (q) => {
+    expect(read(q).error).toMatch(/^We don’t hold rules on “/);
   });
   it("keeps the subject when the rules are asked about next", () => {
     const first = read("UK AML fines");
@@ -85,6 +88,14 @@ describe("countries", () => {
   it("shows no country for a broad question", () => {
     expect(contextFor(read("biggest fines ever").plan, none, false).places).toEqual([]);
   });
+});
+
+describe("where the rules come from", () => {
+  const places = (q: string) => { const { plan, want } = read(q); const { rules, noRules } = contextFor(plan, none, want === "rules"); return [[...new Set(rules.map((rule) => rule.place))].sort(), noRules]; };
+  it.each([
+    ["what are the KYC requirements in the Middle East", ["AE"], []], ["AML rules in Asia", ["AU", "HK", "IN", "SG"], []], ["AML requirements in Africa", [], ["Africa"]], ["what are the KYC requirements in Latin America", [], ["Latin America"]],
+    ["What are the KYC requirements in the UK, US, France and Germany?", ["EU", "GB", "US"], []], ["KYC requirements in Nigeria", [], ["Nigeria"]], ["KYC requirements", ["EU", "GB", "US"], []],
+  ])("answers “%s” for the places named", (q, held, missing) => expect(places(q)).toEqual([held, missing]));
 });
 
 describe("types of firm", () => {

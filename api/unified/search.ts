@@ -598,6 +598,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         country_name,
         firm_individual,
         firm_category,
+        ${sectorSql} AS sector,
         amount_original,
         currency,
         trusted_amount_gbp AS amount_gbp,
