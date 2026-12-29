@@ -94,7 +94,7 @@ Everything here is free to read. A free sign-up is needed to download files and 
 
 Open a country and start with the score out of 10. Then read the reasons under it. Two countries can both score 6 for very different reasons, and the reasons decide which checks you need.
 
-The bar under the score shows whether the country is on an official list and whether it faces sanctions. The panel on the right turns the rating into steps for new customers, payments and ongoing checks.
+The bar under the score shows whether the country is on an official list and whether it faces sanctions. Under "What this means for your firm" you will find steps for new customers, payments and ongoing checks.
 
 [Open the Vietnam rating](/countries/vietnam)
 
