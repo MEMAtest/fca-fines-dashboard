@@ -30,6 +30,7 @@ const DATA_LINKS: Array<[string, string]> = [
   ["Registered data API", "/developers"],
   ["FATF grey list", "/countries/fatf-grey-list"],
   ["UK, EU and US rules", "/countries/rules"],
+  ["Fines by industry", "/sectors"],
   ["Sitemap", "/sitemap"],
 ];
 

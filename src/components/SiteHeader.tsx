@@ -89,7 +89,7 @@ function getBreadcrumbs(pathname: string, asking = false) {
     else if (seg === "regulators") label = "Regulators";
     else if (seg === "breaches") label = "Breach Categories";
     else if (seg === "years") label = "Years";
-    else if (seg === "sectors") label = "Sectors";
+    else if (seg === "sectors") label = "Industries";
     else if (seg === "firms") label = "Firms";
     else if (seg === "countries") label = "Countries";
     else if (i > 0 && segments[i - 1] === "shared") {

@@ -1,3 +1,4 @@
+import { industrySlug, type IndustryDetail, type IndustryOverview } from "./data/industries.js";
 import { parseBreachCategories } from "./utils/breachCategories.js";
 import { whileBusy } from "./utils/busy.js";
 import { siteFetch } from "./utils/siteFetch.js";
@@ -10,8 +11,6 @@ import type {
   FcaFirmHubResponse,
   ListResponse,
   NotificationsResponse,
-  SectorResponse,
-  SectorsResponse,
   StatsResponse,
   TrendsResponse,
   YearsResponse,
@@ -108,9 +107,6 @@ export function fetchYears() {
   return fetchJSON<YearsResponse>(`/api/fca-fines/years`);
 }
 
-export function fetchSectors() {
-  return fetchJSON<SectorsResponse>(`/api/fca-fines/sectors`);
-}
 
 export function fetchFirms(limit = 100) {
   return fetchJSON<FirmsResponse>(
@@ -142,17 +138,6 @@ export function fetchBreach(
   );
 }
 
-export function fetchSector(
-  slug: string,
-  limitPenalties = 10,
-  limitBreaches = 10,
-) {
-  return fetchJSON<SectorResponse>(
-    `/api/fca-fines/sector?slug=${encodeURIComponent(slug)}&limitPenalties=${encodeURIComponent(
-      String(limitPenalties),
-    )}&limitBreaches=${encodeURIComponent(String(limitBreaches))}`,
-  );
-}
 
 // Unified API endpoints for multi-regulator data
 export interface UnifiedSearchParams {
@@ -540,6 +525,16 @@ export interface UnifiedActivityResponse {
 /** The last 12 months, or the chosen years, split by subject and sector. */
 export function fetchUnifiedActivity(params: UnifiedOverviewParams = {}) {
   return fetchCachedPublicRead<UnifiedActivityResponse>(`/api/unified/activity?${overviewQuery(params)}`);
+}
+
+export function fetchIndustries({ country, all }: { country: string | null; all: boolean }) {
+  const query = new URLSearchParams();
+  if (country) query.set("country", country);
+  if (all) query.set("years", "all");
+  return fetchCachedPublicRead<IndustryOverview>(`/api/unified/industries?${query}`);
+}
+export function fetchIndustry(industry: string, { country, all }: { country: string | null; all: boolean }) {
+  return fetchCachedPublicRead<IndustryDetail<UnifiedSearchResponse["results"][0]>>(`/api/unified/industries?industry=${industrySlug(industry)}${country ? `&country=${country}` : ""}${all ? "&years=all" : ""}`);
 }
 
 export interface UKEnforcementSearchParams {

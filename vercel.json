@@ -10,6 +10,7 @@
     { "source": "/countries/compare", "destination": "/countries?tab=ratings", "permanent": false },
     { "source": "/regulators/:regulatorCode/dashboard", "destination": "/regulators/:regulatorCode/analytics", "permanent": true },
     { "source": "/sectors/bank", "destination": "/sectors/banking", "permanent": true },
+    { "source": "/sectors/investment", "destination": "/sectors/investments", "permanent": true },
     { "source": "/breaches/financial-crime-and-aml", "destination": "/breaches/aml", "permanent": true },
     { "source": "/breaches/public-censure", "destination": "/breaches", "permanent": true },
     {

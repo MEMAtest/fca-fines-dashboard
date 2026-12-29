@@ -41,6 +41,7 @@ import unifiedStatsHandler from "./api/unified/stats.js";
 import unifiedCompareHandler from "./api/unified/compare.js";
 import unifiedOverviewHandler from "./api/unified/overview.js";
 import unifiedActivityHandler from "./api/unified/activity.js";
+import unifiedIndustriesHandler from "./api/unified/industries.js";
 import boardPackLeadHandler from "./api/board-pack/leads.js";
 import boardPackEvidenceHandler from "./api/board-pack/evidence.js";
 import regulatorSourceStatusHandler from "./api/regulator-source-status.js";
@@ -324,6 +325,10 @@ app.get("/api/unified/overview", async (req, res) => {
 
 app.get("/api/unified/activity", async (req, res) => {
   await unifiedActivityHandler(req as any, res as any);
+});
+
+app.get("/api/unified/industries", async (req, res) => {
+  await unifiedIndustriesHandler(req as any, res as any);
 });
 
 app.post("/api/board-pack/leads", async (req, res) => {

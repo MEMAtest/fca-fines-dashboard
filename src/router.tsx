@@ -160,7 +160,7 @@ const Sectors = lazyPage(() =>
   import("./pages/Sectors.js").then((module) => ({ default: module.Sectors })),
 );
 const SectorHub = lazyPage(() =>
-  import("./pages/SectorHub.js").then((module) => ({
+  import("./pages/Sectors.js").then((module) => ({
     default: module.SectorHub,
   })),
 );
