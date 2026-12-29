@@ -233,6 +233,7 @@ export function reasonFor(record: Told): string {
   }
   const text = raw
     .replace(/^.{2,200}? fined (?:[^\s]+(?: [\d.,]+)?(?: (?:million|billion|thousand))? )?by [A-Za-z ]{2,12} for\s+/i, "")
+    .replace(/^Fines? on .{2,200}?: €[\d,]+(?: in total)?\. (?=\S)/, "") // AMF: the answer already gives the name and the fine
     .replace(/^.{2,200}? was sanctioned by the ECB for ([^.]+)\..*$/i, "$1")
     .replace(/^Monetary Authority of Singapore .*?IMMEDIATE RELEASE\s*/, "").replace(/^<\s*Summary\s*>\s*/i, "")
     .replace(/\bannounced today(?: \([^)]*\))? that/g, "announced that")

@@ -9,7 +9,7 @@
  * Expected: 100+ enforcement actions
  */
 
-import { protectVerifiedAmounts } from './lib/protectVerifiedAmounts.js';
+import { loadVerifiedNameIds, protectVerifiedAmounts } from './lib/protectVerifiedAmounts.js';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import postgres from 'postgres';
@@ -22,6 +22,8 @@ import { envInt, isBackfillRun, isoDateDaysAgo } from './lib/incrementalWindow.j
 import { mapWithConcurrency } from './lib/euFineHelpers.js';
 import { isUnnamedPartyName, UNNAMED_PARTY_CATEGORY } from './lib/entityName.js';
 import { finalizeAmfName } from './lib/partyDisplayNames.js';
+import { amfLead, amfPartySummary, amfReleaseText, readAmfFines, type AmfFine } from './lib/amfFines.js';
+import { amfNoticesSplitByHand } from './lib/amfSplitNotices.js';
 import { assertExpectedDbTarget, resolveConnectionString } from '../lib/dbTarget.js';
 import { refreshAllFinesSerialised } from './lib/refreshViews.js';
 import { scraperDbMaxConnections } from './lib/euFineHelpers.js';
@@ -73,6 +75,12 @@ export interface AMFRecord {
   summary: string;
   theme: string;
   listingUrl: string;
+  /** The others fined in the same decision, each with their own fine. */
+  /** The first party is a person. */
+  individual?: boolean;
+  otherFines?: AmfFine[];
+  /** The total the release states when the shares could not be read. */
+  sharedTotal?: number;
 }
 
 async function main() {
@@ -95,7 +103,7 @@ async function main() {
 
     console.log(`📊 Extracted ${records.length} enforcement actions`);
 
-    const transformed = records.map((record) => transformRecord(record));
+    const transformed = records.flatMap((record) => transformDecision(record));
 
     if (dryRun) {
       console.log('\n🔍 Dry run - skipping database insert');
@@ -266,8 +274,14 @@ async function enrichAmfListingItem(item: AMFListingItem, detailUrl: string, lis
   const metaDescription = normalizeText($('meta[name="description"]').attr('content') || $('meta[property="og:description"]').attr('content') || '');
   const canonicalUrl = normalizeAbsoluteUrl($('link[rel="canonical"]').attr('href') || detailUrl, AMF_CONFIG.baseUrl);
   const bodyText = extractAmfBodyText($);
-  const summary = normalizeText(metaDescription || bodyText || title);
-  const firm = finalizeAmfName(extractAmfFirm(title, summary, bodyText) || 'Unknown').name;
+  const release = amfReleaseText($('main').text(), normalizeText($('h1').first().text()));
+  const summary = normalizeText(amfLead(release) || metaDescription || bodyText || title);
+  const fines = readAmfFines(title, release);
+  const [first, ...others] = fines.parties;
+  const firm = first?.name ?? finalizeAmfName(extractAmfFirm(title, normalizeText(metaDescription || summary), bodyText) || 'Unknown').name;
+  if (fines.unclear) {
+    console.warn(`⚠️  Fines need reading by a person (amount left blank${fines.total ? `, stated total €${fines.total.toLocaleString()}` : ''}): ${canonicalUrl}`);
+  }
 
   // Log when firm name extraction fails for manual review
   if (isUnnamedPartyName(firm)) {
@@ -279,7 +293,7 @@ async function enrichAmfListingItem(item: AMFListingItem, detailUrl: string, lis
 
   return {
     firm,
-    amount: extractAmfAmount([title, summary, bodyText]),
+    amount: first?.amount ?? null,
     currency: 'EUR',
     date: parseAmfTimestamp(item.date),
     breach: extractAmfBreach(`${title} ${summary}`, bodyText),
@@ -287,6 +301,9 @@ async function enrichAmfListingItem(item: AMFListingItem, detailUrl: string, lis
     summary,
     theme: normalizeText(item.theme || ''),
     listingUrl,
+    ...(first?.individual ? { individual: true } : {}),
+    ...(others.length ? { otherFines: others } : {}),
+    ...(fines.unclear && fines.total ? { sharedTotal: fines.total } : {}),
   };
 }
 
@@ -538,73 +555,6 @@ function normalizeFirmName(value: string): string | null {
   return sharedNormalizeFirmName(cleaned);
 }
 
-export function extractAmfAmount(texts: string[]) {
-  for (const text of texts) {
-    if (!text) {
-      continue;
-    }
-
-    const totalMatch = text.match(/(?:a\s+total\s+of|totalling)\s+€\s*([\d.,\s]+)(?:\s*(million|thousand|billion))?/i)
-      || text.match(/(?:a\s+total\s+of|totalling)\s+([\d.,\s]+)\s*(million|thousand|billion)?\s*euros?/i);
-
-    if (totalMatch) {
-      const total = parseScaledAmount(totalMatch[1], totalMatch[2]);
-      if (total !== null) {
-        return total;
-      }
-    }
-  }
-
-  // Restrict extraction to the operative fine or penalty clause. Regulatory
-  // releases routinely mention assets under management and customer losses,
-  // neither of which is the sanction amount.
-  for (const text of texts) {
-    if (!text) {
-      continue;
-    }
-
-    const clauses = text.match(/(?:imposed|imposes?|fined?|fines?|sanctioned?|penalt(?:y|ies)\s+of)[^.!?]{0,300}/gi) ?? [];
-    for (const clause of clauses) {
-      const amounts: number[] = [];
-      for (const match of clause.matchAll(/€\s*([\d.,\s]+)(?:\s*(million|thousand|billion))?/gi)) {
-        const parsed = parseScaledAmount(match[1], match[2]);
-        if (parsed !== null) amounts.push(parsed);
-      }
-      for (const match of clause.matchAll(/([\d.,\s]+)\s*(million|thousand|billion)?\s*euros?/gi)) {
-        const parsed = parseScaledAmount(match[1], match[2]);
-        if (parsed !== null) amounts.push(parsed);
-      }
-
-      const unique = [...new Set(amounts)];
-      if (unique.length > 0) return unique.reduce((sum, amount) => sum + amount, 0);
-    }
-  }
-
-  return null;
-}
-
-function parseScaledAmount(rawAmount: string, scale: string | undefined) {
-  const cleaned = rawAmount.replace(/\s+/g, '').replace(/,/g, '');
-  const numeric = Number.parseFloat(cleaned);
-
-  if (!Number.isFinite(numeric)) {
-    return null;
-  }
-
-  const multiplier = scale?.toLowerCase();
-  if (multiplier === 'billion') {
-    return numeric * 1_000_000_000;
-  }
-  if (multiplier === 'million') {
-    return numeric * 1_000_000;
-  }
-  if (multiplier === 'thousand') {
-    return numeric * 1_000;
-  }
-
-  return numeric;
-}
-
 function parseAmfTimestamp(rawValue: string) {
   if (/^\d{9,}$/.test(rawValue)) {
     const timestamp = Number.parseInt(rawValue, 10) * 1000;
@@ -711,6 +661,24 @@ function extractAmfBreach(title: string, body: string): string {
   return 'Regulatory violations';
 }
 
+/** One row per party fined: a decision's fines are never added together under one name. */
+export function transformDecision(record: AMFRecord) {
+  const main = transformRecord(record);
+  const others = record.otherFines ?? [];
+  if (others.length === 0 || record.amount === null) return [main];
+  // Decisions already split by hand have a row for each party (scripts/corrections/data/amfRespondentSplits.json).
+  if (amfNoticesSplitByHand().has(record.link.toLowerCase())) return [main];
+  const lead = record.summary;
+  return [
+    { ...main, summary: amfPartySummary({ name: record.firm, amount: record.amount }, lead) },
+    ...others.map((fine) => ({
+      ...transformRecord({ ...record, firm: fine.name, amount: fine.amount, individual: fine.individual, otherFines: undefined }),
+      contentHash: crypto.createHash('sha256').update(JSON.stringify({ regulator: 'AMF', date: record.date, link: record.link, party: fine.name })).digest('hex'),
+      summary: amfPartySummary(fine, lead),
+    })),
+  ];
+}
+
 export function transformRecord(record: AMFRecord) {
   const dateIssued = new Date(record.date);
   const yearIssued = dateIssued.getFullYear();
@@ -738,7 +706,7 @@ export function transformRecord(record: AMFRecord) {
     countryCode: 'FR',
     countryName: 'France',
     firmIndividual: record.firm,
-    firmCategory: isUnnamedPartyName(record.firm) ? UNNAMED_PARTY_CATEGORY : 'Financial Institution',
+    firmCategory: isUnnamedPartyName(record.firm) ? UNNAMED_PARTY_CATEGORY : record.individual ? 'Individual' : 'Financial Institution',
     amount: record.amount,
     currency: record.currency,
     amountEur,
@@ -812,6 +780,7 @@ async function upsertRecords(records: any[]) {
   let inserted = 0;
   let updated = 0;
   let errors = 0;
+  const namedByHand = loadVerifiedNameIds('eu_fines');
 
   await protectVerifiedAmounts(sql, 'eu_fines', records, (r) => r.contentHash, (r, s) => { r.amount = s.amount; r.amountEur = s.amountEur; r.amountGbp = s.amountGbp; }, undefined, (r) => ({ url: r.finalNoticeUrl || r.sourceUrl || null, firm: r.firmIndividual }));
 
@@ -850,8 +819,9 @@ async function upsertRecords(records: any[]) {
           NOW()
         )
         ON CONFLICT (content_hash) DO UPDATE SET
-          firm_individual = EXCLUDED.firm_individual,
-          firm_category = CASE WHEN EXCLUDED.firm_category = 'Unnamed party' OR eu_fines.firm_category = 'Unnamed party'
+          firm_individual = CASE WHEN eu_fines.id::text = ANY(${namedByHand}) THEN eu_fines.firm_individual ELSE EXCLUDED.firm_individual END,
+          firm_category = CASE WHEN eu_fines.id::text = ANY(${namedByHand}) THEN eu_fines.firm_category
+                               WHEN EXCLUDED.firm_category = 'Unnamed party' OR eu_fines.firm_category = 'Unnamed party'
                                THEN EXCLUDED.firm_category ELSE eu_fines.firm_category END,
           summary = EXCLUDED.summary,
           final_notice_url = EXCLUDED.final_notice_url,

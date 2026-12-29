@@ -1,6 +1,5 @@
 import postgres from "postgres";
 import "dotenv/config";
-import { extractAmfAmount } from "./scraper/scrapeAmf.js";
 import { convertToEur, convertToGbp } from "./scraper/lib/euFineHelpers.js";
 import { parseFinraAmount } from "./scraper/scrapeFinra.js";
 import { parseFmanzAmount } from "./scraper/scrapeFmanz.js";
@@ -18,7 +17,7 @@ import { withUnifiedViewRefreshLock } from './scraper/lib/refreshViews.js';
 type MigrationSql = ReturnType<typeof postgres>;
 
 interface AssessmentSourceRow {
-  regulator: "AMF" | "FINRA" | "FMANZ";
+  regulator: "FINRA" | "FMANZ";
   firm_individual: string;
   currency: string;
   summary: string | null;
@@ -44,7 +43,8 @@ interface Assessment {
 }
 
 // Indian (SEBI) orders are not here: lib/sebiPenalty.ts reads the order itself, and this would mark each one "no amount" again.
-const ASSESSED_REGULATORS = ["AMF", "FINRA", "FMANZ"] as const;
+// Nor French (AMF) ones: this gave every party of a shared decision the sum of all their fines. lib/amfFines.ts reads the release.
+const ASSESSED_REGULATORS = ["FINRA", "FMANZ"] as const;
 
 function normaliseEvidenceUrl(value: string | null | undefined) {
   return (value ?? "").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
@@ -53,8 +53,7 @@ function normaliseEvidenceUrl(value: string | null | undefined) {
 function deriveAmount(row: AssessmentSourceRow) {
   const summary = row.summary ?? "";
   if (row.regulator === "FINRA") return parseFinraAmount(summary);
-  if (row.regulator === "FMANZ") return parseFmanzAmount(summary);
-  return extractAmfAmount([summary]);
+  return parseFmanzAmount(summary);
 }
 
 function assessmentDate(row: AssessmentSourceRow) {

@@ -36,6 +36,7 @@ export const stableFirm = (name: string | null | undefined) => (name ?? '').toLo
 
 export interface VerifiedFile {
   corrections: Array<{ table: string; id: string; newAmount: number | null; currency: string; stableUrl?: string; stableFirm?: string }>;
+  nameCorrections?: Array<{ table: string; id: string }>;
   suppressions: Array<{ sourceRowId: string; replacementSourceRowId?: string; stableUrl?: string; stableFirm?: string; stableAmount?: number | null; replacementStable?: { url: string; firm: string; amount: number | null } }>;
 }
 let verifiedFile: VerifiedFile | null = null;
@@ -45,13 +46,18 @@ export function loadVerifiedFile(): VerifiedFile {
       const self = import.meta.url.startsWith('file:') ? fileURLToPath(import.meta.url) : import.meta.url;
       const file = join(dirname(self), '../../corrections/data/verifiedAmountCorrections.json');
       const d = JSON.parse(readFileSync(file, 'utf8')) as Partial<VerifiedFile>;
-      verifiedFile = { corrections: d.corrections ?? [], suppressions: d.suppressions ?? [] };
+      verifiedFile = { corrections: d.corrections ?? [], suppressions: d.suppressions ?? [], nameCorrections: d.nameCorrections ?? [] };
     } catch {
       verifiedFile = { corrections: [], suppressions: [] }; /* no file: only DB reviews protect */
     }
   }
   return verifiedFile;
 }
+/** Rows whose name was corrected by hand: a scraper must not write its own reading back. */
+export function loadVerifiedNameIds(table: string): string[] {
+  return (loadVerifiedFile().nameCorrections ?? []).filter((n) => n.table === table).map((n) => n.id);
+}
+
 export function loadVerifiedCorrectionIds(table: string): Set<string> {
   return new Set(loadVerifiedFile().corrections.filter((c) => c.table === table).map((c) => c.id));
 }
