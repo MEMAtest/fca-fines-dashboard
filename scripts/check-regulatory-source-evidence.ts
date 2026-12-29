@@ -10,7 +10,7 @@ import {
   type SourceLinkStatus,
 } from "../src/utils/sourceLinks.js";
 
-export const CHECKER_VERSION = "source-check-v3";
+export const CHECKER_VERSION = "source-check-v4";
 // FCA pages carry over 120 KB of code before their first word.
 const MAX_HASH_BYTES = 512 * 1024;
 // PDFs keep the original window, so their stored fingerprints still compare like with like.
@@ -73,12 +73,25 @@ function hostname(value: string) {
   }
 }
 
+/** Official sites that hold notices but are not among a regulator's listed source pages. */
+const MORE_OFFICIAL_DOMAINS: Record<string, string[]> = {
+  OCC: ["occ.gov"],
+  CMA: ["gov.uk"],
+  FRC: ["frc.org.uk"],
+  ICO: ["ico.org.uk"],
+  OFSI: ["gov.uk"],
+  PRA: ["bankofengland.co.uk"],
+  PSR: ["psr.org.uk"],
+  TPR: ["thepensionsregulator.gov.uk"],
+};
+
 function officialDomains(regulator: string) {
-  return new Set(
-    (getRegulatorCoverage(regulator)?.officialSources ?? [])
+  return new Set([
+    ...(getRegulatorCoverage(regulator)?.officialSources ?? [])
       .map((source) => hostname(source.url))
       .filter((value): value is string => Boolean(value)),
-  );
+    ...(MORE_OFFICIAL_DOMAINS[regulator.toUpperCase()] ?? []),
+  ]);
 }
 
 function domainMatches(host: string | null, allowed: Set<string>) {
@@ -300,6 +313,13 @@ export async function checkOfficialSource(
   }
 }
 
+/** Never checked, past its date, or set aside as "no link" by older rules that may have been wrong. */
+const dueForCheck = (sql: Sql, now: string) => sql`(
+  assessment.next_check_at IS NULL
+  OR assessment.next_check_at <= ${now}::timestamptz
+  OR (assessment.source_status IN ('missing', 'listing_only') AND assessment.checker_version IS DISTINCT FROM ${CHECKER_VERSION})
+)`;
+
 async function loadDueCandidates(
   sql: Sql,
   options: { limit: number; regulator?: string; now: string },
@@ -329,7 +349,7 @@ async function loadDueCandidates(
        AND assessment.evidence_url = evidence.evidence_url
       WHERE evidence.raw_url <> ''
         AND (${options.regulator ?? null}::text IS NULL OR upper(canonical.regulator) = ${options.regulator ?? null})
-        AND (assessment.next_check_at IS NULL OR assessment.next_check_at <= ${options.now}::timestamptz)
+        AND ${dueForCheck(sql, options.now)}
       ORDER BY upper(canonical.regulator), evidence.evidence_url, canonical.date_issued DESC
     ), ranked AS (
       SELECT due.*, row_number() OVER (
@@ -412,6 +432,8 @@ export async function runSourceEvidenceChecks(
     concurrency?: number;
     regulator?: string;
     now?: string;
+    /** Wait between two pages of one site, for sites that refuse quick visits. */
+    pauseMs?: number;
     check?: typeof checkOfficialSource;
   } = {},
 ): Promise<SourceCheckSummary> {
@@ -441,7 +463,8 @@ export async function runSourceEvidenceChecks(
   const workers = Array.from({ length: Math.min(concurrency, queues.length) }, async () => {
     while (queueCursor < queues.length) {
       const queue = queues[queueCursor++];
-      for (const candidate of queue) {
+      for (const [index, candidate] of queue.entries()) {
+        if (index > 0 && options.pauseMs) await new Promise((resolve) => setTimeout(resolve, options.pauseMs));
         const result = await check(candidate);
         const decision = deriveAssessmentDecision(candidate, result, now);
         await persistAssessment(sql, candidate, result, decision);
@@ -468,7 +491,7 @@ export async function runSourceEvidenceChecks(
        AND assessment.evidence_url = evidence.evidence_url
       WHERE evidence.raw_url <> ''
         AND (${options.regulator?.toUpperCase() ?? null}::text IS NULL OR upper(canonical.regulator) = ${options.regulator?.toUpperCase() ?? null})
-        AND (assessment.next_check_at IS NULL OR assessment.next_check_at <= ${now}::timestamptz)
+        AND ${dueForCheck(sql, now)}
     ) AS remaining
   `;
 
@@ -507,6 +530,7 @@ async function main() {
     .find((arg) => arg.startsWith("--regulator="))
     ?.split("=")[1]
     ?.toUpperCase();
+  const pauseMs = numberArgument("--pause-ms", 0);
   const runAll = process.argv.includes("--all");
 
   try {
@@ -522,6 +546,7 @@ async function main() {
         limit,
         concurrency,
         regulator,
+        pauseMs,
       });
       totals.checked += summary.checked;
       totals.remainingDue = summary.remainingDue;

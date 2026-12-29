@@ -3,6 +3,8 @@
  * Content left, globe right on light background with floating data cards
  */
 
+import { formatCount, regulatorLines, totalRecords } from './countryRecords.js';
+import { useRegulatorFigures } from '../hooks/useRegulatorFigures.js';
 import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Gavel, Users, Calendar, Activity, Flag } from 'lucide-react';
@@ -465,10 +467,12 @@ export function GlobeHero({ onCountryClick, visualOnly = false, figures }: Globe
 }
 
 function HoverTooltip({ countryCode }: { countryCode: string }) {
+  const figures = useRegulatorFigures();
   const liveInfo = getRegulatorsForCountry(countryCode);
   const info = liveInfo ?? getPipelineRegulatorsForCountry(countryCode);
   if (!info) return null;
   const isPipeline = !liveInfo;
+  const total = liveInfo && figures ? totalRecords(regulatorLines(liveInfo, figures)) : null;
 
   return (
     <motion.div
@@ -481,7 +485,7 @@ function HoverTooltip({ countryCode }: { countryCode: string }) {
       <div className="globe-tooltip__header">
         <h4>{info.countryName}</h4>
         <span className={`globe-tooltip__count${isPipeline ? ' globe-tooltip__count--pipeline' : ''}`}>
-          {isPipeline ? 'Upcoming coverage' : `${info.totalRecords.toLocaleString()} actions`}
+          {isPipeline ? 'Upcoming coverage' : total === null ? '' : `${formatCount(total)} records`}
         </span>
       </div>
       <div className="globe-tooltip__regulators">

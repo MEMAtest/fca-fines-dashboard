@@ -3,6 +3,7 @@ import type { FineRecord } from "../types.js";
 import {
   getBestRecordSourceUrl,
   getRecordListingUrl,
+  isDeadSource,
   getRecordSourceLabel,
   getRecordSourceStatus,
 } from "./sourceLinks.js";
@@ -81,10 +82,11 @@ export function buildEvidenceCase(
     official_publication_url: input.official_publication_url,
     source_link_status: input.source_link_status,
     source_link_label: input.source_link_label,
+    source_http_status: input.sourceHttpStatus,
   };
   const sourceStatus = getRecordSourceStatus(sourceRecord);
   const directSourceUrl = getBestRecordSourceUrl(sourceRecord);
-  const listingSourceUrl = sourceStatus === "listing_only"
+  const listingSourceUrl = sourceStatus === "listing_only" || isDeadSource(sourceRecord)
     ? getRecordListingUrl(sourceRecord)
     : null;
 

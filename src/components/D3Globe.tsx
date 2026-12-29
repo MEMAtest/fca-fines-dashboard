@@ -303,7 +303,7 @@ export function D3Globe({
       className="d3-globe"
       style={{ width: size, height: size, display: 'block', cursor: 'grab', touchAction: 'pan-y' }}
       role="img"
-      aria-label="Rotating globe showing the countries RegActions covers. Drag to spin, click a country to open its risk report."
+      aria-label="Rotating globe showing the countries RegActions covers. Drag to spin, click a country to see its regulators and records."
     />
   );
 }

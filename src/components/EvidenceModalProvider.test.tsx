@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { EvidenceCase } from "../utils/evidenceCase.js";
+import { buildEvidenceCase, type EvidenceCase } from "../utils/evidenceCase.js";
 import { EvidenceModalProvider, useEvidenceModal } from "./EvidenceModalProvider.js";
 
 vi.mock("../utils/analytics.js", () => ({ trackEvent: vi.fn() }));
@@ -153,6 +153,21 @@ describe("EvidenceModalProvider", () => {
     expect(disclosure.closest("details")).not.toHaveAttribute("open");
     fireEvent.click(disclosure);
     expect(screen.getByRole("link", { name: /Open source document/i })).toHaveAttribute("href", "https://www.fca.org.uk/example/notice");
+  });
+
+  it("sends the reader to the regulator's list when the notice's own page has gone", () => {
+    const evidence = buildEvidenceCase({
+      entity: "Alpha", regulator: "AMF", dateIssued: "2025-05-01", amount: 1,
+      detail_url: "https://www.amf-france.org/en/gone", source_url: "https://www.amf-france.org/en/gone",
+      source_link_status: "official_unverified", sourceHttpStatus: 404,
+    }, "enforcement_search");
+    expect(evidence.directSourceUrl).toBeNull();
+    expect(evidence.listingSourceUrl).toMatch(/^https:\/\/www\.amf-france\.org\//);
+    expect(evidence.listingSourceUrl).not.toBe("https://www.amf-france.org/en/gone");
+    renderEvidence(evidence);
+    fireEvent.click(screen.getByRole("button", { name: "Open Alpha evidence" }));
+    expect(screen.getByText("The regulator has moved this page")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Open regulator source list/ })).toHaveAttribute("href", evidence.listingSourceUrl);
   });
 
   it("closes with Escape and restores focus to the trigger", async () => {

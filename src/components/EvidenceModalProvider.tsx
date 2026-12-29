@@ -117,6 +117,15 @@ export function sourceStatusCopy(evidence: EvidenceCase) {
       tone: "verified",
     } as const;
   }
+  if (evidence.sourceStatus === "official_unverified" && !evidence.directSourceUrl) {
+    return {
+      label: "The regulator has moved this page",
+      detail: evidence.listingSourceUrl
+        ? "The address we held no longer opens. Open the regulator’s list and look for the firm name and date above."
+        : "The address we held no longer opens. Check with the regulator before you quote this case.",
+      tone: "listing",
+    } as const;
+  }
   if (evidence.sourceStatus === "official_unverified") {
     return {
       label: "Regulator’s website",
@@ -376,7 +385,7 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
                 surface: evidence.surface,
               })}
             >
-              {evidence.sourceStatus === "listing_only" ? "Open regulator source list" : "Open official source"}
+              {!evidence.directSourceUrl ? "Open regulator source list" : "Open official source"}
               <ExternalLink size={16} />
             </a>
           ) : null}

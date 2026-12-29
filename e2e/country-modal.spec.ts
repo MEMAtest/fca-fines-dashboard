@@ -58,27 +58,6 @@ async function mockAPIs(page: Page) {
   });
 }
 
-/**
- * Open the CountryModal by programmatically calling setSelectedCountry
- * via the React component tree. Since react-globe.gl renders in WebGL canvas,
- * we can't click polygons with Playwright. Instead we call the exposed callback.
- */
-async function openCountryModal(page: Page, countryCode: string) {
-  await page.evaluate((code) => {
-    // Dispatch a custom event that Homepage can listen for, OR
-    // directly set the state by finding the React fiber/hook.
-    // Simplest approach: simulate the click handler result
-    // by using window.__setSelectedCountry if exposed.
-    // Fallback: use the React devtools hook.
-
-    // Since we can't easily access React state, we'll trigger
-    // the polygon click handler through the globe's event system.
-    // But the simplest reliable approach is to add a test helper.
-    const event = new CustomEvent('test:openCountryModal', { detail: { countryCode: code } });
-    window.dispatchEvent(event);
-  }, countryCode);
-}
-
 test.describe('CountryModal Feature', () => {
   test.describe('Homepage loads with globe section', () => {
     test('homepage renders globe hero section', async ({ page }) => {
@@ -112,34 +91,32 @@ test.describe('CountryModal Feature', () => {
     });
   });
 
-  test.describe('CountryModal rendering via direct navigation', () => {
-    // Since WebGL canvas clicks can't be simulated in Playwright,
-    // we test the CountryModal in isolation by injecting a test hook.
-    // The Homepage component stores setSelectedCountry in state.
-    // We add a small test bridge to Homepage for E2E.
-
-    test('modal markup and styles are loaded in the bundle', async ({ page }) => {
-      await mockAPIs(page);
-      await page.goto('/');
-
-      // Verify the CSS chunk was loaded (country-modal styles)
-      const styleSheets = await page.evaluate(() => {
-        return Array.from(document.styleSheets).map(s => s.href).filter(Boolean);
+  test.describe('Country panel opens from the globe', () => {
+    for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 375, height: 812 }]] as const) {
+      test(`clicking a covered country opens its panel on a ${name}`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await mockAPIs(page);
+        await page.goto('/');
+        if (name === 'phone') await page.getByRole('button', { name: /See coverage on the globe/ }).click();
+        const globe = page.locator('.globe-container canvas');
+        await expect(globe).toBeVisible({ timeout: 15000 });
+        const box = (await globe.boundingBox())!;
+        const panel = page.locator('.country-ledger');
+        // The globe turns, so try a few places until one lands on a covered country.
+        for (const [x, y] of [35, 45, 55, 65, 25].flatMap((px) => [35, 45, 30, 55].map((py) => [px, py]))) {
+          if (await panel.isVisible()) break;
+          await page.mouse.click(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
+          await page.waitForTimeout(250);
+        }
+        await expect(panel).toBeVisible();
+        await expect(panel.getByRole('heading', { name: 'Records by regulator' })).toBeVisible();
+        await expect(panel.getByRole('link', { name: /^View .+ data$/ })).toHaveAttribute('href', /^\/search\?country=[A-Z]{2}$/);
+        const fits = await panel.evaluate((node) => node.scrollWidth <= node.clientWidth && node.getBoundingClientRect().bottom <= window.innerHeight + 1);
+        expect(fits).toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(panel).toHaveCount(0);
       });
-      // The CSS is either inlined or in a separate chunk
-      // Check that the class definitions exist
-      const hasModalStyles = await page.evaluate(() => {
-        const testEl = document.createElement('div');
-        testEl.className = 'country-modal-container';
-        document.body.appendChild(testEl);
-        const styles = getComputedStyle(testEl);
-        document.body.removeChild(testEl);
-        // The container should have flex display when the CSS is loaded
-        return styles.display;
-      });
-      // If CSS is lazy-loaded with the component, it won't be present until modal opens
-      // This is expected behavior
-    });
+    }
   });
 
   test.describe('CountryModal content verification (unit-level)', () => {
@@ -239,106 +216,6 @@ test.describe('CountryModal Feature', () => {
         !e.includes('THREE')
       );
       expect(appErrors).toHaveLength(0);
-    });
-  });
-
-  test.describe('Modal CSS structure', () => {
-    test('country-modal-container uses flex centering (not transform)', async ({ page }) => {
-      await mockAPIs(page);
-      await page.goto('/');
-
-      // Inject a test modal container to verify CSS
-      const styles = await page.evaluate(() => {
-        const container = document.createElement('div');
-        container.className = 'country-modal-container';
-        document.body.appendChild(container);
-
-        const modal = document.createElement('div');
-        modal.className = 'country-modal';
-        container.appendChild(modal);
-
-        const containerStyles = getComputedStyle(container);
-        const modalStyles = getComputedStyle(modal);
-
-        const result = {
-          containerDisplay: containerStyles.display,
-          containerPosition: containerStyles.position,
-          containerAlignItems: containerStyles.alignItems,
-          containerJustifyContent: containerStyles.justifyContent,
-          containerZIndex: containerStyles.zIndex,
-          containerPointerEvents: containerStyles.pointerEvents,
-          modalPointerEvents: modalStyles.pointerEvents,
-          modalBorderRadius: modalStyles.borderRadius,
-          modalBackground: modalStyles.backgroundColor,
-          // Verify NO transform on the modal (the key fix)
-          modalTransform: modalStyles.transform,
-        };
-
-        document.body.removeChild(container);
-        return result;
-      });
-
-      // The CSS is lazy-loaded with CountryModal component, so it may not
-      // be present until the component mounts. If flex is returned, the CSS loaded.
-      // If not, it's because the CSS chunk hasn't been imported yet (expected for lazy).
-      if (styles.containerDisplay === 'flex') {
-        expect(styles.containerPosition).toBe('fixed');
-        expect(styles.containerAlignItems).toBe('center');
-        expect(styles.containerJustifyContent).toBe('center');
-        expect(styles.containerPointerEvents).toBe('none');
-        expect(styles.modalPointerEvents).toBe('auto');
-        // Key assertion: no transform centering on modal
-        expect(styles.modalTransform).toBe('none');
-      }
-    });
-
-    test('modal-backdrop has correct z-index layering', async ({ page }) => {
-      await mockAPIs(page);
-      await page.goto('/');
-
-      const styles = await page.evaluate(() => {
-        const backdrop = document.createElement('div');
-        backdrop.className = 'modal-backdrop';
-        document.body.appendChild(backdrop);
-        const s = getComputedStyle(backdrop);
-        const result = {
-          position: s.position,
-          zIndex: s.zIndex,
-        };
-        document.body.removeChild(backdrop);
-        return result;
-      });
-
-      // modal.css is globally imported, so should always be available
-      expect(styles.position).toBe('fixed');
-      expect(styles.zIndex).toBe('1000');
-    });
-  });
-
-  test.describe('Responsive behavior', () => {
-    test('modal container aligns to bottom on mobile viewport', async ({ page }) => {
-      await page.setViewportSize({ width: 375, height: 812 }); // iPhone X
-      await mockAPIs(page);
-      await page.goto('/');
-
-      const styles = await page.evaluate(() => {
-        const container = document.createElement('div');
-        container.className = 'country-modal-container';
-        document.body.appendChild(container);
-        const s = getComputedStyle(container);
-        const result = {
-          alignItems: s.alignItems,
-          padding: s.padding,
-        };
-        document.body.removeChild(container);
-        return result;
-      });
-
-      // On mobile (<640px), container should align items to flex-end (bottom sheet)
-      // CSS is lazy-loaded, so only assert if loaded
-      if (styles.alignItems === 'flex-end') {
-        expect(styles.padding).toBe('0px');
-      }
     });
   });
 });
