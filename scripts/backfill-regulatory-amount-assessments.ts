@@ -44,7 +44,8 @@ interface Assessment {
 
 // Indian (SEBI) orders are not here: lib/sebiPenalty.ts reads the order itself, and this would mark each one "no amount" again.
 // Nor French (AMF) ones: this gave every party of a shared decision the sum of all their fines. lib/amfFines.ts reads the release.
-const ASSESSED_REGULATORS = ["FINRA", "FMANZ"] as const;
+// Nor US (FINRA) ones: it marked 20,000 notices "no amount" from a short extract. The fines come from FINRA's monthly reports.
+const ASSESSED_REGULATORS = ["FMANZ"] as const;
 
 function normaliseEvidenceUrl(value: string | null | undefined) {
   return (value ?? "").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
