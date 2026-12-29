@@ -134,7 +134,7 @@ export function CountryRules() {
         <p>The <Link to="/customer-check">customer check</Link> takes the countries linked to one customer and applies the rules you choose.</p>
         <h2>Official sources</h2>
         <ul>{sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a></li>)}</ul>
-        <p>Checked {formatDate(RULES_CHECKED_AT)}. {RULES_LIMITS}</p>
+        <p>As at {formatDate(RULES_CHECKED_AT)}. {RULES_LIMITS}</p>
       </section>
     </div>
   );

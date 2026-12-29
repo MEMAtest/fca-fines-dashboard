@@ -53,3 +53,37 @@ function industrySql(show: (industry: string, basis: IndustryBasis) => string): 
 export const sectorSql = industrySql((industry) => quote(industry));
 /** The industry and how it is known, as "Banking|name". */
 export const industryWithBasisSql = industrySql((industry, basis) => quote(`${industry}|${basis}`));
+
+/**
+ * A quick test that every record of these industries passes, and most others fail. The full
+ * rules compare each record with thousands of names and patterns, which takes ten seconds
+ * across the whole record. Null when an industry is whatever the rules could not settle.
+ * An industry is only "not recorded" when the regulator left its label empty.
+ */
+export function mayBeInSql(industries: readonly string[]): string | null {
+  if (!industries.length || industries.some((group) => group !== UNKNOWN_SECTOR && !(group in aliases) || group === UNSPECIFIED)) return null;
+  const wanted = (group: string) => industries.includes(group), list = (words: readonly string[]) => words.map(quote).join(",");
+  const party = "lower(trim(firm_individual))";
+  const labels = industries.flatMap((group) => group === UNKNOWN_SECTOR ? ["", "n/a", group.toLowerCase()] : [group.toLowerCase(), ...aliases[group]]);
+  const uk = Object.entries(UK_FIRM_SECTORS).filter(([group]) => wanted(group)).flatMap(([, names]) => names);
+  const regulators = [...industries.flatMap((group) => REMITS[group] ?? []), ...CASE_RULES.filter(([, group]) => wanted(group)).map(([regulator]) => regulator)];
+  const read = Object.entries(READ_INDUSTRIES).flatMap(([regulator, groups]) => {
+    const names = Object.entries(groups).filter(([group]) => wanted(group)).flatMap(([, found]) => found);
+    return names.length ? [`regulator = ${quote(regulator)} AND ${party} IN (${list(names)})`] : [];
+  });
+  const pieces = [...NAME_RULES.filter(([group]) => wanted(group)).flatMap(([, words]) => words.split("|")), ...(wanted("Banking") ? ["bank", "banc", "banq", "building society", "ubs ag"] : [])];
+  return "(" + [
+    `lower(trim(COALESCE(firm_category,''))) IN (${list([...new Set(labels)])})`,
+    ...(regulators.length ? [`regulator IN (${list([...new Set(regulators)])})`] : []),
+    ...(uk.length ? [`regulator IN ('FCA','PRA') AND ${party} IN (${list(uk)})`] : []),
+    ...(wanted("Crypto") ? [`left(lower(firm_individual), 5) IN (${list(CRYPTO_BRANDS.map((brand) => brand.slice(0, 5)))})`] : []),
+    ...read,
+    ...(pieces.length ? [`lower(firm_individual) LIKE ANY (ARRAY[${list([...new Set(pieces)].map((piece) => `%${piece}%`))}])`] : []),
+  ].join(" OR ") + ")";
+}
+
+/** Keeps only records of these industries. `chosen` is the bound list of the same names. */
+export function sectorIsSql(industries: readonly string[], chosen: string): string {
+  const full = `${sectorSql} = ANY(${chosen}::text[])`, quick = mayBeInSql(industries);
+  return quick ? `CASE WHEN ${quick} THEN ${full} ELSE false END` : full;
+}

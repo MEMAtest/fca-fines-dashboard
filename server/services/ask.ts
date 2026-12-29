@@ -7,7 +7,7 @@ import type { NameIndex } from "../../src/data/askNames.js";
 import { buildControlCandidateCaseSourceSql } from "./controlDiscoverySql.js";
 import { CONTROL_TAXONOMY_VERSION } from "../../src/data/controlTaxonomy.js";
 import { NON_THEME_CATEGORIES } from "../../src/utils/labelConversion.js";
-import { sectorSql } from "./sectorSql.js";
+import { mayBeInSql, sectorIsSql, sectorSql } from "./sectorSql.js";
 import { OUTCOME_SQL } from "./askOutcomeSql.js";
 import { isOutcome } from "../../src/data/askOutcomes.js";
 import { ASK_REGULATOR_CODES, BANK_OF_ENGLAND } from "../../src/data/askRegulators.js";
@@ -49,7 +49,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
       "year_issued = ANY(" + bind(year ? [year] : p.years) + "::int[])",
     );
   if (p.industries.length)
-    rules.push(sectorSql + " = ANY(" + bind(p.industries) + "::text[])");
+    rules.push(sectorIsSql(p.industries, bind(p.industries)));
   // TSB Bank of Lomira, Wisconsin is not the British TSB.
   if (/^tsb\b/i.test(p.firm) && !p.codes.length && !p.countries.length) rules.push("regulator <> 'FDIC'");
   if (p.topics.length)
@@ -138,7 +138,12 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
     if (query.askTheme) picked.push(query.askTheme === UNTHEMED
       ? `NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(topics) v WHERE v <> ALL(${bind([...NON_THEME_CATEGORIES])}::text[]))`
       : "topics ? " + bind(query.askTheme) + "::text");
-    if (query.askSector) picked.push("sector=" + bind(query.askSector.slice(0, 80)));
+    if (query.askSector) {
+      picked.push("sector=" + bind(query.askSector.slice(0, 80)));
+      // Rule out most records before their industry is worked out, or this takes eight seconds.
+      const quick = mayBeInSql([query.askSector]);
+      if (quick) rules.push(quick);
+    }
     if (query.askName) picked.push("lower(trim(firm))=lower(trim(" + bind(query.askName.slice(0, 300)) + "::text))");
     if (query.askFind?.trim()) picked.push("position(" + bind(unaccented(query.askFind.trim().slice(0, 120))) + "::text in translate(lower(concat_ws(' ',firm,regulator,headline,reason,day::text)),'" + ACCENTED + "','" + PLAIN + "'))>0");
   }

@@ -20,7 +20,7 @@ export function OfficialLists({ m }: { m: HubModel }) {
                 <th scope="row">{row.name}<small>{row.about}</small></th>
                 <td><span className={`ol-state${row.listed ? " ol-state--on" : row.status === "Not listed" ? "" : " ol-state--watch"}`}>{row.status}</span>
                   {row.since && <small>Since {formatDate(row.since)}</small>}{row.note && <small>{row.note}</small>}</td>
-                <td>{row.edition ? formatDate(row.edition) : "No date given"}<small>Checked {formatDate(row.checkedAt)}</small></td>
+                <td>{row.edition ? formatDate(row.edition) : "No date given"}<small>As at {formatDate(row.checkedAt)}</small></td>
                 <td><a href={row.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${row.name}: official source, opens in a new tab`}>Official source <ExternalLink size={13} aria-hidden="true" /></a></td>
               </tr>
             ))}

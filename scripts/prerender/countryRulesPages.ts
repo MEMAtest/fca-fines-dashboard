@@ -16,7 +16,7 @@ export function countryRulesPages(escapeHtml: Escape, baseUrl: string) {
     return `<h3>When the rule applies</h3><p>${escapeHtml(rule.trigger)}</p><h3>What you must do</h3><p>${escapeHtml(rule.duty)}</p><h3>What it doesn’t cover</h3><p>${escapeHtml(rule.limit)}</p>`;
   };
   const crime = `<h2>${CRIME_AND_CONTROLS_HEADING}</h2>${CRIME_AND_CONTROLS.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}`;
-  const sources = (places: readonly Place[]) => `<h2>Official sources</h2><ul>${places.flatMap((place) => PLACE_RULES[place].sources).map((source) => `<li><a href="${escapeHtml(source.url)}" rel="noopener">${escapeHtml(source.name)}</a></li>`).join("")}</ul><p>Checked ${formatDate(RULES_CHECKED_AT)}. ${escapeHtml(RULES_LIMITS)}</p>`;
+  const sources = (places: readonly Place[]) => `<h2>Official sources</h2><ul>${places.flatMap((place) => PLACE_RULES[place].sources).map((source) => `<li><a href="${escapeHtml(source.url)}" rel="noopener">${escapeHtml(source.name)}</a></li>`).join("")}</ul><p>As at ${formatDate(RULES_CHECKED_AT)}. ${escapeHtml(RULES_LIMITS)}</p>`;
   const links = `<p>${PLACES.map((place) => `<a href="${placePath(place)}">${placeHeading[place]}</a>`).join(" · ")} · <a href="${RULES_PATH}">Compare all three</a> · <a href="/customer-check">Check a customer</a></p>`;
   const page = (path: string, title: string, description: string, heading: string, label: string, body: string) => ({
     path, title, description, ogType: "website", breadcrumbLabel: label, dateModified: RULES_CHECKED_AT,

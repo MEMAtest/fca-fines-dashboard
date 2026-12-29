@@ -37,7 +37,7 @@ export function RulesDialog({ m, close }: { m: HubModel; close: () => void }) {
         <Rules title="You must" rules={rules.must} />
         <Rules title="If you do this kind of business" rules={rules.business} />
         {rules.know.length > 0 && <section className="cv-rules"><h3>Good to know</h3><ul className="cv-rules__know">{rules.know.map((note) => <li key={note}>{note}</li>)}</ul></section>}
-        <p className="cv-note">{RULES_SCOPE} Checked against official sources on {formatDate(RULES_CHECKED_AT)}.</p>
+        <p className="cv-note">{RULES_SCOPE} Based on official sources as at {formatDate(RULES_CHECKED_AT)}.</p>
       </TabPanel>
     </InsightDialog>
   );
