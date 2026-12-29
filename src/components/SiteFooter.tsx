@@ -29,6 +29,7 @@ const DATA_LINKS: Array<[string, string]> = [
   ["Monthly score updates", "/countries/score-updates"],
   ["Registered data API", "/developers"],
   ["FATF grey list", "/countries/fatf-grey-list"],
+  ["UK, EU and US rules", "/countries/rules"],
   ["Sitemap", "/sitemap"],
 ];
 

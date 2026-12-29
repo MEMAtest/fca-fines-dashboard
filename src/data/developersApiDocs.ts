@@ -60,12 +60,13 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     path: "/api/customer-check",
     title: "Customer check",
     summary:
-      "Send the countries linked to one customer and get one explained result: the level, the link behind it, what to check and the official sources. The riskiest link sets the level, and nationality alone never does. Send countries only: names and other personal details are refused. Add ?format=pdf for a dated PDF record to keep on file. A request we refuse with a 400 does not count towards your allowance. Try it at https://regactions.com/customer-check.",
+      "Send the countries linked to one customer and get one explained result: the level, the link behind it, what to check and the official sources. The riskiest link sets the level, and nationality alone never does. Send countries only: names and other personal details are refused. Add \"rules\": \"UK\", \"EU\" or \"US\" to see what that law requires. Add ?format=pdf for a dated PDF record to keep on file. A request we refuse with a 400 does not count towards your allowance. Try it at https://regactions.com/customer-check.",
     example: CUSTOMER_CHECK_CURL,
     fields: [
       { name: "level", type: "string | null", description: "low | moderate | high | very-high. Null when only a nationality was sent, or when a country that sets the level has no score and no other link is already very high." },
       { name: "drivenBy[]", type: "object[]", description: "The link or links that set the level, each with type and country." },
-      { name: "legalRestrictions[]", type: "object[]", description: "Sanctions linked to a country, with restriction (broad-sanctions | partial-sanctions | not-confirmed | arms-embargo | named-targets | old-claims) and a one-sentence summary. These are separate from the level." },
+      { name: "legalRestrictions[]", type: "object[]", description: "Sanctions linked to a country, with restriction (broad-sanctions | partial-sanctions | not-confirmed | occupied-regions | arms-embargo | named-targets | old-claims) and a one-sentence summary. These are separate from the level." },
+      { name: "rules", type: "object | null", description: "Only when you send \"rules\": \"UK\", \"EU\" or \"US\" beside links. Says what that law requires because of the countries alone: place, dutyApplies (true only when a link is of the kind the law turns on), summary[] and duties[] with country, applies (yes | depends), status (enhanced-checks | bank-accounts) and summary." },
       { name: "humanReview", type: "string", description: "required | recommended | not-indicated | more-information-needed. nextStep says the same in one sentence." },
       { name: "reasons[]", type: "string[]", description: "Why the result came out this way, ready to show to your staff." },
       { name: "checks[]", type: "string[]", description: "What to do next, most important first." },

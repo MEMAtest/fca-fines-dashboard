@@ -135,6 +135,7 @@ import {
   GOVERNANCE_VINTAGE,
   GOVERNANCE_LICENCE,
 } from "../src/data/governanceData.js";
+import { countryRulesPages } from "./prerender/countryRulesPages.js";
 import { scoreUpdatePages, watchlistPage } from "./prerender/watchlistPages.js";
 import { customerCheckPage } from "./prerender/customerCheckPage.js";
 import { TERMS_DESCRIPTION, TERMS_INTRO, TERMS_SECTIONS, TERMS_URL } from "../src/data/termsOfUse.js";
@@ -487,6 +488,7 @@ const FOOTER_DATA_LINKS: Array<[string, string]> = [
   ["Monthly score updates", "/countries/score-updates"],
   ["Registered data API", "/developers"],
   ["FATF grey list", "/countries/fatf-grey-list"],
+  ["UK, EU and US rules", "/countries/rules"],
   ["Sitemap", "/sitemap"],
 ];
 
@@ -2254,7 +2256,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     });
   }
 
-  pages.push(customerCheckPage(escapeHtml, BASE_URL), watchlistPage(escapeHtml, BASE_URL), ...scoreUpdatePages(escapeHtml, BASE_URL));
+  pages.push(customerCheckPage(escapeHtml, BASE_URL), watchlistPage(escapeHtml, BASE_URL), ...scoreUpdatePages(escapeHtml, BASE_URL), ...countryRulesPages(escapeHtml, BASE_URL));
 
   pages.push({
     path: "/terms",

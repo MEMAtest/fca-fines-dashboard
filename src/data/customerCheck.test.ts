@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CustomerCheckInputError, LINK_TYPES, readCustomerLinks, runCustomerCheck, type CustomerLink, type LinkType } from "./customerCheck.js";
 import { computeCountryRiskV3 } from "./countryRiskV3.js";
+import { reviewRoute } from "./countrySanctionsReview.js";
 import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
 import { buildCountryView, pageCountries } from "./countryView.js";
 
@@ -67,6 +68,15 @@ describe("customer check", () => {
       const statement = buildSanctionsStatement({ name: country.name, iso2: country.iso2, sanctions: view.sanctions, coverageComplete: view.sanctionsCoverageComplete });
       const result = check(["incorporation", country.iso2]);
       const summary = result.legalRestrictions[0]?.summary ?? "";
+      if (reviewRoute(computeCountryRiskV3(country.iso2, { asOf }).overlays.sanctions, asOf).route.startsWith("verify-")) {
+        expect(summary, country.name).toMatch(/have not finished checking|under broad|under sanctions/i);
+        expect(result.humanReview, country.name).not.toBe("not-indicated");
+        continue;
+      }
+      if (country.iso2 === "UA") {
+        expect(result.legalRestrictions[0]).toMatchObject({ restriction: "occupied-regions", summary: expect.stringContaining("occupied regions") });
+        continue;
+      }
       const imposers = ["US", "UK", "EU", "UN"].filter((name) => new RegExp(`\\b${name}\\b`).test(statement.imposers));
       expect(result.links[0].sanctionsBy, country.name).toEqual(imposers);
       for (const name of imposers) expect(summary, country.name).toMatch(new RegExp(`\\b${name}\\b`));
