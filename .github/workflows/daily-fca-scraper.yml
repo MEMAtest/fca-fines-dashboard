@@ -13,7 +13,7 @@ on:
 # One delivery path per regulator (a lock is per host, so a regulator must never
 # be scheduled on both). See docs/ops/hetzner-scrapers.md for the Hetzner side and
 # scripts/ops/hetzner-schedule.json for the machine-readable list.
-#   Hetzner only: FCA, CIRO, FMANZ, FINRA, MFSA, SFC, OCC, CSSF, ECB, BDI, FISE, FSRA
+#   Hetzner only: FCA, CIRO, FMANZ, MFSA, SFC, OCC, CSSF, ECB, BDI, FISE, FSRA
 #                 (Cloudflare/WAF blocks GitHub runner IPs; FlareSolverr is local to Hetzner)
 #   FSCA ......... unscheduled until the amount-parsing fix lands
 #   everything else live runs in this matrix or fragile-live-regulator-scrapers.yml.
@@ -101,9 +101,10 @@ jobs:
             pdf: poppler
           - code: OFAC
             script: scrape:ofac
-          # FINRA runs on the Hetzner host only (see docs/ops/hetzner-scrapers.md).
-          # - code: FINRA
-          #   script: scrape:finra
+          # Reads the monthly reports FINRA allows; its export and archive refuse or rule out robots.
+          - code: FINRA
+            script: scrape:finra
+            pdf: poppler
           - code: OSC
             script: scrape:osc
             run_timeout: 35m

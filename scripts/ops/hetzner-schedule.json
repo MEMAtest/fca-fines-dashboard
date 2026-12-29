@@ -12,7 +12,6 @@
     { "code": "SFC",   "script": "scrape:sfc",             "cron": "50 4 * * *", "timeoutMin": 35, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },
     { "code": "CIRO",  "script": "scrape:ciro",            "cron": "20 5 * * *", "timeoutMin": 40, "reason": "Cloudflare challenge, needs FlareSolverr" },
     { "code": "FMANZ", "script": "scrape:fmanz",           "cron": "40 5 * * *", "timeoutMin": 30, "reason": "Cloudflare challenge, needs FlareSolverr" },
-    { "code": "FINRA", "script": "scrape:finra",           "cron": "0 6 * * *",  "timeoutMin": 45, "reason": "export 403 and archive 429 from GitHub runner IPs (seen 2026-10-10)" },
     { "code": "MFSA",  "script": "scrape:mfsa",            "cron": "20 7 * * *", "timeoutMin": 40, "reason": "Cloudflare challenge; on GitHub it only returned the 2024-06 archive" }
   ]
 }

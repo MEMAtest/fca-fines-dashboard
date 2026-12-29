@@ -27,9 +27,7 @@ import {
   resolveSebiDocumentUrl,
 } from "../scrapeSebi.js";
 import {
-  buildFinraMonthWindows,
   parseFinraAmount,
-  parseFinraArchiveHtml,
 } from "../scrapeFinra.js";
 import {
   parseOscListingHtml,
@@ -431,36 +429,6 @@ describe("next-eight regulator coverage", () => {
     );
   });
 
-  it("parses FINRA archive rows and splits multi-respondent cases", () => {
-    const html = `
-      <table class="table views-table views-view-table cols-5">
-        <tbody>
-          <tr>
-            <td><span class="tablesaw-cell-content"><a href="/sites/default/files/fda_documents/2020068495402.pdf">2020068495402</a></span></td>
-            <td><span class="tablesaw-cell-content">Pursuant to FINRA Rule 9216, Respondents NatAlliance Securities, LLC and Jason Adams submit this Letter of Acceptance, Waiver, and Consent. The respondents are fined $35,000.</span></td>
-            <td><span class="tablesaw-cell-content">AWCs (Letters of Acceptance, Waiver, and Consent)</span></td>
-            <td><span class="tablesaw-cell-content"><div class="table-layout"><div class="row"><span class="cell">NatAlliance Securities, LLC</span></div></div><div><div class="table-layout"><div class="row"><span class="cell wraplines">Jason Adams</span></div></div></div></span></td>
-            <td><span class="tablesaw-cell-content">03/27/2023</span></td>
-          </tr>
-        </tbody>
-      </table>
-      <nav><a href="?page=12">13</a></nav>
-    `;
-
-    const page = parseFinraArchiveHtml(
-      html,
-      "https://www.finra.org/rules-guidance/oversight-enforcement/finra-disciplinary-actions",
-    );
-
-    expect(page.totalPages).toBe(13);
-    expect(page.entries).toHaveLength(2);
-    expect(page.entries[0]?.caseNumber).toBe("2020068495402");
-    expect(page.entries[0]?.dateIssued).toBe("2023-03-27");
-    expect(page.entries[1]?.respondent).toBe("Jason Adams");
-    expect(page.entries[0]?.actionUrl).toContain("/sites/default/files/");
-    expect(parseFinraAmount(page.entries[0]?.summary || "")).toBe(35000);
-  });
-
   it("uses the FINRA sanction amount rather than an AML reporting threshold", () => {
     expect(
       parseFinraAmount(
@@ -475,30 +443,6 @@ describe("next-eight regulator coverage", () => {
         "Customers invested nearly $11 million in private placements. The representative was barred from associating with any FINRA member.",
       ),
     ).toBeNull();
-  });
-
-  it("builds descending FINRA month windows with archive filters", () => {
-    const windows = buildFinraMonthWindows(2026, 2026);
-    const lastWindow = windows[windows.length - 1];
-    const now = new Date();
-    const expectedLatestMonth =
-      now.getUTCFullYear() === 2026
-        ? String(now.getUTCMonth() + 1).padStart(2, "0")
-        : "12";
-    const expectedLatestDay = new Date(Date.UTC(2026, Number(expectedLatestMonth), 0))
-      .getUTCDate()
-      .toString()
-      .padStart(2, "0");
-
-    expect(windows[0]?.label).toBe(`2026-${expectedLatestMonth}`);
-    expect(lastWindow?.label).toBe("2026-01");
-    expect(windows[0]?.url).toContain(
-      `field_core_official_dt%5Bmin%5D=${expectedLatestMonth}%2F01%2F2026`,
-    );
-    expect(windows[0]?.url).toContain(
-      `field_core_official_dt%5Bmax%5D=${expectedLatestMonth}%2F${expectedLatestDay}%2F2026`,
-    );
-    expect(lastWindow?.url).toContain("field_core_official_dt%5Bmax%5D=01%2F31%2F2026");
   });
 
   it("parses FinCEN enforcement rows from the official table", () => {
