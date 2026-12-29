@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { industryDetail, listIndustries } from "./industries.js";
 import { NAME_RULES, CRYPTO_BRANDS, UNCLEAR_NAME } from "./industryRules.js";
@@ -46,6 +47,12 @@ describe("industry of a record", () => {
       expect(names.every((name) => name === name.toLowerCase().trim())).toBe(true);
     }
   });
+});
+
+it("serves every industry address and no others", () => {
+  const { rewrites } = JSON.parse(readFileSync("vercel.json", "utf8")) as { rewrites: { source: string }[] };
+  const listed = rewrites.map(({ source }) => /^\/sectors\/:slug\((.*)\)$/.exec(source)?.[1]).find(Boolean)?.split("|");
+  expect(listed).toEqual(INDUSTRIES.map(industrySlug));
 });
 
 describe("cases by industry", () => {
