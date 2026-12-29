@@ -23,7 +23,7 @@ export const readAsk = async (run: Run, question: string, context: string): Prom
 /** Everything the answer page shows for one address. */
 export async function answerAsk(run: Run, asked: Record<string, string>): Promise<Reply> {
   const names = await askNameIndex(run as never);
-  const request = askQuery(asked, names, await fineWordingReady(run as never));
+  const indexed = await fineWordingReady(run as never), request = askQuery(asked, names, indexed);
   if (!request) return { status: 400, body: { error: "Please narrow the question." } };
   if (request.controls) {
     const [index] = (await run("SELECT complete FROM public.enforcement_control_summary_index_state_versions WHERE scope_key='public' AND taxonomy_version=$1", [CONTROL_TAXONOMY_VERSION] as never[])) as unknown as { complete?: boolean }[];
@@ -31,7 +31,7 @@ export async function answerAsk(run: Run, asked: Record<string, string>): Promis
   }
   const fresh = async () => {
     const [row] = await rows(run, request);
-    await addContext(run, asked, row.answer, names);
+    await addContext(run, asked, row.answer, names, indexed);
     return row.answer;
   };
   // One firm is quick to look up. Only broad answers are worth keeping.
@@ -41,9 +41,9 @@ export async function answerAsk(run: Run, asked: Record<string, string>): Promis
 }
 
 /** What else is held, so that "none" and "one" are never misleading. */
-async function addContext(run: Run, asked: Record<string, string>, answer: Answer, names: NameIndex) {
+async function addContext(run: Run, asked: Record<string, string>, answer: Answer, names: NameIndex, indexed: boolean) {
   const look = async (query: Record<string, string>) => {
-    const request = askQuery(query, names);
+    const request = askQuery(query, names, indexed);
     return request ? (await rows(run, request))[0]?.answer : undefined;
   };
   const wider = answer.n ? null : widerQuestion(asked);
