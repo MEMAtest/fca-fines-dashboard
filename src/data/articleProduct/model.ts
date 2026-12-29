@@ -275,6 +275,12 @@ function explore(article: AnyArticle, template: ArticleTemplate, study: CaseStud
     add("/countries/fatf-grey-list", "FATF grey list tracker", "Who is on the list and what changed");
     add("/countries/methodology", "How countries are scored", "Sources, weights and limits");
   }
+  if (/law-vs-practice|thresholds-by-country|how-to-use-regactions/.test(slug)) {
+    add("/countries", "Country risk ratings", "Every country, scored out of 10 with reasons");
+    add("/countries/rules", "UK, EU, French and US rules", "What each law asks because of a country");
+    add("/watchlist", "Country watchlist", "One email when a country changes");
+    add("/countries/methodology", "How countries are scored", "Sources, weights and limits");
+  }
   if (template === "yearly" || /^fca-|-fca-|monzo/.test(slug)) {
     regulator("FCA");
     const covered = coveredMonth(slug);

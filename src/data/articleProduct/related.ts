@@ -2,6 +2,9 @@
 const FCA_BASICS = ["20-biggest-fca-fines-of-all-time", "fca-enforcement-trends-2013-2025", "fca-aml-fines-anti-money-laundering"];
 
 export const RELATED_ARTICLES: Record<string, string[]> = {
+  "global-aml-law-vs-practice-gap-2026": ["global-aml-thresholds-by-country-2026", "how-to-use-regactions-country-risk", "state-of-global-aml-enforcement-h1-2026"],
+  "global-aml-thresholds-by-country-2026": ["global-aml-law-vs-practice-gap-2026", "how-to-use-regactions-country-risk", "global-aml-enforcement-comparison-2026"],
+  "how-to-use-regactions-country-risk": ["global-aml-law-vs-practice-gap-2026", "global-aml-thresholds-by-country-2026", "fca-fines-database-how-to-search"],
   "20-biggest-fca-fines-of-all-time": ["fca-fines-banks-complete-list", "fca-enforcement-trends-2013-2025", "fca-aml-fines-anti-money-laundering"],
   "fca-fines-2025-complete-list": ["fca-enforcement-trends-2013-2025", "20-biggest-fca-fines-of-all-time", "fca-aml-fines-anti-money-laundering"],
   "fca-fines-database-how-to-search": ["fca-fines-enforcement-guide", "fca-final-notices-explained", "20-biggest-fca-fines-of-all-time"],

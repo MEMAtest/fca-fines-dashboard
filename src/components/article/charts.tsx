@@ -22,13 +22,13 @@ export function Exhibit({ title, chart, table, children, wide = false }: { title
   );
 }
 
-export function FigureTable({ caption, head, rows }: { caption: string; head: string[]; rows: Array<Array<string>> }) {
+export function FigureTable({ caption, head, rows }: { caption: string; head: string[]; rows: ReactNode[][] }) {
   return (
     <div className="ap-table" tabIndex={0} role="region" aria-label={caption}>
       <table>
         <caption>{caption}</caption>
         <thead><tr>{head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
-        <tbody>{rows.map((row) => <tr key={row[0]}>{row.map((cell, index) => index ? <td key={index}>{cell}</td> : <th key={index} scope="row">{cell}</th>)}</tr>)}</tbody>
+        <tbody>{rows.map((row) => <tr key={String(row[0])}>{row.map((cell, index) => index ? <td key={index}>{cell}</td> : <th key={index} scope="row">{cell}</th>)}</tr>)}</tbody>
       </table>
     </div>
   );

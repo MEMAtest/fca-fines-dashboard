@@ -12,6 +12,7 @@ import { injectStructuredData, useSEO } from "../hooks/useSEO.js";
 import { trackEvent } from "../utils/analytics.js";
 import "../styles/research-charts.css";
 import "../styles/article-product.css";
+import "../styles/research-papers.css";
 
 const articles: AnyArticle[] = [...getPublicBlogArticles(), ...getPublicYearlyArticles()];
 

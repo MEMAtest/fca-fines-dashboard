@@ -18,6 +18,33 @@ export interface BlogArticleCard {
 /** Published articles, newest first. */
 export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
+    "slug": "global-aml-law-vs-practice-gap-2026",
+    "title": "Strong AML Laws, Weak Practice: What FATF's Scores Show for 200 Countries",
+    "excerpt": "Most countries have the anti-money laundering laws FATF asks for. Far fewer get good marks for making them work. We compared both scores for 200 countries, and checked how old each one is.",
+    "category": "Data Studies",
+    "date": "29 December 2026",
+    "dateISO": "2026-12-29",
+    "readTime": "4 min read"
+  },
+  {
+    "slug": "global-aml-thresholds-by-country-2026",
+    "title": "AML Limits by Country: When a Payment Triggers a Check, and What Changes in 2027",
+    "excerpt": "A one-off payment of R5,000 triggers a customer check in South Africa. In Germany the limit is €15,000. We compared the main anti-money laundering limits in 11 countries, and record-keeping periods in 153.",
+    "category": "Data Studies",
+    "date": "29 December 2026",
+    "dateISO": "2026-12-29",
+    "readTime": "5 min read"
+  },
+  {
+    "slug": "how-to-use-regactions-country-risk",
+    "title": "How to Use RegActions: From a Country Rating to a Board Decision",
+    "excerpt": "A six-step guide with pictures. Look up a country, see which rules apply to you, record your own view, get alerts and take the result to your board.",
+    "category": "Regulatory Guide",
+    "date": "29 December 2026",
+    "dateISO": "2026-12-29",
+    "readTime": "3 min read"
+  },
+  {
     "slug": "fatf-grey-list-exits-october-2026-country-risk",
     "title": "Off the FATF grey list, still high risk: DR Congo, Côte d'Ivoire, Bulgaria and Monaco",
     "excerpt": "Four countries left the FATF grey list in October 2026. Three are still on the EU high-risk list, and all four still score high on our country risk ratings.",
@@ -641,4 +668,4 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
 ];
 
 /** Total published articles, for "all N insights" style counts. */
-export const BLOG_ARTICLE_COUNT = 69;
+export const BLOG_ARTICLE_COUNT = 72;

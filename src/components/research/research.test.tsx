@@ -1,3 +1,4 @@
+import { PAPER_FIGURES } from "../article/papers/index.js";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -50,8 +51,8 @@ describe("record series", () => {
 
 describe("article pictures", () => {
   it("gives every article a real series with words for it", () => {
-    // Country analyses and case studies bring their own charts.
-    for (const article of [...blogArticles.filter((item) => !["case", "country"].includes(articleType(item))), ...yearlyArticlesMeta.map((item) => ({ ...item, category: "Yearly review" }))]) {
+    // Country analyses, case studies and research papers bring their own charts.
+    for (const article of [...blogArticles.filter((item) => !["case", "country"].includes(articleType(item)) && !PAPER_FIGURES[item.slug]), ...yearlyArticlesMeta.map((item) => ({ ...item, category: "Yearly review" }))]) {
       const visual = visualFor(article);
       expect(visual.form, article.slug).not.toBe("tile");
       expect(describeVisual(visual), article.slug).toContain(visual.title);
