@@ -1,6 +1,7 @@
+import { withFcaNotices } from "./lib/fcaNotice.js";
 import { fillSubjects } from "./lib/fillSubjects.js";
 import "dotenv/config";
-import { protectVerifiedAmounts } from "./lib/protectVerifiedAmounts.js";
+import { loadVerifiedNameIds, protectVerifiedAmounts } from "./lib/protectVerifiedAmounts.js";
 import * as cheerio from "cheerio";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -670,7 +671,7 @@ export async function scrapeFcaEnforcement(): Promise<UKEnforcementSeedRecord[]>
     .filter((record): record is FcaAction => record !== null);
 
   const pressRecords = pressActions.flatMap((records) => records ?? []);
-  return repairFcaSubjectNames(mergeFcaEnforcementActions(pressRecords, finalNoticeActions));
+  return withFcaNotices(repairFcaSubjectNames(mergeFcaEnforcementActions(pressRecords, finalNoticeActions)));
 }
 
 const HONORIFIC_PREFIX = /^(?:Mr|Mrs|Ms|Miss|Dr|Mx)\.?\s+/i;
@@ -753,6 +754,7 @@ async function upsertStandalone(records: UKEnforcementSeedRecord[]) {
     await fillSubjects(sql, "uk_enforcement_actions", records, (r) => buildEnforcementSourceIdentityKey(r),
       (r) => ({ regulator: r.regulator, firm: r.firmIndividual, breachType: r.breachType, summary: r.summary }));
 
+    const namedByHand = loadVerifiedNameIds("uk_enforcement_actions");
     for (const record of records) {
       if (existingFcaFineIdentities.has(buildEnforcementIdentityKey(record))) {
         console.log(`Skipping FCA fine already present in fca_fines: ${record.firmIndividual}`);
@@ -787,11 +789,11 @@ async function upsertStandalone(records: UKEnforcementSeedRecord[]) {
         )
         ON CONFLICT (source_identity_key)
         DO UPDATE SET
-          id = EXCLUDED.id,
+          id = uk_enforcement_actions.id, -- corrections, names and links are held by id, so it never moves
           content_hash = EXCLUDED.content_hash,
           regulator_full_name = EXCLUDED.regulator_full_name,
           source_domain = EXCLUDED.source_domain,
-          firm_individual = EXCLUDED.firm_individual,
+          firm_individual = CASE WHEN uk_enforcement_actions.id = ANY(${namedByHand}::text[]) THEN uk_enforcement_actions.firm_individual ELSE EXCLUDED.firm_individual END,
           firm_category = EXCLUDED.firm_category,
           amount_original = EXCLUDED.amount_original,
           currency = EXCLUDED.currency,
@@ -802,7 +804,10 @@ async function upsertStandalone(records: UKEnforcementSeedRecord[]) {
           month_issued = EXCLUDED.month_issued,
           breach_type = EXCLUDED.breach_type,
           breach_categories = EXCLUDED.breach_categories,
-          summary = EXCLUDED.summary,
+          summary = CASE
+            -- What a person read the case to have come to stays for as long as the regulator's own text is the same.
+            WHEN uk_enforcement_actions.summary ~ ' Outcome in [^:]{3,80}: ' AND starts_with(uk_enforcement_actions.summary, EXCLUDED.summary)
+            THEN uk_enforcement_actions.summary ELSE EXCLUDED.summary END,
           source_url = EXCLUDED.source_url,
           source_window_note = EXCLUDED.source_window_note,
           aliases = EXCLUDED.aliases,

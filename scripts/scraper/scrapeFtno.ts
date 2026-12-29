@@ -13,6 +13,7 @@ import {
   legacyIdentity,
   toIsoDateFromParts,
 } from "./lib/euFineHelpers.js";
+import { ftnoPenalty } from "./lib/ftnoPenalty.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const FTNO_BASE_URL = "https://www.finanstilsynet.no";
@@ -255,15 +256,7 @@ async function enrichFtnoEntry(entry: FtnoEntry) {
     return null;
   }
 
-  const amount = parseLargestAmountFromText(textCorpus, {
-    currency: "NOK",
-    keywords: [
-      "overtredelsesgebyr",
-      "violation penalty",
-      "administrative pecuniary sanction",
-      "penalty",
-    ],
-  });
+  const amount = ftnoPenalty(pdfText || textCorpus);
   const legacyAmountIdentity = legacyIdentity(() =>
     parseLargestAmountFromText(textCorpus, {
     currency: "NOK",
@@ -281,7 +274,8 @@ async function enrichFtnoEntry(entry: FtnoEntry) {
     regulatorFullName: "Financial Supervisory Authority of Norway",
     countryCode: "NO",
     countryName: "Norway",
-    firmIndividual,
+    firmIndividual: firmIndividual.replace(/\s*\(in Norwegian only\)$/i, ""),
+    identityFirm: firmIndividual,
     firmCategory: "Firm or Individual",
     amount,
     legacyAmountIdentity,

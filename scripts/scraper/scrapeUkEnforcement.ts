@@ -1,7 +1,7 @@
 import { fillSubjects } from "./lib/fillSubjects.js";
 import "dotenv/config";
 import { retireStaleRows } from "./lib/retireStaleRows.js";
-import { protectVerifiedAmounts } from "./lib/protectVerifiedAmounts.js";
+import { loadVerifiedNameIds, protectVerifiedAmounts } from "./lib/protectVerifiedAmounts.js";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import {
@@ -163,6 +163,7 @@ export async function upsertUKEnforcementRecords(
   await fillSubjects(sql, "uk_enforcement_actions", records, (r) => r.sourceIdentityKey,
     (r) => ({ regulator: r.regulator, firm: r.firmIndividual, breachType: r.breachType, summary: r.summary }));
 
+  const namedByHand = loadVerifiedNameIds("uk_enforcement_actions");
   for (const record of records) {
     const result = await sql`
       INSERT INTO uk_enforcement_actions (
@@ -220,11 +221,11 @@ export async function upsertUKEnforcementRecords(
       )
       ON CONFLICT (source_identity_key)
       DO UPDATE SET
-        id = EXCLUDED.id,
+        id = uk_enforcement_actions.id, -- corrections, names and links are held by id, so it never moves
         content_hash = EXCLUDED.content_hash,
         regulator_full_name = EXCLUDED.regulator_full_name,
         source_domain = EXCLUDED.source_domain,
-        firm_individual = EXCLUDED.firm_individual,
+        firm_individual = CASE WHEN uk_enforcement_actions.id = ANY(${namedByHand}::text[]) THEN uk_enforcement_actions.firm_individual ELSE EXCLUDED.firm_individual END,
         firm_category = EXCLUDED.firm_category,
         amount_original = EXCLUDED.amount_original,
         currency = EXCLUDED.currency,
@@ -233,9 +234,13 @@ export async function upsertUKEnforcementRecords(
         date_issued = EXCLUDED.date_issued,
         year_issued = EXCLUDED.year_issued,
         month_issued = EXCLUDED.month_issued,
-        breach_type = EXCLUDED.breach_type,
+        -- The ICO's list does not always say what a case was; once that has been read, it stays.
+        breach_type = CASE WHEN EXCLUDED.breach_type LIKE '%outcome not stated' THEN uk_enforcement_actions.breach_type ELSE EXCLUDED.breach_type END,
         breach_categories = EXCLUDED.breach_categories,
-        summary = EXCLUDED.summary,
+        summary = CASE
+          -- What a person read the case to have come to stays for as long as the regulator's own text is the same.
+          WHEN uk_enforcement_actions.summary ~ ' Outcome in [^:]{3,80}: ' AND starts_with(uk_enforcement_actions.summary, EXCLUDED.summary)
+          THEN uk_enforcement_actions.summary ELSE EXCLUDED.summary END,
         source_url = EXCLUDED.source_url,
         source_window_note = EXCLUDED.source_window_note,
         aliases = EXCLUDED.aliases,

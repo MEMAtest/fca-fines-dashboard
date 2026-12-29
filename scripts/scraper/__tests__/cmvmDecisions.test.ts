@@ -73,7 +73,7 @@ describe("CMVM decisions published without a name", () => {
   it.each([
     ["Coima: €25.000 (suspensa)", "Não", "The whole fine is suspended.", "Fine suspended"],
     ["Coimas: € 120.000 (parcialmente suspensa)", "Sim", "The fine is partly suspended. The decision was challenged in court.", "Fine partly suspended"],
-    ["Admoestação", "Não", "The CMVM reprimanded an unnamed party", "Non-monetary"],
+    ["Admoestação", "Não", "The CMVM reprimanded an unnamed party", "Reprimand"],
   ])("never counts %s as money paid", (decision, challenged, text, shown) => {
     const [record] = build(unnamed("12/2026", decision, challenged));
     expect(record.amount).toBeNull();

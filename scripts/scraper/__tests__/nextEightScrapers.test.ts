@@ -129,6 +129,20 @@ describe("next-eight regulator coverage", () => {
     expect(records[1].amount).toBe(2030000);
   });
 
+  it("reads the ECB table by its headings, names a national supervisor, and does not count an annulled penalty", () => {
+    const row = (...cells: string[]) => `<tr><th>19/06/2026</th>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`;
+    const records = buildEcbRecords(parseEcbHtml(`<table>
+      <tr><th>Date of decision</th><th>Imposed on</th><th>Imposed by</th><th>Sanction (in EUR)</th><th>Area of infringement</th><th>Further information</th><th>Decision status</th></tr>
+      ${row("A Bank", "ECB", "3,255,000", "Own funds", "<a href='/a.pdf'>Publication</a>", "Final")}
+      ${row("B Bank", "Banco de España", "2,000,000 (Supervised Entity) 773,000 (total amount) (19 natural persons)", "Remuneration", "Publication", "Appealed")}
+      ${row("C Bank", "ECB", "300,000", "Own funds", "Publication", "Partially annulled (only penalty)")}
+    </table>`));
+    expect(records.map(({ amount }) => amount)).toEqual([3_255_000, 2_773_000, null]);
+    expect(records[0]).toMatchObject({ breachType: "Own funds" });
+    expect(records[1].summary).toContain("sanctioned by Banco de España (listed by the ECB) for Remuneration");
+    expect(() => parseEcbHtml("<table><tr><th>Date of decision</th><th>Who</th></tr></table>")).toThrow("unexpected headings");
+  });
+
   it("parses FSRA table rows", () => {
     const html = `
       <adgm-table>

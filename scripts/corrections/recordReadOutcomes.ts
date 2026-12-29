@@ -13,6 +13,9 @@ import { assertExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget
 import { withoutOutcome } from "../scraper/lib/finraOutcomeSync.js";
 import { refreshAllFinesSerialised } from "../scraper/lib/refreshViews.js";
 
+/** UK records carry their own readable ids. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-/;
+
 export interface OutcomeNote { id: string; regulator: string; party: string; note: string }
 export const outcomeNotes = data.notes as OutcomeNote[];
 
@@ -37,15 +40,28 @@ async function main() {
   });
   try {
     const rows = await sql<Array<{ id: string; summary: string }>>`
-      SELECT id::text AS id, coalesce(summary, '') AS summary FROM eu_fines WHERE id = ANY(${outcomeNotes.map(({ id }) => id)}::uuid[])`;
+      SELECT id::text AS id, coalesce(summary, '') AS summary FROM eu_fines WHERE id = ANY(${outcomeNotes.filter(({ id }) => UUID.test(id)).map(({ id }) => id)}::uuid[])
+      UNION ALL SELECT id, coalesce(summary, '') FROM uk_enforcement_actions WHERE id = ANY(${outcomeNotes.filter(({ id }) => !UUID.test(id)).map(({ id }) => id)}::text[])`;
     const { changes, missing } = planNotes(outcomeNotes, [...rows]);
     console.log(`${changes.length} of ${outcomeNotes.length} records change; ${missing.length} not found.`);
     for (const { id, party } of missing) console.log(`not found: ${id} ${party}`);
     if (!apply) return console.log("Dry run. Add --apply to write.");
+    const eu = changes.filter(({ id }) => UUID.test(id));
+    const uk = changes.filter(({ id }) => !UUID.test(id));
     await sql`
       UPDATE eu_fines e SET summary = c.summary, updated_at = now()
-        FROM unnest(${changes.map((c) => c.id)}::uuid[], ${changes.map((c) => c.was)}::text[], ${changes.map((c) => c.summary)}::text[]) AS c(id, was, summary)
+        FROM unnest(${eu.map((c) => c.id)}::uuid[], ${eu.map((c) => c.was)}::text[], ${eu.map((c) => c.summary)}::text[]) AS c(id, was, summary)
        WHERE e.id = c.id AND coalesce(e.summary, '') = c.was`;
+    await sql`
+      UPDATE uk_enforcement_actions u SET summary = c.summary, updated_at = now()
+        FROM unnest(${uk.map((c) => c.id)}::text[], ${uk.map((c) => c.was)}::text[], ${uk.map((c) => c.summary)}::text[]) AS c(id, was, summary)
+       WHERE u.id = c.id AND coalesce(u.summary, '') = c.was`;
+    // The ICO's list left these without a type; the note or the sum says what they were.
+    await sql`
+      UPDATE uk_enforcement_actions SET updated_at = now(), breach_type = CASE WHEN amount_original > 0 THEN 'Data protection monetary penalty'
+          WHEN summary ~ ' Outcome in [^:]+: reprimanded' THEN 'Data protection reprimand' ELSE 'Data protection enforcement action: enforcement notice' END
+       WHERE regulator = 'ICO' AND breach_type = 'Data protection case, outcome not stated'
+         AND (amount_original > 0 OR summary ~ ' Outcome in [^:]+: (reprimanded|an order)')`;
     await refreshAllFinesSerialised(sql);
     console.log("Written, and the public view refreshed.");
   } finally {

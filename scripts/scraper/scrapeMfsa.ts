@@ -229,6 +229,9 @@ export function parseMfsaListingHtml(html: string, pageUrl: string): MfsaListPag
 export function parseMfsaDetailHtml(html: string): MfsaDetail {
   const $ = cheerio.load(html);
   const root = $(".single-publication-content").first();
+  // A refusal page was once stored thirteen times as a company called "403 ERROR".
+  const refused = normalizeWhitespace($("h1").first().text() || $("title").text());
+  if (!root.length && /^(?:403|error|access denied|attention required|request blocked)/i.test(refused)) throw new Error(`MFSA refused the page: ${refused}`);
   const paragraphs = root
     .find("p")
     .map((_, element) => normalizeWhitespace($(element).text()))
