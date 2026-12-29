@@ -201,7 +201,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June",
 export function finraFineSentence(party: string, fine: FinraFine) {
   const [year, month] = fine.report.split("-").map(Number) as [number, number];
   const share = fine.reason?.startsWith("FINRA share") ? ` This is the ${fine.reason}.` : "";
-  return `${party} was fined USD ${fine.fine.toLocaleString("en-US")}, as stated in the monthly disciplinary report for ${MONTHS[month - 1]} ${year}.${share}`;
+  return `${tidyFinraName(party)} was fined USD ${fine.fine.toLocaleString("en-US")}, as stated in the monthly disciplinary report for ${MONTHS[month - 1]} ${year}.${share}`;
 }
 
 export function withFineSentence(summary: string, party: string, fine: FinraFine) {

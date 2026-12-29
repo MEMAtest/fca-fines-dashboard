@@ -69,6 +69,12 @@ async function main() {
         UPDATE eu_fines e SET firm_individual = pair.tidy
           FROM unnest(${names.map((row) => row.id)}::uuid[], ${names.map((row) => row.tidy)}::text[]) AS pair(id, tidy)
          WHERE e.id = pair.id`;
+      // The sentence applyFinraFines.ts added to a summary used the same wording.
+      const said = await tx`
+        UPDATE eu_fines SET summary = replace(summary, (raw_payload->>'respondent') || ' was fined USD', firm_individual || ' was fined USD')
+         WHERE regulator = 'FINRA' AND raw_payload->>'respondent' <> firm_individual
+           AND strpos(summary, (raw_payload->>'respondent') || ' was fined USD') > 0`;
+      console.log(`${said.count} summaries use the tidy name.`);
       await tx`
         INSERT INTO regulatory_case_suppressions (source_row_id, regulator, reason, replacement_source_row_id)
         SELECT hide, 'FINRA', 'The same decision, which FINRA''s register lists under two files.', keep
