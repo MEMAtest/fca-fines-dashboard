@@ -1,0 +1,1033 @@
+{
+ "about": "The penalty in each FinCEN order published up to October 2026, read from the order itself on 29 December 2026. assessed = what the order imposes. counted = what RegActions adds to its totals: the part already recorded on another regulator's entry is left out, so the same money is never counted twice.",
+ "orders": [
+  {
+   "path": "/system/files/2026-10/BoA-Consent-Order-Execution-Final.pdf",
+   "date": "2026-10-13",
+   "firm": "Bank of America, N.A.",
+   "assessed": 1200000000,
+   "counted": 450000000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $1,200,000,000 in this matter. 57 31 U.S.C."
+  },
+  {
+   "path": "/system/files/2026-07/UBS-Consent-Order.pdf",
+   "date": "2026-08-03",
+   "firm": "UBS Financial Services Inc.",
+   "assessed": 125000000,
+   "counted": 85000000,
+   "alsoRecordedBy": "FINRA and the SEC",
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $125 million in this matter. FinCEN has ag"
+  },
+  {
+   "path": "/system/files/2026-03/Canaccord-Consent-Order-No-2026-01.pdf",
+   "date": "2026-03-06",
+   "firm": "Canaccord Genuity LLC",
+   "assessed": 80000000,
+   "counted": 40000000,
+   "alsoRecordedBy": "the SEC and FINRA",
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $80 million in this matter. FinCEN has ag",
+   "note": "USD 5,000,000 is suspended."
+  },
+  {
+   "path": "/system/files/2025-12/PaxfulConsentOrder.pdf",
+   "date": "2025-12-09",
+   "firm": "Paxful, Inc. and Paxful USA, Inc.",
+   "assessed": 3500000,
+   "counted": 3500000,
+   "quote": "rcement factors discussed above, FinCEN has determined to impose a Civil Money Penalty of $3.5 million in this matter. FinCEN has ag",
+   "note": "USD 1,750,000 was credited for a payment to the Justice Department."
+  },
+  {
+   "path": "/system/files/enforcement_action/2025-02-06/FinCEN-Brinks-FINALv508.pdf",
+   "date": "2025-01-31",
+   "firm": "Brink’s Global Services USA, Inc.",
+   "assessed": 37000000,
+   "counted": 37000000,
+   "quote": "rcement factors discussed above, FinCEN has determined to impose a Civil Money Penalty of $37 million in this matter. FinCEN has ag",
+   "note": "USD 20,000,000 was credited for a payment to the Justice Department."
+  },
+  {
+   "path": "/system/files/enforcement_action/2024-10-23/FinCEN-Consent-Order-Lake-Elsinore-508.pdf",
+   "date": "2024-10-22",
+   "firm": "Sahara Dunes Casino, LP d/b/a Lake Elsinore Hotel and Casino",
+   "assessed": 900000,
+   "counted": 900000,
+   "quote": "rcement factors discussed above, FinCEN has determined to impose a Civil Money Penalty of $900,000 in this matter. FinCEN has ag",
+   "note": "USD 50,000 is suspended."
+  },
+  {
+   "path": "/system/files/enforcement_action/2024-10-10/FinCEN-TD-Bank-Consent-Order-508FINAL.pdf",
+   "date": "2024-10-10",
+   "firm": "TD Bank, N.A. and TD Bank USA, N.A.",
+   "assessed": 1300000000,
+   "counted": 850000000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $ 1.3 billion in this matter. FinCEN has ag"
+  },
+  {
+   "path": "/system/files/enforcement_action/2024-01-31/FinCEN_Consent_Order_2024-01_FINAL508.pdf",
+   "date": "2024-01-31",
+   "firm": "Gyanendra Kumar Asre",
+   "assessed": 100000,
+   "counted": 100000,
+   "quote": "ey Penalty not to exceed the greater of the amount involved in the transaction (capped at $100,000) or $25,000.32 FinCEN may imp"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-11-21/FinCEN_Consent_Order_2023-04_FINAL508.pdf",
+   "date": "2023-11-21",
+   "firm": "Binance Holdings Limited, et. al. d/b/a Binance and Binance.com",
+   "assessed": 3400000000,
+   "counted": 3400000000,
+   "quote": "rcement factors discussed above, FinCEN has determined to impose a Civil Money Penalty of $3.4 billion in this matter. FinCEN has ag",
+   "note": "USD 2,470,000,000 was credited for payments to the Justice Department and the CFTC, and USD 150,000,000 is suspended."
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-09-29/SHBA_9-28_FINAL_508.pdf",
+   "date": "2023-09-29",
+   "firm": "Shinhan Bank America",
+   "assessed": 15000000,
+   "counted": 10000000,
+   "alsoRecordedBy": "the FDIC",
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $15,000,000 in this matter. FinCEN will c"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-09-15/Bancredito_Consent_FINAL_091523_508C.pdf",
+   "date": "2023-09-15",
+   "firm": "Bancrédito International Bank and Trust Corporation",
+   "assessed": 15000000,
+   "counted": 15000000,
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $15,000,000 (fifteen million dollars) in"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-27/FinCEN_KTC_ConsentOrder_FINAL_042523.pdf",
+   "date": "2023-04-26",
+   "firm": "The Kingdom Trust Company",
+   "assessed": 1500000,
+   "counted": 1500000,
+   "quote": "e and Kingdom Trust’s resources, FinCEN has determined to impose a Civil Money Penalty of $1,500,000 in this matter. Accordingly,"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-04/Bittrex_Consent_Order_10.11.2022.pdf",
+   "date": "2022-10-11",
+   "firm": "Bittrex, Inc.",
+   "assessed": 29280829.2,
+   "counted": 29280829.2,
+   "quote": "nforcement factors discussed above, FinCEN has decided to impose a Civil Money Penalty of $29,280,829.20 in this matter. As discussed",
+   "note": "USD 24,280,829.20 was credited for a payment to OFAC."
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/AS_World_Trading_Consent_Order_FINAL.pdf",
+   "date": "2022-03-31",
+   "firm": "A&S World Trading Incorporated",
+   "assessed": 275000,
+   "counted": 275000,
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $275,000 in this matter. Campos agrees"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/USAA_Consent_Order_Final_508_2.pdf",
+   "date": "2022-03-17",
+   "firm": "USAA Federal Savings Bank",
+   "assessed": 140000000,
+   "counted": 80000000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $140,000,000 (one hundred forty million do"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/CBOT_Enf_Action_121621_508_FINAL.pdf",
+   "date": "2021-12-16",
+   "firm": "CommunityBank of Texas, N.A.",
+   "assessed": 8000000,
+   "counted": 7000000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "l as the enforcement factors discussed above, FinCEN is imposing a Civil Money Penalty of $8,000,000 ($8 million) in this matter."
+  },
+  {
+   "path": "/system/files/enforcement_action/2021-08-10/Assessment_BITMEX_508_FINAL_0.pdf",
+   "date": "2021-08-10",
+   "firm": "HDR Global Trading Limited, 100x Holdings Limited, ABS Global Trading Limited, Shine Effort Inc. Limited, HDR Global Services (Bermuda) Limited, d/b/a BITMEX",
+   "assessed": 100000000,
+   "counted": 100000000,
+   "quote": "th FinCEN. Pursuant to the CONSENT, BitMEX agrees to pay a civil penalty in the amount of $100 million and to comply with the Undert",
+   "note": "USD 50,000,000 was credited for a payment to the CFTC, and USD 20,000,000 is suspended."
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/Assessment_CONA_508_0.pdf",
+   "date": "2021-01-15",
+   "firm": "Capital One, National Association",
+   "assessed": 390000000,
+   "counted": 290000000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "lty for these violations.24 FinCEN has determined that the penalty in this matter will be $390 million. FinCEN has agreed to credit"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/HarmonHelix_Assessment_and_SoF_508_101920.pdf",
+   "date": "2020-10-19",
+   "firm": "Larry Dean Harmon d/b/a Helix",
+   "assessed": 60000000,
+   "counted": 60000000,
+   "quote": "result of the analysis described above, FinCEN hereby imposes a penalty in the amount of $60,000,000. Kenneth A. Blanco Date: Dire"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/Michael_LaFontaine_Assessment_02.26.20_508.pdf",
+   "date": "2020-03-04",
+   "firm": "Michael LaFontaine",
+   "assessed": 450000,
+   "counted": 450000,
+   "quote": "l occurred before November 2, 2015 11 FinCEN has determined that a civil money penalty of $450,000 imposed on Mr. LaFontaine is"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/Assessment_Eric_Powers_Final_for_Posting_04.18.19.pdf",
+   "date": "2019-04-18",
+   "firm": "Eric Powers",
+   "assessed": 35350,
+   "counted": 35350,
+   "quote": "nalty for these violations. FinCEN has determined that the penalty in this matter will be $35,350. FinCEN may impose a civil mo"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/UBS_Assessment_12.17.2018_FINAL_508_Revised_0.pdf",
+   "date": "2018-12-17",
+   "firm": "UBS Financial Services Inc.",
+   "assessed": 14500000,
+   "counted": 5000000,
+   "alsoRecordedBy": "the SEC and FINRA",
+   "quote": "olation of FINRA Rule 3310. FinCEN has determined that the penalty in this matter will be $14.5 million, of which $9.5 million will b"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/AJC_Assessment_05.03.18.pdf",
+   "date": "2018-05-03",
+   "firm": "Artichoke Joe’s, a California Corporation d/b/a Artichoke Joe’s Casino",
+   "assessed": 8000000,
+   "counted": 8000000,
+   "quote": "mber 15, 2017, in which FinCEN imposed on Artichoke Joe’s Casino a civil money penalty of $8,000,000 is rescinded. All references",
+   "note": "USD 3,000,000 is suspended."
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/FinCEN_U.S_Bank_Assesment_FinCEN_review_2.14.18_Final.pdf",
+   "date": "2018-02-15",
+   "firm": "U.S. Bank National Association",
+   "assessed": 185000000,
+   "counted": 185000000,
+   "quote": "date of this Assessment. 17 FinCEN has determined that the penalty in this matter will be $185 million. U.S. Bank’s obligation to pa",
+   "note": "It was satisfied by a USD 70,000,000 payment to the Treasury and the rest through the Justice Department."
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/AJC_Proposed_Assessment_Signed_11.15.17.pdf",
+   "date": "2017-11-17",
+   "firm": "Artichoke Joe’s Casino",
+   "assessed": 8000000,
+   "counted": 0,
+   "note": "FinCEN withdrew this order and replaced it on 3 May 2018, so the penalty is counted once, on the later order.",
+   "quote": "these violations.26 FinCEN has determined that the appropriate penalty in this matter is $8,000,000. FinCEN may impose a civil mo"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/Lone_Star.ASSESSMENT_OF_CIVIL_MONEY_PENALTY_Final_11.01_0.pdf",
+   "date": "2017-11-01",
+   "firm": "Lone Star National Bank",
+   "assessed": 2000000,
+   "counted": 1000000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "lty for these violations.16 FinCEN has determined that the penalty in this matter will be $2 million. The penalty is partially sat"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/Assessment_for_BTCeVinnik_FINAL2.pdf",
+   "date": "2017-07-27",
+   "firm": "BTC-E a/k/a Canton Business Corporation and Alexander Vinnik",
+   "assessed": 122003314,
+   "counted": 122003314,
+   "quote": "olations. FinCEN has determined that the proper penalties in this matter are a penalty of $110,003,314 imposed on BTC-e and a penalt ... penalties in this matter are a penalty of $110,003,314 imposed on BTC-e and a penalty of $12,000,000 imposed on Alexander V",
+   "note": "USD 110,003,314 is on BTC-e and USD 12,000,000 on Alexander Vinnik."
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/Merchants_Bank_of_California_Assessment_of_CMP_02.24.2017.v2.pdf",
+   "date": "2017-02-27",
+   "firm": "Merchants Bank of California, N.A.",
+   "assessed": 7000000,
+   "counted": 6000000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "lty for these violations.16 FinCEN has determined that the penalty in this matter will be $7 million. The penalty will run concurr"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/WUFSI_Assessment_of_Civil_Money_Penalty_1_19_2017.pdf",
+   "date": "2017-01-19",
+   "firm": "Western Union Financial Services, Inc.",
+   "assessed": 184000000,
+   "counted": 184000000,
+   "quote": "1; 31 C.F.R. § 1010.820. 11 FinCEN has determined that the penalty in this matter will be $184 million based on WUFSI’s AML program",
+   "note": "It was satisfied by a payment to the Justice Department."
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/Bethex_Assessment_Final_0.pdf",
+   "date": "2016-12-15",
+   "firm": "Bethex Federal Credit Union",
+   "assessed": 500000,
+   "counted": 500000,
+   "quote": "1 C.F.R. § 1010.820. FinCEN has determined that the appropriate penalty in this matter is $500,000. /s/ 12/14/16 _ Jamal El-Hind"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/20161003_Cantor_Assessment_Final.pdf",
+   "date": "2016-10-03",
+   "firm": "CG Technology, L.P. f/k/a Cantor G&W (Nevada), L.P. d/b/a Cantor Gaming",
+   "assessed": 12000000,
+   "counted": 12000000,
+   "quote": "and 31 C.F.R. § 1010.820. 3 FinCEN has determined that the penalty in this matter will be $12,000,000, of which $6,000,000 will be c",
+   "note": "USD 6,000,000 was satisfied by a forfeiture to the US Attorneys' Offices."
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/20160715_HG_Assessment_Final.pdf",
+   "date": "2016-07-15",
+   "firm": "Hawaiian Gardens Casino, Inc. d/b/a The Gardens Casino",
+   "assessed": 2800000,
+   "counted": 2800000,
+   "quote": "lty for these violations.20 FinCEN has determined that the penalty in this matter will be $2,800,000. IV. UNDERTAKINGS By executio"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Sparks_Nugget_EA.pdf",
+   "date": "2016-04-05",
+   "firm": "Sparks Nugget, Inc., d/b/a John Ascuaga’s Nugget",
+   "assessed": 1000000,
+   "counted": 1000000,
+   "quote": ")(1); 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $1 million. IV. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Thriftway_Assessment.pdf",
+   "date": "2016-03-24",
+   "firm": "Kustandy Rayyan D/B/A Thriftway Food Mart",
+   "assessed": 10000,
+   "counted": 10000,
+   "quote": "rrency or other payment or transfer which involves a transaction in currency of more than $10,000.13 MSBs must report currency tra"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Gibraltar_%20Assessment.pdf",
+   "date": "2016-02-25",
+   "firm": "Gibraltar Private Bank and Trust Company",
+   "assessed": 4000000,
+   "counted": 1500000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "lty for these violations.15 FinCEN has determined that the penalty in this matter will be $4 million, of which $2.5 million will b"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/20151230.pdf",
+   "date": "2015-12-30",
+   "firm": "B.A.K. Precious Metals, Inc.",
+   "assessed": 200000,
+   "counted": 200000,
+   "quote": "ss civil money penalties.16 FinCEN has determined that the penalty in this matter will be $200,000 imposed on B.A.K., Arman Kara"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/20151217_Oaks_Assessment.pdf",
+   "date": "2015-12-17",
+   "firm": "Oaks Card Club d/b/a Oaks Club",
+   "assessed": 650000,
+   "counted": 650000,
+   "quote": "ty for these violations. 13 FinCEN has determined that the penalty in this matter will be $650,000. V. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Caesars_Palace_ASSESSMENT.pdf",
+   "date": "2015-09-08",
+   "firm": "Desert Palace, Inc. d/b/a Caesars Palace",
+   "assessed": 8000000,
+   "counted": 8000000,
+   "quote": ")(1); 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $8 million. 10 IV. UNDERTAKINGS Caesars"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/20150626_Assessment.pdf",
+   "date": "2015-06-26",
+   "firm": "Lee’s Snack Shop, Inc. and Hong Ki Yi",
+   "assessed": 60000,
+   "counted": 60000,
+   "quote": ") and 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $60,000.00. IV. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Mingo_Assessment.pdf",
+   "date": "2015-06-15",
+   "firm": "Bank of Mingo",
+   "assessed": 4500000,
+   "counted": 1000000,
+   "alsoRecordedBy": "the FDIC",
+   "quote": "5321; 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $4.5 million. The penalty will run concurr"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Tinian_Dynasty_Assessment.pdf",
+   "date": "2015-06-03",
+   "firm": "Hong Kong Entertainment (Overseas) Investments, Ltd., d/b/a Tinian Dynasty Hotel & Casino",
+   "assessed": 75000000,
+   "counted": 75000000,
+   "quote": "1 and 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $75 million. By: /S/ June 3, 2015 Jennife"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/20150601Assessment.pdf",
+   "date": "2015-06-01",
+   "firm": "King Mail & Wireless Inc., and Ali Al Duais",
+   "assessed": 12000,
+   "counted": 12000,
+   "quote": "5321; 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $12,000. 5 IV. UNDERTAKING By executi"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/20150505.pdf",
+   "date": "2015-05-05",
+   "firm": "Ripple Labs, Inc. XRP Fund II, LLC Attachment A: Statement of Facts and Violations Attachment B: Remedial Framework",
+   "assessed": 700000,
+   "counted": 700000,
+   "quote": "e U.S. Attorney’s Office for the Northern District of California (USAO- NDCA), assessed a $700,000 civil money penalty today aga"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Assessment_20150318_Civil_Money_Penalty_for_Aurora_Sunmart.pdf",
+   "date": "2015-03-18",
+   "firm": "Aurora Sunmart Inc. and Jamal Awad",
+   "assessed": 75000,
+   "counted": 75000,
+   "quote": "1 and 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $75,000. IV. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/20150302%20Assessment%20of%20Civil%20Money%20Penalty%20Trump%20Taj%20Mahal%20%28post-approval%20by%20bankruptcy%20court%29.pdf",
+   "date": "2015-03-06",
+   "firm": "Trump Taj Mahal Casino Resort",
+   "assessed": 10000000,
+   "counted": 10000000,
+   "quote": "1 and 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $10,000,000. IV. UNDERTAKING By execution"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/FNCB_Assessment.pdf",
+   "date": "2015-02-27",
+   "firm": "First National Community Bank of Dunmore, Pennsylvania",
+   "assessed": 1500000,
+   "counted": 1000000,
+   "alsoRecordedBy": "the OCC",
+   "quote": "1 and 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $1.5 million of which $500,000 will be con"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Oppenheimer_Assessment_20150126.pdf",
+   "date": "2015-01-27",
+   "firm": "Oppenheimer & Co., Inc.",
+   "assessed": 20000000,
+   "counted": 10000000,
+   "alsoRecordedBy": "the SEC",
+   "quote": "ered at this time. Oppenheimer’s total obligation to pay in the [SEC] proceeding would be $20 million in the event it fails to pay"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Haider_Assessment.pdf",
+   "date": "2014-12-18",
+   "firm": "Thomas E. Haider",
+   "assessed": 1000000,
+   "counted": 1000000,
+   "quote": "“BSA”) and its implementing regulations, and has concluded that grounds exist to assess a $1 million civil money penalty against H"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/NorthDade_Assessment.pdf",
+   "date": "2014-11-25",
+   "firm": "North Dade Community Development Federal Credit Union",
+   "assessed": 300000,
+   "counted": 300000,
+   "quote": "1 and 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $300,000. 5 See also Fincen’s 314(a) F"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/BPI_Inc_Assessment.pdf",
+   "date": "2014-08-28",
+   "firm": "BPI, Inc.",
+   "assessed": 125000,
+   "counted": 125000,
+   "quote": "1 and 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $125,000. IV. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/GeorgeQue_Assessment_20140820.pdf",
+   "date": "2014-08-20",
+   "firm": "George Que",
+   "assessed": 5000,
+   "counted": 5000,
+   "quote": "1 and 31 C.F.R. § 1010.820. FinCEN has determined that the penalty in this matter will be $5,000. IV. UNDERTAKING By execution"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Mian_Assessment_071514.pdf",
+   "date": "2014-07-15",
+   "firm": "Mian, Inc. d/b/a Tower Package Store",
+   "assessed": 45000,
+   "counted": 45000,
+   "quote": "and 31 C.F.R. § 1010.820. 4 FinCEN has determined that the penalty in this matter will be $45,000. IV. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/NMCE_Assessment.pdf",
+   "date": "2014-04-23",
+   "firm": "New Milenium Cash Exchange, Inc. and Flor Angella Lopez",
+   "assessed": 10000,
+   "counted": 10000,
+   "quote": "rency, or other payment or transfer which involves a transaction in currency of more than $10,000. 31 C.F.R. § 1010.311. MSBs m"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/FinalAdamServiceASSESSMENT2-7-14.pdf",
+   "date": "2014-02-07",
+   "firm": "Saleh H. Adam dba Adam Service",
+   "assessed": 12000,
+   "counted": 12000,
+   "quote": "nancial Crimes Enforcement Network has determined that the penalty in this matter will be $12,000. IV. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/JPMorgan_ASSESSMENT_01072014_0.pdf",
+   "date": "2014-01-07",
+   "firm": "JPMorgan Chase Bank, N.A.",
+   "assessed": 461000000,
+   "counted": 461000000,
+   "quote": "nd 31 C.F.R. § 1010.820(f). FinCEN has determined that the penalty in this matter will be $461 million, based on the suspicious tran",
+   "note": "It was satisfied by a payment to the US Attorney's Office."
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/SRVB_Assessment_092413.pdf",
+   "date": "2013-09-24",
+   "firm": "Saddle River Valley Bank",
+   "assessed": 4099999.9999999995,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "ial Crimes Enforcement Network has determined that a civil money penalty in the amount of $4.1 million is warranted for SRVB’s viola"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/TD_ASSESSMENT_09222013.pdf",
+   "date": "2013-09-23",
+   "firm": "TD Bank, N.A.",
+   "assessed": 37500000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "ial Crimes Enforcement Network has determined that a civil money penalty in the amount of $37.5 million is warranted for TD Bank’s vi"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/HSBC_ASSESSMENT.pdf",
+   "date": "2012-12-11",
+   "firm": "HSBC Bank USA N.A.",
+   "assessed": 500000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "ial Crimes Enforcement Network has determined that a civil money penalty in the amount of $500 million is warranted for HBUS’s viola"
+  },
+  {
+   "path": "/system/files/enforcement_action/20121211.pdf",
+   "date": "2012-12-11",
+   "firm": "HSBC Bank USA N.A.",
+   "assessed": 500000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "ial Crimes Enforcement Network has determined that a civil money penalty in the amount of $500 million is warranted for HBUS’s viola"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/First_Bank_of_Delaware_11-15-2012_Assessment.pdf",
+   "date": "2012-11-19",
+   "firm": "First Bank of Delaware",
+   "assessed": 15000000,
+   "counted": 0,
+   "alsoRecordedBy": "the FDIC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $15,000,000. This penalty shall be concur",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/ASSESSMENT_without_consent.pdf",
+   "date": "2011-12-15",
+   "firm": "Frank E. Mendoza",
+   "assessed": 25000,
+   "counted": 25000,
+   "quote": "f not more than the greater of the amount involved in the transaction (up to $100,000) or $25,000. 15 FinCEN has determined tha"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/ASSESSMENT_SarithMeas_Enforcement_matter_number_2011-10.pdf",
+   "date": "2011-12-08",
+   "firm": "Sarith Meas",
+   "assessed": 12500,
+   "counted": 12500,
+   "quote": "3 available to Meas, FinCEN has determined that the appropriate penalty in this matter is $12,500. This civil money penalty sha"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/MohamedSheikhASSESSMENT.pdf",
+   "date": "2011-09-23",
+   "firm": "Mohamed Mohamed-Abas Sheikh",
+   "assessed": 25000,
+   "counted": 25000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $25,000. This civil money penalty sha"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Altima_Assessment.pdf",
+   "date": "2011-09-07",
+   "firm": "Altima, Inc.",
+   "assessed": 5000,
+   "counted": 5000,
+   "quote": "a civil money penalty for failure to register as a money transmitter, in an amount up to $5,000 per violation. Each day a vio"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/08222011_OceanBank_ASSESSMENT.pdf",
+   "date": "2011-08-22",
+   "firm": "Ocean Bank",
+   "assessed": 10900000,
+   "counted": 0,
+   "alsoRecordedBy": "the FDIC",
+   "quote": "available to Ocean, FinCEN has determined that the appropriate penalty in this matter is $10,900,000. V. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/jackpotjunction.pdf",
+   "date": "2011-04-21",
+   "firm": "the Lower Sioux Indian Community d/b/a Jackpot Junction Casino Hotel",
+   "assessed": 250000,
+   "counted": 250000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $250,000. Vv. CONSENT TO ASSESSMENT To",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/PacificNationalBankASSESSMENT.pdf",
+   "date": "2011-03-24",
+   "firm": "Pacific National Bank",
+   "assessed": 7000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $7,000,000 (seven million dollars). V. C"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/03-07-2011KaganovASSESSMENT.pdf",
+   "date": "2011-03-11",
+   "firm": "Victor Kaganov",
+   "assessed": 25000,
+   "counted": 25000,
+   "quote": "violation of reporting, and/or anti- money laundering program requirements. A penalty of $25,000 per day may be assessed for f"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/11_03_02-13001299070846canned.pdf",
+   "date": "2011-03-02",
+   "firm": "Mohamed Abukar Sufi d/b/a Halal Depot",
+   "assessed": 20000,
+   "counted": 20000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $20,000. This civil money penalty sha"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/11_03_02-13001299070846canned000.pdf",
+   "date": "2011-03-02",
+   "firm": "Omar Abukar Sufi d/b/a Halal Depot",
+   "assessed": 20000,
+   "counted": 20000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $20,000. This civil money penalty sha"
+  },
+  {
+   "path": "/system/files/enforcement_action/ZionsAssessment.pdf",
+   "date": "2011-02-11",
+   "firm": "Zions First National Bank",
+   "assessed": 8000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "available to Zions, FinCEN has determined that the appropriate penalty in this matter is $8,000,000. To resolve this matter, and"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/BalticAssessment.pdf",
+   "date": "2010-12-16",
+   "firm": "Baltic Financial Services, Inc.",
+   "assessed": 12000,
+   "counted": 12000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $12,000. This civil money penalty sha"
+  },
+  {
+   "path": "/system/files/enforcement_action/2023-04-05/Final_Pinnacle_Assessment_for_FinCEN_Internet_with_Date_and_No_Signature.pdf",
+   "date": "2010-09-01",
+   "firm": "Pinnacle Capital Markets, LLC",
+   "assessed": 50000,
+   "counted": 50000,
+   "quote": "Pinnacle, FinCEN has determined that the appropriate aggregate penalty in this matter is $50,000. This civil money penalty sha"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/PamrapoAssessment.pdf",
+   "date": "2010-06-03",
+   "firm": "Pamrapo Savings Bank, S.L.A.",
+   "assessed": 1000000,
+   "counted": 1000000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $1,000,000. V. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/AssessmentEurobank.pdf",
+   "date": "2010-05-04",
+   "firm": "Eurobank, San Juan, Puerto Rico",
+   "assessed": 25000,
+   "counted": 0,
+   "alsoRecordedBy": "the FDIC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $25,000. This penalty shall be concur"
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/100316095447.pdf",
+   "date": "2010-03-17",
+   "firm": "Wachovia Bank, National Association, Charlotte, North Carolina",
+   "assessed": 110000000,
+   "counted": 110000000,
+   "quote": "ailable to Wachovia, FinCEN has determined that the appropriate penalty in this matter is $110 million. V. CONSENT TO ASSESSMENT To",
+   "note": "It was satisfied by a forfeiture to the US government."
+  },
+  {
+   "path": "/system/files/enforcement_action/2020-05-21/Doha.pdf",
+   "date": "2009-04-20",
+   "firm": "Doha Bank, New York Branch",
+   "assessed": 5000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $5,000,000. 931 C.F.R. § 103.18(a)(2). 1"
+  },
+  {
+   "path": "/system/files/enforcement_action/UBAAssessment.pdf",
+   "date": "2008-04-28",
+   "firm": "NY Branch United Bank for Africa",
+   "assessed": 15000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $15,000,000. V. CONSENT TO ASSESSMENT To",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/ElNoaNoa.pdf",
+   "date": "2008-04-14",
+   "firm": "El Noa Noa Corporation",
+   "assessed": 12000,
+   "counted": 12000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $12,000. v. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/sigue_assement_final.pdf",
+   "date": "2008-01-28",
+   "firm": "Sigue Corporation and Sigue, LLC",
+   "assessed": 12000000,
+   "counted": 12000000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $12,000,000. V. CONSENT TO ASSESSMENT To",
+   "scanned": true,
+   "note": "It was satisfied by a forfeiture to the Justice Department."
+  },
+  {
+   "path": "/system/files/enforcement_action/ASSESSMENT_In_the_Matter_of_Union_Bank_of_California.pdf",
+   "date": "2007-09-17",
+   "firm": "Union Bank of California, N.A.",
+   "assessed": 10000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $10,000,000. % CONSENT TO ASSESSMENT To r",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/fincen_amex.pdf",
+   "date": "2007-08-06",
+   "firm": "American Express Bank International and American Express Travel Related Services Company, Inc",
+   "assessed": 25000000,
+   "counted": 25000000,
+   "quote": "Crimes Enforcement Network has detennined that the appropriate penalty in this matter is $25,000,000. V. CONSENT TO ASSESSMENT To",
+   "note": "USD 15,000,000 was satisfied by a forfeiture to the Justice Department."
+  },
+  {
+   "path": "/system/files/enforcement_action/beachbank.pdf",
+   "date": "2006-12-27",
+   "firm": "Beach Bank",
+   "assessed": 800000,
+   "counted": 0,
+   "alsoRecordedBy": "the FDIC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $800,000. 931 C.F.R. § 103.18. 1031 C."
+  },
+  {
+   "path": "/system/files/enforcement_action/foster.pdf",
+   "date": "2006-12-14",
+   "firm": "The Foster Bank",
+   "assessed": 2000000,
+   "counted": 2000000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $2,000,000. V. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/fincen_assessment_of_civil_money_penalty.pdf",
+   "date": "2006-10-31",
+   "firm": "Israel Discount Bank of New York",
+   "assessed": 12000000,
+   "counted": 0,
+   "alsoRecordedBy": "the FDIC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $12,000,000. ¥. CONSENT TO ASSESSMENT To",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/deprez_assessment_07202006.pdf",
+   "date": "2006-07-20",
+   "firm": "Deprez’s Quality Jewelry and Loans, Inc.",
+   "assessed": 25000,
+   "counted": 25000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $25,000. 5 CONSENT TO ASSESSMENT To r",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/liberty_assessment.pdf",
+   "date": "2006-05-19",
+   "firm": "Liberty Bank of New York",
+   "assessed": 600000,
+   "counted": 0,
+   "alsoRecordedBy": "the FDIC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $600,000. V. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/frosty_cmp_consent.pdf",
+   "date": "2006-05-09",
+   "firm": "Frosty Food Mart",
+   "assessed": 10000,
+   "counted": 10000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $10,000. V. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/bankatlantic_assessment.pdf",
+   "date": "2006-04-26",
+   "firm": "BankAtlantic",
+   "assessed": 10000000,
+   "counted": 10000000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $10,000,000.00. MS CONSENT TO ASSESSMENT To",
+   "scanned": true,
+   "note": "It was satisfied by a forfeiture to the Justice Department."
+  },
+  {
+   "path": "/system/files/enforcement_action/metro_assessment.pdf",
+   "date": "2006-04-19",
+   "firm": "the New York Branch of Metropolitan Bank & Trust Company",
+   "assessed": 150000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $150,000. V. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/tonkawa.pdf",
+   "date": "2006-03-24",
+   "firm": "the Tonkawa Tribe of Oklahoma and Edward E. Street",
+   "assessed": 2500000,
+   "counted": 2500000,
+   "quote": "ent Network has determined that the appropriate penalties in this matter are a penalty of $1,000,000.00 against the Tonkawa Tribe, an ... atter are a penalty of $1,000,000.00 against the Tonkawa Tribe, and a separate penalty of $1,500,000.00 against Edward E. ",
+   "note": "USD 1,000,000 is on the Tonkawa Tribe and USD 1,500,000 on Edward E. Street."
+  },
+  {
+   "path": "/system/files/enforcement_action/oppenheimerassessment.pdf",
+   "date": "2005-12-29",
+   "firm": "Oppenheimer & Company, Inc.",
+   "assessed": 2800000,
+   "counted": 2800000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $2,800,000.00. V. CONSENT TO ASSESSMENT 631",
+   "note": "Half was paid to the New York Stock Exchange."
+  },
+  {
+   "path": "/system/files/enforcement_action/abn_assessment.pdf",
+   "date": "2005-12-19",
+   "firm": "The New York Branch of ABN AMRO Bank N.V",
+   "assessed": 30000000,
+   "counted": 0,
+   "alsoRecordedBy": "the Federal Reserve",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $30,000,000. V. CONSENT TO ASSESSMENT \"31",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/bancodechile.pdf",
+   "date": "2005-10-12",
+   "firm": "Banco de Chile-New York and Banco de Chile-Miami",
+   "assessed": 3000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $3,000,000.00. v. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/arab081705.pdf",
+   "date": "2005-08-17",
+   "firm": "The New York Branch of Arab Bank",
+   "assessed": 24000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $24,000,000.00. V. CONSENT TO ASSESSMENT To"
+  },
+  {
+   "path": "/system/files/enforcement_action/gulf070505.pdf",
+   "date": "2005-07-05",
+   "firm": "Gulf Corporation",
+   "assessed": 700000,
+   "counted": 700000,
+   "quote": "Crimes Enforcement Network has determined that the appropriate penalty in this matter is $700,000. V. ASSESSMENT To resolve thi",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/amsouthassessmentcivilmoney.pdf",
+   "date": "2004-10-12",
+   "firm": "AmSouth Bank",
+   "assessed": 10000000,
+   "counted": 0,
+   "alsoRecordedBy": "the Federal Reserve",
+   "quote": "is admitted, consents to the assessment of a civil money penalty against it in the sum of $10 million. This penalty assessment shal",
+   "scanned": true
+  },
+  {
+   "path": "/system/files/enforcement_action/riggsassessment3.pdf",
+   "date": "2004-05-13",
+   "firm": "Riggs Bank, NA",
+   "assessed": 25000000,
+   "counted": 0,
+   "alsoRecordedBy": "the OCC",
+   "quote": "ces of Riggs, FinCEN has determined that the appropriate penalty amount in this matter is $25 million. V. CONSENT TO ASSESSMENT In"
+  },
+  {
+   "path": "/system/files/enforcement_action/hartsfieldassessment.pdf",
+   "date": "2003-11-24",
+   "firm": "Hartsfield Capital Securities, Inc.",
+   "assessed": 10000,
+   "counted": 10000,
+   "quote": "ent, and considering all of Hartsfield’s relevant circumstances, a civil money penalty of $10,000 against Hartsfield is appropr"
+  },
+  {
+   "path": "/system/files/enforcement_action/koreaexchangeassessment.pdf",
+   "date": "2003-06-24",
+   "firm": "Korea Exchange Bank, New York, New York",
+   "assessed": 1100000,
+   "counted": 1100000,
+   "quote": "is admitted, consents to the assessment of a civil money penalty against it in the sum of $1.1 million. Korea Exchange Bank agrees t"
+  },
+  {
+   "path": "/system/files/enforcement_action/greenvilleassessfinal.pdf",
+   "date": "2003-05-23",
+   "firm": "Greenville Riverboat, LLC d/b/a Lighthouse Point Casino",
+   "assessed": 350000,
+   "counted": 350000,
+   "quote": "FORE, the Department of the Treasury assesses against Greenville a civil money penalty of $350,000. By its execution of its CONS"
+  },
+  {
+   "path": "/system/files/enforcement_action/western_union_assessment.pdf",
+   "date": "2003-03-06",
+   "firm": "Western Union Financial Services, Inc.",
+   "assessed": 3000000,
+   "counted": 3000000,
+   "quote": "is admitted, consents to the assessment of a civil money penalty against it in the sum of $3,000,000. Western Union agrees to pay"
+  },
+  {
+   "path": "/system/files/enforcement_action/bancopopular.pdf",
+   "date": "2003-01-16",
+   "firm": "Banco Popular de Puerto Rico",
+   "assessed": 20000000,
+   "counted": 20000000,
+   "quote": "22 and 103.18.. Therefore, FinCEN assesses against BANCO POPULAR a civil money penalty of $20,000,000, which penalty shall be fully"
+  },
+  {
+   "path": "/system/files/enforcement_action/geassessfinal.pdf",
+   "date": "2002-09-04",
+   "firm": "Great Eastern Bank of Florida",
+   "assessed": 100000,
+   "counted": 100000,
+   "quote": "E, the Department of the Treasury assesses against Great Eastern a civil money penalty of $100,000. By the execution of its CONS"
+  },
+  {
+   "path": "/system/files/enforcement_action/sovereignbank.pdf",
+   "date": "2002-04-08",
+   "firm": "Sovereign Bank",
+   "assessed": 700000,
+   "counted": 700000,
+   "quote": "EFORE, the Department of the Treasury assesses against Sovereign a civil money penalty of $700,000. By the execution of its CONS"
+  },
+  {
+   "path": "/system/files/enforcement_action/plett.pdf",
+   "date": "2001-09-04",
+   "firm": "Angelina Plett",
+   "assessed": 100000,
+   "counted": 100000,
+   "quote": "THEREFORE, the Department of the Treasury assesses against Plett a civil money penalty of $100,000, pursuant to 31 U.S.C. §5321(a"
+  },
+  {
+   "path": "/system/files/enforcement_action/sivigliano.pdf",
+   "date": "2001-09-04",
+   "firm": "Joseph A. Sivigliano",
+   "assessed": 100000,
+   "counted": 100000,
+   "quote": "FORE, the Department of the Treasury assesses against Sivigliano a civil money penalty of $100,000, pursuant to 31 U.S.C. §5321(a"
+  },
+  {
+   "path": "/system/files/enforcement_action/rainbowcasinovicksburg.pdf",
+   "date": "2000-12-20",
+   "firm": "Rainbow Casino Vicksburg",
+   "assessed": 75000,
+   "counted": 75000,
+   "quote": "EREFORE, the Department of the Treasury assesses against Rainbow a civil money penalty of $75,000. By its execution of its CONS"
+  },
+  {
+   "path": "/system/files/enforcement_action/casadecambiorega.pdf",
+   "date": "2000-10-23",
+   "firm": "Casa De Cambio Rega",
+   "assessed": 2500,
+   "counted": 2500,
+   "quote": "THEREFORE, the Department of the Treasury assesses against Rega a civil money penalty of $2500. By its execution of its CONS"
+  },
+  {
+   "path": "/system/files/enforcement_action/checkcashing.pdf",
+   "date": "2000-06-29",
+   "firm": "D & S Check Cashing, Inc. and Michael Rose",
+   "assessed": 125000,
+   "counted": 125000,
+   "quote": "S THEREFORE, the Department of the Treasury assesses against D&S a civil money penalty of $75,000. By its execution of its CONS ... THEREFORE, the Department of the Treasury assesses against Rose a civil money penalty of $50,000. By execution of his CONSENT,",
+   "note": "USD 75,000 is on D & S Check Cashing and USD 50,000 on Michael Rose."
+  },
+  {
+   "path": "/system/files/enforcement_action/msb99009.pdf",
+   "date": "2000-04-19",
+   "firm": "Mex Pesos Currency Exchange",
+   "assessed": 50000,
+   "counted": 50000,
+   "quote": "EFORE, the Department of the Treasury assesses against Mex Pesos a civil money penalty of $50,000, pursuant to 31 U.S.C. §5321(a"
+  },
+  {
+   "path": "/system/files/enforcement_action/ameristar.pdf",
+   "date": "2000-03-06",
+   "firm": "Ameristar Casino Vicksburg, Inc.",
+   "assessed": 160000,
+   "counted": 160000,
+   "quote": "Bank Secrecy Act, Ameristar consents to payment of a civil money penalty in the amount of $160,000. V. Ameristar agrees to pay t"
+  },
+  {
+   "path": "/system/files/enforcement_action/polishslavic.pdf",
+   "date": "2000-01-18",
+   "firm": "Polish & Slavic Federal Credit Union",
+   "assessed": 185000,
+   "counted": 185000,
+   "quote": "FORE, the Department of the Treasury assesses against the PSFCU, a civil money penalty of $185,000. By its execution of the CONS"
+  },
+  {
+   "path": "/system/files/enforcement_action/sunflowerbank.pdf",
+   "date": "2000-01-06",
+   "firm": "Sunflower Bank, N.A.",
+   "assessed": 100000,
+   "counted": 100000,
+   "quote": "FORE, the Department of the Treasury assesses against Sunflower, a civil money penalty of $100,000. By its execution of the CONS"
+  },
+  {
+   "path": "/system/files/enforcement_action/islecapribiloxi.pdf",
+   "date": "1999-09-30",
+   "firm": "Riverboat Corporation of Mississippi, d/b/a Isle of Capri Casino-Biloxi",
+   "assessed": 227500,
+   "counted": 227500,
+   "quote": "the Bank Secrecy Act, ICCB consents to payment of a civil money penalty in the amount of $227,500. V. ICCB agrees to pay the am"
+  },
+  {
+   "path": "/system/files/enforcement_action/islecaprivicksburg.pdf",
+   "date": "1999-09-30",
+   "firm": "Riverboat Corporation of Mississippi-Vicksburg, d/b/a Isle of Capri-Vicksburg",
+   "assessed": 150000,
+   "counted": 150000,
+   "quote": "r the Bank Secrecy Act, ICV consents to payment of a civil money penalty in the amount of $150,000. V. ICV agrees to pay the amo"
+  },
+  {
+   "path": "/system/files/enforcement_action/grandcasinosmiss.pdf",
+   "date": "1999-09-30",
+   "firm": "Grand Casinos of Mississippi, Inc. Biloxi",
+   "assessed": 160500,
+   "counted": 160500,
+   "quote": "the Bank Secrecy Act, GCBM consents to payment of a civil money penalty in the amount of $160,500. V. GCBM agrees to pay the am"
+  },
+  {
+   "path": "/system/files/enforcement_action/ladyluck.pdf",
+   "date": "1999-08-09",
+   "firm": "Lady Luck Mississippi, Inc., d/b/a Lady Luck Natchez",
+   "assessed": 115000,
+   "counted": 115000,
+   "quote": "e Bank Secrecy Act, LLN consents to the assessment of a civil money penalty in the sum of $115,000. V. LLN agrees to pay the amo"
+  },
+  {
+   "path": "/system/files/enforcement_action/casinomagic.pdf",
+   "date": "1999-08-03",
+   "firm": "Biloxi Casino Corp., d/b/a/ Casino Magic-Biloxi",
+   "assessed": 145000,
+   "counted": 145000,
+   "quote": "e Bank Secrecy Act, CMB consents to the assessment of a civil money penalty in the sum of $145,000. V. CMB agrees to pay the amo"
+  },
+  {
+   "path": "/system/files/enforcement_action/gulfsidecasino.pdf",
+   "date": "1999-04-23",
+   "firm": "Gulfside Casino Partnership, d/b/a Copa Casino",
+   "assessed": 101000,
+   "counted": 101000,
+   "quote": "Bank Secrecy Act, Copa consents to the assessment of a civil money penalty in the sum of $101,000. V. Copa agrees to pay the am"
+  }
+ ]
+}
