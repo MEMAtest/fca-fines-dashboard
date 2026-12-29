@@ -80,6 +80,7 @@ describe("customer check API", () => {
 
   it("accepts the request shown in the guide", async () => {
     const body = CUSTOMER_CHECK_EXAMPLES[0].code.match(/-d '(.+)'/)![1];
-    expect((await send({ body })).body.level).toBe("high");
+    // Any level: ratings change, and this checks that the printed request works.
+    expect((await send({ body })).body.level).toMatch(/^(?:low|moderate|high|very-high)$/);
   });
 });

@@ -49,6 +49,28 @@ export function cbiSubject(text: string, firm: string): string | null {
   return firstSubject([...CBI, ...ENGLISH], clean.slice(0, 500)) ?? firstSubject([...CBI, ...ENGLISH], clean.slice(0, 900));
 }
 
+/** Luxembourg notices say what the case was about in their heading, "for non-compliance with ...". Older ones say it in the first sentence. */
+const CSSF: readonly SubjectRule[] = [
+  ["SANCTIONS", /restrictive measures/],
+  ["DISCLOSURE", /transparency requirements for issuers|Transparency Law/],
+  ["ACCOUNTING", /statutory audit|audit profession/],
+  ["LICENSING", /obligation of registration|conditions of registration|qualifying holding|changes in (?:the |direct and )?indirect shareholding/],
+  ["REPORTING", /late submission|EMIR|transaction reporting|closing documents|year-end documents|(?:communication of|communicate|submission of the|incomplete|provide the) information/],
+  ["MARKET_ABUSE", /market abuse/],
+  ["GOVERNANCE", /governance|organisational requirements|oversight of (?:its )?delegates|delegated activities|risk management function/],
+  ["CONDUCT", /rules of conduct|MiFID/],
+  ["CAPITAL_LIQUIDITY", /liquidity requirements/],
+];
+const CSSF_AML = /money[ -]+laundering|12 November 2004/i;
+export function cssfSubjects(text: string): string[] {
+  const start = text.replace(/\s+/g, " ").replace(/(\w)- (\w)/g, "$1-$2");
+  const stop = start.search(/Luxembourg, \d|Administrative decision (?:On|Further|In)\b/);
+  const heading = start.slice(0, stop > 60 ? stop : 450);
+  const read = (part: string) => [...(CSSF_AML.test(part) ? ["AML"] : []), ...CSSF.filter(([, pattern]) => new RegExp(pattern.source, "i").test(part)).map(([code]) => code)];
+  const named = read(heading);
+  return named.length ? named : read(start.slice(0, 1_000)).slice(0, 1);
+}
+
 /** Once a notice has been read, what it says replaces any subject stored earlier, even when it gives none. */
 export const noticeCategories = (subject: string | null, noticeText: string, supervision: string) => ({
   breachCategories: [subject ?? supervision],

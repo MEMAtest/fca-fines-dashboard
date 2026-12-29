@@ -12,11 +12,14 @@ const italianNumber = (text: string) => Number(text.replace(/\./g, "").replace("
 /** Words that mean the sanction is on a person at the bank. */
 const PERSON = /qualitadi|exdirett|examminis|exrespons|direttor|direttric|amministratore|responsabile|consiglier|president|sindac|component|rappresentante/;
 
+/** Words many names share, which prove nothing about who was fined. */
+const COMMON = /^(?:succursale|filiale|italiana?|italy|societ[àa]|cooperativa|cooperativo|credito|finanziari[ao]|liquidazione|banca|banco|bank)$/i;
+
 export function readBdiFine(text: string, firm: string): number | null {
   const flat = text.replace(/\s+/g, " ");
   // "DISPONE CHE a Banca Profilo Spa sia inflitta", not "a Paolo Caroli" or "ad X, in qualità di amministratore delegato di".
   const party = plain(flat.slice(0, flat.search(/si(?:a|ano) inflitt[aeio]/i)).split(/\bCHE\b/).pop() ?? "");
-  const word = plain(firm.split(/[^\p{L}\p{N}]+/u).sort((a, b) => b.length - a.length)[0] ?? "");
+  const word = plain(firm.split(/[^\p{L}\p{N}]+/u).filter((part) => !COMMON.test(part)).sort((a, b) => b.length - a.length)[0] ?? "");
   if (!word || !party.includes(word) || PERSON.test(party)) return null;
   const rulings = [...flat.matchAll(/si(?:a|ano) inflitt[aeio](.*?)(?=si(?:a|ano) inflitt[aeio]|IL GOVERNATORE|IL DIRETTORE|$)/gi)].map((match) => match[1]!);
   if (rulings.length !== 1) return null;

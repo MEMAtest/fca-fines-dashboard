@@ -198,7 +198,7 @@ for (const regulator of ["FCA", "BDI"] as const) {
     if (regulator === "BDI") {
       await expect(page.getByRole("heading", { name: "BDI actions over time" })).toBeVisible();
       await expect(page.locator(".workspace-table").first()).toContainText("Example firm 0");
-      await expect(page.locator("body")).not.toContainText(/£0\b|top penalties|% of classified fine value/i);
+      await expect(page.locator("body")).not.toContainText(/£0\b|top penalties|% of disclosed fine value/i);
     } else {
       await expect(page.locator("button.column-chart__col")).toHaveCount(14);
       await expect(page.locator(".workspace-kpis")).toContainText("£");

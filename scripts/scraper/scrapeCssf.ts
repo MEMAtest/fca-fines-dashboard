@@ -11,6 +11,7 @@ import {
   normalizeWhitespace,
   parseMonthNameDate,
 } from "./lib/euFineHelpers.js";
+import { cssfSubjects } from "./lib/nationalNoticeSubject.js";
 import { readCssfFine } from "./lib/rulingFines.js";
 import { runScraper } from "./lib/runScraper.js";
 import { UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
@@ -224,7 +225,8 @@ async function enrichCssfEntry(entry: CssfSearchEntry) {
     }
   }
 
-  // The heading only: one word somewhere in a PDF is not a subject.
+  // The notice's own heading says what the case was about; one word further down does not.
+  const subjects = cssfSubjects(pdfText);
   const textCorpus = `${detail.title} ${detail.subtitle} `;
   const amount = pdfText ? readCssfFine(pdfText) : null;
 
@@ -244,7 +246,8 @@ async function enrichCssfEntry(entry: CssfSearchEntry) {
     currency: "EUR",
     dateIssued,
     breachType: detail.subtitle || detail.title,
-    breachCategories: categorizeCssfRecord(textCorpus),
+    breachCategories: subjects.length ? subjects : categorizeCssfRecord(textCorpus),
+    subjectFromNotice: pdfText.trim().length >= 400,
     summary: `${detail.title}. ${detail.subtitle}${amount ? `. The CSSF imposed a fine of EUR ${amount.toLocaleString("en-GB")}.` : ""}`.trim(),
     finalNoticeUrl: detail.pdfUrl,
     sourceUrl: entry.detailUrl,
