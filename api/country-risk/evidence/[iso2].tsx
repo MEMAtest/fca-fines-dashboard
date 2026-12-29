@@ -16,6 +16,7 @@ import {
   type CountryRiskEvidenceBundle,
 } from "../../../src/data/countryRiskEvidenceExport.js";
 import { resolveCountryRiskMethodology } from "../../../src/data/countryRiskMethodology.js";
+import { countryRiskV3BandLabel, COUNTRY_RISK_V3_PILLAR_LABELS } from "../../../src/data/countryRiskV3Presentation.js";
 import { authoriseDeveloperApiRequest, setDeveloperApiCache } from "../../../server/services/developerApiAccess.js";
 
 type EvidenceFormat = "json" | "csv" | "pdf";
@@ -67,6 +68,13 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
           programme.programs.length+" programme(s) identified. Check the applicable restrictions.":"No direct programme identified in the sources reviewed. Individual screening is still required."};
     }
     if (row.section === "country-context" || row.section === "country-publication") return row;
+    if (bundle.v3 && row.section === "pillar" && Object.prototype.hasOwnProperty.call(COUNTRY_RISK_V3_PILLAR_LABELS, row.key)) {
+      const key = row.key as keyof typeof COUNTRY_RISK_V3_PILLAR_LABELS;
+      const pillar = bundle.v3.pillars[key];
+      const weight = Number((pillar.appliedWeight * 100).toFixed(1));
+      return { ...row, key: COUNTRY_RISK_V3_PILLAR_LABELS[key],
+        value: pillar.score == null ? "Not available" : `${pillar.score.toFixed(1)} / 10 at ${weight}%` };
+    }
     if (row.section === "freshness") {
       const dates = row.value.split("; ").filter(part=>!part.endsWith("=n/a"));
       return {...row, key:row.key.replaceAll("-"," "),status:row.status.replaceAll("-"," "),
@@ -98,9 +106,12 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
         <View style={styles.scoreCard}>
           <Text style={styles.score}>{score}</Text>
           <Text style={styles.scoreMeta}>
-            {scoreResult.band ?? "No band"} · {scoreResult.status} · {scoreResult.confidence} confidence
+            {scoreResult.band ? countryRiskV3BandLabel(scoreResult.band) : "No band"} · {scoreResult.status.replaceAll("-", " ")}
           </Text>
           <Text style={styles.scoreMeta}>{scoreResult.arithmetic}</Text>
+          {bundle.v3?.status === "provisional" && <Text style={styles.scoreMeta}>
+            We retained the earlier calculation because an assessment or governance data was missing.
+          </Text>}
         </View>
         <View style={styles.callout}>
           <Text>{bundle.surface.fatfAction.explanation}</Text>
@@ -132,7 +143,10 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
         ))}
         <View style={styles.section} wrap={false}>
           <Text style={styles.heading} minPresenceAhead={54}>HOW TO USE THIS REPORT</Text>
-          <Text>Additional research does not add points. {bundle.v3 ? "The EU high-risk list can set a minimum score under v3.2." : ""} Missing evidence is not treated as zero risk.</Text>
+          <Text>Additional research does not add points. {bundle.v3 && "The EU high-risk list or specific financial restrictions can set a minimum score. "}Missing evidence is not treated as zero risk.</Text>
+          {bundle.v3?.minimumScore?.evidence?.map(item => (
+            <Link key={item.url} src={item.url} style={styles.source}>{item.authority}: {item.reference}</Link>
+          ))}
           <Text>{bundle.assurance.disclaimer}</Text>
           <Text style={styles.source}>External sanctions review: {bundle.assurance.externalSanctionsValidation?.replaceAll("-", " ") ?? "not recorded"}</Text>
         </View>
@@ -163,6 +177,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const bundle = buildCountryRiskEvidenceBundle(iso2, new Date(), methodology);
   if (!bundle) return res.status(404).json({ error: "Country not found" });
   const filename = `regactions-${bundle.country.iso2.toLowerCase()}-country-risk-evidence.${format}`;
+  res.setHeader("X-RegActions-Methodology-Version", bundle.methodologyVersion);
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
   if (format === "csv") {
     res.setHeader("Content-Type", "text/csv; charset=utf-8");

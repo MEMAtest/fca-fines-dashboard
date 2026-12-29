@@ -49,8 +49,8 @@ export function countryRiskV3ResultKindExplanation(kind: CountryRiskV3Result["re
 
 export function countryRiskV3StatusExplanation(status: CountryRiskV3Result["status"]): string {
   if (status === "complete") return "All three underlying risk pillars are available.";
-  if (status === "provisional") return "Some underlying pillars are unavailable. Available weights are rebalanced; missing evidence is not treated as low risk.";
-  return "Fewer than two underlying pillars are available, so no headline score is published.";
+  if (status === "provisional") return "This rating is provisional. We retain the previous calculation where information is missing, rather than treating gaps as low risk.";
+  return "No scored evidence is available, so no headline score is published.";
 }
 
 export function countryRiskV3ConfidenceLabel(confidence: CountryRiskV3Result["confidence"], status?: CountryRiskV3Result["status"]): string {

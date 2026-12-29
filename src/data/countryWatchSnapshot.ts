@@ -66,7 +66,7 @@ const sameMethod = (before: CountrySnapshot, after: CountrySnapshot) => before.m
 
 export function snapshotChanges(country: string, before: CountrySnapshot, after: CountrySnapshot, iso2 = ""): CountryChange[] {
   // Say so when it was our scoring rule that moved, not the country.
-  const ours = isScoreRuleChange(iso2, before.methodology, after.methodology) ? " (we changed our scoring rule)" : "";
+  const ours = !sameMethod(before, after) || isScoreRuleChange(iso2, before.methodology, after.methodology) ? " (we changed our scoring rule)" : "";
   const changes: CountryChange[] = [];
   const text = (topic: WatchTopic, what: string, from: string | null | undefined, to: string | null | undefined) => {
     if (from != null && to != null && from !== to) changes.push({ country, topic, what, before: sentence(from), after: sentence(to) });

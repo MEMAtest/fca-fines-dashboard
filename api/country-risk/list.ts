@@ -4,6 +4,7 @@ import { computeCountryRiskV2, COUNTRY_RISK_METHODOLOGY_VERSION } from "../../sr
 import { computeCountryRiskV3 } from "../../src/data/countryRiskV3.js";
 import { resolveCountryRiskMethodology, CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "../../src/data/countryRiskMethodology.js";
 import { computeCountryRiskScore } from "../../src/data/countryRiskScore.js";
+import { governanceSourceFor } from "../../src/data/governanceV4.js";
 import { countryRiskSourcesForMethodology } from "../../src/data/countryRiskSources.js";
 import { assessCountryRiskReadiness } from "../../src/data/countryRiskReadiness.js";
 import { buildCountryRiskPublicSurface } from "../../src/data/countryRiskSurface.js";
@@ -26,26 +27,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const sources = countryRiskSourcesForMethodology(methodology, asOf);
   const results = pageCountries()
     .map((country) => {
-      const result = methodology === "v3"
-        ? computeCountryRiskV3(country.iso2, { asOf })
-        : computeCountryRiskV2(country.iso2, { asOf });
-      const previous = methodology === "v3" ? computeCountryRiskV2(country.iso2, { asOf }) : computeCountryRiskScore(country.iso2);
-      const previousScore = "hasGovernance" in previous
-        ? (previous.hasGovernance ? previous.score : null)
-        : previous.score;
+      const surface = buildCountryRiskPublicSurface(country.iso2, asOf);
+      if (methodology === "v3") {
+        // Keep the current wire shape, but never report a methodology change
+        // as a shift in a country's risk. Provisional inputs may use an earlier vintage.
+        const result = computeCountryRiskV3(country.iso2, { asOf });
+        return {
+          country,
+          result,
+          surface,
+          governanceSource: result.pillars.governance.score === null ? null : governanceSourceFor(country.iso2),
+          previous: null,
+          change: null,
+        };
+      }
+      const result = computeCountryRiskV2(country.iso2, { asOf });
+      const previous = computeCountryRiskScore(country.iso2);
+      const previousScore = previous.hasGovernance ? previous.score : null;
       return {
         country,
         result,
-        surface: buildCountryRiskPublicSurface(country.iso2, asOf),
+        surface,
         previous: {
-          methodologyVersion: methodology === "v3" ? COUNTRY_RISK_METHODOLOGY_VERSION : "1.0.0",
+          methodologyVersion: "1.0.0",
           score: previousScore,
-          band: "hasGovernance" in previous
-            ? (previous.hasGovernance ? previous.band : null)
-            : previous.band,
-          status: "hasGovernance" in previous
-            ? (previous.hasGovernance ? "rated" : "insufficient-data")
-            : previous.status,
+          band: previous.hasGovernance ? previous.band : null,
+          status: previous.hasGovernance ? "rated" : "insufficient-data",
         },
         change: result.score === null || previousScore === null
           ? null

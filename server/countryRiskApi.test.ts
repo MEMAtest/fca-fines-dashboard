@@ -77,11 +77,14 @@ describe("country-risk public API contract", () => {
     expect(response.payload.change).toBeNull();
   });
 
-  it("defaults to the active v3 methodology", async () => {
+  it("defaults to the active V4 methodology without exposing the registered evidence feed on the site", async () => {
     const response = await invoke(countryHandler, { iso2: "GB" });
     expect(response.code).toBe(200);
-    expect(response.payload.methodologyVersion).toBe("3.2.0");
+    expect(response.payload.methodologyVersion).toBe("4.0.0");
+    expect(response.payload.evidence).not.toHaveProperty("fatfAssessment");
+    expect(response.payload.evidence).not.toHaveProperty("governance");
     expect(response.payload.result).toEqual(expect.objectContaining({
+      methodologyVersion: "4.0.0",
       status: expect.stringMatching(/complete|provisional|insufficient-data/),
       pillars: expect.objectContaining({
         effectiveness: expect.any(Object),
@@ -96,6 +99,47 @@ describe("country-risk public API contract", () => {
     expect(response.payload.sources).toContainEqual(expect.objectContaining({ id: "sanctions-regimes", scored: false }));
     expect(response.payload.sources).toContainEqual(expect.objectContaining({ id: "fatf-assessments", scored: true }));
     expect(response.payload.sources).toContainEqual(expect.objectContaining({ id: "world-bank-wgi", scored: true }));
+  });
+
+  it.each(["v3", "3.2.0", "v4", "4.0.0", "current", "latest"])("returns one active rating with selector %s", async (methodology) => {
+    const response = await invoke(countryHandler, { iso2: "NG", methodology });
+    expect(response.code).toBe(200);
+    expect(response.payload).toMatchObject({
+      methodologyVersion: "4.0.0",
+      result: {
+        methodologyVersion: "4.0.0", score: 6.7, band: "high",
+        pillars: {
+          effectiveness: { appliedWeight: 0.45 },
+          safeguards: { appliedWeight: 0.25 },
+          governance: { appliedWeight: 0.3 },
+        },
+      },
+    });
+  });
+
+  it("keeps the same rating contract for all 214 countries without implying a change in local conditions", async () => {
+    const { code, payload } = await invoke(listHandler);
+    expect(code).toBe(200);
+    expect(payload.methodologyVersion).toBe("4.0.0");
+    expect(payload.count).toBe(214);
+    expect(new Set(payload.results.map((item: any) => item.country.iso2)).size).toBe(214);
+    expect(payload.coverage).toMatchObject({ complete: 191, provisional: 23, insufficientData: 0 });
+    for (const item of payload.results) {
+      expect(item).toMatchObject({
+        result: { iso2: item.country.iso2, methodologyVersion: "4.0.0", score: expect.any(Number) },
+        previous: null, change: null,
+      });
+    }
+    const entry = (iso: string) => payload.results.find((item: any) => item.country.iso2 === iso);
+    const rating = (iso: string) => entry(iso).result;
+    expect(entry("NG").governanceSource.vintage).toBe("2025");
+    expect(entry("IR").governanceSource.vintage).toBe("2024");
+    expect(entry("VG").governanceSource).toBeNull();
+    expect(rating("CU")).toMatchObject({ score: 5, underlyingScore: 4.5, minimumScore: { applied: true } });
+    expect(rating("BY")).toMatchObject({ score: 5, underlyingScore: 4.9, minimumScore: { applied: true } });
+    expect(rating("RU")).toMatchObject({ score: 7, underlyingScore: 4.5 });
+    expect(rating("IR")).toMatchObject({ score: 8.5, status: "provisional" });
+    expect(rating("VG")).toMatchObject({ score: 6.8, status: "provisional" });
   });
 
   it("exposes the FATF required-action distinction", async () => {
@@ -142,6 +186,7 @@ describe("country-risk public API contract", () => {
   it("uses the same explicit snapshot and operational readiness semantics on list and source-status APIs", async () => {
     const [list, status] = await Promise.all([invoke(listHandler), invoke(sourcesHandler)]);
     expect(list.code).toBe(200);
+    expect(status.payload.methodologyVersion).toBe("4.0.0");
     expect(list.payload.readyForDefault).toBe(list.payload.snapshotReady && list.payload.sourcesCurrent);
     expect(status.payload.readyForDefault).toBe(status.payload.snapshotReady && status.payload.sourcesCurrent);
     expect(list.payload.sourcesCurrent).toBe(status.payload.sourcesCurrent);

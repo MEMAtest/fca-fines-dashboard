@@ -9,6 +9,7 @@ import {
   FATF_ASSESSMENT_SHA256,
 } from "./fatfAssessmentData.js";
 import { GOVERNANCE_RETRIEVED_AT, GOVERNANCE_SHA256, GOVERNANCE_SOURCE, GOVERNANCE_VINTAGE } from "./governanceData.js";
+import { getCurrentGovernanceDimensions, governanceSourceFor, WGI_2025 } from "./governanceV4.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "./sanctionsApprovedData.js";
 import {
   SANCTIONS_CANDIDATE_COUNTRY_COUNT,
@@ -74,9 +75,7 @@ const COUNTRY_RISK_SOURCE_BASE: CountryRiskSourceStatus[] = [
     effectiveAt: GOVERNANCE_VINTAGE,
     retrievedAt: GOVERNANCE_RETRIEVED_AT,
     sha256: GOVERNANCE_SHA256,
-    note: Number(GOVERNANCE_VINTAGE) >= 2024
-      ? "The checked-in WGI 2024 snapshot passed coverage validation."
-      : "The checked-in snapshot is stale until the WGI 2024 revision is ingested and validated.",
+    note: `World Bank governance indicators for ${GOVERNANCE_VINTAGE} (historical methodology).`,
   },
   {
     id: "sanctions-regimes",
@@ -130,8 +129,34 @@ export function fatfListsCurrentBetweenPlenaries(retrievedAt: string, asOf: Date
   return checked >= lastPlenary && asOf.getTime() <= staleFrom;
 }
 
-export function countryRiskSourcesAsOf(asOf: Date): CountryRiskSourceStatus[] {
-  return COUNTRY_RISK_SOURCE_BASE.map((source) => {
+function governanceForCurrent(source: CountryRiskSourceStatus, iso2?: string): CountryRiskSourceStatus {
+  const snapshot = iso2 ? governanceSourceFor(iso2) : WGI_2025;
+  if (iso2 && !getCurrentGovernanceDimensions(iso2)) {
+    return {
+      ...source, state: "unavailable", scored: false,
+      effectiveAt: null, retrievedAt: null, sha256: null,
+      note: "No comparable World Bank governance scores are available. The provisional rating excludes this pillar.",
+    };
+  }
+  return {
+    ...source, sourceUrl: snapshot.sourceUrl, state: "current",
+    effectiveAt: snapshot.vintage, retrievedAt: snapshot.retrievedAt, sha256: snapshot.sha256,
+    note: snapshot.vintage === "2024"
+      ? "This provisional rating retains 2024 World Bank governance data because a comparable assessment is unavailable."
+      : "World Bank, Worldwide Governance Indicators, 2026 update (CC BY 4.0). We use the 2025 scores out of 100, not percentile ranks." +
+        (iso2 ? "" : " Provisional ratings retain 2024 inputs where available; otherwise this pillar is excluded."),
+  };
+}
+
+/** One-argument callers persist the historical v2 score run. A country or
+ * explicit v3 wire schema selects the reviewed rating inputs. */
+export function countryRiskSourcesAsOf(
+  asOf: Date,
+  iso2?: string,
+  methodology: CountryRiskSourceMethodology = iso2 ? "v3" : "v2",
+): CountryRiskSourceStatus[] {
+  return COUNTRY_RISK_SOURCE_BASE.map((base) => {
+    const source = base.id === "world-bank-wgi" && methodology !== "v2" ? governanceForCurrent(base, iso2) : base;
     const maximumAge = MAX_AGE_DAYS[source.id];
     if (source.id === "fatf-lists" && source.state === "current" && source.retrievedAt && fatfListsCurrentBetweenPlenaries(source.retrievedAt, asOf)) {
       return { ...source };
@@ -153,40 +178,38 @@ export function countryRiskSourcesAsOf(asOf: Date): CountryRiskSourceStatus[] {
 
 /**
  * Return source metadata for a published methodology. The registry retains
- * the historical v2 classification, while v3 treats FATF listing status and
- * geographic sanctions as legal treatment overlays rather than numeric score
- * inputs. The v3 ICRG exception is explicit: a FATF public determination can
- * substitute for missing FATF pillars only where no mutual evaluation exists.
- * Keeping the transformation at the response boundary preserves the explicit
- * v2 API contract without mislabelling current v3 evidence.
+ * the historical v2 classification. The v3 response schema now carries
+ * the current rating. Minimums are policy rules, not additional pillars.
  */
 export function countryRiskSourcesForMethodology(
   methodology: CountryRiskSourceMethodology,
   asOf = new Date(),
+  iso2?: string,
 ): CountryRiskSourceStatus[] {
-  const sources = countryRiskSourcesAsOf(asOf);
+  const sources = countryRiskSourcesAsOf(asOf, iso2, methodology);
   if (methodology === "v2") return sources;
   return sources.map((source) => {
     if (source.id === "sanctions-regimes") {
       return {
         ...source,
         scored: false,
-        note: `${source.note} In v3 sanctions are shown separately and are not a scored pillar. They matter to the number in one case: a country on the EU high-risk list that is also under broad US, UK and EU sanctions has a minimum score of 7.0.`,
+        note: "Sanctions are not a weighted pillar. Specified financial restrictions or a combination of EU high-risk listing and broad sanctions can set a minimum rating. This is not a decision on any particular transaction.",
       };
     }
     if (source.id !== "fatf-lists") return source;
     return {
       ...source,
       scored: false,
-      note: `${source.note} In v3 this source is normally a legal/regulatory overlay and does not contribute to the numeric country-risk score; a public FATF listing is used as a labelled substitute only where no mutual evaluation exists.`,
+      note: "A FATF listing does not add points. Where no mutual evaluation exists, a public FATF determination may stand in for the missing assessment in a provisional rating.",
     };
   });
 }
 
+/** Historical v2 methodology endpoint; current callers use countryRiskSourcesForMethodology. */
 export const COUNTRY_RISK_SOURCES: CountryRiskSourceStatus[] = countryRiskSourcesAsOf(new Date());
 
-export function countryRiskSourceStatus(id: CountryRiskSourceStatus["id"], asOf = new Date()): CountryRiskSourceStatus {
-  const source = countryRiskSourcesAsOf(asOf).find((item) => item.id === id);
+export function countryRiskSourceStatus(id: CountryRiskSourceStatus["id"], asOf = new Date(), iso2?: string): CountryRiskSourceStatus {
+  const source = countryRiskSourcesAsOf(asOf, iso2).find((item) => item.id === id);
   if (!source) throw new Error(`Unknown country-risk source: ${id}`);
   return source;
 }

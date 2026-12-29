@@ -35,7 +35,7 @@ interface PartsFile { date: string; parts: Record<string, ScoreParts> }
 
 /** Only when the parts on file belong to the snapshot before, otherwise the comparison spans the wrong dates. */
 export function snapshotCauses(previous: Snapshot | undefined, before: PartsFile | null, scores: Record<string, number>, parts: Record<string, ScoreParts>) {
-  if (!previous || before?.date !== previous.date) return {};
+  if (!previous || previous.methodologyVersion !== CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION || before?.date !== previous.date) return {};
   return Object.fromEntries(Object.keys(scores)
     .filter((iso2) => previous.scores[iso2] !== undefined && previous.scores[iso2] !== scores[iso2])
     .map((iso2) => [iso2, movedParts(before.parts[iso2], parts[iso2])] as const)

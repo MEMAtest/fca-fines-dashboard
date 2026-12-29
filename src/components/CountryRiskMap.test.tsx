@@ -61,12 +61,12 @@ afterEach(() => {
 });
 
 describe("CountryRiskMap zoom controls", () => {
-  it("uses the published v2 score and band for map titles", async () => {
+  it("uses the published V4 score and band for map titles", async () => {
     const { container } = renderMap();
     await screen.findByRole("button", { name: /zoom in/i });
     await waitFor(() => {
       const titles = [...container.querySelectorAll("title")].map((title) => title.textContent);
-      expect(titles).toContain("Iraq — 6.0/10 (High)");
+      expect(titles).toContain("Iraq — 5.8/10 (High)");
     });
   });
 

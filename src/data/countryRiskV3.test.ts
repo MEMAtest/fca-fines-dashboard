@@ -95,8 +95,8 @@ describe("country risk v3", () => {
       asOf: new Date("2026-01-01T00:00:00Z"),
     });
     const listed = computeCountryRiskV3("VE", { asOf: new Date("2026-08-20T00:00:00Z") });
-    expect(base.score).toBe(4.9);
-    expect(listed.score).toBe(8.3);
+    expect(base.score).toBe(5);
+    expect(listed.score).toBe(8.2);
     expect(listed.overlays.fatf.treatment).toBe("increased-monitoring");
     expect(listed.overlays.sanctions.highestTier).toBe("sectoral");
     // arithmetic is the readable equation only, built from pillar labels; the

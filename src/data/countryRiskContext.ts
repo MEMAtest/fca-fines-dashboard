@@ -39,17 +39,11 @@ import {
   EU_TAX_COMMITMENTS,
   isEuTaxListed,
 } from "./euTaxList.js";
-import {
-  GOVERNANCE_DIMENSIONS,
-  GOVERNANCE_LICENCE,
-  GOVERNANCE_RETRIEVED_AT,
-  GOVERNANCE_SOURCE,
-  GOVERNANCE_VINTAGE,
-  type WgiDimensions,
-} from "./governanceData.js";
+import { GOVERNANCE_LICENCE, GOVERNANCE_SOURCE } from "./governanceData.js";
+import { getCurrentGovernanceDimensions, governanceSourceFor, WGI_2025 } from "./governanceV4.js";
 
-export const COUNTRY_RISK_CONTEXT_SCHEMA_VERSION = "1.1.0" as const;
-export const COUNTRY_RISK_CONTEXT_AS_OF = evidenceDate;
+export const COUNTRY_RISK_CONTEXT_SCHEMA_VERSION = "1.2.0" as const;
+export const COUNTRY_RISK_CONTEXT_AS_OF = evidenceDate > WGI_2025.retrievedAt ? evidenceDate : WGI_2025.retrievedAt;
 
 export type CountryRiskContextFactor =
   | "organised-crime"
@@ -62,7 +56,7 @@ export type CountryRiskContextFactor =
   | "beneficial-ownership";
 
 export type CountryRiskContextAvailability = "available" | "unavailable";
-export type CountryRiskContextValueKind = "categorical" | "percentile" | "register";
+export type CountryRiskContextValueKind = "categorical" | "percentile" | "score" | "register";
 
 export interface CountryRiskContextSource {
   provider: string;
@@ -140,7 +134,7 @@ const FACTOR_META: Record<CountryRiskContextFactor, { label: string; interpretat
   },
   "political-stability-conflict": {
     label: "Political stability and conflict",
-    interpretation: `World Bank Political Stability and Absence of Violence percentile is descriptive context; higher percentile means more stability. ${CONFLICT_RULE}`,
+    interpretation: `A higher World Bank score indicates greater perceived political stability. It already contributes to the governance pillar and is not counted twice. ${CONFLICT_RULE}`,
     limitation: `WGI is an institutional perception indicator, not a prediction of future violence. ${CONFLICT_LIMITS}`,
   },
   "beneficial-ownership": {
@@ -157,7 +151,7 @@ const SOURCE_CANDIDATES: Record<CountryRiskContextFactor, CountryRiskContextSour
   trafficking: [{ provider: "United Nations Office on Drugs and Crime", url: "https://dataunodc.un.org/", licence: null, purpose: "Official detected/reported trafficking records; detection capacity means absence is not prevalence.", reviewStatus: "candidate-not-ingested" }],
   "financial-secrecy-offshore": [{ provider: "OECD Global Forum on Transparency and Exchange of Information for Tax Purposes", url: "https://www.oecd.org/tax/transparency/", licence: null, purpose: "Official tax-transparency peer-review context; not a universal financial-secrecy score.", reviewStatus: "candidate-not-ingested" }],
   "tax-cooperation": [{ provider: "Council of the European Union", url: EU_TAX_LIST_SOURCE_URL, licence: null, purpose: "Official Annex I tax-cooperation status.", reviewStatus: "checked-in-snapshot" }, { provider: "OECD Global Forum on Transparency and Exchange of Information for Tax Purposes", url: "https://www.oecd.org/tax/transparency/", licence: null, purpose: "Official peer-review context for tax transparency.", reviewStatus: "candidate-not-ingested" }],
-  "political-stability-conflict": [{ provider: "World Bank Worldwide Governance Indicators", url: GOVERNANCE_SOURCE, licence: GOVERNANCE_LICENCE, purpose: "Official political-stability percentile context.", reviewStatus: "checked-in-snapshot" }, { provider: UCDP_CITATION, url: UCDP_SOURCE_URL, licence: "CC BY 4.0", purpose: "Best estimate of people killed in organised violence, by country and year.", reviewStatus: "checked-in-snapshot" }],
+  "political-stability-conflict": [{ provider: "World Bank Worldwide Governance Indicators", url: GOVERNANCE_SOURCE, licence: GOVERNANCE_LICENCE, purpose: "Official political stability score.", reviewStatus: "checked-in-snapshot" }, { provider: UCDP_CITATION, url: UCDP_SOURCE_URL, licence: "CC BY 4.0", purpose: "Best estimate of people killed in organised violence, by country and year.", reviewStatus: "checked-in-snapshot" }],
   "beneficial-ownership": [{ provider: "Open Ownership", url: BO_REGISTER_SOURCE, licence: BO_REGISTER_LICENCE, purpose: "Open Ownership register/access map.", reviewStatus: "checked-in-snapshot" }],
 };
 
@@ -178,13 +172,14 @@ function unavailable(factor: CountryRiskContextFactor): CountryRiskContextEviden
   };
 }
 
-function wgiSource(): CountryRiskContextSource {
+function wgiSource(iso2: string): CountryRiskContextSource {
+  const source = governanceSourceFor(iso2);
   return {
     provider: "World Bank Worldwide Governance Indicators",
-    url: GOVERNANCE_SOURCE,
+    url: source.sourceUrl,
     licence: GOVERNANCE_LICENCE,
-    effectiveAt: GOVERNANCE_VINTAGE,
-    retrievedAt: GOVERNANCE_RETRIEVED_AT,
+    effectiveAt: source.vintage,
+    retrievedAt: source.retrievedAt,
   };
 }
 
@@ -222,7 +217,7 @@ function contextForFactor(iso2: string, factor: CountryRiskContextFactor): Count
     };
   }
   if (factor === "political-stability-conflict") {
-    const dimensions: Partial<WgiDimensions> | undefined = GOVERNANCE_DIMENSIONS[iso2];
+    const dimensions = getCurrentGovernanceDimensions(iso2);
     const conflict = getConflictExposure(iso2);
     if (dimensions?.pv === undefined) return unavailable(factor);
     return {
@@ -230,8 +225,8 @@ function contextForFactor(iso2: string, factor: CountryRiskContextFactor): Count
       label: meta.label,
       availability: "available",
       scored: false,
-      value: { kind: "percentile", label: `${dimensions.pv}/100 WGI percentile${conflict.level === "not-covered" ? "" : `; ${conflict.label.toLowerCase()} conflict (UCDP): ${conflict.facts.join("; ")}`}`, raw: dimensions.pv, direction: "higher-is-better" },
-      source: wgiSource(),
+      value: { kind: "score", label: `${dimensions.pv.toFixed(1)}/100 for political stability${conflict.level === "not-covered" ? "" : `; ${conflict.label.toLowerCase()} conflict (UCDP): ${conflict.facts.join("; ")}`}`, raw: dimensions.pv, direction: "higher-is-better" },
+      source: wgiSource(iso2),
       sourceCandidates: SOURCE_CANDIDATES[factor],
       interpretation: meta.interpretation,
       limitation: meta.limitation,

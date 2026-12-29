@@ -22,7 +22,14 @@ describe("country-risk source registry", () => {
     const future = countryRiskSourcesAsOf(new Date("2028-01-01T00:00:00.000Z"));
     expect(future.find((source) => source.id === "fatf-lists")?.state).toBe("stale");
     expect(future.find((source) => source.id === "fatf-assessments")?.state).toBe("stale");
-    expect(future.find((source) => source.id === "world-bank-wgi")?.state).toBe("stale");
+    for (const methodology of ["v2", "v3"] as const) {
+      const wgi = countryRiskSourcesForMethodology(methodology).find(source => source.id === "world-bank-wgi")!;
+      const wgiAfter = (days: number) =>
+        countryRiskSourcesForMethodology(methodology, new Date(Date.parse(wgi.retrievedAt!) + days * 86_400_000))
+          .find(source => source.id === "world-bank-wgi")?.state;
+      expect(wgiAfter(400)).toBe("current");
+      expect(wgiAfter(401)).toBe("stale");
+    }
     expect(future.find((source) => source.id === "sanctions-regimes")?.state).toBe("stale");
   });
 
@@ -37,14 +44,32 @@ describe("country-risk source registry", () => {
     expect(fatfListsCurrentBetweenPlenaries("2020-01-01", new Date(FATF_VERIFIED_AT))).toBe(false); // checked before our plenary
   });
 
-  it("marks FATF listing and sanctions as overlays only in v3 metadata", () => {
+  it("distinguishes weighted pillars from minimums and provisional listing evidence", () => {
     const current = countryRiskSourcesForMethodology("v3", new Date("2026-08-20T00:00:00.000Z"));
     expect(current.find((source) => source.id === "fatf-lists")).toMatchObject({ scored: false });
     expect(current.find((source) => source.id === "sanctions-regimes")).toMatchObject({ scored: false });
+    expect(current.find((source) => source.id === "sanctions-regimes")!.note).toContain("minimum rating");
     expect(current.find((source) => source.id === "fatf-assessments")).toMatchObject({ scored: true });
     expect(current.find((source) => source.id === "world-bank-wgi")).toMatchObject({ scored: true });
     const historical = countryRiskSourcesForMethodology("v2", new Date("2026-08-20T00:00:00.000Z"));
     expect(historical.find((source) => source.id === "fatf-lists")).toMatchObject({ scored: true });
     expect(historical.find((source) => source.id === "sanctions-regimes")).toMatchObject({ scored: true });
+  });
+
+  it("distinguishes the reviewed vintage, the provisional input and missing evidence", () => {
+    const wgi = (iso2: string, m: "v2" | "v3" = "v3") =>
+      countryRiskSourcesForMethodology(m, new Date("2026-12-29T00:00:00Z"), iso2)
+        .find(source => source.id === "world-bank-wgi")!;
+    expect(wgi("NG")).toMatchObject({
+      effectiveAt: "2025", retrievedAt: "2026-12-28", state: "current", scored: true,
+      sha256: "8e4754bda8b2be0b36d172c18a4caa634cb36fddd54145d16ab7316d22b3542c",
+    });
+    expect(wgi("SO")).toMatchObject({ effectiveAt: "2024", state: "current", scored: true });
+    expect(wgi("VG")).toMatchObject({
+      effectiveAt: null, retrievedAt: null, state: "unavailable", scored: false, sha256: null,
+    });
+    expect(wgi("NG", "v2").sha256).not.toBe(wgi("NG").sha256);
+    expect(COUNTRY_RISK_SOURCES.find(s => s.id === "world-bank-wgi")!.sha256).toBe(wgi("NG", "v2").sha256);
+    expect(countryRiskSourcesAsOf(new Date(), "NG").find(s => s.id === "world-bank-wgi")!.sha256).toBe(wgi("NG").sha256);
   });
 });

@@ -2,8 +2,8 @@ import { bandRiskLabel } from "../../components/risk/riskBands.js";
 import { Link } from "react-router-dom";
 import { freshnessDates } from "../../data/countryRiskSurface.js";
 import { formatDate } from "../../data/countryView.js";
-import { getFatfAssessment } from "../../data/fatfAssessmentData.js";
-import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
+import { getCurrentFatfAssessment } from "../../data/fatfAssessmentV4.js";
+import { getGovernanceVintage } from "../../data/governanceV4.js";
 import { CalculationTable } from "./CalculationFoot.js";
 import { PeersCard } from "./cards.js";
 import { ConflictSection } from "./ConflictSection.js";
@@ -15,7 +15,7 @@ import type { HubModel } from "./model.js";
 
 function Calculation({ m }: { m: HubModel }) {
   const { view, publicExplanation, country } = m;
-  const assessment = getFatfAssessment(country.iso2);
+  const assessment = getCurrentFatfAssessment(country.iso2);
   return (
     <section className="cp-section" id="methodology">
       <h2>How this score was calculated</h2>
@@ -23,7 +23,7 @@ function Calculation({ m }: { m: HubModel }) {
         <p>
           Three current pillars; higher means greater underlying country risk. Missing information is never treated as
           zero risk. FATF status and sanctions are shown separately, except for the labelled FATF listing status used
-          where no mutual evaluation exists and the minimum score for countries on the EU high-risk list.
+          where no mutual evaluation exists and the minimum scores for EU-listed jurisdictions and specified financial restrictions.
           {publicExplanation.minimumNote && ` ${publicExplanation.minimumNote}`}
         </p>
         {publicExplanation.calculation ? (
@@ -42,7 +42,7 @@ function Calculation({ m }: { m: HubModel }) {
           </p>
         )}
         <p className="cp-note">
-          World Bank {GOVERNANCE_VINTAGE} · FATF {formatDate(view.lastPlenary)}. Enforcement activity and the Corruption
+          World Bank {getGovernanceVintage(country.iso2)} · FATF {formatDate(view.lastPlenary)}. Enforcement activity and the Corruption
           Perceptions Index are context only.
         </p>
         <Link className="px-link" to="/countries/methodology">Read how scores are calculated</Link>
@@ -90,7 +90,7 @@ export function AllFigures({ m, open }: { m: HubModel; open?: boolean }) {
     ["Position by risk", rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} of ${rank.total}`],
     ["Global average", globalAverage.toFixed(1)],
     ...publicExplanation.pillars.map((pillar): [string, string] => [pillar.label, pillar.score === null ? "Not available" : `${pillar.score.toFixed(1)} / 10`]),
-    ...governanceEvidenceRows.map((row): [string, string] => [row.label, `${row.risk.toFixed(1)} / 10 risk (percentile ${row.percentile})`]),
+    ...governanceEvidenceRows.map((row): [string, string] => [row.label, `${row.risk.toFixed(1)} / 10 risk (World Bank ${row.percentile.toFixed(1)}/100)`]),
     ...frameworkSignals.map((signal): [string, string] => [signal.label, signal.value]),
   ];
   return (

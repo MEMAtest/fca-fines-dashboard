@@ -14,11 +14,6 @@ import {
   getFatfStatus,
 } from "./fatfStatus.js";
 import {
-  GOVERNANCE_RETRIEVED_AT,
-  GOVERNANCE_SOURCE,
-  GOVERNANCE_VINTAGE,
-} from "./governanceData.js";
-import {
   SANCTIONS_APPROVED_SNAPSHOT,
 } from "./sanctionsApprovedData.js";
 import {
@@ -236,7 +231,7 @@ export function freshnessDates(item: CountryRiskFreshnessItem): string[] {
 }
 
 function freshnessFor(iso2: string, asOf: Date): CountryRiskFreshnessItem[] {
-  const sources = countryRiskSourcesAsOf(asOf);
+  const sources = countryRiskSourcesAsOf(asOf, iso2);
   const source = (id: "fatf-lists" | "fatf-assessments" | "world-bank-wgi" | "sanctions-regimes") =>
     sources.find((item) => item.id === id)!;
   const assessment = getFatfAssessment(iso2);
@@ -271,13 +266,13 @@ function freshnessFor(iso2: string, asOf: Date): CountryRiskFreshnessItem[] {
     {
       id: "governance",
       label: "World Bank governance indicators",
-      underlyingDataEffectiveAt: GOVERNANCE_VINTAGE,
+      underlyingDataEffectiveAt: governance.effectiveAt,
       assessmentDate: null,
       ratingsDate: null,
-      retrievedAt: GOVERNANCE_RETRIEVED_AT,
+      retrievedAt: governance.retrievedAt,
       verifiedAt: governance.retrievedAt,
       sourceState: governance.state,
-      sourceUrl: GOVERNANCE_SOURCE,
+      sourceUrl: governance.sourceUrl,
     },
     {
       id: "sanctions",

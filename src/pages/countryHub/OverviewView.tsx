@@ -4,7 +4,7 @@ import { RiskPill } from "../../components/risk/RiskPill.js";
 import { recentChangesForCountry } from "../../data/countryChanges.js";
 import { countryBrief } from "../../data/countryBrief.js";
 import { formatDate } from "../../data/countryView.js";
-import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
+import { getGovernanceVintage } from "../../data/governanceV4.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import type { OpenDetail } from "./details.js";
 import { Fact, figure, Level, Meter, RiskScale } from "./kit.js";
@@ -29,7 +29,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
   const recent = recentChangesForCountry(country.iso2, 1)[0];
   const warnings = [
     publishedScore === null && "No score is published. This does not mean the risk is low.",
-    riskV3.status === "provisional" && (bandNote ?? "Some information is missing. Do not read this as low risk."),
+    riskV3.status === "provisional" && `Provisional rating. ${bandNote ?? "We have kept the previous calculation because evidence is incomplete."}`,
   ].filter(Boolean);
   return (
     <>
@@ -122,7 +122,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <Layers size={28} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <h2>Evidence sources</h2>
-            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({GOVERNANCE_VINTAGE}) and UN, UK, EU and US sanctions.</p>
+            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({getGovernanceVintage(country.iso2)}) and UN, UK, EU and US sanctions.</p>
             <button type="button" className="cv-link" onClick={() => go("evidence")}>View evidence sources <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
         </section>

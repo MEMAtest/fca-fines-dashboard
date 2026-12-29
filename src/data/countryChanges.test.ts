@@ -113,8 +113,8 @@ describe("score-snapshot deltas", () => {
       expect(Math.abs(Number(after) - Number(before)), event.title).toBeGreaterThanOrEqual(0.45);
       expect(event.date > "2026-11-02", event.title).toBe(true);
     }
-    // Russia and Monaco moved because our rules changed, which is announced separately.
-    expect(scoreDeltaEvents().filter((event) => event.date === "2026-12-28").map((event) => event.iso2)).toEqual(["BI"]);
+    // The 29 December V4 baseline starts a new series. It is not a change in any country.
+    expect(scoreDeltaEvents().filter((event) => event.date <= "2026-12-29").map((event) => event.iso2)).toEqual([]);
   });
 
   it("emits nothing for an explicit single-snapshot fixture", () => {

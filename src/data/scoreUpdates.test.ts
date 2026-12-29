@@ -5,7 +5,7 @@ import { snapshotCauses } from "../../scripts/snapshot-scores.js";
 import { countrySnapshot, explainChanges, snapshotChanges } from "./countryWatchSnapshot.js";
 import { getCountryByIso2 } from "./countries.js";
 
-const v = "3.2.0" as const;
+const v = "4.0.0" as const;
 const snaps = [
   { date: "2027-01-25", methodologyVersion: v, scores: { GB: 2, FR: 3, PA: 5 } },
   { date: "2027-02-01", methodologyVersion: v, scores: { GB: 2.2, FR: 3, PA: 5 }, causes: { GB: ["governance" as const] } },
@@ -32,9 +32,37 @@ describe("monthly score update", () => {
     expect(lastFinishedUpdate("2027-04-01", updates)?.slug).toBe("march-2027");
   });
   it("keeps our own rule change apart from country moves in December 2026", () => {
-    const december = buildScoreUpdates().find((update) => update.month === "2026-12")!;
+    const history = buildScoreUpdates();
+    const [december] = history.filter(update => update.month === "2026-12");
+    expect(history.filter(update => update.slug === "december-2026")).toHaveLength(1);
+    expect(history.find(update => update.slug === "november-2026")).toMatchObject({ from: "2026-11-02", to: "2026-11-30" });
+    expect(december).toMatchObject({ from: "2026-11-30", to: "2026-12-28", scored: 214 });
     expect(december.moves.filter((move) => move.ourChange).map((move) => move.iso2).sort()).toEqual(["MC", "RU"]);
     expect(scoreUpdateSummary(december)).toContain("2 rose, 4 fell and 2 moved because we changed our method");
+  });
+  it("preserves December and compares January only to the new baseline, not to the old rating or its causes", () => {
+    const old = [
+      { date: "2026-11-30", methodologyVersion: "3.1.0", scores: { RU: 4.6, CU: 4.6 } },
+      { date: "2026-12-28", methodologyVersion: "3.2.0", scores: { RU: 7, CU: 4.6 } },
+    ];
+    const baseline = { date: "2026-12-29", methodologyVersion: v, scores: { RU: 7, CU: 5 }, causes: { CU: ["governance" as const] } };
+    const changes = { date: "2027-01-04", methodologyVersion: v, scores: { RU: 7, CU: 5.2 }, causes: { CU: ["safeguards" as const] } };
+    expect(buildScoreUpdates([...old, baseline], [])).toEqual(buildScoreUpdates(old, []));
+    const reports = buildScoreUpdates([changes, ...old, baseline], []);
+    expect(reports.map(update => update.slug)).toEqual(["january-2027", "december-2026"]);
+    expect(reports[0]).toMatchObject({ from: "2026-12-29", to: "2027-01-04" });
+    expect(reports[0].moves).toMatchObject([{ iso2: "CU", before: 5, after: 5.2, delta: 0.2, ourChange: false }]);
+    expect(reports[0].moves[0].reason).not.toContain("governance");
+    expect(lastFinishedUpdate("2027-01-05", reports)).toEqual(reports[1]);
+    expect(buildScoreUpdates([...old, baseline, { ...changes, date: "2026-12-31" }], [])).toEqual(buildScoreUpdates(old, []));
+  });
+  it("never builds a monthly move from two incompatible snapshots or an unknown version", () => {
+    expect(buildScoreUpdates([
+      { date: "2026-12-28", methodologyVersion: "3.2.0", scores: { NG: 7 } },
+      { date: "2026-12-29", methodologyVersion: v, scores: { NG: 6.7 } },
+      { date: "2027-01-04", scores: { NG: 8 } },
+      { date: "2027-01-11", methodologyVersion: "3.2.0", scores: { NG: 9 } },
+    ], [])).toEqual([]);
   });
   it("has a recorded reason for every published move", () => {
     for (const update of buildScoreUpdates()) for (const move of update.moves) expect(move.reason, `${update.title} ${move.name}`).not.toContain("did not record");

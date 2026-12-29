@@ -25,12 +25,17 @@ describe("country-risk evidence export API", () => {
     const json = await invoke({ iso2: "MM", format: "json" });
     expect(json.code).toBe(200);
     expect(json.headers["Content-Disposition"]).toContain("regactions-mm-country-risk-evidence.json");
-    expect(json.payload).toMatchObject({ result: { score: 7.8 }, v3: { score: 7.8 }, surface: { fatfAction: { action: "enhanced-due-diligence" } } });
-    expect(json.payload.sources).toContainEqual(expect.objectContaining({ id: "fatf-lists", scored: false }));
-    expect(json.payload.sources).toContainEqual(expect.objectContaining({ id: "sanctions-regimes", scored: false }));
+    expect(json.payload).toMatchObject({ methodologyVersion: "4.0.0", result: { score: 7.6 }, v3: { score: 7.6 }, surface: { fatfAction: { action: "enhanced-due-diligence" } } });
+    expect(json.payload).toMatchObject({ sources: expect.arrayContaining([
+      expect.objectContaining({ id: "fatf-lists", scored: false }),
+      expect.objectContaining({ id: "sanctions-regimes", scored: false }),
+    ]) });
     const csv = await invoke({ iso2: "MM", format: "csv" });
     expect(csv.code).toBe(200);
     expect(csv.headers["Content-Type"]).toContain("text/csv");
+    expect(csv.headers["X-RegActions-Methodology-Version"]).toBe("4.0.0");
+    expect(csv.payload).toContain('"score","methodology","4.0.0"');
+    expect(csv.payload).toContain('"score","headline","7.6/10 (very-high)"');
     expect(csv.payload).toContain('"fatf-action","enhanced-due-diligence"');
   });
 
@@ -38,14 +43,17 @@ describe("country-risk evidence export API", () => {
     const json = await invoke({ iso2: "MM", format: "json", methodology: "v2" });
     expect(json.code).toBe(200);
     expect(json.payload).toMatchObject({ methodologyVersion: "2.0.0" });
-    expect(json.payload.sources).toContainEqual(expect.objectContaining({ id: "fatf-lists", scored: true }));
-    expect(json.payload.sources).toContainEqual(expect.objectContaining({ id: "sanctions-regimes", scored: true }));
+    expect(json.payload).toMatchObject({ sources: expect.arrayContaining([
+      expect.objectContaining({ id: "fatf-lists", scored: true }),
+      expect.objectContaining({ id: "sanctions-regimes", scored: true }),
+    ]) });
   });
 
   it("renders a real PDF evidence pack", async () => {
     const response = await invoke({ iso2: "RU", format: "pdf" });
     expect(response.code).toBe(200);
     expect(response.headers["Content-Type"]).toBe("application/pdf");
+    expect(response.headers["X-RegActions-Methodology-Version"]).toBe("4.0.0");
     expect(Buffer.isBuffer(response.payload)).toBe(true);
     expect((response.payload as Buffer).subarray(0, 4).toString()).toBe("%PDF");
   }, 30_000);
