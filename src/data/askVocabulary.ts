@@ -66,7 +66,19 @@ const CONTROLS: Record<string, string> = {
 const SECTORS: Record<string, string> = {
   Banking: "banks, banking, lenders, retail banks, high street banks, investment banks, challenger banks, credit institutions, banking sector", Payments: "payment company, payment firm, payments company, payments firm, payment provider, payment providers, payment firms, payment companies, payments firms, payment institutions, money transfer firms, remittance firms, e money firms, emis",
   Fintech: "fintechs, fintech firms", Insurance: "insurer, insurance company, insurance firm, insurers, insurance companies, insurance firms, insurance brokers", Investments: "investment firm, asset manager, fund manager, wealth manager, hedge fund, investment dealers, stockbrokers, forex broker, forex brokers, fx broker, fx brokers, investment firms, asset managers, fund managers, wealth managers, investment managers, funds, hedge funds",
-  "Credit and lending": "consumer credit firms, credit unions, credit union, payday lenders, mortgage lenders, mortgage firms", Pensions: "pension funds, pension schemes, pensions", "Accounting and audit": "auditors, accountants, audit firms, accountancy firms", "Currency exchange": "bureaux de change, currency exchanges, money changers",
+  "Credit and lending": "consumer credit firms, credit unions, credit union, payday lenders, mortgage lenders, mortgage firms", Pensions: "pension funds, pension fund, pension schemes, pension scheme, pensions, pension firms, pension firm, pension companies, pension company, pension providers, pension provider, pension trustees, pension administrators, pension managers, pension fund managers, pensions sector, pension sector, pension fines",
+  "Accounting and audit": "auditors, accountants, audit firms, audit firm, accountancy firms, accountancy firm, accounting firms, accounting firm", "Currency exchange": "bureaux de change, currency exchanges, money changers",
+  // Whole phrases only: "energy", "property" and "trust" on their own are usually part of a company's name.
+  "Legal services": "law firms, law firm, lawyers, solicitors, attorneys, barristers, notaries, conveyancers, legal firms, legal firm, legal services, legal sector, legal profession",
+  "Real estate": "real estate, real estate firms, real estate firm, real estate companies, real estate agents, real estate brokers, real estate developers, realtors, estate agents, estate agent, estate agencies, letting agents, property fines, property firms, property firm, property companies, property developers, property developer, property sector",
+  "Trust services": "trust companies, trust and company service providers, trust and corporate service providers, company service providers, corporate service providers, tcsp, tcsps, trust firms",
+  "Technology and telecoms": "technology firms, technology companies, tech firms, tech companies, telecoms firms, telecoms companies, telecom companies, telecom firms, telcos, social media companies",
+  "Health and social care": "healthcare firms, healthcare companies, healthcare providers, health care providers, hospitals, care homes, pharmaceutical companies, pharma companies, drug companies, healthcare sector, health sector",
+  "Energy and utilities": "energy firms, energy companies, energy suppliers, energy sector, utilities, utility companies, oil companies, oil and gas companies",
+  "Retail and manufacturing": "retailers, retail companies, manufacturing firms, manufacturing companies, retail sector, car dealers",
+  Education: "schools, universities, colleges, education providers, education sector",
+  "Charities and non-profits": "charities, charity, non profits, nonprofits, not for profits, non profit organisations, charity sector",
+  "Public services": "public bodies, public sector, government departments, local authorities, councils, police forces",
 };
 
 /** Words that may sit inside a company name but say nothing on their own. */
@@ -116,6 +128,8 @@ function build() {
   };
   words(FILLER).forEach((word) => add(word, { kind: "filler" }));
   list("fatf, fatf grey list, fatf gray list, fatf black list, grey list, gray list, black list, greylist, greylisted, blacklist, blacklisted, high risk, high risk list, risk rating, risk score, country rating, threshold, thresholds, consumer credit rules").forEach((phrase) => add(phrase, { kind: "filler" }));
+  // Types of firm our records do not separate. Ask says so, rather than looking for a company called "Bookmakers".
+  list("bookmakers, bookies, betting shops, betting firms, betting companies, gambling firms, gambling companies, auction houses, football clubs").forEach((phrase) => add(phrase, { kind: "filler" }));
   words(GENERIC).forEach((word) => add(word, { kind: "generic" }));
   const group = (dictionary: Record<string, string>, kind: "topic" | "control" | "sector" | "country" | "code") =>
     Object.entries(dictionary).forEach(([value, phrases]) => list(phrases).forEach((phrase) => add(phrase, { kind, value })));
@@ -147,7 +161,9 @@ function build() {
 export const VOCABULARY = build();
 export const LONGEST_PHRASE = Math.max(...[...VOCABULARY.keys()].map((phrase) => phrase.split(" ").length));
 
-const SINGLE_WORDS = [...new Set([...VOCABULARY.keys()].flatMap((phrase) => phrase.split(" ")))].filter((word) => word.length > 4);
+/** One letter away from words in real names, such as "University Hospital", so nobody is assumed to have meant these. */
+const NEVER_ASSUMED = new Set(words("hospitals pharmaceutical manufacturing universities colleges charity charities utilities developers suppliers trustees"));
+const SINGLE_WORDS = [...new Set([...VOCABULARY.keys()].flatMap((phrase) => phrase.split(" ")))].filter((word) => word.length > 4 && !NEVER_ASSUMED.has(word));
 /** The ordinary word a typing slip was meant to be, such as "laundring" for "laundering". */
 export function intendedWord(typed: string): string | undefined {
   if (typed.length < 5 || /\d/.test(typed)) return undefined;
