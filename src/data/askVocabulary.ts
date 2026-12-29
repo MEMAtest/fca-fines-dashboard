@@ -16,7 +16,7 @@ const words = (text: string) => text.trim().split(/\s+/);
 const REGULATORS: Record<string, string> = {
   FRB: "the fed, federal reserve, us federal reserve, us fed, federal reserve bank", SEC: "us sec, securities and exchange commission, securities exchange commission",
   PRA: "bank of england, the bank of england, boe, uk pra, uk prudential regulator, bank of england pra",
-  CMA: "competition and markets authority, the competition and markets authority, competition markets authority, uk cma, uk competition regulator, competition regulator, competition watchdog, uk competition authority",
+  CMA: "competition and markets authority, the competition and markets authority, competition markets authority, uk cma, uk competition regulator, uk competition watchdog, uk competition authority",
   ICO: "information commissioner, the information commissioner, information commissioners, information commission, information commissioners office, uk ico, data protection regulator, uk data protection regulator, data regulator, privacy regulator, data watchdog, privacy watchdog",
   FCA: "uk fca, british regulator, uk regulator, uk watchdog, uk financial regulator, city watchdog, city regulator, financial services authority, fsa",
   BaFin: "baffin, bafin germany, german regulator, german watchdog", CBI: "ireland central bank, irish central bank, irish regulator", CNMV: "spanish regulator", DNB: "dutch central bank",

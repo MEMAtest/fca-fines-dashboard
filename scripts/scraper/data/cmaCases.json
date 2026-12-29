@@ -93,7 +93,7 @@
    "note": "Procedural penalty only; no finding on the underlying bid-rigging investigation. Two staff were also fined as individuals (not listed)."
   },
   {
-   "party": "TICKETBIS S.L. (StubHub UK)",
+   "party": "StubHub UK (Ticketbis S.L.)",
    "date": "2026-06-23",
    "amount": 889200,
    "status": "in force",
@@ -347,7 +347,7 @@
    "status": "in force",
    "kind": "competition",
    "summary": "BT unlawfully colluded with another business on rates of pay for freelancers producing and broadcasting sports content.",
-   "industry": "Other industries",
+   "industry": "Technology and telecoms",
    "url": "https://www.gov.uk/cma-cases/suspected-anti-competitive-behaviour-relating-to-the-purchase-of-freelance-services-in-the-production-and-broadcasting-of-sports-content",
    "source": "https://www.gov.uk/government/news/sports-broadcast-and-production-companies-fined-4-million-in-freelancer-pay-investigation",
    "quote": "£1,738,453 (includes a 15% leniency discount and a 20% settlement discount)"
@@ -484,7 +484,7 @@
    "status": "in force",
    "kind": "competition",
    "summary": "Leicester City colluded with JD Sports to restrict competition in sales of club-branded clothing.",
-   "industry": "Retail and manufacturing",
+   "industry": "Other industries",
    "url": "https://www.gov.uk/cma-cases/suspected-anti-competitive-behaviour-in-relation-to-the-sale-of-leicester-city-fc-branded-products-and-merchandise",
    "source": "https://www.gov.uk/cma-cases/suspected-anti-competitive-behaviour-in-relation-to-the-sale-of-leicester-city-fc-branded-products-and-merchandise",
    "quote": "A fine of £880,000 has been imposed on Leicester City Football Club Limited, King Power International Co. Limited and V & A Holding Co. Limited.",
@@ -644,7 +644,7 @@
    "status": "in force",
    "kind": "competition",
    "summary": "Rangers took part in fixing the retail price of its adult home short-sleeved replica shirt.",
-   "industry": "Retail and manufacturing",
+   "industry": "Other industries",
    "url": "https://www.gov.uk/cma-cases/suspected-anti-competitive-behaviour-in-relation-to-the-pricing-of-rangers-fc-branded-replica-football-kit",
    "source": "https://www.gov.uk/government/news/firms-fined-for-fixing-prices-fans-pay-for-rangers-fc-merchandise",
    "quote": "Elite Sports has been fined £459,000, JD Sports £1,485,000 and Rangers £225,000."
@@ -1900,7 +1900,7 @@
    "status": "in force",
    "kind": "competition",
    "summary": "Trinity Mirror Southern, a newspaper publisher, became party to an agreement preventing estate agents advertising fees or discounts.",
-   "industry": "Real estate",
+   "industry": "Other industries",
    "url": "https://www.gov.uk/cma-cases/investigation-into-property-sales-and-lettings-and-their-advertising",
    "source": "https://assets.digital.cabinet-office.gov.uk/media/55841caee5274a1576000008/Property_sales_and_lettings_non-confidential_decision.pdf#page=226",
    "quote": "Total penalty payable £91,257",

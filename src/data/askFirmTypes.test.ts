@@ -53,6 +53,14 @@ it("uses the word reprimands, and does not say it was left out", () => {
 });
 it("covers the CMA", () => {
   for (const typed of ["CMA fines", "competition and markets authority fines", "fines by the UK competition regulator"]) expect(ask(typed).query, typed).toBe("CMA fines");
+  expect(ask("competition regulator fines in Australia").query).not.toContain("CMA");
   expect(ask("CMA fines on estate agents").query).toContain("CMA");
   expect(ask("FCA and CMA fines").query).toMatch(/FCA.*CMA|CMA.*FCA/);
+});
+it("finds the companies the CMA has fined by the names people type", () => {
+  const rows = ["Gold's Gym (UK) Limited", "BT", "Vp plc", "GlaxoSmithKline plc", "Automobile Association Developments Limited (AA and BSM Driving Schools)", "StubHub UK (Ticketbis S.L.)", "Barclays PLC"].map((name) => ({ raw: name.toLowerCase(), name, n: 1 }));
+  const held = new NameIndex(rows);
+  const read = (typed: string) => { const r = understand(typed, new URLSearchParams(), held, 2026, 12); return r.error ?? new URLSearchParams(r.next).get("q")!; };
+  for (const [typed, name] of [["has Gold's Gym been fined", "Gold's Gym"], ["BT CMA fine", "BT"], ["Vp CMA fines", "Vp"], ["GSK fine", "GSK"], ["has the AA been fined", "AA"], ["StubHub fine", "StubHub"], ["Barclay's fines", "Barclays"]]) expect(read(typed), typed).toContain(`"${name}`);
+  expect(read("recent CMA fines")).toBe("CMA fines");
 });

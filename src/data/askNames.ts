@@ -38,6 +38,8 @@ const COMMON_NAMES: Record<string, string[]> = {
   natwest: ["natwest", "national westminster bank"],
   rbs: ["rbs", "royal bank of scotland"],
   wise: ["wise payments", "wise europe", "wise pagos", "wise us", "wise assets", "wise nuqud", "wise plc", "transferwise"],
+  gsk: ["gsk", "glaxosmithkline", "glaxo smith kline"],
+  theaa: ["automobile association"],
   jpm: ["jpmorgan"],
   jpmorgan: ["jpmorgan"],
   citi: ["citi", "citigroup", "citibank", "citicorp"],
@@ -290,8 +292,8 @@ export class NameIndex {
   /** Whether a phrase begins at least one recorded name. */
   has = (phrase: string) => this.prefixIds(phrase).length > 0;
   isWholeName = (phrase: string) => this.keys.has(compactKey(phrase));
-  /** Whether a possessive such as "Moody’s" is part of the recorded name. */
-  keepsPossessive = (word: string) => this.isWholeName(word) || compactKey(word) in COMMON_NAMES;
+  /** Whether a possessive such as "Moody’s" is part of the recorded name. In "Gold’s Gym" the next word settles it. */
+  keepsPossessive = (word: string, next = "") => this.isWholeName(word) || compactKey(word) in COMMON_NAMES || (next.length > 2 && this.startsWith([word, next]));
 
   /** Records to include for a chosen name: every spelling of it, or every name starting with it. */
   raws(label: string, scope: string): string[] {

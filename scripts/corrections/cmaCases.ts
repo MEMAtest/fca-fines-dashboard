@@ -2,7 +2,8 @@
  * Replace the CMA headline rows with the reviewed list in scripts/scraper/data/cmaCases.json.
  *
  * Every stored CMA row that is not on the list is hidden through regulatory_case_suppressions and nothing is
- * deleted. Both steps happen together, so the site never shows a case twice or not at all.
+ * deleted. The new rows are saved and visible before the old ones are hidden, so the site is never without CMA
+ * cases. If it stops half way, run it again.
  *
  *   npx tsx scripts/corrections/cmaCases.ts            # dry run
  *   npx tsx scripts/corrections/cmaCases.ts --apply
@@ -34,17 +35,18 @@ async function main() {
     const total = (rows: ReadonlyArray<{ amount: number | null }>) => `£${rows.reduce((sum, row) => sum + (row.amount ?? 0), 0).toLocaleString("en-GB")}`;
     console.log(`${records.length} reviewed records (${total(records)}); ${old.length} old rows to hide (${total(old)}).`);
     if (!apply) return console.log("Dry run. Add --apply to write.");
-    await sql.begin(async (transaction) => {
-      const tx = transaction as unknown as postgres.Sql;
-      const saved = await upsertUKEnforcementRecords(tx, records, false);
-      console.log(`Added ${saved.inserted}, updated ${saved.updated}.`);
-      if (old.length) await tx`
+    const saved = await sql.begin((transaction) => upsertUKEnforcementRecords(transaction as unknown as postgres.Sql, records, false));
+    console.log(`Added ${saved.inserted}, updated ${saved.updated}. Refreshing the public view...`);
+    // The site stops showing a row the moment it is hidden, but shows a new one only after a refresh.
+    await refreshAllFinesSerialised(sql);
+    if (old.length) {
+      await sql`
         INSERT INTO regulatory_case_suppressions (source_row_id, regulator, reason)
         SELECT old_id, 'CMA', 'A CMA news headline stored as a case; the reviewed list has one row per company with its own fine.' FROM unnest(${old.map((row) => row.id)}::text[]) AS old_id
         ON CONFLICT (source_row_id) DO NOTHING`;
-    });
-    await refreshAllFinesSerialised(sql);
-    console.log("Written, and the public view refreshed.");
+      await refreshAllFinesSerialised(sql);
+    }
+    console.log(`Hid ${old.length} old rows.`);
   } finally {
     await sql.end();
   }
