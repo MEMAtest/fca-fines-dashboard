@@ -166,16 +166,17 @@ export function hasVerifiedRecordSource(record: SourceLinkRecord) {
 export function getRecordListingUrl(
   record: Omit<SourceLinkRecord, "source_link_label">,
 ) {
+  const sources = getRegulatorCoverage(record.regulator)?.officialSources ?? [];
+  // When a site is rebuilt, the list stored with the case has usually gone too, so use the page we keep up to date.
+  if (isDeadSource(record)) {
+    return sources.find((source) => !/\.pdf|format=json/i.test(source.url))?.url ?? null;
+  }
   const directListing =
     normalizeUrl(record.listing_url) || normalizeUrl(record.source_url);
-  // Some records name the case page as their source too. If that page is gone, so is this.
-  const gone = isDeadSource(record) && directListing === getPreferredOfficialLink(record);
-  if (directListing && !gone) {
+  if (directListing) {
     return directListing;
   }
-  return (
-    getRegulatorCoverage(record.regulator)?.officialSources[0]?.url ?? null
-  );
+  return sources[0]?.url ?? null;
 }
 
 export function getRecordSourceLabel(record: SourceLinkRecord) {
