@@ -25,3 +25,18 @@
   .ol-table td:nth-child(2) { grid-column: 1 / -1; }
   .ol-table td:nth-child(4) { text-align: right; }
 }
+
+/* "Which rules apply to you?" */
+.cv-rules__sum { margin: 0; padding: 14px 18px; border-radius: 12px; background: var(--cv-sage); font: 600 1.15rem/1.4 var(--ra-font-serif); }
+.cv-rules { margin-top: 20px; }
+.cv-rules ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.cv-rules li { padding: 14px 0; border-top: 1px solid var(--cv-line); }
+.cv-rules ul:not(.cv-rules__know) li { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; }
+.cv-rules h4 { margin: 0; font: 600 1.08rem/1.35 var(--ra-font-serif); }
+.cv-rules p { margin: 5px 0 0; font-size: .93rem; line-height: 1.55; }
+.cv-rules .cv-rules__why { color: var(--cv-forest); font-weight: 600; }
+.cv-rules .cv-rules__law { margin: 0; font-size: .875rem; }
+.cv-rules__law b { display: block; font-weight: 600; }
+.cv-rules__law a { color: var(--cv-forest); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.cv-rules__know li { padding: 9px 0; font-size: .93rem; line-height: 1.55; }
+@media (max-width: 700px) { .cv-rules ul:not(.cv-rules__know) li { grid-template-columns: minmax(0, 1fr); gap: 8px; } }

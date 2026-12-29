@@ -1,7 +1,8 @@
 import { Waiting } from "../components/Waiting.js";
-import { lazy, Suspense, useMemo, type KeyboardEvent } from "react";
+import { lazy, Suspense, useEffect, useMemo, type KeyboardEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ExternalLink, GitCompareArrows } from "lucide-react";
+import { DownloadButton } from "./countries/DownloadButton.js";
 import { CountryFinder } from "../components/CountryFinder.js";
 import { COUNTRY_LICENCE_LINE } from "../data/termsOfUse.js";
 import { FATF_SOURCE_URL } from "../data/fatfStatus.js";
@@ -17,11 +18,12 @@ import { RatingsTab, type Selection } from "./countries/RatingsTab.js";
 // Opened by fewer readers, and each brings its own charts or evidence, so they load when asked for.
 const CountryMovers = lazy(() => import("../components/CountryMovers.js"));
 const MatrixTab = lazy(() => import("./countries/MatrixTab.js").then((module) => ({ default: module.MatrixTab })));
+const OwnTab = lazy(() => import("./countries/OwnTab.js").then((module) => ({ default: module.OwnTab })));
 const FatfList = lazy(() => import("./countries/FatfList.js").then((module) => ({ default: module.FatfList })));
 const OffshoreCentres = lazy(() => import("./countryHub/OffshoreCentres.js").then((module) => ({ default: module.OffshoreCentres })));
 const opening = <div className="co-opening"><Waiting>Opening…</Waiting></div>;
 
-/** The default /countries page: one header, five views of the same 214 ratings. */
+/** The default /countries page: one header, five views of the same 214 ratings and the reader's own list. */
 function GlobalIndex() {
   const [params, setParams] = useSearchParams();
   const index = useMemo(() => buildCountryIndex(), []);
@@ -72,6 +74,12 @@ function GlobalIndex() {
     openTab(next);
     document.getElementById(`co-tab-${next}`)?.focus();
   };
+  // On a phone the tabs scroll sideways, so bring the open one into view.
+  useEffect(() => {
+    const open = document.getElementById(`co-tab-${tab}`);
+    const row = open?.parentElement;
+    if (open && row && row.scrollWidth > row.clientWidth) row.scrollLeft = open.offsetLeft - row.offsetLeft - 16;
+  }, [tab]);
   const selects = tab === "map" || tab === "ratings";
 
   return (
@@ -94,6 +102,7 @@ function GlobalIndex() {
           <button type="button" className="px-button px-button--primary" onClick={startCompare}>
             <GitCompareArrows size={18} aria-hidden="true" /> Compare
           </button>
+          <DownloadButton />
         </div>
       </header>
 
@@ -120,6 +129,7 @@ function GlobalIndex() {
         {tab === "matrix" && <Suspense fallback={opening}><MatrixTab index={index} /></Suspense>}
         {tab === "ratings" && <RatingsTab index={index} counts={counts} regions={regions} sanctionsReady={sanctionsReady} {...selection} />}
         {tab === "movers" && <Suspense fallback={opening}><CountryMovers /></Suspense>}
+        {tab === "yours" && <Suspense fallback={opening}><OwnTab index={index} /></Suspense>}
       </div>
 
       <div className="co-foot">

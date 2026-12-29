@@ -1,7 +1,7 @@
 /** Terms of use, shared by the page and its prerendered copy so the two cannot drift. */
 export const TERMS_URL = "https://regactions.com/terms";
 export const COMMERCIAL_LICENCE_URL = `${TERMS_URL}#commercial`;
-export const TERMS_UPDATED = "27 December 2026";
+export const TERMS_UPDATED = "29 December 2026";
 export const TERMS_DESCRIPTION =
   "What you can do with RegActions data for free, and when you need a paid licence.";
 export const TERMS_INTRO =
@@ -23,6 +23,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     heading: "What you can do for free",
     body: [
       "You can read every public page, and use what you find inside your own organisation, for example in your own risk assessments, research and board papers.",
+      "You can sign up free and download our country ratings as an Excel file, for use inside your own organisation.",
       "You can quote a score or a figure if you credit “Data: RegActions”, link to regactions.com and give the date you took it.",
       "Some studies are marked CC BY-NC 4.0. You can share those under that licence.",
     ],
@@ -31,7 +32,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     id: "not-allowed",
     heading: "What you cannot do without a licence",
     body: [
-      "You cannot copy the data in bulk, or use software to collect it from our pages.",
+      "You cannot copy the data in bulk beyond the files we offer for download, or use software to collect it from our pages.",
       "You cannot resell it, publish it as your own dataset, or use it to build a competing score.",
       "You cannot use it in a product or service for customers, whether or not you charge for it.",
     ],

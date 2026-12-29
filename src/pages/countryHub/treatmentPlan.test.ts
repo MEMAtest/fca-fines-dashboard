@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildCountryView, pageCountries } from "../../data/countryView.js";
 import { NARRATIVES } from "../../data/countryNarratives.js";
 import { buildHubModel } from "./model.js";
-import { ACTIVITIES, activityById, checksFor, firmPlaceNote, withDefaults, type Position } from "./treatmentPlan.js";
+import { ACTIVITIES, activityById, checksFor, withDefaults, type Position } from "./treatmentPlan.js";
 import { checklistText, EMPTY_WORK } from "./useChecklist.js";
 
 const MALTA: Position = { country: "Malta", sanctions: "none", sanctionsLine: "Malta is not under UN, UK, EU or US country sanctions.", enhanced: "standard", enhancedReason: "", register: "public" };
@@ -108,15 +108,6 @@ describe("treatment checklists", () => {
     expect(ids({ customer: "company" })).toEqual(["entity", "ownership", "sanctions", "purpose", "connection"]);
     expect(ids({ customer: "trust", firm: "crypto" })).toEqual(["trust", "control", "sanctions", "purpose", "connection", "firm-crypto"]);
     expect(withDefaults(activityById("payments"), { direction: "sideways" }).direction).toBe("outgoing");
-  });
-
-  it("states only the sanctions position we hold", () => {
-    const base = { country: "Malta", complete: true, imposers: [{ imposer: "UK", active: false }, { imposer: "EU", active: true, tierLabel: "Sectoral" }], euHighRisk: true };
-    expect(firmPlaceNote("UK", base)).toBe("The UK has no country sanctions on Malta. Named people and companies still need screening.");
-    expect(firmPlaceNote("EU", base)).toContain("sanctions on Malta (sectoral). Malta is on the EU high-risk list.");
-    expect(firmPlaceNote("UK", { ...base, complete: false })).toContain("have not finished checking");
-    expect(firmPlaceNote("US", base)).toContain("have not finished checking");
-    expect(firmPlaceNote("", base)).toBeNull();
   });
 
   it("copies answers, ticks and notes as plain text, and leaves out ticks for other answers", () => {

@@ -8,13 +8,14 @@ export const CountryRiskMap = lazy(() =>
   import("../../components/CountryRiskMap.js").then((m) => ({ default: m.CountryRiskMap })),
 );
 
-export type Tab = "overview" | "map" | "matrix" | "ratings" | "movers";
+export type Tab = "overview" | "map" | "matrix" | "ratings" | "movers" | "yours";
 export const TABS: Array<{ id: Tab; label: string }> = [
   { id: "overview", label: "Overview" },
   { id: "map", label: "Map" },
   { id: "matrix", label: "Risk matrix" },
   { id: "ratings", label: "Ratings" },
   { id: "movers", label: "Movers" },
+  { id: "yours", label: "Your list" },
 ];
 
 export function countryPath(country: Country): string {

@@ -4,10 +4,12 @@ import { RiskDial } from "../../components/risk/RiskDial.js";
 import { bandRiskLabel } from "../../components/risk/riskBands.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
+import { countryRules, FIRM_HOMES, isFirmHome, rulesSummary } from "../../data/countryRules.js";
+import { useFirmHome } from "../../hooks/useFirmHome.js";
 import type { OpenDetail } from "./details.js";
 import { Art, Choice, Fact, Level, Pick, SubTabs, TabPanel } from "./kit.js";
 import type { HubModel } from "./model.js";
-import { ACTIVITIES, activityById, checksFor, FIRM_PLACES, firmPlaceNote, withDefaults, type ActivityId, type Answers, type Art as ArtName } from "./treatmentPlan.js";
+import { ACTIVITIES, activityById, checksFor, withDefaults, type ActivityId, type Answers, type Art as ArtName } from "./treatmentPlan.js";
 import { checklistText, type Checklist } from "./useChecklist.js";
 import type { Go } from "./useProfileTabs.js";
 
@@ -28,17 +30,14 @@ function Flow({ activity, answers, country }: { activity: ActivityId; answers: A
 }
 
 export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: string | null; go: Go; open: OpenDetail; list: Checklist }) {
-  const { country, decision, publishedScore, publishedBand, sanctionsStatement, attribution, statusHeading, publicExplanation, lists, euHighRisk } = m;
+  const { country, decision, publishedScore, publishedBand, sanctionsStatement, statusHeading, publicExplanation, lists } = m;
   const activity = activityById(view);
   const row = decision.businessImpact.find((item) => item.activity === activity.source);
   const work = list.workFor(activity.id);
   const answers = withDefaults(activity, work.answers);
   const checks = checksFor(activity.id, answers, m.position);
-  const [place, setPlace] = useState("");
+  const [home, chooseHome] = useFirmHome();
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
-  const note = firmPlaceNote(place, {
-    country: country.name, complete: m.view.sanctionsCoverageComplete, imposers: attribution.sanctions.imposers, euHighRisk,
-  });
   const done = checks.filter((item) => work.done.includes(item.key)).length;
   const started = work.done.length > 0 || Object.values(work.points).some((ticked) => ticked.length > 0) || Object.values(work.notes).some(Boolean);
   const answer = (id: string, value: string) => list.update(activity.id, (current) => ({ answers: { ...current.answers, [id]: value } }));
@@ -65,8 +64,8 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
         <RiskDial score={publishedScore} band={publishedBand} missing={unscoredStatusLabel(country.iso2)} />
         <dl className="cv-facts">
           <Fact icon={Layers} label="FATF and EU lists" tone={lists.length ? "alert" : undefined}>{lists.join(", ") || statusHeading}</Fact>
-          <Fact icon={Scale} label="Sanctions" tone={sanctionsStatement.state === "none" ? undefined : "alert"}>
-            {sanctionsStatement.state === "none" ? "No country sanctions" : sanctionsStatement.state === "incomplete" ? "Check not complete" : `${sanctionsStatement.state.charAt(0).toUpperCase()}${sanctionsStatement.state.slice(1)}`}
+          <Fact icon={Scale} label="Sanctions" tone={sanctionsStatement.state === "none" && !sanctionsStatement.regional ? undefined : "alert"}>
+            {sanctionsStatement.regional ? sanctionsStatement.short : sanctionsStatement.state === "none" ? "No country sanctions" : sanctionsStatement.state === "incomplete" ? "Check not complete" : `${sanctionsStatement.state.charAt(0).toUpperCase()}${sanctionsStatement.state.slice(1)}`}
           </Fact>
           <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
         </dl>
@@ -115,8 +114,10 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
             {activity.prompts.map((prompt) => <li key={prompt.title}><strong>{prompt.title}</strong><p>{prompt.text}</p></li>)}
           </ul>
           <div className="cv-place">
-            <Pick label="Where is your firm?" options={FIRM_PLACES} value={place} onChange={setPlace} empty="Choose a place" />
-            <p aria-live="polite">{note ?? `See whether your own authorities have sanctions on ${country.name}.`}</p>
+            <h3>Which rules apply to you?</h3>
+            <Pick label="Your firm is in" options={FIRM_HOMES.map(({ id, label }) => [id, label] as const)} value={home ?? ""} onChange={(next) => isFirmHome(next) && chooseHome(next)} empty={home ? undefined : "Choose a place"} />
+            <p aria-live="polite">{home ? rulesSummary(home, m.ruleFacts.name, countryRules(home, m.ruleFacts)) : `See what the law there asks because of ${m.ruleFacts.name}.`}</p>
+            <button type="button" className="cv-link" onClick={() => open({ kind: "rules" })}>See the rules <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
           <button type="button" className="cv-link" onClick={() => go("evidence")}>Review the country evidence <ArrowRight size={16} aria-hidden="true" /></button>
         </aside>
