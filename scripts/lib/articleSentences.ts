@@ -62,6 +62,8 @@ export function dropRepeatedSentences(content: string) {
   return removeSentences(content, findRepeatedSentences(content).filter((item) => !item.needed));
 }
 
+const LINE_PREFIX = /^\s*(?:(?:[-*]|\d+\.)\s+)?(?:(?:\*\*[^*]*:\*\*|\*\*[^*]*\*\*:)\s+)?/;
+
 /** Take sentences out by position. A bullet or paragraph left with nothing but its label goes too. */
 export function removeSentences(content: string, unwanted: Array<Pick<RepeatedSentence, "line" | "position">>) {
   const dropped = new Set(unwanted.map((item) => `${item.line}:${item.position}`));
@@ -69,7 +71,9 @@ export function removeSentences(content: string, unwanted: Array<Pick<RepeatedSe
     const sentences = splitSentences(line);
     const kept = sentences.filter((_, position) => !dropped.has(`${lineNumber}:${position}`));
     if (kept.length === sentences.length) return [line];
-    const text = kept.join(" ");
+    // The bullet mark and any "**Label:**" are part of the first sentence, and must outlive it.
+    const prefix = dropped.has(`${lineNumber}:0`) ? line.match(LINE_PREFIX)?.[0] ?? "" : "";
+    const text = prefix + kept.join(" ");
     return /^\s*(?:[-*]|\d+\.)?\s*(?:\*\*[^*]*\*\*:?)?\s*$/.test(text) ? [] : [text];
   }).join("\n").replace(/\n{3,}/g, "\n\n");
 }
@@ -116,9 +120,13 @@ export function findSentencesAbout(content: string, remark: string): ArticleSent
 const DANGLES = /^(?:this|that|these|those|it|its|they|their|he|she|his|her|both|such|the (?:decision|order|action|matter|penalty|fine|notice|sanction|withdrawal|cancellation|case|firm|company))\b/i;
 
 /** Take out the sentences that make a claim nobody could support, with any that only follow on from them. */
-export function removeClaims(content: string, claims: string[]) {
+export function removeClaims(
+  content: string,
+  claims: string[],
+  isAbout: (sentence: string, claim: string) => boolean = () => true,
+) {
   const lines = content.split("\n");
-  const unwanted = claims.flatMap((claim) => findSentencesAbout(content, claim)).flatMap(({ line, position }) => {
+  const unwanted = claims.flatMap((claim) => findSentencesAbout(content, claim).filter(({ text }) => isAbout(text, claim))).flatMap(({ line, position }) => {
     const sentences = splitSentences(lines[line]!);
     const taken = [{ line, position }];
     for (let next = position + 1; next < sentences.length && DANGLES.test(sentences[next]!); next++) taken.push({ line, position: next });

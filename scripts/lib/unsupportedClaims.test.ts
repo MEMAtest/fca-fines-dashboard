@@ -31,6 +31,17 @@ describe("cutting what nobody can support", () => {
     expect(verify).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves another firm's nearly identical sentence alone, and tells the verifier what was rejected", async () => {
+    const alpha = "The FCA fined Alpha Capital Ltd GBP 5 million for weak AML controls.";
+    const draft = draftWith(`${alpha} The FCA fined Beta Markets Ltd GBP 2 million for weak AML controls.`);
+    draft.sourceRecords = [{ firm_individual: "Alpha Capital Ltd" }, { firm_individual: "Beta Markets Ltd" }] as typeof draft.sourceRecords;
+    const rejected = { passed: false, issues: [], claims: [claim("The FCA fined Beta Markets Ltd GBP 2 million for weak AML controls.", "unsupported")] };
+    const verify = vi.fn(async (_prior: unknown) => ({ passed: true, issues: [], claims: [] }));
+    await cutUnsupportedClaims({ draft, review: rejected, verify, passesQuality: () => true, log: () => {} });
+    expect(draft.content).toBe(alpha);
+    expect(verify).toHaveBeenCalledWith(rejected.claims);
+  });
+
   it("replaces an excerpt the verifier rejects with the article's own words", async () => {
     const opening = "FinCEN fined Binance Holdings Limited USD 3,400,000,000 in November 2023 for failures in its anti-money laundering programme at a money services business.";
     const draft = draftWith(`## Overview\n\n${good}\n\n${opening}`);

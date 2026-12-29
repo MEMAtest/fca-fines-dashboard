@@ -35,11 +35,15 @@ jobs:
       - name: Publisher Agent
         run: npx tsx scripts/approve-article.ts "${{ github.event.inputs.draft_slug }}"
 
+      # A push made by this job starts no other checks, so the new page is tested here before it can go live.
+      - name: Check the new article page
+        run: npx vitest run src/data feature-validation/unit scripts/lib/article scripts/lib/editorial scripts/lib/unsupportedClaims
+
       - name: Commit published article
         run: |
           git config user.name "RegActions Bot"
           git config user.email "bot@regactions.com"
-          git add -A src/data/blogArticles.ts scripts/data public
+          git add -A src/data/blogArticles.ts src/data/blogArticleIndex.ts src/data/articleProduct/briefs.json scripts/data public
           git diff --staged --quiet || git commit -m "feat(blog): publish ${{ github.event.inputs.draft_slug }}"
           git push
 

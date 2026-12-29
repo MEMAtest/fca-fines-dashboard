@@ -26,6 +26,12 @@ describe("a confirmed amount is never called unverified", () => {
     expect(firms("Equifax Limited was fined GBP 781,000. BaFin ordered V-Bank AG to hold more capital. The monetary amount is not verified.")).toEqual([]);
   });
 
+  it("never touches a remark about something other than money", () => {
+    for (const text of ["Equifax Limited was accused of selling data. These allegations have not been verified.", "Equifax Limited reported a breach. The number of people affected was not verified."]) {
+      expect(removeFalseUnverifiedRemarks(text, RECORDS)).toBe(text);
+    }
+  });
+
   it("removes only the remark", () => {
     expect(removeFalseUnverifiedRemarks("The FCA acted against Equifax Limited. The amount is not verified. The firm uses an outside supplier.", RECORDS))
       .toBe("The FCA acted against Equifax Limited. The firm uses an outside supplier.");

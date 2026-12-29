@@ -157,11 +157,12 @@ initialRegulatoryReview = await cutUnsupportedClaims({
   review: initialRegulatoryReview,
   passesQuality,
   log,
-  verify: () => runRegulatoryVerifierAgent({
+  verify: (priorClaims) => runRegulatoryVerifierAgent({
     title: draft.title,
     excerpt: draft.excerpt,
     content: draft.content,
     sources: draft.editorialManifest.sources,
+    priorClaims,
     webSearch: false,
     stage: "initial",
   }),
@@ -290,12 +291,12 @@ draft.editorialManifest.contentHash = hash;
 let regulatoryReview = initialRegulatoryReview;
 if (copyReview.passed) {
   console.log(`[review:${slug}] stage=post-copy-regulatory start`);
-  const readFinalText = () => runRegulatoryVerifierAgent({
+  const readFinalText = (priorClaims = initialRegulatoryReview.claims) => runRegulatoryVerifierAgent({
     title: draft.title,
     excerpt: draft.excerpt,
     content: draft.content,
     sources: draft.editorialManifest.sources,
-    priorClaims: initialRegulatoryReview.claims,
+    priorClaims,
     webSearch: false,
     stage: "post-copy",
   });

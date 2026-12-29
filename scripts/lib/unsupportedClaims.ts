@@ -1,4 +1,5 @@
 import type { RegulatoryReview } from "./editorialSchemas.js";
+import { contentMentionsFirm } from "./articleAmountStatus.js";
 import { removeClaims, splitSentences } from "./articleSentences.js";
 import { metadataIssues, splitArticleSections } from "./editorialSections.js";
 import { contentHash, type EditorialDraftArtifact } from "./editorialWorkflow.js";
@@ -28,15 +29,23 @@ export function excerptFromArticle(content: string): string | null {
 export async function cutUnsupportedClaims<R extends Review>({ draft, review, verify, passesQuality, log, maxRounds = 3 }: {
   draft: EditorialDraftArtifact;
   review: R;
-  verify: () => Promise<R>;
+  /** Reads the article again, knowing what was just rejected. */
+  verify: (priorClaims: R["claims"]) => Promise<R>;
   passesQuality: (article: { content: string; excerpt: string }) => boolean;
   log: (message: string) => void;
   maxRounds?: number;
 }): Promise<R> {
+  // Two fines are often described in nearly the same words: a sentence that names only another firm is left alone.
+  const firms = [...new Set((draft.sourceRecords ?? []).map((record) => record.firm_individual))];
+  const sameParty = (sentence: string, claim: string) => {
+    const inClaim = firms.filter((firm) => contentMentionsFirm(firm, claim));
+    const inSentence = firms.filter((firm) => contentMentionsFirm(firm, sentence));
+    return inClaim.length === 0 || inSentence.length === 0 || inSentence.some((firm) => inClaim.includes(firm));
+  };
   for (let round = 1; round <= maxRounds; round++) {
     const unsupported = review.claims.filter((claim) => claim.verdict !== "verified").map((claim) => claim.text);
     if (unsupported.length === 0) break;
-    const shorter = removeClaims(draft.content, unsupported);
+    const shorter = removeClaims(draft.content, unsupported, sameParty);
     const excerpt = (metadataIssues(draft, review).length > 0 && excerptFromArticle(shorter)) || draft.excerpt;
     const unchanged = shorter === draft.content && excerpt === draft.excerpt;
     if (unchanged || !passesQuality({ content: shorter, excerpt })) {
@@ -57,7 +66,7 @@ export async function cutUnsupportedClaims<R extends Review>({ draft, review, ve
       beforeHash,
       afterHash: draft.editorialManifest.contentHash,
     });
-    review = await verify();
+    review = await verify(review.claims);
     log(`stage=cut-unsupported round=${round} cut=${unsupported.length} passed=${review.passed}`);
   }
   return review;

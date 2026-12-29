@@ -62,6 +62,12 @@ describe("finding the sentence a reviewer means", () => {
     expect(findSentencesAbout(text, "MAS revoked the licence of Bsquared Technology.")).toEqual([]);
   });
 
+  it("keeps the bullet mark and label when the first sentence goes", () => {
+    const bullets = "- Alpha Bank was fined EUR 5 for late filings.\n- **Barclays:** The FCA fined Barclays Bank GBP 40 million over Qatari arrangements. Boards should test disclosure controls.\n- The FCA fined Gamma Bank GBP 7 million over Swiss accounts. Boards should test account controls.";
+    expect(removeClaims(bullets, ["The FCA fined Barclays Bank GBP 40 million over Qatari arrangements.", "The FCA fined Gamma Bank GBP 7 million over Swiss accounts."]))
+      .toBe("- Alpha Bank was fined EUR 5 for late filings.\n- **Barclays:** Boards should test disclosure controls.\n- Boards should test account controls.");
+  });
+
   it("takes a sentence that only follows on from it as well", () => {
     expect(removeClaims(text, ["Get betal AB lost its authorisation as a payment institution."])).not.toContain("applies immediately");
   });
