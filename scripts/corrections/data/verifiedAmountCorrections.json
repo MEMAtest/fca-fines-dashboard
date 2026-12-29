@@ -2635,6 +2635,358 @@
       "quote": "The amount payable under this notice in relation to the alleged contravention is $19,800 (2 infringement notice(s): 19,800 + 19,800)",
       "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-212mr-three-super-funds-issued-infringement-notices-for-misleading-investment-disclosures",
       "stableFirm": "tetraservicingptyltdformerlytelstrasuperptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "976a3b06-b772-40a2-93de-7a05c8a2a4f4",
+      "expectedAmount": 2155000,
+      "newAmount": 1875000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-75862.pdf",
+      "quote": "pay a $1.5 million penalty",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2015/34-75862.pdf",
+      "stableFirm": "bdo"
+    },
+    {
+      "table": "eu_fines",
+      "id": "40a05f5f-62d1-48fc-b2d0-56d06e1705d6",
+      "expectedAmount": null,
+      "newAmount": 4120000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/News/PressRelease/Detail/PressRelease/1370541090828",
+      "quote": "they will pay civil penalties based on the number and size",
+      "stableUrl": "http://www.sec.gov/news/pressrelease/detail/pressrelease/1370541090828",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "151ad3d0-d468-45f2-8614-18f340db78af",
+      "expectedAmount": null,
+      "newAmount": 613859.18,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/newsroom/press-releases/2015-290",
+      "quote": "plus pay penalties of $306,929.59 each",
+      "stableUrl": "https://www.sec.gov/newsroom/press-releases/2015-290",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "297219fc-15b5-49a8-95e1-435372da9811",
+      "expectedAmount": 800000,
+      "newAmount": 1000000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-7.pdf",
+      "quote": "must pay a $250,000 penalty.",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-7.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a55935d6-00b4-4109-a65e-394efbe4cd3e",
+      "expectedAmount": null,
+      "newAmount": 50000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-191.pdf",
+      "quote": "each agreed to pay $25,000 penalties to settle the charges",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-191.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "716294f5-130a-4d67-95b3-a36910d86d48",
+      "expectedAmount": null,
+      "newAmount": 18500000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2016/33-10272.pdf",
+      "quote": "pay $18.5 million penalties to the SEC and NYAG for a total of $37 million",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2016/33-10272.pdf",
+      "stableFirm": "deutschebank"
+    },
+    {
+      "table": "eu_fines",
+      "id": "eada42af-693a-47db-bfcb-8c1a3f63a126",
+      "expectedAmount": null,
+      "newAmount": 30000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2017/34-82206.pdf",
+      "quote": "They each agreed to pay $15,000 penalties",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2017/34-82206.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2ce9059a-4467-4ef3-8cde-6c5a14f7ab4a",
+      "expectedAmount": null,
+      "newAmount": 1970000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2018/33-10528.pdf",
+      "quote": "to pay penalties of $1.9 million, $30,000, and $40,000 respectively",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2018/33-10528.pdf",
+      "stableFirm": "cloudcommunicationscompany"
+    },
+    {
+      "table": "eu_fines",
+      "id": "1186bf4e-7cdf-44ee-b864-d246df9d8009",
+      "expectedAmount": null,
+      "newAmount": 5000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2018/33-10565.pdf",
+      "quote": "require Credit Suisse to pay $5 million to the SEC and $5 million to the NYAG",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2018/33-10565.pdf",
+      "stableFirm": "creditsuisse"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6128cec2-2d02-460a-97bf-b90d749fc011",
+      "expectedAmount": null,
+      "newAmount": 65000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2018/comp-pr2018-263.pdf",
+      "quote": "Colucci and Noska each agreed to a $25,000 penalty",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2018/comp-pr2018-263.pdf",
+      "stableFirm": "gigaentertainmentmedia"
+    },
+    {
+      "table": "eu_fines",
+      "id": "5fc8a8e5-6986-4585-82e5-4d0cddaa7407",
+      "expectedAmount": null,
+      "newAmount": 500000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2018/33-10575.pdf",
+      "quote": "The orders impose $250,000 penalties against each company",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2018/33-10575.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4a4e3d7c-e38b-40b9-b601-23bbb38ee5f6",
+      "expectedAmount": null,
+      "newAmount": 15000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2019/34-86871.pdf",
+      "quote": "$15 million under the SEC’s order and $5 million under the CFTC’s order",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2019/34-86871.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c4306292-7ff7-48d3-b381-73981dbbc078",
+      "expectedAmount": null,
+      "newAmount": 1000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2020/ia-5510.pdf",
+      "quote": "to pay a civil penalty of one million dollars.",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2020/ia-5510.pdf",
+      "stableFirm": "aresmanagementllc"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b9ae231b-5d2b-4ee1-b5fd-a92a11145006",
+      "expectedAmount": null,
+      "newAmount": 12000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2022/33-11107.pdf",
+      "quote": "Compass is ordered to pay $12 million to settle the charges.",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2022/33-11107.pdf",
+      "stableFirm": "compassminerals"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9f4061ea-ccb1-491b-b887-d97c879e109d",
+      "expectedAmount": null,
+      "newAmount": 850000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/ia-6404.pdf",
+      "quote": "pay $850,000 in combined penalties.",
+      "stableUrl": "https://www.sec.gov/files/litigation/admin/2023/ia-6404.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "63ac1db1-f68e-48e1-9388-9431724db05f",
+      "expectedAmount": null,
+      "newAmount": 1569000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/34-98552.pdf",
+      "quote": "agreed to cease and desist from violating the respective charged provisions and to pay the civil penalties set forth below",
+      "stableUrl": "https://www.sec.gov/files/litigation/admin/2023/34-98552.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6cc2e619-70ef-4d1b-9bd8-7d931f2c1c09",
+      "expectedAmount": null,
+      "newAmount": 250000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/33-11262.pdf",
+      "quote": "Ward and Murray each agreed to pay a $125,000 civil penalties.",
+      "stableUrl": "https://www.sec.gov/files/litigation/admin/2023/33-11262.pdf",
+      "stableFirm": "barnbridgedao"
+    },
+    {
+      "table": "eu_fines",
+      "id": "75baf492-a9c9-4336-b72f-55b5444f3d63",
+      "expectedAmount": null,
+      "newAmount": 3425000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2024/34-101053.pdf",
+      "quote": "Nine of the firms will pay more than $3.4 million in combined civil penalties.",
+      "stableUrl": "https://www.sec.gov/files/litigation/admin/2024/34-101053.pdf",
+      "stableFirm": "11institutionalinvestmentmanagers"
+    },
+    {
+      "table": "eu_fines",
+      "id": "30b38a83-81bc-4667-967e-25046717b0f0",
+      "expectedAmount": 103000000,
+      "newAmount": 3000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26666",
+      "quote": "would order him to pay a $3 million penalty",
+      "stableUrl": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26666",
+      "stableFirm": "kenleech"
+    },
+    {
+      "table": "eu_fines",
+      "id": "00ef5dbf-7483-4c3c-81af-88e578d1a24b",
+      "expectedAmount": null,
+      "newAmount": 200000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2013/comp-pr2013-196.pdf",
+      "quote": "agreed to settle the SEC’s charges by paying penalties of $100,000 each",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2013/comp-pr2013-196.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c70d14fe-3b2f-4944-84c6-4022912959f3",
+      "expectedAmount": null,
+      "newAmount": 400000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2013/ia-3702.pdf",
+      "quote": "MPM, Damasco, and Ohm agreed to be censured and pay a total of $175,000 in penalties.",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2013/ia-3702.pdf",
+      "stableFirm": "undercomplianceprograminitiative"
+    },
+    {
+      "table": "eu_fines",
+      "id": "680fea63-950c-462d-98e4-122040602d6c",
+      "expectedAmount": 4506200.3,
+      "newAmount": 1952165.55,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2014/33-9559.pdf",
+      "quote": "BDL Manager agreed to pay disgorgement of $1,550,565.55, prejudgment interest of $196,608.97, and a penalty of $1,550,565.55.",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2014/33-9559.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7180b020-8211-4e22-9221-bf85e487070b",
+      "expectedAmount": null,
+      "newAmount": 7500000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2014/34-71717.pdf",
+      "quote": "Lions Gate agreed to pay $7.5 million and admit wrongdoing to settle the SEC’s charges.",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2014/34-71717.pdf",
+      "stableFirm": "lionsgate"
+    },
+    {
+      "table": "eu_fines",
+      "id": "31311b09-e1f7-428a-8541-c97152bd1df5",
+      "expectedAmount": null,
+      "newAmount": 883200,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/newsroom/press-releases/2014-246",
+      "quote": "Each firm agreed to settle the SEC’s charges and pay penalties ranging from $54,000 to $130,000.",
+      "stableUrl": "https://www.sec.gov/newsroom/press-releases/2014-246",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "fc2a5a49-c23d-4def-be3c-86a2b866fd93",
+      "expectedAmount": 97801.88,
+      "newAmount": 32000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/33-9699.pdf",
+      "quote": "Carnie must pay disgorgement of $6,000 plus prejudgment interest of $337.85 and a penalty of $12,000",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2015/33-9699.pdf",
+      "stableFirm": "attorneysandauditorsinmicrocapschemeinvolvingpurportedminingcompanies"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f8f3fec8-3e4f-47ea-b79a-3b61453122c8",
+      "expectedAmount": 6555000,
+      "newAmount": 1010000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-74586.pdf",
+      "quote": "They must collectively pay nearly $5 million in disgorgement of profits plus approximately $1 million in penalties. “Global Fixed Income essentially hired firms to act as brokers on its behalf and purchase billions",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2015/34-74586.pdf",
+      "stableFirm": "nearlytwodozenunregisteredbrokerdealers"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a42625f3-7aaf-4cd8-b3c6-495c4474988a",
+      "expectedAmount": null,
+      "newAmount": 640000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-74782.pdf",
+      "quote": "has agreed to pay $640,000 to settle the SEC’s charges relating to eight missed filings",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2015/34-74782.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "33840070-a29e-4cc7-9eaf-8b30391910f2",
+      "expectedAmount": null,
+      "newAmount": 9290000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/News/PressRelease/Detail/PressRelease/1370541090828",
+      "quote": "they will pay civil penalties based on the number and size of the fraudulent offerings identified",
+      "stableUrl": "http://www.sec.gov/news/pressrelease/detail/pressrelease/1370541090828",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c0787dcf-0d87-4f2b-b214-5903fd22a477",
+      "expectedAmount": 2946727,
+      "newAmount": 1809191,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2015/comp-pr2015-167.pdf",
+      "quote": "Signator and Mitchell agreed to pay penalties of $450,000 and $15,000 respectively",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2015/comp-pr2015-167.pdf",
+      "stableFirm": "jamesrglover"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0ff746ea-5cef-4000-a845-7dca995ed3eb",
+      "expectedAmount": null,
+      "newAmount": 5000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2012/34-67857.pdf",
+      "quote": "NYSE and its parent company NYSE Euronext agreed to a $5 million penalty",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2012/34-67857.pdf",
+      "stableFirm": "newyorkstockexchange"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e665453f-f356-4739-b9b0-28285655ba33",
+      "expectedAmount": 7785000,
+      "newAmount": 2125000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2012/34-67924.pdf",
+      "quote": "Hold Brothers agreed to pay $635,000 in disgorgement and interest and nearly $1.9 million in penalties.",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2012/34-67924.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "ea71dbda-5e60-4b50-87f1-ea3a8db9193f",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2013/ic-30502.pdf",
+      "quote": "GFS and NLCS each agreed to pay $50,000 penalties",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2013/ic-30502.pdf",
+      "stableFirm": "gatekeepersoftwomutualfundtrusts"
     }
   ],
   "nameCorrections": [
@@ -8309,6 +8661,123 @@
         "firm": "cbl",
         "amount": 1400000
       }
+    },
+    {
+      "sourceRowId": "87b733b0-8c6a-4fb4-ac05-3e8c9b6195bf",
+      "regulator": "SEC",
+      "replacementSourceRowId": null,
+      "reason": "Not an enforcement case: SEC news about rules, investor education or a reporting programme.",
+      "stableUrl": "https://www.sec.gov/rules/other/2018/33-10503.pdf",
+      "stableFirm": "modernizesthedeliveryoffundreportsandseekspublicfeedbackonimprovingfunddisclosure",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "fc197112-ee39-41f4-9161-4c12bfbc62a1",
+      "regulator": "SEC",
+      "replacementSourceRowId": null,
+      "reason": "Not an enforcement case: SEC news about rules, investor education or a reporting programme.",
+      "stableUrl": "https://www.investor.gov/additional-resources/news-alerts/investor-alerts/dont-buy-investment-scam-investor-alert",
+      "stableFirm": "educationalvideosaimtohelpinvestorsspotandavoidfraud",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "473fdf4a-c9fb-47fe-947a-1c913abe53bf",
+      "regulator": "SEC",
+      "replacementSourceRowId": null,
+      "reason": "Not an enforcement case: SEC news about rules, investor education or a reporting programme.",
+      "stableUrl": "https://www.sec.gov/enforce/announcement/scsd-initiative",
+      "stableFirm": "launchesshareclassselectiondisclosureinitiativetoencourageselfreportingandthepromptreturnoffundstoinvestors",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "f78de600-f5cc-402b-b537-33ffd9e041d5",
+      "regulator": "SEC",
+      "replacementSourceRowId": null,
+      "reason": "Not an enforcement case: SEC news about rules, investor education or a reporting programme.",
+      "stableUrl": "https://www.sec.gov/enforce/educationhelpguidesfaqs/share-class-selection-disclosure-initiative-faqs",
+      "stableFirm": "unnamedpartysec",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "3fabe13d-fb15-4017-9aef-e407b558ba2f",
+      "regulator": "SEC",
+      "replacementSourceRowId": "a3488d28-944a-4956-9bc2-4e9797c2356c",
+      "reason": "The 2012 announcement of the case that settled in March 2013; both showed the same penalty.",
+      "stableUrl": "https://www.sec.gov/litigation/complaints/2012/comp-pr2012-145.pdf",
+      "stableFirm": "freezesassetsofinsidertradersinnexenacquisition",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "edca957b-42d2-4924-bc27-1ebd182649b3",
+      "regulator": "FMAAT",
+      "replacementSourceRowId": "42e9c40a-3f7a-4151-b6cf-3cdc761c0c4a",
+      "reason": "A copy that took the size of an unpaid bond sum (EUR 5 million) as the fine; the fine is EUR 46,000.",
+      "stableUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-united-benefit-holding-gmbh-for-breaches-of-the-prospectus-regulation",
+      "stableFirm": "unitedbenefitholdinggmbh",
+      "stableAmount": 5000000
+    },
+    {
+      "sourceRowId": "a55fe1f4-4894-4484-823e-79f5de5389c4",
+      "regulator": "HKMA",
+      "replacementSourceRowId": "6c6a7f9d-e417-4c34-ba17-abb691210417",
+      "reason": "The same case as the row that shows its fine.",
+      "stableUrl": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2015/07/20150731-5",
+      "stableFirm": "statebankofindiahongkongbranch",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "6751b023-5b44-4336-a07c-914b66345b02",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "913fef2a-2138-471f-9b22-c68de4bc53d6",
+      "reason": "The same case as the row that shows its fine.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "presidentsecuritiescoltd",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "695dbfdc-5c93-4e56-ae0f-c7b6f90035bc",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "1e09c3dd-5aa2-46d4-8e08-a929949e70d7",
+      "reason": "The same case as the row that shows its fine.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "shenghuaentertainmentcommunicationcoltd",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "61209252-feef-4d06-91d7-c0f4401324f0",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "46410d95-2ba9-4892-a4eb-c100719f12b8",
+      "reason": "The same case as the row that shows its fine.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "thedalueinternationalholdingcoltd",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "a1985b3c-1227-462d-877e-2c9bf0dd07e1",
+      "regulator": "GFSC",
+      "replacementSourceRowId": "e3f76503-2cd4-4b8b-a18f-a44eab7244ea",
+      "reason": "The first penalty of £150,000 was set aside by the Royal Court in May 2016 and replaced by £100,000, which the kept row shows.",
+      "stableUrl": "https://www.gfsc.gg/commission/enforcement/public-statements",
+      "stableFirm": "bordeauxservicesguernseylimited",
+      "stableAmount": 150000
+    },
+    {
+      "sourceRowId": "e8b17d10-9523-4242-8a1b-da86218339ab",
+      "regulator": "GFSC",
+      "replacementSourceRowId": "e3f76503-2cd4-4b8b-a18f-a44eab7244ea",
+      "reason": "The first penalty of £150,000 was set aside by the Royal Court in May 2016 and replaced by £100,000, which the kept row shows.",
+      "stableUrl": "https://www.gfsc.gg/commission/enforcement/public-statements",
+      "stableFirm": "bordeaux",
+      "stableAmount": 150000
+    },
+    {
+      "sourceRowId": "53cca33a-7654-4847-b2af-538af415300f",
+      "regulator": "GFSC",
+      "replacementSourceRowId": "e3f76503-2cd4-4b8b-a18f-a44eab7244ea",
+      "reason": "The same penalty under a shortened name.",
+      "stableUrl": "https://www.gfsc.gg/commission/enforcement/public-statements",
+      "stableFirm": "bordeaux",
+      "stableAmount": 100000
     }
   ],
   "quarantines": [],
@@ -8898,6 +9367,70 @@
       "currency": "NZD",
       "qualityStatus": "not_disclosed",
       "reason": "FMG paid $2.1 million in lieu of a penalty under an enforceable undertaking. It is not a fine."
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-75862.pdf",
+      "amount": 1875000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: pay a $1.5 million penalty"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-7.pdf",
+      "amount": 1000000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: must pay a $250,000 penalty."
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26666",
+      "amount": 3000000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: would order him to pay a $3 million penalty"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2014/33-9559.pdf",
+      "amount": 1952165.55,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: BDL Manager agreed to pay disgorgement of $1,550,565.55, prejudgment interest of $196,608.97, and a penalty of $1,550,565.55."
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/33-9699.pdf",
+      "amount": 32000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: Carnie must pay disgorgement of $6,000 plus prejudgment interest of $337.85 and a penalty of $12,000"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-74586.pdf",
+      "amount": 1010000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: They must collectively pay nearly $5 million in disgorgement of profits plus approximately $1 million in penalties. “Global Fixed Income essentially hired firms to act as brokers on its behalf and purchase billions"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2015/comp-pr2015-167.pdf",
+      "amount": 1809191,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: Signator and Mitchell agreed to pay penalties of $450,000 and $15,000 respectively"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2012/34-67924.pdf",
+      "amount": 2125000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: Hold Brothers agreed to pay $635,000 in disgorgement and interest and nearly $1.9 million in penalties."
     }
   ],
   "additionalRespondents": [

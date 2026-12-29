@@ -82,6 +82,17 @@ describe("the records to change", () => {
     expect(plan(applied(rows, first.changes), lines).changes).toEqual([]);
   });
 
+  it("changes nothing the second time for a fine counted once, and tells a second copy where the sum is", () => {
+    const rows = [record({ id: "first", documentType: "OHO Decisions" }), record({ id: "appeal", documentType: "NAC Decisions", date: "2024-02-20" })];
+    const reading = (documentType: string, date: string): FinraReading => ({ caseNumber: "2020060012301", party: "JANE Q. ROE", documentType, date, kind: "fine", amount: 5000, note: "", report: "2024-03", replaces: null });
+    const readings = [reading("OHO Decisions", "2024-01-08"), reading("NAC Decisions", "2024-02-20")];
+    expect(plan(applied(rows, plan(rows, [], readings).changes), [], readings).changes).toEqual([]);
+    const copies = [record({ id: "sum", amount: 5000 }), record({ id: "copy" })];
+    const { changes } = plan(copies, []);
+    expect(changes).toMatchObject([{ id: "copy", fine: null, how: "second copy" }]);
+    expect(plan(applied(copies, changes), []).changes).toEqual([]);
+  });
+
   it("replaces an earlier outcome sentence instead of adding a second", () => {
     expect(withoutOutcome("Letter. Outcome not published: FINRA's monthly reports do not list this decision.")).toBe("Letter.");
     expect(withoutOutcome("Letter. Fines in this case total USD 1,000, as stated.")).toBe("Letter.");

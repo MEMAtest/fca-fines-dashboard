@@ -36,7 +36,7 @@ export interface FinraOutcomeChange { id: string; was: number | null; fine: numb
 export const storedReadings = (): FinraReading[] => (read.rows as unknown[][])
   .map((row) => Object.fromEntries(read.columns.map((column, index) => [column, row[index]])) as unknown as FinraReading);
 
-const SENTENCE = /\s*(?:Outcome (?:in|not) [^:]{0,80}: |Complaint only: |The sum in this case is counted once, |Fine not stated separately: |Fines in this case total ).*$/s;
+const SENTENCE = /\s*(?:Outcome (?:in|not) [^:]{0,80}: |Complaint only: |The sum in this case is counted once|Fine not stated separately: |Fines in this case total ).*$/s;
 export const withoutOutcome = (summary: string) => summary.replace(SENTENCE, "").trim();
 
 const keyOf = (row: Pick<FinraReading, "caseNumber" | "party" | "documentType" | "date">) =>
@@ -72,12 +72,16 @@ export function planFinraOutcomes(rows: StoredFinraRow[], lines: FinraFineRow[],
   const singles = assignFinraFines(rows, buildFineIndex(lines));
   const fined = new Set(rows.filter((row) => (row.amount !== null && !replaced(row)) || singles.has(row))
     .map((row) => `${finraCaseKey(row.caseNumber)}|${normalizeParty(row.party)}`));
-  // The register holds some documents twice. A copy of a record that shows its fine needs nothing.
+  // The register holds some documents twice; the copy without the sum says where it is counted.
   const shown = new Set(rows.filter((row) => row.amount !== null && !replaced(row)).map(keyOf));
   const changes: FinraOutcomeChange[] = [];
   const unread: Array<{ row: StoredFinraRow; reason: string }> = [];
   for (const row of rows) {
-    if ((row.amount !== null && !replaced(row)) || shown.has(keyOf(row))) continue;
+    if (row.amount !== null && !replaced(row)) continue;
+    if (shown.has(keyOf(row))) {
+      changes.push({ id: row.id, was: row.amount, fine: null, how: "second copy", summary: `${withoutOutcome(row.summary)} The sum in this case is counted once, on another of its documents.` });
+      continue;
+    }
     const reading = byRecord.get(keyOf(row));
     let fine: { fine: number; report: string; reason: string | null } | null = null;
     let sentence: string | null = null;
@@ -97,10 +101,11 @@ export function planFinraOutcomes(rows: StoredFinraRow[], lines: FinraFineRow[],
       else sentence = finraOutcomeSentence(outcome);
     }
     const summary = fine ? finedSummary(row, fine) : `${withoutOutcome(row.summary)} ${sentence}`;
-    if (fine || row.amount !== null || summary !== row.summary) changes.push({ id: row.id, was: row.amount, fine: fine?.fine ?? null, summary, how, report: fine?.report });
+    changes.push({ id: row.id, was: row.amount, fine: fine?.fine ?? null, summary, how, report: fine?.report });
   }
   countOnce(rows, changes, replaced);
-  return { changes, unread };
+  const now = new Map(rows.map((row) => [row.id, row]));
+  return { changes: changes.filter((c) => c.fine !== c.was || c.summary !== now.get(c.id)!.summary), unread };
 }
 
 /**
@@ -129,12 +134,14 @@ function countOnce(rows: StoredFinraRow[], changes: FinraOutcomeChange[], replac
   }
 }
 
+/** Hidden copies are left out: a sum on one must not stop the record people see from saying how it ended. */
 export async function readFinraRows(sql: Sql): Promise<StoredFinraRow[]> {
   return [...await sql<StoredFinraRow[]>`
     SELECT id::text AS id, firm_individual AS party, coalesce(raw_payload->>'caseNumber', '') AS "caseNumber",
            coalesce(breach_type, '') AS "documentType", to_char(date_issued, 'YYYY-MM-DD') AS date,
            amount::float AS amount, coalesce(summary, '') AS summary
-      FROM eu_fines WHERE regulator = 'FINRA'`];
+      FROM eu_fines e WHERE regulator = 'FINRA'
+       AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)`];
 }
 
 export async function writeFinraOutcomes(sql: Sql, changes: FinraOutcomeChange[]) {

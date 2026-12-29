@@ -19,6 +19,7 @@ const SEVEREST: Array<[RegExp, string]> = [
 export function statedOutcome(summary: string | null | undefined): { state: FineAmountState; value: string } | null {
   if (!summary) return null;
   if (summary.includes("Complaint only:")) return { state: "pending", value: "Complaint only" };
+  if (summary.includes("penalty left to the court")) return { state: "pending", value: "Penalty left to the court" };
   if (summary.includes("Outcome not final:")) return { state: "pending", value: "Under appeal" };
   if (summary.includes("Fine not stated separately:")) return { state: "unknown", value: "Fine not stated separately" };
   if (summary.includes("Outcome not stated:")) return { state: "unknown", value: "Outcome not stated" };

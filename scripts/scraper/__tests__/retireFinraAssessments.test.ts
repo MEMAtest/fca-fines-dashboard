@@ -16,6 +16,11 @@ describe("switching off old FINRA amount assessments", () => {
     expect(statedFine("A was fined USD 5,000.")).toBeNull();
   });
 
+  it("switches off an old sum on a case whose summary now says it was set aside", () => {
+    expect(planRetirement([row({ assessed: 5_000_000, settled: true })]).retire).toHaveLength(1);
+    expect(planRetirement([row({ assessed: 5_000_000 })]).retire).toHaveLength(0);
+  });
+
   it("keeps one that hides a repayment stored as a fine", () => {
     const plan = planRetirement([row({ stored: 11_000_000 })]);
     expect(plan.retire).toHaveLength(0);
