@@ -10,6 +10,7 @@ import {
   getBestRecordSourceUrl,
   getRecordListingUrl,
   getRecordSourceStatus,
+  isDeadSource,
 } from "../utils/sourceLinks.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { useEvidenceModal } from "./EvidenceModalProvider.js";
@@ -698,7 +699,7 @@ async function handleCopyLink(
   onNotify?: FineTotalsModalProps["onNotify"],
 ) {
   const sourceUrl = getBestRecordSourceUrl(record) || (
-    getRecordSourceStatus(record) === "listing_only"
+    getRecordSourceStatus(record) === "listing_only" || isDeadSource(record)
       ? getRecordListingUrl(record)
       : null
   );

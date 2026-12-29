@@ -28,6 +28,9 @@ export interface CountryInfo {
   totalRecords: number;
 }
 
+/** The UAE's first regulator is listed under its financial centre, which is not the country. */
+const COUNTRY_NAMES: Record<string, string> = { AE: 'United Arab Emirates' };
+
 /**
  * Build mapping from country codes to regulators
  */
@@ -52,7 +55,7 @@ function buildCountryMapping(): Map<string, CountryInfo> {
       // Create new country entry
       mapping.set(reg.countryCode, {
         countryCode: reg.countryCode,
-        countryName: reg.country,
+        countryName: COUNTRY_NAMES[reg.countryCode] ?? reg.country,
         flag: reg.flag,
         regulators: [{
           code: reg.code,
@@ -94,7 +97,7 @@ function buildPipelineCountryMapping(): Map<string, CountryInfo> {
 
     mapping.set(reg.countryCode, {
       countryCode: reg.countryCode,
-      countryName: reg.country,
+      countryName: COUNTRY_NAMES[reg.countryCode] ?? reg.country,
       flag: reg.flag,
       regulators: [regulator],
       region: reg.region,

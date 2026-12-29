@@ -35,7 +35,7 @@ export function CaseOverview({ record, evidence, inPack, onTogglePack, onOpenFul
   const amount = amountConfidence(record);
   const source = sourceStatusCopy(evidence);
   const link = evidence.directSourceUrl ?? evidence.listingSourceUrl;
-  const linkLabel = evidence.sourceStatus === "listing_only"
+  const linkLabel = !evidence.directSourceUrl
     ? "Open regulator list"
     : evidence.sourceStatus === "official_unverified" ? "Open regulator page" : "Open official notice";
   const similar = subjects[0];

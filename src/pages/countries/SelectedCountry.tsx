@@ -2,7 +2,11 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, Plus, Check } from "lucide-react";
 import { CountryFlag } from "../../components/CountryFlag.js";
+import { countryRecordsPath, formatCount, regulatorLines, shortCountryName, totalRecords } from "../../components/countryRecords.js";
+import { RecordsByRegulator } from "../../components/RecordsByRegulator.js";
 import { RiskPill } from "../../components/risk/RiskPill.js";
+import { getRegulatorsForCountry } from "../../data/countryRegulatorMapping.js";
+import { useRegulatorFigures } from "../../hooks/useRegulatorFigures.js";
 import { buildCountryView, type CountryIndexEntry } from "../../data/countryView.js";
 import { publicCountryRiskStatusLabel } from "../../data/countryRiskPresentation.js";
 import { officialListNames } from "../../data/officialLists.js";
@@ -38,6 +42,7 @@ export function SelectedCountry({ entry, compared, onCompare }: {
         <li>{lists.length ? `Official lists: ${lists.join(", ")}` : "On none of the six official lists we check"}. <Link to={`${countryPath(country)}?tab=evidence&view=lists`}>See each list</Link></li>
         {entry.status !== "complete" && <li className="co-selected__warn">{publicCountryRiskStatusLabel(entry.status)}. Do not read this as low risk.</li>}
       </ul>
+      <Records iso2={country.iso2} name={country.name} />
       <div className="co-selected__actions">
         <Link className="px-button px-button--primary" to={countryPath(country)}>
           <ExternalLink size={17} aria-hidden="true" /> Open country profile
@@ -48,5 +53,25 @@ export function SelectedCountry({ entry, compared, onCompare }: {
         </button>
       </div>
     </aside>
+  );
+}
+
+/** More rows than this push the panel past the map beside it. */
+const BUSIEST = 4;
+
+/** Who fines firms there and how often, from our own records. */
+function Records({ iso2, name }: { iso2: string; name: string }) {
+  const covered = getRegulatorsForCountry(iso2);
+  const figures = useRegulatorFigures();
+  if (!covered) return <p className="co-selected__records">We don’t hold regulator records for {name} yet.</p>;
+  if (figures === null) return null;
+  const lines = regulatorLines(covered, figures);
+  const total = totalRecords(lines);
+  return (
+    <section className="co-selected__records" aria-label="Records by regulator">
+      <h3>Records by regulator{lines.length > BUSIEST && <span>, busiest {BUSIEST} of {lines.length}</span>}</h3>
+      <RecordsByRegulator lines={lines.slice(0, BUSIEST)} />
+      <Link to={countryRecordsPath(iso2)}>View {total !== null && total > 1 ? `all ${formatCount(total)} ${shortCountryName(covered)} records` : `${shortCountryName(covered)} data`}</Link>
+    </section>
   );
 }

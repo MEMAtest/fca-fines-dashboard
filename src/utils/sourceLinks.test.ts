@@ -32,20 +32,41 @@ describe("deriveSourceLinkStatus", () => {
     expect(deriveSourceLinkStatus("FCA", listing, null)).toBe("missing");
   });
 
-  it("fails closed for synthetic CNMV details and regulators without stable case links", () => {
+  it("keeps the link to a case that sits inside a regulator's list folder", () => {
+    for (const [regulator, url] of [
+      ["AMF", "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-five-individuals-insider-dealing"],
+      ["OCC", "https://occ.gov/static/enforcement-actions/ea2000-100.pdf"],
+      ["AUSTRAC", "https://www.austrac.gov.au/about-us/record-our-actions/enforcement-actions-taken/court-proceedings/tabcorp"],
+      ["DNB", "https://www.dnb.nl/en/general-news/enforcement-measures-2023/dnb-imposes-administrative-fine-on-coinbase-europe-limited/"],
+      ["AFM", "https://www.afm.nl/en/sector/actueel/2026/mrt/mr-boete-lynx"],
+      ["ESMA", "https://www.esma.europa.eu/press-news/esma-news/esma-sanctions-regis-tr-serious-breaches-organisational-obligations"],
+    ]) {
+      expect(deriveSourceLinkStatus(regulator, url, null), regulator).toBe("official_unverified");
+      expect(getBestRecordSourceUrl({ regulator, detail_url: url }), regulator).toBe(url);
+    }
+  });
+
+  it("still treats the list folder's own page as a list", () => {
+    for (const url of [
+      "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases",
+      "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/?page=2",
+      "https://prod-entitysearchwebapplication.azurewebsites.net/enforcement-actions#",
+      "https://www.austrac.gov.au/about-us/record-our-actions/enforcement-actions-taken/",
+      "https://www.esma.europa.eu/esmas-activities/supervision/sanctions-and-enforcement",
+      "https://example.org/register.aspx?id=4",
+    ]) expect(deriveSourceLinkStatus("AMF", url, null), url).toBe("missing");
+  });
+
+  it("fails closed for synthetic CNMV details", () => {
     expect(deriveSourceLinkStatus(
       "CNMV",
       "https://www.cnmv.es/portal/consultas/registrosanciones/s/2025/example",
       "https://www.cnmv.es/portal/consultas/registrosanciones/",
     )).toBe("listing_only");
-    expect(deriveSourceLinkStatus(
-      "AFM",
-      "https://www.afm.nl/en/sector/actueel/2025/example",
-      "https://www.afm.nl/en/sector/actueel",
-    )).toBe("listing_only");
   });
 
   it("reports missing when no usable official URL exists", () => {
     expect(deriveSourceLinkStatus("FCA", "not-a-url", null)).toBe("missing");
+    expect(deriveSourceLinkStatus("FCA", "https://", null)).toBe("missing");
   });
 });

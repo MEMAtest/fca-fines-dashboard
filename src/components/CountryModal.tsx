@@ -1,235 +1,89 @@
-/**
- * CountryModal - Detailed view of regulator coverage for a country
- */
+/** What we hold on one country: its regulators, their records and their fines. Opens from the globe. */
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import { getRegulatorsForCountry, type CountryInfo } from "../data/countryRegulatorMapping.js";
+import { formatAmount } from "../hooks/useHomepageStats.js";
+import { useRegulatorFigures } from "../hooks/useRegulatorFigures.js";
+import { CountryFlag } from "./CountryFlag.js";
+import { countryRecordsPath, formatCount, regionName, regulatorLines, shortCountryName, totalRecords, type RegulatorLine } from "./countryRecords.js";
+import { InsightDialog } from "./insight/InsightDialog.js";
+import { RecordsByRegulator } from "./RecordsByRegulator.js";
+import "../styles/country-modal.css";
 
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, ExternalLink, TrendingUp, MapPin, Coins } from 'lucide-react';
-import { getRegulatorsForCountry, type CountryRegulatorInfo } from '../data/countryRegulatorMapping.js';
-import { fetchUnifiedStats } from '../api.js';
-import { formatAmount } from '../hooks/useHomepageStats.js';
-import { useNavigate } from 'react-router-dom';
-import { RegulatorMark } from './RegulatorMark.js';
-import { getRegulatorPalette } from '../data/regulatorLogos.js';
-import '../styles/country-modal.css';
+/** Up to this many regulators, every one is described. Beyond it the reader picks one. */
+const SHOW_ALL = 2;
 
-interface RegulatorFines {
-  total: number;
-  average: number;
-  maxFine: number;
+export function CountryModal({ countryCode, onClose }: { countryCode: string | null; onClose: () => void }) {
+  const country = countryCode ? getRegulatorsForCountry(countryCode) : null;
+  return country ? <CountryPanel key={country.countryCode} country={country} onClose={onClose} /> : null;
 }
 
-interface CountryModalProps {
-  countryCode: string | null;
-  onClose: () => void;
-}
-
-export function CountryModal({ countryCode, onClose }: CountryModalProps) {
-  const navigate = useNavigate();
-  const countryInfo = countryCode ? getRegulatorsForCountry(countryCode) : null;
-  const [finesByRegulator, setFinesByRegulator] = useState<Map<string, RegulatorFines>>(new Map());
-
-  // Fetch fine amounts from unified stats API
-  useEffect(() => {
-    let cancelled = false;
-
-    fetchUnifiedStats()
-      .then(data => {
-        if (cancelled) return;
-        const map = new Map<string, RegulatorFines>();
-        data.byRegulator.forEach(r => {
-          map.set(r.regulator, {
-            total: r.total,
-            average: r.average,
-            maxFine: r.maxFine,
-          });
-        });
-        setFinesByRegulator(map);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        console.warn('Failed to fetch unified stats for modal:', err);
-      });
-
-    return () => { cancelled = true; };
-  }, []);
-
-  // Close on ESC key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    if (countryCode) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = '';
-    };
-  }, [countryCode, onClose]);
-
-  if (!countryInfo) return null;
-
-  const totalRecords = countryInfo.totalRecords;
-
-  const handleViewRegulator = (regulatorCode: string) => {
-    // FCA uses the main dashboard; all others use the regulator hub
-    if (regulatorCode === 'FCA') {
-      navigate('/dashboard');
-    } else {
-      navigate(`/regulators/${regulatorCode.toLowerCase()}`);
-    }
-    onClose();
-  };
+function CountryPanel({ country, onClose }: { country: CountryInfo; onClose: () => void }) {
+  const figures = useRegulatorFigures();
+  const lines = regulatorLines(country, figures);
+  const total = totalRecords(lines);
+  const many = lines.length > SHOW_ALL;
+  const [picked, setPicked] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const selected = lines.find((line) => line.regulator.code === picked) ?? lines[0];
+  const described = many && !open && figures !== null ? [selected] : lines;
 
   return (
-    <AnimatePresence>
-      {countryCode && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            key="country-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="modal-backdrop"
-          />
+    <InsightDialog
+      className="country-ledger"
+      eyebrow="RegActions"
+      title={<>
+        <CountryFlag iso2={country.countryCode} size="lg" />
+        <span className="country-ledger__split">
+          <span>{country.countryName}</span>
+          <span className="country-ledger__region">{regionName(country.region)}</span>
+        </span>
+      </>}
+      lead={<span className="country-ledger__split">
+        <span><b>{lines.length}</b> {lines.length === 1 ? "regulator" : "regulators"} covered</span>
+        {figures !== null && <span><b>{total === null ? "…" : formatCount(total)}</b> {total === 1 ? "record" : "records"} in dataset</span>}
+      </span>}
+      footer={
+        <Link className="country-ledger__open" to={countryRecordsPath(country.countryCode)} onClick={onClose}>
+          View {shortCountryName(country)} data <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      }
+      onClose={onClose}
+    >
+      {figures === null
+        ? <p className="country-ledger__failed" role="status">We can’t show the live figures right now. The records themselves still open below.</p>
+        : <section className="country-ledger__chart" aria-label={open ? "Regulator details" : "Records by regulator"}>
+          <div className="country-ledger__bar">
+            <h3>{open ? `All ${lines.length} regulators` : "Records by regulator"}</h3>
+            {many && <button type="button" onClick={() => setOpen(!open)}>{open ? "Back to the chart" : "See all regulator details"}</button>}
+          </div>
+          {!open && <RecordsByRegulator
+            lines={lines}
+            {...(many ? { selected: selected.regulator.code, onSelect: setPicked } : {})}
+          />}
+        </section>}
+      <ul className="country-ledger__details" aria-live={many && !open ? "polite" : undefined}>
+        {described.map((line) => <Detail key={line.regulator.code} line={line} onOpen={onClose} />)}
+      </ul>
+    </InsightDialog>
+  );
+}
 
-          {/* Modal centering container — must be motion.div for AnimatePresence exit */}
-          <motion.div
-            key="country-modal"
-            className="country-modal-container"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              transition={{ type: 'spring', duration: 0.4 }}
-              className="country-modal"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="country-modal__header">
-                <div className="country-modal__header-title">
-                  <MapPin className="country-modal__country-icon" size={24} />
-                  <div>
-                    <h2 className="country-modal__title">
-                      {countryInfo.flag && <span className="country-modal__flag">{countryInfo.flag}</span>}
-                      {countryInfo.countryName}
-                    </h2>
-                    <p className="country-modal__subtitle">{countryInfo.region} Region</p>
-                  </div>
-                </div>
-                <button
-                  onClick={onClose}
-                  className="country-modal__close"
-                  aria-label="Close modal"
-                >
-                  <X size={24} />
-                </button>
-              </div>
-
-              {/* Stats */}
-              <div className="country-modal__stats">
-                <div className="stat-card">
-                  <span className="stat-card__emoji">🏛️</span>
-                  <span className="stat-card__label">Regulators</span>
-                  <span className="stat-card__value">{countryInfo.regulators.length}</span>
-                </div>
-                <div className="stat-card">
-                  <span className="stat-card__emoji">📊</span>
-                  <span className="stat-card__label">Total Records</span>
-                  <span className="stat-card__value">{totalRecords.toLocaleString()}</span>
-                </div>
-              </div>
-
-              {/* Regulators */}
-              <div className="country-modal__regulators">
-                <h3>Financial Regulators</h3>
-                <div className="regulator-cards">
-                  {countryInfo.regulators.map((reg: CountryRegulatorInfo) => {
-                    const fines = finesByRegulator.get(reg.code);
-                    const palette = getRegulatorPalette(reg.code);
-                    return (
-                      <div
-                        key={reg.code}
-                        className="regulator-card"
-                        style={{
-                          '--regulator-ink': palette?.ink || '#0FA77D',
-                          '--regulator-surface': palette?.surface || '#f0fdfa',
-                          '--regulator-ring': palette?.ring || '#5eead4',
-                        } as React.CSSProperties}
-                      >
-                        <div className="regulator-card__header">
-                          <RegulatorMark
-                            regulator={reg.code}
-                            size="medium"
-                            surface="light"
-                            showCode={true}
-                            className="regulator-card__logo"
-                          />
-                          <span className="regulator-card__count">
-                            {reg.count.toLocaleString()} records
-                          </span>
-                        </div>
-                        <p className="regulator-card__name">{reg.fullName}</p>
-                        {fines && fines.total > 0 && (
-                          <div className="regulator-card__fines">
-                            <div className="regulator-card__fine-item">
-                              <Coins size={14} className="fine-stat-icon" />
-                              <div>
-                                <span className="regulator-card__fine-label">Total Fines</span>
-                                <span className="regulator-card__fine-value">
-                                  {formatAmount(fines.total)}
-                                </span>
-                              </div>
-                            </div>
-                            <div className="regulator-card__fine-item">
-                              <TrendingUp size={14} className="fine-stat-icon" />
-                              <div>
-                                <span className="regulator-card__fine-label">Largest Fine</span>
-                                <span className="regulator-card__fine-value">
-                                  {formatAmount(fines.maxFine)}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                        <button
-                          onClick={() => handleViewRegulator(reg.code)}
-                          className="regulator-card__link"
-                        >
-                          View enforcement data <ExternalLink size={14} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Footer CTA */}
-              <div className="country-modal__footer">
-                <button
-                  onClick={() => handleViewRegulator(countryInfo.regulators[0].code)}
-                  className="btn btn--primary"
-                >
-                  <TrendingUp size={18} />
-                  View All {countryInfo.countryName} Data
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+function Detail({ line: { regulator, figures }, onOpen }: { line: RegulatorLine; onOpen: () => void }) {
+  return (
+    <li>
+      <Link to={`/regulators/${regulator.code.toLowerCase()}`} onClick={onOpen}>
+        <span className="country-ledger__who"><b>{regulator.code}</b><small>{regulator.fullName}</small></span>
+        {figures && <span className="country-ledger__figures">
+          <span><b>{formatCount(figures.count)}</b><small>{figures.count === 1 ? "record" : "records"}</small></span>
+          {figures.total > 0 ? <>
+            <span><b>{formatAmount(figures.total)}</b><small>total fines</small></span>
+            <span><b>{formatAmount(figures.maxFine)}</b><small>largest fine</small></span>
+          </> : <em>Fine amounts not supplied</em>}
+        </span>}
+        <ChevronRight size={17} aria-hidden="true" />
+      </Link>
+    </li>
   );
 }

@@ -101,6 +101,11 @@
 .co-selected__treatment { margin: 0; font-size: 1rem; }
 .co-selected__facts { margin: 0; padding: 0; list-style: none; color: var(--ra-text-secondary); font-size: .875rem; }
 .co-selected__warn { color: #6b4a06; }
+.co-selected__records { margin: 0; padding-top: 12px; border-top: 1px solid var(--px-line); color: var(--ra-text-secondary); font-size: .875rem; }
+.co-selected__records h3 { margin: 0 0 6px; color: var(--ra-ink); font: 600 1rem/1.3 var(--ra-font-sans); }
+.co-selected__records h3 span { color: var(--ra-text-secondary); font-weight: 400; }
+.co-selected__records .rec-chart { margin-bottom: 8px; }
+.co-selected__records > a { color: var(--ra-accent-text); font-weight: 600; }
 .co-selected__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
 .co-selected__actions .px-button { flex: 1 1 auto; }
 .co-layers { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }

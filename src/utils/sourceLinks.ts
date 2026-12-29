@@ -17,9 +17,8 @@ export interface SourceLinkRecord {
   official_publication_url?: string | null;
   source_link_status?: SourceLinkStatus | null;
   source_link_label?: string | null;
+  source_http_status?: number | null;
 }
-
-const DIRECT_LINK_DISABLED_REGULATORS = new Set(["AFM", "DNB", "ESMA"]);
 
 const FINRA_PORTAL = "https://data-portal.finra.org/fda_documents/";
 
@@ -34,7 +33,7 @@ export function currentNoticeUrl<T>(url: T): T | string {
 
 function normalizeUrl(url: string | null | undefined) {
   const trimmed = url?.trim();
-  if (!trimmed || !/^https?:\/\//i.test(trimmed)) {
+  if (!trimmed || !/^https?:\/\//i.test(trimmed) || !URL.canParse(trimmed)) {
     return null;
   }
   // Replace the legacy Sanne news link with the JFSC's case-specific statement.
@@ -42,18 +41,25 @@ function normalizeUrl(url: string | null | undefined) {
   return currentNoticeUrl(trimmed);
 }
 
+/** Folder names regulators use for a list. The list is the folder's own page; a page inside it is a case. */
+const LISTING_PAGE_NAMES = new Set([
+  "register",
+  "sanctions-and-enforcement",
+  "enforcement-actions",
+  "enforcement-actions-taken",
+  "enforcementdecisions",
+  "enforcement-committee-news-releases",
+]);
+
 function isLikelyListingPage(url: string) {
-  return [
-    "/register",
+  const path = new URL(url).pathname.toLowerCase().replace(/\/+$/, "");
+  const page = path.slice(path.lastIndexOf("/") + 1).replace(/\.(?:html?|aspx?|php)$/, "");
+  return LISTING_PAGE_NAMES.has(page) || [
     "/registers/",
     "/registrosanciones/",
-    "/sanctions-and-enforcement",
-    "/enforcement-actions",
-    "/enforcementdecisions",
-    "/enforcement-committee-news-releases",
     "/sector-information/enforcement/",
     "/massnahmen_sanktionen_node",
-  ].some((segment) => url.toLowerCase().includes(segment));
+  ].some((segment) => `${path}/`.includes(segment));
 }
 
 function isSyntheticCnmvDetail(url: string) {
@@ -87,10 +93,6 @@ export function deriveSourceLinkStatus(
   const normalizedRegulator = normalizeRegulator(regulator);
   const detail = normalizeUrl(noticeUrl);
   const listing = normalizeUrl(sourceUrl);
-
-  if (DIRECT_LINK_DISABLED_REGULATORS.has(normalizedRegulator)) {
-    return listing ? "listing_only" : "missing";
-  }
 
   if (!detail && !listing) {
     return "missing";
@@ -130,8 +132,14 @@ export function getRecordSourceStatus(
   );
 }
 
+/** The regulator's site said this page does not exist the last time we looked. */
+export function isDeadSource(record: Pick<SourceLinkRecord, "source_link_status" | "source_http_status">) {
+  return record.source_link_status === "official_unverified" && [404, 410].includes(Number(record.source_http_status));
+}
+
 export function getBestRecordSourceUrl(record: SourceLinkRecord) {
   const status = getRecordSourceStatus(record);
+  if (isDeadSource(record)) return null;
   if (status === "listing_only" || status === "missing") {
     return null;
   }
@@ -156,11 +164,13 @@ export function hasVerifiedRecordSource(record: SourceLinkRecord) {
 }
 
 export function getRecordListingUrl(
-  record: Pick<SourceLinkRecord, "regulator" | "source_url" | "listing_url">,
+  record: Omit<SourceLinkRecord, "source_link_label">,
 ) {
   const directListing =
     normalizeUrl(record.listing_url) || normalizeUrl(record.source_url);
-  if (directListing) {
+  // Some records name the case page as their source too. If that page is gone, so is this.
+  const gone = isDeadSource(record) && directListing === getPreferredOfficialLink(record);
+  if (directListing && !gone) {
     return directListing;
   }
   return (
