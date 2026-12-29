@@ -14,6 +14,12 @@ const open = async (input: Parameters<typeof countryWorkbook>[0]) => XLSX.read(a
 const table = (book: XLSX.WorkBook, sheet: string) => XLSX.utils.sheet_to_json<Record<string, unknown>>(book.Sheets[sheet], { raw: true });
 
 describe("the country risk Excel file", () => {
+  it("explains a low score that is not rated lower risk, and only missing information causes it", async () => {
+    const odd = buildCountryIndex().filter((entry) => entry.score !== null && entry.score < 3 && entry.band !== "low");
+    expect(odd.every((entry) => entry.status === "provisional")).toBe(true);
+    expect(JSON.stringify(table(await open({ today: TODAY, names, own: [] }), "About this file"))).toContain("some of its information is missing");
+  });
+
   it("opens, and holds the same scores as the site", async () => {
     const book = await open({ today: TODAY, names, own: [] });
     expect(book.SheetNames).toEqual(["About this file", "Countries today", "Score history", "What changed"]);

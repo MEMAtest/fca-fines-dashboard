@@ -97,6 +97,7 @@ function aboutSheet({ today, names, own }: WorkbookInput): Sheet {
   const rows: Cell[][] = [
     ["Downloaded", formatDate(today)],
     ["What the score means", `0 is lower risk and 10 is very high risk. ${Object.keys(RISK_BANDS).map((band) => `${bandRiskLabel(band as keyof typeof RISK_BANDS)}: ${RISK_BANDS[band as keyof typeof RISK_BANDS].range}`).join(". ")}.`],
+    ["A low score rated Moderate", "We never call a country lower risk when some of its information is missing. A score under 3.0 is then rated Moderate."],
     ["No score", "Some places do not have enough information for a score. That is a gap, not a sign of low risk."],
     ["Score history", taken.length ? `${taken.length} dated scores, from ${formatDate(taken[0].date)} to ${formatDate(taken[taken.length - 1].date)}. Earlier scores used a different method, so they are left out.` : "No comparable scores are held yet."],
     ["Official lists", officialListsFor("GB").map((list) => `${list.name}: ${list.edition ? `list dated ${formatDate(list.edition)}, ` : ""}checked ${formatDate(list.checkedAt)}`).join(". ") + "."],

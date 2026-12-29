@@ -71,6 +71,8 @@ export interface CountryDecision {
   treatmentHeadline: string;
   /** Whether enhanced checks apply to every relationship, only where a trigger is present, or not by default. */
   enhancedScope: EnhancedScope;
+  /** The same, for a firm that the EU high-risk list does not bind. */
+  enhancedScopeOutsideEu: EnhancedScope;
   /**
    * 4-5 deterministic, profile-derived checklist items for the recommended
    * treatment card. Same country always yields the same list; different risk
@@ -223,11 +225,11 @@ export function treatmentHeadline(input: DecisionInput): string {
  * list (Money Laundering Regulations 2017, reg 33(1)(b) and (3), as amended by SI 2026/621, reg 19).
  * The EU high-risk list does require them, but of EU firms.
  */
-function enhancedScope(input: DecisionInput): EnhancedScope {
+function enhancedScope(input: DecisionInput, euListed = isEuHighRiskListed(input.iso2)): EnhancedScope {
   const band = input.riskResult.band;
   const sanctioned = input.sanctionsCoverageComplete && Boolean(input.sanctionsTier);
   if (
-    input.fatf?.listing === "call-for-action" || !input.scoreAvailable || isEuHighRiskListed(input.iso2) || hasBroadSectoralSanctions(input)
+    input.fatf?.listing === "call-for-action" || !input.scoreAvailable || euListed || hasBroadSectoralSanctions(input)
     || (input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions))
     || band === "very-high" || (band === "high" && sanctioned)
   ) return "every";
@@ -236,7 +238,7 @@ function enhancedScope(input: DecisionInput): EnhancedScope {
 
 function treatmentFor(input: DecisionInput): string {
   const notes = [
-    isEuHighRiskListed(input.iso2) && "EU firms must apply enhanced checks because it is on the EU high-risk list.",
+    isEuHighRiskListed(input.iso2) && "EU firms must apply enhanced checks to business relationships and transactions that involve it, because it is on the EU high-risk list.",
     input.fatf?.listing === "increased-monitoring" && "FATF does not call for enhanced checks because of a grey listing alone, but it should count in your risk assessment.",
   ].filter(Boolean);
   return [baseTreatment(input), ...notes].join(" ");
@@ -835,6 +837,7 @@ export function buildDecision(input: DecisionInput): CountryDecision {
     treatment: treatmentFor(input),
     treatmentHeadline: treatmentHeadline(input),
     enhancedScope: enhancedScope(input),
+    enhancedScopeOutsideEu: enhancedScope(input, false),
     treatmentChecklist: treatmentChecklist(input),
     scoreDrivers: drivers,
     treatmentOverlays: treatmentOverlays(input),

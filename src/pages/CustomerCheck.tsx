@@ -7,6 +7,7 @@ import {
   CUSTOMER_CHECK_API_HEADING, CUSTOMER_CHECK_API_INTRO, CUSTOMER_CHECK_DESCRIPTION, CUSTOMER_CHECK_EXAMPLES, CUSTOMER_CHECK_HEADING,
   CUSTOMER_CHECK_INTRO, CUSTOMER_CHECK_PATH, CUSTOMER_CHECK_PRIVACY, CUSTOMER_CHECK_RULES, CUSTOMER_CHECK_TITLE,
 } from "../data/customerCheckPage.js";
+import { PLACE_NAMES, PLACES, type Place } from "../data/operatingRules.js";
 import { sanctionsCheckedLabel as dateInWords } from "../data/countrySanctionsStatement.js";
 import { useSEO } from "../hooks/useSEO.js";
 import "../styles/about.css";
@@ -26,7 +27,7 @@ const EXAMPLE: Row[] = [
 ];
 
 // Kept in memory only, so Back from a country report returns to the same check. A reload clears it.
-let kept: { rows: Row[]; result: CustomerCheckResult | null } = { rows: START, result: null };
+let kept: { rows: Row[]; result: CustomerCheckResult | null; place: Place | null } = { rows: START, result: null, place: null };
 
 function flags(link: CheckedLink): string {
   return [
@@ -44,6 +45,7 @@ function Result({ result }: { result: CustomerCheckResult }) {
       </div>
       <h3>Why</h3>
       <ul>{result.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+      {result.rules && <><h3>What {result.rules.place} law says about these countries</h3><ul>{result.rules.summary.map((line) => <li key={line}>{line}</li>)}</ul></>}
       {result.checks.length > 0 && <><h3>What to check</h3><ul>{result.checks.map((check) => <li key={check}>{check}</li>)}</ul></>}
       <h3>Countries checked</h3>
       <ul className="customer-check__links">
@@ -68,12 +70,13 @@ export function CustomerCheck() {
   const countries = useMemo(() => pageCountries().map(({ iso2, name }) => ({ iso2, name })).sort((a, b) => a.name.localeCompare(b.name)), []);
   const [rows, setRows] = useState<Row[]>(kept.rows);
   const [result, setResult] = useState<CustomerCheckResult | null>(kept.result);
+  const [place, setPlace] = useState<Place | null>(kept.place);
   const [error, setError] = useState("");
   const [example, setExample] = useState(0);
   const [copied, setCopied] = useState(false);
   const nextId = useRef(Math.max(...kept.rows.map((row) => row.id)) + 10);
   const form = useRef<HTMLFormElement>(null);
-  useEffect(() => { kept = { rows, result }; }, [rows, result]);
+  useEffect(() => { kept = { rows, result, place }; }, [rows, result, place]);
 
   // A result never stays on screen beside countries it was not worked out from.
   function change(next: Row[]) {
@@ -99,7 +102,7 @@ export function CustomerCheck() {
       return;
     }
     setError("");
-    setResult(runCustomerCheck(links));
+    setResult(runCustomerCheck(links, new Date(), place));
     requestAnimationFrame(() => {
       const heading = document.getElementById("customer-check-result");
       heading?.focus({ preventScroll: true });
@@ -150,6 +153,12 @@ export function CustomerCheck() {
             </div>
           ))}
           <button type="button" className="customer-check__add" disabled={rows.length >= MAX_LINKS} onClick={() => change([...rows, { id: nextId.current++, type: "operating_market", country: "" }])}><Plus size={16} aria-hidden="true" /> Add another country</button>
+          <label className="customer-check__place">Which rules does your firm follow?
+            <select value={place ?? ""} onChange={(event) => { setPlace((event.target.value || null) as Place | null); setResult(null); }}>
+              <option value="">Show all three</option>
+              {PLACES.map((id) => <option key={id} value={id}>{PLACE_NAMES[id]}</option>)}
+            </select>
+          </label>
           {error && <p className="customer-check__error" role="alert">{error}</p>}
           <div className="customer-check__actions">
             <button type="submit" className="customer-check__primary">Check this customer</button>

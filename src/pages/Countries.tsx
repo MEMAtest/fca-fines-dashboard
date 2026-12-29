@@ -138,6 +138,7 @@ function GlobalIndex() {
           <Link to="/watchlist">Watch your countries</Link>
           <Link to="/countries/score-updates">Monthly score updates</Link>
           <Link to="/countries/methodology">How scores are calculated</Link>
+          <Link to="/countries/rules">UK, EU and US rules</Link>
           <Link to="/countries/changes">See what changed</Link>
           <Link to="/countries/fatf-grey-list">FATF grey and black list</Link>
           <Link to="/countries?view=offshore">Compare offshore financial centres</Link>
