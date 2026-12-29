@@ -46,8 +46,10 @@ describe("which rules a country sets off", () => {
     const base = { iso2: "MT", name: "Malta", sanctionsComplete: true, imposers: [{ imposer: "UK", active: false }, { imposer: "EU", active: true, tierLabel: "Sectoral", program: "Test", sourceUrl: "https://example.eu" }] };
     expect(countryRules("uk", base).know[0]).toBe("The UK has no country sanctions on Malta. Named people and companies still need screening.");
     expect(countryRules("fr", base).must[0].because).toBe("The EU has sanctions on Malta (sectoral).");
-    expect(countryRules("uk", { ...base, sanctionsComplete: false }).know[0]).toContain("could not finish checking the UK’s");
-    expect(countryRules("us", base).know[0]).toContain("could not finish checking the US’s");
+    const unchecked = countryRules("uk", { ...base, sanctionsComplete: false });
+    expect(unchecked.must[0]).toMatchObject({ title: "Check the UK sanctions yourself", url: expect.stringContaining("gov.uk") });
+    expect(rulesSummary("uk", "Malta", unchecked)).toBe("We could not check UK sanctions on Malta, so check the official list before you act.");
+    expect(countryRules("us", base).must[0].title).toBe("Check the US sanctions yourself");
   });
 
   it("never says there is no duty when sanctions could not be checked", () => {

@@ -60,13 +60,25 @@ const CFR = (section: string) => `https://www.ecfr.gov/current/title-31/section-
 const AMLD = EURLEX("02015L0849-20241230");
 const SIX = "Get more information on the customer and its owners, and on why they want the relationship. Establish where their money and wealth come from. Ask the reasons for transactions. Get senior management approval. Monitor more closely.";
 
+const OFFICIAL_LIST = {
+  UK: { name: "UK sanctions regimes, on GOV.UK", url: "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act" },
+  EU: { name: "EU sanctions map", url: "https://www.sanctionsmap.eu/" },
+  US: { name: "OFAC sanctions programmes", url: "https://ofac.treasury.gov/sanctions-programs-and-country-information" },
+} as const;
+
 /** The place itself is not under its own sanctions, so that is not worth saying. */
 const HOME_ISO: Record<"UK" | "EU" | "US", readonly string[]> = { UK: ["GB"], EU: EU_MEMBERS, US: ["US"] };
 
 function sanctions({ iso2, name, sanctionsComplete, imposers }: CountryFacts, imposer: "UK" | "EU" | "US", who: string): { checked: boolean; rule?: CountryRule; note?: string } {
   const the = `The ${imposer}`;
   const found = imposers.find((item) => item.imposer === imposer);
-  if (!sanctionsComplete || !found) return { checked: false, note: `We could not finish checking the ${imposer}’s sanctions on ${name}. Check the official list before you act.` };
+  if (!sanctionsComplete || !found) return {
+    checked: false,
+    rule: {
+      title: `Check the ${imposer} sanctions yourself`, because: `We have not finished our own check of ${imposer} sanctions on ${name}.`,
+      what: "There may be sanctions in force. Read the official page before you do business, and screen everyone involved.", who, provision: OFFICIAL_LIST[imposer].name, url: OFFICIAL_LIST[imposer].url,
+    },
+  };
   if (!found.active && REGIONAL_LIMITS[iso2]) {
     const { where, provision, url } = OCCUPIED_RULES[imposer];
     return {
@@ -231,8 +243,10 @@ export function rulesSummary(home: FirmHome, name: string, { must, business, san
   const { law, short } = homeOf(home);
   const unchecked = sanctionsChecked ? "" : `We could not check ${home === "fr" ? "EU" : short} sanctions on ${name}, so check the official list before you act.`;
   const special = business.length === 1 ? "1 rule applies" : `${business.length} rules apply`;
-  const found = must.length
-    ? `${must.length} ${must.length === 1 ? "thing" : "things"} you must do because of ${name}${business.length ? `, and ${business.length} more for certain kinds of business` : ""}.`
+  // "Check the sanctions yourself" is already the first sentence, so it is not counted again.
+  const duties = must.length - (sanctionsChecked ? 0 : 1);
+  const found = duties > 0
+    ? `${duties} ${duties === 1 ? "thing" : "things"} you must do because of ${name}${business.length ? `, and ${business.length} more for certain kinds of business` : ""}.`
     : business.length ? `${special} to certain kinds of business because of ${name}.` : "";
   if (unchecked) return `${unchecked}${found ? ` Apart from sanctions: ${found.charAt(0).toLowerCase()}${found.slice(1)}` : ""}`;
   if (must.length) return found;
@@ -240,4 +254,4 @@ export function rulesSummary(home: FirmHome, name: string, { must, business, san
   return `We found no duty in ${law} because of ${name} alone. Your usual checks and our risk advice still apply.`;
 }
 
-export const RULES_SCOPE = "These are the rules a country sets off by itself: sanctions and official lists. They are not every rule you have to follow, and they are not legal advice.";
+export const RULES_SCOPE = "These are the rules a country sets off by itself, such as sanctions and official lists. They are not every rule you have to follow, and they are not legal advice.";
