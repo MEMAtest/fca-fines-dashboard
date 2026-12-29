@@ -31,6 +31,9 @@ it("names the regulator that is missing where it issues many of the fines", () =
   expect(ask("fines on accountants").notes).toContain("doesn’t cover the FRC");
   expect(ask("tech companies fined in Australia").notes).not.toContain("ICO");
   expect(ask("tech companies fined by ASIC").notes).not.toContain("ICO");
-  expect(ask("fines on law firms").notes).toBe("");
+  expect(ask("law firms fined in the UK").notes).toContain("Solicitors Regulation Authority");
+  expect(ask("have any estate agents been fined").notes).toContain("CMA");
+  expect(ask("pension fines").notes).toContain("The Pensions Regulator");
+  for (const question of ["law firms fined in South Africa", "pension firms fined by the FCA", "property fines in Chile", "fines on banks", "insurance fines"]) expect(ask(question).notes).toBe("");
   expect(ask("has Barclays been fined").notes).toBe("");
 });

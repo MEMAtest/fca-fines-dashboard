@@ -160,6 +160,9 @@ const CONTINUES = /^compare (?:it |that |them |this )?(?:with|to|against)\b|^(?:
 const MISSING: ReadonlyArray<[sectors: readonly string[], note: string]> = [
   [["Technology and telecoms", "Health and social care", "Education", "Charities and non-profits", "Energy and utilities", "Public services"], "Ask doesn’t cover the ICO, the UK’s data protection regulator, yet. It issues many of the fines for this type of organisation."],
   [["Accounting and audit"], "Ask doesn’t cover the FRC, the UK’s audit regulator, yet. It issues many of the fines for this type of firm."],
+  [["Legal services"], "Ask doesn’t cover the Solicitors Regulation Authority or the ICO yet. Both can fine UK law firms."],
+  [["Real estate"], "Ask doesn’t cover the CMA, the UK’s competition regulator, yet. It has fined UK estate agents for price fixing."],
+  [["Pensions"], "Ask doesn’t cover The Pensions Regulator yet. It can fine UK pension schemes and their trustees."],
 ];
 const missingRegulators = (industries: readonly string[]) => MISSING.filter(([sectors]) => industries.some((industry) => sectors.includes(industry))).map(([, note]) => note);
 
@@ -472,7 +475,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     }
     if (!p.firm) next = "company";
     if (!p.firm && !p.industries.length && /\b(?:casinos|bookmakers|bookies|betting (?:shops|firms|companies)|gambling (?:firms|companies)|auction houses|football clubs)\b/.test(lower)) said = [...said, "I can’t pick out that type of firm yet, so this covers every type."];
-    // These firms are mostly fined by a UK regulator we leave out, so a low number would mislead.
+    // These firms are often fined by a UK regulator we leave out, so a low number would mislead.
     if (!p.firm && !p.codes.length && (!p.countries.length || p.countries.some((place) => ["GB", "UK", "Europe"].includes(place)))) said = [...said, ...missingRegulators(p.industries)];
     // Say which words played no part, unless a note has already mentioned them.
     const unused = runs.flatMap((tokens, run) => tokens.filter((token, at) => token.text !== "and" && ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !implied?.used.test(token.text)).map((token) => typedAs(token.text)));
