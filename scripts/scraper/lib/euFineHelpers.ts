@@ -1,5 +1,6 @@
 import { extractText, getDocumentProxy } from 'unpdf';
 import { fillSubjects } from './fillSubjects.js';
+import { currentNoticeAddress } from './movedNotices.js';
 import axios, { type AxiosRequestConfig } from 'axios';
 import crypto from 'crypto';
 import postgres, { type Sql } from 'postgres';
@@ -742,8 +743,9 @@ export function buildEuFineRecord(record: ParsedEnforcementRecord): DbReadyRecor
     breachCategories: record.breachCategories.length > 0 ? record.breachCategories : ['OTHER'],
     subjectFromNotice: record.subjectFromNotice,
     summary: record.summary,
-    finalNoticeUrl: record.finalNoticeUrl,
-    sourceUrl: record.sourceUrl,
+    // After the hash, so a moved notice keeps its stored row.
+    finalNoticeUrl: currentNoticeAddress(record.finalNoticeUrl),
+    sourceUrl: currentNoticeAddress(record.sourceUrl),
     amountReviewReason: record.amountReviewReason ?? null,
     amountReviewEvidenceUrl: record.amountReviewEvidenceUrl ?? null,
     rawPayload: JSON.stringify(record.rawPayload ?? null),

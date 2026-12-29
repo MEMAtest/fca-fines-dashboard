@@ -158,13 +158,24 @@ function wantFrom(typed: string): Want {
 const CONTINUES = /^compare (?:it |that |them |this )?(?:with|to|against)\b|^(?:and|but|also|i mean|i meant|sorry|no|actually|what about|how about|what if|same|do the same|now (?:just|only)|then|ok|only|just|add|include|instead|plus)\b|\b(?:they|them|their|theirs|it|its|those|these|that|this one|instead|too|as well|same|similar|ones|any other|any more|others)\b|\b(?:only|specifically|i meant?)$/;
 
 const MISSING: ReadonlyArray<[sectors: readonly string[], note: string]> = [
-  [["Technology and telecoms", "Health and social care", "Education", "Charities and non-profits", "Energy and utilities", "Public services"], "Ask doesn’t cover the ICO, the UK’s data protection regulator, yet. It issues many of the fines for this type of organisation."],
   [["Accounting and audit"], "Ask doesn’t cover the FRC, the UK’s audit regulator, yet. It issues many of the fines for this type of firm."],
-  [["Legal services"], "Ask doesn’t cover the Solicitors Regulation Authority or the ICO yet. Both can fine UK law firms."],
+  [["Legal services"], "Ask doesn’t cover the Solicitors Regulation Authority yet. It can also fine UK law firms."],
   [["Real estate"], "Ask doesn’t cover the CMA, the UK’s competition regulator, yet. It has fined UK estate agents for price fixing."],
   [["Pensions"], "Ask doesn’t cover The Pensions Regulator yet. It can fine UK pension schemes and their trustees."],
 ];
 const missingRegulators = (industries: readonly string[]) => MISSING.filter(([sectors]) => industries.some((industry) => sectors.includes(industry))).map(([, note]) => note);
+
+/** "ICO" is also an initial coin offering. Read it that way beside coin wording, or a regulator or country outside the UK. */
+export function coinOffering(question: string, now: number) {
+  if (!/\b(?:icos?|initial coin offerings?)\b/i.test(question)) return question;
+  const plain = question.replace(/\b(?:icos?|initial coin offerings?)\b/gi, " ");
+  const named = parseAsk(plain, now);
+  const listed = /\bico\b['’s]*\s*(?:,|\/|&|\+|\b(?:and|or|vs?|versus|against|with|than)\b)|(?:,|\/|&|\+|\b(?:and|or|vs?|versus|against|with|than))\s*(?:the |uk )*ico\b/i.test(question);
+  const abroad = !listed && (named.codes.some((code) => !["FCA", "PRA"].includes(code)) || (named.countries.length > 0 && !named.countries.some((place) => ["GB", "UK", "Europe"].includes(place))));
+  const coins = /\b(?:icos|initial coin|crypto\w*|tokens?|coins?|bitcoin|blockchain|scams?|frauds?|fraudulent|unregistered|promoters?)\b/i.test(question);
+  if (!abroad && !coins) return question;
+  return question.replace(/\b(?:icos?|initial coin offerings?)\b/gi, /\bcrypto/i.test(question) ? " " : "crypto").replace(/\s+/g, " ").trim();
+}
 
 export function understand(input: string, params: URLSearchParams, names: NameIndex, now = new Date().getUTCFullYear(), month = new Date().getUTCMonth() + 1): Understanding {
   const raw = input.trim().replace(/\s+/g, " ").replace(/[?!.\s]+$/, "");
@@ -177,7 +188,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const alone = !old || !!prior.error || [restart, scrapped, turnsTo].some((pattern) => pattern.test(raw));
   if (alone && pointsBack(raw)) return { error: "Which firm or regulator do you mean? Type its name." };
   // "Show us" is a person speaking, not a country.
-  const question = (raw.replace(restart, "").replace(scrapped, "") || raw).replace(/\b(show|tell|give|get|find|let|help|send) us\b/gi, "$1 me")
+  const question = coinOffering(raw.replace(restart, "").replace(scrapped, "") || raw, now).replace(/\b(show|tell|give|get|find|let|help|send) us\b/gi, "$1 me")
     // "Who did the FCA nab" is not about National Australia Bank.
     .replace(/\b([Ww]ho|firms|banks|companies)\b(.*?)\bnab(?:bed)?\b(?!.*\b(?:fine|penal|sanction|ban))/g, "$1$2 fined");
   if (!alone) {
@@ -486,6 +497,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     if (idle.length) said = [...said, `I didn’t use ${[...new Set(idle)].slice(0, 4).map((word) => `“${word}”`).join(", ")}${new Set(idle).size > 4 ? " and some other words" : ""}.`];
     if (p.years.length && p.years[0] < 2013 && (p.firm || p.codes.includes("FCA") || p.countries.includes("GB")) && (!p.codes.length || p.codes.includes("FCA")) && (!p.countries.length || p.countries.includes("GB"))) said = [...said, "Our UK records start in 2013, so fines by the Financial Services Authority before then are not included."];
     else if (/\b(?:fsa|financial services authority)\b/.test(lower) && p.codes.includes("FCA")) said = [...said, "Our UK records start in 2013, when the FCA replaced the Financial Services Authority."];
+    // The ICO's largest fines are older than our records, so never let the first one we hold read as the first it issued.
+    const dataProtection = p.codes.includes("ICO") || (!p.codes.length && p.topics.includes("DATA_PROTECTION") && (!p.countries.length || p.countries.some((place) => ["GB", "UK"].includes(place))));
+    if (dataProtection && (!p.years.length || Math.min(...p.years) < 2022)) said = [...said, "Our ICO records start in 2022, so its earlier cases are not included."];
     if (asksKind === "bans" && /\b(?:for life|lifetime|life(?:long)?|permanent(?:ly)?|forever|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twenty)[- ](?:years?|months?)|how long)\b/.test(lower.replace(/\b(?:last|past|previous|recent) (?:\w+ )?(?:years?|months?)\b/g, " "))) said = [...said, "I can’t filter bans by how long they last, so this covers every ban. The record or its official notice gives the length."];
     if (asksKind === "convictions" && !p.firm) said = [...said, `This covers convictions and sentences of every kind, not only prison.${p.years.length ? " The year is when the regulator acted, which can be after the conviction." : ""}`];
     if (notHeld) said = [...said, `I can’t pick out “${notHeld}” as an outcome yet, so this covers every enforcement record. Open one to see what happened.`];

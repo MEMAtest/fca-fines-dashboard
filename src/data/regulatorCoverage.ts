@@ -317,6 +317,12 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     dashboardEnabled: true,
     officialSources: [
       {
+        label: "BaFin measures and sanctions, securities supervision (in German)",
+        url: "https://www.bafin.de/DE/die-bafin/aktuelles-presse/massnahmen-sanktionen/massnahmen-wa/massnahmen-wertpapieraufsicht/massnahmen_sanktionen_node.html",
+        description:
+          "BaFin's own list of published measures and fines. Its site was rebuilt in 2026 and this list has no English version.",
+      },
+      {
         label: "BaFin Annual Report 2024",
         url: "https://www.bafin.de/SharedDocs/Downloads/EN/Jahresbericht/dl_jb_2024_en.pdf?__blob=publicationFile&v=2",
         description:

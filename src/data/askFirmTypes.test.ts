@@ -26,14 +26,29 @@ it("says when a type of firm is not separated, even if a company has the word in
   }
 });
 it("names the regulator that is missing where it issues many of the fines", () => {
-  expect(ask("have any charities been fined").notes).toContain("doesn’t cover the ICO");
-  expect(ask("tech companies fined in the UK").notes).toContain("doesn’t cover the ICO");
   expect(ask("fines on accountants").notes).toContain("doesn’t cover the FRC");
-  expect(ask("tech companies fined in Australia").notes).not.toContain("ICO");
-  expect(ask("tech companies fined by ASIC").notes).not.toContain("ICO");
+  for (const question of ["have any charities been fined", "tech companies fined in the UK", "tech companies fined in Australia"]) expect(ask(question).notes).toBe("");
   expect(ask("law firms fined in the UK").notes).toContain("Solicitors Regulation Authority");
   expect(ask("have any estate agents been fined").notes).toContain("CMA");
   expect(ask("pension fines").notes).toContain("The Pensions Regulator");
   for (const question of ["law firms fined in South Africa", "pension firms fined by the FCA", "property fines in Chile", "fines on banks", "insurance fines"]) expect(ask(question).notes).toBe("");
   expect(ask("has Barclays been fined").notes).toBe("");
+});
+it("covers the ICO, and says where its records start", () => {
+  for (const typed of ["ICO fines", "fines by the information commissioner", "biggest fine by the UK data protection regulator", "GDPR fines in the UK", "ICO fines 2020"]) expect(ask(typed).notes, typed).toContain("Our ICO records start in 2022");
+  expect(ask("ICO fines").query).toBe("ICO fines");
+  for (const typed of ["ICO fines 2025", "FCA data protection fines", "GDPR fines in Spain", "FCA fines"]) expect(ask(typed).notes, typed).not.toContain("ICO records");
+});
+it("reads an ICO abroad, or beside coins, as an initial coin offering", () => {
+  for (const [typed, query] of [["SEC ICO fines", "SEC"], ["ICO scams in the US", "US"], ["crypto ICO penalties", ""], ["ICO fraud", ""], ["fines for ICOs", ""], ["initial coin offerings fined by the SEC", "SEC"]]) {
+    const read = ask(typed);
+    expect(read.query, typed).not.toMatch(/\bICO\b/);
+    expect(read.query.toLowerCase(), typed).toContain("crypto");
+    expect(read.query, typed).toContain(query);
+  }
+  for (const typed of ["ICO fines", "FCA and ICO fines", "SEC and ICO fines", "ICO fines in the UK", "ICO or FCA fines 2025", "ICO fines on banks"]) expect(ask(typed).query, typed).toMatch(/\bICO\b/);
+});
+it("uses the word reprimands, and does not say it was left out", () => {
+  expect(ask("ICO reprimands 2025").notes).toBe("");
+  expect(ask("ICO reprimands").notes).toBe("Our ICO records start in 2022, so its earlier cases are not included.");
 });

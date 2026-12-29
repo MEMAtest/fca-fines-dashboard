@@ -4,6 +4,7 @@ import {
   getBestRecordSourceUrl,
   getRecordListingUrl,
   isDeadSource,
+  isRetiredNotice,
   getRecordSourceLabel,
   getRecordSourceStatus,
 } from "./sourceLinks.js";
@@ -40,6 +41,8 @@ export interface EvidenceCase {
   sourceLabel: string;
   directSourceUrl: string | null;
   listingSourceUrl: string | null;
+  /** Deleted by the regulator after its publishing period, so no list will show it. */
+  noticeRetired?: boolean;
   sourceWindowNote?: string | null;
   sourceCheckedAt?: string | null;
   sourceHttpStatus?: number | null;
@@ -86,7 +89,8 @@ export function buildEvidenceCase(
   };
   const sourceStatus = getRecordSourceStatus(sourceRecord);
   const directSourceUrl = getBestRecordSourceUrl(sourceRecord);
-  const listingSourceUrl = sourceStatus === "listing_only" || isDeadSource(sourceRecord)
+  const noticeRetired = isRetiredNotice(sourceRecord, input.dateIssued);
+  const listingSourceUrl = !noticeRetired && (sourceStatus === "listing_only" || isDeadSource(sourceRecord))
     ? getRecordListingUrl(sourceRecord)
     : null;
 
@@ -107,6 +111,7 @@ export function buildEvidenceCase(
     sourceLabel: getRecordSourceLabel(sourceRecord),
     directSourceUrl,
     listingSourceUrl,
+    noticeRetired,
     sourceWindowNote: input.sourceWindowNote,
     sourceCheckedAt: input.sourceCheckedAt,
     sourceHttpStatus: input.sourceHttpStatus,

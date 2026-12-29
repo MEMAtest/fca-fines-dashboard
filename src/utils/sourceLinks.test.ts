@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveSourceLinkStatus, getBestRecordSourceUrl, getRecordListingUrl, getRecordSourceStatus } from "./sourceLinks.js";
+import { deriveSourceLinkStatus, getBestRecordSourceUrl, getRecordListingUrl, isRetiredNotice, getRecordSourceStatus } from "./sourceLinks.js";
 
 it("maps only the legacy Sanne link to the official case statement without upgrading status", () => {
   const record = { regulator: "JFSC", detail_url: "https://www.jerseyfsc.org/news-and-events/jfsc-enforces-first-financial-penalty-on-local-firm/", source_link_status: "official_unverified" as const };
@@ -75,6 +75,15 @@ it("replaces a dead notice with the regulator's current list, never the old one 
   const dead = (regulator: string) => ({ regulator, detail_url: "https://example.org/case.pdf", source_url: "https://example.org/old-list", source_link_status: "official_unverified" as const, source_http_status: 404 });
   expect(getBestRecordSourceUrl(dead("CSSF"))).toBeNull();
   expect(getRecordListingUrl(dead("CSSF"))).toBe("https://www.cssf.lu/en/search/sanction");
-  expect(getRecordListingUrl(dead("BaFin"))).toBeNull(); // all we hold is an annual report
+  expect(getRecordListingUrl(dead("BaFin"))).toContain("massnahmen_sanktionen_node.html"); // the list, not the annual report
   expect(getRecordListingUrl({ ...dead("CSSF"), source_http_status: 200 })).toBe("https://example.org/old-list");
+});
+
+it("tells a notice deleted after five years from one that has gone missing", () => {
+  const dead = (regulator: string) => ({ regulator, source_link_status: "official_unverified" as const, source_http_status: 404 });
+  const now = new Date("2026-12-29T00:00:00Z");
+  expect(isRetiredNotice(dead("BaFin"), "2021-07-21", now)).toBe(true);
+  expect(isRetiredNotice(dead("BDI"), "2026-07-28", now)).toBe(false); // recent, so it moved
+  expect(isRetiredNotice(dead("OCC"), "2000-02-07", now)).toBe(false); // the OCC keeps its old orders
+  expect(isRetiredNotice({ ...dead("BaFin"), source_http_status: 403 }, "2021-07-21", now)).toBe(false);
 });

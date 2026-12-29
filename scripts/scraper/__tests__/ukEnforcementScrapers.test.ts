@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   parseBoeNewsResults,
   parseGovUkSearchResults,
-  parseIcoSearchResponse,
+
   parseOfsiCollection,
   parsePraEnforcementActionsPage,
   parsePsrEnforcementCases,
   parseTprPressReleasePage,
   parseTprPenaltyNoticePage,
 } from "../ukEnforcementScrapers.js";
+import { parseIcoSearchResponse } from "../lib/icoCases.js";
 
 describe("UK enforcement scrapers", () => {
   it("parses Bank of England PRA news result cards", () => {
