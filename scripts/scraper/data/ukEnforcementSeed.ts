@@ -141,25 +141,6 @@ export const UK_ENFORCEMENT_SEED_RECORDS: UKEnforcementSeedRecord[] = [
     aliases: ["Advanced", "Advanced Computer Software"],
   },
   {
-    regulator: "CMA",
-    regulatorFullName: "Competition and Markets Authority",
-    sourceDomain: "competition_consumer",
-    firmIndividual: "Euro Car Parks Limited",
-    firmCategory: "Consumer-facing business",
-    amount: 473000,
-    currency: "GBP",
-    dateIssued: "2026-02-13",
-    breachType: "Failure to comply with information notice",
-    breachCategories: ["CONSUMER_PROTECTION", "INFORMATION_NOTICE"],
-    summary:
-      "CMA imposed a GBP 473,000 penalty on Euro Car Parks Limited for failing to comply with a legal information notice.",
-    noticeUrl:
-      "https://www.gov.uk/government/publications/euro-car-parks-ltd-fixed-penalty",
-    sourceUrl:
-      "https://www.gov.uk/government/news/cma-fines-euro-car-parks-473k-for-failure-to-comply-with-legal-information-notice",
-    sourceWindowNote: "Official GOV.UK CMA penalty seeded pending decisions loader.",
-  },
-  {
     regulator: "FRC",
     regulatorFullName: "Financial Reporting Council",
     sourceDomain: "audit_reporting",

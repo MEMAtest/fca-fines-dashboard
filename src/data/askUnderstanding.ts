@@ -95,7 +95,7 @@ function findNames(runs: Token[][], names: NameIndex): Span[] {
         // An everyday word needs to stand where a company would.
         if (unknown && !strong && !whole) {
           const before = tokens[from - 1]?.text, after = tokens[to]?.text;
-          const cued = said === part.length || (["has", "have", "did", "was", "is", "were", "against"].includes(before ?? "") && (!after || SUBJECT_AFTER.has(after))) || (!before && SUBJECT_AFTER.has(after ?? ""));
+          const cued = said === part.length || (["has", "have", "did", "was", "is", "were", "against"].includes(before ?? "") && (!after || SUBJECT_AFTER.has(after))) || (!before && (SUBJECT_AFTER.has(after ?? "") || (tokens[to]?.meaning?.kind === "code" && names.isWholeName(phrase))));
           if (!cued && !(part.length > 1 && (unknown > 1 || names.records(phrase) > 2))) continue;
         }
         if (names.has(phrase)) spans.push({ run, from, to, unknown, strong, phrase });
@@ -160,7 +160,6 @@ const CONTINUES = /^compare (?:it |that |them |this )?(?:with|to|against)\b|^(?:
 const MISSING: ReadonlyArray<[sectors: readonly string[], note: string]> = [
   [["Accounting and audit"], "Ask doesn’t cover the FRC, the UK’s audit regulator, yet. It issues many of the fines for this type of firm."],
   [["Legal services"], "Ask doesn’t cover the Solicitors Regulation Authority yet. It can also fine UK law firms."],
-  [["Real estate"], "Ask doesn’t cover the CMA, the UK’s competition regulator, yet. It has fined UK estate agents for price fixing."],
   [["Pensions"], "Ask doesn’t cover The Pensions Regulator yet. It can fine UK pension schemes and their trustees."],
 ];
 const missingRegulators = (industries: readonly string[]) => MISSING.filter(([sectors]) => industries.some((industry) => sectors.includes(industry))).map(([, note]) => note);
@@ -223,7 +222,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const showing = alone ? [] : params.get("period") ? [Number(params.get("period"))] : prior.years;
   const dates = readDates(sums.text, now, notes, month, showing);
   if (sums.error || dates.error) return { error: sums.error || dates.error };
-  text = dates.text.replace(/([\p{L}\p{N}]+)'s(?![\p{L}\p{N}])/gu, (whole, word) => (names.keepsPossessive(word + "s") ? word + "s" : /^(?:what|who|when|where|why|how|it|that|there|let)$/.test(word) ? whole : word));
+  text = dates.text.replace(/([\p{L}\p{N}]+)'s(?![\p{L}\p{N}])(?=(?: ([\p{L}\p{N}]+))?)/gu, (whole, word, following) => (names.keepsPossessive(word + "s", following) ? word + "s" : /^(?:what|who|when|where|why|how|it|that|there|let)$/.test(word) ? whole : word));
   if (/\b(?:average|mean|median|typical|percent(?:age)?|proportion)\b/.test(text.replace(/\bi mean\b/g, ""))) notes.push("I can’t work out averages or percentages yet. This shows the number of records and the total.");
 
   if (/\b(?:by|per|each|every) (?:month|quarter|week)\b|\b(?:monthly|quarterly|weekly)\b/.test(text)) notes.push("I can break this down by year but not by month, quarter or week.");

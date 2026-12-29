@@ -6,13 +6,14 @@ import {
 import { UK_ENFORCEMENT_SEED_RECORDS } from "../data/ukEnforcementSeed.js";
 
 describe("UK enforcement seed records", () => {
-  it("covers every seeded UK enforcement source except existing FCA", () => {
+  it("covers every seeded UK enforcement source except the FCA and the CMA", () => {
     const seededRegulators = new Set(
       UK_ENFORCEMENT_SEED_RECORDS.map((record) => record.regulator),
     );
 
     for (const regulator of UK_ENFORCEMENT_REGULATORS) {
-      if (regulator.code === "FCA") continue;
+      // The CMA has its own reviewed list, so a seed would store a case twice.
+      if (["FCA", "CMA"].includes(regulator.code)) continue;
       expect(seededRegulators.has(regulator.code)).toBe(true);
     }
   });

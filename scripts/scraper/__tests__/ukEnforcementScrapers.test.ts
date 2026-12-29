@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   parseBoeNewsResults,
-  parseGovUkSearchResults,
 
   parseOfsiCollection,
   parsePraEnforcementActionsPage,
@@ -132,47 +131,6 @@ describe("UK enforcement scrapers", () => {
       firmIndividual: "Example Ltd",
       amount: 14472500,
       dateIssued: "2026-02-23",
-    });
-  });
-
-  it("parses CMA GOV.UK search results with monetary penalties", () => {
-    const records = parseGovUkSearchResults({
-      results: [
-        {
-          title: "CMA fines Example Company £473k for failure to comply",
-          link: "/government/news/cma-fines-example-company",
-          description: "The CMA imposed a penalty on Example Company.",
-          public_timestamp: "2026-02-13T09:00:00Z",
-          format: "press_release",
-        },
-      ],
-    });
-
-    expect(records[0]).toMatchObject({
-      regulator: "CMA",
-      firmIndividual: "Example Company",
-      amount: 473000,
-      dateIssued: "2026-02-13",
-    });
-  });
-
-  it("uses CMA fine-context amounts instead of unrelated larger amounts", () => {
-    const records = parseGovUkSearchResults({
-      results: [
-        {
-          title: "CMA finds drug companies overcharged NHS by £260m",
-          link: "/government/news/cma-drug-companies-overcharge",
-          description: "The CMA fined the firms £100m for competition law breaches.",
-          public_timestamp: "2021-07-15T09:00:00Z",
-          format: "press_release",
-        },
-      ],
-    });
-
-    expect(records[0]).toMatchObject({
-      regulator: "CMA",
-      amount: 100000000,
-      dateIssued: "2021-07-15",
     });
   });
 

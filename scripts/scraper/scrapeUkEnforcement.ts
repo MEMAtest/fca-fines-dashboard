@@ -12,13 +12,13 @@ import {
 import { UK_ENFORCEMENT_SEED_RECORDS, type UKEnforcementSeedRecord } from "./data/ukEnforcementSeed.js";
 import { scrapeFcaEnforcement } from "./scrapeFcaEnforcement.js";
 import {
-  scrapeCmaEnforcement,
   scrapeFrcEnforcement,
   scrapeOfsiEnforcement,
   scrapePraEnforcement,
   scrapePsrEnforcement,
   scrapeTprEnforcement,
 } from "./ukEnforcementScrapers.js";
+import { scrapeCmaEnforcement, unreadCmaItems } from "./lib/cmaCases.js";
 import { scrapeIcoEnforcement } from "./lib/icoCases.js";
 import {
   buildEnforcementContentHash,
@@ -119,7 +119,7 @@ export function buildUKEnforcementRecords(
   });
 }
 
-async function upsertUKEnforcementRecords(
+export async function upsertUKEnforcementRecords(
   sql: postgres.Sql,
   records: DbUKEnforcementRecord[],
   replaceRegulators: boolean,
@@ -559,7 +559,9 @@ export async function main() {
           updated: outcome.updated,
           errorMessage: run.regulator === "FCA" && unreadFcaNotices.length > 0
             ? `Read by hand, name or date not clear: ${unreadFcaNotices.join(" ")}`.slice(0, 1_000)
-            : null,
+            : run.regulator === "CMA" && unreadCmaItems.length > 0
+              ? `To read and add to data/cmaCases.json: ${unreadCmaItems.join(" ")}`.slice(0, 1_000)
+              : null,
           startedAt: run.startedAt,
         });
         completedRunRegulators.add(run.regulator);
