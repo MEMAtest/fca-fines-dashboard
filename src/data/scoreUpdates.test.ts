@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { buildScoreUpdates, lastFinishedUpdate, scoreUpdateSummary } from "./scoreUpdates.js";
+import { movedParts, movedPartsSentence } from "./scoreCauses.js";
+import { snapshotCauses } from "../../scripts/snapshot-scores.js";
+import { countrySnapshot, explainChanges, snapshotChanges } from "./countryWatchSnapshot.js";
+import { getCountryByIso2 } from "./countries.js";
+
+const v = "3.2.0" as const;
+const snaps = [
+  { date: "2027-01-25", methodologyVersion: v, scores: { GB: 2, FR: 3, PA: 5 } },
+  { date: "2027-02-01", methodologyVersion: v, scores: { GB: 2.2, FR: 3, PA: 5 }, causes: { GB: ["governance" as const] } },
+  { date: "2027-02-22", methodologyVersion: v, scores: { GB: 2.2, FR: 2.9, PA: 5 } },
+  { date: "2027-03-01", methodologyVersion: v, scores: { GB: 2.2, FR: 2.9, PA: 5 } },
+];
+
+describe("monthly score update", () => {
+  it("compares the last record of the month with the last one before it, so nothing falls between months", () => {
+    const [march, february] = buildScoreUpdates(snaps, []);
+    expect([february.from, february.to]).toEqual(["2027-01-25", "2027-02-22"]);
+    expect(february.moves.map((move) => [move.iso2, move.before, move.after])).toEqual([["GB", 2, 2.2], ["FR", 3, 2.9]]);
+    expect([march.from, march.to, march.moves.length]).toEqual(["2027-02-22", "2027-03-01", 0]);
+    expect(scoreUpdateSummary(march)).toBe("None of the 3 country scores moved.");
+  });
+  it("gives the recorded reason, and admits when there is none", () => {
+    const [, february] = buildScoreUpdates(snaps, []);
+    expect(february.moves[0].reason).toBe("New World Bank governance figures.");
+    expect(february.moves[1].reason).toBe("We did not record which part of the score moved.");
+  });
+  it("never treats a month still running as finished", () => {
+    const updates = buildScoreUpdates(snaps, []);
+    expect(lastFinishedUpdate("2027-03-31", updates)?.slug).toBe("february-2027");
+    expect(lastFinishedUpdate("2027-04-01", updates)?.slug).toBe("march-2027");
+  });
+  it("keeps our own rule change apart from country moves in December 2026", () => {
+    const december = buildScoreUpdates().find((update) => update.month === "2026-12")!;
+    expect(december.moves.filter((move) => move.ourChange).map((move) => move.iso2).sort()).toEqual(["MC", "RU"]);
+    expect(scoreUpdateSummary(december)).toContain("2 rose, 4 fell and 2 moved because we changed our method");
+  });
+  it("has a recorded reason for every published move", () => {
+    for (const update of buildScoreUpdates()) for (const move of update.moves) expect(move.reason, `${update.title} ${move.name}`).not.toContain("did not record");
+  });
+});
+
+describe("why a score moved", () => {
+  it("names only the parts that moved", () => {
+    expect(movedParts([5, 3, null, 4, null], [6, 3, null, 4, null])).toEqual(["effectiveness"]);
+    expect(movedPartsSentence(["governance", "effectiveness", "safeguards"])).toBe("New FATF ratings of its laws and of how well its controls work, and new World Bank governance figures.");
+    expect(movedPartsSentence([])).toBe("");
+  });
+  it("records no cause when the parts on file are from another date", () => {
+    const parts = { GB: [1, 1, null, 2, null] };
+    const now = { GB: [1, 1, null, 3, null] };
+    expect(snapshotCauses(snaps[0], { date: "2027-01-25", parts }, { GB: 2.2 }, now)).toEqual({ GB: ["governance"] });
+    expect(snapshotCauses(snaps[0], { date: "2027-01-18", parts }, { GB: 2.2 }, now)).toEqual({});
+  });
+});
+
+describe("the reason in a watch email", () => {
+  const today = countrySnapshot(getCountryByIso2("LB")!);
+  const explain = (before: typeof today, now = new Date("2026-12-29T00:00:00Z")) => explainChanges(snapshotChanges("Lebanon", before, today, "LB"), "LB", before, today, now);
+
+  it("says which part of the score moved", () => {
+    const parts = [...today.parts!]; parts[3] = 1;
+    expect(explain({ ...today, score: today.score! - 1, parts })[0].why).toBe("New World Bank governance figures.");
+  });
+  it("names who changed their sanctions", () => {
+    const [change] = explain({ ...today, sanctions: "something else", sanctionsKey: `${today.sanctionsKey},UN:x`.replace(/^,/, "") });
+    expect(change.why).toContain("the UN");
+  });
+  it("gives no reason rather than an old one", () => {
+    expect(explain({ ...today, fatf: "Not currently listed" })[0].why).toBeUndefined();
+  });
+  it("treats a baseline saved before a field existed as a gap, not a change", () => {
+    const { euHighRisk: _a, parts: _b, ...old } = today;
+    expect(explain(old as typeof today)).toEqual([]);
+    expect(explain({ ...today, euHighRisk: "Not on the EU high-risk list" })[0]).toMatchObject({ topic: "eu-high-risk", why: "The listing took effect on 5 August 2025." });
+  });
+});

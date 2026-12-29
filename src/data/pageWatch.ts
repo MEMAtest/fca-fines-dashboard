@@ -4,17 +4,18 @@
  * promise on the page and the email that follows cannot drift apart.
  */
 import { countrySlug, getCountryBySlug, type Country } from "./countries.js";
+import { countriesFromWatchlistPath, watchlistPath } from "./countryList.js";
 import { PUBLIC_REGULATOR_CODES } from "./regulatorCoverage.js";
 
 export interface PageWatch {
-  kind: "country" | "comparison" | "regulator";
+  kind: "country" | "comparison" | "list" | "regulator" | "scores";
   /** The one address this watch is stored under. */
   path: string;
   /** "Lebanon", "Afghanistan and North Korea", "FCA enforcement". */
   label: string;
   countries: Country[];
   regulator?: string;
-  frequency: "daily" | "weekly";
+  frequency: "daily" | "weekly" | "monthly";
   /** What triggers an email, in the words the visitor sees. */
   promise: string;
 }
@@ -23,6 +24,7 @@ export interface PageWatch {
 export const WATCH_TOPICS = [
   { id: "fatf", label: "FATF status", words: "FATF status" },
   { id: "sanctions", label: "Sanctions", words: "sanctions" },
+  { id: "eu-high-risk", label: "EU high-risk list", words: "EU high-risk list status" },
   { id: "eu-tax", label: "EU tax list", words: "EU tax list status" },
   { id: "due-diligence", label: "Recommended due diligence", words: "recommended due diligence" },
   { id: "score", label: "Risk score", words: "risk score" },
@@ -53,6 +55,20 @@ export function resolvePageWatch(rawPath: string, topics: WatchTopic[] | null = 
       kind: "regulator", path: `/regulators/${code.toLowerCase()}`, label: `${code} enforcement`, countries: [], regulator: code,
       frequency: "weekly",
       promise: `One email a week, only when RegActions records new ${code} enforcement actions.`,
+    };
+  }
+  if (path === "/countries/score-updates") {
+    return {
+      kind: "scores", path, label: "the monthly score update", countries: [], frequency: "monthly",
+      promise: "One email at the start of each month listing every country score that moved, and why.",
+    };
+  }
+  const list = countriesFromWatchlistPath(path);
+  if (list) {
+    return {
+      kind: "list", path: watchlistPath(list), countries: list, frequency: "daily",
+      label: `your list of ${list.length} ${list.length === 1 ? "country" : "countries"}`,
+      promise: `We check every day and email you only when a country on your list has a change in ${factsFor(topics)}. One email covers the whole list.`,
     };
   }
   const pair = path.match(/^\/countries\/compare\/([a-z0-9-]+)$/i)?.[1]?.toLowerCase();
