@@ -10,6 +10,9 @@
   min-width: 0;
 }
 
+/* A logo on its own keeps its width, so it never slides under the name beside it. */
+.regulator-mark:has(> .regulator-mark__icon:only-child) { flex: none; }
+
 .regulator-mark__icon {
   position: relative;
   display: inline-flex;

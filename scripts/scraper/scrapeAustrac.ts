@@ -13,6 +13,7 @@ import {
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
 import { austracCaseLinks, matchStoredAustracRows, parseAustracCourtPage, type MovedAustracRow } from "./lib/austracCases.js";
+import { confirmListedNotices } from "./lib/confirmListedNotices.js";
 import { createFlareSolverrClient, flareSolverrEnabled } from "./lib/flaresolverr.js";
 
 const AUSTRAC_BASE_URL = "https://www.austrac.gov.au";
@@ -645,7 +646,7 @@ export async function main() {
       moved = await matchStoredAustracRows(sql, records);
     },
     // An update never changes a row's date, so a case that has since been decided is moved here.
-    afterUpsert: async (sql) => {
+    afterUpsert: async (sql, records) => {
       for (const { contentHash, dateIssued } of moved) {
         await sql`
           UPDATE eu_fines SET date_issued = ${dateIssued}::text::date, updated_at = now(),
@@ -654,6 +655,8 @@ export async function main() {
           WHERE regulator = 'AUSTRAC' AND content_hash = ${contentHash}`;
         console.log(`📅 AUSTRAC case now dated ${dateIssued}, the day of the court's order`);
       }
+      // AUSTRAC refuses our link checker, so its own pages, read in this run, are the proof that each notice is there.
+      console.log(`🔗 AUSTRAC confirms ${await confirmListedNotices(sql, "AUSTRAC", records.map((record) => record.finalNoticeUrl))} notices`);
     },
     retryOnTransientFailure: true,
     maxRetries: 2,

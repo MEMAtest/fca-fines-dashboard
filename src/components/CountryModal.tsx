@@ -9,6 +9,7 @@ import { CountryFlag } from "./CountryFlag.js";
 import { countryRecordsPath, formatCount, regionName, regulatorLines, shortCountryName, totalRecords, type RegulatorLine } from "./countryRecords.js";
 import { InsightDialog } from "./insight/InsightDialog.js";
 import { RecordsByRegulator } from "./RecordsByRegulator.js";
+import { RegulatorMark } from "./RegulatorMark.js";
 import "../styles/country-modal.css";
 
 /** Up to this many regulators, every one is described. Beyond it the reader picks one. */
@@ -74,7 +75,10 @@ function Detail({ line: { regulator, figures }, onOpen }: { line: RegulatorLine;
   return (
     <li>
       <Link to={`/regulators/${regulator.code.toLowerCase()}`} onClick={onOpen}>
-        <span className="country-ledger__who"><b>{regulator.code}</b><small>{regulator.fullName}</small></span>
+        <span className="country-ledger__who">
+          <RegulatorMark regulator={regulator.code} />
+          <span><b>{regulator.code}</b><small>{regulator.fullName}</small></span>
+        </span>
         {figures && <span className="country-ledger__figures">
           <span><b>{formatCount(figures.count)}</b><small>{figures.count === 1 ? "record" : "records"}</small></span>
           {figures.total > 0 ? <>

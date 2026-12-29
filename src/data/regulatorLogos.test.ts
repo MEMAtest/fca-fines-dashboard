@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -22,8 +22,8 @@ describe("regulator logo registry", () => {
       expect(hasOfficialRegulatorLogo(code)).toBe(true);
     });
     expect(getOfficialRegulatorLogo("FCA")).toMatchObject({
-      assetPath: "/regulator-logos/fca.ico",
-      sourceUrl: "https://www.fca.org.uk/themes/custom/fca/favicon.ico",
+      assetPath: "/regulator-logos/fca-mark.png",
+      sourceUrl: "https://www.fca.org.uk/",
     });
     expect(getOfficialRegulatorLogo("SEBI")).toMatchObject({
       assetPath: "/regulator-logos/sebi.png",
@@ -61,6 +61,15 @@ describe("regulator logo registry", () => {
     });
   });
 
+  it("holds no home-made badges: a drawing that only types letters is not a logo", () => {
+    for (const [code, logo] of Object.entries(OFFICIAL_REGULATOR_LOGOS)) {
+      expect(logo!.sourceType, code).not.toBe("local-source-mark");
+      for (const { assetPath } of [logo!, logo!.compactLogo ?? logo!]) {
+        if (assetPath.endsWith(".svg")) expect(readFileSync(join(process.cwd(), "public", assetPath), "utf8"), code).not.toMatch(/<text[\s>]/);
+      }
+    }
+  });
+
   it("builds compact fallback monograms for missing logos", () => {
     expect(buildRegulatorMonogram("BaFin")).toBe("BAF");
     expect(buildRegulatorMonogram("CBUAE")).toBe("CBU");
@@ -82,12 +91,15 @@ describe("regulator logo registry", () => {
     expect(isOfficialLogoApprovedForSurface(syntheticLogo, "dark")).toBe(false);
     expect(isOfficialLogoApprovedForSurface(syntheticLogo, "print")).toBe(true);
     expect(getRenderableOfficialRegulatorLogo("FCA", "dark")).toMatchObject({
-      assetPath: "/regulator-logos/fca.ico",
+      assetPath: "/regulator-logos/fca-mark.png",
     });
     expect(getRenderableOfficialRegulatorLogo("DNB", "light", "small")).toMatchObject({
       assetPath: "/regulator-logos/dnb-compact.svg",
     });
     expect(getRenderableOfficialRegulatorLogo("DNB", "light", "medium")).toMatchObject({
+      assetPath: "/regulator-logos/dnb-compact.svg",
+    });
+    expect(getRenderableOfficialRegulatorLogo("DNB", "light", "large")).toMatchObject({
       assetPath: "/regulator-logos/dnb.svg",
     });
   });

@@ -137,6 +137,24 @@ export function isDeadSource(record: Pick<SourceLinkRecord, "source_link_status"
   return record.source_link_status === "official_unverified" && [404, 410].includes(Number(record.source_http_status));
 }
 
+/**
+ * These regulators take a notice down about five years after publishing it, so an old one that is gone has been
+ * deleted, not moved. Each was checked on 29 Dec 2026: the dead notices are the ones past five years, the newer ones open.
+ * BaFin says German law requires it. Do not add one without looking at its own dates.
+ */
+const REMOVES_OLD_NOTICES = new Set(["BAFIN", "BDI", "CSSF", "FMAAT", "IOMFSA"]);
+
+export function isRetiredNotice(
+  record: Pick<SourceLinkRecord, "regulator" | "source_link_status" | "source_http_status">,
+  dateIssued: string | null | undefined,
+  now = new Date(),
+) {
+  if (!dateIssued || !isDeadSource(record) || !REMOVES_OLD_NOTICES.has(record.regulator.toUpperCase())) return false;
+  const limit = new Date(now);
+  limit.setUTCFullYear(limit.getUTCFullYear() - 5);
+  return new Date(dateIssued) <= limit;
+}
+
 export function getBestRecordSourceUrl(record: SourceLinkRecord) {
   const status = getRecordSourceStatus(record);
   if (isDeadSource(record)) return null;

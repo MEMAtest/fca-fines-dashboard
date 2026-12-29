@@ -367,7 +367,7 @@ async function loadDueCandidates(
   `;
 }
 
-async function persistAssessment(
+export async function persistAssessment(
   sql: Sql,
   candidate: SourceCandidate,
   result: SourceCheckResult,
