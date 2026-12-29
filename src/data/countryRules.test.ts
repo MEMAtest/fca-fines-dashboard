@@ -78,7 +78,7 @@ describe("which rules a country sets off", () => {
     const said = buildSanctionsStatement({ name: "Ukraine", iso2: "UA", sanctions: view.sanctions, coverageComplete: true });
     expect(said.short).toBe("Occupied regions only");
     expect(said.headline).toContain("occupied regions");
-    expect(buildCountryFaqs(view).map((faq) => faq.answer).join(" ")).not.toContain("No. Ukraine");
+    expect(buildCountryFaqs(view).map((faq) => faq.answer).join(" ")).toContain("Partly. Ukraine as a whole");
   });
 
   it("names the US investment and data rules for the countries they cover", () => {
