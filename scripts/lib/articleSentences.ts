@@ -20,7 +20,7 @@ export function splitSentences(text: string): string[] {
 /** Shorter repeats are ordinary phrasing and are left alone. */
 const MIN_REPEAT_LENGTH = 45;
 /** A repeat that only says an amount is missing adds nothing the second time. */
-const STOCK_LINE = /\b(?:not (?:been )?verified|unverified|no verified)\b/i;
+const STOCK_LINE = /\b(?:not (?:been )?(?:verified|confirmed)|unverified|unconfirmed|no (?:verified|confirmed))\b/i;
 /** "The order requires..." means nothing once the sentence naming the order has gone. */
 const LEANS_ON_PREVIOUS = /^(?:the|this|that|these|those|it|its|they|their|he|his|she|her|both|each|such|a further|in addition|additionally|as a result)\b/i;
 
@@ -28,7 +28,7 @@ export interface RepeatedSentence {
   text: string;
   line: number;
   position: number;
-  /** The next sentence in the paragraph depends on this one, so it cannot simply be cut. */
+  /** It opens its paragraph or bullet, or the next sentence depends on it, so it cannot simply be cut. */
   needed: boolean;
 }
 
@@ -48,7 +48,7 @@ export function findRepeatedSentences(content: string): RepeatedSentence[] {
         return [];
       }
       const next = sentences[position + 1];
-      return [{ text, line: lineNumber, position, needed: leansOnPrevious(next) && !STOCK_LINE.test(text) }];
+      return [{ text, line: lineNumber, position, needed: Boolean(next) && (position === 0 || leansOnPrevious(next)) && !STOCK_LINE.test(text) }];
     });
   });
 }
@@ -75,7 +75,7 @@ export function removeSentences(content: string, unwanted: Array<Pick<RepeatedSe
 }
 
 /** Whether the sentence after this one only makes sense because of it. */
-export const leansOnPrevious = (sentence: string | undefined) => Boolean(sentence && LEANS_ON_PREVIOUS.test(sentence));
+const leansOnPrevious = (sentence: string | undefined) => Boolean(sentence && LEANS_ON_PREVIOUS.test(sentence));
 
 /** Paragraphs that open mid-sentence, which means the start of the sentence has been lost. */
 export function findBrokenOpenings(content: string, names: string[] = []): string[] {
@@ -86,4 +86,21 @@ export function findBrokenOpenings(content: string, names: string[] = []): strin
     // Names such as "eToro" or "d.i.e. Bank" really do start with a small letter.
     return !/\p{Lu}/u.test(first) && !known.some((name) => line.toLowerCase().startsWith(name));
   });
+}
+
+const words = (text: string) => sentenceKey(text).split(" ").filter((word) => word.length > 2);
+
+/**
+ * Take out the sentences that make a claim nobody could support. The verifier quotes or closely
+ * paraphrases them, so a sentence goes when it holds at least four fifths of the claim's words.
+ */
+export function removeClaims(content: string, claims: string[]) {
+  const wanted = claims.map((claim) => new Set(words(claim))).filter((set) => set.size >= 4);
+  return removeSentences(content, content.split("\n").flatMap((line, lineNumber) => isProse(line)
+    ? splitSentences(line).flatMap((sentence, position) => {
+      const own = new Set(words(sentence));
+      return own.size >= 4 && wanted.some((claim) => [...claim].filter((word) => own.has(word)).length / claim.size >= 0.8)
+        ? [{ line: lineNumber, position }] : [];
+    })
+    : []));
 }

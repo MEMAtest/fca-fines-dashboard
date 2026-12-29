@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropRepeatedSentences, findBrokenOpenings, findRepeatedSentences, splitSentences } from "./articleSentences.js";
+import { dropRepeatedSentences, findBrokenOpenings, findRepeatedSentences, removeClaims, splitSentences } from "./articleSentences.js";
 
 // Wording from the draft rejected on 28 December 2026.
 const REDCARE = "BaFin imposed a fine of EUR 140,000 on Redcare Pharmacy N.V. for violations of the Market Abuse Regulation.";
@@ -32,6 +32,23 @@ describe("repeated sentences", () => {
     const stock = "The monetary amount for this action is not verified.";
     expect(dropRepeatedSentences(`One. ${stock}\n\nTwo. ${stock} The case is closed.\n\n- **Amounts:** x\n- ${stock}`))
       .toBe(`One. ${stock}\n\nTwo. The case is closed.\n\n- **Amounts:** x`);
+  });
+});
+
+describe("the opening of a bullet", () => {
+  it("is kept, because the rest of the bullet means nothing without it", () => {
+    const opening = "- MAS revoked the major payment institution licence of Bsquared Technology Pte Ltd on 20 May 2026.";
+    const text = `MAS revoked the major payment institution licence of Bsquared Technology Pte Ltd on 20 May 2026.\n\n${opening} Licence revocation is the outcome.`;
+    expect(dropRepeatedSentences(text)).toBe(text);
+  });
+});
+
+describe("a claim nobody can support", () => {
+  it("is cut, and nothing else is", () => {
+    const text = "FinCEN fined Western Union USD 184,000,000. Compliance professionals should watch whether future FinCEN actions continue to target money services businesses. DNB fined CCV Netherlands B.V.";
+    expect(removeClaims(text, ["Compliance professionals should watch whether future FinCEN actions continue to target money services businesses."]))
+      .toBe("FinCEN fined Western Union USD 184,000,000. DNB fined CCV Netherlands B.V.");
+    expect(removeClaims(text, ["A penalty of USD 5 on someone else entirely was imposed"])).toBe(text);
   });
 });
 

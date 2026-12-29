@@ -204,6 +204,12 @@ describe('Editorial evidence contract', () => {
     })).toBe(false);
   });
 
+  test('counts a case once however its name is punctuated', () => {
+    const first = { ...baseRecord, id: 'a', firm_individual: 'James Robert Ptacek, Jr.', notice_url: 'https://www.sec.gov/a' };
+    expect(dedupeEvidenceRecords([first, { ...first, id: 'b', firm_individual: 'James Robert Ptacek; Jr.', notice_url: 'https://www.sec.gov/b' }])).toHaveLength(1);
+    expect(dedupeEvidenceRecords([first, { ...first, id: 'c', date_issued: '2026-02-01', notice_url: 'https://www.sec.gov/c' }])).toHaveLength(2);
+  });
+
   test('never credits one party with separate fines on several', () => {
     expect(hasUnresolvedJointPenaltyAttribution({
       firm_individual: 'MC Finances',

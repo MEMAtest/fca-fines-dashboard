@@ -7,6 +7,9 @@ import { extractAmounts } from "./articleAmounts.js";
 import { removeSentences, splitSentences } from "./articleSentences.js";
 
 const SAYS_UNVERIFIED = /\b(?:not (?:been |yet been |yet )?verified|unverified|without (?:a |any )?verified|no verified)\b/i;
+/** "Not confirmed" is also said of decisions, so it counts only beside a word for money. */
+const SAYS_UNCONFIRMED = /\b(?:not (?:been |yet been |yet )?confirmed|unconfirmed|without (?:a |any )?confirmed|no confirmed)\b/i;
+const MONEY_WORD = /\b(?:amounts?|figures?|sums?|penalt(?:y|ies)|fines?|value)\b/i;
 const SPEAKS_OF_ALL = /\b(?:their|both|neither|these|all)\b/i;
 
 export function contentMentionsFirm(firm: string, content: string): boolean {
@@ -42,7 +45,7 @@ export function findAmountContradictions(content: string, records: Dated[]): Amo
     if (!line.trim() || /^\s*(#|\|)/.test(line)) return [];
     const sentences = splitSentences(line);
     return sentences.flatMap((sentence, index) => {
-      if (!SAYS_UNVERIFIED.test(sentence)) return [];
+      if (!SAYS_UNVERIFIED.test(sentence) && !(SAYS_UNCONFIRMED.test(sentence) && MONEY_WORD.test(sentence))) return [];
       let named = namedIn(sentence);
       let inherited = false;
       for (let before = index - 1; named.length === 0 && before >= 0; before--) {

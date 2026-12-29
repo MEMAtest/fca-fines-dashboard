@@ -14,6 +14,7 @@ import {
   evidenceSourceUrl,
   hasMaterialSourceAmountConflict,
   hasUnresolvedJointPenaltyAttribution,
+  preferRecent,
   prepareEvidenceRecords,
   redactUnverifiedMonetaryFigures,
   selectEvidenceSample,
@@ -188,10 +189,10 @@ export async function getThematicData(keywords: string[]): Promise<EnforcementRe
     FROM all_regulatory_fines_canonical
     WHERE ${conditions}
     ORDER BY date_issued DESC
-    LIMIT 120
+    LIMIT 400
   `, params);
 
-  return selectEvidenceSample(prepareEvidenceRecords(rows.map(normalizeRecord), keywords), 30);
+  return selectEvidenceSample(preferRecent(prepareEvidenceRecords(rows.map(normalizeRecord), keywords)), 30);
 }
 
 export function buildControlArticleQuery(controlCodes: string[]) {

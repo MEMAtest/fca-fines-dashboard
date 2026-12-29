@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evidenceShortfall, selectMonthSample, type EnforcementRecord } from "./articleData.js";
+import { evidenceShortfall, preferRecent, selectEvidenceSample, selectMonthSample, type EnforcementRecord } from "./articleData.js";
 import { listTopicCandidates } from "./editorialCalendar.js";
 
 const on = (date: string) => new Date(`${date}T03:00:00Z`);
@@ -45,10 +45,25 @@ describe("choosing the evidence", () => {
   it("keeps a month's largest penalty even when it came first, and lets no regulator fill the list", () => {
     const records = [record(1, "FCA", 1, 9_000_000), ...Array.from({ length: 40 }, (_, index) => record(index + 2, "BCB", 20, 1_000 + index)), record(99, "SEC", 2, 0)];
     const sample = selectMonthSample(records, 25);
-    expect(sample).toHaveLength(25);
+    expect(sample.filter((item) => item.regulator === "BCB").length).toBeLessThan(16);
     expect(sample[0]!.id).toBe("1");
     expect(sample.slice(0, 5).filter((item) => item.regulator === "BCB")).toHaveLength(4);
     expect(sample.some((item) => item.regulator === "SEC")).toBe(true);
+  });
+
+  it("lets no single register crowd out the rest", () => {
+    const many = [...Array.from({ length: 40 }, (_, index) => record(index, "FINCEN", 3, 100)), ...["DNB", "FCA", "MAS", "CSSF", "FMAAT", "FISE", "ECB"].map((code, index) => record(100 + index, code, 2, 0))];
+    const sample = selectEvidenceSample(many, 30);
+    expect(sample.filter((item) => item.regulator === "FINCEN")).toHaveLength(6);
+    expect(sample).toHaveLength(13);
+    expect(selectEvidenceSample(many.slice(0, 40), 30)).toHaveLength(12);
+  });
+
+  it("leaves out cases over ten years old when there are newer ones", () => {
+    const old = { ...record(500, "FCA", 1, 1), date_issued: "2011-09-07" };
+    const recent = Array.from({ length: 12 }, (_, index) => record(index, "FCA", 1, 1));
+    expect(preferRecent([old, ...recent], on("2026-12-30"))).not.toContain(old);
+    expect(preferRecent([old, recent[0]!], on("2026-12-30"))).toContain(old);
   });
 
   it("needs five cases and two regulators", () => {

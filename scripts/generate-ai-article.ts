@@ -338,7 +338,7 @@ Requirements:
 - Include verified fine amounts when available; do not force a monetary angle onto non-monetary actions
 - Put every ## heading on its own line, with a blank line before and after it
 - Keep every sentence to 45 words or fewer
-- End with a forward-looking paragraph for compliance professionals
+- End the Regulatory Implications section with what compliance professionals can check in their own firm. Do not predict what any regulator will do
 - No markdown in title or excerpt
 - No trailing whitespace or incomplete sentences`;
 }

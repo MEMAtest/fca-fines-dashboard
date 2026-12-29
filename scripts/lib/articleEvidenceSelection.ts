@@ -43,7 +43,9 @@ const MONETARY_FIGURE_PATTERNS = [
 ];
 
 export function canonicaliseEntityName(value: string, summary = ''): string | null {
-  let entity = value.replace(/\s+/g, ' ').replace(/\s*\(PDF\)\.?$/i, '').trim();
+  let entity = value.replace(/\s+/g, ' ').replace(/\s*\(PDF\)\.?$/i, '')
+    // Case captions: "X Limited, et. al. d/b/a Y" and "X, Inc. Attachment A: Statement of Facts".
+    .replace(/,?\s+et\.?\s+al\b.*$/i, '').replace(/\s+Attachment [A-Z]:.*$/, '').trim();
   if (!entity || INVALID_ENTITY_PATTERNS.some((pattern) => pattern.test(entity))) return null;
 
   const actionIndex = entity.search(HEADLINE_ACTION);
@@ -112,17 +114,21 @@ function evidenceRichness(record: EnforcementRecord) {
     + Math.min(record.breach_type.length, 120);
 }
 
-export function dedupeEvidenceRecords(records: EnforcementRecord[]) {
-  const deduped = new Map<string, EnforcementRecord>();
+/** The same party, regulator and day, however the register punctuated the name: "Ptacek, Jr." and "Ptacek; Jr.". */
+const samePartyKey = (record: EnforcementRecord) =>
+  [record.regulator, record.date_issued, record.firm_individual.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')].join('|');
+
+const keepRichest = (records: EnforcementRecord[], keyOf: (record: EnforcementRecord) => string) => {
+  const kept = new Map<string, EnforcementRecord>();
   for (const record of records) {
-    const key = evidenceRecordKey(record);
-    const existing = deduped.get(key);
-    if (!existing || evidenceRichness(record) > evidenceRichness(existing)) {
-      deduped.set(key, record);
-    }
+    const existing = kept.get(keyOf(record));
+    if (!existing || evidenceRichness(record) > evidenceRichness(existing)) kept.set(keyOf(record), record);
   }
-  return [...deduped.values()];
-}
+  return [...kept.values()];
+};
+
+export const dedupeEvidenceRecords = (records: EnforcementRecord[]) =>
+  keepRichest(keepRichest(records, evidenceRecordKey), samePartyKey);
 
 function meaningfulTopicTerms(keywords: string[]) {
   const terms = new Set<string>();
@@ -279,24 +285,35 @@ export function prepareEvidenceRecords(records: EnforcementRecord[], keywords: s
     .map(({ record }) => record);
 }
 
-export function selectEvidenceSample(records: EnforcementRecord[], limit: number) {
-  if (records.length <= limit) return records;
-  const selected: EnforcementRecord[] = [];
-  const selectedIds = new Set<string>();
-  const regulators = new Set<string>();
-  for (const record of records) {
-    if (regulators.has(record.regulator)) continue;
-    selected.push(record);
-    selectedIds.add(record.id);
-    regulators.add(record.regulator);
-    if (selected.length >= limit) return selected;
+/** Below this many cases, an article has room for more from the regulators it already covers. */
+const ENOUGH_CASES = 12;
+
+/**
+ * Each regulator's most relevant case first, then its others in turn, so no single register fills the list:
+ * without a limit, FinCEN supplied 22 of 30 cases on payment services, many of them corner shops in 2011.
+ */
+export function selectEvidenceSample(records: EnforcementRecord[], limit: number, perRegulator = 6) {
+  const groups = new Map<string, EnforcementRecord[]>();
+  for (const record of records) groups.set(record.regulator, [...(groups.get(record.regulator) ?? []), record]);
+  const inTurn: EnforcementRecord[] = [];
+  for (let round = 0; inTurn.length < records.length; round++) {
+    for (const group of groups.values()) if (group[round]) inTurn.push(group[round]!);
   }
-  for (const record of records) {
-    if (selectedIds.has(record.id)) continue;
-    selected.push(record);
-    if (selected.length >= limit) break;
-  }
-  return selected;
+  const used = new Map<string, number>();
+  const within = inTurn.filter((record) => {
+    const count = (used.get(record.regulator) ?? 0) + 1;
+    used.set(record.regulator, count);
+    return count <= perRegulator;
+  });
+  const extra = inTurn.filter((record) => !within.includes(record)).slice(0, Math.max(0, ENOUGH_CASES - within.length));
+  return [...within, ...extra].slice(0, limit);
+}
+
+/** Cases from the last ten years, unless that leaves too few to write from. */
+export function preferRecent(records: EnforcementRecord[], now = new Date()) {
+  const cutoff = `${now.getUTCFullYear() - 10}${now.toISOString().slice(4, 10)}`;
+  const recent = records.filter((record) => record.date_issued >= cutoff);
+  return recent.length >= ENOUGH_CASES ? recent : records;
 }
 
 /**

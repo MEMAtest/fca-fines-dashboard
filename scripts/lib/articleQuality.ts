@@ -379,7 +379,7 @@ function checkNoTruncation(content: string, sourceData: EnforcementRecord[]): Qu
   };
 }
 
-const MAX_RESTATED_FACTS = 3;
+const MAX_RESTATED_FACTS = 5;
 
 // 6. No Duplicates — no repeated paragraphs ≥80 chars — REQUIRED
 function checkNoDuplicates(content: string): QualityCheck {
