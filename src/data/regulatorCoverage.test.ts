@@ -305,7 +305,7 @@ describe("regulatorCoverage", () => {
     expect(getRegulatorCoverage("HKMA")?.stage).toBe("live");
     expect(getRegulatorCoverage("FMANZ")?.stage).toBe("live");
     expect(getRegulatorCoverage("FMANZ")?.dataQuality).toBe(
-      "Identity-checked official archive; event amounts under review",
+      "Identity-checked official archive; penalties read from the judgments",
     );
     expect(getRegulatorCoverage("FMANZ")?.note).toMatch(/publication dates may differ from individual sanction dates/);
     expect(getRegulatorCoverage("MAS")?.stage).toBe("live");

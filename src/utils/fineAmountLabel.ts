@@ -4,6 +4,7 @@ import { formatWorkspaceAmount } from "./workspaceAnalytics.js";
 export type FineAmountState = "disclosed" | "undisclosed" | "non-monetary" | "pending" | "alert" | "unknown";
 
 const SEVEREST: Array<[RegExp, string]> = [
+  [/\baction against staff\b/, "Action against staff"],
   [/\bexpelled\b/, "Expelled"], [/\bbarred\b|\bbanned\b/, "Barred"], [/\blicence (?:cancelled|withdrawn)\b/, "Licence removed"],
   [/\bsuspended\b/, "Suspended"], [/\bcourt sentence\b/, "Court sentence"], [/\bcensured\b/, "Censured"], [/\bagreed payment\b/, "Agreed payment"],
   [/\brepay|\bgive up profits\b/, "Repayment, not a fine"], [/\bundertaking\b/, "Undertaking"],
@@ -20,6 +21,8 @@ export function statedOutcome(summary: string | null | undefined): { state: Fine
   if (!summary) return null;
   if (summary.includes("Complaint only:")) return { state: "pending", value: "Complaint only" };
   if (summary.includes("penalty left to the court")) return { state: "pending", value: "Penalty left to the court" };
+  // The FCA's own words. A tribunal may have ruled since, so this does not say the case is still open.
+  if (/\breferred\b.{0,60}\bdecision notices?\b.{0,20}\bto the upper tribunal\b/i.test(summary)) return { state: "pending", value: "Referred to a tribunal" };
   if (summary.includes("Outcome not final:")) return { state: "pending", value: "Under appeal" };
   if (summary.includes("Fine not stated separately:")) return { state: "unknown", value: "Fine not stated separately" };
   if (summary.includes("Outcome not stated:")) return { state: "unknown", value: "Outcome not stated" };

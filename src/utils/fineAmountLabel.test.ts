@@ -26,6 +26,9 @@ describe("describeFineAmount", () => {
     expect(says("Letter of Acceptance, Waiver and Consent. Outcome not published: FINRA's monthly reports do not list this decision.")).toEqual({ state: "unknown", value: "Outcome not published" });
     expect(says("CIRO notice. Outcome not stated: CIRO's headline does not give the result.")).toEqual({ state: "unknown", value: "Outcome not stated" });
     expect(says("SEC charges A. Outcome not final: penalty left to the court.")).toEqual({ state: "pending", value: "Penalty left to the court" });
+    // The FCA's own words. A tribunal may have ruled since, so the label does not say the case is still open.
+    expect(says("The FCA has decided to fine A £742,700. A has referred the Decision Notice to the Upper Tribunal where A will present a case.")).toEqual({ state: "pending", value: "Referred to a tribunal" });
+    expect(says("Outcome in the regulator's record: action against staff, not against the firm.")).toEqual({ state: "non-monetary", value: "Action against staff" });
     const read = (words: string) => says(`Outcome in the regulator's record: ${words}.`).value;
     expect(["a warning", "censured", "licence cancelled", "banned", "a court sentence with no fine", "an agreed payment under an undertaking, not a fine", "an order", "a binding instruction"].map(read))
       .toEqual(["Warning", "Censured", "Licence removed", "Barred", "Court sentence", "Agreed payment", "Order, not a fine", "Instruction"]);
