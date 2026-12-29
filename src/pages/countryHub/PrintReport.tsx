@@ -4,6 +4,8 @@ import { recentChangesForCountry } from "../../data/countryChanges.js";
 import { countryBrief } from "../../data/countryBrief.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
+import { countryRules, FIRM_HOMES, homeOf, RULES_CHECKED_AT, RULES_SCOPE, rulesSummary } from "../../data/countryRules.js";
+import { useFirmHome } from "../../hooks/useFirmHome.js";
 import { LISTS_AND_SCORE } from "../../data/officialLists.js";
 import { indicatorsFor } from "./indicators.js";
 import { figure, RiskScale } from "./kit.js";
@@ -48,6 +50,8 @@ function Checks({ m, list, id }: { m: HubModel; list: Checklist; id: ActivityId 
  * gets each fact once: the answer, why, what to do, then the figures and sources.
  */
 export default function PrintReport({ m, list }: { m: HubModel; list: Checklist }) {
+  const [home] = useFirmHome();
+  const rules = home && countryRules(home, m.ruleFacts);
   const { country, view, publicExplanation, publishedScore, publishedBand, rank, globalAverage, listNames, officialLists, sanctionsStatement, decision, bandNote, regulatory, egmont } = m;
   const brief = countryBrief(view);
   const missing = unscoredStatusLabel(country.iso2);
@@ -138,6 +142,15 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
           ))}</tbody>
         </table>
         <p className="pr-small">{LISTS_AND_SCORE}</p>
+      </Part>
+
+      <Part title={home ? `Rules that apply to a firm in ${home === "fr" ? "" : "the "}${homeOf(home).short}` : "Rules that apply, by where a firm is based"}>
+        <table>
+          <tbody>{home ? <><tr><td colSpan={2}><b>{rulesSummary(home, m.ruleFacts.name, rules!)}</b></td></tr>
+            {[...rules!.must, ...rules!.business].map((rule) => <tr key={rule.title}><td>{rule.title}<small>{rule.because}</small></td><td>{rule.provision}<small>{rule.who}</small></td></tr>)}</>
+            : FIRM_HOMES.map(({ id, label }) => <tr key={id}><td>{label}</td><td>{rulesSummary(id, m.ruleFacts.name, countryRules(id, m.ruleFacts))}</td></tr>)}</tbody>
+        </table>
+        <p className="pr-small">{RULES_SCOPE} Checked on {formatDate(RULES_CHECKED_AT)}.</p>
       </Part>
 
       <Part title="Regulators">

@@ -340,22 +340,3 @@ function generalChecks(id: ActivityId, answers: Answers, at: Position): Check[] 
       ["File note", "Review calendar"], "Speak to your reporting officer if you suspect money laundering."),
   ];
 }
-
-/** What the reader's own jurisdiction imposes on this country, from the sanctions record we hold. */
-export const FIRM_PLACES: Array<[id: "UK" | "EU" | "US", label: string, words: string]> = [
-  ["UK", "United Kingdom", "The UK"], ["EU", "European Union", "The EU"], ["US", "United States", "The US"],
-];
-export function firmPlaceNote(place: string, input: {
-  country: string; complete: boolean; imposers: Array<{ imposer: string; active: boolean; tierLabel?: string }>; euHighRisk: boolean;
-}): string | null {
-  const entry = FIRM_PLACES.find(([id]) => id === place);
-  if (!entry) return null;
-  const [id, , words] = entry;
-  const found = input.imposers.find((item) => item.imposer === id);
-  const sanctions = !input.complete || !found
-    ? `We have not finished checking ${words.replace("The", "the")} country sanctions on ${input.country}. Check the official list.`
-    : found.active
-      ? `${words} has sanctions on ${input.country} (${(found.tierLabel ?? "in force").toLowerCase()}).`
-      : `${words} has no country sanctions on ${input.country}.`;
-  return `${sanctions}${id === "EU" && input.euHighRisk ? ` ${input.country} is on the EU high-risk list.` : ""} Named people and companies still need screening.`;
-}

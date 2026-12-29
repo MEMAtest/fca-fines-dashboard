@@ -26,7 +26,7 @@ export interface DomesticSanctionsRegime {
 
 const REVIEWED = "2026-11-27";
 
-const EU_MEMBERS = [
+export const EU_MEMBERS = [
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
   "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
 ];

@@ -17,9 +17,9 @@ export function registerExportDialog(next: ExportDialogHost) {
   };
 }
 
-/** Signs the reader in to keep a checklist in their account. Resolves true once they are. */
-export async function requireSignIn(): Promise<boolean> {
-  const request: ExportRequest = { what: "country checklist", format: "account", rows: 1, keep: "checklist" };
+/** Signs the reader in to keep something in their account. Resolves true once they are. */
+export async function requireSignIn(keep: "checklist" | "rating" = "checklist"): Promise<boolean> {
+  const request: ExportRequest = { what: keep === "rating" ? "country rating" : "country checklist", format: "account", rows: 1, keep };
   const outcome = await recordExport(request);
   return outcome === "recorded" || Boolean(host && await host(request, outcome));
 }

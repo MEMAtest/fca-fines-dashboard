@@ -50,6 +50,7 @@ import accountSessionHandler from "./api/account/session.js";
 import accountSignOutHandler from "./api/account/sign-out.js";
 import accountExportHandler from "./api/account/export.js";
 import accountChecklistHandler from "./api/account/checklist.js";
+import accountCountryRatingsHandler from "./api/account/country-ratings.js";
 
 const app = express();
 app.use(cors());
@@ -351,6 +352,9 @@ app.post("/api/account/sign-out", async (req, res) => {
 
 app.all("/api/account/checklist", async (req, res) => {
   await accountChecklistHandler(req as any, res as any);
+});
+app.all("/api/account/country-ratings", async (req, res) => {
+  await accountCountryRatingsHandler(req as any, res as any);
 });
 
 app.post("/api/account/export", async (req, res) => {

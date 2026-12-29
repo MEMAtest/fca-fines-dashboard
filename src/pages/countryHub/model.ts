@@ -1,6 +1,7 @@
 import { countrySlug, getCountryBySlug } from "../../data/countries.js";
 import { getNarrative } from "../../data/countryNarratives.js";
 import { officialListNames, officialListsFor } from "../../data/officialLists.js";
+import { ruleFacts as factsFor } from "../../data/ruleFacts.js";
 import { isEuTaxListed } from "../../data/euTaxList.js";
 import { isEuHighRiskListed } from "../../data/euHighRiskList.js";
 import { bandRiskLabel } from "../../components/risk/riskBands.js";
@@ -166,7 +167,8 @@ export function buildHubModel(
   const riskLists = Boolean(view.fatf) || euHighRisk;
   const position: Position = {
     country: country.name,
-    sanctions: sanctionsStatement.state,
+    // Limits on part of a country need the same check as limits on some of its business.
+    sanctions: sanctionsStatement.regional ? "sectoral" : sanctionsStatement.state,
     sanctionsLine: sanctionsStatement.headline,
     enhanced: decision.enhancedScope,
     callForAction: view.fatf?.listing === "call-for-action",
@@ -204,7 +206,8 @@ export function buildHubModel(
           : "No data",
     },
   ];
-  return { lists, officialLists, listNames, position, bandNote, euHighRisk, rank, publicExplanation, countryRiskContext, governanceEvidenceRows, latestSourceCheck, scoreAvailable, publishedScore, publishedBand, snapshotHistory, trendSource, effectiveScoreHistory, tiles, watchpointsAll, regulatorySignal, peerBars, sources, fatfNetworkLabel, ruleOfLaw, sanctionsSignal, sanctionsStatement, euTaxListed, egmont, meLink, sourcesLastUpdated, daysToPlenary, nextPlenaryLabel, boReg, boRegisterAccess, frameworkSignals, statusHeading, riskV3, publicSurface, breakdown, globalAverage, regionalPeers, decision, scoreHistory, regulatory, cpi, sanctionsTier, hasComprehensiveSanctions, attribution, sectorExposure };
+  const ruleFacts = factsFor(view);
+  return { ruleFacts, lists, officialLists, listNames, position, bandNote, euHighRisk, rank, publicExplanation, countryRiskContext, governanceEvidenceRows, latestSourceCheck, scoreAvailable, publishedScore, publishedBand, snapshotHistory, trendSource, effectiveScoreHistory, tiles, watchpointsAll, regulatorySignal, peerBars, sources, fatfNetworkLabel, ruleOfLaw, sanctionsSignal, sanctionsStatement, euTaxListed, egmont, meLink, sourcesLastUpdated, daysToPlenary, nextPlenaryLabel, boReg, boRegisterAccess, frameworkSignals, statusHeading, riskV3, publicSurface, breakdown, globalAverage, regionalPeers, decision, scoreHistory, regulatory, cpi, sanctionsTier, hasComprehensiveSanctions, attribution, sectorExposure };
 }
 
 export type HubModel = ReturnType<typeof buildHubModel> & {

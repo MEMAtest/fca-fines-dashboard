@@ -87,7 +87,7 @@ function sanctionsAnswer(view: CountryView): string {
     sanctions: view.sanctions,
     coverageComplete: view.sanctionsCoverageComplete,
   });
-  const lead = stmt.state === "none" ? "No. " : stmt.state === "incomplete" ? "" : stmt.state === "comprehensive" ? "Yes. " : "Partly. ";
+  const lead = stmt.regional ? "Partly. " : stmt.state === "none" ? "No. " : stmt.state === "incomplete" ? "" : stmt.state === "comprehensive" ? "Yes. " : "Partly. ";
   return [lead + stmt.headline, stmt.domestic, stmt.screening].filter(Boolean).join(" ");
 }
 
