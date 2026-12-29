@@ -204,7 +204,11 @@ export function finraFineSentence(party: string, fine: FinraFine) {
   return `${tidyFinraName(party)} was fined USD ${fine.fine.toLocaleString("en-US")}, as stated in the monthly disciplinary report for ${MONTHS[month - 1]} ${year}.${share}`;
 }
 
+const FINE_SENTENCE = /was fined USD [\d,.]+, as stated in the monthly disciplinary report for [A-Z][a-z]+ \d{4}\./;
+
+/** Adds the sentence, or brings the one already there into line with a corrected fine. */
 export function withFineSentence(summary: string, party: string, fine: FinraFine) {
-  if (/was fined USD [\d,.]+, as stated in the monthly disciplinary report/.test(summary)) return summary;
-  return `${summary.trim()} ${finraFineSentence(party, fine)}`;
+  const sentence = finraFineSentence(party, fine);
+  if (FINE_SENTENCE.test(summary)) return summary.replace(FINE_SENTENCE, () => sentence.match(FINE_SENTENCE)![0]);
+  return `${summary.trim()} ${sentence}`;
 }

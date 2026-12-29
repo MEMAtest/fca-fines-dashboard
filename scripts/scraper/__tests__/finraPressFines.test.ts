@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignFinraFines, buildFineIndex, REVIEWED_PRESS_FINES, storedFinraFineRows } from "../lib/finraMonthlyFines.js";
+import { assignFinraFines, buildFineIndex, REVIEWED_PRESS_FINES, storedFinraFineRows, withFineSentence } from "../lib/finraMonthlyFines.js";
 
 describe("FINRA fines announced without a case number", () => {
   it("lists each case and party once, with a sum and a report after the decision", () => {
@@ -24,5 +24,12 @@ describe("FINRA fines announced without a case number", () => {
     const fines = assignFinraFines([row, busby], buildFineIndex(storedFinraFineRows()));
     expect(fines.get(row)?.fine).toBe(17_000_000);
     expect(fines.get(busby)?.fine).not.toBe(17_000_000);
+  });
+
+  it("brings the sentence into line when a fine is corrected, and never adds a second one", () => {
+    const fine = (sum: number) => ({ fine: sum, report: "2013-10", reason: null });
+    const first = withFineSentence("The notice.", "OPPENHEIMER & CO.; INC.", fine(1_400_000));
+    const second = withFineSentence(first, "OPPENHEIMER & CO.; INC.", fine(1_425_000));
+    expect(second).toBe("The notice. OPPENHEIMER & CO., INC. was fined USD 1,425,000, as stated in the monthly disciplinary report for October 2013.");
   });
 });

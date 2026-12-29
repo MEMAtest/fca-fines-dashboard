@@ -222,7 +222,7 @@ export function buildFinraRecords(
     dedupedEntries.map((entry) => ({
       entry,
       caseNumber: entry.caseNumber,
-      party: entry.respondent,
+      party: tidyFinraName(entry.respondent),
       documentType: entry.documentType,
       date: entry.dateIssued,
     })),
