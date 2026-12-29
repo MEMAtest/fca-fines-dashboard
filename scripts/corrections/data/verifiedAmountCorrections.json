@@ -1095,6 +1095,55 @@
       "newName": "Infinitis",
       "category": "Company",
       "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-financial-investment-advisor-failing"
+    },
+    {
+      "table": "eu_fines",
+      "id": "1cc8ba2d-2e07-4261-b100-2df4b2dc3237",
+      "expectedName": "pferdewetten(.)de AG",
+      "newName": "pferdewetten.de AG",
+      "reason": "BaFin writes the full stop in brackets so that it is not read as a link."
+    },
+    {
+      "table": "eu_fines",
+      "id": "13d65233-a748-49f2-9eb0-4e300bbc21b6",
+      "expectedName": "pferdewetten(.)de AG",
+      "newName": "pferdewetten.de AG",
+      "reason": "BaFin writes the full stop in brackets so that it is not read as a link."
+    },
+    {
+      "table": "eu_fines",
+      "id": "3b5bf6b2-e18c-49d8-912b-e0dd87bdf55b",
+      "expectedName": "pferdewetten(.)de AG",
+      "newName": "pferdewetten.de AG",
+      "reason": "BaFin writes the full stop in brackets so that it is not read as a link."
+    },
+    {
+      "table": "eu_fines",
+      "id": "5df2c5a8-2d0c-4a40-8201-963cdaa7a7bd",
+      "expectedName": "pferdewetten(.)de AG",
+      "newName": "pferdewetten.de AG",
+      "reason": "BaFin writes the full stop in brackets so that it is not read as a link."
+    },
+    {
+      "table": "eu_fines",
+      "id": "fcaf1eb6-1cee-4307-9d8f-f447d3502def",
+      "expectedName": "Thomas Warren Jaobs",
+      "newName": "Thomas Warren Jacobs",
+      "reason": "Misspelt on FINRA's list; the AWC itself names Thomas Warren Jacobs."
+    },
+    {
+      "table": "eu_fines",
+      "id": "c48640d8-1ba9-494d-b184-7f2de83d804e",
+      "expectedName": "pferdewetten(.)de AG",
+      "newName": "pferdewetten.de AG",
+      "reason": "BaFin writes the full stop in brackets so that it is not read as a link."
+    },
+    {
+      "table": "eu_fines",
+      "id": "4ab3aac9-223f-41c5-a526-7f9bdcbb7964",
+      "expectedName": "pferdewetten(.)de AG",
+      "newName": "pferdewetten.de AG",
+      "reason": "BaFin writes the full stop in brackets so that it is not read as a link."
     }
   ],
   "suppressions": [
@@ -5891,6 +5940,342 @@
         "url": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-6",
         "firm": "unnamedpartyamf",
         "amount": 850000
+      }
+    },
+    {
+      "sourceRowId": "45fc7293-2fc8-4fb8-a505-e3761c352c61",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "c25a9574-7993-47c2-b370-d7634b6b0f92",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/bilko/meldung_2026_07_22_eckert_ziegler_se.html",
+      "stableFirm": "aktuellespresseeckertzieglerse",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/bilko/meldung_2026_07_22_eckert_ziegler_se.html",
+        "firm": "eckertzieglerse",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "fb5dd10f-aabc-4ebb-80d0-35f861e77274",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "952294a2-c4bd-4a81-87bd-c2a0af82bca1",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/untersagung/meldung_2026_04_16_smart_it_global_limited.html",
+      "stableFirm": "aktuellespressesmartitgloballimited",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/untersagung/meldung_2026_04_16_smart_it_global_limited.html",
+        "firm": "smartitgloballimited",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "524f3e6d-4983-4be9-a2d8-e828a00b3c09",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "06bea41c-d82f-4c6b-a465-95705ad62092",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_06_01_ail_leasing_m%c3%bcnchen_ag.html",
+      "stableFirm": "aktuellespresseailleasingmnchenag",
+      "stableAmount": 75000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_06_01_ail_leasing_m%c3%bcnchen_ag.html",
+        "firm": "ailleasingmnchenag",
+        "amount": 75000
+      }
+    },
+    {
+      "sourceRowId": "84e55d7b-d350-40ec-9f9e-5da679fb7bd2",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "eaa126b0-cfed-4e1a-bffc-984ebd573398",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_04_30_volksbank_mittelhessen.html",
+      "stableFirm": "aktuellespressevolksbankmittelhesseneg",
+      "stableAmount": 15500,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_04_30_volksbank_mittelhessen.html",
+        "firm": "volksbankmittelhesseneg",
+        "amount": 15500
+      }
+    },
+    {
+      "sourceRowId": "78a5accc-8e16-4d1b-8d9d-b8cabb7be284",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "2b20e922-d37e-4fde-bf26-7268aa743f23",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_03_27_barclays_plc.html",
+      "stableFirm": "aktuellespressebarclaysplc",
+      "stableAmount": 1650000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_03_27_barclays_plc.html",
+        "firm": "barclaysplc",
+        "amount": 1650000
+      }
+    },
+    {
+      "sourceRowId": "a7e34120-f042-4f90-a76d-4b0a62c55971",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "c9af77e9-4e4b-415c-8179-96befea52d1e",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/untersagung/meldung_2026_02_06_blooh_solution_ltd.html",
+      "stableFirm": "aktuellespressebloohsolutionltd",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/untersagung/meldung_2026_02_06_blooh_solution_ltd.html",
+        "firm": "bloohsolutionltd",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "6eea9113-5dbb-4f87-a690-fc4a56f57023",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "d5d28435-dcb1-4de0-ab46-34afa4bb3182",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_07_01_varta_ag.html",
+      "stableFirm": "aktuellespressevartaag",
+      "stableAmount": 620000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_07_01_varta_ag.html",
+        "firm": "vartaag",
+        "amount": 620000
+      }
+    },
+    {
+      "sourceRowId": "45c3b57e-9626-4bdf-bc3a-d7b8bebf256b",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "2bdc8c20-0192-40ef-8881-432c1d507791",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/untersagung/meldung_2026_07_22_galldium_fuenfte_gmbh.html",
+      "stableFirm": "aktuellespressegalldiumimmobilienfnftegmbh",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/untersagung/meldung_2026_07_22_galldium_fuenfte_gmbh.html",
+        "firm": "galldiumimmobilienfnftegmbh",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "564db103-16ea-4995-ae95-6efe3d799680",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "c51509b0-670f-43a0-aeb6-83b02cd3ad8f",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/bilko/meldung_2026_06_30_mutares_se.html",
+      "stableFirm": "aktuellespressemutaressecokgaa",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/bilko/meldung_2026_06_30_mutares_se.html",
+        "firm": "mutaressecokgaa",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "08e2329d-02ba-47f0-838d-70004e43a404",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "42b30223-cede-4fa4-a387-3caf4ae19c9c",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_04_30_flatexdegiro_se.html",
+      "stableFirm": "aktuellespresseflatexdegirose",
+      "stableAmount": 1000000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_04_30_flatexdegiro_se.html",
+        "firm": "flatexdegirose",
+        "amount": 1000000
+      }
+    },
+    {
+      "sourceRowId": "012b14e2-9a3a-4323-95c7-f33c3b80b527",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "37e69e75-a29b-432d-b374-8a118180e9e3",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/massnahmen_wpueg/meldung_260424_unicredit_s_p_a.html",
+      "stableFirm": "aktuellespresseunicreditspa",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/massnahmen_wpueg/meldung_260424_unicredit_s_p_a.html",
+        "firm": "unicreditspa",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "8a9b215b-42bf-4ac7-b00f-cfdc85fb7aa0",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "d39ba241-f60b-4851-8ea4-fd8f1c073090",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2024_08_20_nbsh.html",
+      "stableFirm": "aktuellespressenbshacquisitionllc",
+      "stableAmount": 1600000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2024_08_20_nbsh.html",
+        "firm": "nbshacquisitionllc",
+        "amount": 1600000
+      }
+    },
+    {
+      "sourceRowId": "814ca45d-7090-4ebe-9711-15a36ce468a5",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "3f6bb4a8-ecac-4dbf-a833-e9ad4cf5c128",
+      "reason": "Second copy of the same BaFin notice, with the bank's name in the German genitive.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_08_03_norddeutschen_landesbank_girozentrale.html",
+      "stableFirm": "norddeutschenlandesbankgirozentralenordlb",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_08_03_norddeutschen_landesbank_girozentrale.html",
+        "firm": "norddeutschelandesbankgirozentralenordlb",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "045946ae-5d01-44d7-a9ba-606cb0e7babc",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "e2519b62-8815-4c56-8a49-b67f4d6e5289",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_07_28_crefo_factoring_westfalen_gmbh.html",
+      "stableFirm": "aktuellespressecrefofactoringwestfalengmbh",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_07_28_crefo_factoring_westfalen_gmbh.html",
+        "firm": "crefofactoringwestfalengmbh",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "c25dc9d7-28da-40fa-a140-8f9ea96fb328",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "1f44827b-ae8b-470a-99a8-4eff59a91222",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/untersagung/meldung_2026_04_20_tgi_ag.html",
+      "stableFirm": "aktuellespressetgiag",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/untersagung/meldung_2026_04_20_tgi_ag.html",
+        "firm": "tgiag",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "1fcc4815-f9d2-4cb8-8a83-6e8166d1c1d6",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "426854ef-d325-4f32-922b-cc58ff4cf974",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_04_16_bankhaus_ludwig_sperrer_kg.html",
+      "stableFirm": "aktuellespressebankhausludwigsperrerkg",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_04_16_bankhaus_ludwig_sperrer_kg.html",
+        "firm": "bankhausludwigsperrerkg",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "b2f606e8-f400-417d-b3d5-38611827025c",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "2e5f9b80-b779-411c-aba9-438abdf7fa86",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_03_31_tc_unterhaltungselektronik_ag.html",
+      "stableFirm": "aktuellespressetcunterhaltungselektronikag",
+      "stableAmount": 15000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/40c_neu_124_wphg/meldung_2026_03_31_tc_unterhaltungselektronik_ag.html",
+        "firm": "tcunterhaltungselektronikag",
+        "amount": 15000
+      }
+    },
+    {
+      "sourceRowId": "e464226b-7563-4c98-9760-703f288eeccd",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "8c4f274b-ffe0-428f-af43-b1d574a7f229",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg_anonym/meldung_2026_01_23_geldbusse.html",
+      "stableFirm": "aktuellespressegeschftsleiter",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg_anonym/meldung_2026_01_23_geldbusse.html",
+        "firm": "geschftsleiter",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "09db0e43-1f1f-417b-9768-9c8cc6ba397b",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "b2cbb0a7-a81d-4ce5-a339-c95bf0f85198",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_04_30_western_union_international_bank_gmbh.html",
+      "stableFirm": "aktuellespressewesternunioninternationalbankgmbh",
+      "stableAmount": 20000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_04_30_western_union_international_bank_gmbh.html",
+        "firm": "westernunioninternationalbankgmbh",
+        "amount": 20000
+      }
+    },
+    {
+      "sourceRowId": "22ede6a2-8940-4940-870d-e30e75f13928",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "00eec049-908f-4c95-b70f-0d0c483b6818",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_07_20_helaba.html",
+      "stableFirm": "aktuellespresselandesbankhessenthringengirozentralehelaba",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_07_20_helaba.html",
+        "firm": "landesbankhessenthringengirozentralehelaba",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "b4fb4bb4-7bfb-4d87-b2fa-9c5cd300f58f",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "f83e23b5-3dd9-4bf0-aacd-b8631365f41e",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_02_04_raiffeisenbank_lechrain_eg.html",
+      "stableFirm": "aktuellespresseraiffeisenbanklechraineg",
+      "stableAmount": 20000,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_02_04_raiffeisenbank_lechrain_eg.html",
+        "firm": "raiffeisenbanklechraineg",
+        "amount": 20000
+      }
+    },
+    {
+      "sourceRowId": "75fca99d-d6b3-4af5-8bd3-9e873b90bb29",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "a7e1e0ee-44d5-470a-a278-4aa8c0c97450",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg_anonym/meldung_2026_07_15_verwarnung_gl.html",
+      "stableFirm": "aktuellespressegeschftsleiter",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg_anonym/meldung_2026_07_15_verwarnung_gl.html",
+        "firm": "geschftsleiter",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "69da470a-3111-425b-9cbb-ef5eb3379f45",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "b8737f21-e205-432d-8cbd-681a372ffd09",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_03_11_raiffeisenbank-volksbank_fresena_eg.html",
+      "stableFirm": "aktuellespresseraiffeisenbankvolksbankfresenaeg",
+      "stableAmount": 22500,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_03_11_raiffeisenbank-volksbank_fresena_eg.html",
+        "firm": "raiffeisenbankvolksbankfresenaeg",
+        "amount": 22500
+      }
+    },
+    {
+      "sourceRowId": "db0611c8-8c3b-4983-893c-9e2275911aee",
+      "regulator": "BaFin",
+      "replacementSourceRowId": "6880d6a6-717e-4d0c-8c12-2117088b8cd5",
+      "reason": "Second copy of the same BaFin notice, loaded with the site heading 'Aktuelles & Presse' in the name.",
+      "stableUrl": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_02_17_psd_bank_west_eg.html",
+      "stableFirm": "aktuellespressepsdbankwesteg",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.bafin.de/shareddocs/veroeffentlichungen/de/massnahmen/60b_kwg_84_wpig_und_57_gwg/meldung_2026_02_17_psd_bank_west_eg.html",
+        "firm": "psdbankwesteg",
+        "amount": null
       }
     }
   ],

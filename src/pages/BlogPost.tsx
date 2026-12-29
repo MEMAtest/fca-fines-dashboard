@@ -73,7 +73,7 @@ function After({ model }: { model: ArticleModel }) {
 
 function ArticlePage({ article }: { article: AnyArticle }) {
   const model = useMemo(() => buildArticleModel(article), [article]);
-  const image = article.revisionManifest ? "https://regactions.com/og-image.png" : `https://regactions.com/og/${article.slug}.png`;
+  const image = `https://regactions.com/og/${article.slug}.png`;
   useSEO({
     title: article.seoTitle, description: article.excerpt, keywords: article.keywords.join(", "),
     canonicalPath: `/blog/${article.slug}`, ogType: "article", ogImage: image,

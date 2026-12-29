@@ -73,12 +73,12 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   },
   {
     "slug": "board-guide-aml-controls",
-    "title": "Board Guide: Enhancing AML Controls Through Enforcement Insights",
-    "excerpt": "Recent enforcement data highlights persistent Anti-Money Laundering (AML) control failures across global regulators. This analysis identifies common deficiencies in independent testing, risk-based procedures.",
+    "title": "Board Guide to AML Controls: Lessons From Recent Fines",
+    "excerpt": "UBS, American Express and Coinbase Europe show where anti-money laundering controls fail: the data, the testing and the follow-up. The cases, and what a board should ask.",
     "category": "Board Governance",
     "date": "13 November 2026",
     "dateISO": "2026-11-13",
-    "readTime": "7 min read"
+    "readTime": "6 min read"
   },
   {
     "slug": "state-of-global-enforcement-q3-2026",
@@ -163,21 +163,21 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   },
   {
     "slug": "sanctions-compliance-enforcement",
-    "title": "Control Failings in AML, Client Protection and Supervision",
-    "excerpt": "Selected enforcement cases from CIRO, the ACPR, the Central Bank of Ireland, FINRA and the Central Bank of the UAE on anti-money laundering, client protection and supervision, not breaches of sanctions rules.",
+    "title": "Why Sanctions Controls Fail: OFSI and OFAC Cases of 2026",
+    "excerpt": "Citibank, Bank of America, Apple and a school all fell foul of sanctions rules. What went wrong in ten OFSI and OFAC cases published in 2026, and what to test in your own checks.",
     "category": "Enforcement Analysis",
     "date": "30 September 2026",
     "dateISO": "2026-09-30",
-    "readTime": "6 min read"
+    "readTime": "5 min read"
   },
   {
     "slug": "enforcement-spotlight-2026-w40",
-    "title": "Regulatory Enforcement: Reporting Failures and AML Oversight",
-    "excerpt": "Global enforcement actions from 14–23 September 2026 highlight regulatory focus on reporting failures, anti-money laundering (AML) control outsourcing, and investment fraud.",
+    "title": "BaFin Fines Volksbank Düsseldorf Neuss Over AML Controls",
+    "excerpt": "BaFin fined Volksbank Düsseldorf Neuss €210,000 for weak controls, although its money laundering officer was outsourced. Plus Vivid Money, a Dutch trust office and US and Australian cases from September 2026.",
     "category": "Enforcement Roundup",
     "date": "28 September 2026",
     "dateISO": "2026-09-28",
-    "readTime": "7 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "cyber-operational-resilience-enforcement",
@@ -190,48 +190,48 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   },
   {
     "slug": "regulatory-roundup-september-2026",
-    "title": "Regulatory Roundup: September 2026 Enforcement Actions Analysed",
-    "excerpt": "An analysis of 19 global enforcement actions from September 2026 reveals a focus on organisational failures, disclosure breaches, and supervisory defiance.",
+    "title": "Citibank's £4.7m Sanctions Fine and Early September Cases",
+    "excerpt": "OFSI fined Citibank's London branch £4,732,830.58 for breaching UK sanctions. Also in the first half of September 2026: GMG Europe, H2 Core, Rentenbank, Cloudbreak Pharma and J.P. Morgan.",
     "category": "Enforcement Roundup",
     "date": "14 September 2026",
     "dateISO": "2026-09-14",
-    "readTime": "6 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "consumer-protection-conduct-risk",
-    "title": "Consumer Protection Enforcement: Persistent Conduct Risk Identified",
-    "excerpt": "Regulatory enforcement data reveals persistent conduct risk across banking, insurance, and brokerage sectors. Failures in fee transparency, suitability, and customer communications trigger penalties, cancellations.",
+    "title": "Overcharging Customers: Fines on Insurers, Banks and Brokers",
+    "excerpt": "Tower, Kiwibank, ANZ New Zealand and tastytrade were penalised over failures in ordinary systems and checks. How each error happened, how long it ran and what to test.",
     "category": "Enforcement Analysis",
     "date": "2 September 2026",
     "dateISO": "2026-09-02",
-    "readTime": "7 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "enforcement-weekly-2026-w36",
-    "title": "Global Enforcement: Reporting Failures and Individual Accountability",
-    "excerpt": "Analysis of 23 enforcement actions from seven regulators reveals a focus on reporting failures, cross-border conduct, and individual accountability.",
+    "title": "FCA Fines Dolfin Directors Over Tier 1 Visa Loan Scheme",
+    "excerpt": "The FCA fined and banned Denisz Nagy and Sanjay Maraj over Dolfin's investor visa scheme. Also in late August 2026: late accounts in Luxembourg and BaFin fines on bunq and Wise Europe.",
     "category": "Enforcement Roundup",
     "date": "31 August 2026",
     "dateISO": "2026-08-31",
-    "readTime": "6 min read"
+    "readTime": "5 min read"
   },
   {
     "slug": "market-abuse-insider-dealing-analysis",
-    "title": "Market Abuse and Insider Dealing: A Cross-Jurisdictional Analysis",
-    "excerpt": "An analysis of 30 recent enforcement actions reveals a global regulatory focus on market abuse, targeting individuals and firms for insider dealing, disclosure failures, and inadequate controls.",
+    "title": "Market Abuse and Insider Dealing Fines: Cases and Lessons",
+    "excerpt": "Recent fines for insider dealing, late announcements, misleading trades and weak surveillance, from the FCA, BaFin, the AMF, Austria's FMA and the DFSA, and what each one teaches.",
     "category": "Enforcement Analysis",
     "date": "26 August 2026",
     "dateISO": "2026-08-26",
-    "readTime": "7 min read"
+    "readTime": "5 min read"
   },
   {
     "slug": "enforcement-spotlight-2026-w34",
-    "title": "Enforcement Spotlight: Individual Accountability and Fraud Prevention",
-    "excerpt": "Recent regulatory actions highlight a persistent focus on individual accountability, fraud in opaque markets, and procedural enforcement across multiple jurisdictions.",
+    "title": "Pre-IPO Share Fraud: The SEC's August 2026 Cases",
+    "excerpt": "The SEC charged Adit Ventures and Andrew Spaventa over funds that offered access to shares in private companies, and three people over a community investment fraud. What to check before investing.",
     "category": "Enforcement Roundup",
     "date": "17 August 2026",
     "dateISO": "2026-08-17",
-    "readTime": "7 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "aml-kyc-enforcement-trends",
@@ -244,21 +244,21 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   },
   {
     "slug": "enforcement-weekly-2026-w33",
-    "title": "Global Enforcement: AML, Reporting, and Conduct Penalties (27 July-10 August)",
-    "excerpt": "This analysis covers 12 global enforcement actions from 27 July to 10 August 2026, including a USD 20 million AML fine for UBS, a German financial reporting penalty, and diverse sanctions from SEBI, BaFin, and CIRO.",
+    "title": "UBS Fined Twice Over Unmonitored Foreign Currency Wires",
+    "excerpt": "FINRA and FinCEN penalised UBS Financial Services within four days in 2026 over foreign currency wires it did not properly monitor. What failed, and how the two penalties fit together.",
     "category": "Enforcement Roundup",
     "date": "10 August 2026",
     "dateISO": "2026-08-10",
-    "readTime": "7 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "regulatory-roundup-august-2026",
-    "title": "July 2026 Enforcement Actions: A Regulatory Analysis",
-    "excerpt": "Global regulators issued 16 public enforcement actions in July 2026. This analysis examines key cases from FINRA, BaFin, and SEBI, highlighting critical compliance and operational failures across jurisdictions.",
+    "title": "RBC, Logan Group and Luk Fook: Enforcement in July 2026",
+    "excerpt": "FINRA fined RBC Capital Markets $275,000 for monitoring rules that caught too little. Also in late July 2026: Reg BI, a slow system recovery and hidden minibond commission.",
     "category": "Enforcement Roundup",
     "date": "3 August 2026",
     "dateISO": "2026-08-03",
-    "readTime": "7 min read"
+    "readTime": "4 min read"
   },
   {
     "slug": "fca-fines-july-2025",

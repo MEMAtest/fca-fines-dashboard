@@ -3592,7 +3592,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
 
   // 6. Research articles, yearly reviews included. The body is the same component the site renders.
   for (const article of [...blogArticles, ...yearlyArticles]) {
-    const ogImage = "revisionManifest" in article && article.revisionManifest ? OG_IMAGE : `${BASE_URL}/og/${article.slug}.png`;
+    const ogImage = `${BASE_URL}/og/${article.slug}.png`;
     const { model, html } = renderResearchArticle(article);
     pages.push({
       path: `/blog/${article.slug}`,

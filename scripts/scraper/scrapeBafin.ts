@@ -109,12 +109,23 @@ const SENTENCE_TOKENS = /\b(hat|hatte|wurde|verhängt|festgesetzt|angeordnet|ver
 // Topic prefixes BaFin uses for anonymised / thematic announcements.
 const TOPIC_ONLY = /^(finanzberichterstattung|marktmanipulation|marktmissbrauch|insiderhandel|geldwäsche\w*|mangelhafte|mängel|eigengeschäfte|geschäftsleiter|mitteilungspflichten|stimmrechte|eigenmittel|wohlverhaltensaufsicht)\b/i;
 
-function normalizeFirmName(value: string | null | undefined): string | null {
+/**
+ * Drops the site heading some titles start with and the brackets that stop "pferdewetten(.)de" being read as a
+ * link. A stored row is still matched under its old name (`stored`), or it would be saved a second time.
+ */
+function tidyName(value: string): string {
+  return value
+    .replace(/^Aktuelles\s*&\s*Presse\s*[-–|:]\s*/i, '')
+    .replace(/\(\.\)/g, '.')
+    .replace(/^((?:die|der|das)\s+)?Norddeutschen Landesbank/i, 'Norddeutsche Landesbank');
+}
+
+function normalizeFirmName(value: string | null | undefined, stored = false): string | null {
   if (!value) {
     return null;
   }
   const cleaned = normalizeWhitespace(
-    value
+    (stored ? value : tidyName(value))
       .replace(/^(?:die|der|das|the)\s+/i, '')
       // Drop trailing descriptors BaFin appends to a firm name.
       .replace(/\s+mit Sitz in\b.*$/i, '')
@@ -165,7 +176,7 @@ export function extractFirm(sources: string[], stored = false): string | null {
     }
     for (const pattern of patterns) {
       const match = source.match(pattern);
-      const firm = normalizeFirmName(match?.[1]);
+      const firm = normalizeFirmName(match?.[1], stored);
       if (firm) {
         return firm;
       }

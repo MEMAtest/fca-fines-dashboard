@@ -1,0 +1,30 @@
+{
+  "completedAt": "2026-12-29T17:55:00.000Z",
+  "method": "Two readers who had not written the articles compared every factual sentence, title and excerpt with the saved text of the official notice, or with the regulator's own summary where the notice cannot be read automatically.",
+  "statementsChecked": 487,
+  "changedAfterCheck": 46,
+  "checkedAgainstSummaryOnly": [
+    "Omda Exchange",
+    "Zheng Da International Financial Holding",
+    "GMG Europe",
+    "Erez Corporate Service",
+    "Cloudbreak Pharma",
+    "J.P. Morgan Securities (September 2026)",
+    "Tower",
+    "Kiwibank",
+    "ANZ Bank New Zealand",
+    "CA Immobilien Anlagen",
+    "STRABAG",
+    "Raiffeisenverband Salzburg",
+    "Ark Capital Management",
+    "Luk Fook Securities",
+    "Ernest Chan Tsz Kin",
+    "Oliver Chow Pak Wah",
+    "CMI Capital",
+    "Fundo Loans",
+    "Adit Ventures Management",
+    "Andrew Spaventa",
+    "Leor Moshe"
+  ],
+  "amountsFromNotice": "Where our record had no amount, or counted a shared penalty once, the amount in articles.json is the one the official notice states."
+}

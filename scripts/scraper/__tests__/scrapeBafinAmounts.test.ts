@@ -73,3 +73,11 @@ describe('BaFin names', () => {
     expect(extractFirm([headline])).toBe('VW AG');
   });
 });
+
+describe('page furniture around a BaFin name', () => {
+  it('is left out of the name shown but kept for matching stored rows', () => {
+    expect(extractFirm(['Aktuelles & Presse - VARTA AG: BaFin setzt Geldbuße fest'])).toBe('VARTA AG');
+    expect(extractFirm(['pferdewetten(.)de AG: BaFin stellt Fehler fest'])).toBe('pferdewetten.de AG');
+    expect(extractFirm(['pferdewetten(.)de AG: BaFin stellt Fehler fest'], true)).toBe('pferdewetten(.)de AG');
+  });
+});
