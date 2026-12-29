@@ -320,7 +320,7 @@ Do not recast AML or general control deficiencies as cyber, cybersecurity, data-
 Use a monetary figure only from the Amount column of a row marked as verified. Preserve the stated currency exactly. Never recover, infer or repeat a monetary figure that has been removed from an unverified row. Keep the analysis tightly focused on the requested topic; do not recast general control or fraud cases as AML, cyber, Consumer Duty or market-abuse evidence without direct support in the row.
 
 Return the structured article fields requested by the response schema:
-- title: plain text, maximum 70 characters
+- title: plain text, maximum 70 characters, naming only subjects that the supplied cases are about
 - excerpt: plain text, 120-200 characters
 - keywords: an array of 5-8 concise strings
 - content: 1300-1500 words of Markdown with 5-7 H2 sections. Never return fewer than 1200 words.

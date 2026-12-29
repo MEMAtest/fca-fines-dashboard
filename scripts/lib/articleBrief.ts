@@ -78,7 +78,7 @@ Facts come only from the supplied article: no new case, figure, date, cause or t
 takeaway: the one thing to remember, naming one or two cases, at most ${MAX_TAKEAWAY} characters.
 headings: three short, specific headings of at most ${MAX_HEADING} characters each. evidence says what the cases show, why says why it matters, consider says what to check.
 points: exactly three facts about named cases that the takeaway does not already give.
-why: one or two sentences each for the compliance team, for management and for the board, on what these cases mean for their work. Do not claim that the law requires something unless the article says so.
+why: one or two sentences each for the compliance team, for management and for the board, on what these cases mean for their work. Each is shown beside its reader's name, so do not open with "For compliance teams" or the like. Do not claim that the law requires something unless the article says so.
 consider: four or five practical checks a firm can carry out, each starting with a verb.
 Keep every line under ${MAX_LINE} characters. Put right everything in corrections.`,
     user: JSON.stringify({ article: { title: article.title, excerpt: article.excerpt, content: article.content }, confirmedAmounts: confirmedAmounts(records), corrections }),
