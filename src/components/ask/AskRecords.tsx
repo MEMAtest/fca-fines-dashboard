@@ -21,7 +21,7 @@ type Found = { n: number; records: AskRecord[] };
 const link = (record: AskRecord) => (record.url && /^https?:\/\//i.test(record.url) ? String(currentNoticeUrl(record.url)) : "");
 const outcome = (record: AskRecord) => {
   const actions = [...new Set((record.topics ?? []).filter(isActionTypeCategory).filter((code) => !/^(?:SEC_)?ENFORCEMENT(?:_ACTION)?$|^SUPERVISORY_|^SRO_/.test(code)).map(formatBreachCategory))];
-  return [record.amount ? `Penalty of ${money(record.amount)}` : "No amount in pounds on this record", ...actions.filter((name) => !/^Monetary (?:Penalty|Sanction)$/.test(name))].join(" · ");
+  return [record.amount ? `Penalty of ${money(record.amount)}` : record.reason?.includes("still being appealed") ? "Fine under appeal" : "No amount in pounds on this record", ...actions.filter((name) => !/^Monetary (?:Penalty|Sanction)$/.test(name))].join(" · ");
 };
 
 export function RecordDetail({ record }: { record: AskRecord }) {
@@ -146,7 +146,7 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
               {ready.records.map((item, index) => (
                 <li key={item.regulator + item.id}>
                   <button type="button" aria-pressed={index === chosen} onClick={() => { choose(index); read(true); }}>
-                    <span><strong>{item.firm}</strong><small>{item.regulator} · {fullDate(item.day)} · {item.amount ? money(item.amount) : "No amount"}</small></span>
+                    <span><strong>{item.firm}</strong><small>{item.regulator} · {fullDate(item.day)} · {item.amount ? money(item.amount) : item.reason?.includes("still being appealed") ? "Fine under appeal" : "No amount"}</small></span>
                     <ChevronRight size={18} aria-hidden="true" />
                   </button>
                 </li>

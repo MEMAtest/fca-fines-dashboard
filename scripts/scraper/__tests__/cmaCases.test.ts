@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { classifyEnforcementOutcome } from "../../../src/data/enforcementOutcomes.js";
 import { aliases } from "../../../src/data/sectorGroups.js";
 import { describeFineAmount } from "../../../src/utils/fineAmountLabel.js";
+import type { AskRecord } from "../../../src/data/ask.js";
+import { reasonFor } from "../../../src/data/askReason.js";
 import type { FineRecord } from "../../../src/types.js";
 import { CMA_CASES, cmaRecords, newCmaItems } from "../lib/cmaCases.js";
 import { buildUKEnforcementRecords } from "../scrapeUkEnforcement.js";
@@ -39,7 +41,8 @@ describe("CMA cases", () => {
     expect(label(paid)).toContain("£");
     expect(label(appealed)).toBe("Fine under appeal");
     expect(label(free)).toBe("Non-monetary");
-    expect(appealed.summary).toContain("£2,500");
+    expect(appealed.summary).toContain("£2,500, which is still being appealed.");
+    expect(reasonFor({ regulator: "CMA", firm: "Example Ltd", reason: appealed.summary } as AskRecord)).toContain("still being appealed");
     expect(free.breachCategories).toEqual(["COMPETITION"]);
   });
 

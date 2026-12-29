@@ -19,6 +19,7 @@ const ACCENTED = "áàâãäåçéèêëíìîïñóòôõöúùûüýžšőűč
 const PLAIN = "aaaaaaceeeeiiiinooooouuuuyzsoucregisl";
 const unaccented = (text: string) => [...text.toLowerCase()].map((letter) => PLAIN[ACCENTED.indexOf(letter)] ?? letter).join("");
 
+const UNDER_APPEAL_NOTE = "This fine is still being appealed, so we leave it out of the totals.";
 // Read-only, bounded answers. Never count a mention of the company in a summary.
 // Use the same public IDs for every breakdown and every evidence page.
 export function askQuery(query: Record<string, string>, index?: NameIndex, fineIndex = false) {
@@ -172,6 +173,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  'highest',max(amount),
  'latest',max(day) FILTER (WHERE year_issued>1900),
  'sharing',${p.firm ? "(SELECT coalesce(sum(same),0)::int FROM (SELECT count(*) same FROM cases WHERE amount IS NOT NULL AND year_issued>1900 GROUP BY regulator,day,amount HAVING count(*)>1) s)" : "0"},
+ 'appealed',count(*) FILTER (WHERE warning='${UNDER_APPEAL_NOTE}'),
  'nameCount',count(DISTINCT lower(trim(firm))) FILTER (WHERE firm !~* '^(unnamed|unknown|not named)'),
  'repeats',${p.firm ? "(SELECT coalesce(sum(same-1),0)::int FROM (SELECT count(*) same FROM cases WHERE amount IS NOT NULL AND year_issued>1900 GROUP BY regulator,day,amount) s)" : "0"},
  'unthemed',(SELECT count(*) FROM cases c WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.topics) v WHERE v <> ALL(${themeless}::text[]))),
@@ -195,6 +197,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  WHEN breach_categories ?| ARRAY['SYSTEMS_CONTROLS','INSIDER_DEALING','AUTHORISATION'] THEN replace(replace(replace(breach_categories::text,'"SYSTEMS_CONTROLS"','"SYSTEMS_AND_CONTROLS"'),'"INSIDER_DEALING"','"INSIDER_TRADING"'),'"AUTHORISATION"','"AUTHORIZATION"')::jsonb
  ELSE breach_categories END topics,
  CASE WHEN public_case_id::text='cd4b2a73-d88c-480c-b85b-7438229f3c37' AND trusted_amount_gbp=31.98 THEN 'Amount excluded: the US notice reports $41 million.'
+ WHEN regulator='CMA' AND summary LIKE '%still being appealed%' THEN '${UNDER_APPEAL_NOTE}'
  WHEN regulator='FINFSA' AND breach_type ~* 'conditional fine' THEN 'A conditional fine: it became payable because an order was not followed.' END warning,
  CASE WHEN trusted_amount_gbp>0 AND NOT coalesce(requires_amount_review,false)
  AND NOT (coalesce(public_case_id::text,'')='cd4b2a73-d88c-480c-b85b-7438229f3c37' AND trusted_amount_gbp=31.98) THEN trusted_amount_gbp END amount,

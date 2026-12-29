@@ -38,6 +38,8 @@ const COMMON_NAMES: Record<string, string[]> = {
   natwest: ["natwest", "national westminster bank"],
   rbs: ["rbs", "royal bank of scotland"],
   wise: ["wise payments", "wise europe", "wise pagos", "wise us", "wise assets", "wise nuqud", "wise plc", "transferwise"],
+  facebook: ["facebook", "meta platforms"],
+  meta: ["meta platforms", "facebook"],
   gsk: ["gsk", "glaxosmithkline", "glaxo smith kline"],
   jpm: ["jpmorgan"],
   jpmorgan: ["jpmorgan"],
