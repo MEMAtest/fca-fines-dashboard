@@ -204,6 +204,31 @@ describe('Editorial evidence contract', () => {
     })).toBe(false);
   });
 
+  test('drops the year a register adds to a name', () => {
+    const [record] = prepareEvidenceRecords([{ ...baseRecord, firm_individual: `Sajad Akhtar ${baseRecord.date_issued.slice(0, 4)}` }], []);
+    expect(record?.firm_individual).toBe('Sajad Akhtar');
+  });
+
+  test('counts a case once however its name is punctuated', () => {
+    const first = { ...baseRecord, id: 'a', firm_individual: 'James Robert Ptacek, Jr.', notice_url: 'https://www.sec.gov/a' };
+    expect(dedupeEvidenceRecords([first, { ...first, id: 'b', firm_individual: 'James Robert Ptacek; Jr.', notice_url: 'https://www.sec.gov/b' }])).toHaveLength(1);
+    expect(dedupeEvidenceRecords([first, { ...first, id: 'c', date_issued: '2026-02-01', notice_url: 'https://www.sec.gov/c' }])).toHaveLength(2);
+  });
+
+  test('never credits one party with separate fines on several', () => {
+    expect(hasUnresolvedJointPenaltyAttribution({
+      firm_individual: 'MC Finances',
+      breach_type: 'Regulatory Breach',
+      summary: 'In its decision of 8 December 2026, the Enforcement Committee imposed fines of €300,000 and €80,000 respectively on MC Finances and its president.',
+    })).toBe(true);
+  });
+
+  test("does not take a firm's own name as evidence of the topic", () => {
+    const outsourcer = { ...baseRecord, firm_individual: 'Outsourcing Internacional', breach_type: 'Censure', summary: 'Outsourcing Internacional was sanctioned with a censure for late filing.' };
+    expect(prepareEvidenceRecords([outsourcer], ['outsourcing'])).toEqual([]);
+    expect(prepareEvidenceRecords([{ ...outsourcer, summary: 'The bank failed to oversee its outsourcing of customer checks.' }], ['outsourcing'])).toHaveLength(1);
+  });
+
   test('preserves original currency and rejects the wrong currency', () => {
     expect(formatDataTable([baseRecord])).toContain('$100.0M');
     expect(amountCheck('The verified penalty was $100 million.', [baseRecord])?.passed).toBe(true);

@@ -4,6 +4,7 @@ import {
   SECTION_BLUEPRINTS,
   composeDraftedSections,
   getArticleLengthRepairPlan,
+  metadataIssues,
   normaliseEditorialOutline,
   replaceArticleSections,
   routeRegulatoryIssuesToSections,
@@ -51,6 +52,15 @@ describe("section-based editorial pipeline", () => {
     expect(new Set(normalised.sections.flatMap((section) => section.sourceRecordIds)).size).toBeGreaterThanOrEqual(5);
   });
 
+  test("opens with the largest confirmed penalties", () => {
+    const sized = records.map((record, index) => ({ ...record, amount_gbp: [5, 900, 20, 3_000, 9_999][index] ?? 0 }));
+    const { sections } = normaliseEditorialOutline(outline(), sized);
+    expect(sections.find((section) => section.key === "actions")!.sourceRecordIds.slice(0, 3)).toEqual(["record-4", "record-2", "record-3"]);
+    const overview = sections.find((section) => section.key === "overview")!.sourceRecordIds;
+    expect(overview.slice(0, 2)).toEqual(["record-4", "record-2"]);
+    expect(overview.length).toBeGreaterThan(2);
+  });
+
   test("assembles and parses six bounded Markdown sections", () => {
     const normalised = normaliseEditorialOutline(outline(), records);
     const drafted: DraftedSection[] = normalised.sections.map((section) => ({
@@ -87,6 +97,28 @@ describe("section-based editorial pipeline", () => {
     const routed = routeRegulatoryIssuesToSections(content, review);
     expect(routed.has("actions")).toBe(true);
     expect(routed.get("actions")?.[0]).toContain("UNSUPPORTED");
+  });
+
+  test("sends an objection to every section that makes the claim, and to the section it names", () => {
+    const normalised = normaliseEditorialOutline(outline(), records);
+    const wrong = "Suri-Change had its licences withdrawn, a decision published on 30 May 2025.";
+    const content = composeDraftedSections(normalised, normalised.sections.map((section) => ({
+      key: section.key,
+      markdown: `${section.heading} source-backed discussion of ${section.key}.${section.key === "takeaways" ? ` ${wrong}` : ""}`,
+    })));
+    const claim = { id: "c", text: "The Suri-Change decision was published on 30 May 2025.", kind: "date" as const, sourceIds: ["s"], recordIds: ["r"], verdict: "unsupported" as const, verifier: "regulatory-verifier-agent" as const };
+    const routed = routeRegulatoryIssuesToSections(content, { passed: false, claims: [claim], issues: ["Overview: the opening is vague."] });
+    expect([...routed.keys()].sort()).toEqual(["overview", "takeaways"]);
+    expect(routed.get("takeaways")![0]).toContain(wrong);
+  });
+
+  test("keeps an objection to the excerpt away from the sections", () => {
+    const normalised = normaliseEditorialOutline(outline(), records);
+    const content = composeDraftedSections(normalised, normalised.sections.map((section) => ({ key: section.key, markdown: `${section.heading} discussion of ${section.key}.` })));
+    const review = { passed: false, claims: [], issues: ["Excerpt states that FinCEN sanctioned payment institutions."] };
+    expect(routeRegulatoryIssuesToSections(content, review).size).toBe(0);
+    expect(metadataIssues({ title: "Payment firms", excerpt: "Three regulators acted." }, review)).toHaveLength(1);
+    expect(metadataIssues({ title: "Payment firms", excerpt: "Three regulators acted." }, { claims: [], issues: ["Overview: the opening is vague."] })).toHaveLength(0);
   });
 
   test("replaces only the repaired section", () => {

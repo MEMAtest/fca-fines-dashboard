@@ -5,13 +5,23 @@ import type {
   EvidenceClaim,
 } from "../../src/types/editorial.js";
 import type { ArticleOutline, DraftedSection, RegulatoryReview } from "./editorialSchemas.js";
+import { dropRepeatedSentences, findSentencesAbout } from "./articleSentences.js";
+
+export { dropRepeatedSentences } from "./articleSentences.js";
 
 export interface OutlineEvidenceRecord {
   id: string;
   regulator: string;
   firm_individual: string;
   amount_verified: boolean;
+  amount_gbp?: number;
 }
+
+/** The biggest confirmed penalties first, compared in pounds: an article opens with the cases that matter most. */
+export const largestConfirmed = <T extends OutlineEvidenceRecord>(records: T[], count: number) =>
+  records.filter((record) => record.amount_verified)
+    .sort((left, right) => (right.amount_gbp ?? 0) - (left.amount_gbp ?? 0))
+    .slice(0, count);
 
 export const SECTION_BLUEPRINTS: ReadonlyArray<{
   key: EditorialSectionKey;
@@ -97,9 +107,13 @@ export function normaliseEditorialOutline(
     let ids = [...new Set((proposed?.sourceRecordIds || []).filter((id) => allowed.has(id)))];
     if (blueprint.key === "actions") {
       ids = [
-        ...records.filter((record) => record.amount_verified).slice(0, 3).map((record) => record.id),
+        ...largestConfirmed(records, 3).map((record) => record.id),
         ...ids,
       ];
+    }
+    if (blueprint.key === "overview") {
+      const others = ids.length > 0 ? ids : fallbackIdsForSection("overview", records);
+      ids = [...largestConfirmed(records, 2).map((record) => record.id), ...others];
     }
     if (records.length <= 5 && ["actions", "analysis", "takeaways"].includes(blueprint.key)) {
       ids = [...records.map((record) => record.id), ...ids];
@@ -145,27 +159,6 @@ export function composeDraftedSections(
   }).join("\n\n"));
 }
 
-/**
- * Keep the first copy of any sentence and drop later identical ones. Sections are drafted
- * separately, so stock lines ("The monetary amount for this action is not verified.") recur and
- * fail the duplicate check. Uses the same 45-character rule as that check in articleQuality.ts.
- */
-export function dropRepeatedSentences(content: string) {
-  const seen = new Set<string>();
-  const lines = content.split("\n").flatMap((line) => {
-    if (!line.trim() || /^\s*(#|\|)/.test(line)) return [line];
-    const kept = line.split(/(?<=[.!?])\s+/).filter((sentence) => {
-      const key = sentence.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-      if (key.length < 45) return true;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).join(" ");
-    return kept.replace(/^\s*(?:[-*]|\d+\.)?\s*$/, "") ? [kept] : [];
-  });
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
-}
-
 export interface ParsedArticleSection {
   key: EditorialSectionKey;
   heading: string;
@@ -198,6 +191,7 @@ function similarity(claim: string, section: string) {
   return matched / wanted.size;
 }
 
+/** Send each objection to every section that makes the claim, with the sentence at fault, so a repair cannot miss it. */
 export function routeRegulatoryIssuesToSections(
   content: string,
   review: Pick<RegulatoryReview, "passed" | "issues" | "claims">,
@@ -207,22 +201,37 @@ export function routeRegulatoryIssuesToSections(
   const add = (key: EditorialSectionKey, issue: string) => {
     routed.set(key, [...(routed.get(key) || []), issue]);
   };
-  const nonVerified = review.claims.filter((claim) => claim.verdict !== "verified");
-  for (const claim of nonVerified) {
-    const best = [...sections]
-      .map((section) => ({ section, score: similarity(claim.text, section.markdown) }))
-      .sort((a, b) => b.score - a.score)[0]?.section;
-    add(best?.key || "analysis", `${claim.verdict.toUpperCase()}: ${claim.text}${claim.notes ? ` (${claim.notes})` : ""}`);
-  }
-  if (!review.passed && nonVerified.length === 0) {
-    for (const issue of review.issues) add("analysis", issue);
-  } else {
-    for (const issue of review.issues) {
-      if (![...routed.values()].some((items) => items.includes(issue))) add("implications", issue);
+  const route = (remark: string, issue: string) => {
+    if (ABOUT_METADATA.test(remark)) return;
+    let placed = false;
+    for (const section of sections) {
+      const sentences = [...new Set(findSentencesAbout(section.markdown, remark).map((sentence) => sentence.text))];
+      if (sentences.length === 0 && !issue.includes(section.heading)) continue;
+      placed = true;
+      add(section.key, sentences.length > 0 ? `${issue} Sentence to change: ${sentences.map((text) => `"${text}"`).join(" and ")}` : issue);
     }
+    if (placed) return;
+    const closest = sections
+      .map((section) => ({ key: section.key, score: similarity(remark, section.markdown) }))
+      .sort((left, right) => right.score - left.score)[0];
+    add(closest && closest.score > 0 ? closest.key : "analysis", issue);
+  };
+  for (const claim of review.claims.filter((item) => item.verdict !== "verified")) {
+    route(claim.text, `${claim.verdict.toUpperCase()}: ${claim.text}${claim.notes ? ` (${claim.notes})` : ""}`);
   }
+  for (const issue of review.issues) route(issue, issue);
   return routed;
 }
+
+/** Objections to the title or excerpt, which belong to no section. */
+const ABOUT_METADATA = /^\W*(?:the )?(?:article )?(?:title|excerpt|keywords?)\b/i;
+export const metadataIssues = (
+  article: { title: string; excerpt: string },
+  review: Pick<RegulatoryReview, "issues" | "claims">,
+) => [
+  ...review.claims.filter((claim) => claim.verdict !== "verified").map((claim) => `${claim.text}${claim.notes ? ` (${claim.notes})` : ""}`),
+  ...review.issues,
+].filter((remark) => ABOUT_METADATA.test(remark) || findSentencesAbout(`${article.title}\n${article.excerpt}`, remark).length > 0);
 
 export function replaceArticleSections(
   content: string,

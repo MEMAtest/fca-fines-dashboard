@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import {
   assertPublishableDraft,
-  applyVisualReviewApprovals,
   buildChartSpecs,
   buildDefaultImageSpecs,
+  reviewGeneratedVisuals,
   buildDeterministicClaims,
   buildInitialEditorialManifest,
   buildSourceEvidence,
@@ -89,6 +89,13 @@ function approvedDraft(): EditorialDraftArtifact {
     articleType: "thematic",
     sourceRecords: [verifiedRecord],
     editorialManifest: manifest,
+    brief: {
+      takeaway: "The FCA fined Example Bank plc after identifying AML control failings.",
+      headings: { evidence: "What the case shows", why: "Why it matters", consider: "What to check" },
+      points: ["One", "Two", "Three"],
+      why: { compliance: "A", management: "B", board: "C" },
+      consider: ["Check one", "Check two", "Check three"],
+    },
   };
 }
 
@@ -176,15 +183,15 @@ describe("Editorial Engine evidence and publishing gates", () => {
     }, sources).sourceIds).toEqual(["source:record-1"]);
   });
 
-  test("preserves deterministic Satori approval while requiring explicit AI-image approval", () => {
-    const images = buildDefaultImageSpecs("example-analysis", "thematic", "Example analysis");
-    const aiImage = images.find((image) => image.generatedBy === "openrouter-image")!;
-    const withoutAiApproval = applyVisualReviewApprovals(images, []);
-    expect(withoutAiApproval.filter((image) => image.generatedBy === "satori").every((image) => image.approved)).toBe(true);
-    expect(withoutAiApproval.find((image) => image.id === aiImage.id)?.approved).toBe(false);
-
-    const withAiApproval = applyVisualReviewApprovals(images, [aiImage.id]);
-    expect(withAiApproval.find((image) => image.id === aiImage.id)?.approved).toBe(true);
+  test("passes a chart only when its words and figures match the records", () => {
+    const records = [verifiedRecord, { ...verifiedRecord, id: "record-2", firm_individual: "Second Bank plc", amount: 1_000_000, amount_gbp: 1_000_000 }];
+    const [chart] = buildChartSpecs("example", "monthly", records);
+    const images = buildDefaultImageSpecs("example", "Example");
+    expect(chart!.altText).toContain("Second Bank plc £1,000,000");
+    expect(reviewGeneratedVisuals([chart!], images, records)).toMatchObject({ passed: true, approvedChartIds: [chart!.id] });
+    expect(reviewGeneratedVisuals([{ ...chart!, altText: "Bar chart comparing 2 verified penalties" }], images, records).issues[0]).toContain("leaves out");
+    const wrong = { ...chart!, data: chart!.data.map((point) => ({ ...point, amount: 5 })) };
+    expect(reviewGeneratedVisuals([wrong], images, records).passed).toBe(false);
   });
 
   test("limits the head-editor payload to final article copy", () => {
@@ -342,8 +349,8 @@ describe("Editorial Engine evidence and publishing gates", () => {
     expect(charts[0]?.sourceRecordIds).toEqual(["record-b", "record-c", "record-a"]);
   });
 
-  test("uses branded covers for every article and AI illustration selectively", () => {
-    const monthly = buildDefaultImageSpecs("monthly-example", "monthly", "Monthly Example");
+  test("uses branded covers for every article and never pays for a picture nobody sees", () => {
+    const monthly = buildDefaultImageSpecs("monthly-example", "Monthly Example");
     expect(monthly.map((image) => image.purpose)).toEqual([
       "hero",
       "open_graph",
@@ -353,8 +360,7 @@ describe("Editorial Engine evidence and publishing gates", () => {
     expect(monthly.every((image) =>
       image.altText === "Deep navy RegActions cover displaying “Monthly Example” in white type"
     )).toBe(true);
-    const thematic = buildDefaultImageSpecs("thematic-example", "thematic");
-    expect(thematic.some((image) => image.generatedBy === "openrouter-image" && image.purpose === "inline_illustration")).toBe(true);
+    expect(monthly.every((image) => image.generatedBy === "satori")).toBe(true);
   });
 
   test("hard-fails em dashes and non-UK spelling", () => {

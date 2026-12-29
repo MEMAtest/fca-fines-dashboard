@@ -32,6 +32,8 @@ const runDraftingAgent = vi.fn(async (_systemPrompt: string, _userPrompt: string
 vi.mock("../lib/articleData.js", () => ({
   buildDataContext,
   closePool,
+  evidenceShortfall: (records: unknown[]) => records.length < 5
+    ? `Insufficient credible evidence: ${records.length} official-source records; minimum is 5.` : null,
   formatDataTable: vi.fn(() => "fixture evidence table"),
   getRequiredCaseCitationCount: vi.fn(() => 5),
   getRequiredVerifiedAmountCount: vi.fn(() => 0),
@@ -39,14 +41,14 @@ vi.mock("../lib/articleData.js", () => ({
 
 vi.mock("../lib/editorialCalendar.js", () => ({
   getEditorialArticleType: vi.fn(() => "evergreen-guide"),
-  selectTopic: vi.fn(() => ({
+  listTopicCandidates: vi.fn(() => [{
     title: "Board Guide: Building Effective AML Controls",
     track: "evergreen-guide",
-    slug: "board-guide-aml-controls",
+    slug: "board-guide-aml-controls-fixture",
     dataType: "aml",
     keywords: ["AML"],
     category: "AML",
-  })),
+  }]),
 }));
 
 vi.mock("../lib/articleQuality.js", () => ({
@@ -147,7 +149,7 @@ describe("failed trial generation CLI path", () => {
       expect(failure.sourceRowsIncluded).toBe(false);
       expect(readFileSync(join(trialDir, "generation-log.json"), "utf-8")).toContain("all_attempts_failed");
       expect(() => readFileSync(resultFile, "utf-8")).toThrow();
-      expect(() => readFileSync(join(trialDir, "board-guide-aml-controls.json"), "utf-8")).toThrow();
+      expect(() => readFileSync(join(trialDir, "board-guide-aml-controls-fixture.json"), "utf-8")).toThrow();
     } finally {
       process.argv = previousArgv;
       exit.mockRestore();
@@ -209,7 +211,7 @@ describe("failed trial generation CLI path", () => {
 
     try {
       await import("../generate-ai-article.js");
-      const savedDraft = join(trialDir, "board-guide-aml-controls.json");
+      const savedDraft = join(trialDir, "board-guide-aml-controls-fixture.json");
       await vi.waitFor(() => expect(readFileSync(savedDraft, "utf-8")).toContain("Second article passed"));
       expect(runDraftingAgent).toHaveBeenCalledTimes(2);
       expect(runDraftingAgent.mock.calls[1]?.[1]).toContain("Declared evidence-record count does not match the evidence contract (19 unique records)");

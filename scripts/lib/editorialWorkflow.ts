@@ -9,7 +9,8 @@ import type {
   ImageSpec,
   SourceEvidence,
 } from "../../src/types/editorial.js";
-import type { GeneratedArticle } from "./editorialSchemas.js";
+import type { ArticleBrief } from "../../src/data/articleProduct/types.js";
+import type { GeneratedArticle, VisualReview } from "./editorialSchemas.js";
 import { REGULATOR_COVERAGE } from "../../src/data/regulatorCoverage.js";
 import { buildArticleEvidenceContract, getArticleEvidenceContractIssues, renderArticleEvidenceMethodology } from "./articleEvidenceContract.js";
 
@@ -62,6 +63,8 @@ export interface EditorialDraftArtifact extends GeneratedArticle {
   topicTrack?: "timely" | "evergreen-thematic" | "evergreen-guide";
   sourceRecords: EditorialEvidenceRecord[];
   editorialManifest: EditorialManifest;
+  /** Written during review, once the text is settled. */
+  brief?: ArticleBrief;
 }
 
 const UK_REPLACEMENTS: Array<[RegExp, string]> = [
@@ -279,9 +282,9 @@ export function buildDeterministicClaims(records: EditorialEvidenceRecord[]): Ev
   return claims;
 }
 
-export function buildDefaultImageSpecs(slug: string, articleType?: string, articleTitle?: string): ImageSpec[] {
+export function buildDefaultImageSpecs(slug: string, articleTitle?: string): ImageSpec[] {
   const coverTitle = articleTitle || slug.replace(/-/g, " ");
-  const images: ImageSpec[] = [
+  return [
     ["hero", 1600, 900, `/blog/images/${slug}-hero.png`],
     ["open_graph", 1200, 630, `/og/${slug}.png`],
     ["social_square", 1080, 1080, `/blog/images/${slug}-square.png`],
@@ -298,32 +301,34 @@ export function buildDefaultImageSpecs(slug: string, articleType?: string, artic
     sourceIds: [],
     approved: true,
   }));
-
-  if (new Set(["thematic", "persona"]).has(articleType || "")) {
-    images.push({
-      id: `image:${slug}:inline-1`,
-      purpose: "inline_illustration",
-      width: 1536,
-      height: 1024,
-      altText: `Abstract editorial illustration about ${slug.replace(/-/g, " ")}`,
-      caption: "Conceptual illustration. It does not depict an enforcement notice or factual event.",
-      prompt: `An abstract conceptual interpretation of the editorial theme "${articleTitle || slug.replace(/-/g, " ")}", expressed through governance systems, oversight, decision pathways and emerging risk signals.`,
-      outputPath: `/blog/images/${slug}-inline-1.png`,
-      generatedBy: "openrouter-image",
-      factual: false,
-      sourceIds: [],
-      approved: false,
-    });
-  }
-  return images;
 }
 
-export function applyVisualReviewApprovals(images: ImageSpec[], approvedImageIds: string[]) {
-  const approved = new Set(approvedImageIds);
-  return images.map((image) => ({
-    ...image,
-    approved: image.generatedBy === "satori" ? true : approved.has(image.id),
-  }));
+/**
+ * The covers are drawn from a fixed design and the charts from the verified records, so there is nothing
+ * for a model to judge: each must have words that say what it shows, and each chart must match its records.
+ */
+export function reviewGeneratedVisuals(charts: ChartSpec[], images: ImageSpec[], records: EditorialEvidenceRecord[]): VisualReview {
+  const byId = new Map(records.map((record) => [record.id, record]));
+  const fault = (chart: ChartSpec) => {
+    if (chart.sourceRecordIds.some((id) => !byId.has(id))) return "uses a record the article does not";
+    if (chart.data.some((point) => !chart.altText.includes(String(point[chart.xKey])))) return "has a description that leaves out some of what it shows";
+    if (chart.series.some((series) => series.format === "currency_gbp")
+      && chart.data.some((point, index) => {
+        const record = byId.get(chart.sourceRecordIds[index]!);
+        return !record?.amount_verified || record.amount_gbp !== point.amount;
+      })) return "does not match the confirmed amounts";
+    return null;
+  };
+  const issues = [
+    ...charts.flatMap((chart) => { const found = fault(chart); return found ? [`Chart ${chart.id} ${found}`] : []; }),
+    ...images.filter((image) => image.generatedBy !== "satori" || !image.altText.trim()).map((image) => `Image ${image.id} is not a described cover`),
+  ];
+  return {
+    passed: issues.length === 0,
+    issues,
+    approvedImageIds: images.filter((image) => image.generatedBy === "satori" && image.altText.trim()).map((image) => image.id),
+    approvedChartIds: charts.filter((chart) => !fault(chart)).map((chart) => chart.id),
+  };
 }
 
 export function buildChartSpecs(
@@ -352,7 +357,7 @@ export function buildChartSpecs(
       reportingPeriod: { start: dates[0] || "unknown", end: dates[dates.length - 1] || "unknown" },
       currencyBasis: "GBP values supplied by the verified RegActions record set.",
       caption: "Only monetary penalties verified against official-source records are included.",
-      altText: `Horizontal bar chart comparing ${verified.length} verified penalties`,
+      altText: `Horizontal bar chart of verified penalties, converted to pounds: ${verified.map((record) => `${record.firm_individual} £${Math.round(record.amount_gbp).toLocaleString("en-GB")}`).join("; ")}.`,
       sourceNote: "Source: RegActions verified enforcement records and linked official notices.",
       staticPath: `/blog/charts/${slug}-top-penalties.png`,
     }];
@@ -394,7 +399,7 @@ export function buildChartSpecs(
     sourceRecordIds,
     reportingPeriod: { start: dates[0] || "unknown", end: dates[dates.length - 1] || "unknown" },
     caption: "Counts include official-source actions. No unverified monetary value is shown.",
-    altText: `Chart showing official-source action counts across ${grouped.length} ${chartGroupKey} groups`,
+    altText: `Chart of official-source actions by ${chartGroupKey}: ${grouped.map(([label, group]) => `${label} ${group.count}`).join("; ")}.`,
     sourceNote: "Source: RegActions records linked to official regulatory notices.",
     staticPath: `/blog/charts/${slug}-action-pattern.png`,
   }];
@@ -506,7 +511,7 @@ export function buildInitialEditorialManifest({
     claims,
     evidenceContract: buildArticleEvidenceContract(records),
     charts: buildChartSpecs(slug, articleType, records),
-    images: buildDefaultImageSpecs(slug, articleType, article.title),
+    images: buildDefaultImageSpecs(slug, article.title),
     reviews: [],
     outline,
     repairHistory: [],
@@ -597,6 +602,7 @@ export function assertPublishableDraft(draft: EditorialDraftArtifact) {
     draft.sourceRecords,
     manifest.evidenceContract,
   ));
+  if (!draft.brief) issues.push("The brief shown at the top of the page is missing");
   if (manifest.contentHash !== hash) issues.push("Editorial manifest content hash does not match the draft");
   if (manifest.headApproval?.status !== "approved") issues.push("Head Editorial Agent approval is missing");
   if (manifest.headApproval?.contentHash !== hash) issues.push("Head Editorial Agent approval hash is stale");

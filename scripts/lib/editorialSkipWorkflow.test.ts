@@ -12,6 +12,6 @@ describe("editorial controlled-skip workflow routing", () => {
     expect(reviewStep).toContain("if: steps.article.outputs.status == 'generated'");
     expect(publisherStep).toContain("if: steps.article.outputs.status == 'generated' && steps.review.outcome == 'success'");
     expect(blockedStep).toContain("if: steps.article.outputs.status == 'generated' && steps.review.outcome != 'success'");
-    expect(workflow).toContain("Editorial generation was intentionally skipped because the source-record floor was not met");
+    expect(workflow).toContain("Editorial generation was intentionally skipped because the source-record floor was not met or every topic is already live");
   });
 });

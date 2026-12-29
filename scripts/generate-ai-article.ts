@@ -19,18 +19,21 @@ import { fileURLToPath } from 'url';
 import {
   buildDataContext,
   closePool,
+  evidenceShortfall,
   formatDataTable,
   getRequiredCaseCitationCount,
   getRequiredVerifiedAmountCount,
   type DataContext,
 } from './lib/articleData.js';
-import { getEditorialArticleType, selectTopic, type TopicSelection } from './lib/editorialCalendar.js';
+import { getEditorialArticleType, listTopicCandidates, type TopicSelection } from './lib/editorialCalendar.js';
 import { getArticleQualityWordRange, runQualityGate, formatQualityReport, type QualityReport } from './lib/articleQuality.js';
 import { sendArticleReviewEmail } from './lib/articleReview.js';
 import { EDITORIAL_MODELS, EDITORIAL_PROMPT_VERSION, normaliseEditorialExcerpt, runDraftingAgent } from './lib/editorialAgents.js';
+import { largestConfirmed } from './lib/editorialSections.js';
 import { buildInitialEditorialManifest, normaliseToHouseStyle } from './lib/editorialWorkflow.js';
 import { buildEditorialFailureArtifact } from './lib/editorialFailureArtifact.js';
 import { getBrandVoiceSystemPrefix } from './lib/brandVoice.js';
+import { allBlogArticles } from '../src/data/blogArticles.js';
 import type { EditorialOutline } from '../src/types/editorial.js';
 import { config } from 'dotenv';
 
@@ -83,33 +86,44 @@ async function main(): Promise<void> {
   console.log(`Mode: ${dryRun ? 'DRY RUN' : trial ? 'TRIAL' : 'LIVE'}`);
   console.log('');
 
-  // 1. Select topic
-  const topic = selectTopic(topicOverride || undefined);
-  console.log(`Topic: ${topic.title}`);
-  console.log(`Track: ${topic.track} | Slug: ${topic.slug}`);
-  console.log('');
-  const articleType = getEditorialArticleType(topic);
-  const wordRange = getArticleQualityWordRange(articleType);
+  // 1. Take the first topic that is not already live and has enough evidence
+  const liveSlugs = new Set<string>(allBlogArticles.map((item: { slug: string }) => item.slug));
+  const candidates = listTopicCandidates(topicOverride || undefined, { liveSlugs });
+  let selected: { topic: TopicSelection; dataContext: DataContext } | null = null;
+  let skip: Record<string, unknown> = { status: 'skipped', reason: 'Every topic for today is already live.' };
 
-  // 2. Fetch enforcement data
-  console.log('Querying enforcement data...');
-  const timelyWindow = /monthly regulatory roundup/i.test(topic.title) ? 'month-to-date' : 'rolling';
-  const dataContext = await buildDataContext(topic.dataType, topic.keywords, undefined, timelyWindow);
-  console.log(`  Records: ${dataContext.records.length}`);
-  console.log(`  Date range: ${dataContext.dateRange.start} to ${dataContext.dateRange.end}`);
-  console.log(`  Top regulators: ${dataContext.topRegulators.slice(0, 5).join(', ')}`);
-  console.log('');
+  for (const topic of candidates) {
+    console.log(`Topic: ${topic.title}`);
+    console.log(`Track: ${topic.track} | Slug: ${topic.slug}`);
+    if (liveSlugs.has(topic.slug)) throw new Error(`An article is already live at /blog/${topic.slug}`);
 
-  if (dataContext.records.length < 5) {
-    const reason = `Insufficient credible evidence: ${dataContext.records.length} official-source records; minimum is 5.`;
-    console.warn(`${reason} Skipping generation.`);
-    logResult(topic, null, null, 'skipped_insufficient_evidence', trial ? trialDir! : undefined);
-    if (resultFile) {
-      writeFileSync(resultFile, `${JSON.stringify({ status: 'skipped', reason, slug: topic.slug, sourceRecordCount: dataContext.records.length, sourceRecordIds: dataContext.records.map((record) => record.id), dateRange: dataContext.dateRange })}\n`, 'utf-8');
+    console.log('Querying enforcement data...');
+    const dataContext = await buildDataContext(topic.dataType, topic.keywords, undefined, topic.window);
+    console.log(`  Records: ${dataContext.records.length}`);
+    console.log(`  Date range: ${dataContext.dateRange.start} to ${dataContext.dateRange.end}`);
+    console.log(`  Top regulators: ${dataContext.topRegulators.slice(0, 5).join(', ')}`);
+    console.log('');
+
+    const reason = evidenceShortfall(dataContext.records);
+    if (!reason) {
+      selected = { topic, dataContext };
+      break;
     }
+    console.warn(`${reason} Trying the next topic.`);
+    logResult(topic, null, null, 'skipped_insufficient_evidence', trial ? trialDir! : undefined);
+    skip = { status: 'skipped', reason, slug: topic.slug, sourceRecordCount: dataContext.records.length, sourceRecordIds: dataContext.records.map((record) => record.id), dateRange: dataContext.dateRange };
+  }
+
+  // 2. Nothing can be written today: say so and stop, before any model is called
+  if (!selected) {
+    console.warn(`${skip.reason} Skipping generation.`);
+    if (resultFile) writeFileSync(resultFile, `${JSON.stringify(skip)}\n`, 'utf-8');
     await closePool();
     return;
   }
+  const { topic, dataContext } = selected;
+  const articleType = getEditorialArticleType(topic);
+  const wordRange = getArticleQualityWordRange(articleType);
 
   // 3. Generate article with retries
   let article: GeneratedArticle | null = null;
@@ -299,14 +313,14 @@ function buildSystemPrompt(): string {
 
 Every claim about actions, amounts, regulators, dates or findings must come directly from the data provided. Never invent enforcement actions, fine amounts, firm names or regulatory references. An amount marked unverified or non-monetary must never be described as a fine. Distinguish penalties from investigations, examinations, restrictions, censures, redress, turnover, assets and accounting balances. If the data is insufficient, say exactly what it establishes and no more.
 
-Do not introduce predictions, causal explanations, regulatory initiatives, legislation, market trends or supervisory expectations unless the supplied rows state them directly. Never classify an action as non-monetary, say no fine or penalty was imposed, or claim an action was without a monetary penalty solely because its amount is unverified. Never collectively label actions with unknown amounts as “non-monetary actions”. Describe any source-backed order or remedial measure specifically, and state only that the monetary amount is not verified.
+Do not introduce predictions, causal explanations, regulatory initiatives, legislation, market trends or supervisory expectations unless the supplied rows state them directly. Never classify an action as non-monetary, say no fine or penalty was imposed, or claim an action was without a monetary penalty solely because its amount is unverified. Never collectively label actions with unknown amounts as “non-monetary actions”. Describe any source-backed order or remedial measure specifically, and leave the amount out.
 
 Do not recast AML or general control deficiencies as cyber, cybersecurity, data-breach, ICT-security or operational-resilience failures unless those concepts are explicitly present in the supplied source breach descriptions or summaries. Generic controls language alone is not evidence of cyber or operational-resilience relevance.
 
 Use a monetary figure only from the Amount column of a row marked as verified. Preserve the stated currency exactly. Never recover, infer or repeat a monetary figure that has been removed from an unverified row. Keep the analysis tightly focused on the requested topic; do not recast general control or fraud cases as AML, cyber, Consumer Duty or market-abuse evidence without direct support in the row.
 
 Return the structured article fields requested by the response schema:
-- title: plain text, maximum 70 characters
+- title: plain text, maximum 70 characters, naming only subjects that the supplied cases are about
 - excerpt: plain text, 120-200 characters
 - keywords: an array of 5-8 concise strings
 - content: 1300-1500 words of Markdown with 5-7 H2 sections. Never return fewer than 1200 words.
@@ -325,7 +339,7 @@ Requirements:
 - Include verified fine amounts when available; do not force a monetary angle onto non-monetary actions
 - Put every ## heading on its own line, with a blank line before and after it
 - Keep every sentence to 45 words or fewer
-- End with a forward-looking paragraph for compliance professionals
+- End the Regulatory Implications section with what compliance professionals can check in their own firm. Do not predict what any regulator will do
 - No markdown in title or excerpt
 - No trailing whitespace or incomplete sentences`;
 }
@@ -358,6 +372,8 @@ Requirements:
 - Preserve each verified amount's stated currency exactly
 - Never state a monetary figure from text marked as removed or unverified
 - Compare across at least 2 regulators
+- Largest confirmed penalties, in order, for the opening: ${largestConfirmed(data.records, 3).map((record) => `${record.regulator}, ${record.firm_individual}`).join('; ') || 'none'}
+- Each section angle must be a point about conduct, controls or consequences. Currencies, confirmed amounts and the size of the dataset are not angles
 - Target 1300-1500 words and never return fewer than 1200 words
 - Put every ## heading on its own line, with blank lines separating headings from prose
 - Keep every sentence to 45 words or fewer

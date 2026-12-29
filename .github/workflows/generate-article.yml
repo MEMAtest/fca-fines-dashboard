@@ -88,6 +88,12 @@ jobs:
         if: steps.article.outputs.status == 'generated' && steps.review.outcome == 'success'
         run: npx tsx scripts/approve-article.ts "${{ steps.article.outputs.slug }}"
 
+      # A push made by this job starts no other checks, so the new page is tested here before it can go live.
+      - name: Check the new article page
+        id: page_checks
+        if: steps.publish.outcome == 'success'
+        run: npx vitest run src/data feature-validation/unit scripts/lib/article scripts/lib/editorial scripts/lib/unsupportedClaims
+
       - name: Commit editorial artifact
         id: publish_commit
         run: |
@@ -105,7 +111,7 @@ jobs:
             exit 0
           fi
 
-          git add -A src/data/blogArticles.ts scripts/data public
+          git add -A src/data/blogArticles.ts src/data/blogArticleIndex.ts src/data/articleProduct/briefs.json scripts/data public
           git diff --staged --quiet || git commit -m "feat(blog): publish ${{ steps.article.outputs.slug }}"
 
           # A release can land on main while the editorial agents are running.
@@ -157,4 +163,4 @@ jobs:
 
       - name: Report controlled evidence skip
         if: steps.article.outputs.status == 'skipped'
-        run: echo "Editorial generation was intentionally skipped because the source-record floor was not met; the terminal result and generation log were retained."
+        run: echo "Editorial generation was intentionally skipped because the source-record floor was not met or every topic is already live; the terminal result and generation log were retained."

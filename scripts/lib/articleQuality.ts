@@ -16,6 +16,11 @@ import {
 import { getHouseStyleIssues } from './editorialWorkflow.js';
 import { buildArticleEvidenceContract, getArticleEvidenceContractIssues, GROUNDED_CYBER_CONCEPT, hasGroundedCyberConcept } from './articleEvidenceContract.js';
 import type { ArticleEvidenceContract } from '../../src/types/editorial.js';
+import { CURRENCY_CODES, extractAmounts, type MonetaryClaim } from './articleAmounts.js';
+import { contentMentionsFirm, describeContradiction, findAmountContradictions } from './articleAmountStatus.js';
+import { findBrokenOpenings, findRepeatedSentences, splitSentences } from './articleSentences.js';
+
+export { extractAmounts } from './articleAmounts.js';
 
 export interface QualityCheck {
   id: string;
@@ -71,8 +76,8 @@ export function runQualityGate(
     checkSectionStructure(article.content),
     checkTakeawayStructure(article.content),
     checkDataAccuracy(article.content, sourceData),
-    checkAmountAccuracy(article.content, sourceData),
-    checkNoTruncation(article.content),
+    checkAmounts(article.content, sourceData),
+    checkNoTruncation(article.content, sourceData),
     checkNoDuplicates(article.content),
     checkNoHallucinatedFirms(article.content, sourceData),
     checkNoInternalRecordIds(article.content, sourceData),
@@ -162,9 +167,10 @@ function checkGroundedCyberTopic(article: ArticleContent, records: EnforcementRe
 }
 
 function checkTakeawayStructure(content: string): QualityCheck {
+  // Writers aim for five or six. Four sound ones are enough when the verifier has had one cut.
   const match = content.match(/(?:^|\n)## Key Takeaways\s*\n([\s\S]*?)(?=\n## |\s*$)/);
   const bulletCount = (match?.[1].match(/^[-*] /gm) || []).length;
-  const passed = Boolean(match) && bulletCount >= 5 && bulletCount <= 6;
+  const passed = Boolean(match) && bulletCount >= 4 && bulletCount <= 6;
   return {
     id: 'takeaway_structure',
     name: 'Key Takeaway Structure',
@@ -172,7 +178,7 @@ function checkTakeawayStructure(content: string): QualityCheck {
     passed,
     message: passed
       ? `${bulletCount} substantive Markdown bullets`
-      : `Key Takeaways must contain 5-6 Markdown bullets (found ${bulletCount})`,
+      : `Key Takeaways must contain 4-6 Markdown bullets (found ${bulletCount})`,
   };
 }
 
@@ -285,6 +291,14 @@ function checkDataAccuracy(content: string, sourceData: EnforcementRecord[]): Qu
 }
 
 // 4. Amount Accuracy — monetary values exist in source (±5%) — REQUIRED
+function checkAmounts(content: string, sourceData: EnforcementRecord[]): QualityCheck {
+  const figures = checkAmountAccuracy(content, sourceData);
+  const contradictions = findAmountContradictions(content, sourceData);
+  if (contradictions.length === 0) return figures;
+  const message = contradictions.slice(0, 3).map(describeContradiction).join(' ');
+  return { ...figures, passed: false, message: figures.passed ? message : `${figures.message} ${message}` };
+}
+
 function checkAmountAccuracy(content: string, sourceData: EnforcementRecord[]): QualityCheck {
   if (sourceData.length === 0) {
     return { id: 'amount_accuracy', name: 'Amount Accuracy', weight: 'required', passed: true, message: 'No source data to validate against' };
@@ -311,7 +325,8 @@ function checkAmountAccuracy(content: string, sourceData: EnforcementRecord[]): 
   }
 
   const pairingIssues: string[] = [];
-  const segments = content.split(/\n+|[!?]\s+|\.(?!\d)\s+/).filter(Boolean);
+  // Whole sentences: splitting at "Inc." would pair one firm with the next firm's amount.
+  const segments = content.split(/\n+/).flatMap(splitSentences).filter(Boolean);
   for (const segment of segments) {
     if (/\brange(?:s|d)?\s+from\b/i.test(segment)) continue;
     const entityRecords = verifiedSources.filter((record) => contentMentionsFirm(record.firm_individual, segment));
@@ -338,7 +353,7 @@ function checkAmountAccuracy(content: string, sourceData: EnforcementRecord[]): 
 }
 
 // 5. No Truncation — no dangling sentences — REQUIRED
-function checkNoTruncation(content: string): QualityCheck {
+function checkNoTruncation(content: string, sourceData: EnforcementRecord[]): QualityCheck {
   const lines = content.split('\n').filter(l => l.trim().length > 20);
   const lastLine = lines[lines.length - 1]?.trim() || '';
   const truncated = lastLine.length > 0 &&
@@ -353,15 +368,20 @@ function checkNoTruncation(content: string): QualityCheck {
 
   // Also check for mid-word cuts (word ending without vowel pattern)
   const midWordCut = /\w{3,}$/.test(lastLine) && truncated;
+  const broken = findBrokenOpenings(content, sourceData.map((record) => record.firm_individual));
 
   return {
     id: 'no_truncation',
     name: 'No Truncation',
     weight: 'required',
-    passed: !midWordCut,
-    message: midWordCut ? `Possible truncation: "${lastLine.slice(-40)}"` : 'Content ends cleanly',
+    passed: !midWordCut && broken.length === 0,
+    message: midWordCut
+      ? `Possible truncation: "${lastLine.slice(-40)}"`
+      : broken.length > 0 ? `Paragraph opens mid-sentence: "${broken[0]!.slice(0, 60)}"` : 'Content ends cleanly',
   };
 }
+
+const MAX_RESTATED_FACTS = 5;
 
 // 6. No Duplicates — no repeated paragraphs ≥80 chars — REQUIRED
 function checkNoDuplicates(content: string): QualityCheck {
@@ -380,14 +400,10 @@ function checkNoDuplicates(content: string): QualityCheck {
     seen.add(normalized);
   }
 
-  const sentences = content.split(/(?<=[.!?])\s+|\n+/)
-    .map((sentence) => sentence.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' '))
-    .filter((sentence) => sentence.length >= 45);
-  const seenSentences = new Set<string>();
-  for (const sentence of sentences) {
-    if (seenSentences.has(sentence)) duplicates.push(`Repeated sentence: ${sentence.slice(0, 40)}...`);
-    seenSentences.add(sentence);
-  }
+  const repeats = findRepeatedSentences(content);
+  // A section may restate the fact it goes on to discuss, but an article built on restatement is padding.
+  const faults = repeats.filter((item) => item.needed).length > MAX_RESTATED_FACTS ? repeats : repeats.filter((item) => !item.needed);
+  duplicates.push(...faults.map((item) => `Repeated sentence: ${item.text.slice(0, 40)}...`));
 
   return {
     id: 'no_duplicates',
@@ -583,64 +599,6 @@ function extractRegulatorMentions(content: string): string[] {
   return Array.from(found);
 }
 
-interface MonetaryClaim {
-  amount: number;
-  currency: string;
-}
-
-const CURRENCY_CODES = new Set([
-  'AED', 'AUD', 'BRL', 'CAD', 'CHF', 'CLP', 'CNY', 'CZK', 'DKK', 'EUR', 'GBP', 'GHS', 'HKD', 'IDR',
-  'INR', 'JPY', 'KRW', 'KYD', 'MXN', 'MYR', 'NGN', 'NOK', 'NZD', 'SAR', 'SEK', 'SGD', 'TRY', 'TWD', 'USD', 'ZAR',
-]);
-
-export function extractAmounts(content: string): MonetaryClaim[] {
-  const amounts: MonetaryClaim[] = [];
-  // Single regex that matches £1.2M, $500K, €2.3B, £1,234,567 with optional multiplier
-  const pattern = /([£$€])\s*([\d,.]+)\s*(billion|million|B|M|K|bn|mn)?\b/gi;
-
-  let match;
-  while ((match = pattern.exec(content)) !== null) {
-    const raw = match[2].replace(/,/g, '');
-    const multiplier = match[3]?.toLowerCase();
-    let value = parseFloat(raw);
-
-    if (multiplier) {
-      if (multiplier === 'b' || multiplier === 'bn' || multiplier === 'billion') value *= 1_000_000_000;
-      else if (multiplier === 'm' || multiplier === 'mn' || multiplier === 'million') value *= 1_000_000;
-      else if (multiplier === 'k') value *= 1_000;
-    }
-
-    if (value > 0 && !isNaN(value)) {
-      amounts.push({
-        amount: value,
-        currency: match[1] === '£' ? 'GBP' : match[1] === '$' ? 'USD' : 'EUR',
-      });
-    }
-  }
-
-  const isoPattern = /\b([A-Z]{3})\s+([\d,.]+)\s*(billion|million|B|M|K|bn|mn)?\b/g;
-  while ((match = isoPattern.exec(content)) !== null) {
-    const raw = match[2].replace(/,/g, '');
-    const multiplier = match[3]?.toLowerCase();
-    let value = parseFloat(raw);
-    if (multiplier === 'b' || multiplier === 'bn' || multiplier === 'billion') value *= 1_000_000_000;
-    else if (multiplier === 'm' || multiplier === 'mn' || multiplier === 'million') value *= 1_000_000;
-    else if (multiplier === 'k') value *= 1_000;
-    if (value > 0 && !isNaN(value) && CURRENCY_CODES.has(match[1])) {
-      amounts.push({ amount: value, currency: match[1] });
-    }
-  }
-
-  // Malaysian notices write the ringgit as "RM500,000".
-  for (const ringgit of content.matchAll(/\bRM\s?(\d[\d,]*(?:\.\d+)?)\s*(billion|million|bn|mn|m)?\b/gi)) {
-    const unit = ringgit[2]?.toLowerCase();
-    const value = parseFloat(ringgit[1].replace(/,/g, '')) * (unit ? (unit.startsWith('b') ? 1_000_000_000 : 1_000_000) : 1);
-    if (value > 0) amounts.push({ amount: value, currency: 'MYR' });
-  }
-
-  return [...new Map(amounts.map((claim) => [`${claim.currency}:${claim.amount}`, claim])).values()];
-}
-
 function extractFirmMentions(content: string, sourceData: EnforcementRecord[]): string[] {
   // Only look for firms that are multi-word or capitalized proper nouns
   const firms = new Set<string>();
@@ -660,16 +618,6 @@ function extractFirmMentions(content: string, sourceData: EnforcementRecord[]): 
   }
 
   return Array.from(firms);
-}
-
-function contentMentionsFirm(firm: string, content: string): boolean {
-  const lower = content.toLowerCase();
-  const firmLower = firm.toLowerCase();
-  if (lower.includes(firmLower)) return true;
-  // Also try without common corporate suffixes (mirrors fuzzyMatchFirm for citation checks)
-  const stripped = firmLower.replace(/\s*(ltd|plc|inc|llc|limited|corp|pty|ag|gmbh|bv|sa|mgmt|management)\s*\.?$/i, '').trim();
-  if (stripped.length > 3 && lower.includes(stripped)) return true;
-  return false;
 }
 
 function fuzzyMatchFirm(firm: string, knownFirms: Set<string>): boolean {
