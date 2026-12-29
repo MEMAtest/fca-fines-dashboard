@@ -14,12 +14,12 @@ import { scrapeFcaEnforcement } from "./scrapeFcaEnforcement.js";
 import {
   scrapeCmaEnforcement,
   scrapeFrcEnforcement,
-  scrapeIcoEnforcement,
   scrapeOfsiEnforcement,
   scrapePraEnforcement,
   scrapePsrEnforcement,
   scrapeTprEnforcement,
 } from "./ukEnforcementScrapers.js";
+import { scrapeIcoEnforcement } from "./lib/icoCases.js";
 import {
   buildEnforcementContentHash,
   buildEnforcementIdentityKey,
