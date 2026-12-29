@@ -2327,23 +2327,23 @@ async function buildPageMetas(): Promise<PageMeta[]> {
 
   pages.push({
     path: "/search",
-    title: "Enforcement Search | Search Enforcement Actions by Firm, Regulator, and Theme",
+    title: "Ask RegActions | Evidence-backed regulatory answers",
     description:
-      "Search enforcement actions by firm, regulator, jurisdiction, and theme across the live regulatory coverage set.",
+      "Evidence-backed answers incorporating country, sector, enforcement and regulatory requirements. Every answer links to its sources.",
     keywords:
       "enforcement search, regulator fines search, enforcement actions search, compliance enforcement database",
     ogType: "website",
     bodyContent: renderStaticPageBody(
-      "Enforcement Search",
-      "Search regulatory enforcement actions by firm, individual, regulator, jurisdiction, breach type, theme, amount, and date.",
+      "Ask RegActions",
+      "Evidence-backed answers incorporating country, sector, enforcement and regulatory requirements.",
       [
         {
-          heading: "Search By Firm Or Theme",
-          body: "Use search to move from a specific firm, case, or issue into the underlying enforcement record and the connected regulator context.",
+          heading: "Ask in your own words",
+          body: "Ask whether a firm has been fined, what the rules require in a country, how risky a country is, or which types of firm are fined most. Each answer links to the official source.",
         },
         {
-          heading: "Turn Search Into Monitoring",
-          body: "High-intent searches can become digest subscriptions, firm watchlist entries, or board-pack evidence sets.",
+          heading: "Search the records",
+          body: "Filter enforcement actions by firm, regulator, country, theme, amount and date, then add the cases you need to a board pack or watchlist.",
         },
       ],
     ),
