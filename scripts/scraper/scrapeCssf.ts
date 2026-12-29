@@ -9,10 +9,9 @@ import {
   makeAbsoluteUrl,
   mapWithConcurrency,
   normalizeWhitespace,
-  parseLargestAmountFromText,
-  legacyIdentity,
   parseMonthNameDate,
 } from "./lib/euFineHelpers.js";
+import { readCssfFine } from "./lib/rulingFines.js";
 import { runScraper } from "./lib/runScraper.js";
 import { UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
 
@@ -225,25 +224,9 @@ async function enrichCssfEntry(entry: CssfSearchEntry) {
     }
   }
 
-  const textCorpus = `${detail.title} ${detail.subtitle} ${pdfText}`;
-  const extractedAmount = parseLargestAmountFromText(textCorpus, {
-    currency: "EUR",
-    symbols: ["€"],
-    keywords: ["administrative sanction", "sanction", "fine", "penalty"],
-  });
-  const amount =
-    extractedAmount !== null && extractedAmount >= 1_000
-      ? extractedAmount
-      : null;
-  const legacyExtracted = legacyIdentity(() =>
-    parseLargestAmountFromText(textCorpus, {
-      currency: "EUR",
-      symbols: ["€"],
-      keywords: ["administrative sanction", "sanction", "fine", "penalty"],
-    }),
-  );
-  const legacyAmountIdentity =
-    legacyExtracted !== null && legacyExtracted >= 1_000 ? legacyExtracted : null;
+  // The heading only: one word somewhere in a PDF is not a subject.
+  const textCorpus = `${detail.title} ${detail.subtitle} `;
+  const amount = pdfText ? readCssfFine(pdfText) : null;
 
   const party = cssfParty(extractedFirm);
 
@@ -256,12 +239,13 @@ async function enrichCssfEntry(entry: CssfSearchEntry) {
     identityFirm: extractedFirm,
     firmCategory: party.unnamed ? UNNAMED_PARTY_CATEGORY : "Financial Institution",
     amount,
-    legacyAmountIdentity,
+    // The server had no PDF reader until December 2026, so every stored row was saved without an amount.
+    legacyAmountIdentity: null,
     currency: "EUR",
     dateIssued,
     breachType: detail.subtitle || detail.title,
     breachCategories: categorizeCssfRecord(textCorpus),
-    summary: `${detail.title}. ${detail.subtitle}`.trim(),
+    summary: `${detail.title}. ${detail.subtitle}${amount ? `. The CSSF imposed a fine of EUR ${amount.toLocaleString("en-GB")}.` : ""}`.trim(),
     finalNoticeUrl: detail.pdfUrl,
     sourceUrl: entry.detailUrl,
     rawPayload: {
@@ -295,6 +279,8 @@ export async function main() {
     liveLoader: loadCssfLiveRecords,
     testLoader: loadCssfLiveRecords,
     matchStoredByNotice: true,
+    // A night when a PDF cannot be read must not blank an amount already read from it.
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
   });
 }
 

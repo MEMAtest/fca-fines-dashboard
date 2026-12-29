@@ -9,10 +9,9 @@ import {
   makeAbsoluteUrl,
   mapWithConcurrency,
   normalizeWhitespace,
-  parseLargestAmountFromText,
-  legacyIdentity,
   parseLocalizedDayMonthYear,
 } from "./lib/euFineHelpers.js";
+import { readBdiFine } from "./lib/rulingFines.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const BDI_BASE_URL = "https://www.bancaditalia.it";
@@ -169,32 +168,7 @@ async function enrichBdiRow(row: BdiRow) {
     pdfText = "";
   }
 
-  const amount = pdfText
-    ? parseLargestAmountFromText(pdfText, {
-      currency: "EUR",
-      symbols: ["€"],
-      keywords: [
-        "sanzione",
-        "sanzione pecuniaria",
-        "sanzione amministrativa pecuniaria",
-        "ammenda",
-      ],
-    })
-    : null;
-  const legacyAmountIdentity = legacyIdentity(() =>
-    pdfText
-    ? parseLargestAmountFromText(pdfText, {
-      currency: "EUR",
-      symbols: ["€"],
-      keywords: [
-        "sanzione",
-        "sanzione pecuniaria",
-        "sanzione amministrativa pecuniaria",
-        "ammenda",
-      ],
-    })
-    : null,
-  );
+  const amount = pdfText ? readBdiFine(pdfText, row.firmIndividual) : null;
 
   return buildEuFineRecord({
     regulator: "BDI",
@@ -204,12 +178,14 @@ async function enrichBdiRow(row: BdiRow) {
     firmIndividual: row.firmIndividual,
     firmCategory: "Credit Institution",
     amount,
-    legacyAmountIdentity,
+    // The server had no PDF reader until December 2026, so every stored row was saved without an amount.
+    legacyAmountIdentity: null,
     currency: "EUR",
     dateIssued: row.dateIssued,
     breachType: row.breachHint || "Banca d'Italia administrative sanction",
-    breachCategories: categorizeBdiRow(row, pdfText),
-    summary: `${row.firmIndividual} was sanctioned by Banca d'Italia. ${row.title}`,
+    // From the title only: one word somewhere in a PDF is not a subject.
+    breachCategories: categorizeBdiRow(row, ""),
+    summary: `${row.firmIndividual} was sanctioned by Banca d'Italia. ${row.title}${amount ? `. Banca d'Italia imposed a fine of EUR ${amount.toLocaleString("en-GB")}.` : ""}`,
     finalNoticeUrl: row.noticeUrl,
     sourceUrl: row.sourceUrl,
     rawPayload: {
@@ -303,6 +279,10 @@ export async function main() {
     name: "🇮🇹 Banca d'Italia Sanctions Scraper",
     liveLoader: loadBdiLiveRecords,
     testLoader: loadBdiLiveRecords,
+    // Earlier runs left copies of many decisions; they take the same amount, or they would show as separate cases.
+    matchStoredByNotice: true,
+    // A night when a PDF cannot be read must not blank an amount already read from it.
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
   });
 }
 
