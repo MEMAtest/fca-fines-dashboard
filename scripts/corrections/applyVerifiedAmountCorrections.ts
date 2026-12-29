@@ -9,18 +9,22 @@
  * DB host/name guard). Nothing is deleted; content_hash is untouched.
  */
 import postgres from "postgres";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { requireExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget.js";
 import { convertToEur, convertToGbp } from "../scraper/lib/euFineHelpers.js";
 import { refreshViewsStandalone } from "../scraper/lib/refreshViews.js";
+import { onlyNew } from "./onlyNew.js";
 import { applyAmfSplits, type AmfSplit } from "./amfSplits.js";
 import { planSharedAmountRules, type RuleRow } from "./sharedAmountRules.js";
 
 const apply = process.argv.includes("--apply");
 /** Leaves the OCC and OSC shared-amount rules for their own run, so a listed correction can go in alone. */
 const listedOnly = process.argv.includes("--listed-only");
+/** --new-since=origin/main applies only the entries that version of the file lacks: seconds, against 20 minutes for all. */
+const newSince = process.argv.find((arg) => arg.startsWith("--new-since="))?.slice("--new-since=".length);
 const here = dirname(fileURLToPath(import.meta.url));
 const splitData = JSON.parse(readFileSync(join(here, "data", "amfRespondentSplits.json"), "utf8")) as {
   splits: AmfSplit[];
@@ -41,6 +45,13 @@ const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrectio
   /** Separately fined respondents named on the same notice as an existing row (the original row is kept). */
   additionalRespondents?: Array<{ originalId: string; parts: Array<{ firm: string; category: string; amount: number; quote: string }> }>;
 };
+
+if (newSince) {
+  // The shared-amount rules need the whole file to know which rows are settled by hand.
+  if (!listedOnly) throw new Error("--new-since goes with --listed-only");
+  const before = JSON.parse(execFileSync("git", ["show", `${newSince}:scripts/corrections/data/verifiedAmountCorrections.json`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
+  onlyNew(data as unknown as Record<string, unknown[]>, before);
+}
 
 async function main() {
   requireExpectedDbTarget("verified amount corrections");
@@ -83,10 +94,12 @@ async function main() {
       changed++;
     }
     for (const r of data.recordRepairs ?? []) {
-      const cur = await sql.unsafe(`SELECT date_issued::date::text AS day FROM eu_fines WHERE id::text = $1 AND regulator = $2`, [r.id, r.regulator]);
-      const day = (cur[0] as unknown as { day: string } | undefined)?.day;
+      const cur = await sql.unsafe(`SELECT date_issued::date::text AS day, final_notice_url AS link FROM eu_fines WHERE id::text = $1 AND regulator = $2`, [r.id, r.regulator]);
+      const stored = cur[0] as unknown as { day: string; link: string | null } | undefined;
+      const day = stored?.day;
       console.log(JSON.stringify({ repair: r.id, regulator: r.regulator, storedDate: day ?? null, newDate: r.dateIssued, reason: r.reason }));
-      if (day === r.dateIssued) continue;
+      // A repair that keeps the date is there for its link.
+      if (day === r.dateIssued && (r.dateIssued !== r.expectedDate || stored?.link === r.noticeUrl)) continue;
       if (day !== r.expectedDate) { failures.push(`${r.id}: stored date is not the expected one`); continue; }
       if (apply) {
         const res = await sql.unsafe(

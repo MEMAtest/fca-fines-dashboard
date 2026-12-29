@@ -1610,9 +1610,9 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     overviewPath: "/regulators/fmanz",
     years: "2015-2026",
     count: 99,
-    dataQuality: "Identity-checked official archive; event amounts under review",
+    dataQuality: "Identity-checked official archive; penalties read from the judgments",
     note:
-      "Identity-checked official FMA case-index coverage with linked enforcement material. Page publication dates may differ from individual sanction dates, and positive amounts may require event-level review.",
+      "Identity-checked official FMA case-index coverage with linked enforcement material. Page publication dates may differ from individual sanction dates.",
     earliestYear: 2015,
     latestYear: 2026,
     nativeCurrency: "NZD",

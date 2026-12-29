@@ -21,7 +21,8 @@ import {
   normalizeWhitespace,
   type DbReadyRecord,
 } from "./lib/euFineHelpers.js";
-import { fetchPdfText } from "./lib/politePdf.js";
+import { fssFines, fssOutcomeWithoutFine, readFssSanctionTable } from "./lib/fssSanctionTable.js";
+import { fetchPdfRows } from "./lib/pdfRows.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const FSS_BASE_URL = "https://www.fss.or.kr";
@@ -58,6 +59,8 @@ export interface FssSanctionPdfEvidence {
   institutionOutcome: string | null;
   executiveOutcome: string | null;
   employeeOutcome: string | null;
+  /** How a case with no fine on the firm ended, in the words the site's label is read from. */
+  outcomeNote?: string | null;
   violationSummary: string | null;
   amount: number | null;
   amountReviewReason: string | null;
@@ -303,7 +306,7 @@ export function buildFssSanctionsRecord(
     dateIssued: detail.actionDate,
     breachType: "Inspection-results sanction disclosure",
     breachCategories: ["SUPERVISORY_SANCTION"],
-    summary: `Official FSS inspection-results sanction disclosure for ${detail.entity}, dated ${detail.actionDate}.${outcome ? ` Disclosed outcome: ${outcome}.` : " Outcome not exposed in the structured archive fields."}${gloss}${findings} See the attached official disclosure (${detail.pdfName}).`,
+    summary: `Official FSS inspection-results sanction disclosure for ${detail.entity}, dated ${detail.actionDate}.${outcome ? ` Disclosed outcome: ${outcome}.` : " Outcome not exposed in the structured archive fields."}${gloss}${findings} See the attached official disclosure (${detail.pdfName}).${evidence.outcomeNote ? ` ${evidence.outcomeNote}` : ""}`,
     finalNoticeUrl: detail.pdfUrl,
     // The list URL contains the date range (its `edate` changes daily), which
     // would change the legacy content hash on every scheduled scrape. Keep the
@@ -336,96 +339,31 @@ export function buildFssSanctionsRecord(
   });
 }
 
-function amountFromExplicitKoreanPenaltyOutcome(outcome: string | null): {
-  amount: number | null;
-  reviewReason: string | null;
-  disclosureState: FssSanctionPdfEvidence["amountDisclosureState"];
-} {
-  if (!outcome || !/(?:과태료|과징금)/.test(outcome)) {
-    return { amount: null, reviewReason: null, disclosureState: "undisclosed-or-not-confidently-parsed" };
-  }
-  // Do not treat an explicitly waived surcharge as a monetary amount.
-  // Split only at the next sanction label, never at commas: commas are also
-  // thousands separators in published Korean amounts (e.g. 1,494백만원).
-  const penaltyPhrases = [...outcome.matchAll(/(?:과태료|과징금)\s*([\s\S]*?)(?=(?:과태료|과징금)|$)/g)]
-    .map((match) => match[1])
-    .filter((part) => !/부과\s*면제/.test(part));
-  if (penaltyPhrases.length === 0) {
-    return { amount: null, reviewReason: null, disclosureState: "undisclosed-or-not-confidently-parsed" };
-  }
-  const unitMultiplier: Record<string, number> = {
-    억원: 100_000_000,
-    천만원: 10_000_000,
-    백만원: 1_000_000,
-    만원: 10_000,
-    천원: 1_000,
-    백원: 100,
-    원: 1,
-  };
-  let total = 0;
-  let tokenCount = 0;
-  for (const phrase of penaltyPhrases) {
-    const matches = [...phrase.matchAll(/([\d,]+(?:\.\d+)?)\s*(억원|천만원|백만원|만원|천원|백원|원)/g)];
-    // If any named fine/surcharge phrase contains a number but not a supported
-    // unit, don't use a partial total; require the full outcome to be legible.
-    if (matches.length === 0) {
-      return {
-        amount: null,
-        reviewReason: "The official institution-sanction outcome mentions a fine/surcharge but its Korean amount unit was not fully recognized.",
-        disclosureState: "undisclosed-or-not-confidently-parsed",
-      };
-    }
-    for (const match of matches) {
-      const value = Number(match[1].replace(/,/g, ""));
-      if (!Number.isFinite(value) || value < 0) {
-        return {
-          amount: null,
-          reviewReason: "The official institution-sanction fine/surcharge amount could not be parsed safely.",
-          disclosureState: "undisclosed-or-not-confidently-parsed",
-        };
-      }
-      total += value * unitMultiplier[match[2]];
-      tokenCount += 1;
-    }
-  }
-  if (tokenCount === 0 || !Number.isSafeInteger(total)) {
-    return { amount: null, reviewReason: "The official institution-sanction amount was not a safe integer KRW value.", disclosureState: "undisclosed-or-not-confidently-parsed" };
-  }
-  return { amount: Math.round(total), reviewReason: null, disclosureState: "verified-from-pdf" };
-}
-
 export function parseFssSanctionsPdfText(text: string): FssSanctionPdfEvidence {
   const normalized = text.replace(/\r\n?/g, "\n");
-  const start = normalized.search(/(?:^|\n)\s*3\s*[.]\s*제재조치내용/);
-  const end = normalized.search(/(?:^|\n)\s*4\s*[.]\s*제재대상사실/);
+  const start = normalized.search(/(?:^|\n)\s*3\s*[.]\s*(?:제재\s*)?조치\s*내용/);
+  const end = normalized.search(/(?:^|\n)\s*4\s*[.]\s*(?:제재|조치)\s*대상\s*사실/);
   if (start < 0 || end <= start) {
     return {
-    parsed: false, institutionOutcome: null, executiveOutcome: null, employeeOutcome: null,
-    violationSummary: null, amount: null,
-    amountReviewReason: "Official FSS PDF was retrieved, but its text did not expose the expected sanctions/findings sections. Monetary outcome requires source review; amount withheld.",
-    amountDisclosureState: "pdf-text-insufficient-review-required",
+      parsed: false, institutionOutcome: null, executiveOutcome: null, employeeOutcome: null,
+      violationSummary: null, amount: null, outcomeNote: null,
+      amountReviewReason: "Official FSS PDF was retrieved, but its text did not expose the expected sanctions/findings sections. Monetary outcome requires source review; amount withheld.",
+      amountDisclosureState: "pdf-text-insufficient-review-required",
     };
   }
-  const section = normalized.slice(start, end).replace(/[ \t]+/g, " ");
-  const row = (label: string, nextLabel: string) => {
-    const match = section.match(new RegExp(`(?:^|\\n)[\\t ]*${label}[\\t ]+([\\s\\S]*?)(?=\\n[\\t ]*${nextLabel}(?:[\\t ]|\\n|$)|$)`));
-    return normalizeWhitespace(match?.[1] || "") || null;
-  };
-  const institutionOutcome = row("기\\s*관", "임\\s*원");
-  const executiveOutcome = row("임\\s*원", "직\\s*원");
-  const employeeOutcome = row("직\\s*원(?:\\s*등)?", "(?:$)");
+  const table = readFssSanctionTable(normalized.slice(start, end));
+  const { sum, unread } = fssFines(table.institution);
   const factSection = normalized.slice(end).split(/(?:^|\n)\s*5\s*[.]\s*/)[0];
-  const violationSummary = factSection.match(/(?:\(1\)|1\.)\s*([^\n]{3,120})/)?.[1]?.trim() || null;
-  const monetary = amountFromExplicitKoreanPenaltyOutcome(institutionOutcome);
   return {
     parsed: true,
-    institutionOutcome,
-    executiveOutcome,
-    employeeOutcome,
-    violationSummary,
-    amount: monetary.amount,
-    amountReviewReason: monetary.reviewReason,
-    amountDisclosureState: monetary.disclosureState,
+    institutionOutcome: table.institution,
+    executiveOutcome: table.executives,
+    employeeOutcome: table.staff,
+    violationSummary: factSection.match(/(?:\(1\)|⑴|1\.)\s*([^\n]{3,120})/)?.[1]?.trim() || null,
+    amount: sum,
+    outcomeNote: sum === null && !unread ? fssOutcomeWithoutFine(table) : null,
+    amountReviewReason: unread ? "The official institution-sanction outcome mentions a fine/surcharge but its Korean amount unit was not fully recognized." : null,
+    amountDisclosureState: sum === null ? "undisclosed-or-not-confidently-parsed" : "verified-from-pdf",
   };
 }
 
@@ -460,7 +398,7 @@ export async function loadFssSanctionsRecords(options: {
     throw new Error("FSS sanctions maxRecords must be a positive integer");
   }
   const getText = options.fetch ?? ((url) => fetchText(url, { timeout: 60_000 }));
-  const getPdfText = options.fetchPdfText ?? fetchPdfText;
+  const getPdfText = options.fetchPdfText ?? fetchPdfRows;
   const listRows = new Map<string, FssSanctionListRow>();
   let lastPage = maxPages;
   let reachedEmptyPage = false;
@@ -584,7 +522,7 @@ export async function previewFssSanctionsArchive(options: {
   const quarantined: Array<{ actionId: string; reason: string; pdfUrl: string }> = [];
   const detailQuarantine: Array<{ actionId: string; reason: string }> = [];
   const archiveUrl = buildFssSanctionsListUrl(1, now);
-  const getPdfText = options.fetchPdfText ?? fetchPdfText;
+  const getPdfText = options.fetchPdfText ?? fetchPdfRows;
   const hydrated = await mapWithConcurrency(rowsToValidate, 6, async (row) => {
     const actionId = `${row.examMgmtNo}:${row.emOpenSeq}:${row.actionDate}`;
     let detail: FssSanctionDetail | null;
