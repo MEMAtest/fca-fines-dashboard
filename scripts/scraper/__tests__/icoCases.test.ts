@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { planIco, type StoredIco } from "../../corrections/icoCases.js";
-import { icoAction, icoCategories, icoFine, icoParty, parseIcoSearchResponse } from "../lib/icoCases.js";
+import { classifyEnforcementOutcome } from "../../../src/data/enforcementOutcomes.js";
+import { ICO_ACTIONS, icoAction, icoCategories, icoFine, icoParty, parseIcoSearchResponse } from "../lib/icoCases.js";
 
 const at = (name: string) => `https://ico.org.uk/action-weve-taken/enforcement/2026/01/${name}/`;
 const row = (id: string, party: string, name: string, text: string, amount: number | null = null): StoredIco =>
@@ -35,6 +36,11 @@ describe("ICO cases", () => {
     expect(icoParty("Money Bubble Ltd MPN")).toBe("Money Bubble Ltd");
     expect(icoCategories("fine", ["OTHER"])).toEqual(["DATA_PROTECTION", "MONETARY_PENALTY"]);
     expect(icoCategories("notice", ["DATA_PROTECTION", "MONETARY_PENALTY"])).toEqual(["DATA_PROTECTION"]);
+  });
+
+  it("never calls a fine we have no amount for, or an unknown outcome, non-monetary", () => {
+    const says = (action: keyof typeof ICO_ACTIONS) => classifyEnforcementOutcome({ breachType: ICO_ACTIONS[action], breachCategories: icoCategories(action, []), summary: "Calls were made to 40 people." }).monetaryPenaltyStatus;
+    expect(Object.keys(ICO_ACTIONS).map((action) => [action, says(action as keyof typeof ICO_ACTIONS)])).toEqual([["fine", "undisclosed"], ["notice", "none"], ["reprimand", "none"], ["prosecution", "none"], ["unstated", "unknown"]]);
   });
 
   it("counts a fine and its enforcement notice once, and says when no more is known", () => {

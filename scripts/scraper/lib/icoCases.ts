@@ -10,12 +10,13 @@ import { makeAbsoluteUrl, normalizeWhitespace } from "./euFineHelpers.js";
 import { classifyBlocked, SourceBlockedError } from "./sourceFetchGuard.js";
 import { categoriesForText, dedupeRecords, parseFirstGbpAmount, parseIsoFromDateText, REGULATORS, toRecord } from "./ukEnforcementCommon.js";
 
+/** Every page works out "Non-monetary" or "Amount not disclosed" from these words (src/data/enforcementOutcomes.ts). */
 export const ICO_ACTIONS = {
   fine: "Data protection monetary penalty",
-  notice: "Data protection enforcement notice",
+  notice: "Data protection enforcement action: enforcement notice",
   reprimand: "Data protection reprimand",
   prosecution: "Data protection prosecution",
-  unstated: "Data protection enforcement action",
+  unstated: "Data protection case, outcome not stated",
 } as const;
 export type IcoAction = keyof typeof ICO_ACTIONS;
 
