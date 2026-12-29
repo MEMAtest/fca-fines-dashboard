@@ -22,7 +22,7 @@ const ROWS = [
 
 /** Where the country stands, why, what it means for a firm and what has changed, on one screen. */
 export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenDetail }) {
-  const { country, view, rank, publicExplanation, publishedScore, publishedBand, globalAverage, decision, sanctionsStatement, statusHeading, watchpointsAll, riskV3, lists, bandNote } = m;
+  const { country, view, rank, publicExplanation, publishedScore, publishedBand, globalAverage, decision, sanctionsStatement, watchpointsAll, riskV3, listNames, bandNote } = m;
   const missing = unscoredStatusLabel(country.iso2);
   const brief = countryBrief(view);
   const restricted = sanctionsStatement.state !== "none" || brief.verify;
@@ -51,7 +51,9 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
       </section>
 
       <dl className="cv-facts">
-        <Fact icon={Layers} label="FATF and EU lists" tone={lists.length ? "alert" : undefined}>{lists.join(", ") || statusHeading}</Fact>
+        <Fact icon={Layers} label="Official lists" tone={listNames.length ? "alert" : undefined}>
+          <button type="button" className="ol-open" onClick={() => go("evidence", "lists")}>{listNames.join(", ") || "On none of the six we check"}</button>
+        </Fact>
         <Fact icon={Scale} label="Country sanctions" tone={restricted ? "alert" : undefined}>
           {sanctionsStatement.state === "none" && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
         </Fact>

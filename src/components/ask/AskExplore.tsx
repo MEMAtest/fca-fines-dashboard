@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { CalendarDays, FileText, Landmark, Layers, List, Search, Users } from "lucide-react";
+import { Building2, CalendarDays, FileText, Landmark, Layers, List, Search, Users } from "lucide-react";
 import { UNTHEMED, type Answer, type Bucket } from "../../data/ask.js";
 import { count, money, shortMoney, type Behind } from "../../data/askInsights.js";
 import { themeName } from "./askLabels.js";
@@ -7,13 +7,14 @@ import { PUBLIC_REGULATOR_NAV_ITEMS } from "../../data/regulatorCoverage.js";
 import { Segmented } from "../premium/Layout.js";
 import { RankedBars } from "../premium/Charts.js";
 
-export type View = "regulator" | "year" | "theme" | "name";
+export type View = "regulator" | "year" | "theme" | "sector" | "name";
 type Metric = "n" | "total";
 
 const TABS: { view: View; label: string; icon: typeof Landmark; question: string }[] = [
   { view: "regulator", label: "Regulator", icon: Landmark, question: "Which authorities took these actions?" },
   { view: "year", label: "Year", icon: CalendarDays, question: "When were they published, and how has activity changed?" },
   { view: "theme", label: "Themes", icon: Layers, question: "Which regulatory issues appear most often?" },
+  { view: "sector", label: "Sectors", icon: Building2, question: "Which types of firm were involved?" },
   { view: "name", label: "Entities", icon: Users, question: "Which names appear on the records?" },
 ];
 const regulatorName = (code: string) => {
@@ -55,7 +56,7 @@ export function AskExplore({ a, firm, byValue, view, onView, open }: { a: Answer
   useEffect(() => showAll(false), [view, a]);
   const [find, setFind] = useState("");
   const dated = a.years.filter((item) => Number(item.label) > 1900);
-  const items: Record<View, Bucket[]> = { regulator: a.regulators, year: dated, theme: a.themes, name: a.names };
+  const items: Record<View, Bucket[]> = { regulator: a.regulators, year: dated, theme: a.themes, sector: a.sectors ?? [], name: a.names };
   const tab = TABS.find((item) => item.view === view)!;
   const rows = items[view];
   // Two amounts are the least that can be compared.
@@ -103,7 +104,7 @@ export function AskExplore({ a, firm, byValue, view, onView, open }: { a: Answer
             items={shown.map((item) => ({ key: item.label, label: label(item), value: item[using] }))}
             format={(value) => (using === "n" ? value.toLocaleString("en-GB") : value ? shortMoney(value) : "—")}
             max={sorted[0][using]}
-            onSelect={(key) => open(view === "regulator" ? { regulator: key } : view === "theme" ? { theme: key } : { name: key })}
+            onSelect={(key) => open(view === "regulator" ? { regulator: key } : view === "theme" ? { theme: key } : view === "sector" ? { sector: key } : { name: key })}
           />
         )}
         {view !== "year" && sorted.length > 7 && (
@@ -114,6 +115,7 @@ export function AskExplore({ a, firm, byValue, view, onView, open }: { a: Answer
           {!comparable && rows.length > 1 && "Too few records give an amount to compare by value. "}
           {view === "theme" && rows.length > 0 && "A record can have more than one theme. "}
           {view === "theme" && !!a.unthemed && <><button type="button" className="px-link" onClick={() => open({ theme: UNTHEMED })}>{count(a.unthemed)}</button> {a.unthemed === 1 ? "has" : "have"} no theme. </>}
+          {view === "sector" && "Many regulators do not say what type of firm it was. "}
           {view === "name" && `Names are shown as written on each record. ${(a.nameCount ?? 0) > rows.length ? `These are the leading ${rows.length} of ${a.nameCount!.toLocaleString("en-GB")}. ` : ""}`}
           {view === "year" && undated > 0 && `${count(undated)} ${undated === 1 ? "has" : "have"} no date in the source.`}
         </p>

@@ -127,6 +127,8 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
   );
   // Narrow the evidence list to one bar of a chart, or to words typed over it. The answer itself is unchanged.
   const picked: string[] = [];
+  // Working out the type of firm costs time, so records are only labelled when it is shown or searched.
+  const bySector = !query.askRecords || !!query.askSector;
   if (query.askRecords) {
     if (query.askRegulator) picked.push("regulator=" + bind(query.askRegulator));
     if (query.askOnYear) {
@@ -136,6 +138,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
     if (query.askTheme) picked.push(query.askTheme === UNTHEMED
       ? `NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(topics) v WHERE v <> ALL(${bind([...NON_THEME_CATEGORIES])}::text[]))`
       : "topics ? " + bind(query.askTheme) + "::text");
+    if (query.askSector) picked.push("sector=" + bind(query.askSector.slice(0, 80)));
     if (query.askName) picked.push("lower(trim(firm))=lower(trim(" + bind(query.askName.slice(0, 300)) + "::text))");
     if (query.askFind?.trim()) picked.push("position(" + bind(unaccented(query.askFind.trim().slice(0, 120))) + "::text in translate(lower(concat_ws(' ',firm,regulator,headline,reason,day::text)),'" + ACCENTED + "','" + PLAIN + "'))>0");
   }
@@ -168,6 +171,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
  'unthemed',(SELECT count(*) FROM cases c WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.topics) v WHERE v <> ALL(${themeless}::text[]))),
  'held',(SELECT count(*) FROM base WHERE held),
  'regulators',${buckets("regulator", ASK_REGULATOR_CODES.length)},'years',${buckets("year_issued::text", 100, "label DESC")},
+ 'sectors',${buckets("sector", 40)},
  'names',${buckets("max(firm)", p.firm ? 60 : 12, undefined, "lower(trim(firm))", p.firm ? "" : "WHERE firm !~* '^(unnamed|unknown|not named)'")},
  'themes',(SELECT coalesce(json_agg(t),'[]') FROM (SELECT label,count(*)::int n,coalesce(sum(amount),0) total FROM cases CROSS JOIN LATERAL (SELECT DISTINCT value label FROM jsonb_array_elements_text(topics)) labels WHERE label <> ALL(${themeless}::text[]) GROUP BY label ORDER BY n DESC,label)t),
  'records',${records("cases")}) answer FROM cases`;
@@ -180,7 +184,7 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
   const text = `WITH base AS MATERIALIZED (
  SELECT DISTINCT ON (regulator,coalesce(public_case_id::text,id::text))
  coalesce(public_case_id::text,id::text) id,CASE WHEN regulator='PRA' THEN '${BANK_OF_ENGLAND}' ELSE regulator END regulator,${PARTY_SQL} firm,date_issued::date AS day,year_issued,
- coalesce(nullif(notice_url,''),source_url) url, left(summary,${isOutcome(outcome) ? 4000 : 900}) reason, left(breach_type,200) headline,
+ ${bySector ? sectorSql : "NULL::text"} sector,coalesce(nullif(notice_url,''),source_url) url, left(summary,${isOutcome(outcome) ? 4000 : 900}) reason, left(breach_type,200) headline,
  CASE WHEN jsonb_typeof(breach_categories) IS DISTINCT FROM 'array' THEN '[]'::jsonb
  WHEN breach_categories ?| ARRAY['SYSTEMS_CONTROLS','INSIDER_DEALING','AUTHORISATION'] THEN replace(replace(replace(breach_categories::text,'"SYSTEMS_CONTROLS"','"SYSTEMS_AND_CONTROLS"'),'"INSIDER_DEALING"','"INSIDER_TRADING"'),'"AUTHORISATION"','"AUTHORIZATION"')::jsonb
  ELSE breach_categories END topics,

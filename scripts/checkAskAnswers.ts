@@ -13,6 +13,7 @@ import { relationship } from "../src/data/askRelationships.js";
 import { judge, type Item } from "../src/data/askQuestions/judge.js";
 import { understand } from "../src/data/askUnderstanding.js";
 import { LEGAL_ENDINGS, nameTokens } from "../src/data/askNames.js";
+import { REGULATORY_RULES } from "../src/data/regulatoryRules.js";
 import { ASK_REGULATOR_CODES } from "../src/data/askRegulators.js";
 import { askNameIndex } from "../server/services/askNameIndex.js";
 import { askRun } from "../server/services/askRun.js";
@@ -126,7 +127,17 @@ const swapped = fullNames.filter(({ name }) => {
 }).length;
 if (swapped > fullNames.length / 200) wrong(`${swapped} of ${fullNames.length} full names led to a different name`);
 
-const summary = `${talks.length} conversations read, ${misread} misread. ${asked} answers checked. ${parties} parties checked for outcomes. ${fullNames.length - swapped} of ${fullNames.length} full names found. Slowest ${(slowest.ms / 1000).toFixed(1)}s (“${slowest.q}”). Problems: ${problems.length}.`;
+// 5. Is every rule's official page still there? A site that refuses an automated request is not a missing page.
+const pages = [...new Set(REGULATORY_RULES.map(({ url }) => url.split("#")[0]))];
+let gone = 0;
+await each(pages, async (url) => {
+  const status = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { "user-agent": "link-check" } }).then(async (page) => { await page.body?.cancel(); return page.status; }, () => 0);
+  if (status !== 404 && status !== 410) return;
+  gone++;
+  wrong(`The page for ${REGULATORY_RULES.find((rule) => rule.url.startsWith(url))!.rule} is gone: ${url}`);
+});
+
+const summary = `${talks.length} conversations read, ${misread} misread. ${asked} answers checked. ${parties} parties checked for outcomes. ${fullNames.length - swapped} of ${fullNames.length} full names found. ${pages.length - gone} of ${pages.length} rule pages in place. Slowest ${(slowest.ms / 1000).toFixed(1)}s (“${slowest.q}”). Problems: ${problems.length}.`;
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Ask weekly check\n\n${summary}\n\n${problems.slice(0, 60).map((item) => "- " + item).join("\n")}\n`);
 await sql.end();

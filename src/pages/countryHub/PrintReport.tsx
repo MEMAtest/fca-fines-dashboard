@@ -4,6 +4,7 @@ import { recentChangesForCountry } from "../../data/countryChanges.js";
 import { countryBrief } from "../../data/countryBrief.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
+import { LISTS_AND_SCORE } from "../../data/officialLists.js";
 import { indicatorsFor } from "./indicators.js";
 import { figure, RiskScale } from "./kit.js";
 import type { HubModel } from "./model.js";
@@ -47,7 +48,7 @@ function Checks({ m, list, id }: { m: HubModel; list: Checklist; id: ActivityId 
  * gets each fact once: the answer, why, what to do, then the figures and sources.
  */
 export default function PrintReport({ m, list }: { m: HubModel; list: Checklist }) {
-  const { country, view, publicExplanation, publishedScore, publishedBand, rank, globalAverage, lists, statusHeading, sanctionsStatement, decision, bandNote, regulatory, egmont } = m;
+  const { country, view, publicExplanation, publishedScore, publishedBand, rank, globalAverage, listNames, officialLists, sanctionsStatement, decision, bandNote, regulatory, egmont } = m;
   const brief = countryBrief(view);
   const missing = unscoredStatusLabel(country.iso2);
   const changes = recentChangesForCountry(country.iso2, 6);
@@ -69,7 +70,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
           <small>{rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} highest of ${rank.total}`}. World average {globalAverage.toFixed(1)}.</small></p>
         <RiskScale score={publishedScore} band={publishedBand} missing={missing} />
         <dl>
-          <div><dt>FATF and EU lists</dt><dd>{lists.join(", ") || statusHeading}</dd></div>
+          <div><dt>Official lists</dt><dd>{listNames.join(", ") || "On none of the six we check"}</dd></div>
           <div><dt>Country sanctions</dt><dd>{brief.verify ? "Check before relying on this" : sanctionsStatement.headline}</dd></div>
           <div><dt>Recommended treatment</dt><dd>{decision.treatmentHeadline}</dd></div>
           <div><dt>Evidence</dt><dd>{publicExplanation.statusLabel}</dd></div>
@@ -126,6 +127,17 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
             <tbody>{m.sectorExposure.map((row) => <tr key={row.sector}><td>{row.sector}<small>{row.rationale}</small></td><td>{row.level}</td></tr>)}</tbody>
           </table>
         </div>
+      </Part>
+
+      <Part title="Official lists">
+        <table>
+          <thead><tr><th>List</th><th>{country.name}</th><th>List dated</th><th>We last checked</th></tr></thead>
+          <tbody>{officialLists.map((row) => (
+            <tr key={row.id}><td>{row.name}<small>{row.publisher}</small></td><td><b>{row.status}</b>{row.note && <small>{row.note}</small>}</td>
+              <td>{row.edition ? formatDate(row.edition) : "No date given"}</td><td>{formatDate(row.checkedAt)}</td></tr>
+          ))}</tbody>
+        </table>
+        <p className="pr-small">{LISTS_AND_SCORE}</p>
       </Part>
 
       <Part title="Regulators">

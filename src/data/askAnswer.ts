@@ -2,6 +2,7 @@ import type { Answer } from "./ask.js";
 import { isOutcome, isReferred, KINDS, type Kind, type Outcome } from "./askOutcomes.js";
 import type { Want } from "./askUnderstanding.js";
 import { fullDate, hasDate } from "./askInsights.js";
+import { UNCLASSIFIED, UNKNOWN_SECTOR } from "./sectorGroups.js";
 import { BANK_OF_ENGLAND } from "./askRegulators.js";
 import { reasonFor, saysWhy, sentencesOf, themeWords, tidy } from "./askReason.js";
 
@@ -10,6 +11,7 @@ const dated = (value: string) => (hasDate(value) ? fullDate(value) : "date not g
 const list = (items: string[]) => new Intl.ListFormat("en-GB").format(items);
 const plural = (n: number, noun: string) => n.toLocaleString("en-GB") + " " + noun + (n === 1 ? "" : "s");
 
+const UNSAID = new Set([UNKNOWN_SECTOR, UNCLASSIFIED, "Financial services (unspecified)", "Other industries"]);
 /** Our own lead-in on records that had no fine at all. */
 const NO_FINE = /^.{2,200}? fined [€£$]?0 by [A-Za-z ]{2,12} for\s+/i;
 /** Records from these are lines from a table that we put into a sentence, so quoting one adds nothing and could mislead. */
@@ -72,11 +74,31 @@ function byYear(a: Answer, asked: number[]) {
   }).join(" ");
 }
 
+/** The rating, the lists and the sanctions position, each as the country's own page gives it. */
+function aboutPlaces(a: Answer) {
+  return (a.context?.places ?? []).map((place) => {
+    const rated = place.score === null ? `We publish no risk score for ${place.name}.` : `${place.name} is rated ${place.rating.toLowerCase()} for financial crime, at ${place.score.toFixed(1)} out of 10.`;
+    return `${rated} ${place.lists.length ? `It is on the ${list(place.lists.map((name) => name.replace(/ list$/, "")))} list${place.lists.length > 1 ? "s" : ""}.` : "It is not on the FATF or EU high-risk lists."} ${place.sanctions}`;
+  }).join(" ");
+}
+
+/** The types of firm that come up most, and how many records do not say. */
+function bySector(a: Answer, byValue: boolean) {
+  const all = a.sectors ?? [];
+  const unsaid = all.filter((sector) => UNSAID.has(sector.label)).reduce((sum, sector) => sum + sector.n, 0);
+  const known = all.filter((sector) => !UNSAID.has(sector.label) && (byValue ? sector.total > 0 : true)).sort((x, y) => (byValue ? y.total - x.total : y.n - x.n)).slice(0, 4);
+  if (!known.length) return a.n ? "These records do not say what type of firm was involved." : "";
+  const said = `${byValue ? "Highest disclosed totals" : "Most records"}: ${list(known.map((sector) => `${sector.label} (${byValue ? money(sector.total) : sector.n.toLocaleString("en-GB")})`))}.`;
+  return unsaid ? `${said} The type of firm is not clear on ${unsaid.toLocaleString("en-GB")} of the ${plural(a.n, "record")}.` : said;
+}
+
 /** One plain sentence that answers what was asked, from the records already loaded. */
 export function directAnswer(want: Want, a: Answer, options: { firm: string; fines: boolean; byValue: boolean; kind?: Kind; years?: number[] }): string {
   const { firm, fines, byValue } = options;
   const noun = fines ? "fine record" : "enforcement record";
   if ((want === "whether" || want === "when" || want === "why") && firm && isOutcome(options.kind)) return outcomeAnswer(options.kind, a, firm, want, byValue);
+  if (want === "country") return aboutPlaces(a);
+  if (want === "sectors") return bySector(a, byValue);
   if (want === "years") return byYear(a, options.years ?? []);
   if (want === "whether" && firm)
     return a.n ? `Yes. We hold ${plural(a.n, noun)} for ${firm}${a.priced ? `, with ${money(a.total)} disclosed` : ""}.` : `We hold no matching ${noun}s for ${firm}. That does not prove there have been none.`;

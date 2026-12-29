@@ -1,4 +1,4 @@
-import { sectorGroup } from "../data/sectorGroups.js";
+import { recordSector } from "../data/sectorGroups.js";
 import type { FineRecord } from "../types.js";
 import { formatBreachCategory, isThemeCategory, THEME_NOT_RECORDED } from "./labelConversion.js";
 
@@ -213,7 +213,7 @@ export function recordsForSelection(
     if (selection.year && record.year_issued !== selection.year) return false;
     if (selection.month && record.month_issued !== selection.month) return false;
     if (selection.regulator && record.regulator !== selection.regulator) return false;
-    if (selection.sector && sectorGroup(record.firm_category, record.regulator) !== selection.sector) return false;
+    if (selection.sector && recordSector(record) !== selection.sector) return false;
     if (selection.firm && record.firm_individual !== selection.firm) return false;
     if (selection.theme && !hasCategory(record, selection.theme)) {
       return false;

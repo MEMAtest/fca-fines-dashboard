@@ -1,3 +1,5 @@
+import { NameIndex } from "../../src/data/askNames.js";
+import { understand } from "../../src/data/askUnderstanding.js";
 import { FCA_COURT_OUTCOME_SOURCE_PATHS } from "../../src/data/fcaFineReportScope.js";
 import { expect, it } from "vitest";
 it("restricts FCA fines to priced decisions outside court exclusions",()=>{
@@ -22,7 +24,10 @@ it.each(PUBLIC_REGULATOR_CODES)(
     expect(askQuery({ ask: q })?.params.slice(0, 2)).toEqual([[code], [2024]]);
   },
 );
-it.each(examples)("accepts %s", (q) => expect(parseAsk(q).error).toBe(""));
+it.each(examples)("accepts %s", (q) => {
+  const { next } = understand(q, new URLSearchParams(), new NameIndex([]));
+  expect(parseAsk(new URLSearchParams(next).get("q") ?? "").error).toBe("");
+});
 it("binds firm strings and keeps group matching out of company answers", () => {
   const ask = examples[0];
   expect(parseAsk(ask).firm).toBe("Deutsche Bank AG");

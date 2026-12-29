@@ -191,6 +191,7 @@ export interface UnifiedSearchResponse {
     country_name: string;
     firm_individual: string;
     firm_category: string | null;
+    sector?: string | null;
     amount_original: number;
     currency: string;
     amount_gbp: number | null;
@@ -565,6 +566,7 @@ export interface UKEnforcementAction {
   country_name: string;
   firm_individual: string;
   firm_category: string | null;
+    sector?: string | null;
   amount_original: number | null;
   currency: string;
   amount_gbp: number | null;

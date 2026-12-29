@@ -91,6 +91,7 @@ export function transformUnifiedRecord(
     fine_reference: record.canonical_case_id || record.id,
     firm_individual: displayPartyName(record.firm_individual, record.firm_category, record.breach_type).name,
     firm_category: record.firm_category || "",
+    sector: record.sector,
     amount: currency === "EUR" ? safeAmountEur : safeAmountGbp,
     date_issued: record.date_issued,
     year_issued: toInteger(record.year_issued),

@@ -13,6 +13,8 @@ export interface FineRecord {
   fine_reference: string | null;
   firm_individual: string;
   firm_category: string | null;
+  /** The type of firm as the server groups it, when it says. */
+  sector?: string | null;
   regulator: string;
   final_notice_url: string | null;
   summary: string;

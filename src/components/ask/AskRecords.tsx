@@ -70,7 +70,7 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
     query.set("askRecords", "1");
     query.set("askLimit", String(limit));
     query.set("askPage", String(onPage));
-    for (const [key, value] of [["askRegulator", pick.regulator], ["askOnYear", pick.year], ["askTheme", pick.theme], ["askName", pick.name], ["askFind", pick.find], ["askSort", pick.sort ?? "date"]] as const) if (value) query.set(key, value);
+    for (const [key, value] of [["askRegulator", pick.regulator], ["askOnYear", pick.year], ["askTheme", pick.theme], ["askSector", pick.sector], ["askName", pick.name], ["askFind", pick.find], ["askSort", pick.sort ?? "date"]] as const) if (value) query.set(key, value);
     return "/api/site/unified/search?" + query.toString();
   };
   const current = address(PAGE, page);
@@ -86,7 +86,7 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
   }, [current, retry]);
   const ready = found && found !== "failed" ? found : undefined;
   const record = ready?.records[chosen];
-  const narrowed = pick.regulator || pick.year || pick.theme || pick.name || pick.find;
+  const narrowed = pick.regulator || pick.year || pick.theme || pick.sector || pick.name || pick.find;
   async function save100() {
     const grant = await requireExportAccess({ what: "ask records", format: "csv", rows: Math.min(ready?.n ?? 0, EXPORT) });
     if (!grant) return;
@@ -128,6 +128,7 @@ export function AskRecords({ base, answer, scope, start, onClose }: { base: stri
         <SelectField label="Regulator" value={pick.regulator ?? ""} onChange={(regulator) => narrow({ regulator })}><option value="">All regulators</option>{options(answer.regulators.map((item) => item.label))}</SelectField>
         <SelectField label="Year" value={pick.year ?? ""} onChange={(year) => narrow({ year })}><option value="">All years</option>{options(answer.years.map((item) => item.label).filter((year) => Number(year) > 1900))}</SelectField>
         <SelectField label="Theme" value={pick.theme ?? ""} onChange={(theme) => narrow({ theme })}><option value="">All themes</option>{options(themes, themeName)}{!!answer.unthemed && <option value={UNTHEMED}>{themeName(UNTHEMED)}</option>}</SelectField>
+        {(answer.sectors ?? []).length > 1 && <SelectField label="Type of firm" value={pick.sector ?? ""} onChange={(sector) => narrow({ sector })}><option value="">All types</option>{options(answer.sectors!.map((item) => item.label))}</SelectField>}
         <SelectField label="Entity" value={pick.name ?? ""} onChange={(name) => narrow({ name })}><option value="">All entities</option>{options(answer.names.map((item) => item.label))}</SelectField>
         <SelectField label="Order" value={pick.sort ?? "date"} onChange={(sort) => narrow({ sort: sort as Behind["sort"] })}><option value="date">Newest first</option><option value="amount">Largest first</option></SelectField>
       </div>

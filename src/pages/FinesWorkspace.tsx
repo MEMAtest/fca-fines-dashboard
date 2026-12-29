@@ -3,7 +3,7 @@ import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { SectionTabs } from "../components/SectionTabs.js";
 import { useEvidenceModal } from "../components/EvidenceModalProvider.js";
 import { ScopePicker } from "../components/ScopePicker.js";
-import { sectorGroup, selectedSector } from "../data/sectorGroups.js";
+import { recordSector, selectedSector } from "../data/sectorGroups.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { askPath,isQuestion } from "../data/ask.js";
 import { Link, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
@@ -225,7 +225,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   const countryName = (code: string) => LIVE_REGULATOR_NAV_ITEMS.find(item=>item.countryCode===code)?.country ?? code;
   const filtered = useMemo(() => fines.filter((record) => {
     if (theme !== "All" && !theme.split(",").some(t=>hasCategory(record, t))) return false;
-    if (sector !== "All" && !sector.split(',').includes(sectorGroup(record.firm_category, record.regulator))) return false;
+    if (sector !== "All" && !sector.split(',').includes(recordSector(record))) return false;
     if (outcome === "Monetary" && !["disclosed", "undisclosed"].includes(record.monetary_penalty_status ?? "unknown")) return false;
     if (outcome === "Non-monetary" && record.monetary_penalty_status !== "none") return false;
     if (outcome === "Pending and alerts" && !["proceeding", "regulatory_alert"].includes(record.record_class ?? "unknown")) return false;
@@ -283,7 +283,7 @@ export function FinesWorkspace({ view }: FinesWorkspaceProps) {
   );
   const themes = useMemo(() => allThemes.slice(0, 9), [allThemes]);
   const regulators = useMemo(() => (overview.data?.regulators ?? buildBreakdown(filtered, (record) => [record.regulator], 9)).slice(0, 9), [filtered, overview.data?.regulators]);
-  const sectors = useMemo(() => (overview.data?.sectors ?? buildBreakdown(filtered, (record) => [sectorGroup(record.firm_category, record.regulator)], 8)).slice(0, 8), [filtered, overview.data?.sectors]);
+  const sectors = useMemo(() => (overview.data?.sectors ?? buildBreakdown(filtered, (record) => [recordSector(record)], 8)).slice(0, 8), [filtered, overview.data?.sectors]);
 
   const firms = useMemo(() => (overview.data?.firms ?? buildBreakdown(filtered, (record) => [record.firm_individual], 10)).slice(0, 10), [filtered, overview.data?.firms]);
 
