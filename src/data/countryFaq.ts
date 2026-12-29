@@ -53,7 +53,7 @@ export function buildCountryFaqs(view: CountryView): CountryFaq[] {
   // 3. Country risk rating — score/band; honest wording when withheld.
   const riskMethodText = riskV3.pillars.icrg.score !== null
     ? "FATF listing and sanctions are shown as overlays; for this jurisdiction without a mutual evaluation, the labelled FATF listing status substitutes for the two missing FATF pillars."
-    : "FATF listing and sanctions are shown separately. Some restrictions set a minimum rather than adding points.";
+    : "FATF listing and sanctions are shown separately and do not add points. Some restrictions set a minimum rating.";
   const minimumNote = minimumScoreSentence(riskV3);
   faqs.push({
     question: `What is ${name}'s country risk rating?`,

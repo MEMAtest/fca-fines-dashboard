@@ -70,7 +70,11 @@ describe("offline country-risk shadow", () => {
       governance: countries.find((item) => item.iso2 === row.iso2)?.result.pillars.governance.appliedWeight,
     }))).toBe(true);
     expect(report.rows.every((row) => row.sensitivity.nearThreshold === countries.find((item) => item.iso2 === row.iso2)?.result.sensitivity.nearThreshold)).toBe(true);
-    expect(report.summary.nearThreshold).toBe(71);
+    // Before the Belarus minimum, BY was 4.9 and close to the 5.0 boundary.
+    expect(report.summary.nearThreshold).toBe(72);
+    const launch = countries.map(({ iso2 }) => computeCountryRiskV3(iso2, { asOf: parseAsOfDate("2026-12-29") }));
+    expect(launch.filter((result) => result.sensitivity.nearThreshold)).toHaveLength(71);
+    expect(launch.find((result) => result.iso2 === "BY")?.minimumScore?.applied).toBe(true);
     expect(report.summary.unknownRegister).toBe(126);
     expect(report.summary.boBecameUnavailable).toBe(17);
     expect(report.summary.boContextChanged).toBe(82);
