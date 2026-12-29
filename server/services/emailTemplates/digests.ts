@@ -38,12 +38,20 @@ export function consolidatedDigestEmail(
   opts: { internal?: boolean; recipient?: string | null; now?: Date } = {},
 ): BuiltEmail {
   const count = items.length;
-  const subject = count === 0 ? 'RegActions daily all-clear' : `RegActions daily digest — ${count} update${count === 1 ? '' : 's'}`;
+  // A customer with one update gets that update: its own subject and heading, so the inbox says what changed.
+  const only = count === 1 && !opts.internal ? items[0] : null;
+  const onlyTitle = only?.subject.replace(/^RegActions( Alert)?:\s*/i, '') ?? '';
+  const subject = only ? only.subject : count === 0 ? 'RegActions daily all-clear' : `RegActions daily digest — ${count} update${count === 1 ? '' : 's'}`;
   const text = count === 0
     ? 'RegActions daily all-clear\n\nNo operational or enforcement updates were queued for today\'s digest.'
-    : items.map((item, index) => `${index + 1}. ${item.subject}\n${item.text_body}`).join('\n\n');
+    : only ? `${onlyTitle}\n\n${only.text_body}`
+      : items.map((item, index) => `${index + 1}. ${item.subject}\n${item.text_body}`).join('\n\n');
 
-  const blocks: Block[] = count === 0
+  // Trusted: stored fragments are produced by emailTemplates, never user markup.
+  const itemBody = (item: ConsolidatedItem): Block => item.html_body && !isFullDocument(item.html_body)
+    ? { html: `<tr><td style="padding:0;">${item.html_body}</td></tr>`, text: '' }
+    : messageBox(item.text_body);
+  const blocks: Block[] = only ? [eyebrow(['Your regulatory update']), headline(onlyTitle), itemBody(only)] : count === 0
     ? [
         eyebrow(['Daily digest', 'All clear']),
         headline('RegActions daily all-clear'),
@@ -55,17 +63,13 @@ export function consolidatedDigestEmail(
         lede(`${count} ${plural(count, 'update')} in today's digest.`),
         ...items.flatMap((item, index): Block[] => {
           const heading = sectionHeading(`${index + 1}. ${item.subject.replace(/^RegActions:\s*/i, '')}`, { top: index === 0 ? 8 : 22 });
-          const body: Block = item.html_body && !isFullDocument(item.html_body)
-            // Trusted: stored fragments are produced by emailTemplates, never user markup.
-            ? { html: `<tr><td style="padding:0;">${item.html_body}</td></tr>`, text: '' }
-            : messageBox(item.text_body);
-          return [heading, body];
+          return [heading, itemBody(item)];
         }),
       ];
   const doc = renderEmailDocument({
     title: subject,
-    preheader: count === 0 ? 'Nothing was queued for today.' : `${count} ${plural(count, 'update')} from RegActions`,
-    label: 'Daily Digest',
+    preheader: count === 0 ? 'Nothing was queued for today.' : only ? 'What changed, with links to the details.' : `${count} ${plural(count, 'update')} from RegActions`,
+    label: only ? 'Your update' : 'Daily Digest',
     date: opts.now,
     blocks,
     footer: opts.internal ? { variant: 'internal' } : { recipient: opts.recipient },
