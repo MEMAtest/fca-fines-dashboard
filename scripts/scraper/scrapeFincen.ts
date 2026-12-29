@@ -10,6 +10,7 @@ import {
   parseLargestAmountFromText,
   legacyIdentity,
 } from "./lib/euFineHelpers.js";
+import { fincenOrder, fincenOrderSentences, type FincenOrder } from "./lib/fincenPenalties.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const FINCEN_ENFORCEMENT_URL = "https://www.fincen.gov/news/enforcement-actions";
@@ -89,9 +90,10 @@ function firstScaledUsd(text: string, pattern: RegExp) {
 
 function creditedUsd(text: string) {
   const clause = text.match(
-    /credit against[\s\S]{0,180}?payments? of ([^.]{0,180})\./i,
+    /credit against[\s\S]{0,180}?payments? of ((?:[^.]|\.\d){0,180})\./i,
   )?.[1];
-  if (!clause) return 0;
+  // Money credited for the Justice Department or the CFTC alone is on no other entry, so it stays in the penalty.
+  if (!clause || !/OCC|Comptroller|FDIC|SEC\b|FINRA|Federal Reserve|OFAC/.test(clause)) return 0;
   return [...clause.matchAll(/\$([\d,]+(?:\.\d+)?)\s*(billion|million)?\b/gi)]
     .map((match) => parseScaledUsd(match[1] || "", match[2] || "") ?? 0)
     .reduce((total, amount) => total + amount, 0);
@@ -107,7 +109,7 @@ export function parseFincenPenaltyTerms(text: string): FincenPenaltyTerms | null
   const normalized = normalizeWhitespace(text);
   const assessedAmount = firstScaledUsd(
     normalized,
-    /FinCEN is imposing a Civil Money Penalty of \$([\d,]+(?:\.\d+)?)\s*(billion|million)?\b/i,
+    /FinCEN (?:is imposing|has (?:determined|decided) to impose) a Civil Money Penalty of \$\s?([\d,]+(?:\.\d+)?)\s*(billion|million)?\b/i,
   );
   if (assessedAmount === null) return null;
 
@@ -187,6 +189,7 @@ function formatUsd(amount: number) {
 function buildFincenSummary(
   entry: FincenEnforcementEntry,
   terms: FincenPenaltyTerms | null,
+  order: FincenOrder | null = null,
 ) {
   const segments = [entry.title];
   if (entry.matterNumber) {
@@ -195,7 +198,9 @@ function buildFincenSummary(
   if (entry.financialInstitutionType) {
     segments.push(entry.financialInstitutionType);
   }
-  if (terms) {
+  if (order) {
+    segments.push(...fincenOrderSentences(order));
+  } else if (terms) {
     segments.push(`FinCEN assessed a civil money penalty of ${formatUsd(terms.assessedAmount)}`);
     if (terms.creditedAmount > 0) {
       segments.push(
@@ -222,7 +227,9 @@ export function buildFincenRecords(
 ) {
   return entries.map((entry) => {
     const terms = termsByUrl.get(entry.actionUrl) ?? null;
-    const summary = buildFincenSummary(entry, terms);
+    // An order read by hand wins over the pattern match.
+    const order = fincenOrder(entry.actionUrl);
+    const summary = buildFincenSummary(entry, terms, order);
 
     return buildEuFineRecord({
       regulator: "FINCEN",
@@ -231,7 +238,7 @@ export function buildFincenRecords(
       countryName: "United States",
       firmIndividual: entry.entity,
       firmCategory: null,
-      amount: terms?.operativeAmount ?? null,
+      amount: order ? order.counted || null : terms?.operativeAmount ?? null,
       // The old listing-only scraper never saw the PDF penalty clause. Keep its
       // null amount in the content hash so existing rows update in place.
       legacyAmountIdentity: legacyIdentity(() => parseFincenAmount(buildFincenSummary(entry, null))),
@@ -242,7 +249,7 @@ export function buildFincenRecords(
       summary,
       finalNoticeUrl: entry.actionUrl,
       sourceUrl: FINCEN_ENFORCEMENT_URL,
-      rawPayload: { ...entry, penaltyTerms: terms },
+      rawPayload: { ...entry, penaltyTerms: terms, reviewedOrder: order },
     });
   });
 }
@@ -269,13 +276,13 @@ export async function loadFincenLiveRecords() {
     timeout: FINCEN_TIMEOUT_MS,
   });
   const entries = parseFincenEnforcementHtml(html);
-  const currentYear = new Date().getUTCFullYear();
+  // Last year too, so an order dated in December and listed in January is still read.
   const amountFromYear = Number.parseInt(
-    process.env.FINCEN_AMOUNT_FROM_YEAR || String(currentYear),
+    process.env.FINCEN_AMOUNT_FROM_YEAR || String(new Date().getUTCFullYear() - 1),
     10,
   );
   const amountEntries = entries.filter(
-    (entry) => Number.parseInt(entry.dateIssued.slice(0, 4), 10) >= amountFromYear,
+    (entry) => !fincenOrder(entry.actionUrl) && Number.parseInt(entry.dateIssued.slice(0, 4), 10) >= amountFromYear,
   );
   const enriched = await mapWithConcurrency(amountEntries, 3, async (entry) => {
     const text = await extractPdfTextFromUrl(entry.actionUrl);
@@ -286,6 +293,11 @@ export async function loadFincenLiveRecords() {
   console.log(
     `📊 FinCEN extracted ${entries.length} enforcement actions; parsed ${parsedTerms.length}/${amountEntries.length} selected operative penalty clauses`,
   );
+  for (const entry of entries) {
+    if (!fincenOrder(entry.actionUrl) && !termsByUrl.get(entry.actionUrl)) {
+      console.warn(`⚠️ FinCEN order with no penalty read, add it to data/fincenPenalties.json: ${entry.dateIssued} ${entry.entity} ${entry.actionUrl}`);
+    }
+  }
   const records = buildFincenRecords(entries, termsByUrl);
   if (process.env.FINCEN_AMOUNT_AUDIT === "1") {
     console.table(records
@@ -307,7 +319,7 @@ export async function main() {
     region: "North America",
     liveLoader: loadFincenLiveRecords,
     testLoader: loadFincenLiveRecords,
-    // Scheduled runs enrich the current year only. Do not erase older amounts
+    // Scheduled runs read new orders only. Do not erase older amounts
     // and operative-clause evidence that passed a deliberate archive backfill.
     preserveExistingEnrichmentWhenIncomingAmountNull: true,
     afterUpsert: async (sql) => {

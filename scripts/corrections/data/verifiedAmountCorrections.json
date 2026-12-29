@@ -888,6 +888,15 @@
       "quote": "a combined penalty payment of EUR 2,500 on one natural person and a combined penalty payment of EUR 5,000 on another natural person",
       "stableUrl": "https://www.finanssivalvonta.fi/globalassets/fi/finanssivalvonta/toimivalta-ja-rahoitus/toimivalta/hallinnolliset-seuraamukset/toimituskirja-finanssivalvonnan-paatoksesta-301126.pdf",
       "stableFirm": "onenaturalpersonandacombinedpenaltypaymentofeur5000onanothernaturalperson"
+    },
+    {
+      "table": "eu_fines",
+      "id": "372bc3b2-c2d6-4b45-9669-f7a3a894170f",
+      "expectedAmount": 1090000,
+      "newAmount": 10900000,
+      "currency": "USD",
+      "evidenceUrl": "https://orders.fdic.gov/sfc/servlet.shepherd/document/download/069t0000002Z4kLAAS?operationContext=S1",
+      "quote": "IT IS HEREBY ORDERED, that a penalty in the amount of $10,900,000 be, and hereby is, assessed"
     }
   ],
   "nameCorrections": [
@@ -5708,6 +5717,12 @@
       "regulator": "DNB",
       "replacementSourceRowId": null,
       "reason": "A DNB news article of early 2022 about sanctions against Russia, not a case against anyone."
+    },
+    {
+      "sourceRowId": "b54ac696-b539-45e2-99a3-73c6fa8dfc31",
+      "regulator": "FINCEN",
+      "replacementSourceRowId": "ac6d8a98-758d-4f26-a2f9-196e29cba240",
+      "reason": "FinCEN lists the same HSBC Bank USA assessment of 11 December 2012 at two addresses; the text is identical."
     }
   ],
   "quarantines": [],
@@ -5757,6 +5772,24 @@
       "evidenceUrl": "https://ofac.treasury.gov/system/files/2026-05/20260518_ael.pdf",
       "quote": "Adani Enterprises Limited (AEL) ... has agreed to pay $275,000,000 to settle its potential civil liability for apparent violations of OFAC sanctions on Iran.",
       "reviewedBy": "research-live-review"
+    },
+    {
+      "sourceRowId": "3cef6730-77b9-4500-9957-ab1fd327f739",
+      "evidenceUrl": "https://occ.gov/static/enforcement-actions/ea2012-262.pdf",
+      "quote": "The Bank shall pay a civil money penalty of five hundred million dollars ($500,000,000.00) to the United States Treasury",
+      "reviewedBy": "official-order-read-2026-12-29"
+    },
+    {
+      "sourceRowId": "0d094be7-1f37-488c-99f0-421633c3a1e0",
+      "evidenceUrl": "https://occ.gov/static/enforcement-actions/ea2004-44.pdf",
+      "quote": "The Bank is hereby ordered to pay a civil money penalty in the amount of twenty-five million dollars ($25,000,000)",
+      "reviewedBy": "official-order-read-2026-12-29"
+    },
+    {
+      "sourceRowId": "2db15b73-0163-4949-b86e-ae537541c7af",
+      "evidenceUrl": "https://occ.gov/static/enforcement-actions/ea2002-1.pdf",
+      "quote": "the New York Branch hereby consents to the payment of a Civil Money Penalty of ten million dollars",
+      "reviewedBy": "official-order-read-2026-12-29"
     }
   ],
   "amountOverrides": [
@@ -5935,6 +5968,22 @@
       "currency": "EUR",
       "qualityStatus": "verified_override",
       "reason": "AMF fine of EUR 35 million, reduced to EUR 20 million by the Conseil d'Etat on 6 November 2019 (no. 414659)."
+    },
+    {
+      "regulator": "FINCEN",
+      "evidenceUrl": "https://www.fincen.gov/system/files/enforcement_action/2023-11-21/FinCEN_Consent_Order_2023-04_FINAL508.pdf",
+      "amount": 3400000000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "FinCEN has determined to impose a Civil Money Penalty of $3.4 billion in this matter."
+    },
+    {
+      "regulator": "FINCEN",
+      "evidenceUrl": "https://www.fincen.gov/system/files/enforcement_action/bancopopular.pdf",
+      "amount": 20000000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "FinCEN assesses against BANCO POPULAR a civil money penalty of $20,000,000"
     }
   ],
   "additionalRespondents": [

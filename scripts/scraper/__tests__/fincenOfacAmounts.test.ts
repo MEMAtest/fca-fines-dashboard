@@ -6,6 +6,7 @@ import {
   parseFincenPenaltyTerms,
   type FincenEnforcementEntry,
 } from "../scrapeFincen.js";
+import { FINCEN_ORDERS, fincenOrder } from "../lib/fincenPenalties.js";
 import { buildOfacRecords, matchStoredPenalties, parseOfacPenaltyHtml } from "../scrapeOfac.js";
 
 describe("FinCEN coordinated penalty amounts", () => {
@@ -92,6 +93,66 @@ describe("FinCEN coordinated penalty amounts", () => {
     expect(upsert).toContain("THEN eu_fines.amount");
     expect(upsert).toContain("THEN eu_fines.summary");
     expect(upsert).toContain("THEN eu_fines.raw_payload");
+  });
+});
+
+describe("FinCEN orders read by hand", () => {
+  const listed = (path: string, entity = "X", dateIssued = "2023-11-21"): FincenEnforcementEntry => ({
+    title: `In the Matter of ${entity}`, entity, dateIssued, actionUrl: `https://www.fincen.gov${path}`, matterNumber: "", financialInstitutionType: "",
+  });
+  const order = (firm: string, year: string) => FINCEN_ORDERS.find((item) => item.firm.includes(firm) && item.date.startsWith(year))!;
+  const record = (firm: string, year: string) => buildFincenRecords([listed(order(firm, year).path)])[0]!;
+
+  it("every order has one address, a quote, and never counts more than FinCEN imposed", () => {
+    expect(new Set(FINCEN_ORDERS.map((item) => item.path)).size).toBe(FINCEN_ORDERS.length);
+    for (const item of FINCEN_ORDERS) {
+      expect(item.assessed, item.firm).toBeGreaterThan(0);
+      expect(item.counted, item.firm).toBeLessThanOrEqual(item.assessed);
+      expect(item.quote.length, item.firm).toBeGreaterThan(20);
+      // Anything left out must say where the rest is.
+      if (item.counted < item.assessed) expect(item.alsoRecordedBy ?? item.note, item.firm).toBeTruthy();
+      else expect(item.alsoRecordedBy, item.firm).toBeUndefined();
+    }
+  });
+
+  it("shows Binance's whole penalty, because the rest went to bodies we do not record", () => {
+    expect(record("Binance", "2023")).toMatchObject({ amount: 3_400_000_000 });
+  });
+
+  it("leaves out only what is on the OCC's entry", () => {
+    expect(record("TD Bank", "2024").amount).toBe(850_000_000);
+    const hsbc = record("HSBC", "2012");
+    expect(hsbc.amount).toBeNull();
+    expect(hsbc.summary).toContain("USD 500,000,000");
+    expect(hsbc.summary).toContain("counted once");
+  });
+
+  it("does not count an order FinCEN withdrew", () => {
+    expect(record("Artichoke", "2017").amount).toBeNull();
+    expect(record("Artichoke", "2018").amount).toBe(8_000_000);
+  });
+
+  it("keeps the same row when an amount is added", () => {
+    const { path } = order("Binance", "2023");
+    expect(fincenOrder(`https://www.fincen.gov${path}`)?.counted).toBe(3_400_000_000);
+    expect(fincenOrder("not an address")).toBeNull();
+    const known = buildFincenRecords([listed(path)])[0]!;
+    const bare = buildFincenRecords([listed(path)], new Map([[`https://www.fincen.gov${path}`, null]]))[0]!;
+    expect(known.contentHash).toBe(bare.contentHash);
+  });
+
+  it("the two largest carry the same figure in the verified amounts file", () => {
+    const { amountOverrides } = JSON.parse(readFileSync(resolve(process.cwd(), "scripts/corrections/data/verifiedAmountCorrections.json"), "utf8"));
+    const ours = amountOverrides.filter((item: { regulator: string }) => item.regulator === "FINCEN");
+    for (const item of ours) if (fincenOrder(item.evidenceUrl)) expect(item.amount).toBe(fincenOrder(item.evidenceUrl)!.counted);
+    expect(ours.some((item: { amount: number }) => item.amount === 3_400_000_000)).toBe(true);
+  });
+
+  it("reads the wording of newer orders, and keeps money credited to the Justice Department", () => {
+    expect(parseFincenPenaltyTerms("FinCEN has determined to impose a Civil Money Penalty of $3.5 million in this matter. FinCEN has agreed to credit against the $3.5 million Civil Penalty payment of $1.75 million to the DOJ. Accordingly, Paxful shall make a payment."))
+      .toMatchObject({ assessedAmount: 3_500_000, creditedAmount: 0, operativeAmount: 3_500_000 });
+    expect(parseFincenPenaltyTerms("FinCEN is imposing a Civil Money Penalty of $ 1.3 billion in this matter. FinCEN has agreed to credit against the $1.3 billion Civil Money Penalty payments of $1.5 million to the OCC. Accordingly, it shall pay."))
+      .toMatchObject({ assessedAmount: 1_300_000_000, creditedAmount: 1_500_000 });
   });
 });
 
