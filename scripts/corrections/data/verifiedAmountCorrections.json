@@ -983,6 +983,118 @@
       "expectedName": "Responsible Person",
       "newName": "IEI Integration Corp.",
       "reason": "The title names the company whose responsible person was fined; only the words Responsible Person had been stored."
+    },
+    {
+      "table": "eu_fines",
+      "id": "9cb1b991-2361-4b36-8be5-a4b5f481c4b6",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "Crédit Lyonnais",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-has-imposed-fine-7-million-euros-and-reprimand-credit-lyonnais-breaches"
+    },
+    {
+      "table": "eu_fines",
+      "id": "bb334d71-8400-4f4c-b56a-93942739b81e",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "Smart Tréso Conseil",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-two-asset-management-companies-and"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b52f1b77-d2c5-4204-9d52-68a742e0cf1b",
+      "expectedName": "Larry Abensur",
+      "newName": "Biosynex",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-biosynex-its-ceo-and-several-its-directors-total-eu930000"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b5303978-af14-4c47-acb6-b301b60ae002",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "Activ Finance Conseils",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-director-regulatory-breaches"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f4b7081a-75bd-4630-b2b2-571b662f4bb6",
+      "expectedName": "Christian Person",
+      "newName": "Grantchester Equity Ltd",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-seven-people-four-price-manipulation-and-three-failing-comply"
+    },
+    {
+      "table": "eu_fines",
+      "id": "582e62aa-0f9c-4b99-a614-aadbf9511e7f",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "Foncière Magellan",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-portfolio-asset-management-company-breaches-its-professional-1"
+    },
+    {
+      "table": "eu_fines",
+      "id": "56067d93-98d1-464f-822a-fb020cb6c4b8",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "Inocap Gestion",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-portfolio-asset-management-company-breaches-its-professional-0"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3f19d461-575e-4215-885d-32ab16a8f18e",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "RBC Investor Services Bank France",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-depositary-breaches-its-professional-obligations"
+    },
+    {
+      "table": "eu_fines",
+      "id": "abffc316-7854-4b44-b9d3-5aa629f8f262",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "123 Investment Managers",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-portfolio-asset-management-company-breaches-its-professional"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9b9970f0-78d0-4ed0-ade1-22de770d6e93",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "Serge Monin",
+      "category": "Individual",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-5"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4e667149-7f17-40d8-8d61-390e8db9d913",
+      "expectedName": "Jean-Louisthe",
+      "newName": "Jean-Louis Roy",
+      "category": "Individual",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-issuers-chief-financial-officer-insider-dealing"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7950640d-a727-446a-b100-74ad7564b872",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "BRED Banque Populaire",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/its-decision-24-january-2020-enforcement-committee-fined-bred-banque-populaire-eu500000-breaching"
+    },
+    {
+      "table": "eu_fines",
+      "id": "5aced686-7acf-4d94-afe1-e24772d4ccf4",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "GSD Gestion",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-management-company-and-its-managers-failing-comply-their"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a40d6072-93bd-44d3-b517-446586b9e4d7",
+      "expectedName": "Unnamed party (AMF)",
+      "newName": "Infinitis",
+      "category": "Company",
+      "reason": "Named in the AMF release: https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-financial-investment-advisor-failing"
     }
   ],
   "suppressions": [
@@ -5729,6 +5841,57 @@
       "regulator": "FINCEN",
       "replacementSourceRowId": "ac6d8a98-758d-4f26-a2f9-196e29cba240",
       "reason": "An older stored copy of the same HSBC Bank USA assessment of 11 December 2012, listed by FinCEN at a second address."
+    },
+    {
+      "sourceRowId": "9d6c0efd-ecd3-4348-8d97-a2f9f5b1be7b",
+      "regulator": "AMF",
+      "replacementSourceRowId": "ce4d63d2-8bb4-4d4e-8539-455937a61b50",
+      "reason": "Second copy of the same AMF decision, stored under a wrong date.",
+      "stableUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-6",
+      "stableFirm": "unnamedpartyamf",
+      "stableAmount": 850000,
+      "replacementStable": {
+        "url": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-6",
+        "firm": "unnamedpartyamf",
+        "amount": 850000
+      }
+    },
+    {
+      "sourceRowId": "b634d228-c54c-4c15-a21a-842491af7fe9",
+      "regulator": "AMF",
+      "replacementSourceRowId": null,
+      "reason": "An announcement about future press releases, not an enforcement case.",
+      "stableUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-will-soon-publish-press-releases-each-sanction",
+      "stableFirm": "unnamedpartyamf",
+      "stableAmount": 850000
+    },
+    {
+      "sourceRowId": "eca1e299-c555-4977-bc67-384b2de3e155",
+      "regulator": "AMF",
+      "replacementSourceRowId": "a7d044ee-022f-4406-a6f7-39149ba0b1b2",
+      "reason": "Second copy of the same AMF decision of 4 August 2021; the AMF removed this address and republished the release without names.",
+      "stableUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-two-amundi-group-companies-brokerage-firm-and-three-former-employees",
+      "stableFirm": "unnamedpartyamf",
+      "stableAmount": 74020000,
+      "replacementStable": {
+        "url": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-two-w-group-companies-brokerage-firm-and-three-former-employees",
+        "firm": "unnamedpartyamf",
+        "amount": 25020000
+      }
+    },
+    {
+      "sourceRowId": "5553cf35-a6d9-44c6-9145-38ee69629da9",
+      "regulator": "AMF",
+      "replacementSourceRowId": "ce4d63d2-8bb4-4d4e-8539-455937a61b50",
+      "reason": "Second copy of the same AMF decision, stored under a second address.",
+      "stableUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their",
+      "stableFirm": "unnamedpartyamf",
+      "stableAmount": 850000,
+      "replacementStable": {
+        "url": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-6",
+        "firm": "unnamedpartyamf",
+        "amount": 850000
+      }
     }
   ],
   "quarantines": [],
@@ -5945,14 +6108,6 @@
     },
     {
       "regulator": "AMF",
-      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-german-company-and-its-ceo-manipulating-price-sovereign-bond-futures",
-      "amount": 1200000,
-      "currency": "EUR",
-      "qualityStatus": "verified_override",
-      "reason": "News release: a fine of €1.2 million on each of the respondents."
-    },
-    {
-      "regulator": "AMF",
       "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-depositary-caceis-bank-breaches-its-professional-obligations",
       "amount": 3500000,
       "currency": "EUR",
@@ -5990,6 +6145,158 @@
       "currency": "USD",
       "qualityStatus": "verified_override",
       "reason": "FinCEN assesses against BANCO POPULAR a civil money penalty of $20,000,000"
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-has-imposed-fine-7-million-euros-and-reprimand-credit-lyonnais-breaches",
+      "amount": 7000000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €7,000,000 on Crédit Lyonnais."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-imposes-fines-totalling-eu4150000-four-legal-entities-and-three-natural",
+      "amount": null,
+      "currency": "EUR",
+      "qualityStatus": "not_disclosed",
+      "reason": "The AMF gives a total of €4,150,000 for seven parties and only a range for each, so no single fine is shown."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-two-asset-management-companies-and",
+      "amount": null,
+      "currency": "EUR",
+      "qualityStatus": "not_disclosed",
+      "reason": "The AMF gives a total of €5,670,000 for several firms and directors and only a range for each, so no single fine is shown."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-biosynex-its-ceo-and-several-its-directors-total-eu930000",
+      "amount": null,
+      "currency": "EUR",
+      "qualityStatus": "not_disclosed",
+      "reason": "The AMF gives a total of €930,000 for the firm, its directors and their holding companies and only a range for each, so no single fine is shown."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-director-regulatory-breaches",
+      "amount": 10000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €10,000 on Activ Finance Conseils."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-seven-people-four-price-manipulation-and-three-failing-comply",
+      "amount": null,
+      "currency": "EUR",
+      "qualityStatus": "not_disclosed",
+      "reason": "The AMF gives only ranges for the seven parties fined, so no single fine is shown."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-portfolio-asset-management-company-breaches-its-professional-1",
+      "amount": 300000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €300,000 on Foncière Magellan."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-breaches-its-professional-obligations-0",
+      "amount": 150000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €150,000 on Capexis. On 3 March 2025 the Conseil d'Etat raised the fine from €120,000 to €150,000."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-portfolio-asset-management-company-breaches-its-professional-0",
+      "amount": 150000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €150,000 on Inocap Gestion."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-depositary-breaches-its-professional-obligations",
+      "amount": 500000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €500,000 on RBC Investor Services Bank France."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-portfolio-asset-management-company-breaches-its-professional",
+      "amount": 200000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €200,000 on 123 Investment Managers."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-5",
+      "amount": 150000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €150,000 on Serge Monin."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-issuers-chief-financial-officer-insider-dealing",
+      "amount": 60000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €60,000 on Jean-Louis Roy."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-asset-management-company-several-breaches-its-professional",
+      "amount": 100000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €100,000."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/voting-instructions-general-meetings-first-time-amf-enforcement-committee-fines-intermediary",
+      "amount": 1000000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €1,000,000."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/its-decision-24-january-2020-enforcement-committee-fined-bred-banque-populaire-eu500000-breaching",
+      "amount": 500000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €500,000 on BRED Banque Populaire."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-management-company-and-its-managers-failing-comply-their",
+      "amount": 50000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €50,000 on GSD Gestion."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-financial-investment-advisor-failing",
+      "amount": 20000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €20,000 on Infinitis."
+    },
+    {
+      "regulator": "AMF",
+      "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-hedios-patrimoine-breaching-its",
+      "amount": 50000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "AMF release: a fine of €50,000 on Hedios Patrimoine."
     }
   ],
   "additionalRespondents": [

@@ -53,3 +53,7 @@ it("says when a decision is not final", () => {
   expect(fca("James Example", "FCA decides to fine and ban James Example Last updated: 12/10/2023 Mr Example has referred his Decision Notice to the Upper Tribunal where he will present his case. Any findings in the Decision Notice are therefore provisional and reflect the FCA’s belief as to what occurred."))
     .toBe("FCA decides to fine and ban James Example. The decision was referred to the Upper Tribunal, so it is not final on this record.");
 });
+it("gives the reason for a French case, not its name and fine again", () => {
+  expect(reasonFor({ regulator: "AMF", firm: "MC Finances", reason: "Fine on MC Finances: €300,000. In its decision of 8 December 2026, the Enforcement Committee imposed fines on MC Finances and its director for breaches of their obligations.", topics: [] }))
+    .toBe("In its decision of 8 December 2026, the Enforcement Committee imposed fines on MC Finances and its director for breaches of their obligations.");
+});

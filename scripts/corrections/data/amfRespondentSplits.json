@@ -21,7 +21,8 @@
           "category": "Individual",
           "amount": 40000
         }
-      ]
+      ],
+      "lead": "In its decision of 20 July 2026, the Enforcement Committee imposed fines of €350,000, €30,000 and €40,000 respectively on the asset management company Uzès Gestion and its directors, Jean-Marie Godet and Christian Maugey, each accompanied by a warning, for breaches of their professional obligations."
     },
     {
       "originalId": "e0c3451f-711b-4a9d-ab08-85f85aee39f0",
@@ -44,7 +45,8 @@
           "category": "Individual",
           "amount": 40000
         }
-      ]
+      ],
+      "lead": "In its decision of 21 July 2026, the Enforcement Committee imposed fines of €100,000, €70,000 and €40,000 respectively on Financière Fonds Privés and its managers, Pierre-Michel Deléglise and Thierry de Chambure."
     },
     {
       "originalId": "c08a7896-dbbb-45b1-978b-5307f5f91d00",
@@ -62,7 +64,8 @@
           "category": "Individual",
           "amount": 150000
         }
-      ]
+      ],
+      "lead": "In its decision of 20 January 2026, the Enforcement Committee imposed fines of €700,000 and €150,000 respectively on the investment services provider Makor Securities Paris and its director, Yankel Hassan, for shortcomings in the market abuse detection system. It also issued each of them with a warning."
     },
     {
       "originalId": "1cfccb11-e680-417c-9dc5-0a3424bcd638",
@@ -85,7 +88,8 @@
           "category": "Individual",
           "amount": 35000
         }
-      ]
+      ],
+      "lead": "In its decision of 31 December 2025, the Enforcement Committee imposed fines of €200,000, €70,000 and €35,000 respectively on M Capital Partners and its directors, Rudy Secco and Stéphanie Minissier, for breaches of several professional obligations between August 2019 and December 2023."
     },
     {
       "originalId": "363a22af-4ad0-4c36-90d7-d1a3a1f14661",
@@ -103,7 +107,8 @@
           "category": "Individual",
           "amount": 100000
         }
-      ]
+      ],
+      "lead": "In its decision of 10 December 2025, the Enforcement Committee imposed fines of €400,000 and €100,000 respectively on the asset management company Novaxia Investissement and one of its former directors, Joachim Azan, for having breached several professional obligations."
     },
     {
       "originalId": "046ae7ec-0b0f-45f8-bef4-3eb1f1416427",
@@ -131,7 +136,8 @@
           "category": "Company",
           "amount": 100000
         }
-      ]
+      ],
+      "lead": "In its decision of 5 May 2025, the Enforcement Committee imposed fines of €150,000, €400,000, €50,000 and €100,000 respectively on Karen Pignet-Aiach, Gad Aiach, Michaël Chetrit and Mikostart for having disclosed or used inside information, or having recommended an investment on the basis of this inside information."
     },
     {
       "originalId": "39bf4edd-02a6-4423-b254-ed403f9369c3",
@@ -154,7 +160,8 @@
           "category": "Individual",
           "amount": 3000000
         }
-      ]
+      ],
+      "lead": "In its decision of 30 December 2022, the Committee imposed fines on H2O AM LLP, Mr Bruno Crastes and Mr Vincent Chailley of respectively €75 million, €15 million and €3 million, each with a disciplinary sanction, for several breaches committed in the management of French funds relating to investments in financial instruments."
     },
     {
       "originalId": "81da0e80-fd8a-4570-9b2d-7ec25fe57ca8",
@@ -168,9 +175,1419 @@
           "amount": 100000
         },
         {
-          "firm": "Stanislas Veillet",
+          "firm": "Unnamed individual (AMF)",
           "category": "Individual",
           "amount": 20000
+        }
+      ],
+      "lead": "In its decision of 1 October 2019, the Enforcement Committee imposed on Biophytis and its chairman, A, penalties amounting to, respectively, €100,000 and €20,000 for breaching their obligation to disclose inside information to the market as soon as possible. This information concerned a significant delay in the launch of phase 2 clinical trials of two flagship drug candidates."
+    },
+    {
+      "originalId": "9af91800-ad58-4c77-b3dd-63be7a9eff58",
+      "expectedAmount": 380000,
+      "decisionDate": "2026-12-08",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-director-total-eur380000",
+      "lead": "In its decision of 8 December 2026, the Enforcement Committee imposed fines of €300,000 and €80,000 respectively on MC Finances and its director, Claudio Muskus. It also imposed a five-year ban on carrying on the business of financial investment advice on both of them.",
+      "parts": [
+        {
+          "firm": "MC Finances",
+          "category": "Company",
+          "amount": 300000
+        },
+        {
+          "firm": "Claudio Muskus",
+          "category": "Individual",
+          "amount": 80000
+        }
+      ]
+    },
+    {
+      "originalId": "3424b693-9cca-4cd6-b625-4493bccf3452",
+      "expectedAmount": 700000,
+      "decisionDate": "2026-11-18",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-auris-gestion-and-two-its-directors-total-700000-euros-breaches",
+      "lead": "In its decision of 18 November 2026, the Enforcement Committee imposed fines amounting to 550,000 euros, 100,000 euros and 50,000 euros respectively on Auris Gestion and two of its directors, Marc de Saint Denis and Sébastien Grasset.",
+      "parts": [
+        {
+          "firm": "Auris Gestion",
+          "category": "Company",
+          "amount": 550000
+        },
+        {
+          "firm": "Marc de Saint Denis",
+          "category": "Individual",
+          "amount": 100000
+        },
+        {
+          "firm": "Sébastien Grasset",
+          "category": "Individual",
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "originalId": "b1316cf2-dfd8-4a11-85c3-e0b24fa8b1d5",
+      "expectedAmount": 50000,
+      "decisionDate": "2026-05-20",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-two-individuals-insider-dealing-breaches",
+      "lead": "In its decision of 20 May 2026, the Enforcement Committee fined Mr Ytane Mamou and his cousin, Mr Elie Houri, a total of €50,000 for insider dealing breaches. The Enforcement Committee first held that the information relating to the takeover of a listed company was inside information.",
+      "parts": [
+        {
+          "firm": "Ytane Mamou",
+          "category": "Individual",
+          "amount": 30000
+        },
+        {
+          "firm": "Elie Houri",
+          "category": "Individual",
+          "amount": 20000
+        }
+      ]
+    },
+    {
+      "originalId": "420ecf91-f253-457a-a401-9d12db91392c",
+      "expectedAmount": 375000,
+      "decisionDate": "2026-04-01",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-directors-breaches-their",
+      "lead": "In its decision of 1 April 2026, the Enforcement Committee imposed a fine of €300,000 on Kerdiz Finance et Conseil, and fines of €75,000 euros each on its directors at the time of the facts, Anthony Finck and Marc Peuvrier. These sanctions are accompanied by a temporary ban on exercising the activity of financial investment advisor for a period of five years.",
+      "parts": [
+        {
+          "firm": "Kerdiz Finance et Conseil",
+          "category": "Company",
+          "amount": 300000
+        },
+        {
+          "firm": "Anthony Finck",
+          "category": "Individual",
+          "amount": 75000
+        },
+        {
+          "firm": "Marc Peuvrier",
+          "category": "Individual",
+          "amount": 75000
+        }
+      ]
+    },
+    {
+      "originalId": "44e64cba-5020-4e18-8518-9a7c8c6394db",
+      "expectedAmount": 850000,
+      "decisionDate": "2026-06-23",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-investment-services-provider-and-its-director-total-eur850000",
+      "lead": "In its decision of 23 June 2026, the Enforcement Committee fined Bourse Direct €800,000 and its director, Ms Catherine Nini, €50,000 for failings in the system for reporting transactions to the AMF and in the system for monitoring and detecting market abuse.",
+      "parts": [
+        {
+          "firm": "Bourse Direct",
+          "category": "Company",
+          "amount": 800000
+        },
+        {
+          "firm": "Catherine Nini",
+          "category": "Individual",
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "originalId": "40d59d0f-1496-4590-a026-9290d93fa1d4",
+      "expectedAmount": 2500000,
+      "decisionDate": "2025-11-05",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-two-directors-total-eu25",
+      "lead": "In its decision of 5 November 2025, the Enforcement Committee imposed fines of €300,000, €200,000 and €2 million respectively on Carat GP and its directors, Jimmy Guinet and Sébastien Renaud. It also imposed a permanent ban on Carat GP and Mr Renaud from operating as financial investment advisor, and a 10-year ban from operating as such on Mr Guinet.",
+      "parts": [
+        {
+          "firm": "Carat GP",
+          "category": "Company",
+          "amount": 300000
+        },
+        {
+          "firm": "Jimmy Guinet",
+          "category": "Individual",
+          "amount": 200000
+        },
+        {
+          "firm": "Sébastien Renaud",
+          "category": "Individual",
+          "amount": 2000000
+        }
+      ]
+    },
+    {
+      "originalId": "2e53ba74-759e-4a9d-a397-093315d47953",
+      "expectedAmount": 1300000,
+      "decisionDate": "2025-09-15",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-asset-management-company-and-its-two-managers-total-eu13-million",
+      "lead": "In its decision of 15 September 2025, the Enforcement Committee imposed fines of €600,000, €500,000 and €200,000 respectively on the asset management company Altaroc Partners and its senior managers, Maurice Tchenio and Patrick de Giovanni, for breaches of their professional obligations.",
+      "parts": [
+        {
+          "firm": "Altaroc Partners",
+          "category": "Company",
+          "amount": 600000
+        },
+        {
+          "firm": "Maurice Tchenio",
+          "category": "Individual",
+          "amount": 500000
+        },
+        {
+          "firm": "Patrick de Giovanni",
+          "category": "Individual",
+          "amount": 200000
+        }
+      ]
+    },
+    {
+      "originalId": "afaa02bb-7eeb-4d84-a4cf-7cac29f24737",
+      "expectedAmount": 1700000,
+      "decisionDate": "2025-06-10",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-issuer-eu20000-and-its-shareholders-total-eu17-million",
+      "lead": "In its decision dated 10 June 2025, the Enforcement Committee fined the shareholders of SMCP for breaching their reporting obligations, and disseminating false or misleading information. The issuer SMCP was fined in the same proceedings for a different breach, consisting of failing in its obligation to maintain the confidentiality of inside information.",
+      "parts": [
+        {
+          "firm": "European TopSoho",
+          "category": "Company",
+          "amount": 400000
+        },
+        {
+          "firm": "Dynamic Treasure Group",
+          "category": "Company",
+          "amount": 300000
+        },
+        {
+          "firm": "Chenran Qiu",
+          "category": "Individual",
+          "amount": 1000000
+        },
+        {
+          "firm": "SMCP",
+          "category": "Company",
+          "amount": 20000
+        }
+      ]
+    },
+    {
+      "originalId": "001bb98d-0abd-4f43-9078-6200d8842c7d",
+      "expectedAmount": 590000,
+      "decisionDate": "2025-02-03",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-three-individuals-total-eu590000-price-manipulation",
+      "lead": "In its decision of 3 February 2025, the Enforcement Committee imposed fines of €500,000 on Frédéric Marty, €60,000 on Adriana Marglewska and €30,000 on Olivier Blin for price manipulation. The Committee analysed 250 sequences relating to the shares and warrants of 39 companies. A warrant is a financial instrument which gives its holder the right to buy or sell a share at a given price and on a given date.",
+      "parts": [
+        {
+          "firm": "Frédéric Marty",
+          "category": "Individual",
+          "amount": 500000
+        },
+        {
+          "firm": "Adriana Marglewska",
+          "category": "Individual",
+          "amount": 60000
+        },
+        {
+          "firm": "Olivier Blin",
+          "category": "Individual",
+          "amount": 30000
+        }
+      ]
+    },
+    {
+      "originalId": "69e50e54-c9ea-4fdf-a0bf-b08bdd4dba7e",
+      "expectedAmount": 800000,
+      "decisionDate": "2025-01-20",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-pharnext-and-its-former-directors-total-eu800000",
+      "lead": "In its decision of 20 January 2025, the Enforcement Committee imposed a fine of €500,000 on Pharnext, and fines of €200,000 and €100,000 on its former directors, Daniel Cohen and David Horn Solomon, for having failed to disclose inside information as soon as possible, and for having disseminated false or misleading information.",
+      "parts": [
+        {
+          "firm": "Pharnext",
+          "category": "Company",
+          "amount": 500000
+        },
+        {
+          "firm": "Daniel Cohen",
+          "category": "Individual",
+          "amount": 200000
+        },
+        {
+          "firm": "David Horn Solomon",
+          "category": "Individual",
+          "amount": 100000
+        }
+      ]
+    },
+    {
+      "originalId": "7486af95-dc74-40aa-8b65-4df2fbd3b12c",
+      "expectedAmount": 10000000,
+      "decisionDate": "2024-12-13",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-us-investment-fund-and-its-director-total-eu10-million-price",
+      "lead": "In its decision of 13 December 2024, the Enforcement Committee imposed a fine of €7 million on EcoR1 for price manipulation and breaches of its reporting obligations. A fine of €3 million was also imposed on EcoR1 director Oleg Nodelman. The EcoR1 fund, based in San Francisco (United States), specialises in investments in small listed biotechnology companies.",
+      "parts": [
+        {
+          "firm": "EcoR1",
+          "category": "Company",
+          "amount": 7000000
+        },
+        {
+          "firm": "Oleg Nodelman",
+          "category": "Individual",
+          "amount": 3000000
+        }
+      ]
+    },
+    {
+      "originalId": "cd4368a7-a428-44be-ab54-c0a863f2ce9e",
+      "expectedAmount": 180000,
+      "decisionDate": "2024-09-12",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-sogenial-immobilier-and-its-chairman-total-eu180000",
+      "lead": "In its decision of 12 September 2024, the Enforcement Committee fined Sogenial Immobilier, an asset management company, and its chairman, Jean-Marie Souclier, €150,000 and €30,000 respectively for breaches of their professional obligations. The respondents first argued that the matter had not been validly referred to the Enforcement Committee by the Board.",
+      "parts": [
+        {
+          "firm": "Sogenial Immobilier",
+          "category": "Company",
+          "amount": 150000
+        },
+        {
+          "firm": "Jean-Marie Souclier",
+          "category": "Individual",
+          "amount": 30000
+        }
+      ]
+    },
+    {
+      "originalId": "5ca94634-d058-4411-9a89-dcb48b124249",
+      "expectedAmount": 420000,
+      "decisionDate": "2024-07-19",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-issuer-and-two-its-former-directors-time-facts-market-manipulation",
+      "lead": "In its decision of 19 July 2024, the Commission imposed a fine of €150,000 on Parrot for a breach due to market manipulation by disseminating false or misleading information. It found that this breach was attributable to Mr Henri Seydoux and Mr Gilles Labossière and imposed a fine of €60,000 on Mr Henri Seydoux and a fine of €210,000 on Mr Gilles Labossière, who was also sanctioned for insider trading breaches.",
+      "parts": [
+        {
+          "firm": "Parrot",
+          "category": "Company",
+          "amount": 150000
+        },
+        {
+          "firm": "Henri Seydoux",
+          "category": "Individual",
+          "amount": 60000
+        },
+        {
+          "firm": "Gilles Labossière",
+          "category": "Individual",
+          "amount": 210000
+        }
+      ]
+    },
+    {
+      "originalId": "0be8ed24-48df-4902-a2f0-9283d66ed0f4",
+      "expectedAmount": 365000,
+      "decisionDate": "2024-07-11",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-asset-management-company-and-its-directors-breaches-their",
+      "lead": "In its decision of 11 July 2024, the Enforcement Committee issued a warning to Inter Gestion REIM and its directors, Gilbert Rodriguez and Jean-François Talon. It also imposed a fine of €300,000 on Inter Gestion REIM, €50,000 on Mr Rodriguez and €15,000 on Mr Talon.",
+      "parts": [
+        {
+          "firm": "Inter Gestion REIM",
+          "category": "Company",
+          "amount": 300000
+        },
+        {
+          "firm": "Gilbert Rodriguez",
+          "category": "Individual",
+          "amount": 50000
+        },
+        {
+          "firm": "Jean-François Talon",
+          "category": "Individual",
+          "amount": 15000
+        }
+      ]
+    },
+    {
+      "originalId": "5123c483-404d-461d-8166-3fd89c000a53",
+      "expectedAmount": 850000,
+      "decisionDate": "2024-01-09",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-director-breach-professional-0",
+      "lead": "In its decision of 9 January 2024, the Committee imposed a temporary ban of 2 years on each of the respondents, SPI and its director at the time of the events, Mr Vincent Rhodes, from exercising the activity of financial investment advisor. It also imposed a fine of €20,000 on SPI and €10,000 on Mr Rhodes.",
+      "parts": [
+        {
+          "firm": "SPI",
+          "category": "Company",
+          "amount": 20000
+        },
+        {
+          "firm": "Vincent Rhodes",
+          "category": "Individual",
+          "amount": 10000
+        }
+      ]
+    },
+    {
+      "originalId": "dc75f77d-fb35-43b0-b8e8-11798375102c",
+      "expectedAmount": 850000,
+      "decisionDate": "2023-12-19",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-director-breach-professional",
+      "lead": "In its decision of 19 December 2023, the Committee imposed a fine of €15,000 on each of the respondents, Séquence 13 and its director, Jean-Louis Lehmann, and banned them from acting as financial investment advisors for five years.",
+      "parts": [
+        {
+          "firm": "Séquence 13",
+          "category": "Company",
+          "amount": 15000
+        },
+        {
+          "firm": "Jean-Louis Lehmann",
+          "category": "Individual",
+          "amount": 15000
+        }
+      ]
+    },
+    {
+      "originalId": "fd4fd2d0-b0b4-45c1-9cc2-a84b9f79a73a",
+      "expectedAmount": 1300000,
+      "decisionDate": "2023-11-27",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-visiomed-and-its-former-directors-eric-sebban-and-olivier-hua-market",
+      "lead": "In its decision of 27 November 2023, the Committee imposed fines of €200,000 on Visiomed, of €650,000 on Éric Sebban and of €350,000 on Olivier Hua for disseminating false or misleading information that could have set the price of Visiomed's shares at an abnormal or artificial level. It also imposed a fine of €100,000 on Negma Group Ltd for breach of its reporting obligations. On 10 December 2026 the Paris Court of Appeal raised Eric Sebban's fine from €650,000 to €700,000 and Olivier Hua's from €350,000 to €400,000.",
+      "parts": [
+        {
+          "firm": "Visiomed",
+          "category": "Company",
+          "amount": 200000
+        },
+        {
+          "firm": "Eric Sebban",
+          "category": "Individual",
+          "amount": 700000
+        },
+        {
+          "firm": "Olivier Hua",
+          "category": "Individual",
+          "amount": 400000
+        },
+        {
+          "firm": "Negma Group Ltd",
+          "category": "Company",
+          "amount": 100000
+        }
+      ]
+    },
+    {
+      "originalId": "71706862-7ba6-49b7-b04f-e9c92a245ec9",
+      "expectedAmount": 404000,
+      "decisionDate": "2023-11-10",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/amf-enforcement-committee-fines-french-tied-agent-cypriot-investment-services-provider-and-its",
+      "lead": "In its decision of 10 November 2023, the Enforcement Committee imposed a fine of €300,000 on France Safe Media (FSM) and banned it from acting as a tied agent and from provinding reception and transmission of orders (RTO) service for 10 years. It also fined its manager, Lior Mattouk, €100,000 and banned him from managing or directing any entity operating as a tied agent and providing RTO service for 10 years.",
+      "parts": [
+        {
+          "firm": "France Safe Media (FSM)",
+          "category": "Company",
+          "amount": 300000
+        },
+        {
+          "firm": "Lior Mattouk",
+          "category": "Individual",
+          "amount": 100000
+        }
+      ]
+    },
+    {
+      "originalId": "cfa5faf0-a7f6-4a0a-9ba8-5af345a3f991",
+      "expectedAmount": 1890000,
+      "decisionDate": "2025-07-09",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-eight-individuals-and-two-legal-entities-total-eu1890000-late",
+      "lead": "In its decision of 9 July 2025, the Enforcement Committee imposed a fine of €500,000 on MND (formerly Montagne & Neige Développement) and €250,000 on its director for breaches of the obligation to disclose inside information as soon as possible. It also imposed fines ranging from €15,000 to €400,000 on seven other individuals and one legal entity for breaches of insider dealing rules. Eight other parties were fined between €15,000 and €400,000 each; the release does not say how much each one paid, so they are not listed here. The fines total €1,890,000.",
+      "parts": [
+        {
+          "firm": "MND (formerly Montagne & Neige Développement)",
+          "category": "Company",
+          "amount": 500000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 250000
+        }
+      ]
+    },
+    {
+      "originalId": "b63104f6-27a8-493d-b1cc-d90d488b0bc2",
+      "expectedAmount": 26000000,
+      "decisionDate": "2023-09-07",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-rallye-and-its-chief-executive-officer-franck-hattab-market",
+      "lead": "In its decision of 7 September 2023, the Committee fined Rallye €25 million and Franck Hattab €1 million for disseminating false or misleading information that is likely to secure the price of one or several financial instruments at an abnormal or artificial level.",
+      "parts": [
+        {
+          "firm": "Rallye",
+          "category": "Company",
+          "amount": 25000000
+        },
+        {
+          "firm": "Franck Hattab",
+          "category": "Individual",
+          "amount": 1000000
+        }
+      ]
+    },
+    {
+      "originalId": "147a30df-c70c-4719-a3cb-9da6cdf31689",
+      "expectedAmount": 850000,
+      "decisionDate": "2023-09-05",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-association-nationale-des-conseillers-financiers-cif-breaches-its",
+      "lead": "In its decision of 5 September 2023, the Enforcement Committee imposed a fine of €250,000 and a warning on the Association Nationale des Conseillers Financiers-CIF (ANACOFI-CIF), an approved professional association of financial investment advisers. It also imposed a fine of €20,000 and a warning on Patrick Galtier, its manager at the time.",
+      "parts": [
+        {
+          "firm": "Association Nationale des Conseillers Financiers-CIF (ANACOFI-CIF)",
+          "category": "Company",
+          "amount": 250000
+        },
+        {
+          "firm": "Patrick Galtier",
+          "category": "Individual",
+          "amount": 20000
+        }
+      ]
+    },
+    {
+      "originalId": "d2a0e6ba-7d9d-405a-8e93-b8cccb44af00",
+      "expectedAmount": 850000,
+      "decisionDate": "2023-06-19",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/two-decisions-amf-enforcement-committee-fines-two-investment-services-providers-breaches-their",
+      "lead": "By two decisions of 19 June 2023, the Committee handed down a warning and a fine of one million euros against Crédit Industriel et Commercial, and a fine of two hundred and fifty thousand euros against Banque CIC Sud-Ouest.",
+      "parts": [
+        {
+          "firm": "Crédit Industriel et Commercial",
+          "category": "Company",
+          "amount": 1000000
+        },
+        {
+          "firm": "Banque CIC Sud-Ouest",
+          "category": "Company",
+          "amount": 250000
+        }
+      ]
+    },
+    {
+      "originalId": "96533806-846a-4fad-b2c0-b5d4726e5612",
+      "expectedAmount": 475000,
+      "decisionDate": "2023-05-16",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-sanctions-asset-management-company-and-two-its-managers-breaches-their",
+      "lead": "In its decision of 16 May 2023, the Enforcement Committee handed down a fine of €400,000 and a warning to the asset management company Apicap. It also handed down a fine of €50,000 and a warning to its current chairman, Alain Esnault, and imposed a fine of €25,000 on his predecessor, Jérôme Lescure.",
+      "parts": [
+        {
+          "firm": "Apicap",
+          "category": "Company",
+          "amount": 400000
+        },
+        {
+          "firm": "Alain Esnault",
+          "category": "Individual",
+          "amount": 50000
+        },
+        {
+          "firm": "Jérôme Lescure",
+          "category": "Individual",
+          "amount": 25000
+        }
+      ]
+    },
+    {
+      "originalId": "5ece41dd-f981-4b8b-a7cd-40027b46712c",
+      "expectedAmount": 350000,
+      "decisionDate": "2023-04-24",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-portfolio-asset-management-company-and-its-manager-breaches-their",
+      "lead": "In its decision of 24 April 2023, the Enforcement Committee handed down a warning and a fine of €200,000 to the portfolio asset management company Melanion Capital, and a warning and a fine of €150,000 to its manager, Mr Jad Comair. After dismissing the procedural arguments raised by the respondents, the Enforcement Committee upheld three series of breaches.",
+      "parts": [
+        {
+          "firm": "Melanion Capital",
+          "category": "Company",
+          "amount": 200000
+        },
+        {
+          "firm": "Jad Comair",
+          "category": "Individual",
+          "amount": 150000
+        }
+      ]
+    },
+    {
+      "originalId": "466a0f49-7784-4e0e-a3a4-2b02752dc0f2",
+      "expectedAmount": 2410000,
+      "decisionDate": "2023-01-30",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-three-legal-entities-and-eight-individuals-insider-dealing-breaches",
+      "lead": "In its decision of 30 January 2023, the Enforcement Committee imposed financial penalties of between €5,000 and €1,000,000 on ten individuals for insider dealing. It also imposed a fine of €350,000 on the legal entity whose securities were concerned by the insider dealing for failing to comply with its obligations to maintain and update the insider list. On 26 February 2026 the Paris Court of Appeal reduced the fine on Terreïs from €350,000 to €200,000.",
+      "parts": [
+        {
+          "firm": "THD",
+          "category": "Company",
+          "amount": 1000000
+        },
+        {
+          "firm": "Thierry Decré",
+          "category": "Individual",
+          "amount": 200000
+        },
+        {
+          "firm": "Option 7",
+          "category": "Company",
+          "amount": 400000
+        },
+        {
+          "firm": "Pascal Lorenzetti",
+          "category": "Individual",
+          "amount": 400000
+        },
+        {
+          "firm": "Jacques-Antoine Condat",
+          "category": "Individual",
+          "amount": 350000
+        },
+        {
+          "firm": "Jean-Roger Condat",
+          "category": "Individual",
+          "amount": 100000
+        },
+        {
+          "firm": "Ghania Begriche",
+          "category": "Individual",
+          "amount": 75000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 250000
+        },
+        {
+          "firm": "Christophe Mombet",
+          "category": "Individual",
+          "amount": 30000
+        },
+        {
+          "firm": "Kilian Heim",
+          "category": "Individual",
+          "amount": 5000
+        },
+        {
+          "firm": "Terreïs",
+          "category": "Company",
+          "amount": 200000
+        }
+      ]
+    },
+    {
+      "originalId": "ce4d63d2-8bb4-4d4e-8539-455937a61b50",
+      "expectedAmount": 850000,
+      "decisionDate": "2022-10-24",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-6",
+      "lead": "In its decision of 24 October 2022, the Enforcement Committee imposed fines of €20,000 on the company Salzillo Finance and €80,000 on its manager Jean Salzillo, and also banned both of them from operating as financial investment advisors for three years.",
+      "parts": [
+        {
+          "firm": "Salzillo Finance",
+          "category": "Company",
+          "amount": 20000
+        },
+        {
+          "firm": "Jean Salzillo",
+          "category": "Individual",
+          "amount": 80000
+        }
+      ]
+    },
+    {
+      "originalId": "03d9a79c-3e87-41c9-9062-0f96502d6c25",
+      "expectedAmount": 850000,
+      "decisionDate": "2023-09-05",
+      "noticeUrl": "https://www.amf-france.org/en/press-room/latest-enforcement-committee-news-releases/amf-enforcement-committee-fines-asset-management-company-and-its-directors-breaches-their",
+      "lead": "In its decision of 5 September 2023, the Enforcement Committee imposed a fine of €90,000 and a warning on Horizon Asset Management. It also imposed financial penalties of €30,000 and €15,000 respectively on its Chairman and its Managing Director, who was responsible for compliance and internal control at the time of the events.",
+      "parts": [
+        {
+          "firm": "Horizon Asset Management",
+          "category": "Company",
+          "amount": 90000
+        },
+        {
+          "firm": "Unnamed individual (AMF-Chairman)",
+          "category": "Individual",
+          "amount": 30000
+        },
+        {
+          "firm": "Unnamed individual (AMF-Managing-Director)",
+          "category": "Individual",
+          "amount": 15000
+        }
+      ]
+    },
+    {
+      "originalId": "48a37507-8b73-4296-b79f-04e36025f9d8",
+      "expectedAmount": 1200000,
+      "decisionDate": "2022-07-11",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-one-natural-person-and-five-legal-entities-including-management",
+      "lead": "In its decision of 11 July 2022, the Committee imposed financial penalties of €600,000 on Mr Christian Burrus, €200,000 on each of the insurance companies AFI ESCA, AFI ESCA Holding, AFI ESCA IARD and AFI ESCA Luxembourg, and €400,000 on management company Dôm Finance.",
+      "parts": [
+        {
+          "firm": "Christian Burrus",
+          "category": "Individual",
+          "amount": 600000
+        },
+        {
+          "firm": "AFI ESCA",
+          "category": "Company",
+          "amount": 200000
+        },
+        {
+          "firm": "AFI ESCA Holding",
+          "category": "Company",
+          "amount": 200000
+        },
+        {
+          "firm": "AFI ESCA IARD",
+          "category": "Company",
+          "amount": 200000
+        },
+        {
+          "firm": "AFI ESCA Luxembourg",
+          "category": "Company",
+          "amount": 200000
+        },
+        {
+          "firm": "Dôm Finance",
+          "category": "Company",
+          "amount": 400000
+        }
+      ]
+    },
+    {
+      "originalId": "af373a27-de2f-4a87-8443-529139540d12",
+      "expectedAmount": 780000,
+      "decisionDate": "2022-05-06",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-dutch-trading-firm-and-three-dutch-traders-price-manipulation",
+      "lead": "In its decision of 6 May 2022, the Enforcement Committee imposed fines of between €80,000 and €400,000 on Nyenburgh Holding B. V. and on Rob Kamsteeg, Dionisius Johannes Henricus Van Tilborg and Diede Mink Van Den Ouden. Between 2013 and 2016, Nyenburgh Holding B.",
+      "parts": [
+        {
+          "firm": "Nyenburgh Holding B.V.",
+          "category": "Company",
+          "amount": 200000
+        },
+        {
+          "firm": "Rob Kamsteeg",
+          "category": "Individual",
+          "amount": 100000
+        },
+        {
+          "firm": "Dionisius Johannes Henricus Van Tilborg",
+          "category": "Individual",
+          "amount": 400000
+        },
+        {
+          "firm": "Diede Mink Van Den Ouden",
+          "category": "Individual",
+          "amount": 80000
+        }
+      ]
+    },
+    {
+      "originalId": "e919983d-534a-4e1d-ac2c-dcd291bf6482",
+      "expectedAmount": 850000,
+      "decisionDate": "2022-04-26",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-4",
+      "lead": "In its decision of 26 April 2022, the Enforcement Committee issued a reprimand and imposed a fine of €150,000 on Auvergne Investissement Hôtels. It also banned its chairman, Serge Emery, from exercising the activity of financial investment advisor for a period of five years and fined him €50,000.",
+      "parts": [
+        {
+          "firm": "Auvergne Investissement Hôtels",
+          "category": "Company",
+          "amount": 150000
+        },
+        {
+          "firm": "Serge Emery",
+          "category": "Individual",
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "originalId": "7356a5c6-40e6-461b-a123-f54bbe71ab87",
+      "expectedAmount": 351500,
+      "decisionDate": "2022-04-11",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-3",
+      "lead": "In its decision of 11 April 2022, the Enforcement Committee imposed a temporary five-year ban on both DCT (formally Didier Maurin Finance) and its manager, Didier Maurin, on practising as a financial investment advisor. It also imposed fines of €150,000 on DCT and €200,000 on Didier Maurin.",
+      "parts": [
+        {
+          "firm": "DCT (formerly Didier Maurin Finance)",
+          "category": "Company",
+          "amount": 150000
+        },
+        {
+          "firm": "Didier Maurin",
+          "category": "Individual",
+          "amount": 200000
+        }
+      ]
+    },
+    {
+      "originalId": "381e3ca1-8acd-4cfb-9de5-1e0681e35cff",
+      "expectedAmount": 1550000,
+      "decisionDate": "2022-03-24",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-biotech-company-failing-disclose-inside-information-soon-possible",
+      "lead": "In its decision of 24 March 2022, the Enforcement Committee imposed a fine of €1 million on AB Science for failing to disclose inside information as soon as possible, relating to the strong likelihood of receiving an unfavourable opinion for a marketing authorisation application for a medicinal product. On 2 May 2024 the Paris Court of Appeal reduced the fine on AB Science from €1 million to €800,000.",
+      "parts": [
+        {
+          "firm": "AB Science",
+          "category": "Company",
+          "amount": 800000
+        },
+        {
+          "firm": "Olivier Hermine",
+          "category": "Individual",
+          "amount": 50000
+        },
+        {
+          "firm": "Grégory Pépin",
+          "category": "Individual",
+          "amount": 500000
+        }
+      ]
+    },
+    {
+      "originalId": "ba0246ce-206e-4f9f-af2c-23bbe61dca1d",
+      "expectedAmount": 800000,
+      "decisionDate": "2022-03-04",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-sanctions-media-company-and-its-director-making-investment-recommendations",
+      "lead": "In its decision of 4 March 2022, the Enforcement Committee fined Le Quotidien de Paris Editions and its director and editor, Nicolas Miguet, €600,000 and €200,000 respectively. However, the Committee exonerated Nicolas Miguet & Associés, which had been accused of price manipulation.",
+      "parts": [
+        {
+          "firm": "Le Quotidien de Paris Editions",
+          "category": "Company",
+          "amount": 600000
+        },
+        {
+          "firm": "Nicolas Miguet",
+          "category": "Individual",
+          "amount": 200000
+        }
+      ]
+    },
+    {
+      "originalId": "857743e6-a4e3-476b-9a09-6b97ec3a4c38",
+      "expectedAmount": 850000,
+      "decisionDate": "2021-11-30",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaches-their-2",
+      "lead": "In its decision of 30 November 2021, the Enforcement Committee imposed a fine of €25,000 as well as a permanent ban on practising as a financial investment advisor on each of the respondents, X and its manager at the time of the events, A. Between 2016 and 2019, X, as part of its business as a financial investment advisor, marketed securities of companies of the ROI Land Group to its clients.",
+      "parts": [
+        {
+          "firm": "Unnamed firm (AMF)",
+          "category": "Company",
+          "amount": 25000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 25000
+        }
+      ]
+    },
+    {
+      "originalId": "a7d044ee-022f-4406-a6f7-39149ba0b1b2",
+      "expectedAmount": 25020000,
+      "decisionDate": "2021-08-04",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-two-w-group-companies-brokerage-firm-and-three-former-employees",
+      "lead": "In its decision of 4 August 2021, the Committee fined X, Y, Z and three of their former employees, A, B and C, between €20,000 and €25 million – totalling over €37 million – and handed down two warnings and two 10-year bans on practising related services. Please note that the French version of this press release was published on 5 August.",
+      "parts": [
+        {
+          "firm": "Unnamed firm (AMF-X)",
+          "category": "Company",
+          "amount": 25000000
+        },
+        {
+          "firm": "Unnamed firm (AMF-Y)",
+          "category": "Company",
+          "amount": 7000000
+        },
+        {
+          "firm": "Unnamed firm (AMF-Z)",
+          "category": "Company",
+          "amount": 5000000
+        },
+        {
+          "firm": "Unnamed individual (AMF-C)",
+          "category": "Individual",
+          "amount": 20000
+        }
+      ]
+    },
+    {
+      "originalId": "91b5936d-530c-4eae-a1eb-32652e095c52",
+      "expectedAmount": 850000,
+      "decisionDate": "2021-07-09",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-two-individuals-insider-trading-breaches",
+      "lead": "In its decision of 9 July 2021, the Enforcement Committee imposed a fine of €500,000 on Mr B for disclosing, on two occasions, insider information relating to the results and forecasts of a listed company for the 2017-2018 financial year, and of €1 million on Mr A for having used this information.",
+      "parts": [
+        {
+          "firm": "Unnamed individual (AMF-A)",
+          "category": "Individual",
+          "amount": 1000000
+        },
+        {
+          "firm": "Unnamed individual (AMF-B)",
+          "category": "Individual",
+          "amount": 500000
+        }
+      ]
+    },
+    {
+      "originalId": "e083c403-aea6-4f26-a46f-c89e8568e884",
+      "expectedAmount": 1540000,
+      "decisionDate": "2021-05-28",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-german-company-and-its-ceo-manipulating-price-sovereign-bond-futures",
+      "lead": "In its decision of 28 May 2021, the Enforcement Committee imposed a fine of €1.2 million on each of the respondents, X and its CEO, A, for manipulating the price of a French sovereign bond futures contract. Please note that the French version of this press release was published on 1 June.",
+      "parts": [
+        {
+          "firm": "Unnamed firm (AMF-X)",
+          "category": "Company",
+          "amount": 1200000
+        },
+        {
+          "firm": "Unnamed individual (AMF-A)",
+          "category": "Individual",
+          "amount": 1200000
+        }
+      ],
+      "replacesAmountSetByHand": 1200000
+    },
+    {
+      "originalId": "4824e725-709b-4c0c-93f9-e470aa186d17",
+      "expectedAmount": 850000,
+      "decisionDate": "2021-04-30",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-manager-breaching-their",
+      "lead": "In its decision of 30 April 2021, the Enforcement Committee imposed on each of the implicated parties, X and its manager, Mr A, a fine of €50,000 and a reprimand. Between September 2016 and November 2018, X had retail clients subscribe to shares of a German alternative investment fund (AIF) that was not authorized for marketing in France.",
+      "parts": [
+        {
+          "firm": "Unnamed firm (AMF)",
+          "category": "Company",
+          "amount": 50000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "originalId": "652bb1a0-8d18-4b29-9814-1be487594345",
+      "expectedAmount": 28100000,
+      "decisionDate": "2021-04-28",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-two-individuals-and-three-legal-entities-insider-trading-breaches",
+      "lead": "In its decision of 28 April 2021, the Committee imposed fines from €100,000 to €10 million, totalling over €18 million, on French and foreign players in the wine and spirits sector. On 25 September 2025 the Paris Court of Appeal reduced the fine on X from €10 million to €9,920,000.",
+      "parts": [
+        {
+          "firm": "Unnamed firm (AMF-X)",
+          "category": "Company",
+          "amount": 9920000
+        },
+        {
+          "firm": "Unnamed individual (AMF-A)",
+          "category": "Individual",
+          "amount": 6000000
+        },
+        {
+          "firm": "Unnamed individual (AMF-B)",
+          "category": "Individual",
+          "amount": 2000000
+        },
+        {
+          "firm": "Unnamed firm (AMF-Y)",
+          "category": "Company",
+          "amount": 100000
+        },
+        {
+          "firm": "Unnamed firm (AMF-Z)",
+          "category": "Company",
+          "amount": 100000
+        }
+      ]
+    },
+    {
+      "originalId": "ff30299e-58cd-4bca-8368-c739310497ad",
+      "expectedAmount": 14253000,
+      "decisionDate": "2021-04-16",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amfs-enforcement-committee-fines-asset-management-company-and-chairman-its-management-board-breaches",
+      "lead": "In its decision of 16 April 2021, the Enforcement Committee imposed on each of the implicated parties, the asset management company X and the chairman of its management board A, a fine of €50,000 and a reprimand. Please note that the French version of this press release was published on 20 April 2021.",
+      "parts": [
+        {
+          "firm": "Unnamed firm (AMF)",
+          "category": "Company",
+          "amount": 50000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "originalId": "d5bab83c-69a4-4a95-8027-a021977677a3",
+      "expectedAmount": 850000,
+      "decisionDate": "2021-04-12",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-management-company-and-its-directors-breaches-their-professional",
+      "lead": "In its decision of 12 April 2021, the Enforcement Committee issued a reprimand to X. It also imposed a €50,000 fine and a reprimand on A and a €30,000 fine and a warning on B, the company's directors at the time of the events.",
+      "parts": [
+        {
+          "firm": "Unnamed individual (AMF-A)",
+          "category": "Individual",
+          "amount": 50000
+        },
+        {
+          "firm": "Unnamed individual (AMF-B)",
+          "category": "Individual",
+          "amount": 30000
+        }
+      ]
+    },
+    {
+      "originalId": "5b28c731-3dd2-46da-a1ec-bd2f0681610b",
+      "expectedAmount": 275000,
+      "decisionDate": "2020-11-13",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-five-individuals-insider-dealing",
+      "lead": "In its decision of 13 November 2020, the Enforcement Committee imposed fines totalling €275,000 on five individuals who disclosed or used inside information relating to the planned sale of a stake in the capital of Société des Produits Marnier Lapostolle by the Marnier Lapostolle family, which was likely to give rise to a subsequent takeover bid. On 2 March 2023 the Paris Court of Appeal cleared Y and removed that €50,000 fine.",
+      "parts": [
+        {
+          "firm": "Unnamed individual (AMF-A)",
+          "category": "Individual",
+          "amount": 100000
+        },
+        {
+          "firm": "Unnamed individual (AMF-B)",
+          "category": "Individual",
+          "amount": 50000
+        },
+        {
+          "firm": "Unnamed individual (AMF-C)",
+          "category": "Individual",
+          "amount": 50000
+        },
+        {
+          "firm": "Unnamed individual (AMF-D)",
+          "category": "Individual",
+          "amount": 25000
+        }
+      ]
+    },
+    {
+      "originalId": "f2815559-518e-48cd-9802-b67c9a87d4ab",
+      "expectedAmount": 44260000,
+      "decisionDate": "2020-09-24",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-management-company-and-its-chairman-breaches-their-professional",
+      "lead": "In its decision of 24 September 2020, the Enforcement Committee fined the asset management company, Société de gestion des fonds d’investissement de Bretagne (\"Nestadio Capital\") €10,000, and also issued a reprimand. It also imposed a fine of €100,000 on Mr A, the manager of the company at the time of the events, together with a five-year prohibition to practice as manager or director of a management company. On 17 February 2023 the Conseil d'Etat raised the fine on the manager from €100,000 to €150,000.",
+      "parts": [
+        {
+          "firm": "Nestadio Capital",
+          "category": "Company",
+          "amount": 10000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 150000
+        }
+      ]
+    },
+    {
+      "originalId": "26348077-63ea-4388-be9d-d1c4c41a04fe",
+      "expectedAmount": 5050000,
+      "decisionDate": "2020-07-28",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amfs-enforcement-committee-fines-edf-and-its-former-chairman-and-chief-executive-officer",
+      "lead": "In its decision of 28 July 2020, the Enforcement Committee imposed a fine of €5,000,000 on EDF for disseminating false information in a news release dated 8 October 2014. It also imposed a fine of €50,000 on Mr B, EDF’s Chairman and Chief Executive Officer on the date of the disputed news release.",
+      "parts": [
+        {
+          "firm": "EDF",
+          "category": "Company",
+          "amount": 5000000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "originalId": "92fa974d-ccc7-442c-bcd3-f5e367226e7c",
+      "expectedAmount": 200000,
+      "decisionDate": "2023-11-10",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/amf-enforcement-committee-fines-two-individuals-insider-dealing-breaches",
+      "lead": "In its decision of 10 November 2023, the Enforcement Committee imposed a fine of €80,000 on Mr Yohann Catherine, the chief operations officer of a listed company at the time of the events, for disclosing two items of inside information concerning the listed company and recommending insider dealing based on one of the items of inside information to Mr Rémi Guillet, a former employee of the same listed company.",
+      "parts": [
+        {
+          "firm": "Yohann Catherine",
+          "category": "Individual",
+          "amount": 80000
+        },
+        {
+          "firm": "Rémi Guillet",
+          "category": "Individual",
+          "amount": 120000
+        }
+      ]
+    },
+    {
+      "originalId": "8f676f95-77c0-433b-9f14-02451500aebc",
+      "expectedAmount": 850000,
+      "decisionDate": "2020-07-03",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-and-its-chairman-breaches-their",
+      "lead": "In its decision of 3 July 2020, the Enforcement Committee imposed, on each of the parties, Groupe Consultant en Gestion Financière Internationale (CGFI) and its chairman and sole shareholder, G, fine of €50,000 as well as a 5-year prohibition to practice as a financial investment advisor.",
+      "parts": [
+        {
+          "firm": "Groupe Consultant en Gestion Financière Internationale (CGFI)",
+          "category": "Company",
+          "amount": 50000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "originalId": "dede830f-8498-4969-91c0-0e5b44fa743e",
+      "expectedAmount": 28000000,
+      "decisionDate": "2020-04-17",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-elliott-advisors-uk-limited-and-elliott-capital-advisors-lp-failing",
+      "lead": "In its decision of 17 April 2020, the Committee imposed fines of €15 million and €5 million on Elliott Advisors UK Limited and Elliott Capital Advisors L. P., managers of several investment funds. The Committee found that both companies had filed inaccurate and late reports in connection with the simplified public tender offer filed in 2015 by XPO for the shares of Norbert Dentressangle SA. On 24 March 2022 the Paris Court of Appeal reduced the fines to €14 million and €4.5 million.",
+      "parts": [
+        {
+          "firm": "Elliott Advisors UK Limited",
+          "category": "Company",
+          "amount": 14000000
+        },
+        {
+          "firm": "Elliott Capital Advisors L.P.",
+          "category": "Company",
+          "amount": 4500000
+        }
+      ]
+    },
+    {
+      "originalId": "92514fdf-719f-4359-89c6-bd49d7840eca",
+      "expectedAmount": 250000,
+      "decisionDate": "2019-12-31",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-prologue-failing-comply-obligation-draw-prospectus-and-le-quotidien",
+      "lead": "In its decision of 31 December 2019, the Enforcement Committee fined Prologue €150,000 and Le Quotidien de Paris Editions €100,000. However, it cleared Mr A, accused of failing to disclose the breach of shareholding thresholds. On 3 December 2026, after earlier appeals, the Paris Court of Appeal set the fine on Prologue at €600,000.",
+      "parts": [
+        {
+          "firm": "Prologue",
+          "category": "Company",
+          "amount": 600000
+        },
+        {
+          "firm": "Le Quotidien de Paris Editions",
+          "category": "Company",
+          "amount": 100000
+        }
+      ]
+    },
+    {
+      "originalId": "0b15ecae-3c8e-4369-a0b3-7b9e428f511f",
+      "expectedAmount": 5000000,
+      "decisionDate": "2019-12-11",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-bloomberg-lp-dissemination-false-information",
+      "lead": "In its decision of 11 December 2019, the Enforcement Committee fined Bloomberg LP €5 million for disseminating information that it ought to have known to be false, and which was likely to secure Vinci's share price at an abnormal or artificial level. On 16 September 2021 the Paris Court of Appeal reduced the fine from €5 million to €3 million.",
+      "parts": [
+        {
+          "firm": "Bloomberg LP",
+          "category": "Company",
+          "amount": 3000000
+        }
+      ]
+    },
+    {
+      "originalId": "abb9c432-d2b2-4836-88e5-f054862f9e15",
+      "expectedAmount": 380000,
+      "decisionDate": "2019-11-19",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-investment-management-company-and-its",
+      "lead": "In its decision of 19 November 2019, the Enforcement Committee imposed fines of €300,000 each on Novaxia Investissement and E, its chief executive officer at the time of the facts, and a warning against Mr E. It also fined Novaxia Développement, Novaxia Gestion and Novaxia €50,000, €10,000 and €20,000 respectively for obstructing the conduct of the inspection.",
+      "parts": [
+        {
+          "firm": "Novaxia Investissement",
+          "category": "Company",
+          "amount": 300000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 300000
+        },
+        {
+          "firm": "Novaxia Développement",
+          "category": "Company",
+          "amount": 50000
+        },
+        {
+          "firm": "Novaxia Gestion",
+          "category": "Company",
+          "amount": 10000
+        },
+        {
+          "firm": "Novaxia",
+          "category": "Company",
+          "amount": 20000
+        }
+      ]
+    },
+    {
+      "originalId": "872b0ef9-1bb1-4e5a-95a8-4cb72b4acdd2",
+      "expectedAmount": 850000,
+      "decisionDate": "2019-10-28",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-financial-investment-advisor-breaching-0",
+      "lead": "In its decision of 28 October 2019, the Enforcement Committee handed down a fine of €25,000 to Financière Henry IV Société Nouvelle, a financial investment advisor, for failing to carry out the necessary checks prior to the marketing of a Luxembourg alternative investment fund (AIF) that was not authorised in France. It also issued a warning to its CEO, A, and fined him €75,000.",
+      "parts": [
+        {
+          "firm": "Financière Henry IV Société Nouvelle",
+          "category": "Company",
+          "amount": 25000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 75000
+        }
+      ]
+    },
+    {
+      "originalId": "18e895b8-3649-435d-b3eb-72ba3440532f",
+      "expectedAmount": 24700000,
+      "decisionDate": "2019-09-25",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-natixis-investment-managers",
+      "lead": "In its decision of 25 September 2019, the Committee fined the asset management company Natixis Investment Managers International €2,000,000 for breaches relating to the information provided to investors as well as to its management of conflicts of interest.",
+      "parts": [
+        {
+          "firm": "Natixis Investment Managers International",
+          "category": "Company",
+          "amount": 2000000
+        },
+        {
+          "firm": "Natixis Asset Management Finance",
+          "category": "Company",
+          "amount": 1000000
+        }
+      ]
+    },
+    {
+      "originalId": "9a45b10c-86ae-4227-a9ee-f1fd83930a32",
+      "expectedAmount": 220000,
+      "decisionDate": "2019-07-02",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-investment-services-provider-and-three",
+      "lead": "In its decision of 2 July 2019, the Committee issued a reprimand to Invest Securities, an investment services provider (ISP), and fined it €90,000 for failing to carry out the necessary checks prior to the marketing of a British alternative investment fund (AIF) that was not authorised in France.",
+      "parts": [
+        {
+          "firm": "Invest Securities",
+          "category": "Company",
+          "amount": 90000
+        },
+        {
+          "firm": "Portal Conseil",
+          "category": "Company",
+          "amount": 50000
+        },
+        {
+          "firm": "Exec Finance",
+          "category": "Company",
+          "amount": 60000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 20000
+        }
+      ]
+    },
+    {
+      "originalId": "161eaadb-27f4-4989-a06b-f6a3fcf2edae",
+      "expectedAmount": 150000,
+      "decisionDate": "2019-07-01",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-company-breaching-its-professional-0",
+      "lead": "In its decision of 1 July 2019, the Committee fined Prado Paradis Patrimoine €50,000 for breaches of several of its professional obligations. It also imposed a fine of €100,000 on its CEO, A, and issued a reprimand to her. Prado Paradis Patrimoine provided advice on a range of different financial products, including securities issued by the Maranatha hotel group.",
+      "parts": [
+        {
+          "firm": "Prado Paradis Patrimoine",
+          "category": "Company",
+          "amount": 50000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 100000
+        }
+      ]
+    },
+    {
+      "originalId": "212b0ac2-27d3-4501-87cc-923c89da2c04",
+      "expectedAmount": 3206031,
+      "decisionDate": "2020-02-28",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-fines-forever-winner-international-development-ltd-its-managing-director",
+      "lead": "In its decision of 28 February 2020, the Enforcement Committee imposed fines on Forever Winner International Development Ltd and Mr A, its Managing Director, of €800,000 and €1 million respectively. It also fined Ms B €600,000. The regulatory breaches referred to the Committee were all related to the takeover bid in April 2013, made by Fosun and AXA Private Equity on Club Med shares.",
+      "parts": [
+        {
+          "firm": "Forever Winner International Development Ltd",
+          "category": "Company",
+          "amount": 800000
+        },
+        {
+          "firm": "Unnamed individual (AMF-A)",
+          "category": "Individual",
+          "amount": 1000000
+        },
+        {
+          "firm": "Unnamed individual (AMF-B)",
+          "category": "Individual",
+          "amount": 600000
+        }
+      ]
+    },
+    {
+      "originalId": "46deb1a0-e5a1-471e-9a6f-763e524564a5",
+      "expectedAmount": 700000,
+      "decisionDate": "2019-04-25",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-iliad-breach-its-disclosure-requirements",
+      "lead": "In its decision of 25 April 2019, the Enforcement Committee fined Iliad €100,000 and Mr M, chief executive officer of Iliad during the relevant period, for €600,000. It cleared an investment services provider as well as two of its employees at the time of the facts, and a fund manager. On 4 June 2020 the Paris Court of Appeal raised the fine on the executive from €600,000 to €800,000.",
+      "parts": [
+        {
+          "firm": "Iliad",
+          "category": "Company",
+          "amount": 100000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 800000
+        }
+      ]
+    },
+    {
+      "originalId": "769d0f43-9603-46b0-864e-f9d6150b0f54",
+      "expectedAmount": 830000,
+      "decisionDate": "2019-04-17",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-company-engaged-recovery-plan-having",
+      "lead": "In its decision of 17 April 2019, the Committee handed down fines to Montaigne Fashion Group, the company's former Chairman and CEO, Mr A, and its former Deputy Chief Executive Officer in charge of Communication, Mr B, for amounts of €90,000, €250,000 and €180,000 respectively.",
+      "parts": [
+        {
+          "firm": "Montaigne Fashion Group",
+          "category": "Company",
+          "amount": 90000
+        },
+        {
+          "firm": "Unnamed individual (AMF-A)",
+          "category": "Individual",
+          "amount": 250000
+        },
+        {
+          "firm": "Unnamed individual (AMF-B)",
+          "category": "Individual",
+          "amount": 180000
+        },
+        {
+          "firm": "Jekiti Mar Capital",
+          "category": "Company",
+          "amount": 75000
+        },
+        {
+          "firm": "Financière du Phœnix",
+          "category": "Company",
+          "amount": 225000
+        },
+        {
+          "firm": "SCI Plainville",
+          "category": "Company",
+          "amount": 10000
+        }
+      ]
+    },
+    {
+      "originalId": "e22bfe6c-5503-4d3f-86b7-109fcb8fb85a",
+      "expectedAmount": 850000,
+      "decisionDate": "2019-03-13",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-autorite-des-marches-financiers-fines-two-employees-zodiac-aerospace-group",
+      "lead": "In its decision of 13 March 2019, the Committee fined Mr A €350,000 and Mr B €180,000 for failing to fulfil their obligation to refrain from using inside information to which they had access in the performance of their duties.",
+      "parts": [
+        {
+          "firm": "Unnamed individual (AMF-A)",
+          "category": "Individual",
+          "amount": 350000
+        },
+        {
+          "firm": "Unnamed individual (AMF-B)",
+          "category": "Individual",
+          "amount": 180000
+        }
+      ]
+    },
+    {
+      "originalId": "d30cb1ce-c2c7-42bc-b048-dcd59dc332a2",
+      "expectedAmount": 350000,
+      "decisionDate": "2019-01-24",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/enforcement-committee-amf-fines-company-breaching-its-professional-obligations-financial-investment-0",
+      "lead": "In its decision of 24 January 2019, the Committee fined Novactifs Patrimoine – known as Ageo Patrimoine at the time of the facts – €250,000 for breaches of several of its professional obligations. It also imposed a financial penalty of €100,000 on its CEO, Mr A, and issued a warning against him.",
+      "parts": [
+        {
+          "firm": "Novactifs Patrimoine",
+          "category": "Company",
+          "amount": 250000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 100000
+        }
+      ]
+    },
+    {
+      "originalId": "d15a87d0-5b99-408b-82e5-24d189917ee0",
+      "expectedAmount": 5000000,
+      "decisionDate": "2015-12-04",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/amf-enforcement-committee-sanctions-virtu-financial-europe-and-euronext-paris",
+      "lead": "On 4 December 2015, the Enforcement Committee handed down a penalty of €5 million to Virtu Financial Europe for market manipulation and ignoring Euronext market rules. It also handed down a penalty in the same amount to Euronext Paris for failing to meet its obligation to operate with neutrality and impartiality, in accordance with market integrity. On 19 May 2017 the Conseil d'Etat reduced the fine on Virtu Financial Europe from €5 million to €3 million and rejected Euronext Paris's appeal.",
+      "parts": [
+        {
+          "firm": "Virtu Financial Europe",
+          "category": "Company",
+          "amount": 3000000
+        },
+        {
+          "firm": "Euronext Paris",
+          "category": "Company",
+          "amount": 5000000
+        }
+      ]
+    },
+    {
+      "originalId": "e3ae7551-4eb4-4e86-bdc4-892618fd0be7",
+      "expectedAmount": 518040000,
+      "decisionDate": "2015-03-03",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/air-france-klm-and-mr-fined-enforcement-committee-autorite-des-marches-financiers",
+      "lead": "Following a decision on 3 March 2015, the AMF's Enforcement Committee has imposed a fine of 1 million euros against Air France-KLM and 40,000 euros against Mr A, its CEO at the time of the facts. Called into question is the group's financial communication regarding its outlook and results for the year 2010-2011.",
+      "parts": [
+        {
+          "firm": "Air France-KLM",
+          "category": "Company",
+          "amount": 1000000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 40000
+        }
+      ]
+    },
+    {
+      "originalId": "2ab37336-2880-4bcf-a3b8-ec87729fdda4",
+      "expectedAmount": 325000,
+      "decisionDate": "2014-10-01",
+      "noticeUrl": "https://www.amf-france.org/en/news-publications/news-releases/enforcement-committee-news-releases/price-manipulation-and-online-trading-amf-enforcement-committee-sanctions-one-person-and-bourse",
+      "lead": "In a decision handed down on 1 October 2014, the AMF Enforcement Committee imposed financial penalties of €75,000 on Mr A and €250,000 on the company Bourse Direct. Mr A is accused of breaching price manipulation rules and disseminating false information in online investment forums.",
+      "parts": [
+        {
+          "firm": "Bourse Direct",
+          "category": "Company",
+          "amount": 250000
+        },
+        {
+          "firm": "Unnamed individual (AMF)",
+          "category": "Individual",
+          "amount": 75000
         }
       ]
     }
