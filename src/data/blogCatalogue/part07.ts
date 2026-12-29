@@ -8,7 +8,7 @@ export const blogCataloguePart07: BlogArticleMeta[] = [
     id: "ai-consumer-protection-conduct-risk",
     slug: "consumer-protection-conduct-risk",
     title: "Consumer Protection Enforcement: Persistent Conduct Risk Identified",
-    seoTitle: "Consumer Protection Enforcement: Persistent Conduct Risk Identified | RegActions",
+    seoTitle: "Consumer Protection Cases: Kiwibank, Tower and ANZ | RegActions",
     excerpt: "Regulatory enforcement data reveals persistent conduct risk across banking, insurance, and brokerage sectors. Failures in fee transparency, suitability, and customer communications trigger penalties, cancellations.",
     content: `## Overview
 
@@ -80,7 +80,7 @@ This analysis uses 11 topic-filtered actions linked to official regulatory sourc
     id: "ai-regulatory-roundup-september-2026",
     slug: "regulatory-roundup-september-2026",
     title: "Regulatory Roundup: September 2026 Enforcement Actions Analysed",
-    seoTitle: "Regulatory Roundup: September 2026 Enforcement Actions Analysed | RegActions",
+    seoTitle: "Regulatory Fines September 2026: BaFin, DNB and OFSI | RegActions",
     excerpt: "An analysis of 19 global enforcement actions from September 2026 reveals a focus on organisational failures, disclosure breaches, and supervisory defiance.",
     content: `## Overview
 
@@ -177,7 +177,7 @@ This analysis uses 19 topic-filtered actions linked to official regulatory sourc
     id: "ai-enforcement-spotlight-2026-w40",
     slug: "enforcement-spotlight-2026-w40",
     title: "Regulatory Enforcement: Reporting Failures and AML Oversight",
-    seoTitle: "Regulatory Enforcement: Reporting Failures and AML Oversight | RegActions",
+    seoTitle: "BaFin Fines, an SEC Fraud Case and DNB Orders | RegActions",
     excerpt: "Global enforcement actions from 14–23 September 2026 highlight regulatory focus on reporting failures, anti-money laundering (AML) control outsourcing, and investment fraud.",
     content: `## Overview
 
@@ -243,7 +243,7 @@ This analysis uses 11 topic-filtered actions linked to official regulatory sourc
     id: "ai-sanctions-compliance-enforcement",
     slug: "sanctions-compliance-enforcement",
     title: "Control Failings in AML, Client Protection and Supervision",
-    seoTitle: "Control Failings in AML, Client Protection and Supervision | RegActions",
+    seoTitle: "AML and Client Protection Sanctions: ACPR, CBI, CIRO | RegActions",
     excerpt: "Selected enforcement cases from CIRO, the ACPR, the Central Bank of Ireland, FINRA and the Central Bank of the UAE on anti-money laundering, client protection and supervision, not breaches of sanctions rules.",
     content: `## Overview
 

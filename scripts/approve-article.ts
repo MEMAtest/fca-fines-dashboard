@@ -106,6 +106,8 @@ const publicationManifest: PublicationManifest = {
 (draft as EditorialDraftArtifact & { publicationManifest: PublicationManifest }).publicationManifest = publicationManifest;
 
 // 3. Build article entry for blogArticles.ts
+const { searchTitle, ...brief } = draft.brief!;
+draft.seoTitle = `${searchTitle} | RegActions`;
 const entry = buildArticleEntry(draft);
 
 // 4. Insert into blogArticles.ts (refuses a slug already live in another segment)
@@ -115,7 +117,7 @@ const otherSlugs = new Set<string>(
 
 insertArticle(entry);
 console.log(`  ✓ Inserted article into blogArticles.ts`);
-writeFileSync(BRIEFS_PATH, insertBrief(readFileSync(BRIEFS_PATH, 'utf-8'), slug, draft.brief!), 'utf-8');
+writeFileSync(BRIEFS_PATH, insertBrief(readFileSync(BRIEFS_PATH, 'utf-8'), slug, brief), 'utf-8');
 console.log('  ✓ Saved the brief');
 // A fresh process, because this one has already read the list without the new article.
 execFileSync(process.execPath, ['--import', 'tsx/esm', join(__dirname, 'generate-blog-index.ts'), '--write'], { cwd: ROOT, stdio: 'inherit' });

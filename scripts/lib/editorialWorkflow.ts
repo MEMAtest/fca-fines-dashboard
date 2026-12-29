@@ -9,7 +9,7 @@ import type {
   ImageSpec,
   SourceEvidence,
 } from "../../src/types/editorial.js";
-import type { ArticleBrief } from "../../src/data/articleProduct/types.js";
+import type { WrittenBrief } from "./articleBrief.js";
 import type { GeneratedArticle, VisualReview } from "./editorialSchemas.js";
 import { REGULATOR_COVERAGE } from "../../src/data/regulatorCoverage.js";
 import { buildArticleEvidenceContract, getArticleEvidenceContractIssues, renderArticleEvidenceMethodology } from "./articleEvidenceContract.js";
@@ -64,7 +64,7 @@ export interface EditorialDraftArtifact extends GeneratedArticle {
   sourceRecords: EditorialEvidenceRecord[];
   editorialManifest: EditorialManifest;
   /** Written during review, once the text is settled. */
-  brief?: ArticleBrief;
+  brief?: WrittenBrief;
 }
 
 const UK_REPLACEMENTS: Array<[RegExp, string]> = [

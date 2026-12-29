@@ -9,6 +9,8 @@ const article = {
 };
 const records = [{ id: "1", firm_individual: "Equifax Limited", regulator: "FCA", currency: "GBP", amount: 781_000, amount_verified: true, date_issued: "2026-12-17" }] as unknown as EnforcementRecord[];
 const brief = {
+  searchTitle: "FCA and FSCA Fines, December 2026: Equifax and AYO",
+  sections: { actions: "Equifax and AYO were fined", analysis: "Outside access was the weak point", implications: "What this means for supplier contracts" },
   takeaway: "The FCA fined Equifax Limited GBP 781,000 over a contract that gave an outside firm direct access to its systems.",
   headings: { evidence: "Third-party access led to a fine", why: "Why outside access needs control", consider: "What to check with suppliers" },
   points: ["The FSCA fined AYO Technology Solutions Limited ZAR 6m.", "The FCA relied on Principle 2.", "The breach concerned due skill and care."],
@@ -25,6 +27,12 @@ describe("the brief written for a new article", () => {
       points: ["A fine of GBP 900,000 followed.", "Firms need robust systems.", "The breach concerned due skill and care."],
     }, article, records).join("\n");
     for (const part of ["the most is 300", "900,000", "robust", "GBP 781,000"]) expect(issues).toContain(part);
+  });
+
+  it("refuses a search title Google would cut and a heading that says nothing", () => {
+    const issues = getBriefIssues({ ...brief, searchTitle: `${brief.searchTitle} and several other firms`, sections: { ...brief.sections, analysis: "Analysis" } }, article, records).join("\n");
+    expect(issues).toContain("the most is 58");
+    expect(issues).toContain('The heading "Analysis" says nothing');
   });
 
   it("goes back to the writer with what was wrong, and stops when it is right", async () => {

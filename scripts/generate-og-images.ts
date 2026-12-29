@@ -21,6 +21,7 @@ const DIST = join(ROOT, "dist");
 const OG_DIR = join(DIST, "og");
 
 import { getPublishedAllArticles } from "../src/data/blogArticles.js";
+import { heroArtFor } from "../src/data/researchArt.js";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -51,134 +52,37 @@ async function main() {
 
   console.log(`Generating ${allArticles.length} OG images...`);
 
+  const picture = (path: string, type: string) => `data:image/${type};base64,${readFileSync(join(ROOT, path)).toString("base64")}`;
+  const mark = picture("public/regactions-mark.svg", "svg+xml");
+  const pictures = new Map<string, string>();
+
   for (const article of allArticles) {
+    const art = heroArtFor(article.slug);
+    const file = art.file.replace("/research-art/", "scripts/og-art/").replace(/\.webp$/, ".jpg");
+    if (!pictures.has(file)) pictures.set(file, picture(file, "jpeg"));
+    const box = (style: Record<string, unknown>, children: unknown) => ({ type: "div", props: { style: { display: "flex", ...style }, children } });
+    const image = (src: string, width: number, height: number, style = {}) => ({ type: "img", props: { src, width, height, style } });
+    const size = article.title.length > 75 ? 38 : article.title.length > 55 ? 44 : 50;
+
+    // The same ivory page, green and drawing as the article itself.
     const svg = await satori(
-      {
-        type: "div",
-        props: {
-          style: {
-            width: WIDTH,
-            height: HEIGHT,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "flex-end",
-            padding: "60px",
-            background:
-              "linear-gradient(135deg, #0d1b2a 0%, #1b2838 40%, #0f3b3d 100%)",
-            fontFamily: "Space Grotesk",
-          },
-          children: [
-            {
-              type: "div",
-              props: {
-                style: {
-                  position: "absolute",
-                  top: "40px",
-                  left: "60px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                },
-                children: [
-                  {
-                    type: "div",
-                    props: {
-                      style: {
-                        width: "40px",
-                        height: "40px",
-                        borderRadius: "10px",
-                        background: "#0FA77D",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "#ffffff",
-                        fontSize: "18px",
-                        fontWeight: 700,
-                        letterSpacing: "-0.5px",
-                      },
-                      children: "RA",
-                    },
-                  },
-                  {
-                    type: "div",
-                    props: {
-                      style: {
-                        color: "#94a3b8",
-                        fontSize: "22px",
-                        letterSpacing: "0.5px",
-                      },
-                      children: "RegActions",
-                    },
-                  },
-                ],
-              },
-            },
-            {
-              type: "div",
-              props: {
-                style: {
-                  display: "flex",
-                  marginBottom: "20px",
-                },
-                children: [
-                  {
-                    type: "div",
-                    props: {
-                      style: {
-                        background: "rgba(15, 167, 125, 0.2)",
-                        color: "#0FA77D",
-                        fontSize: "16px",
-                        fontWeight: 700,
-                        padding: "6px 16px",
-                        borderRadius: "20px",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.5px",
-                      },
-                      children: article.category,
-                    },
-                  },
-                ],
-              },
-            },
-            {
-              type: "div",
-              props: {
-                style: {
-                  color: "#ffffff",
-                  fontSize: article.title.length > 60 ? "36px" : "44px",
-                  fontWeight: 700,
-                  lineHeight: 1.2,
-                  maxWidth: "900px",
-                },
-                children: article.title,
-              },
-            },
-            {
-              type: "div",
-              props: {
-                style: {
-                  marginTop: "20px",
-                  color: "#64748b",
-                  fontSize: "18px",
-                },
-                children: "regactions.com",
-              },
-            },
-          ],
-        },
-      } as unknown as ReactNode,
-      {
-        width: WIDTH,
-        height: HEIGHT,
-        fonts: [
-          {
-            name: "Space Grotesk",
-            data: fontData,
-            weight: 700,
-            style: "normal",
-          },
-        ],
-      },
+      box({ width: WIDTH, height: HEIGHT, background: "#FAF8F2", fontFamily: "Space Grotesk", borderTop: "10px solid #0B8560" }, [
+        box({ flexDirection: "column", justifyContent: "space-between", width: 640, padding: "46px 30px 46px 60px" }, [
+          box({ alignItems: "center", gap: 14 }, [
+            image(mark, 46, 46),
+            box({ fontSize: 30, letterSpacing: "-0.5px" }, [box({ color: "#0B1F2A" }, "Reg"), box({ color: "#0B8560" }, "Actions")]),
+          ]),
+          box({ flexDirection: "column" }, [
+            box({ color: "#0B8560", fontSize: 20, marginBottom: 18 }, article.category),
+            box({ color: "#0B1F2A", fontSize: size, lineHeight: 1.16, letterSpacing: "-0.8px" }, article.title),
+          ]),
+          box({ color: "#4A5B66", fontSize: 22 }, "regactions.com"),
+        ]),
+        box({ alignItems: "center", justifyContent: "center", width: 560, paddingRight: 50 }, [
+          image(pictures.get(file)!, 510, Math.round(510 * art.height / art.width), { borderRadius: 18 }),
+        ]),
+      ]) as unknown as ReactNode,
+      { width: WIDTH, height: HEIGHT, fonts: [{ name: "Space Grotesk", data: fontData, weight: 700, style: "normal" }] },
     );
 
     const resvg = new Resvg(svg, {

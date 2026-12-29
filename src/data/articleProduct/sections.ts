@@ -23,6 +23,26 @@ export const partFor = (heading: string): ArticlePart => PARTS.find(([, pattern]
 
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+const LONG_PARAGRAPH = 110;
+const ENOUGH = 50;
+const SENTENCE_END = /(?<=[a-z0-9)%][.?!])(?<!\b(?:St|Dr|Mr|Mrs|Ms|Ltd|Inc|Co|Corp|No|vs|plc|Art|Sec|Reg|para|approx|cf|e\.g|i\.e)\.)\s+(?=[A-Z])/;
+
+/** Breaks a wall of text into paragraphs at its sentence ends. The words never change. */
+export function breakLongParagraphs(text: string): string {
+  return text.split(/\n{2,}/).map((block) => {
+    if (/^\s*(?:[-*>|#]|\d+\.\s)/.test(block) || /\n/.test(block.trim()) || block.split(/\s+/).length <= LONG_PARAGRAPH) return block;
+    const paragraphs: string[] = [];
+    let current: string[] = [];
+    for (const sentence of block.split(SENTENCE_END)) {
+      current.push(sentence);
+      if (current.join(" ").split(/\s+/).length >= ENOUGH) { paragraphs.push(current.join(" ")); current = []; }
+    }
+    // A short tail reads better with the paragraph before it.
+    if (current.length) { if (paragraphs.length && current.join(" ").split(/\s+/).length < 20) paragraphs[paragraphs.length - 1] += ` ${current.join(" ")}`; else paragraphs.push(current.join(" ")); }
+    return paragraphs.join("\n\n");
+  }).join("\n\n");
+}
+
 function split(content: string, mark: string) {
   return content.split(new RegExp(`^${mark} (?=\\S)`, "m")).map((chunk, index) => {
     if (index === 0) return { heading: null, text: chunk.trim() };

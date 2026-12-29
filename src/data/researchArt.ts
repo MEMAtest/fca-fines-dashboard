@@ -42,7 +42,7 @@ const BY_SUBJECT: Array<[RegExp, ArtKey[]]> = [
   [/state-of-global-aml/, ["globalRisk", "amlControls"]],
   [/board-guide/, ["board", "amlControls"]],
   [/kyc/, ["dueDiligence", "ownership"]],
-  [/payments-firms/, ["payments", "monitoring"]],
+  [/payments?-(?:firm|service)/, ["payments", "monitoring"]],
   [/aml|money-laundering/, ["amlControls", "monitoring"]],
   [/sanctions/, ["sanctions", "payments"]],
   [/consumer-protection/, ["consumers", "riskBased"]],
@@ -85,6 +85,17 @@ export const artKeyFor = (slug: string): ArtKey => candidates(slug)[0];
 
 /** For the top of an article page: only pictures sharp enough to run the width of the column. */
 export const heroArtFor = (slug: string): ResearchArt => RESEARCH_ART[candidates(slug).find((key) => RESEARCH_ART[key].width >= 500)!];
+
+/** For a few cards on one page: sharp pictures, none repeated and none already on the page. */
+export function cardArtFor(slugs: string[], onPage: ResearchArt[]): ResearchArt[] {
+  const used = new Set(onPage.map((picture) => picture.file));
+  return slugs.map((slug) => {
+    const sharp = candidates(slug).map((key) => RESEARCH_ART[key]).filter((picture) => picture.width >= 500);
+    const picture = sharp.find(({ file }) => !used.has(file)) ?? sharp[0]!;
+    used.add(picture.file);
+    return picture;
+  });
+}
 
 /** How far apart two showings of one picture must be: covers neighbours beside and, in the grid, below. */
 export const ART_SPACING = 5;

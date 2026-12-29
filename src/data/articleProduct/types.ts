@@ -1,3 +1,7 @@
+/** The engine drafts under fixed headings, which its checks rely on. Readers see the brief's own. */
+export const STOCK_HEADINGS = { actions: "Key Enforcement Actions", analysis: "Analysis", implications: "Regulatory Implications" } as const;
+export type StockSection = keyof typeof STOCK_HEADINGS;
+
 export interface ArticleBrief {
   takeaway: string;
   points: string[];
@@ -8,6 +12,8 @@ export interface ArticleBrief {
   /** Official pages the figures were checked against. */
   sources?: Array<{ label: string; note: string; href: string }>;
   headings: { evidence: string; why: string; consider: string };
+  /** What each stock section of an engine article found, shown in place of its stock heading. */
+  sections?: Partial<Record<StockSection, string>>;
 }
 
 export type StepStatus = "gap" | "partial" | "not covered";

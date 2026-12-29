@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getPublicBlogArticles, getPublicYearlyArticles } from "./blogArticles.js";
-import { ART_SPACING, RESEARCH_ART, artForList, artKeyFor, heroArtFor } from "./researchArt.js";
+import { ART_SPACING, RESEARCH_ART, artForList, artKeyFor, cardArtFor, heroArtFor } from "./researchArt.js";
 
 const slugs = [...getPublicBlogArticles(), ...getPublicYearlyArticles()].map((article) => article.slug);
 
@@ -40,6 +40,18 @@ describe("research art", () => {
       const files = artForList(list).map((art) => art.file);
       files.forEach((file, index) => expect(files.slice(Math.max(0, index - ART_SPACING), index)).not.toContain(file));
     }
+  });
+
+  it("never shows a picture twice on an article page", () => {
+    for (const slug of slugs) {
+      const onPage = [heroArtFor(slug), RESEARCH_ART.riskBased];
+      const cards = cardArtFor(slugs.filter((other) => other !== slug).slice(0, 3), onPage).map((art) => art.file);
+      expect(new Set([...cards, ...onPage.map((art) => art.file)]).size, slug).toBe(3 + new Set(onPage).size);
+    }
+  });
+
+  it("has a copy of every picture that the sharing images can read", () => {
+    for (const art of Object.values(RESEARCH_ART)) expect(existsSync(art.file.replace("/research-art/", "scripts/og-art/").replace(/\.webp$/, ".jpg")), art.file).toBe(true);
   });
 
   it("uses the obvious picture where the subject is clear", () => {
