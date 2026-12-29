@@ -74,7 +74,7 @@ describe("customer check", () => {
         continue;
       }
       if (country.iso2 === "UA") {
-        expect(result.legalRestrictions[0]).toMatchObject({ restriction: "occupied-regions", summary: expect.stringContaining("regions Russia occupies") });
+        expect(result.legalRestrictions[0]).toMatchObject({ restriction: "occupied-regions", summary: expect.stringContaining("occupied regions") });
         continue;
       }
       const imposers = ["US", "UK", "EU", "UN"].filter((name) => new RegExp(`\\b${name}\\b`).test(statement.imposers));

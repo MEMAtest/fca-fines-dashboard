@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
+import { getCountryByIso2 } from "../data/countries.js";
 import { dutyCountries, PLACE_NAMES, PLACE_RULES, PLACES, RULES_CHECKED_AT, type Place } from "../data/operatingRules.js";
 import {
   CRIME_AND_CONTROLS, CRIME_AND_CONTROLS_HEADING, dutyNames, placeFromSlug, placeHeading, placeIntro, placePath, placeTitle,
@@ -10,6 +11,15 @@ import { useSEO } from "../hooks/useSEO.js";
 import { NotFound } from "./NotFound.js";
 import "../styles/about.css";
 import "../styles/country-rules.css";
+
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+/** By name, by the other names people use, or by the exact code: "UK" and "Burma" both work. */
+const finds = ({ iso2, name }: { iso2: string; name: string }, query: string) => {
+  const country = getCountryByIso2(iso2)!;
+  const names = [name, ...(country.aliases ?? [])].map(fold);
+  // Two letters are a code, or half the world matches.
+  return [iso2, country.iso3].some((code) => fold(code) === query) || names.some((item) => query.length < 3 ? item === query : item.includes(query));
+};
 
 type Show = "duty" | "sanctions" | "crime" | "all";
 const FIRST = 25;
@@ -43,9 +53,10 @@ function PlaceView({ place }: { place: Place }) {
     crime: { label: "High crime exposure", keep: (row) => row.crime === "high" },
     all: { label: "All countries", keep: () => true },
   };
-  const query = find.trim().toLowerCase();
+  const body = useRef<HTMLTableSectionElement>(null);
+  const query = fold(find);
   // Looking for a country by name searches every country, whichever group is open.
-  const found = rows.filter((row) => query ? row.name.toLowerCase().includes(query) : groups[show].keep(row));
+  const found = rows.filter((row) => query ? finds(row, query) : groups[show].keep(row));
   const visible = all || query || found.length < FIRST + 10 ? found : found.slice(0, FIRST);
   return (
     <div className="country-rules__body">
@@ -66,7 +77,7 @@ function PlaceView({ place }: { place: Place }) {
         </div>
         <table>
           <thead><tr><th scope="col">Country</th><th scope="col">{place} law</th><th scope="col">{place} sanctions</th><th scope="col">Crime exposure</th><th scope="col">Controls</th><th scope="col">Risk score</th></tr></thead>
-          <tbody>
+          <tbody ref={body}>
             {visible.map((row) => (
               <tr key={row.iso2}>
                 <th scope="row"><Link to={row.href}>{row.name}</Link></th>
@@ -80,7 +91,11 @@ function PlaceView({ place }: { place: Place }) {
           </tbody>
         </table>
         <p role="status" className="country-rules__count">{found.length ? `Showing ${visible.length} of ${found.length}.` : "No country matches."}</p>
-        {visible.length < found.length && <button type="button" className="country-rules__more" onClick={() => setAll(true)}>Show all {found.length}</button>}
+        {visible.length < found.length && <button type="button" className="country-rules__more" onClick={() => {
+          setAll(true);
+          // The button goes away, so the keyboard moves to the first country it added.
+          window.setTimeout(() => body.current?.querySelectorAll("a")[FIRST]?.focus());
+        }}>Show all {found.length}</button>}
       </section>
     </div>
   );

@@ -212,3 +212,4 @@
   .cp-page .cp-tabs { gap: 0; justify-content: space-between; }
   .cp-page .cp-tabs button { padding-inline: 6px; }
 }
+.cp-own { min-height: 32px; }

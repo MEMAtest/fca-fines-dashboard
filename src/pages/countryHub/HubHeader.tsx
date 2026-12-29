@@ -4,6 +4,8 @@ import { Bell, BellRing, GitCompareArrows } from "lucide-react";
 import { CountryFinder } from "../../components/CountryFinder.js";
 import { CountryFlag } from "../../components/CountryFlag.js";
 import { useWatchState } from "../../components/PageWatchCard.js";
+import { useOwnRatings } from "../../account/ownRatingsStore.js";
+import { inForce, OWN_LEVEL_LABEL } from "../../data/ownRatings.js";
 import { PrintButton } from "../../components/PrintBrand.js";
 import { countrySlug } from "../../data/countries.js";
 import { buildCountryIndex } from "../../data/countryView.js";
@@ -11,9 +13,11 @@ import { sources } from "./EnforcementSources.js";
 import type { HubModel } from "./model.js";
 
 /** Who the report is about, a way to another country, and the page's actions. */
-export function HubHeader({ m, onWatch }: { m: HubModel; onWatch: () => void }) {
+export function HubHeader({ m, onWatch, onOwn }: { m: HubModel; onWatch: () => void; onOwn: () => void }) {
   const { country } = m;
   const index = useMemo(() => buildCountryIndex(), []);
+  const own = useOwnRatings();
+  const mine = inForce(own.decisions).get(country.iso2);
   const watch = useWatchState(`/countries/${countrySlug(country)}`);
   return (
     <header className="cp-head">
@@ -24,6 +28,7 @@ export function HubHeader({ m, onWatch }: { m: HubModel; onWatch: () => void }) 
           Country risk profile · {country.region} · {country.subregion}
           {!country.unMember && country.parent ? " · dependent territory" : ""}
         </p>
+        <button type="button" className="cv-link cp-own" onClick={onOwn}>{mine ? <>Your rating: <b>{OWN_LEVEL_LABEL[mine.level!]}</b></> : "Set your own rating"}</button>
       </div>
       <div className="cp-head__actions">
         <CountryFinder key={country.iso2} id="cp-finder" entries={index} label="Go to a country" placeholder="Go to a country…" />

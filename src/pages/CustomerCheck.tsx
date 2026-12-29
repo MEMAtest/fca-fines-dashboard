@@ -45,7 +45,7 @@ function Result({ result }: { result: CustomerCheckResult }) {
       </div>
       <h3>Why</h3>
       <ul>{result.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-      {result.rules && <><h3>What {result.rules.place} law requires because of the country</h3><ul>{result.rules.summary.map((line) => <li key={line}>{line}</li>)}</ul></>}
+      {result.rules && <><h3>What {result.rules.place} law says about these countries</h3><ul>{result.rules.summary.map((line) => <li key={line}>{line}</li>)}</ul></>}
       {result.checks.length > 0 && <><h3>What to check</h3><ul>{result.checks.map((check) => <li key={check}>{check}</li>)}</ul></>}
       <h3>Countries checked</h3>
       <ul className="customer-check__links">

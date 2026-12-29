@@ -73,7 +73,7 @@ function CustomerCheckPdf({ result }: { result: CustomerCheckResult }) {
         </View>
         <Text style={styles.heading}>Why</Text>
         <Bullets items={result.reasons} />
-        {result.rules && <Text style={styles.heading}>What {result.rules.place} law requires because of the country</Text>}
+        {result.rules && <Text style={styles.heading}>What {result.rules.place} law says about these countries</Text>}
         <Bullets items={result.rules?.summary ?? []} />
         {result.checks.length > 0 && <Text style={styles.heading}>What to check</Text>}
         <Bullets items={result.checks} />

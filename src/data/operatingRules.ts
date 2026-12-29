@@ -53,10 +53,11 @@ export const PLACE_RULES: Record<Place, PlaceRule> = {
   },
   US: {
     trigger: "A US bank or similar firm holds, or could give access to, an account for a bank from North Korea, Iran or Myanmar.",
-    duty: "Do not hold accounts for North Korean or Iranian banks, and take reasonable steps to stop them reaching you through another bank. For Myanmar, an account is allowed only with special due diligence on the bank.",
+    duty: "Do not hold accounts for North Korean or Iranian banks, and take reasonable steps to stop them reaching you through another bank. For Myanmar, a 2016 exception allows an account only with special due diligence on the bank.",
     limit: "These rules are about accounts for foreign banks. US law has no general list of countries that forces enhanced checks on every customer. US sanctions apply separately and often go much further. Other US rules limit some technology investment linked to China, and some sharing of Americans’ personal data with China, Cuba, Iran, North Korea, Russia and Venezuela.",
     sources: [
       { name: "US rules on North Korea, Iran and Myanmar (31 CFR 1010, Subpart F)", url: "https://www.ecfr.gov/current/title-31/part-1010/subpart-F" },
+      { name: "FinCEN exception for banks from Myanmar, 2016", url: "https://www.fincen.gov/news/news-releases/fincen-issues-exception-prohibition-imposed-section-311-action-against-burma" },
       { name: "US due diligence on foreign bank accounts (31 CFR 1010.610)", url: "https://www.ecfr.gov/current/title-31/section-1010.610" },
     ],
   },
@@ -66,7 +67,7 @@ export const PLACE_RULES: Record<Place, PlaceRule> = {
 const US_BANK_ACCOUNT_RULES: Readonly<Record<string, string>> = {
   KP: "US banks must not hold accounts for North Korean banks, and must take reasonable steps to stop them getting access through another bank.",
   IR: "US banks must not hold accounts for Iranian banks, and must take reasonable steps to stop them getting access through another bank, unless US sanctions rules allow it.",
-  MM: "US banks may hold an account for a bank from Myanmar only with special due diligence on that bank.",
+  MM: "US banks may hold an account for a bank from Myanmar only with special due diligence on that bank, under a 2016 exception that can be withdrawn.",
 };
 
 export type DutyStatus = "enhanced-checks" | "bank-accounts" | "none";
@@ -99,6 +100,27 @@ export function countryDuty(code: string, place: Place): CountryDuty {
   return none(`US law does not require enhanced checks because of ${name} alone.`);
 }
 
+/**
+ * Whether one kind of link is enough for the rule to apply. "yes" when the rule
+ * turns on exactly that fact, "depends" when it may but we cannot tell from the
+ * link, and "no" when the rule is about something else.
+ */
+export function linkTriggers(place: Place, type: string): "yes" | "depends" | "no" {
+  if (type === "owner_nationality") return "no";
+  // The rule is about accounts for foreign banks, so only a bank there can matter.
+  if (place === "US") return type === "bank_location" ? "depends" : "no";
+  // UK: where the customer or the other party is established. EU: the relationship or a transaction involves the country.
+  return (place === "UK" ? ["incorporation"] : ["incorporation", "source_of_funds", "payment_destination"]).includes(type) ? "yes" : "depends";
+}
+
+/** What to say when we cannot tell from the link alone. */
+export function dependsSummary(code: string, place: Place): string {
+  const name = inSentence(getCountryByIso2(code)?.name ?? code);
+  if (place === "UK") return `UK law requires enhanced checks if the customer, or the other party to a transaction, is established in ${name}. Find out whether that is so.`;
+  if (place === "EU") return `EU law requires enhanced checks if the business relationship or a transaction involves ${name}. Find out whether that is so.`;
+  return countryDuty(code, place).summary;
+}
+
 /** Countries where the law of this place requires something because of the country alone, by name. */
 export function dutyCountries(place: Place): string[] {
   const candidates = place === "EU" ? Object.keys(EU_HIGH_RISK_LIST) : ["KP", "IR", "MM"];
@@ -107,8 +129,6 @@ export function dutyCountries(place: Place): string[] {
 }
 
 const IMPOSER: Record<Place, ApprovedSanctionsProgram["imposer"]> = { UK: "UK", EU: "EU", US: "OFAC" };
-/** The country is not sanctioned, but the UK, the EU and the US ban most trade and investment with regions Russia occupies. */
-export const REGIONAL_SANCTIONS: Readonly<Record<string, string>> = { UA: "Occupied regions only" };
 /** The programmes that bind a firm in this place: its own, not those of the other two. */
 export const ownProgrammes = (programs: ApprovedSanctionsProgram[], place: Place) => programs.filter((item) => item.imposer === IMPOSER[place]);
 

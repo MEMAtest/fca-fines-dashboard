@@ -3,7 +3,8 @@ import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { computeCountryRiskV3 } from "./countryRiskV3.js";
 import { buildCountryHubView, pageCountries } from "./countryView.js";
 import { measureOf, type Measure } from "./customerCheck.js";
-import { countryDuty, crimeAndControls, dutyCountries, ownProgrammes, REGIONAL_SANCTIONS, type CrimeAndControls, type DutyStatus, type Place } from "./operatingRules.js";
+import { REGIONAL_LIMITS } from "./occupiedRegions.js";
+import { countryDuty, crimeAndControls, dutyCountries, ownProgrammes, type CrimeAndControls, type DutyStatus, type Place } from "./operatingRules.js";
 
 export const RULES_PATH = "/countries/rules";
 export const placePath = (place: Place) => `${RULES_PATH}/${place.toLowerCase()}`;
@@ -40,7 +41,7 @@ export const CRIME_AND_CONTROLS_HEADING = "Crime and controls are two different 
 export const CRIME_AND_CONTROLS: readonly string[] = [
   "Crime exposure asks how much cybercrime and fraud is linked to a country. Controls ask how good its laws are and how well they work, from its FATF evaluation.",
   "A country can score well on one and badly on the other. The United Kingdom has strong controls and high crime exposure. So a good control rating never means there is nothing to look for.",
-  "Neither column is the risk score. Crime exposure never changes the score. Controls make up most of it.",
+  "Neither column is the risk score. Crime exposure never changes the score. Controls count for 65% of it where FATF has evaluated the country, and some scores are raised to a minimum.",
   "Not rated means too few experts named the country to rate it. It does not mean low.",
 ];
 
@@ -65,11 +66,11 @@ export function rulesRows(place: Place): RulesRow[] {
     const { programs } = result.overlays.sanctions;
     // The same test as the country page: out-of-date evidence never reads as "None".
     const complete = buildCountryHubView(country).sanctionsCoverageComplete;
-    const regional = REGIONAL_SANCTIONS[country.iso2];
+    const regional = REGIONAL_LIMITS[country.iso2]?.short;
     const measures = ownProgrammes(programs, place).map(measureOf).sort((a, b) => SEVERITY.indexOf(a) - SEVERITY.indexOf(b));
     return {
       iso2: country.iso2, name: country.name, href: `/countries/${countrySlug(country)}`, status: duty.status, duty: duty.label, dutySummary: duty.summary,
-      sanctions: measures.length ? SANCTION_LABELS[measures[0]] : regional ?? (complete ? "None" : "Check not finished"),
+      sanctions: measures.length ? SANCTION_LABELS[measures[0]] : regional ?? (complete ? "No country sanctions" : "Check not finished"),
       sanctioned: measures.length > 0 || Boolean(regional), score: result.score, ...crimeAndControls(country.iso2),
     };
   }).sort((a, b) => DUTY_ORDER.indexOf(a.status) - DUTY_ORDER.indexOf(b.status) || Number(b.sanctioned) - Number(a.sanctioned)
@@ -77,4 +78,4 @@ export function rulesRows(place: Place): RulesRow[] {
 }
 
 export const dutyNames = (place: Place) => dutyCountries(place).map((iso2) => getCountryByIso2(iso2)!);
-export const RULES_LIMITS = "This is a plain summary, not legal advice. Sanctions here means country programmes. You still need to screen the names of people and companies.";
+export const RULES_LIMITS = "This is a plain summary, not legal advice. Sanctions here means country programmes. You still need to screen the names of people and companies: some lists name people linked to a country, such as the EU’s on Moldova, without being sanctions on it.";

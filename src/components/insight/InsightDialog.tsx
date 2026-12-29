@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import "../../styles/insight-dialog.css";
 
-const FOCUSABLE = 'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), summary, [tabindex="0"]';
+const FOCUSABLE = 'a[href], button:not([disabled]), select:not([disabled]), textarea:not([disabled]), input:not([disabled]), summary, [tabindex="0"]';
 
 interface InsightDialogProps {
   eyebrow?: ReactNode;
@@ -40,6 +40,14 @@ export function InsightDialog({ eyebrow, title, lead, footer, onClose, children,
       const last = items[items.length - 1];
       if (!first || !last) return;
       const current = document.activeElement;
+      // Focus fell out of the window, for example when the button that had it was switched off. Bring it back to the one on top.
+      const open = document.querySelectorAll(".insight-dialog__panel");
+      if (!panel.current.contains(current)) {
+        if (open[open.length - 1] !== panel.current) return;
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
       if (event.shiftKey && (current === first || current === panel.current)) {
         event.preventDefault();
         last.focus();

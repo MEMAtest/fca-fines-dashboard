@@ -7,11 +7,11 @@ export interface ExportRequest {
   format: string;
   rows: number;
   /** Set when the reader is signing in to keep something, not to take a file. */
-  keep?: "checklist";
+  keep?: "checklist" | "rating";
 }
 
 let signedInAs: string | null = null;
-let checked: Promise<void> | null = null;
+let checked: Promise<boolean> | null = null;
 let signOuts = 0;
 const listeners = new Set<() => void>();
 
@@ -36,7 +36,7 @@ export function resetAccount() {
 
 export interface Reply {
   status: number;
-  body: { error?: string; message?: string; email?: string; signedIn?: boolean; needsDetails?: boolean; saved?: unknown; savedAt?: string | null };
+  body: { error?: string; message?: string; email?: string; signedIn?: boolean; needsDetails?: boolean; saved?: unknown; savedAt?: string | null; decisions?: unknown; decision?: unknown };
 }
 
 /** Status 0 means the request never got an answer. */
@@ -92,11 +92,18 @@ export async function verifyCode(input: { email: string; code: string; name?: st
   return reply;
 }
 
-/** Asks the server once per visit who is signed in. */
-export function checkSession(): Promise<void> {
+/** Another tab may have changed who is signed in, so ask again. */
+export function recheckSession(): Promise<boolean> {
+  checked = null;
+  return checkSession();
+}
+
+/** Asks the server once per visit who is signed in. False when it could not be reached. */
+export function checkSession(): Promise<boolean> {
   checked ??= accountCall("session").then(({ status, body }) => {
     if (status === 200) remember(body.signedIn ? body.email ?? null : null);
     else checked = null;
+    return status === 200;
   });
   return checked;
 }

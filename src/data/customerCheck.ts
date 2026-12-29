@@ -7,7 +7,8 @@
  * level, not inside it: Cuba scores as moderate and is still under full US sanctions.
  */
 import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL, isEuHighRiskListed } from "./euHighRiskList.js";
-import { countryDuty, REGIONAL_SANCTIONS, PLACE_RULES, PLACES, RULES_CHECKED_AT, type CountryDuty, type Place } from "./operatingRules.js";
+import { REGIONAL_LIMITS } from "./occupiedRegions.js";
+import { countryDuty, dependsSummary, linkTriggers, PLACE_RULES, PLACES, RULES_CHECKED_AT, type CountryDuty, type Place } from "./operatingRules.js";
 import { inSentence as the } from "../utils/countryName.js";
 import type { EnhancedScope } from "./countryDecision.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
@@ -69,11 +70,12 @@ export interface CheckedLink {
 /** What the law requires because of the countries alone, for a firm under one set of rules. */
 export interface RulesResult {
   place: Place;
-  /** True when at least one country brings an automatic legal duty. */
+  /** True only when a link is of the kind the law turns on. */
   dutyApplies: boolean;
   /** One line for each country with a duty, or one line saying there is none. */
   summary: string[];
-  duties: Array<{ country: string; status: Exclude<CountryDuty["status"], "none">; summary: string }>;
+  /** `applies` is "depends" when the law may apply but the link alone does not settle it. */
+  duties: Array<{ country: string; applies: "yes" | "depends"; status: Exclude<CountryDuty["status"], "none">; summary: string }>;
 }
 
 export interface CustomerCheckResult {
@@ -186,8 +188,8 @@ function restrictionFor(country: string, result: CountryRiskV3Result, asOf: Date
   if (!complete && top !== "broad-sanctions" && top !== "partial-sanctions") {
     return { restriction: "not-confirmed", by: strongest.map((item) => item.by), summary: `We have not finished checking sanctions on ${country}. Check the official lists before relying on this result.` };
   }
-  if (!top && REGIONAL_SANCTIONS[result.iso2]) {
-    return { restriction: "occupied-regions", by: ["UK", "EU", "US"], summary: `${capital(country)} itself is not under sanctions, but the UK, EU and US ban most trade and investment with the regions Russia occupies. Find out which region the customer or payment is in.` };
+  if (!top && REGIONAL_LIMITS[result.iso2]) {
+    return { restriction: "occupied-regions", by: ["UK", "EU", "US"], summary: `${capital(country)} itself is not under sanctions, but ${REGIONAL_LIMITS[result.iso2].clause}. Find out which region the customer or payment is in.` };
   }
   if (!top) return { restriction: "none", by: [], summary: "" };
   const phrases = kinds.map((kind) => PHRASES[kind](list(strongest.filter((item) => item.measure === kind).map((item) => item.by))));
@@ -282,10 +284,13 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date(),
 
   const duties = place === null ? [] : countries.flatMap((link) => {
     const duty = countryDuty(link.country.iso2, place);
-    return duty.status === "none" ? [] : [{ country: link.country.iso2, status: duty.status, summary: duty.summary }];
+    const triggers = deciding.filter((item) => item.country.iso2 === link.country.iso2).map((item) => linkTriggers(place, item.type));
+    if (duty.status === "none" || triggers.every((item) => item === "no")) return [];
+    const applies = triggers.includes("yes") ? "yes" as const : "depends" as const;
+    return [{ country: link.country.iso2, applies, status: duty.status, summary: applies === "yes" ? duty.summary : dependsSummary(link.country.iso2, place) }];
   });
   const rules: RulesResult | null = place === null || !countries.length ? null : {
-    place, duties, dutyApplies: duties.length > 0,
+    place, duties, dutyApplies: duties.some((duty) => duty.applies === "yes"),
     summary: duties.length ? duties.map((duty) => duty.summary)
       : [`${place} law does not require enhanced checks because of ${countries.length === 1 ? "this country" : "these countries"} alone. Decide from your own risk assessment.`],
   };

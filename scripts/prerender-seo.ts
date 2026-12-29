@@ -99,6 +99,7 @@ import { firstToFit, listingDescription, listingTitle } from "../src/utils/searc
 import { countryBrief } from "../src/data/countryBrief.js";
 import { buildSanctionsStatement } from "../src/data/countrySanctionsStatement.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";
+import { countryRulesHtml } from "./lib/countryRulesHtml.js";
 import { officialListsHtml } from "./lib/officialListsHtml.js";
 import { getEgmontMember } from "../src/data/egmontMembership.js";
 import { getFatfAssessmentLink } from "../src/data/fatfAssessmentLinks.js";
@@ -1431,7 +1432,7 @@ function renderCountryFatfBody(
     : "";
   const regulatoryHtml = `<h2>Regulators and legal framework</h2><h3>FATF network</h3><p>${escapeHtml(
     fatfNetworkLine,
-  )}.</p>${fsrbListHtml}${meHtml}<h3>National regulators</h3>${regulatorsHtml}${fiuHtml}<h3>Framework signals</h3>${frameworkSignalsHtml}${officialListsHtml(country)}`;
+  )}.</p>${fsrbListHtml}${meHtml}<h3>National regulators</h3>${regulatorsHtml}${fiuHtml}<h3>Framework signals</h3>${frameworkSignalsHtml}${officialListsHtml(country)}${countryRulesHtml(country)}`;
   // Sector exposure: which sectors carry elevated financial-crime risk, derived
   // from the same sourced modules as the React card (mirrors CountryHub.tsx).
   const sectorHtml = `<h2>Sector exposure</h2><ul>${view.sectorExposure

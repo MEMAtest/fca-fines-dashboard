@@ -39,7 +39,7 @@ describe("crime and controls", () => {
       expect(new Set(rows.map((row) => row.iso2)).size).toBe(pageCountries().length);
       expect(rows.slice(0, dutyCountries(place).length).every((row) => row.status !== "none")).toBe(true);
     }
-    expect(rulesRows("UK").find((row) => row.iso2 === "CU")!.sanctions).toBe("None");
+    expect(rulesRows("UK").find((row) => row.iso2 === "CU")!.sanctions).toBe("No country sanctions");
     expect(rulesRows("US").find((row) => row.iso2 === "CU")!.sanctions).toBe("Broad");
   });
   it("never shows an unfinished sanctions check, or Ukraine's occupied regions, as none", () => {
@@ -58,12 +58,25 @@ describe("the customer check under one set of rules", () => {
     const [none, uk, eu, us] = [null, "UK", "EU", "US"].map((place) => runCustomerCheck(links("GB", "MC"), asOf, place as "UK" | null));
     expect(new Set([none, uk, eu, us].map((result) => result.level)).size).toBe(1);
     expect(none.rules).toBeNull();
-    expect(eu.rules).toMatchObject({ dutyApplies: true, duties: [{ country: "MC", status: "enhanced-checks" }] });
+    expect(eu.rules).toMatchObject({ dutyApplies: true, duties: [{ country: "MC", applies: "yes", status: "enhanced-checks" }] });
     expect(eu.checks.join()).toContain("Carry out enhanced due diligence, because of Monaco");
     for (const result of [uk, us]) {
       expect(result.rules).toMatchObject({ dutyApplies: false, duties: [] });
       expect(result.checks.join()).not.toMatch(/EU firms|Carry out enhanced due diligence/);
     }
+  });
+  it("claims a duty only for the kind of link the law turns on", () => {
+    const run = (type: "incorporation" | "operating_market" | "source_of_funds" | "bank_location" | "owner_nationality", place: "UK" | "EU" | "US") => runCustomerCheck([{ type, country: "IR" }], asOf, place).rules;
+    expect(run("incorporation", "UK")).toMatchObject({ dutyApplies: true });
+    for (const type of ["operating_market", "source_of_funds", "bank_location"] as const) {
+      expect(run(type, "UK")).toMatchObject({ dutyApplies: false, duties: [{ applies: "depends", summary: expect.stringContaining("Find out whether") }] });
+    }
+    expect(run("source_of_funds", "EU")).toMatchObject({ dutyApplies: true });
+    expect(run("incorporation", "US")).toMatchObject({ dutyApplies: false, duties: [] });
+    expect(run("bank_location", "US")).toMatchObject({ dutyApplies: false, duties: [{ applies: "depends", status: "bank-accounts" }] });
+    expect(run("owner_nationality", "UK")).toBeNull();
+    // Two links to one country: the stronger one counts, whichever comes last.
+    expect(runCustomerCheck([{ type: "incorporation", country: "IR" }, { type: "bank_location", country: "IR" }], asOf, "UK").rules).toMatchObject({ dutyApplies: true });
   });
   it("states the UK duty for a black-listed country, with its source", () => {
     const result = runCustomerCheck(links("MM"), asOf, "UK");
