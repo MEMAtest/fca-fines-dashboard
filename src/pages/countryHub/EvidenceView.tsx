@@ -187,8 +187,8 @@ function Methodology({ m, open }: { m: HubModel; open: OpenDetail }) {
   const { publicExplanation } = m;
   const steps: Array<[string, string]> = [
     ["We score three parts", "How well money laundering controls work, how closely the rules are followed, and how strong institutions are. Each runs from 0 to 10, where 10 is the highest risk."],
-    ["We weight and add them", "Controls count for 45%, governance for 35% and rules for 20%. If a part is missing, the others carry its weight and we say so."],
-    ["We show legal status separately", "Sanctions and FATF listings change the treatment, not the score. There are two exceptions: a country on the EU high-risk list has a minimum score, higher still if it is under broad sanctions, and a FATF listing is used where no evaluation exists."],
+    ["We weight and add them", "For a full rating, controls count for 45%, rules for 25% and governance for 30%. Where evidence is incomplete, we retain a provisional rating."],
+    ["We check for a minimum", "EU listing or certain financial restrictions can set a minimum. A FATF listing can stand in for missing assessment grades, but is never counted twice."],
   ];
   return (
     <>

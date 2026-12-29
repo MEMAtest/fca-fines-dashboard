@@ -46,7 +46,7 @@ function Calculation({ m, close, go }: Shared) {
   const sum = rows.reduce((total, row) => total + row.adds, 0);
   const shade = ["#b5521f", "#3c8a5c", "#0c4a35", "#a8742a"];
   return (
-    <InsightDialog className="cv-dialog cv-dialog--wide" title="How the country risk score is calculated" lead={`${country.name}: each part is scored from 0 to 10, weighted and added together.`} onClose={close}
+    <InsightDialog className="cv-dialog cv-dialog--wide" title="How the country risk score is calculated" lead={`${country.name} · V4: each part is scored from 0 to 10, weighted and added together.`} onClose={close}
       footer={<Done close={close}><button type="button" className="cv-button" onClick={() => go("evidence")}>View the evidence <ArrowRight size={16} aria-hidden="true" /></button></Done>}>
       <div className="cv-calc__top">
         <p className="cv-calc__score">{publishedScore === null ? <b className="cv-none">Not scored</b> : <><b>{publishedScore.toFixed(1)}</b> / 10</>} <RiskPill band={publishedBand} missing={unscoredStatusLabel(country.iso2)} /></p>
@@ -70,14 +70,18 @@ function Calculation({ m, close, go }: Shared) {
             {rows.map((row, index) => row.adds > 0 && <span key={row.key} style={{ flexGrow: row.adds, background: shade[index] }}>{Math.round((row.adds / sum) * 100)}%</span>)}
           </div>
           <p className="cv-calc__sum">{rows.map((row) => row.adds.toFixed(3)).join(" + ")} = <b>{sum.toFixed(3)}</b> <ArrowRight size={16} aria-hidden="true" /> <b className="cv-chip">{calculation!.total.toFixed(1)} rounded</b></p>
-          {calculation!.minimum && <p className="cv-warn">{publicExplanation.minimumNote}</p>}
+          {calculation!.minimum && <p className="cv-warn">{publicExplanation.minimumNote}{" "}
+            <a href={m.riskV3.minimumScore?.sourceUrl} target="_blank" rel="noopener noreferrer">Official source</a></p>}
         </>
       ) : <p className="cv-warn">No headline score is published for {country.name}, so there is no calculation to show.</p>}
+      {m.riskV3.status === "provisional" && <p className="cv-warn">Provisional rating. The calculation uses the previous weights for the evidence available.</p>}
+      {country.iso2 === "SL" && <p className="cv-note">Two technical grades differ between the consolidated ratings and the regional follow-up. Neither reading changes this rating.</p>}
+      {m.riskV3.sensitivity.nearThreshold && <p className="cv-note">Close to a rating boundary. Check the underlying evidence before changing customer checks.</p>}
       {m.bandNote && <p className="cv-warn">{m.bandNote}</p>}
       {missingInformation.length > 0 && <p className="cv-warn">{missingInformation.join(". ")}. Missing information is never treated as zero risk.</p>}
       <div className="cv-calc__notes">
-        <div><h3>What affects the score</h3><p>{rows.map((row) => `${row.label} (${row.weightPct}%)`).join(", ")}. A country on the EU high-risk list also has a minimum score, which is higher if it is under broad US, UK and EU sanctions too.</p></div>
-        <div><h3>What does not</h3><p>Sanctions on their own, enforcement activity and the corruption index. A FATF listing counts only where FATF has never evaluated the country. The rating is not a decision about a customer.</p></div>
+        <div><h3>What affects the score</h3><p>{rows.map((row) => `${row.label} (${row.weightPct}%)`).join(", ")}. The EU high-risk list and certain financial restrictions can set a minimum. Only the highest minimum applies.</p></div>
+        <div><h3>What does not</h3><p>A single named designation, enforcement activity and the corruption index do not add points. A FATF listing counts only where FATF has never evaluated the country. The rating is not a decision about a customer.</p></div>
       </div>
     </InsightDialog>
   );
@@ -108,7 +112,7 @@ function Assessment({ m, pillar: key, close, open }: Shared & { pillar: string }
           )}
         </div>
       )}
-      <p className="cv-note">Higher figures mean more risk. {pillar.key === "governance" ? "World Bank percentiles are turned round so a strong country scores low." : pillar.key === "icrg" ? "" : "The figures come from FATF’s published ratings, converted to a 0 to 10 scale."}</p>
+      <p className="cv-note">Higher figures mean more risk. {pillar.key === "governance" ? "Stronger World Bank governance indicators mean lower risk." : pillar.key === "icrg" ? "" : "The figures come from FATF’s published ratings, converted to a 0 to 10 scale."}</p>
     </InsightDialog>
   );
 }

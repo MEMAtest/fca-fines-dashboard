@@ -5,7 +5,7 @@
  *
  * Returns a small, self-contained SVG that third parties can embed with a
  * plain <img> tag. The badge reads its score from the SAME scoring path as
- * /api/country-risk/[iso2] (current v3 by default), so the number on the badge
+ * /api/country-risk/[iso2] (current by default), so the number on the badge
  * can never drift from the number on the country report. Add ?methodology=v2
  * only for the historical compatibility badge. Scores that the
  * methodology withholds (insufficient-data) render an honest "Not rated"
@@ -139,7 +139,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // Reuse the exact scoring path that powers /api/country-risk/[iso2]. The
-  // current badge is v3; ?methodology=v2 remains an explicit historical badge.
+  // current badge uses the v3 wire key; ?methodology=v2 remains historical.
   const result = methodology === "v3"
     ? computeCountryRiskV3(iso2, { asOf: new Date() })
     : computeCountryRiskV2(iso2, { asOf: new Date() });
@@ -161,7 +161,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     label: `${country.name} AML risk`,
     value: `${label} (${result.score}/10)`,
     valueColour: BAND_COLOUR[result.band],
-    title: `${country.name} AML risk: ${label} (${result.score}/10) via ${BRAND}.`,
+    title: `${country.name} AML risk: ${label} (${result.score}/10) via ${BRAND}. Methodology ${result.methodologyVersion}.${result.status === "provisional" ? " Provisional rating." : ""}`,
   });
   // A day at the CDN, a day for stale-while-revalidate; scores move at most weekly.
   res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400");

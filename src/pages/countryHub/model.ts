@@ -15,9 +15,9 @@ import { FATF_ASSESSMENT_EFFECTIVE_AT } from "../../data/fatfAssessmentData.js";
 import { snapshotSeries } from "../../data/scoreMovers.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../../data/sanctionsApprovedData.js";
 import { comparePairSlug } from "../../data/countryCompare.js";
-import { GOVERNANCE_VINTAGE } from "../../data/governanceData.js";
+import { getGovernanceVintage } from "../../data/governanceV4.js";
 import { CPI_TOTAL } from "../../data/cpiData.js";
-import { COUNTRY_RISK_SOURCES } from "../../data/countryRiskSources.js";
+import { countryRiskSourcesForMethodology } from "../../data/countryRiskSources.js";
 import { latestCountryRiskSourceCheck } from "../../data/countryRiskPresentation.js";
 import { buildCountryRiskV3PublicExplanation } from "../../data/countryRiskV3Presentation.js";
 import { buildCountryRiskContext } from "../../data/countryRiskContext.js";
@@ -54,7 +54,7 @@ export function buildHubModel(
   const publicExplanation = buildCountryRiskV3PublicExplanation(riskV3);
   const countryRiskContext = buildCountryRiskContext(country.iso2);
   const governanceEvidenceRows = buildCountryRiskGovernanceEvidenceRows(country.iso2);
-  const latestSourceCheck = latestCountryRiskSourceCheck(COUNTRY_RISK_SOURCES);
+  const latestSourceCheck = latestCountryRiskSourceCheck(countryRiskSourcesForMethodology("v3", new Date(), country.iso2));
   const scoreAvailable = riskV3.score !== null && riskV3.band !== null;
   const publishedScore = riskV3.score;
   const publishedBand = riskV3.band;
@@ -108,7 +108,7 @@ export function buildHubModel(
   // What the rating rests on. The corruption index is context, so it is not listed here.
   const sources = [
     `FATF ratings and lists (${formatDate(view.lastPlenary)} plenary)`,
-    `World Bank governance indicators (${GOVERNANCE_VINTAGE})`,
+    `World Bank governance indicators (${getGovernanceVintage(country.iso2)})`,
     "UN, UK, EU and US country sanctions",
   ];
 

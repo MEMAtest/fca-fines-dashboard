@@ -30,7 +30,7 @@ function Section({ title, id, children }: { title: string; id?: string; children
 
 export function CountryMethodology() {
   useSEO({
-    title: "Country Risk Score v3 Methodology | RegActions",
+    title: "Country Risk Score v4 Methodology | RegActions",
     description:
       "How RegActions calculates country risk from FATF evaluations and World Bank governance data, when a minimum score applies, and how crime exposure is rated separately.",
     keywords: "country risk methodology, AML country risk, FATF effectiveness, beneficial ownership, sanctions overlay",
@@ -71,7 +71,7 @@ export function CountryMethodology() {
                 {key === "effectiveness" && "FATF evidence of how effectively the national system prevents money laundering and terrorist financing across the 11 Immediate Outcomes."}
                 {key === "safeguards" && "FATF technical compliance across Recommendations 1–40, excluding recommendations explicitly marked not applicable."}
                 {key === "governance" && "The six inverted World Bank governance dimensions: control of corruption, rule of law, regulatory quality, government effectiveness, political stability, and voice and accountability."}
-                {key === "icrg" && "Its FATF listing status takes the place of the first two parts, at their combined 65%. It is not added on top."}
+                {key === "icrg" && "Where no mutual evaluation is available, a FATF listing can stand in for the missing assessment. This is a provisional rating, not an extra penalty."}
               </div>
             </div>
           ))}
@@ -80,26 +80,29 @@ export function CountryMethodology() {
 
       <Section title="How the parts are combined">
         <p className="meth__p">
-          Pillar values are combined using unrounded values and rounded only for publication. If
-          one pillar is unavailable, the remaining available weights are rebalanced and the result
-          is provisional. A governance-only result is published as an indicative governance proxy:
-          it remains discoverable but is excluded from exact global ranking. Fewer than two available
-          pillars otherwise means no headline score.
+          We round each part to one decimal place before applying the weights, then round the total to one decimal place.
+          Political stability accounts for about 5.83 percentage points of the full score. The other governance indicators
+          share the remaining governance weight. Neither geography nor income adds points.
         </p>
         <p className="meth__p">
-          Each published score includes confidence, a near-threshold flag when it is within 0.2 of
-          a band boundary, and a bounded ±20% weight-sensitivity range. This is a transparency aid,
-          not a second score.
+          Where the evidence is incomplete, we retain the previous calculation as a provisional rating. We redistribute
+          the weights of missing parts across those available. A FATF listing can substitute for both assessment parts
+          at 65% alongside 35% governance. Where only governance is available, the rating is indicative and excluded from
+          exact global ranking. If no evidence is available, we show no score.
+        </p>
+        <p className="meth__p">
+          A rating close to a band boundary can change if the assumptions change. Where meaningful we vary each
+          weight by 20% in either direction. We never reduce the result below an applicable minimum. A lower band
+          alone is not a reason to relax customer checks.
         </p>
       </Section>
 
       <Section title="Beneficial ownership">
         <p className="meth__p">
-          Beneficial ownership is a visible breakout, not an extra headline weight. It combines
-          FATF IO5 effectiveness (60%), Recommendation 24 on companies (20%), and Recommendation
-          25 on trusts and other arrangements (20%). A public register alone does not prove that
-          accurate, current information is available promptly; register access and coverage are
-          shown as separate evidence.
+          Beneficial ownership does not add points to the headline score. We combine effectiveness (60%), company
+          rules (20%) and trust rules (20%). When register information is also available, that FATF result contributes
+          80% and register access 20%. If only one source is available, we use it alone. A public register does not
+          guarantee that information is accurate or up to date.
         </p>
       </Section>
 
@@ -118,12 +121,18 @@ export function CountryMethodology() {
           <a href={EU_HIGH_RISK_SOURCE_URL} target="_blank" rel="noopener noreferrer">EU high-risk list</a>{" "}
           therefore scores at least {EU_HIGH_RISK_MINIMUM.toFixed(1)}. If the US, UK and EU have also
           all put broad sanctions on it, covering whole sectors or the whole economy, it scores at
-          least {EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM.toFixed(1)}. A minimum only ever raises a
-          score, and the country page shows the score before and after.
+          least {EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM.toFixed(1)}. These are our rating rules, not legal thresholds.
         </p>
         <p className="meth__p">
-          Changes the EU has proposed count only once
-          they are in force.
+          We also apply a minimum of 5.0 for broad transfer restrictions or matching restrictions on reserves
+          or specified banks in multiple legal systems. If both reserves and specified banks are restricted across
+          multiple systems, the minimum is 7.0. Only the highest minimum applies. A listing of one person does not
+          raise a whole country’s score. Proposed changes do not count until they take effect.
+        </p>
+        <p className="meth__p">
+          Our 29 December 2026 review covers selected US, UK and EU financial measures. Cuba’s minimum reflects
+          US exposure. It is not a general UK or EU prohibition. Check the parties, ownership, applicable law,
+          currency, exceptions and licences for each transaction.
         </p>
       </Section>
 

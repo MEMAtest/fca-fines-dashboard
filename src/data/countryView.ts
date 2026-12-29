@@ -7,6 +7,7 @@
  * drift apart as later stages add fields.
  */
 
+import { snapshotSeries } from "./scoreMovers.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
 import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
 import { flagEmoji, COUNTRIES, type Country } from "./countries.js";
@@ -32,11 +33,7 @@ import {
   type SanctionsTier,
   type SanctionsImposer,
 } from "./sanctionsStatus.js";
-import {
-  hasGovernanceData,
-  getGovernanceDimensions,
-  GOVERNANCE_VINTAGE,
-} from "./governanceData.js";
+import { getCurrentGovernanceDimensions, getGovernanceVintage } from "./governanceV4.js";
 import {
   computeCountryRiskScore,
   scoreBreakdown,
@@ -129,11 +126,11 @@ export interface SanctionsImposerRow {
   sourceUrl?: string;
 }
 
-/** One WGI institutional sub-score (percentile, higher = better). */
+/** One WGI institutional sub-score (higher = better). */
 export interface GovernanceSubScore {
   key: "ge" | "rq" | "rl";
   label: string;
-  /** WGI percentile 0-100, or null if missing. */
+  /** Legacy field name for the WGI score out of 100, or null if missing. */
   percentile: number | null;
 }
 
@@ -249,9 +246,9 @@ const TIER_RANK: Record<SanctionsTier, number> = {
   targeted: 1,
 };
 
-/** WGI percentile (higher is better) to the v3 governance risk direction. */
+/** WGI score (higher is better) to the current governance risk direction. */
 function governanceRisk(iso2: string, key: "cc" | "rl" | "pv" | "va"): number | null {
-  const value = getGovernanceDimensions(iso2)?.[key];
+  const value = getCurrentGovernanceDimensions(iso2)?.[key];
   return value === undefined ? null : Math.round(((100 - Math.max(0, Math.min(100, value))) / 10) * 10) / 10;
 }
 
@@ -289,11 +286,11 @@ export function buildAttribution(
     };
   });
 
-  const dims = getGovernanceDimensions(country.iso2);
+  const dims = getCurrentGovernanceDimensions(country.iso2);
   const subScores: GovernanceSubScore[] = GOVERNANCE_SUBSCORE_META.map((m) => ({
     key: m.key,
     label: m.label,
-    percentile: dims && dims[m.key] !== undefined ? (dims[m.key] as number) : null,
+    percentile: dims?.[m.key] !== undefined ? Math.round(dims[m.key]! * 10) / 10 : null,
   }));
 
   return {
@@ -302,7 +299,7 @@ export function buildAttribution(
       reviewed: SANCTIONS_APPROVED_SNAPSHOT.effectiveAt?.slice(0, 7) ?? SANCTIONS_REVIEWED,
       headlineTier: tier ? sanctionsTierLabel(tier) : undefined,
     },
-    governance: { subScores, vintage: GOVERNANCE_VINTAGE },
+    governance: { subScores, vintage: dims ? getGovernanceVintage(country.iso2) : "Unavailable" },
     corruption: view.cpi
       ? { score: view.cpi.score, rank: view.cpi.rank, total: CPI_TOTAL, year: CPI_YEAR }
       : undefined,
@@ -612,9 +609,8 @@ function assembleCountryView(country: Country, checkInstruments: boolean): Count
     hasComprehensiveSanctions,
     hasTargetedSanctions,
     sanctionsCoverageComplete,
-    scoreHistory: riskV3.score === null || !SANCTIONS_APPROVED_SNAPSHOT.generatedAt
-      ? []
-      : [{ date: SANCTIONS_APPROVED_SNAPSHOT.generatedAt.slice(0, 10), score: riskV3.score }],
+    // A programme review date is not a rating date. Use only recorded scores.
+    scoreHistory: snapshotSeries(country.iso2),
     attribution: buildAttribution(country, {
       sanctions,
       cpi,
@@ -656,7 +652,7 @@ export function fatfChangeText(change: FatfChange): string {
 export function pageCountries(): Country[] {
   return COUNTRIES.filter(
     (c) =>
-      hasGovernanceData(c.iso2) ||
+      Boolean(getCurrentGovernanceDimensions(c.iso2)) ||
       Boolean(getFatfAssessment(c.iso2)) ||
       isFatfListed(c.iso2) ||
       Boolean(getApprovedSanctions(c.iso2)) ||

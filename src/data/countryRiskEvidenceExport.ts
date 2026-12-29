@@ -1,5 +1,7 @@
 import { guardFormula } from "../utils/csvFile.js";
 import { getCountryByIso2 } from "./countries.js";
+import { getCurrentFatfAssessment } from "./fatfAssessmentV4.js";
+import { getCurrentGovernanceDimensions } from "./governanceV4.js";
 import { getFatfAssessment } from "./fatfAssessmentData.js";
 import { getGovernanceDimensions } from "./governanceData.js";
 import {
@@ -84,15 +86,15 @@ export function buildCountryRiskEvidenceBundle(
     surface: buildCountryRiskPublicSurface(country.iso2, asOf),
     contextualEvidence: buildCountryRiskContext(country.iso2)!,
     evidence: {
-      fatfAssessment: getFatfAssessment(country.iso2) ?? null,
-      governance: getGovernanceDimensions(country.iso2) ?? null,
+      fatfAssessment: (methodology === "v3" ? getCurrentFatfAssessment : getFatfAssessment)(country.iso2) ?? null,
+      governance: (methodology === "v3" ? getCurrentGovernanceDimensions : getGovernanceDimensions)(country.iso2) ?? null,
       sanctions: {
         approvedPrograms: sanctions?.programs ?? [],
         coverage: getApprovedSanctionsCoverage(country.iso2),
         snapshot: SANCTIONS_APPROVED_SNAPSHOT,
       },
     },
-    sources: countryRiskSourcesForMethodology(methodology, asOf),
+    sources: countryRiskSourcesForMethodology(methodology, asOf, country.iso2),
     assurance: {
       scoreIsPublicBaseline: true,
       contextualSignalsScored: false,
@@ -148,6 +150,11 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       retrievedAt: bundle.exportedAt,
       sourceUrl: "https://regactions.com/countries/methodology",
     };
+    rows.push({
+      section: "score", key: "methodology", value: bundle.methodologyVersion,
+      status: bundle.v3.status, scored: "false", effectiveAt: bundle.result.asOf,
+      retrievedAt: bundle.exportedAt, sourceUrl: "https://regactions.com/countries/methodology",
+    });
     if (bundle.v3.minimumScore) {
       const minimum = bundle.v3.minimumScore;
       rows.push({

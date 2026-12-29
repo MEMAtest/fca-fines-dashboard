@@ -3,8 +3,9 @@ import { lookup, oecdAttribution, oecdUrl, type Citation } from "./countryEviden
 import {
   FATF_ASSESSMENT_SOURCE,
   FATF_ASSESSMENT_RETRIEVED_AT,
-  getFatfAssessment,
+
 } from "./fatfAssessmentData.js";
+import { getCurrentFatfAssessment as getFatfAssessment } from "./fatfAssessmentV4.js";
 import type { CountryRiskContextFactor } from "./countryRiskContext.js";
 import { fatfSupplementFor } from "./fatfAssessmentSupplement.js";
 import { cafcReports, cafcSource } from "./cafcReports.js";

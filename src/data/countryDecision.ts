@@ -15,7 +15,7 @@ import {
   type SanctionsTier,
 } from "./sanctionsStatus.js";
 import { buildSanctionsStatement, sanctionsCheckedDate, sanctionsCheckedLabel } from "./countrySanctionsStatement.js";
-import { GOVERNANCE_VINTAGE } from "./governanceData.js";
+import { getCurrentGovernanceDimensions, getGovernanceVintage, usesV4Governance } from "./governanceV4.js";
 import { boRegisterLabel, boRegisterSignal, getBoRegister } from "./boRegisters.js";
 import { CPI_YEAR, type CpiEntry } from "./cpiData.js";
 import type { FatfStatus } from "./fatfStatus.js";
@@ -803,6 +803,7 @@ export function treatmentChecklist(input: DecisionInput): string[] {
 function whatChanged(input: DecisionInput): WhatChangedItem[] {
   const stmt = statementFor(input);
   const sancValue = stmt.short;
+  const hasGovernance = Boolean(getCurrentGovernanceDimensions(input.iso2));
   return [
     {
       label: "FATF status",
@@ -818,10 +819,10 @@ function whatChanged(input: DecisionInput): WhatChangedItem[] {
     { label: "Sanctions exposure", value: sancValue, asOf: sanctionsCheckedLabel(sanctionsCheckedDate()) },
     {
       label: "Governance (WGI)",
-      value: input.scoreAvailable
-        ? "Latest dataset incorporated"
-        : "Unavailable for this jurisdiction; headline score withheld",
-      asOf: GOVERNANCE_VINTAGE,
+      value: !hasGovernance
+        ? "No comparable governance data; this pillar is excluded"
+        : usesV4Governance(input.iso2) ? "Governance scores included" : "Earlier data retained for this provisional rating",
+      asOf: hasGovernance ? getGovernanceVintage(input.iso2) : "Unavailable",
     },
     { label: "Corruption (CPI)", value: input.cpi ? `${input.cpi.score}/100` : "Not available", asOf: CPI_YEAR },
     { label: "RegActions assessment", value: "Reviewed", asOf: fmt(input.lastPlenary) },

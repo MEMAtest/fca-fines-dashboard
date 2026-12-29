@@ -2,8 +2,10 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getCountryByIso2 } from "../../src/data/countries.js";
 import { fatfReratingFor, fatfSupplementFor } from "../../src/data/fatfAssessmentSupplement.js";
 import { getFatfAssessment, FATF_ASSESSMENT_EFFECTIVE_AT, FATF_ASSESSMENT_RETRIEVED_AT, FATF_ASSESSMENT_SHA256, FATF_ASSESSMENT_SOURCE } from "../../src/data/fatfAssessmentData.js";
+import { getCurrentFatfAssessment } from "../../src/data/fatfAssessmentV4.js";
 import { getFatfStatus, FATF_LIST_SHA256, FATF_SOURCE_URL, FATF_VERIFIED_AT } from "../../src/data/fatfStatus.js";
 import { getGovernanceDimensions, GOVERNANCE_LICENCE, GOVERNANCE_RETRIEVED_AT, GOVERNANCE_SHA256, GOVERNANCE_SOURCE, GOVERNANCE_VINTAGE } from "../../src/data/governanceData.js";
+import { getCurrentGovernanceDimensions } from "../../src/data/governanceV4.js";
 import { computeCountryRiskV2, COUNTRY_RISK_METHODOLOGY_VERSION, fatfAssessmentRisk } from "../../src/data/countryRiskV2.js";
 import { computeCountryRiskV3 } from "../../src/data/countryRiskV3.js";
 import { resolveCountryRiskMethodology, CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "../../src/data/countryRiskMethodology.js";
@@ -39,9 +41,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const asOf = new Date();
   if (methodology === "v3") {
     const result = computeCountryRiskV3(iso2, { asOf });
-    const sources = countryRiskSourcesForMethodology("v3", asOf);
+    const sources = countryRiskSourcesForMethodology("v3", asOf, iso2);
     const fatf = getFatfStatus(iso2);
-    const governance = getGovernanceDimensions(iso2);
     const sanctions = getApprovedSanctions(iso2);
     let history: Array<Record<string, unknown>> = [];
     try {
@@ -53,10 +54,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          JOIN country_risk_score_runs sr ON sr.id = s.score_run_id
          WHERE s.iso2 = $1 AND sr.methodology_version = $2
          ORDER BY sr.completed_at DESC, sr.id DESC LIMIT 12`,
-        [iso2, CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION],
+        [iso2, result.methodologyVersion],
       );
     } catch (error) {
-      console.warn("Country-risk v3 score history unavailable", error instanceof Error ? error.message : error);
+      console.warn("Current country-risk score history unavailable", error instanceof Error ? error.message : error);
     }
     return res.status(200).json({
       country,
@@ -68,7 +69,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         beneficialOwnership: result.beneficialOwnership,
         overlays: result.overlays,
         fatf: fatf ?? null,
-        governance: governance ?? null,
+        // The website uses the headline and dated history, not the download feed.
+        ...(access.mode === "registered" ? {
+          fatfAssessment: getCurrentFatfAssessment(iso2) ?? null,
+          governance: getCurrentGovernanceDimensions(iso2) ?? null,
+        } : {}),
         sanctions: sanctions?.programs ?? [],
       },
       context: { transparencyInternationalCpi: getCpi(iso2) ?? null, scored: false },

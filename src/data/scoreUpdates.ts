@@ -66,7 +66,22 @@ export function buildScoreUpdates(
   snapshots: Snapshot[] = scoreSnapshotsRaw as unknown as Snapshot[],
   events: ChangeEvent[] = buildCountryChanges(),
 ): ScoreUpdate[] {
-  const comparable = comparableSnapshots(snapshots) as Snapshot[];
+  // V3.1 and V3.2 shared weights; their two rule changes are identified below.
+  // Keep their dated reports, not their scores, in the current archive. The
+  // first V4 observation is a new baseline, never a move against a V3 score.
+  const current = comparableSnapshots(snapshots) as Snapshot[];
+  const historical = snapshots
+    .filter(s => (s.methodologyVersion === "3.1.0" || s.methodologyVersion === "3.2.0")
+      && (!current.length || s.date < current[0].date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const archive = seriesUpdates(historical, events);
+  // A transition month already published under the old method keeps its one
+  // permanent URL and exact date range, even if another snapshot is added.
+  const published = new Set(archive.map(update => update.month));
+  return [...seriesUpdates(current, events).filter(update => !published.has(update.month)), ...archive];
+}
+
+function seriesUpdates(comparable: Snapshot[], events: ChangeEvent[]): ScoreUpdate[] {
   const months = [...new Set(comparable.map((snapshot) => snapshot.date.slice(0, 7)))];
   return months.flatMap((month): ScoreUpdate[] => {
     const inMonth = comparable.filter((snapshot) => snapshot.date.startsWith(month));

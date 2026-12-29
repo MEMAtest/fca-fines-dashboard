@@ -34,11 +34,11 @@ describe("offline v4 weight diagnostics", () => {
     const result = computeCountryRiskV3("RU", { asOf });
     const comparison = compareWeights(result);
     expect(comparison).toMatchObject({
-      minimum: 7, baseline: { underlying: 4.6, score: 7 },
+      minimum: 7, baseline: { underlying: 4.5, score: 7 },
       experiment: { underlying: 4.3, score: 7, floorApplied: true },
       sensitivity: { low: 7, high: 7, crossesBand: false },
     });
-    expect(result.underlyingScore).toBe(4.6);
+    expect(result.underlyingScore).toBe(4.5);
     expect(reviewRoute(result.overlays.sanctions, asOf)).toMatchObject({
       route: "multi-authority-sector-review", broadAuthorities: ["EU", "OFAC", "UK"],
     });
@@ -49,7 +49,7 @@ describe("offline v4 weight diagnostics", () => {
     expect(compareWeights({ ...result, status: "provisional" })).toBeNull();
     expect(compareWeights({ ...result, minimumScore: {
       value: 7, applied: false, reason: "fixture", checkedAt: "2026-12-27", sourceUrl: "https://example.org",
-    } })?.experiment).toEqual({ underlying: 6.3, score: 7, floorApplied: true });
+    } })?.experiment).toEqual({ underlying: 6.2, score: 7, floorApplied: true });
   });
 
   it("reconciles denominators and measures sensitivity without changing the source score", () => {
@@ -59,7 +59,7 @@ describe("offline v4 weight diagnostics", () => {
     expect(Object.values(global.routesAllProfiles).reduce((sum, x) => sum + x, 0)).toBe(global.profiles);
     expect(examples.find(r => r.iso2 === "NG")).toMatchObject({
       comparison: {
-        baseline: { score: 7 }, experiment: { score: 6.3 },
+        baseline: { score: 6.7 }, experiment: { score: 6.2 },
         sensitivity: { low: 5.9, high: 6.6, crossesBand: false },
       },
       review: { route: "no-direct-programme-identified" },

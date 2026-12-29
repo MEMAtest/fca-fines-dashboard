@@ -53,7 +53,7 @@ describe("offline country-risk shadow", () => {
     expect(result).toMatchObject({ score: gb.beneficialOwnership.score, availability: gb.beneficialOwnership.availability, status: "unchanged-known-register", riskUsed: gb.beneficialOwnership.register.risk });
   });
 
-  it("reuses the v3.2 sensitivity and holds all 214 headline inputs constant", () => {
+  it("reuses the v4.0 sensitivity and holds all 214 headline inputs constant", () => {
     const countries = pageCountries().map((country) => ({
       iso2: country.iso2,
       country: country.name,
@@ -62,7 +62,7 @@ describe("offline country-risk shadow", () => {
     const report = buildCountryRiskShadowReport({ asOf, countries });
     expect(report.summary.countries).toBe(214);
     expect(report.summary).toMatchObject({ complete: 191, provisional: 14, governanceProxies: 9, headlineChanges: 0 });
-    expect(report.methodology).toMatchObject({ baseline: "Country Risk v3.2.0", headlineWeightsChanged: false, headlineScoresChanged: false, sensitivitySource: "existing v3.2 sensitivity metadata; not recomputed" });
+    expect(report.methodology).toMatchObject({ baseline: "Country Risk v4.0.0", headlineWeightsChanged: false, headlineScoresChanged: false, sensitivitySource: "existing v4.0 sensitivity metadata; not recomputed" });
     expect(report.rows.every((row) => row.headline === countries.find((item) => item.iso2 === row.iso2)?.result.score)).toBe(true);
     expect(report.rows.every((row) => JSON.stringify(row.headlineWeights) === JSON.stringify({
       effectiveness: countries.find((item) => item.iso2 === row.iso2)?.result.pillars.effectiveness.appliedWeight,
@@ -70,7 +70,7 @@ describe("offline country-risk shadow", () => {
       governance: countries.find((item) => item.iso2 === row.iso2)?.result.pillars.governance.appliedWeight,
     }))).toBe(true);
     expect(report.rows.every((row) => row.sensitivity.nearThreshold === countries.find((item) => item.iso2 === row.iso2)?.result.sensitivity.nearThreshold)).toBe(true);
-    expect(report.summary.nearThreshold).toBe(43);
+    expect(report.summary.nearThreshold).toBe(71);
     expect(report.summary.unknownRegister).toBe(126);
     expect(report.summary.boBecameUnavailable).toBe(17);
     expect(report.summary.boContextChanged).toBe(82);

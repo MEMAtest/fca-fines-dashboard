@@ -137,7 +137,7 @@ export function countryRiskV3PanelPayload(
         key: "sanctions",
         label: "Sanctions treatment",
         value: countryRiskV3OverlayLabel(result.overlays.sanctions.treatment),
-        explanation: "Sanctions affect transaction screening and legal treatment; they do not change the underlying country-risk score. Broad US, UK and EU sanctions do raise the minimum score of a country that is also on the EU high-risk list.",
+        explanation: "Sanctions affect transaction screening and legal treatment; they do not change the underlying country-risk score. EU listing and specified financial restrictions can set a minimum.",
         source: { name: "UN / UK / EU / US sanctions catalogues", confidence: result.overlays.sanctions.externalValidation ?? "not independently validated" },
       },
     ],
@@ -239,7 +239,7 @@ export function CountryRiskV3Panel({ payload, showHeadline = true, showPillars =
           ))}
         </div>
       )}
-      <p className="cx-v3__note"><ShieldCheck size={13} aria-hidden="true" /> Sanctions and FATF listing status are shown as treatment overlays. They do not silently increase or reduce the underlying country-risk score. Where shown, the labelled FATF listing status is the exception for jurisdictions without a mutual evaluation. Countries on the EU high-risk list also have a minimum score. {payload.note}</p>
+      <p className="cx-v3__note"><ShieldCheck size={13} aria-hidden="true" /> Sanctions and FATF listing status are shown as treatment overlays. They do not silently increase or reduce the underlying country-risk score. Where shown, the labelled FATF listing status is the exception for jurisdictions without a mutual evaluation. EU listing or specified financial restrictions can set a minimum. {payload.note}</p>
     </section>
   );
 }

@@ -3,7 +3,8 @@
  * FATF's own ratings are turned into the same 0 to 10 risk direction as the
  * score, so the groups average back to the published figure.
  */
-import { getFatfAssessment, type FatfAssessmentRecord } from "../../data/fatfAssessmentData.js";
+import { getCurrentFatfAssessment as getFatfAssessment } from "../../data/fatfAssessmentV4.js";
+import type { FatfAssessmentRecord } from "../../data/fatfAssessmentData.js";
 import { EFFECTIVENESS_RISK, TECHNICAL_RISK } from "../../data/countryRiskV3.js";
 import { buildCountryRiskGovernanceEvidenceRows } from "../../data/countryRiskGovernancePresentation.js";
 
@@ -84,7 +85,7 @@ function recommendation(record: FatfAssessmentRecord, index: number): Rating {
 export function indicatorsFor(iso2: string, pillar: string): Indicator[] {
   if (pillar === "governance") {
     return buildCountryRiskGovernanceEvidenceRows(iso2).map((row) => ({
-      label: row.label, note: `World Bank percentile ${row.percentile} of 100`, risk: row.risk, ratings: [],
+      label: row.label, note: `World Bank score: ${row.percentile.toFixed(1)} out of 100`, risk: row.risk, ratings: [],
     }));
   }
   const record = getFatfAssessment(iso2);

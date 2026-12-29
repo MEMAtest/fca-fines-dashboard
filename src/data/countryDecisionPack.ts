@@ -59,7 +59,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
   const country = getCountryByIso2(iso2);
   if (!country) throw new Error(`Unknown country for decision pack: ${iso2}`);
   const result = computeCountryRiskCurrent(country.iso2, { asOf });
-  const sources = countryRiskSourcesForMethodology("v3", asOf).flatMap((source) => {
+  const sources = countryRiskSourcesForMethodology("v3", asOf, country.iso2).flatMap((source) => {
     if (source.id === "transparency-cpi") return [];
     return [{ ...source, limitation: SOURCE_LIMITATIONS[source.id] }];
   });

@@ -1,6 +1,6 @@
 import { reviewRoute } from "./countrySanctionsReview.js";
 import { formatDate, type CountryView } from "./countryView.js";
-import { getFatfAssessment } from "./fatfAssessmentData.js";
+import { getCurrentFatfAssessment } from "./fatfAssessmentV4.js";
 import { getFatfAssessmentLink } from "./fatfAssessmentLinks.js";
 import { FATF_SOURCE_URL, FATF_CHANGE_LOG } from "./fatfStatus.js";
 import { EU_HIGH_RISK_LIST, EU_HIGH_RISK_SOURCE_URL, EU_HIGH_RISK_PENDING } from "./euHighRiskList.js";
@@ -31,7 +31,7 @@ const topics = [
 export function countryBrief(view: CountryView, asOf = new Date()) {
   const { country: { name, iso2 }, fatf, lastPlenary } = view;
   const subject = /^(?:BS|VG|KY|CF|CD|CG|DO|MV|NL|PH|AE|GB|US|VI|TC|MH|SB|CK)$/.test(iso2) ? "the " + name : name;
-  const assessment = getFatfAssessment(iso2);
+  const assessment = getCurrentFatfAssessment(iso2);
   const link = getFatfAssessmentLink(iso2);
   const sources = [{ label: "FATF lists", url: FATF_SOURCE_URL }];
   if (link) sources.push({ label: "Country assessment", url: link.reportUrl });
