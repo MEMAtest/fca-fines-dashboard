@@ -44,8 +44,8 @@ export const UNDER_APPEAL = "That fine is still being appealed.";
 
 const outcome = ({ status, amount }: CmaCase) => {
   if (status === "immunity") return "It paid nothing because it reported the conduct to the CMA.";
-  if (status === "under appeal") return `The CMA fined it ${pounds(amount!)}. ${UNDER_APPEAL}`;
-  return status === "changed" ? `Its fine is ${pounds(amount!)} after an appeal.` : `The CMA fined it ${pounds(amount!)}.`;
+  if (status === "under appeal") return `The CMA imposed a fine of ${pounds(amount!)}. ${UNDER_APPEAL}`;
+  return status === "changed" ? `The fine is ${pounds(amount!)} after an appeal.` : `The CMA imposed a fine of ${pounds(amount!)}.`;
 };
 
 export function cmaRecords(cases: readonly CmaCase[] = CMA_CASES): UKEnforcementSeedRecord[] {

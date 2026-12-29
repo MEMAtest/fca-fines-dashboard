@@ -831,14 +831,14 @@
   {
    "party": "Waymade plc",
    "date": "2021-07-15",
-   "amount": 2500000,
+   "amount": 2454620,
    "status": "in force",
    "kind": "competition",
    "summary": "Waymade was paid to stay out of the hydrocortisone tablet market.",
    "industry": "Health and social care",
    "url": "https://www.gov.uk/cma-cases/hydrocortisone-tablets-alleged-excessive-and-unfair-pricing-anti-competitive-agreements-and-abusive-conduct-50277",
-   "source": "https://www.gov.uk/government/news/cma-finds-drug-companies-overcharged-nhs",
-   "quote": "Waymade plc has been fined a total of £2.5 million.",
+   "source": "https://assets.publishing.service.gov.uk/media/624597bbe90e075f0b5a3da4/Case_50277_Decision.pdf",
+   "quote": "Waymade’s aggregate penalty liability is £2,454,620.",
    "note": "Did not appeal and paid."
   },
   {
@@ -850,22 +850,22 @@
    "summary": "The CMA found AMCo, now Advanz, was paid to stay out of the hydrocortisone tablet market.",
    "industry": "Health and social care",
    "url": "https://www.gov.uk/cma-cases/hydrocortisone-tablets-alleged-excessive-and-unfair-pricing-anti-competitive-agreements-and-abusive-conduct-50277",
-   "source": "https://www.gov.uk/government/news/cma-finds-drug-companies-overcharged-nhs",
-   "quote": "The total fine for AMCo’s conduct is £42.8 million",
-   "note": "Infringement upheld by the Court of Appeal (September 2024); the penalty appeal was sent back to the Competition Appeal Tribunal and is not yet decided."
+   "source": "https://assets.publishing.service.gov.uk/media/624597bbe90e075f0b5a3da4/Case_50277_Decision.pdf",
+   "quote": "The total penalty for periods D2 and D3 is £42,800,000",
+   "note": "Cinven is liable for £35.1m and Advanz for the other £7.7m, part of it jointly with subsidiaries. The penalties are back before the Tribunal."
   },
   {
    "party": "Accord-UK Limited (formerly Actavis UK and Auden Mckenzie)",
    "date": "2021-07-15",
-   "amount": 221100000,
+   "amount": 112037244,
    "status": "under appeal",
    "kind": "competition",
    "summary": "The CMA found the business charged excessive prices for hydrocortisone tablets and paid would-be competitors to stay out of the market.",
    "industry": "Health and social care",
    "url": "https://www.gov.uk/cma-cases/hydrocortisone-tablets-alleged-excessive-and-unfair-pricing-anti-competitive-agreements-and-abusive-conduct-50277",
-   "source": "https://www.gov.uk/government/news/cma-finds-drug-companies-overcharged-nhs",
-   "quote": "The total fines for the conduct of Auden Mckenzie and Actavis UK are £221.1 million",
-   "note": "CMA figure. Liability is split with former and current parents (Allergan solely for £109.1m; Intas and Accord Healthcare). The infringements are upheld, but some penalties are back before the Tribunal (Court of Appeal, 28 July 2026); the Tribunal had cut about £26m. The £2,798,525 part for the 20mg agreement was upheld."
+   "source": "https://assets.publishing.service.gov.uk/media/624597bbe90e075f0b5a3da4/Case_50277_Decision.pdf",
+   "quote": "£112,037,244",
+   "note": "Accord-UK alone and with Intas and Accord Healthcare, table 10.15. The £221.1m in the press release also covers its former parent Allergan. The Court of Appeal sent the penalties back to the Tribunal on 28 July 2026."
   },
   {
    "party": "Vp plc",
@@ -1356,7 +1356,7 @@
    "note": "Penalty under section 40A of the Competition Act 1998."
   },
   {
-   "party": "Vanilla Group Limited (with JLA New Equityco Limited)",
+   "party": "JLA New Equityco Limited and Vanilla Group Limited",
    "date": "2019-03-08",
    "amount": 120000,
    "status": "in force",
