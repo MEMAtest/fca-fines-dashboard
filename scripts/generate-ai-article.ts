@@ -372,7 +372,7 @@ Requirements:
 - Preserve each verified amount's stated currency exactly
 - Never state a monetary figure from text marked as removed or unverified
 - Compare across at least 2 regulators
-- Lead with the cases that matter most to a compliance team. Largest confirmed penalties, in order: ${largestConfirmed(data.records, 3).map((record) => `${record.regulator}, ${record.firm_individual}`).join('; ') || 'none'}
+- Largest confirmed penalties, in order, for the opening: ${largestConfirmed(data.records, 3).map((record) => `${record.regulator}, ${record.firm_individual}`).join('; ') || 'none'}
 - Each section angle must be a point about conduct, controls or consequences. Currencies, confirmed amounts and the size of the dataset are not angles
 - Target 1300-1500 words and never return fewer than 1200 words
 - Put every ## heading on its own line, with blank lines separating headings from prose
