@@ -137,6 +137,16 @@ describe("UAF appeals", () => {
     expect(decideCases([start, court], { "230-2011.pdf": first, "230-2011_CA.pdf": { textChars: 900, kinds: [], amount: null, appeal: "upheld" } }).get(court)?.decision).toBe(first);
     expect(buildUafSummary({ row: start, sector: "", decision: first, clp: null, unitValue: null, reconsideration: null, laterDate: "2012-03-07" })).toContain("counted once");
   });
+  it("reads each way an appeal changes a fine", () => {
+    const sum = (text: string) => appeal(text).amount?.value;
+    expect(sum("1. HÁGASE LUGAR parcialmente. 2. MODIFÍQUESE la Resolución Exenta D.J. N° 113-654-2019, en el sentido de aplicar la sanción de amonestación escrita y multa a beneficio fiscal de UF 35 (treinta y cinco Unidades de Fomento). 3.- NOTIFÍQUESE")).toBe(35);
+    expect(sum("REBÁJESE la sanción de multa a beneficio fiscal, impuesta mediante resolución exenta D.J. N° 117-284-2023, de UF 30 (treinta Unidades de Fomento) a UF 20 (veinte Unidades de Fomento).")).toBe(20);
+    expect(sum("MODIFÍQUESE la Resolución Exenta N° 112-462-2018, en el sentido que la multa aplicada al sujeto obligado, es por UF 20 (Veinte Unidades de Fomento).")).toBe(20);
+    // The scan split the figure; the words settle it.
+    expect(sum("rebájese la sanción impuesta a una amonestación escrita, y una multa de 1 5 UF (quince Unidades de Fomento).")).toBe(15);
+    expect(appeal("2. MODIFÍQUESE la Resolución Exenta D.J. N° 114-078-2020, dejando como sanción impuesta la de amonestación escrita. 3. NOTIFÍQUESE")).toMatchObject({ appeal: "fine lifted", kinds: ["warning"], amount: null });
+  });
+
   it("lifts the fine and keeps the warning when the appeal says so", () => {
     expect(appeal("1. HA LUGAR a la reposición, y DÉJESE SIN EFECTO la multa impuesta. 3. CONFÍRMESE en lo demás, la sanción aplicada.")).toMatchObject({ appeal: "fine lifted", kinds: ["warning"], amount: null });
   });

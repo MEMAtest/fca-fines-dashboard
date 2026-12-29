@@ -202,18 +202,28 @@ export function parseUafDecisionText(raw: string): UafDecision {
   return { textChars, ...(clause ? readSanctionClause(clause.replace(/^SANCI[OÓ]N[EI][S5]E\s?/, "SANCIONESE ")) : appeal) };
 }
 
-/** A decision on an appeal cuts the fine, lifts it, or turns the appeal down and leaves the sanction it describes. */
-function readAppeal(flat: string, operative: string): Omit<UafDecision, "textChars"> {
-  const cut = operative.match(/\bREB[AÁ]J[EA]?SE\b.{0,400}/i)?.[0];
-  if (cut) {
-    const amount = parseChileanAmount(cut);
-    return amount ? { kinds: ["fine"], amount, appeal: "reduced", clause: cut } : { kinds: [], amount: null };
+const bare = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+/** A decision on an appeal changes the fine, lifts it, or turns the appeal down and leaves the sanction it describes. */
+function readAppeal(whole: string, orders: string): Omit<UafDecision, "textChars"> {
+  const flat = bare(whole), operative = bare(orders).replace(/\b(\d) (\d) (?=UF ?\()/g, "$1$2 ");
+  // "MODIFIQUESE la Resolucion ... en el sentido de aplicar la sancion de amonestacion escrita y multa a beneficio fiscal de UF 15"
+  const change = operative.match(/\b(?:REBAJ[EA]?SE|MODIFI(?:QU|C)[EA]?N?SE|MODIFICANDOSE|se le sanciona|sancionandose en definitiva|a rebajar la multa|a disminuir la multa)\b.{0,700}/i)?.[0];
+  if (change) {
+    const imposed = change.match(/\bmulta (?:total )?(?:a beneficio fiscal |ascendente )?(?:(?:de|a|por) |(?=UF)).{0,80}/i)?.[0];
+    // "de UF 30 (treinta Unidades de Fomento) a UF 20": the second is what is left to pay.
+    const fromTo = change.match(/\bde UF [\d.]+ ?\([^)]*\),? a (UF [\d.]+.{0,60})/i)?.[1];
+    const amount = parseChileanAmount(fromTo ?? imposed ?? "") ?? parseChileanAmount(change.match(/\b(?:a|en|de|por) (?:la suma de |la cantidad de |un monto de )?(?:UF ?\d|\d[\d.]* ?(?:\([^)]*\) ?)?(?:UF|Unidad)).{0,80}/i)?.[0] ?? "");
+    if (amount) return { kinds: /amonestacion/i.test(change) ? ["warning", "fine"] : ["fine"], amount, appeal: "reduced", clause: change };
+    // "dejando como sancion impuesta la de amonestacion escrita": the fine is gone, the warning stays.
+    const ordered = change.split(/\b\d\s?\.\s?-?\s?NOTIFI/i)[0];
+    if (!amount && /\bamonestacion\b/i.test(ordered) && !/\bmulta\b/i.test(ordered)) return { kinds: ["warning"], amount: null, appeal: "fine lifted", clause: ordered };
   }
-  const lifted = operative.match(/\b(?:D[EÉ]J[EA]?SE SIN EFECTO|ABSU[EÉ]LV[EA]?SE)\b.{0,200}/i)?.[0];
-  if (lifted && /\bmulta\b/i.test(lifted) && /\bCONF[IÍ]RM[EA]?SE EN LO DEM[AÁ]S\b|corresponde a una amonestaci[oó]n/i.test(operative)) return { kinds: ["warning"], amount: null, appeal: "fine lifted", clause: lifted };
-  if (lifted) return /\b(?:multa|sanci[oó]n|cargos)/i.test(lifted) ? { kinds: [], amount: null, appeal: "annulled", clause: lifted } : { kinds: [], amount: null };
-  if (!/\b(?:RECH[AÁ][CZ][EA]?SE|NO HA LUGAR|NI[EÉ]GU?[EA]?SE)\b/i.test(operative)) return { kinds: [], amount: null };
-  const upheld = operative.match(/\bM[AÁ]NT[EÉ]NG[EA]?SE\b.{0,400}/i)?.[0] ?? flat.match(/\b(?:aplic(?:[oó]|[aá]ndose)|impuso)\s.{0,60}?\bsanci(?:[oó]n|ones)\s.{0,60}?\bconsistentes? en\s.{0,240}/i)?.[0];
+  const lifted = operative.match(/\b(?:DEJ[EA]?SE SIN EFECTO|ABSUELV[EA]?SE)\b.{0,200}/i)?.[0];
+  if (lifted && /\bmulta\b/i.test(lifted) && /\b(?:CONFIRM[EA]?SE|RIJA) EN LO DEMAS\b|corresponde a una amonestacion/i.test(operative)) return { kinds: ["warning"], amount: null, appeal: "fine lifted", clause: lifted };
+  if (lifted) return /\b(?:multa|sancion|cargos)/i.test(lifted) ? { kinds: [], amount: null, appeal: "annulled", clause: lifted } : { kinds: [], amount: null };
+  if (!/\b(?:RECHA[CZ](?:[EA]?SE|AR|A)|NO HA LUGAR|NIEGU?[EA]?SE)\b/i.test(operative)) return { kinds: [], amount: null };
+  const upheld = operative.match(/\bMANTENG[EA]?SE\b.{0,400}/i)?.[0] ?? flat.match(/\b(?:aplic(?:o|andose)|impuso)\s.{0,60}?\bsanci(?:on|ones)\s.{0,60}?\bconsistentes? en\s.{0,240}/i)?.[0];
   return { ...readSanctionClause(`SANCIONESE ${upheld ?? ""}`), appeal: "upheld" };
 }
 

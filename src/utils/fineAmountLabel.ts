@@ -13,6 +13,7 @@ const SEVEREST: Array<[RegExp, string, FineAmountState?]> = [
   [/\bprocedural ruling\b/, "Procedural step"], [/\bearlier order ended\b/, "Earlier order ended"], [/\bbank closed\b/, "Bank closed"],
   [/\bprosecution\b|\bcriminal complaint\b/, "Prosecution started", "pending"], [/\binvestigation opened\b/, "Investigation opened", "pending"],
   [/\bproposed\b|\brecommended\b/, "Proposed action", "pending"], [/\bpublic warning\b/, "Public warning", "alert"],
+  [/\baction against others\b/, "Others fined or barred, not this firm"], [/\bcorrection notice\b/, "Correction to an order"],
   [/\baction against staff\b/, "Action against staff"],
   [/\bexpelled\b/, "Expelled"], [/\bbarred\b|\bbanned\b/, "Barred"], [/\blicence (?:cancelled|withdrawn)\b/, "Licence removed"],
   [/\bsuspended\b/, "Suspended"], [/\bcourt sentence\b/, "Court sentence"], [/\bcensured\b/, "Censured"], [/\bagreed payment\b/, "Agreed payment"],
@@ -57,6 +58,7 @@ export function describeFineAmount(record: FineRecord, currency = "GBP"): { stat
   if (status !== "disclosed") {
     // Notes in the summary (scripts/scraper/lib/sharedAmounts.ts and others) say why a case carries no amount.
     if (record.summary?.includes("Restitution to customers:")) return { state: "non-monetary", value: "Customer restitution, not a fine" };
+    if (/\bcourt challenge to a fine\b/.test(record.summary ?? "")) return { state: "non-monetary", value: "Court challenge to a fine" };
     if (record.summary?.includes("counted once")) return { state: "non-monetary", value: "Shared amount, counted once" };
     // Written by scripts/scraper/scrapeCmvm.ts: the figure is public and in the summary, but may never be paid.
     if (record.summary?.includes("The whole fine is suspended.")) return { state: "non-monetary", value: "Fine suspended" };

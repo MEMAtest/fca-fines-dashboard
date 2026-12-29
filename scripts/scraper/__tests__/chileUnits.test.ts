@@ -57,6 +57,15 @@ describe("imposed amounts", () => {
     expect(parseChileanAmount("UF 30 (treinta Unidades de Fomento)")).toEqual({ value: 30, unit: "UF" });
   });
 
+  it("mends a figure the scan split, when the words settle it", () => {
+    expect(parseChileanAmount("multa a beneficio fiscal de UF 1 20 (ciento veinte Unidades de Fomento)")).toEqual({ value: 120, unit: "UF" });
+    expect(parseChileanAmount("multa de UF 1 000 (mil Unidades de Fomento)")).toEqual({ value: 1000, unit: "UF" });
+    expect(parseChileanAmount("REBAJESE a UF 1O(diez Unidades de Fomento)")).toEqual({ value: 10, unit: "UF" });
+    expect(parseChileanAmount("multa de 5 0 (cincuenta) Unidades de Fomento")).toEqual({ value: 50, unit: "UF" });
+    expect(parseChileanAmount("multa de UF 1 20 por la infracción")).toBeNull();
+    expect(parseChileanAmount("multa de 1 20 Unidades de Fomento")).toBeNull();
+  });
+
   it("reads pesos and UTM", () => {
     expect(parseChileanAmount("multa de $ 1.234.567 pesos")).toEqual({ value: 1234567, unit: "CLP" });
     expect(parseChileanAmount("multa de 20 UTM")).toEqual({ value: 20, unit: "UTM" });

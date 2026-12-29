@@ -31,6 +31,7 @@ import {
   mergeHkmaOfficialListingEntries,
 } from "../scrapeHkma.js";
 import {
+  isBanOnly,
   extractMasFirm,
   isMasEnforcementTitle,
   parseMasAmount,
@@ -1154,5 +1155,11 @@ describe("apac wave scrapers", () => {
         "The three suspects purchased shares for a total amount of approximately 2,349,800,000 yen before disclosure.",
       ),
     ).toBeNull();
+  });
+
+  it("does not take a court's sentence as a fine when MAS only banned someone", () => {
+    expect(isBanOnly("MAS Issues Prohibition Orders Against Former Insurance Agent")).toBe(true);
+    expect(isBanOnly("Civil Penalty and Prohibition Order against A Person")).toBe(false);
+    expect(isBanOnly("MAS Imposes Civil Penalty of $3.9 million on A Bank")).toBe(false);
   });
 });
