@@ -11,7 +11,7 @@
  */
 import { isEuHighRiskListed } from "./euHighRiskList.js";
 import { EU_MEMBERS } from "./domesticSanctionsRegimes.js";
-import { capital } from "./countryNames.js";
+import { capital } from "./nameInSentence.js";
 import { isEuTaxListed } from "./euTaxList.js";
 import { getFatfStatus } from "./fatfStatus.js";
 import { OCCUPIED_RULES, REGIONAL_LIMITS } from "./occupiedRegions.js";

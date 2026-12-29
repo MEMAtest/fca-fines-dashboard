@@ -122,13 +122,14 @@ function fatfEvents(): ChangeEvent[] {
       title: `${name} ${verb} the FATF ${list}`,
       detail:
         change.change === "added"
-          ? `${name} was placed on the FATF ${list} at the plenary of ${change.date}.`
-          : `${name} was removed from the FATF ${list} at the plenary of ${change.date}, having addressed its action plan.`,
+          ? `${name} was placed on the FATF ${list} at the plenary that ended on ${dateInWords(change.date)}.`
+          : `${name} was removed from the FATF ${list} at the plenary that ended on ${dateInWords(change.date)}, having addressed its action plan.`,
       href: countryHref(change.iso2),
     };
   });
 }
 
+const dateInWords = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const monthName = (date: string) => new Date(`${date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 /** New FATF evaluations we picked up from the report before FATF updated its workbook. */
@@ -315,7 +316,7 @@ export function scoreDeltaEvents(
         scope: "country",
         kind: "score",
         title: `${country.name} risk score ${direction} ${before.toFixed(1)} to ${after.toFixed(1)}`,
-        detail: `The RegActions composite country-risk score for ${country.name} ${direction} from ${before.toFixed(1)} to ${after.toFixed(1)} out of 10 between ${prev.date} and ${curr.date}.`,
+        detail: `The RegActions composite country-risk score for ${country.name} ${direction} from ${before.toFixed(1)} to ${after.toFixed(1)} out of 10 between ${dateInWords(prev.date)} and ${dateInWords(curr.date)}.`,
         href: countryHref(iso2),
         methodologyVersion: methodologyVersion ?? CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
       });

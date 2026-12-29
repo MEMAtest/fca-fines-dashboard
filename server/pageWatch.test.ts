@@ -14,6 +14,7 @@ vi.mock("@aws-sdk/client-ses", () => ({
 }));
 
 import subscribe from "../api/monitors/subscribe.js";
+import manage from "../api/monitors/manage.js";
 import verify from "../api/monitors/verify/[token].js";
 import { recordProductFunnelEvent } from "./services/productFunnel.js";
 import processMonitors from "../api/cron/process-monitors.js";
@@ -103,6 +104,79 @@ describe("the daily check on a watched country", () => {
     expect(item.text).toContain("Previously: Not currently listed");
     expect(item.html).toContain("action=unsubscribe");
     expect(sql.mock.calls.some((call) => text(call).includes("all_regulatory_fines"))).toBe(false);
+  });
+});
+
+describe("a list of countries", () => {
+  const today = Object.fromEntries(["GB", "LB", "PA"].map((iso2) => [iso2, countrySnapshot(getCountryByIso2(iso2)!)]));
+  const run = async (scope: object, frequency = "daily", more: object = {}) => {
+    sql.mockImplementation(async (...call: unknown[]) => text(call).includes("WHERE status = 'active'")
+      ? [{ id: "m", email: "a@example.com", label: "x", scope, frequency, management_token: "tok", last_run_at: null, ...more }] : []);
+    const res = response();
+    await processMonitors({ method: "GET", query: {}, headers: { authorization: "Bearer s" } } as any, res);
+    return res;
+  };
+
+  it("sends one email for the whole list, with what changed and why", async () => {
+    const baseline = { ...today, LB: { ...today.LB, euHighRisk: "Not on the EU high-risk list" }, PA: { ...today.PA, fatf: "Grey list" } };
+    expect((await run({ path: "/watchlist/gb-lb-pa", baseline })).body.notified).toBe(1);
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    const item = enqueue.mock.calls[0][1] as any;
+    expect(item.subject).toBe("Your list of 3 countries: 2 changes");
+    expect(item.text).toContain("2 changes in 2 countries on your list of 3 countries");
+    expect(item.text).toContain("Why: The listing took effect on 5 August 2025.");
+    expect(item.text).not.toContain("United Kingdom");
+    expect(item.text).toContain("/watchlist#gb-lb-pa");
+  });
+
+  it("starts a newly added country from today, without an email", async () => {
+    expect((await run({ path: "/watchlist/gb-pa", baseline: { GB: today.GB } })).body.notified).toBe(0);
+    const update = sql.mock.calls.find((call) => text(call).includes("'{baseline}'"))!;
+    expect(Object.keys(JSON.parse((update[1] as string[])[1]))).toEqual(["GB", "PA"]);
+  });
+
+  const save = async (list: string, rows: { current?: object; same?: object }) => {
+    sql.mockImplementation(async (...call: unknown[]) => {
+      const statement = text(call);
+      if (statement.includes("scope->>'path' AS path")) return rows.current ? [rows.current] : [];
+      if (statement.includes("SELECT id::text, status")) return rows.same ? [rows.same] : [];
+      return [{ id: "1" }];
+    });
+    const res = response();
+    await manage({ method: "PATCH", query: { token: "3f2b8c1a-1111-4222-8333-444455556666" }, body: { list } } as any, res);
+    return res;
+  };
+  const current = { id: "1", email: "a@example.com", path: "/watchlist/gb" };
+
+  it("saves a changed list under its new address", async () => {
+    const res = await save("/watchlist/pa-gb", { current });
+    expect(res.statusCode).toBe(200);
+    const update = sql.mock.calls.find((call) => text(call).includes("jsonb_set(scope, '{path}'"))!;
+    expect(update).toContain("/watchlist/gb-pa");
+    expect(update).toContain("your list of 2 countries");
+  });
+  it("refuses an empty list, another kind of page, and a list already watched", async () => {
+    expect((await save("/watchlist", { current })).statusCode).toBe(400);
+    expect((await save("/countries/lebanon", { current })).statusCode).toBe(400);
+    expect((await save("/watchlist/gb-pa", { current: { ...current, path: "/countries/lebanon" } })).statusCode).toBe(400);
+    expect((await save("/watchlist/gb-pa", { current, same: { id: "2", status: "active" } })).statusCode).toBe(409);
+    expect((await save("/watchlist/gb-pa", {})).statusCode).toBe(404);
+  });
+
+  it("sends the score update once a month has finished, never on the first run", async () => {
+    vi.useFakeTimers({ now: new Date("2027-01-02T08:20:00Z"), toFake: ["Date"] });
+    try {
+      expect((await run({ path: "/countries/score-updates" }, "monthly")).body.notified).toBe(0);
+      expect((await run({ path: "/countries/score-updates", lastUpdate: "2026-12" }, "monthly")).body.notified).toBe(0);
+      expect(enqueue).not.toHaveBeenCalled();
+      expect((await run({ path: "/countries/score-updates", lastUpdate: "2026-11" }, "monthly")).body.notified).toBe(1);
+      // Joined on the last day of the month, after that day's check.
+      expect((await run({ path: "/countries/score-updates" }, "monthly", { created_at: new Date("2026-12-31T20:00:00Z") })).body.notified).toBe(1);
+      expect((await run({ path: "/countries/score-updates" }, "monthly", { created_at: new Date("2027-01-01T20:00:00Z") })).body.notified).toBe(0);
+    } finally { vi.useRealTimers(); }
+    const item = enqueue.mock.calls[0][1] as any;
+    expect(item).toMatchObject({ cadence: "daily", subject: "Country scores, December 2026: 8 moves" });
+    expect(item.text).toContain("6.7 to 8.2 out of 10");
   });
 });
 

@@ -12,10 +12,13 @@ import { readFileSync, writeFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { pageCountries } from "../src/data/countryView.js";
+import { movedParts, scoreParts, type ScorePart, type ScoreParts } from "../src/data/scoreCauses.js";
 import { computeCountryRiskCurrent, CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "../src/data/countryRiskMethodology.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, "..", "src", "data", "scoreSnapshots.json");
+/** The parts behind the latest snapshot only, so the next one can say which part moved. Never shipped to the browser. */
+const PARTS = join(__dirname, "data", "scoreParts.json");
 const date =
   process.argv.find((a) => a.startsWith("--date="))?.split("=")[1] ??
   new Date().toISOString().slice(0, 10);
@@ -24,24 +27,41 @@ export interface Snapshot {
   date: string;
   scores: Record<string, number>;
   methodologyVersion?: typeof CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION;
+  /** For each score that moved since the snapshot before: which parts moved it. */
+  causes?: Record<string, ScorePart[]>;
+}
+
+interface PartsFile { date: string; parts: Record<string, ScoreParts> }
+
+/** Only when the parts on file belong to the snapshot before, otherwise the comparison spans the wrong dates. */
+export function snapshotCauses(previous: Snapshot | undefined, before: PartsFile | null, scores: Record<string, number>, parts: Record<string, ScoreParts>) {
+  if (!previous || before?.date !== previous.date) return {};
+  return Object.fromEntries(Object.keys(scores)
+    .filter((iso2) => previous.scores[iso2] !== undefined && previous.scores[iso2] !== scores[iso2])
+    .map((iso2) => [iso2, movedParts(before.parts[iso2], parts[iso2])] as const)
+    .filter(([, moved]) => moved.length));
 }
 
 export function upsertSnapshot(
   snapshots: Snapshot[],
   date: string,
   scores: Record<string, number>,
+  causes: Record<string, ScorePart[]> = {},
 ) {
   return [
     ...snapshots.filter((snapshot) => snapshot.date !== date),
-    { date, scores, methodologyVersion: CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION },
+    { date, scores, methodologyVersion: CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION, ...(Object.keys(causes).length ? { causes } : {}) },
   ].sort((left, right) => left.date.localeCompare(right.date));
 }
 
 function main() {
   const scores: Record<string, number> = {};
+  const parts: Record<string, ScoreParts> = {};
   for (const c of pageCountries()) {
     const result = computeCountryRiskCurrent(c.iso2);
-    if (result.score !== null) scores[c.iso2] = result.score;
+    if (result.score === null) continue;
+    scores[c.iso2] = result.score;
+    parts[c.iso2] = scoreParts(result);
   }
 
   // Never fall back to an empty history: an unreadable or malformed file must
@@ -59,8 +79,11 @@ function main() {
     console.log(`Snapshot for ${date} already recorded; leaving history unchanged.`);
     return;
   }
-  snapshots = upsertSnapshot(snapshots, date, scores);
+  const before = existsSync(PARTS) ? JSON.parse(readFileSync(PARTS, "utf8")) as PartsFile : null;
+  const previous = snapshots.filter((snapshot) => snapshot.date < date).slice(-1)[0];
+  snapshots = upsertSnapshot(snapshots, date, scores, snapshotCauses(previous, before, scores, parts));
   writeFileSync(OUT, JSON.stringify(snapshots));
+  writeFileSync(PARTS, JSON.stringify({ date, parts } satisfies PartsFile));
   console.log(
     `Recorded snapshot ${date}: ${Object.keys(scores).length} countries. Total snapshots: ${snapshots.length}.`,
   );

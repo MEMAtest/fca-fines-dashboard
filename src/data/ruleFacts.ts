@@ -1,5 +1,5 @@
 import type { CountryFacts } from "./countryRules.js";
-import { nameInSentence } from "./countryNames.js";
+import { nameInSentence } from "./nameInSentence.js";
 import type { buildCountryView } from "./countryView.js";
 
 /** The parts of a country's record that decide which rules it sets off. */
