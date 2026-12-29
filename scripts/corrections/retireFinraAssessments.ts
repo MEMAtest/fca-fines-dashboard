@@ -36,6 +36,12 @@ export interface AssessedRow {
   notFined?: boolean;
 }
 
+/** The sum a record's own summary says FINRA's report gives: the way fines read by hand, or for several parties, are recorded. */
+export function statedFine(summary: string) {
+  const match = /(?:was fined|Fines in this case total) USD ([\d,]+(?:\.\d+)?), as stated in the monthly disciplinary report/.exec(summary);
+  return match ? Number(match[1]!.replace(/,/g, "")) : null;
+}
+
 /** Notices whose assessment can go, and those where it still hides an amount the reports do not confirm. */
 export function planRetirement(rows: AssessedRow[]) {
   const notices = new Map<string, AssessedRow[]>();
@@ -64,10 +70,10 @@ async function main() {
     connection: { default_transaction_read_only: !apply },
   });
   try {
-    const rows = await sql<Array<{ id: string; party: string; caseNumber: string; documentType: string; date: string; stored: number | null; assessed: number | null; evidence: string }>>`
+    const rows = await sql<Array<{ id: string; party: string; caseNumber: string; documentType: string; date: string; stored: number | null; assessed: number | null; evidence: string; summary: string }>>`
       SELECT e.id::text AS id, e.firm_individual AS party, coalesce(e.raw_payload->>'caseNumber', '') AS "caseNumber",
              coalesce(e.breach_type, '') AS "documentType", to_char(e.date_issued, 'YYYY-MM-DD') AS date,
-             e.amount::float AS stored, o.amount_original::float AS assessed, o.evidence_url AS evidence
+             e.amount::float AS stored, o.amount_original::float AS assessed, o.evidence_url AS evidence, coalesce(e.summary, '') AS summary
         FROM all_regulatory_fines f
         JOIN eu_fines e ON e.id::text = f.id
         JOIN regulatory_amount_overrides o ON o.regulator = 'FINRA' AND o.quality_status <> 'verified_override'
@@ -76,7 +82,7 @@ async function main() {
     const fines = assignFinraFines([...rows], buildFineIndex(storedFinraFineRows()));
     const { retire, keep } = planRetirement(rows.map((row) => ({
       ...row,
-      reported: fines.get(row)?.fine ?? null,
+      reported: statedFine(row.summary) ?? fines.get(row)?.fine ?? null,
       notFined: NOT_FINED.some((item) => item.caseNumber === row.caseNumber && item.party.test(row.party)),
     })));
     const clear = retire.flat().filter((row) => row.notFined && row.stored !== null);

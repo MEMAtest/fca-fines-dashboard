@@ -5,7 +5,7 @@
  */
 import stored from "../data/finraMonthlyFines.json" with { type: "json" };
 import press from "../data/finraPressFines.json" with { type: "json" };
-import { NO_FINE, type FinraMonthlyEntry } from "./finraMonthly.js";
+import type { FinraMonthlyEntry } from "./finraMonthly.js";
 
 export interface FinraFineRow extends FinraMonthlyEntry {
   /** Month of the report, YYYY-MM. */
@@ -15,7 +15,7 @@ export interface FinraFineRow extends FinraMonthlyEntry {
 const PRESS = "press release";
 
 export const FINRA_FINE_COLUMNS = [
-  "caseNumber", "party", "crd", "isFirm", "fine", "date", "report", "reason",
+  "caseNumber", "party", "crd", "isFirm", "fine", "date", "report", "reason", "sanctions",
 ] as const;
 
 /**
@@ -192,12 +192,9 @@ export function assignFinraFines<T extends FinraRecordRef>(records: T[], index: 
   return assigned;
 }
 
-/** Rows worth keeping: every fine or withheld fine, and any other line on a case and party that has a fine. */
+/** Every line once. Lines without a fine are kept too: they say how the case ended (finraOutcomes.ts). */
 export function compactFineRows(rows: FinraFineRow[]) {
-  const key = (row: FinraFineRow) => `${finraCaseKey(row.caseNumber)}|${normalizeParty(row.party)}`;
-  const fined = new Set(rows.filter((row) => row.fine !== null).map(key));
-  const kept = rows.filter((row) => fined.has(key(row)) || row.reason !== NO_FINE);
-  return [...new Map(kept.map((row) => [JSON.stringify(FINRA_FINE_COLUMNS.map((column) => row[column])), row])).values()]
+  return [...new Map(rows.map((row) => [JSON.stringify(FINRA_FINE_COLUMNS.map((column) => row[column])), row])).values()]
     .sort((a, b) => a.report.localeCompare(b.report) || a.caseNumber.localeCompare(b.caseNumber) || a.party.localeCompare(b.party));
 }
 

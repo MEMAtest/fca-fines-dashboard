@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planRetirement, type AssessedRow } from "../../corrections/retireFinraAssessments.js";
+import { planRetirement, statedFine, type AssessedRow } from "../../corrections/retireFinraAssessments.js";
 
 const row = (over: Partial<AssessedRow>): AssessedRow => ({
   id: "1", evidence: "a", party: "A", stored: null, assessed: null, reported: null, ...over,
@@ -8,6 +8,12 @@ const row = (over: Partial<AssessedRow>): AssessedRow => ({
 describe("switching off old FINRA amount assessments", () => {
   it("switches off a blank that hides the fine in FINRA's report", () => {
     expect(planRetirement([row({ stored: 7500, reported: 7500 })]).retire).toHaveLength(1);
+  });
+
+  it("takes the sum a summary quotes from FINRA's report", () => {
+    expect(statedFine("AWC. A; B. Fines in this case total USD 25,000, as stated in the monthly disciplinary report for March 2024.")).toBe(25_000);
+    expect(statedFine("A was fined USD 1,250.50, as stated in the monthly disciplinary report for March 2024.")).toBe(1250.5);
+    expect(statedFine("A was fined USD 5,000.")).toBeNull();
   });
 
   it("keeps one that hides a repayment stored as a fine", () => {

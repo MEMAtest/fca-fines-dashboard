@@ -373,9 +373,12 @@ function entriesIn(section: Section, chunk: string, caseNumbers: string[]): Finr
   );
 }
 
+/** "See also Merrill Lynch, NASD Case #CLG050067, below." points to another entry; its number ends nothing. */
+const POINTER = /See also [^()]{3,200}?Cases?\s+#[\w\s-]{5,30}?,\s+(?:above|below)\.?/g;
+
 export function parseFinraMonthlyReport(text: string): FinraMonthlyEntry[] {
   const entries: FinraMonthlyEntry[] = [];
-  for (const part of sections(text)) {
+  for (const part of sections(text.replace(POINTER, ""))) {
     let start = 0;
     for (const marker of part.text.matchAll(CASE_MARKER)) {
       const chunk = part.text.slice(start, marker.index);

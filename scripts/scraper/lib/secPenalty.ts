@@ -29,7 +29,7 @@ const NOT_IMPOSED =
   /\b(?:seek|seeks|seeking|sought|will seek|asks?|asked|requests?|requested|alleges?|could|may be|may face|can be|would|potential(?:ly)?|maximum|up to|per violation|each violation|per day|statutory|faces?|to be determined|will be determined|waived|waive|deemed (?:satisfied|paid)|offset|previously|prior|earlier)\b|\bIn (?:an? )?(?:[A-Z][a-z]+ )?(?:19|20)\d\d\b|\bhave resulted in\b|\bhas resulted in\b|\bExamples? of\b|\bCases? Enforcing\b|\bin parallel\b|\bLabor Department\b|\bDepartment of Labor\b/i;
 /** Penalties paid to someone other than the SEC. */
 const OTHER_AGENCY =
-  /\b(?:DOJ|Department of Justice|Justice Department|U\.S\. Attorney|CFTC|Commodity Futures|FINRA|Federal Reserve|Office of the Comptroller|FDIC|CFPB|OFAC|FinCEN|Financial Conduct Authority|Bank of England|BaFin|criminal (?:fine|penalt)|state regulators?|attorneys? general|NYAG|NYDFS|Department of Financial Services|foreign (?:authorit|regulator|government)|(?:Brazilian|Dutch|Swiss|German|French|Canadian|British|Australian|Mexican|U\.K\.|UK) (?:authorit|regulator|government|ministry))/i;
+  /\b(?:DOJ|Department of Justice|Justice Department|U\.S\. Attorney|CFTC|Commodity Futures|FINRA|Federal Reserve|Office of the Comptroller|FDIC|CFPB|OFAC|FinCEN|Financial Conduct Authority|Bank of England|BaFin|criminal (?:fine|penalt|matter|case|action|proceeding)|state regulators?|attorneys? general|NYAG|NYDFS|Department of Financial Services|foreign (?:authorit|regulator|government)|(?:Brazilian|Dutch|Swiss|German|French|Canadian|British|Australian|Mexican|U\.K\.|UK) (?:authorit|regulator|government|ministry))/i;
 const TOTAL_WORDING = /\b(?:combined|collectively|in total|total|aggregate|altogether|in all)\b/i;
 
 

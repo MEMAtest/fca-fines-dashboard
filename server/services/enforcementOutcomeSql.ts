@@ -70,7 +70,7 @@ export function enforcementOutcomePredicate(
   const { trustedAmount } = outcomeParts(alias);
   if (outcome === "Monetary") return `(${trustedAmount} OR ${says(wanted)})`;
   // Said outright by the loader (OUTCOME_UNSTATED in src/data/enforcementOutcomes.ts); kept out of the indexed wording.
-  const unstated = `COALESCE(${alias ? `${alias}.` : ""}summary ~ 'Outcome not (published|final):|Complaint only:', FALSE)`;
+  const unstated = `COALESCE(${alias ? `${alias}.` : ""}summary ~ 'Outcome not (published|final|stated):|Complaint only:|Fine not stated separately:|no amount published', FALSE)`;
   return outcome === "Non-monetary"
     ? `(NOT ${trustedAmount} AND ${says(wanted)} AND NOT ${unstated})`
     : `(NOT ${trustedAmount} AND (${says(wanted)} OR ${unstated}))`;

@@ -5,13 +5,14 @@
  */
 import { NO_FINE } from "./finraMonthly.js";
 import {
-  buildFineIndex, finraCaseKey, linesFor, normalizeParty, reportMonth, tidyFinraName,
+  buildFineIndex, finraCaseKey, linesFor, normalizeParty, reportMonth,
   type FinraFineIndex, type FinraFineRow, type FinraRecordRef,
 } from "./finraMonthlyFines.js";
 
 const COMPLAINT = "complaint, no decision";
 const ON_APPEAL = "on appeal or under review";
 
+/** A stored record. Its party is already tidied (tidyFinraName): several parties are held apart by "; ". */
 export interface FinraStoredRef extends FinraRecordRef {
   id: string;
   /** The register's summary: the head of the document, with the parties' CRD numbers. */
@@ -39,9 +40,12 @@ const alike = (a: string, b: string) => {
   return [...words(a)].some((word) => other.some((next) => next === word || (word.length > 4 && next.slice(0, 5) === word.slice(0, 5))));
 };
 
-/** Case numbers one slip apart: a digit wrong, missing or added, or the last two digits differing. */
+/**
+ * Case numbers one slip apart. Reports often drop two digits: C04050014 is C0420050014, 20070094721 is
+ * 2007009472101. Short numbers of one length (CLG050058, CLG050067) run in sequence, so a near one is another case.
+ */
 function nearlySame(a: string, b: string) {
-  if (Math.min(a.length, b.length) < 8) return false;
+  if (Math.min(a.length, b.length) < 8 || (a.length === b.length && a.length < 12)) return false;
   let start = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
   let end = 0;
@@ -108,7 +112,7 @@ function partyResult(lines: FinraFineRow[], date: string): PartyResult {
 /** `fined` holds the `case|party` keys whose fine another record already carries. */
 export function finraOutcome(record: FinraStoredRef, index: FinraReportIndex, fined: Set<string>): FinraOutcome {
   if (/^complaint/i.test(record.documentType)) return { kind: "complaint" };
-  const parties = tidyFinraName(record.party).split("; ");
+  const parties = record.party.split("; ");
   const results = parties.map((party) => {
     const lines = finraLines(index, record, party, parties.length === 1);
     return { party, lines, result: partyResult(lines, record.date) };
@@ -120,7 +124,13 @@ export function finraOutcome(record: FinraStoredRef, index: FinraReportIndex, fi
   if (read) return { kind: "read", reason: read.reason, report: read.report };
   const appeal = has("appeal");
   if (appeal) return { kind: "on-appeal", report: appeal.report, later: results.length === 1 ? appeal.later : null };
-  const withFine = results.filter(({ result }) => result.state === "fine");
+  // One firm can stand on a record under two names; its fine counts once.
+  const seen = new Set<string>();
+  const withFine = results.filter(({ lines, result }) => {
+    if (result.state !== "fine") return false;
+    const who = lines.find((row) => row.crd)?.crd ?? normalizeParty(lines[0]!.party);
+    return !seen.has(who) && Boolean(seen.add(who));
+  });
   if (withFine.length) {
     const report = (withFine[0]!.result as { report: string }).report;
     const taken = withFine.some(({ party, lines }) =>

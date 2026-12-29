@@ -24,6 +24,11 @@ describe("describeFineAmount", () => {
     expect(says("Complaint only: these are accusations, and this document decides nothing.")).toEqual({ state: "pending", value: "Complaint only" });
     // A settlement we could not find must never read as "no fine".
     expect(says("Letter of Acceptance, Waiver and Consent. Outcome not published: FINRA's monthly reports do not list this decision.")).toEqual({ state: "unknown", value: "Outcome not published" });
+    expect(says("CIRO notice. Outcome not stated: CIRO's headline does not give the result.")).toEqual({ state: "unknown", value: "Outcome not stated" });
+    const read = (words: string) => says(`Outcome in the regulator's record: ${words}.`).value;
+    expect(["a warning", "censured", "licence cancelled", "banned", "a court sentence with no fine", "an agreed payment under an undertaking, not a fine", "an order", "a binding instruction"].map(read))
+      .toEqual(["Warning", "Censured", "Licence removed", "Barred", "Court sentence", "Agreed payment", "Order, not a fine", "Instruction"]);
+    expect(read("a financial sanction, with no amount published")).toBe("Amount not disclosed");
     expect(label({ amount: 76400, monetary_penalty_status: "disclosed", summary: "Complaint only: x" }).state).toBe("disclosed");
   });
 });

@@ -110,7 +110,7 @@ const OUTCOME_RULES: Array<{
 ];
 
 /** Written by scripts/scraper/lib/finraOutcomes.ts; the same words are in enforcementOutcomeSql.ts. */
-export const OUTCOME_UNSTATED = /Outcome not (?:published|final):|Complaint only:/;
+export const OUTCOME_UNSTATED = /Outcome not (?:published|final|stated):|Complaint only:|Fine not stated separately:|no amount published/;
 
 const MONETARY_PATTERN = /\b(fine[ds]?|financial penalty|monetary penalty|monetary sanction|civil (?:money )?penalty|administrative penalty|penalty of|penalised|penalized)\b/i;
 const ALERT_PATTERN = /\b(investor alert|consumer alert|fraud alert|scam alert|warning list|illegal operator|unauthori[sz]ed (?:firm|entity|operator|provider)|blacklist(?:ed)?)\b/i;
