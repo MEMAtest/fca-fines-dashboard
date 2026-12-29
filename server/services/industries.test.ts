@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { industryDetail, listIndustries } from "./industries.js";
-import { NAME_RULES, UNCLEAR_NAME } from "./industryRules.js";
+import { NAME_RULES, CRYPTO_BRANDS, UNCLEAR_NAME } from "./industryRules.js";
 import { READ_INDUSTRIES } from "./readIndustries.js";
 import { industryWithBasisSql, sectorSql } from "./sectorSql.js";
 import { SECTOR_GROUPS } from "../../src/data/sectorGroups.js";
@@ -33,6 +33,11 @@ describe("industry of a record", () => {
     const unclear = new RegExp(UNCLEAR_NAME, "i");
     for (const name of ["Banks, Lorne", "Perpetrators of Prime Bank Schemes", "Diamond Foods Following Accounting Scandal", "Cyprus Trading Corporation Plc, Woolworth Plc and Aias Investment Public Ltd"]) expect(name).toMatch(unclear);
     for (const name of ["KPMG", "Bank of America", "BDO Ltd (auditors of AFX Capital Markets Ltd)", "Coinbase, Inc."]) expect(name).not.toMatch(unclear);
+  });
+  it("files a crypto exchange as crypto before it looks at the regulator's label", () => {
+    expect(CRYPTO_BRANDS).toContain("coinbase");
+    expect(sectorSql.indexOf("'^(coinbase|")).toBeGreaterThan(0);
+    expect(sectorSql.indexOf("'^(coinbase|")).toBeLessThan(sectorSql.indexOf("(bank|bancorp"));
   });
   it("gives a party one industry per regulator", () => {
     for (const groups of Object.values(READ_INDUSTRIES)) {

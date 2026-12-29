@@ -45,6 +45,6 @@ export async function industryPages(escapeHtml: Escape, baseUrl: string) {
     console.warn("Fines by industry printed without figures:", error instanceof Error ? error.message : error);
     return plain;
   } finally {
-    await sql.end();
+    await sql.end({ timeout: 5 });
   }
 }

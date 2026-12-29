@@ -51,8 +51,8 @@ export const NAME_RULES: ReadonlyArray<readonly [industry: string, pieces: strin
     "corretora.*c[aâ]mbio.*(t[ií]tulos|valores)"],
   ["Currency exchange", "cambio|câmbio|exchange|de change|směn|smen",
     "\\y(casa de c[aâ]mbio|casas de cambio|corretora de c[aâ]mbio|exchange house|money exchange|bureau de change|bureaux de change|sm[eě]n[aá]rna)\\y"],
-  ["Crypto", "crypto|bitcoin|virtual asset|blockchain|binance|coinbase|kraken|payward|terraform labs|nexo|celsius|blockfi|ripple|bittrex|bitfinex|tether|ftx|genesis global|poloniex",
-    "crypto|bitcoin|virtual asset|blockchain|\\y(binance|coinbase|kraken|payward|terraform labs|nexo capital|celsius network|blockfi|ripple labs|bittrex|bitfinex|tether|ftx|genesis global|poloniex)\\y"],
+  ["Crypto", "crypto|bitcoin|virtual asset|blockchain|binance|coinbase|kraken|payward|terraform|nexo|celsius|blockfi|ripple|bittrex|bitfinex|tether|ftx|genesis global|poloniex",
+    "crypto|bitcoin|virtual asset|blockchain|\\y(binance|coinbase|kraken|payward|terraform (labs|and)|nexo capital|celsius network|blockfi|ripple labs|bittrex|bitfinex|tether|ftx|genesis global|poloniex)\\y"],
   ["Payments", "pagamento|payment|money transfer|remittance|pago",
     "\\y(institui[cç][aã]o de pagamento[s]*|payment institution|payment services|payments|money transfer|remittance|remittances|instituc[ií]on de pago)\\y"],
   ["Securities and capital markets", "securities|futures|stockbrok|stock exch|corretora|distribuidora|dtvm|ctvm|valores|bolsa|clasificadora|cenn|menkul|증권",
@@ -74,6 +74,8 @@ export const NAME_RULES: ReadonlyArray<readonly [industry: string, pieces: strin
  * crypto firm fined by a securities regulator. A factory fined there is a listed company, so it stays.
  */
 export const CLEAR_NAMES: readonly string[] = ["Accounting and audit", "Legal services", "Insurance", "Pensions", "Crypto", "Payments", "Banking", "Investments"];
+/** Crypto exchanges and issuers that regulators file as banks, payment firms or securities firms. */
+export const CRYPTO_BRANDS = ["coinbase", "binance", "bittrex", "kraken", "payward", "bybit", "aux cayes", "huobi", "peken global", "hdr global trading", "ripple", "terraform"];
 /** Names that would mislead: several companies in one case, a person called Banks, a scam named after a bank, and a company in an accounting scandal. */
 export const UNCLEAR_NAME = "(ltd|plc|limited|inc[.]*)(,| and) .*(ltd|plc|limited|inc)|^banks,|prime bank scheme|accounting (scandal|fraud)";
 /** Broker and bank regulators, whose parties are what the regulator covers, and the FCA, whose notices name the sector. */

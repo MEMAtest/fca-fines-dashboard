@@ -1,7 +1,7 @@
 import { aliases, UNCLASSIFIED, UNKNOWN_SECTOR } from "../../src/data/sectorGroups.js";
 import { UK_FIRM_SECTORS } from "../../src/data/ukFirmSectors.js";
 import { READ_INDUSTRIES } from "./readIndustries.js";
-import { CASE_RULES, CLEAR_NAMES, NAME_COMES_LATER, NAME_RULES, REMITS, UNCLEAR_NAME } from "./industryRules.js";
+import { CASE_RULES, CLEAR_NAMES, CRYPTO_BRANDS, NAME_COMES_LATER, NAME_RULES, REMITS, UNCLEAR_NAME } from "./industryRules.js";
 
 /** The regulator's own label, the party's name, what the case says, or a regulator that covers one industry. */
 export type IndustryBasis = "recorded" | "name" | "case" | "read" | "remit" | "unknown";
@@ -41,8 +41,11 @@ function industrySql(show: (industry: string, basis: IndustryBasis) => string): 
   const remits = Object.entries(REMITS).map(([group, regulators]) => `WHEN regulator IN (${regulators.map(quote).join(",")}) THEN ${show(group, "remit")}`).join(" ");
   // Only where a remit or a case rule would otherwise speak first; elsewhere the name is next anyway, and patterns are slow.
   const nameFirst = [...new Set([...Object.values(REMITS).flat(), ...CASE_RULES.map(([regulator]) => regulator)])].filter((regulator) => !NAME_COMES_LATER.includes(regulator));
-  const label = "LOWER(TRIM(COALESCE(CASE WHEN regulator = 'BDI' AND firm_category = 'Credit Institution' THEN 'Unclassified' ELSE firm_category END, '')))";
-  return `CASE WHEN regulator IN ('FCA','PRA') AND (CASE ${uk} END) IS NOT NULL THEN (CASE ${uk} END) WHEN ${namedBank} THEN ${show("Banking", "name")} ELSE COALESCE(CASE ${label} ${empty} ${labels} END, CASE regulator ${read} END,
+  // Our Italian and Dutch collectors give every party the same label, so it says nothing.
+  // The first five letters rule out nearly every record; a pattern on each one doubles the time.
+  const brands = `WHEN left(lower(firm_individual), 5) IN (${CRYPTO_BRANDS.map((brand) => quote(brand.slice(0, 5))).join(",")}) AND firm_individual ~* ${quote(`^(${CRYPTO_BRANDS.join("|")})\\y`)} THEN ${show("Crypto", "name")}`;
+  const label = "LOWER(TRIM(COALESCE(CASE WHEN regulator = 'BDI' AND firm_category = 'Credit Institution' OR regulator = 'DNB' AND firm_category = 'Bank' THEN 'Unclassified' ELSE firm_category END, '')))";
+  return `CASE WHEN regulator IN ('FCA','PRA') AND (CASE ${uk} END) IS NOT NULL THEN (CASE ${uk} END) ${brands} WHEN ${namedBank} THEN ${show("Banking", "name")} ELSE COALESCE(CASE ${label} ${empty} ${labels} END, CASE regulator ${read} END,
   CASE WHEN regulator NOT IN (${nameFirst.map(quote).join(",")}) THEN NULL WHEN ${label} NOT IN ${people} AND firm_individual !~* ${quote(UNCLEAR_NAME)} THEN CASE ${clearNames} END END, CASE ${remits} ${cases} END, CASE WHEN ${label} IN ${people} THEN NULL ELSE CASE ${names} END END,
   CASE WHEN ${label} IN (${vague}) THEN ${show(UNSPECIFIED, "recorded")} WHEN ${label} IN ('','n/a','sector not recorded') THEN ${show(UNKNOWN_SECTOR, "unknown")} ELSE ${show(UNCLASSIFIED, "unknown")} END) END`;
 }

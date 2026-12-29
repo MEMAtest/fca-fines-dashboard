@@ -273,6 +273,29 @@ export const READ_INDUSTRIES: Readonly<Record<string, Readonly<Record<string, re
       "al ramz capital llc", "mr najim al attar",
     ],
   },
+  "DNB": {
+    "Banking": [
+      "bunq b.v.", "de volksbank n.v.",
+    ],
+    "Currency exchange": [
+      "travelex",
+    ],
+    "Payments": [
+      "ccv group b.v.", "modulr finance b.v.", "suri-change", "yoursafe b.v.",
+    ],
+    "Pensions": [
+      "trespa",
+    ],
+    "Securities and capital markets": [
+      "afs e-venues b.v.", "black swan capital", "bondauction europe b.v.", "gmg europe b.v.",
+    ],
+    "Trust services": [
+      "abilities trust b.v.", "amicorp", "amicorp netherlands b.v.", "athos business services (netherlands) b.v.", "bk (trust office)",
+      "cis management", "cis management b.v.", "d-max corporate b.v.", "dts dutch trust services b.v.", "erez corporate service b.v.",
+      "ijmond corporate solutions b.v.", "international trust services b.v.", "intertrust", "intertrust netherlands", "iq eq netherlands n.v.",
+      "lewben netherlands b.v.", "pan-invest", "pan-invest b.v.", "tmf netherlands b.v.", "zenco",
+    ],
+  },
   "FCA": {
     "Accounting and audit": [
       "final notice issued to mha", "institute of certified bookkeepers",
@@ -281,6 +304,7 @@ export const READ_INDUSTRIES: Readonly<Record<string, Readonly<Record<string, re
       "achilles othon macris", "banque havilland s.a.", "james edward staley",
     ],
     "Credit and lending": [
+      "topups loans ltd",
       "connect car finance ltd", "douglas jones", "howard roland duckett",
     ],
     "Currency exchange": [
@@ -301,6 +325,7 @@ export const READ_INDUSTRIES: Readonly<Record<string, Readonly<Record<string, re
       "landmark law limited",
     ],
     "Other industries": [
+      "the claims team limited",
       "equifax limited", "leeds university union", "shc accident helpline limited",
     ],
     "Payments": [

@@ -5588,6 +5588,126 @@
       "regulator": "CMVM",
       "replacementSourceRowId": "1c560aae-bf06-49de-98f4-3fdea9d2d48d",
       "reason": "The same fine of October 2006, listed again under the date its page was moved in 2014."
+    },
+    {
+      "sourceRowId": "91223d55-b143-48ed-b36b-d54e0bb44ff4",
+      "regulator": "DNB",
+      "replacementSourceRowId": "7902f02b-9e8c-4f40-abdd-fe2b704c2341",
+      "reason": "Second copy of the D-Max Corporate B.V. case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "de6165dd-f9a9-4e2b-80ee-140c9d5fcc2c",
+      "regulator": "DNB",
+      "replacementSourceRowId": "26c6df96-d725-44fb-a4d9-b92c8fc4ed19",
+      "reason": "Second copy of the IJmond Corporate Solutions B.V. case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "8e255eba-fd38-438d-bbba-1a0bb3440b4e",
+      "regulator": "DNB",
+      "replacementSourceRowId": "043aef60-b725-4f10-a2e7-5d656e573cab",
+      "reason": "Second copy of the TMF Netherlands B.V. case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "e13f41ca-1757-4aa9-9ac8-e41cabb5a2ba",
+      "regulator": "DNB",
+      "replacementSourceRowId": "1f544b4a-ad7b-44f5-98fb-020801a734b5",
+      "reason": "Second copy of the de Volksbank N.V. case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "faa14b20-5165-4e29-b8cb-e658e8accefd",
+      "regulator": "DNB",
+      "replacementSourceRowId": "20c462f8-c3bd-49df-a20f-fc2490242bd4",
+      "reason": "Second copy of the CIS Management case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "4dcf3aef-9ecb-4ecf-8fc4-91e62ca08efa",
+      "regulator": "DNB",
+      "replacementSourceRowId": "2010fb3d-199f-4010-97c3-8ce69aac1bea",
+      "reason": "Second copy of the Intertrust case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "d9fc2c34-7843-4022-8ad8-ad2f1f89013a",
+      "regulator": "DNB",
+      "replacementSourceRowId": "851daaa9-4c5b-4522-81f8-0b81bbdcce01",
+      "reason": "Second copy of the Intertrust Netherlands case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "cdd6f974-e14e-426f-852a-9805c26d3739",
+      "regulator": "DNB",
+      "replacementSourceRowId": "bd412349-cb60-4ddc-bf2d-2aff1027fcb0",
+      "reason": "Second copy of the BK (trust office) case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "0adba3a2-d49a-4b5a-9c6b-592f1b600b13",
+      "regulator": "DNB",
+      "replacementSourceRowId": "42cdbcf8-0356-4a35-b52b-d83f699f626b",
+      "reason": "Second copy of the CIS Management B.V. case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "93f45542-e3fd-44cd-a637-88a4a7217dad",
+      "regulator": "DNB",
+      "replacementSourceRowId": "5673ef0f-6568-41ef-a0ba-2883ec97206d",
+      "reason": "Second copy of the Bybit Fintech Limited case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "322d4d8b-72f1-46b2-ac4d-ce86e099827f",
+      "regulator": "DNB",
+      "replacementSourceRowId": "f0909812-1e90-48c7-ac4d-5214d26e5a15",
+      "reason": "Second copy of the Trespa case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "3271e4c3-4ab3-4204-984b-85b7511a86a8",
+      "regulator": "DNB",
+      "replacementSourceRowId": "45273561-5aae-44ea-8563-7e6762a5c4d7",
+      "reason": "Second copy of the Amicorp case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "339f365e-dced-4bf4-b248-72c05c9d8f0b",
+      "regulator": "DNB",
+      "replacementSourceRowId": "96da9607-f2d8-402d-8af6-091c3badc8a5",
+      "reason": "Second copy of the IQ EQ Netherlands N.V. case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "eb8fb8de-2973-42ab-8bc5-0f967c0e9cd1",
+      "regulator": "DNB",
+      "replacementSourceRowId": "34b99c01-31ab-4304-bebb-b51f6ca6c886",
+      "reason": "Second copy of the Suri-Change case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "870b6f02-a21a-4baf-8246-d892f2a1219a",
+      "regulator": "DNB",
+      "replacementSourceRowId": "b5ff7cd5-85b1-4a22-b43a-a6f8dce80432",
+      "reason": "Second copy of the Aux Cayes Fintech Co. Ltd. case, stored from DNB's old news feed with a broken name or no name."
+    },
+    {
+      "sourceRowId": "22bb4979-8fe9-4598-8608-b5afbf6e1591",
+      "regulator": "DNB",
+      "replacementSourceRowId": null,
+      "reason": "A DNB news article of early 2022 about sanctions against Russia, not a case against anyone."
+    },
+    {
+      "sourceRowId": "04b29859-92e5-48dd-a649-297b84675aa4",
+      "regulator": "DNB",
+      "replacementSourceRowId": null,
+      "reason": "A DNB news article of early 2022 about sanctions against Russia, not a case against anyone."
+    },
+    {
+      "sourceRowId": "f9a6e986-9d41-4992-8bae-0da0c7915692",
+      "regulator": "DNB",
+      "replacementSourceRowId": null,
+      "reason": "A DNB news article of early 2022 about sanctions against Russia, not a case against anyone."
+    },
+    {
+      "sourceRowId": "47e9b666-1de1-4efa-a212-0444d8cf4f64",
+      "regulator": "DNB",
+      "replacementSourceRowId": null,
+      "reason": "A DNB news article of early 2022 about sanctions against Russia, not a case against anyone."
+    },
+    {
+      "sourceRowId": "98ec2d19-65ee-401d-bd28-b7a2611bfb39",
+      "regulator": "DNB",
+      "replacementSourceRowId": null,
+      "reason": "A DNB news article of early 2022 about sanctions against Russia, not a case against anyone."
     }
   ],
   "quarantines": [],
