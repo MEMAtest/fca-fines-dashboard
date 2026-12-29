@@ -2756,6 +2756,11 @@
 {"id": "FCA-2023-08-10-keal-stevens-f196e992", "regulator": "FCA", "party": "Keal Stevens", "note": "Outcome in the regulator's record: licence cancelled (the FCA ended its permission)."},
 {"id": "FCA-2025-06-27-compensate-yourself-ltd-811f95c9", "regulator": "FCA", "party": "Compensate Yourself Ltd", "note": "Outcome in the regulator's record: licence cancelled (the FCA ended its permission)."},
 {"id": "FCA-2023-09-25-jason-morrison-32eca211", "regulator": "FCA", "party": "Jason Morrison", "note": "Outcome in the regulator's record: licence cancelled (the FCA ended its permission)."},
-{"id": "FCA-2026-04-24-yes-you-can-ltd-1775ac74", "regulator": "FCA", "party": "Yes You Can Ltd", "note": "Outcome in the regulator's record: licence cancelled (the FCA ended its permission)."}
+{"id": "FCA-2026-04-24-yes-you-can-ltd-1775ac74", "regulator": "FCA", "party": "Yes You Can Ltd", "note": "Outcome in the regulator's record: licence cancelled (the FCA ended its permission)."},
+{"id": "0a9b6ae7-1bc1-4885-a014-cb866fea25c1", "regulator": "CYSEC", "party": "Eurotrade Investment RGB Ltd", "note": "Outcome in the regulator's record: two fines of EUR 100 on the same day, added together."},
+{"id": "e1267c1a-d35f-4b5e-8aeb-ee2d6853fd28", "regulator": "CYSEC", "party": "I.W.G International Wealth Group Ltd", "note": "Outcome in the regulator's record: two fines of EUR 100 on the same day, added together."},
+{"id": "157ee0f2-fae8-4bae-8b8c-d9880f654ae1", "regulator": "CYSEC", "party": "I.W.G International Wealth Group Ltd", "note": "Outcome in the regulator's record: two fines of EUR 100 on the same day, added together."},
+{"id": "f916c532-45ae-4f08-90cc-67430ecc62ad", "regulator": "CYSEC", "party": "Lydya Financial Ltd", "note": "Outcome in the regulator's record: two fines of EUR 1,300 on the same day, added together."},
+{"id": "92e5bad2-d75b-43d3-af9f-f27b8ccb0943", "regulator": "CYSEC", "party": "Prior Capital Cy Ltd", "note": "Outcome in the regulator's record: licence withdrawn (investor compensation was started the same day)."}
 ]
 }
