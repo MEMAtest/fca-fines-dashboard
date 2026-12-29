@@ -15,6 +15,14 @@ import {
   flareSolverrEnabled,
   type FlareSolverrClient,
 } from "./lib/flaresolverr.js";
+import {
+  assignFinraFines,
+  buildFineIndex,
+  storedFinraFineRows,
+  withFineSentence,
+  type FinraFineIndex,
+} from "./lib/finraMonthlyFines.js";
+import { loadFinraFineIndex } from "./lib/finraFineSources.js";
 
 const FINRA_ACTIONS_URL =
   "https://www.finra.org/rules-guidance/oversight-enforcement/finra-disciplinary-actions";
@@ -330,7 +338,10 @@ function categorizeFinraRecord(documentType: string, summary: string) {
   return categories.length > 0 ? categories : ["SUPERVISORY_SANCTION"];
 }
 
-export function buildFinraRecords(entries: FinraActionEntry[]) {
+export function buildFinraRecords(
+  entries: FinraActionEntry[],
+  fineIndex: FinraFineIndex = buildFineIndex(storedFinraFineRows()),
+) {
   const dedupedEntries = [...new Map(
     entries.map((entry) => [
       `${entry.caseNumber}::${entry.respondent}::${entry.dateIssued}::${entry.actionUrl}`,
@@ -338,8 +349,29 @@ export function buildFinraRecords(entries: FinraActionEntry[]) {
     ]),
   ).values()];
 
+  const fines = assignFinraFines(
+    dedupedEntries.map((entry) => ({
+      entry,
+      caseNumber: entry.caseNumber,
+      party: entry.respondent,
+      documentType: entry.documentType,
+      date: entry.dateIssued,
+    })),
+    fineIndex,
+  );
+  const fineByEntry = new Map([...fines].map(([ref, fine]) => [ref.entry, fine]));
+  // One export summary serves every respondent on a case, so its figure may be another's.
+  const respondents = new Map<string, Set<string>>();
+  for (const entry of dedupedEntries) {
+    respondents.set(entry.caseNumber, (respondents.get(entry.caseNumber) ?? new Set()).add(entry.respondent));
+  }
+
   return dedupedEntries.map((entry) => {
-    const summary = entry.summary;
+    const fine = fineByEntry.get(entry);
+    const fromSummary = parseFinraAmount(entry.summary);
+    // A complaint is an allegation: it has no fine.
+    const usable = !/^complaint/i.test(entry.documentType) && respondents.get(entry.caseNumber)!.size === 1;
+    const summary = fine ? withFineSentence(entry.summary, entry.respondent, fine) : entry.summary;
 
     return buildEuFineRecord({
       regulator: "FINRA",
@@ -348,11 +380,14 @@ export function buildFinraRecords(entries: FinraActionEntry[]) {
       countryName: "United States",
       firmIndividual: entry.respondent,
       firmCategory: null,
-      amount: parseFinraAmount(summary),
+      // The monthly report states the fine; the export's summary rarely does.
+      amount: fine?.fine ?? (usable ? fromSummary : null),
+      // The hash has always held the summary's figure, so existing rows update in place.
+      legacyAmountIdentity: fromSummary,
       currency: "USD",
       dateIssued: entry.dateIssued,
       breachType: entry.documentType,
-      breachCategories: categorizeFinraRecord(entry.documentType, summary),
+      breachCategories: categorizeFinraRecord(entry.documentType, entry.summary),
       summary,
       finalNoticeUrl: entry.actionUrl,
       sourceUrl: entry.actionUrl,
@@ -398,7 +433,7 @@ export async function loadFinraLiveRecords() {
   if (response.ok && "arrayBuffer" in response) {
     const entries = parseFinraExportWorkbook(Buffer.from(await response.arrayBuffer()));
     console.log(`📊 FINRA official XLSX export yielded ${entries.length} respondent-level rows`);
-    return buildFinraRecords(entries);
+    return buildFinraRecords(entries, await loadFinraFineIndex());
   }
 
   if (response.status !== 0 && ![401, 403, 429].includes(response.status)) {
@@ -449,7 +484,7 @@ export async function loadFinraLiveRecords() {
   }
 
   console.log(`📊 FINRA official HTML archive yielded ${entries.size} respondent-level rows`);
-  return buildFinraRecords([...entries.values()]);
+  return buildFinraRecords([...entries.values()], await loadFinraFineIndex());
 }
 
 export async function main() {
@@ -458,6 +493,8 @@ export async function main() {
     region: "North America",
     liveLoader: loadFinraLiveRecords,
     testLoader: loadFinraLiveRecords,
+    // A report that cannot be read must not clear an amount already stored.
+    preserveExistingEnrichmentWhenIncomingAmountNull: true,
   });
 }
 

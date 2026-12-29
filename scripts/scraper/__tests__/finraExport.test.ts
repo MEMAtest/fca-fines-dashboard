@@ -94,7 +94,8 @@ describe("FINRA official XLSX export", () => {
       }),
     ]);
 
-    const records = buildFinraRecords([...entries, entries[0]!]);
+    // Without the monthly reports: the fixture borrows a real case number.
+    const records = buildFinraRecords([...entries, entries[0]!], new Map());
     expect(records).toHaveLength(4);
     expect(records[0]).toMatchObject({
       regulator: "FINRA",
