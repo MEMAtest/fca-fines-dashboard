@@ -18,7 +18,7 @@ export const FINRA_MONTHLY_INDEX_URL =
   "https://www.finra.org/rules-guidance/oversight-enforcement/disciplinary-actions";
 export const FINRA_MONTHLY_USER_AGENT = "RegActionsMonitor/1.0";
 // FINRA answered 429 after about 110 requests 1.2 seconds apart.
-const DELAY_MS = 5_000;
+const DELAY_MS = 8_000;
 const DISALLOWED = /\/fda_documents\/|\/aao_documents\/|\/non-indexed\/|\/finra-disciplinary-actions/i;
 const MONTHS = [
   "january", "february", "march", "april", "may", "june",

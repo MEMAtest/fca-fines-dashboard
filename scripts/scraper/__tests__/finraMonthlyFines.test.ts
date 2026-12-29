@@ -47,6 +47,12 @@ describe("reading a monthly report", () => {
     expect(about("2006006150101")).toEqual([["Rockie Lee White Jr.", null, "no fine"]]);
   });
 
+  it("does not guess a misprinted sum", () => {
+    const report = (sum: string) => parseFinraMonthlyReport(`Firms Fined\nTradeStation Securities, Inc. (CRD #39473, Plantation, Florida)\nFebruary 9, 2024 – An AWC was issued in which the firm was censured, fined ${sum}, and required to certify that it has remediated the issues. Without admitting or denying the findings, the firm consented to the sanctions. (FINRA Case #2018057023701)\n`)[0];
+    expect(report("$700,00")).toMatchObject({ fine: null, reason: "sum misprinted in the report" });
+    expect(report("$700,000")).toMatchObject({ fine: 700_000, reason: null });
+  });
+
   it("leaves a joint fine blank but keeps the other person's own", () => {
     expect(about("E052004004203")).toEqual([
       ["Leonard Securities, Inc.", null, "joint fine"],

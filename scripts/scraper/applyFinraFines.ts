@@ -26,6 +26,13 @@ import { refreshAllFinesSerialised } from "./lib/refreshViews.js";
 
 /** Stored figures read against the report and found wrong. */
 export const REVIEWED_CORRECTIONS = new Set([
+  // Stored were the losses, the restitution or a rule number in the notice, not the fine (read 29 Dec 2026).
+  "2018058537302", "2023078986501", "2023080049001", "2020068655902", "2020065124801", "2022074296701", "2023079598001",
+  "2022073724201", "2018056490332", "2023079913301", "2024082052701", "2024082245501", "2024081666401", "2023078794802",
+  "2025085326301", "2024081095602", "2022074289902", "2023080111701", "2024082947801", "2019063696201", "2025085359201",
+  "2018056490335",
+  // The whole fine was stored; these are FINRA's part of it, as for every other fine shared with exchanges.
+  "2020066741301", "2020068424201", "2021073044801", "2019064531501",
   "2007007682501", // $10,000, stored as $10
   "2009018486401", // fined a total of $20,000, stored as one $5,000 part
   "2019064499301", // the firm's fine is $475,000, stored as the individual's $10,000

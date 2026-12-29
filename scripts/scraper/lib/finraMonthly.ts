@@ -142,7 +142,11 @@ function amountOf(digits: string, scale?: string) {
   return Number.isFinite(value) && value > 0 ? Math.round(value * factor * 100) / 100 : null;
 }
 
+/** FINRA once printed "$700,00": 70,000 or 700,000 cannot be told, so the sum is not used. */
+const misprinted = (digits: string) => !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(digits.replace(/,+$/, ""));
+
 interface Mention {
+  misprinted: boolean;
   amount: number;
   start: number;
   end: number;
@@ -154,7 +158,7 @@ function fineMentions(sentence: string): Mention[] {
     const end = match.index! + match[0].length;
     if (!FINE_BEFORE.test(sentence.slice(0, match.index)) && !FINE_AFTER.test(sentence.slice(end))) continue;
     const amount = amountOf(match[1]!, match[2]);
-    if (amount !== null) mentions.push({ amount, start: match.index!, end });
+    if (amount !== null) mentions.push({ amount, misprinted: misprinted(match[1]!), start: match.index!, end });
   }
   return mentions;
 }
@@ -184,6 +188,7 @@ function shareOf(mention: Mention, sentence: string, next: number): Share {
   const clause = sentence.slice(mention.start, next);
   const lead = sentence.slice(Math.max(0, mention.start - 50), mention.start);
   const no = (reason: string) => ({ fine: null, reason });
+  if (mention.misprinted) return no("sum misprinted in the report");
   if (/includ\w*(?:[^.;]|\.\d){0,60}?(?:disgorge|restitution|commission|profit|interest|financial benefit|ill-gotten)|disgorg\w+ (?:is|was) included/i.test(clause)) {
     return no("fine includes disgorgement or restitution");
   }
