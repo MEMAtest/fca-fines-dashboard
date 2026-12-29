@@ -39,7 +39,6 @@ const COMMON_NAMES: Record<string, string[]> = {
   rbs: ["rbs", "royal bank of scotland"],
   wise: ["wise payments", "wise europe", "wise pagos", "wise us", "wise assets", "wise nuqud", "wise plc", "transferwise"],
   gsk: ["gsk", "glaxosmithkline", "glaxo smith kline"],
-  theaa: ["automobile association"],
   jpm: ["jpmorgan"],
   jpmorgan: ["jpmorgan"],
   citi: ["citi", "citigroup", "citibank", "citicorp"],
