@@ -1,0 +1,43 @@
+.industries a { color: var(--ra-accent-text); }
+.industries__body { max-width: 1120px; margin: 0 auto; padding: 1.4rem 1.5rem 1.8rem; }
+.industries h2 { margin: 1.8rem 0 .4rem; font-size: 1.25rem; line-height: 1.25; }
+.industries :is(.industries__body, .industries__panel) p { max-width: 82ch; margin: .8rem 0 0; color: var(--ra-text-secondary); font-size: .98rem; line-height: 1.6; }
+.industries__filters { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.4rem; }
+.industries__filters label { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
+.industries__filters select { min-width: 0; min-height: 44px; padding: 0 .7rem; border: 1px solid #71828a; border-radius: var(--ra-radius-sm); background: var(--ra-surface); color: var(--ra-ink); font: 400 1rem var(--ra-font-sans); }
+.industries__filters > div { display: flex; flex-wrap: wrap; gap: .45rem; }
+.industries__filters button { min-height: 44px; padding: 0 .9rem; border: 1px solid #71828a; border-radius: 999px; background: none; color: var(--ra-ink); font: 500 .92rem var(--ra-font-sans); cursor: pointer; }
+.industries__filters button[aria-pressed="true"] { border-color: var(--ra-accent-fill); background: var(--ra-accent-fill); color: #fff; }
+.industries table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.industries table :is(th, td) { padding: .65rem 1rem .65rem 0; border-bottom: 1px solid var(--ra-border); text-align: left; vertical-align: top; }
+.industries thead th { border-bottom-color: var(--ra-ink); color: var(--ra-text-secondary); font-size: .85rem; }
+.industries table .is-number { padding-right: 1.6rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.industries__more { min-height: 44px; margin-top: .9rem; padding: 0 1.1rem; border: 1px solid var(--ra-accent-fill); border-radius: var(--ra-radius-md); background: none; color: var(--ra-accent-text); font: 600 .95rem var(--ra-font-sans); cursor: pointer; }
+.industries__facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 1.4rem 0 0; }
+.industries__facts dt { color: var(--ra-text-secondary); font-size: .88rem; }
+.industries__facts dd { margin: 0; font-size: 1.5rem; font-weight: 600; }
+:is(.industries__reasons, .industries__largest) { margin: 0; padding: 0; list-style: none; }
+.industries__reasons { columns: 2; column-gap: 3rem; }
+.industries__reasons li, .industries__largest li { display: flex; align-items: baseline; gap: .8rem; min-height: 44px; padding: .55rem 0; box-sizing: border-box; border-bottom: 1px solid var(--ra-border); break-inside: avoid; }
+.industries__reasons span { margin-left: auto; color: var(--ra-text-secondary); }
+.industries__largest button { padding: 0; border: 0; background: none; color: var(--ra-accent-text); font: 600 1rem var(--ra-font-sans); text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; }
+.industries__largest span { margin-left: auto; color: var(--ra-text-secondary); white-space: nowrap; }
+.industries__largest b { min-width: 5.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.industries__panel { box-sizing: border-box; max-width: 1072px; margin: .5rem auto 2rem; padding: 1.4rem 1.6rem; border-radius: var(--ra-radius-lg); background: #edf4ef; }
+.industries__panel h2 { margin-top: 0; }
+.industries .industries__panel p { margin-top: .5rem; color: var(--ra-ink); }
+@media (max-width: 760px) {
+  .industries__panel { margin: .5rem 1rem 1.5rem; padding: 1.2rem; }
+  .industries__filters label, .industries__filters select { flex: 1; }
+  .industries thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .industries tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .15rem .8rem; padding: .8rem 0; border-bottom: 1px solid var(--ra-border); font-size: .9rem; }
+  .industries tbody :is(th, td), .industries table .is-number { padding: 0; border: 0; text-align: left; white-space: normal; }
+  .industries tbody th { grid-column: 1 / -1; font-size: 1rem; }
+  .industries td[data-label="Where"], .industries td[data-label="Reason"], .industries td[data-label="Regulators"] { grid-column: 1 / -1; }
+  .industries td::before { content: attr(data-label) ": "; color: var(--ra-text-secondary); }
+  .industries__reasons { columns: 1; }
+  .industries__largest li { flex-wrap: wrap; gap: .1rem .8rem; }
+  .industries__largest button { flex-basis: 100%; }
+  .industries__largest span { margin-left: 0; }
+  .industries__largest b { margin-left: auto; }
+}

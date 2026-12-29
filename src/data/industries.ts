@@ -37,6 +37,19 @@ export const REASONS: ReadonlyArray<{ label: string; codes: readonly string[] }>
 ];
 export const reasonCodes = (label: string) => REASONS.find((reason) => reason.label === label)?.codes.join(",") ?? null;
 
+/** "Banking fines", "Currency exchange fines". */
+export const industryHeading = (name: string) => `${name} fines`;
+export const industryTitle = (name: string) => `${name} Fines | Cases by Country, Reasons and Largest Amounts`;
+export const industryIntro = (name: string) => `Where regulators act against ${NAMES[name] ?? `the ${name.toLowerCase()} industry`}, what for, and the largest amounts.`;
+/** The industry as a reader would say it in a sentence. */
+const NAMES: Record<string, string> = {
+  "Banking": "banks", "Payments": "payment firms", "Fintech": "fintech firms", "Fintech or payments": "fintech and payment firms", "Crypto": "crypto firms", "Investments": "asset managers, funds and advisers",
+  "Securities and capital markets": "brokers, exchanges and listed companies", "Insurance": "insurers and brokers", "Credit and lending": "lenders", "Currency exchange": "currency exchange houses",
+  "Pensions": "pension schemes", "Trust services": "trust and company service providers", "Accounting and audit": "accountants and auditors", "Legal services": "law firms", "Real estate": "property firms",
+  "Technology and telecoms": "technology and telecoms firms", "Public services": "public bodies", "Health and social care": "health and care providers", "Education": "schools and colleges",
+  "Charities and non-profits": "charities", "Energy and utilities": "energy firms", "Retail and manufacturing": "shops and manufacturers",
+};
+
 export interface IndustryRow {
   industry: string;
   cases: number;

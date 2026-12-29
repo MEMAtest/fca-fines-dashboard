@@ -51,6 +51,8 @@ export const NAME_RULES: ReadonlyArray<readonly [industry: string, pieces: strin
     "corretora.*c[aâ]mbio.*(t[ií]tulos|valores)"],
   ["Currency exchange", "cambio|câmbio|exchange|de change|směn|smen",
     "\\y(casa de c[aâ]mbio|casas de cambio|corretora de c[aâ]mbio|exchange house|money exchange|bureau de change|bureaux de change|sm[eě]n[aá]rna)\\y"],
+  ["Crypto", "crypto|bitcoin|virtual asset",
+    "crypto|bitcoin|virtual asset"],
   ["Payments", "pagamento|payment|money transfer|remittance|pago",
     "\\y(institui[cç][aã]o de pagamento[s]*|payment institution|payment services|payments|money transfer|remittance|remittances|instituc[ií]on de pago)\\y"],
   ["Securities and capital markets", "securities|futures|stockbrok|stock exch|corretora|distribuidora|dtvm|ctvm|valores|bolsa|clasificadora|cenn|menkul|증권",

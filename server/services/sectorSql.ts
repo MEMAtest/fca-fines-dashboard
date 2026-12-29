@@ -1,9 +1,10 @@
 import { aliases, UNCLASSIFIED, UNKNOWN_SECTOR } from "../../src/data/sectorGroups.js";
 import { UK_FIRM_SECTORS } from "../../src/data/ukFirmSectors.js";
+import { READ_INDUSTRIES } from "./readIndustries.js";
 import { CASE_RULES, NAME_RULES, REMITS } from "./industryRules.js";
 
 /** The regulator's own label, the party's name, what the case says, or a regulator that covers one industry. */
-export type IndustryBasis = "recorded" | "name" | "case" | "remit" | "unknown";
+export type IndustryBasis = "recorded" | "name" | "case" | "read" | "remit" | "unknown";
 const UNSPECIFIED = "Financial services (unspecified)";
 
 // SQL is generated exclusively from our checked-in vocabulary. Filter values
@@ -32,10 +33,11 @@ function industrySql(show: (industry: string, basis: IndustryBasis) => string): 
   const empty = EMPTY_LABELS.map((word) => `WHEN ${quote(word)} THEN NULL`).join(" ");
   const vague = [UNSPECIFIED.toLowerCase(), ...aliases[UNSPECIFIED]].map(quote).join(",");
   const cases = CASE_RULES.map(([regulator, group, pattern]) => `WHEN regulator = ${quote(regulator)} AND ${text} ~* ${quote(pattern)} THEN ${show(group, "case")}`).join(" ");
+  const read = Object.entries(READ_INDUSTRIES).map(([regulator, groups]) => `WHEN ${quote(regulator)} THEN CASE ${Object.entries(groups).map(([group, list]) => `WHEN lower(trim(firm_individual)) IN (${list.map(quote).join(",")}) THEN ${show(group, "read")}`).join(" ")} END`).join(" ");
   const names = NAME_RULES.map(([group, pieces, pattern]) => `WHEN lower(firm_individual) LIKE ANY (ARRAY[${pieces.split("|").map((piece) => quote(`%${piece}%`)).join(",")}]) AND firm_individual ~* ${quote(pattern)} THEN ${show(group, "name")}`).join(" ");
   const remits = Object.entries(REMITS).map(([group, regulators]) => `WHEN regulator IN (${regulators.map(quote).join(",")}) THEN ${show(group, "remit")}`).join(" ");
   const label = "LOWER(TRIM(COALESCE(CASE WHEN regulator = 'BDI' AND firm_category = 'Credit Institution' THEN 'Unclassified' ELSE firm_category END, '')))";
-  return `CASE WHEN regulator IN ('FCA','PRA') AND (CASE ${uk} END) IS NOT NULL THEN (CASE ${uk} END) WHEN ${namedBank} THEN ${show("Banking", "name")} ELSE COALESCE(CASE ${label} ${empty} ${labels} END,
+  return `CASE WHEN regulator IN ('FCA','PRA') AND (CASE ${uk} END) IS NOT NULL THEN (CASE ${uk} END) WHEN ${namedBank} THEN ${show("Banking", "name")} ELSE COALESCE(CASE ${label} ${empty} ${labels} END, CASE regulator ${read} END,
   CASE ${remits} ${cases} END, CASE WHEN ${label} IN ${people} THEN NULL ELSE CASE ${names} END END,
   CASE WHEN ${label} IN (${vague}) THEN ${show(UNSPECIFIED, "recorded")} WHEN ${label} IN ('','n/a','sector not recorded') THEN ${show(UNKNOWN_SECTOR, "unknown")} ELSE ${show(UNCLASSIFIED, "unknown")} END) END`;
 }

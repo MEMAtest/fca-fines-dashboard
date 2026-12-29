@@ -69,7 +69,7 @@ export function Sitemap() {
                 <Link to="/years">FCA Fines by Year</Link>
               </li>
               <li>
-                <Link to="/sectors">FCA Fines by Sector</Link>
+                <Link to="/sectors">Fines by industry</Link>
               </li>
               <li>
                 <Link to="/firms">Top Firms & Individuals</Link>
@@ -129,8 +129,8 @@ export function Sitemap() {
                 2013 to present
               </li>
               <li>
-                <Link to="/sectors">Sectors</Link> — Browse enforcement actions by firm
-                category (banks, insurance, individuals, etc.)
+                <Link to="/sectors">Industries</Link> — Which industries get fined, where, and
+                what for
               </li>
               <li>
                 <Link to="/firms">Firms</Link> — Browse the top penalty

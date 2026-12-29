@@ -136,6 +136,7 @@ import {
   GOVERNANCE_LICENCE,
 } from "../src/data/governanceData.js";
 import { countryRulesPages } from "./prerender/countryRulesPages.js";
+import { industryPages } from "./prerender/industryPages.js";
 import { scoreUpdatePages, watchlistPage } from "./prerender/watchlistPages.js";
 import { customerCheckPage } from "./prerender/customerCheckPage.js";
 import { TERMS_DESCRIPTION, TERMS_INTRO, TERMS_SECTIONS, TERMS_URL } from "../src/data/termsOfUse.js";
@@ -1901,7 +1902,7 @@ function generateBreadcrumbItems(
     else if (seg === "topics") name = "Topics";
     else if (seg === "breaches") name = "Breach Categories";
     else if (seg === "years") name = "Years";
-    else if (seg === "sectors") name = "Sectors";
+    else if (seg === "sectors") name = "Industries";
     else if (seg === "firms") name = "Firms";
     else if (seg === "faq") name = "FAQ";
     else if (seg === "guide") name = "Guide";
@@ -2256,6 +2257,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     });
   }
 
+  pages.push(...await industryPages(escapeHtml, BASE_URL));
   pages.push(customerCheckPage(escapeHtml, BASE_URL), watchlistPage(escapeHtml, BASE_URL), ...scoreUpdatePages(escapeHtml, BASE_URL), ...countryRulesPages(escapeHtml, BASE_URL));
 
   pages.push({
@@ -2925,16 +2927,6 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       "FCA fines by year, FCA fines 2026, FCA fines 2025, UK regulatory fines by year",
     ogType: "website",
     bodyContent: '<main class="content-page"><h1>FCA fines by year</h1><p>Yearly totals for fines imposed by the UK Financial Conduct Authority. Open a year to see every fine.</p></main>',
-  });
-  pages.push({
-    path: "/sectors",
-    title: "FCA Fines by Sector | Banks, Insurance, Individuals and More",
-    description:
-      "FCA fines grouped by sector. See which types of firm receive the most penalties and open the cases behind each total.",
-    keywords:
-      "FCA fines by sector, FCA bank fines, FCA insurance fines, FCA fines individuals",
-    ogType: "website",
-    bodyContent: '<main class="content-page"><h1>FCA fines by sector</h1><p>Fines imposed by the UK Financial Conduct Authority, grouped by type of firm.</p></main>',
   });
   pages.push({
     path: "/firms",
@@ -3625,12 +3617,11 @@ async function buildPageMetas(): Promise<PageMeta[]> {
 
   // 8. DB-backed hub detail pages (best-effort; skip if env not available in build)
   try {
-    const { listBreachCategories, listYears, listSectors, listTopFirms } =
+    const { listBreachCategories, listYears, listTopFirms } =
       await import("../server/services/hubs.js");
-    const [categories, years, sectors, firms] = await Promise.all([
+    const [categories, years, firms] = await Promise.all([
       listBreachCategories(),
       listYears(),
-      listSectors(),
       listTopFirms(250),
     ]);
 
@@ -3689,31 +3680,6 @@ async function buildPageMetas(): Promise<PageMeta[]> {
             { label: "Total amount", value: gbp.format(y.totalAmount) },
           ],
           `/years/${y.year}`,
-        ),
-      });
-    });
-
-    sectors.slice(0, 30).forEach((s: any) => {
-      const indexable = s.fineCount >= MIN_ENTITY_ACTIONS_FOR_INDEX;
-      const title = `FCA Fines for ${s.name} | ${s.fineCount} fines totalling ${gbp.format(s.totalAmount)}`;
-      const description = `FCA fines in the ${s.name} sector: ${s.fineCount} fines totalling ${gbp.format(s.totalAmount)}, 2013-2026.`;
-      pages.push({
-        path: `/sectors/${s.slug}`,
-        title,
-        description,
-        keywords: `regulatory fines ${s.name}, regulatory penalties ${s.name}, fines by sector`,
-        ogType: "website",
-        noindex: !indexable,
-        includeInSitemap: indexable,
-        bodyContent: renderHubBody(
-          title,
-          description,
-          [
-            { label: "Sector", value: s.name },
-            { label: "Tracked actions", value: String(s.fineCount) },
-            { label: "Total amount", value: gbp.format(s.totalAmount) },
-          ],
-          `/sectors/${s.slug}`,
         ),
       });
     });

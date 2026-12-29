@@ -27,10 +27,10 @@ const DATA_HUBS = [
     to: "/years",
   },
   {
-    tag: "Sectors",
-    title: "Fines by sector",
-    body: "See which types of firm the FCA fines most.",
-    meta: "Banks, insurance, individuals",
+    tag: "Industries",
+    title: "Fines by industry",
+    body: "See which industries get fined, where, and what for.",
+    meta: "Every regulator we cover",
     to: "/sectors",
   },
   {
