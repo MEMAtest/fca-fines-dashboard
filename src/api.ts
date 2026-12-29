@@ -533,8 +533,8 @@ export function fetchIndustries({ country, all }: { country: string | null; all:
   if (all) query.set("years", "all");
   return fetchCachedPublicRead<IndustryOverview>(`/api/unified/industries?${query}`);
 }
-export function fetchIndustry(industry: string, all: boolean) {
-  return fetchCachedPublicRead<IndustryDetail<UnifiedSearchResponse["results"][0]>>(`/api/unified/industries?industry=${industrySlug(industry)}${all ? "&years=all" : ""}`);
+export function fetchIndustry(industry: string, { country, all }: { country: string | null; all: boolean }) {
+  return fetchCachedPublicRead<IndustryDetail<UnifiedSearchResponse["results"][0]>>(`/api/unified/industries?industry=${industrySlug(industry)}${country ? `&country=${country}` : ""}${all ? "&years=all" : ""}`);
 }
 
 export interface UKEnforcementSearchParams {

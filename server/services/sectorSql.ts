@@ -1,7 +1,7 @@
 import { aliases, UNCLASSIFIED, UNKNOWN_SECTOR } from "../../src/data/sectorGroups.js";
 import { UK_FIRM_SECTORS } from "../../src/data/ukFirmSectors.js";
 import { READ_INDUSTRIES } from "./readIndustries.js";
-import { CASE_RULES, NAME_RULES, REMITS } from "./industryRules.js";
+import { CASE_RULES, CLEAR_NAMES, NAME_COMES_LATER, NAME_RULES, REMITS, UNCLEAR_NAME } from "./industryRules.js";
 
 /** The regulator's own label, the party's name, what the case says, or a regulator that covers one industry. */
 export type IndustryBasis = "recorded" | "name" | "case" | "read" | "remit" | "unknown";
@@ -14,7 +14,7 @@ const quote = (value: string) => "'" + value.replaceAll("'", "''") + "'";
 // settles it, unless the same name says it is a broker, insurer or individual.
 // Turkey's register gives everyone the same category, and writes bank as “Bankası” or at the end of a word.
 // No question marks here: saved alerts replace the first one with a parameter.
-const namedBank = `(COALESCE(TRIM(firm_category),'') = '' AND firm_individual ~* '\\y(bank|bancorp|banco|banque|banca|building society|ubs ag)\\y' AND firm_individual !~* '\\y(securities|investment|investments|insurance|employee|director)\\y'
+const namedBank = `(COALESCE(TRIM(firm_category),'') = '' AND firm_individual ~* '\\y(bank|bancorp|banco|banque|banca|building society|ubs ag)\\y' AND firm_individual !~ '\\y[A-Z][.] BANK\\y' AND firm_individual !~* '\\y(securities|investment|investments|insurance|employee|director)\\y'
  OR regulator = 'SPK' AND firm_individual ~* '(bank|bankas[iı])\\y' AND firm_individual !~* '(menkul|portf[oö]y|sigorta|yat[iı]r[iı]m ortakl)')`;
 const text = "COALESCE(breach_type,'') || ' ' || COALESCE(summary,'')";
 /** The commonest labels that say nothing about the business, so the name or the regulator has to. */
@@ -34,11 +34,16 @@ function industrySql(show: (industry: string, basis: IndustryBasis) => string): 
   const vague = [UNSPECIFIED.toLowerCase(), ...aliases[UNSPECIFIED]].map(quote).join(",");
   const cases = CASE_RULES.map(([regulator, group, pattern]) => `WHEN regulator = ${quote(regulator)} AND ${text} ~* ${quote(pattern)} THEN ${show(group, "case")}`).join(" ");
   const read = Object.entries(READ_INDUSTRIES).map(([regulator, groups]) => `WHEN ${quote(regulator)} THEN CASE ${Object.entries(groups).map(([group, list]) => `WHEN lower(trim(firm_individual)) IN (${list.map(quote).join(",")}) THEN ${show(group, "read")}`).join(" ")} END`).join(" ");
-  const names = NAME_RULES.map(([group, pieces, pattern]) => `WHEN lower(firm_individual) LIKE ANY (ARRAY[${pieces.split("|").map((piece) => quote(`%${piece}%`)).join(",")}]) AND firm_individual ~* ${quote(pattern)} THEN ${show(group, "name")}`).join(" ");
+  const nameRules = (counts: (group: string) => boolean) => NAME_RULES.map(([group, pieces, pattern]) => `WHEN lower(firm_individual) LIKE ANY (ARRAY[${pieces.split("|").map((piece) => quote(`%${piece}%`)).join(",")}]) AND firm_individual ~* ${quote(pattern)} THEN ${counts(group) ? show(group, "name") : "NULL"}`).join(" ");
+  const names = nameRules(() => true);
+  // The same order as above, so a microfinance bank is still a lender here.
+  const clearNames = nameRules((group) => CLEAR_NAMES.includes(group));
   const remits = Object.entries(REMITS).map(([group, regulators]) => `WHEN regulator IN (${regulators.map(quote).join(",")}) THEN ${show(group, "remit")}`).join(" ");
+  // Only where a remit or a case rule would otherwise speak first; elsewhere the name is next anyway, and patterns are slow.
+  const nameFirst = [...new Set([...Object.values(REMITS).flat(), ...CASE_RULES.map(([regulator]) => regulator)])].filter((regulator) => !NAME_COMES_LATER.includes(regulator));
   const label = "LOWER(TRIM(COALESCE(CASE WHEN regulator = 'BDI' AND firm_category = 'Credit Institution' THEN 'Unclassified' ELSE firm_category END, '')))";
   return `CASE WHEN regulator IN ('FCA','PRA') AND (CASE ${uk} END) IS NOT NULL THEN (CASE ${uk} END) WHEN ${namedBank} THEN ${show("Banking", "name")} ELSE COALESCE(CASE ${label} ${empty} ${labels} END, CASE regulator ${read} END,
-  CASE ${remits} ${cases} END, CASE WHEN ${label} IN ${people} THEN NULL ELSE CASE ${names} END END,
+  CASE WHEN regulator NOT IN (${nameFirst.map(quote).join(",")}) THEN NULL WHEN ${label} NOT IN ${people} AND firm_individual !~* ${quote(UNCLEAR_NAME)} THEN CASE ${clearNames} END END, CASE ${remits} ${cases} END, CASE WHEN ${label} IN ${people} THEN NULL ELSE CASE ${names} END END,
   CASE WHEN ${label} IN (${vague}) THEN ${show(UNSPECIFIED, "recorded")} WHEN ${label} IN ('','n/a','sector not recorded') THEN ${show(UNKNOWN_SECTOR, "unknown")} ELSE ${show(UNCLASSIFIED, "unknown")} END) END`;
 }
 

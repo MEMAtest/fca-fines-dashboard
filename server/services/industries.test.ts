@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { industryDetail, listIndustries } from "./industries.js";
-import { NAME_RULES } from "./industryRules.js";
+import { NAME_RULES, UNCLEAR_NAME } from "./industryRules.js";
 import { READ_INDUSTRIES } from "./readIndustries.js";
 import { industryWithBasisSql, sectorSql } from "./sectorSql.js";
 import { SECTOR_GROUPS } from "../../src/data/sectorGroups.js";
@@ -25,10 +25,15 @@ describe("industry of a record", () => {
     ["KPMG AUDITORES INDEPENDENTES LTDA", "Accounting and audit"], ["Kudo Frank Attorneys", "Legal services"], ["AXA ASSICURAZIONI S.P.A.", "Insurance"],
     ["NN Penzijní společnost, a.s.", "Pensions"], ["COOPERATIVA DE CREDITO RURAL DE RIO BONITO LTDA", "Credit and lending"], ["Směnárna ARKA s.r.o.", "Currency exchange"],
     ["EFX CORRETORA DE CAMBIO LTDA.", "Currency exchange"], ["AGK CORRETORA DE CAMBIO, TITULOS E VALORES MOBILIARIOS", "Securities and capital markets"], ["TS MONEY TRANSFER LTD", "Payments"],
-    ["Cape Crypto (Pty) Ltd", "Crypto"], ["Nationwide Building Society", "Banking"], ["YAPI VE KREDİ BANKASI", "Banking"], ["Cayden Master Fund LP", "Investments"],
+    ["Cape Crypto (Pty) Ltd", "Crypto"], ["Coinbase, Inc.", "Crypto"], ["Aviva Life & Pensions Ireland", "Insurance"], ["Grant Thornton LLP", "Accounting and audit"], ["Nationwide Building Society", "Banking"], ["YAPI VE KREDİ BANKASI", "Banking"], ["Cayden Master Fund LP", "Investments"],
     ["Meritus Trust Company Limited", "Trust services"], ["INMOBILIARIA ARABE S.A.", "Real estate"], ["FRIGELAR COMERCIO E INDUSTRIA LTDA", "Retail and manufacturing"],
     ["Brooksure Ltd", null], ["Bankside Holdings", null], ["Fundamental Partners LLP", null], ["JOÃO BANCROFT", null],
   ])("reads %s as %s", (name, industry) => expect(settle(name)).toBe(industry));
+  it("does not trust a name that would mislead", () => {
+    const unclear = new RegExp(UNCLEAR_NAME, "i");
+    for (const name of ["Banks, Lorne", "Perpetrators of Prime Bank Schemes", "Diamond Foods Following Accounting Scandal", "Cyprus Trading Corporation Plc, Woolworth Plc and Aias Investment Public Ltd"]) expect(name).toMatch(unclear);
+    for (const name of ["KPMG", "Bank of America", "BDO Ltd (auditors of AFX Capital Markets Ltd)", "Coinbase, Inc."]) expect(name).not.toMatch(unclear);
+  });
   it("gives a party one industry per regulator", () => {
     for (const groups of Object.values(READ_INDUSTRIES)) {
       const names = Object.values(groups).flat();
@@ -52,13 +57,13 @@ describe("cases by industry", () => {
     expect(data.rows).toHaveLength(1);
     expect(data.rows[0]).toMatchObject({ industry: "Banking", cases: 15, amount: 15, reason: "Money laundering controls", countries: [{ code: "US", cases: 9 }, { code: "GB", cases: 6 }] });
     expect(data).toMatchObject({ cases: 28, unknown: 8, unspecified: 2, other: 3 });
-    expect(coverageLine(data)).toBe("The table covers 15 of 28 cases (54%). It leaves out 8 where the industry isn’t known, 2 recorded only as a financial firm and 3 in smaller industries.");
+    expect(coverageLine(data)).toBe("The table covers 15 of 28 cases (54%). It leaves out 8 where the industry isn’t known, 2 recorded only as a financial firm and 3 in industries too varied to group.");
   });
   it("counts a case once in the share with a reason, however many it has", async () => {
     const data = await industryDetail(sql([{
       countries: [{ code: "GB", name: "UK", cases: 3, priced: 0, amount: 0, largest: 0 }], basis: [{ basis: "name", cases: 3 }],
       reasons: [{ country_code: "GB", label: "Fraud", ids: ["a", "b"] }, { country_code: "GB", label: "Conduct", ids: ["a"] }, { country_code: "GB", label: null, ids: ["c"] }], median: null, largest: [],
-    }]), "Banking", null);
+    }]), "Banking", {});
     expect(data).toMatchObject({ cases: 3, withReason: 2, median: null, largest: [], reasons: [{ label: "Fraud", cases: 2 }, { label: "Conduct", cases: 1 }] });
   });
 });

@@ -77,6 +77,7 @@ export interface IndustryOverview {
 export interface IndustryCountry { code: string; name: string; cases: number; priced: number; amount: number; largest: number; reason: string | null }
 export interface IndustryDetail<Case = Record<string, unknown>> {
   industry: string;
+  country: string | null;
   years: number[] | null;
   cases: number;
   priced: number;
@@ -120,7 +121,7 @@ export function coverageLine(data: Pick<IndustryOverview, "cases" | "unknown" | 
   const left = [
     data.unknown ? `${number(data.unknown)} where the industry isn’t known` : "",
     data.unspecified ? `${number(data.unspecified)} recorded only as a financial firm` : "",
-    data.other ? `${number(data.other)} in smaller industries` : "",
+    data.other ? `${number(data.other)} in industries too varied to group` : "",
   ].filter(Boolean);
   const start = `The table covers ${number(ranked)} of ${cases(data.cases)} (${percent(ranked, data.cases)}).`;
   return left.length ? `${start} It leaves out ${list(left)}.` : start;

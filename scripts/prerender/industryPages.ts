@@ -25,21 +25,26 @@ export async function industryPages(escapeHtml: Escape, baseUrl: string) {
   });
   const row = (cells: string[]) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`;
   const table = (heads: string[], rows: string[]) => `<table><thead><tr>${heads.map((head) => `<th>${head}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  const links = `<ul>${INDUSTRIES.map((industry) => `<li><a href="${industryPath(industry)}">${escapeHtml(industryHeading(industry))}</a></li>`).join("")}</ul>`;
+  // Without the database the page still opens and fills itself in; a release must not stop for it.
+  const plain = [page(INDUSTRIES_PATH, INDUSTRIES_TITLE, INDUSTRIES_INTRO, INDUSTRIES_HEADING, links)];
+  if (!sql) return plain;
   try {
-    const [overview, details] = sql ? await Promise.all([listIndustries(sql, { years }), Promise.all(INDUSTRIES.map((industry) => industryDetail(sql, industry, years)))]) : [null, []];
-    const links = `<ul>${INDUSTRIES.map((industry) => `<li><a href="${industryPath(industry)}">${escapeHtml(industryHeading(industry))}</a></li>`).join("")}</ul>`;
+    const [overview, details] = await Promise.all([listIndustries(sql, { years }), Promise.all(INDUSTRIES.map((industry) => industryDetail(sql, industry, { years })))]);
     return [
-      page(INDUSTRIES_PATH, INDUSTRIES_TITLE, INDUSTRIES_INTRO, INDUSTRIES_HEADING, overview
-        ? `<h2>All countries, ${yearsText(years)}</h2>${table(["Industry", "Cases", "Total amount", "Where most cases are", "Main reason recorded"], overview.rows.map((item) => row([
+      page(INDUSTRIES_PATH, INDUSTRIES_TITLE, INDUSTRIES_INTRO, INDUSTRIES_HEADING,
+        `<h2>All countries, ${yearsText(years)}</h2>${table(["Industry", "Cases", "Total amount", "Where most cases are", "Main reason recorded"], overview.rows.map((item) => row([
           `<a href="${industryPath(item.industry)}">${escapeHtml(item.industry)}</a>`, item.cases.toLocaleString("en-GB"), item.priced ? money(item.amount) : "None published",
-          item.countries.map((country) => `${escapeHtml(country.name)} ${percent(country.cases, item.cases)}`).join(", "), item.reason ?? "Not recorded"])))}<p>${escapeHtml(coverageLine(overview))} ${escapeHtml(basisLine(overview.basis))}</p>`
-        : links),
+          item.countries.map((country) => `${escapeHtml(country.name)} ${percent(country.cases, item.cases)}`).join(", "), item.reason ?? "Not recorded"])))}<p>${escapeHtml(coverageLine(overview))} ${escapeHtml(basisLine(overview.basis))}</p>`),
       ...details.map((item) => page(industryPath(item.industry), industryTitle(item.industry), industryIntro(item.industry), industryHeading(item.industry),
         `<h2>Where, ${yearsText(years)}</h2><p>${cases(item.cases)}${item.priced ? `, ${money(item.amount)} in total` : ""}.</p>${table(["Country", "Cases", "Total amount", "Largest", "Main reason recorded"], item.countries.map((country) => row([
           escapeHtml(country.name), country.cases.toLocaleString("en-GB"), country.priced ? money(country.amount) : "None published", country.priced ? money(country.largest) : "–", country.reason ?? "Not recorded"])))}${item.reasons.length ? `<h2>What cases are about</h2><ul>${item.reasons.map((reason) => `<li>${reason.label}: ${cases(reason.cases)}</li>`).join("")}</ul>` : ""}<p>${escapeHtml(basisLine(item.basis))} <a href="${INDUSTRIES_PATH}">All industries</a>.</p>`,
         item.cases < MIN_CASES)),
     ];
+  } catch (error) {
+    console.warn("Fines by industry printed without figures:", error instanceof Error ? error.message : error);
+    return plain;
   } finally {
-    await sql?.end();
+    await sql.end();
   }
 }

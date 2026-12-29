@@ -56,6 +56,12 @@ function useChoices() {
   return { all: params.get("years") === "all", country: /^[A-Za-z]{2}$/.test(params.get("country") ?? "") ? params.get("country")!.toUpperCase() : null, set };
 }
 
+/** Keeps the reader's country and period when they move between pages. */
+const choices = (country: string | null, all: boolean) => {
+  const query = new URLSearchParams({ ...(country && { country }), ...(all && { years: "all" }) }).toString();
+  return query && `?${query}`;
+};
+
 function ReadIt() {
   return (
     <section className="industries__panel" aria-labelledby="industries-read">
@@ -76,7 +82,6 @@ export function Sectors() {
   const body = useRef<HTMLTableSectionElement>(null);
   const rows = data?.rows ?? [];
   const visible = open || rows.length <= FIRST + 3 ? rows : rows.slice(0, FIRST);
-  const suffix = all ? "?years=all" : "";
   return (
     <div className="about-page industries">
       <section className="about-hero"><div className="about-hero__grid"><div className="about-hero__content">
@@ -92,7 +97,7 @@ export function Sectors() {
           </select></label>
           <Period all={all} onChange={(value) => set("years", value ? "all" : null)} />
         </div>
-        {failed ? <Failed retry={retry} /> : !data ? <Waiting rows={8}>Counting cases…</Waiting> : !rows.length ? <p role="status">We hold no cases with a known industry for this choice. {data.cases > 0 && coverageLine(data)}</p> : (
+        {failed ? <Failed retry={retry} /> : !data ? <Waiting rows={8}>Counting cases…</Waiting> : !rows.length ? <p role="status">{data.cases ? `We hold ${cases(data.cases)} for ${place ?? "this country"}, but none with a known industry.` : `We hold no cases for ${place ?? "that country"}, ${yearsText(data.years)}.`}</p> : (
           <div className={busy ? "is-busy" : undefined} aria-busy={busy}>
             <h2>{place ?? "All countries"}, {yearsText(data.years)}{busy && <span role="status"> Updating…</span>}</h2>
             <table>
@@ -100,7 +105,7 @@ export function Sectors() {
               <tbody ref={body}>
                 {visible.map((row) => (
                   <tr key={row.industry}>
-                    <th scope="row"><Link to={`${industryPath(row.industry)}${suffix}`}>{row.industry}</Link></th>
+                    <th scope="row"><Link to={`${industryPath(row.industry)}${choices(shown, !data.years)}`}>{row.industry}</Link></th>
                     <td data-label="Cases" className="is-number"><Link to={casesHref(row.industry, { country: shown, years: data.years })}>{row.cases.toLocaleString("en-GB")}</Link></td>
                     <td data-label="Total amount" className="is-number">{row.priced ? money(row.amount) : "None published"}</td>
                     <td data-label={shown ? "Regulators" : "Where"}>{shown ? row.regulators.map((item) => item.code).join(", ") : row.countries.map((item) => `${item.name} ${percent(item.cases, row.cases)}`).join(", ")}</td>
@@ -125,28 +130,35 @@ export function Sectors() {
 
 function Industry({ industry }: { industry: string }) {
   useSEO({ title: industryTitle(industry), description: industryIntro(industry), canonicalPath: industryPath(industry) });
-  const { all, set } = useChoices();
-  const { data, busy, failed, retry } = useLoad(`${industry}|${all}`, () => fetchIndustry(industry, all));
+  const { all, country, set } = useChoices();
+  const { data, busy, failed, retry } = useLoad(`${industry}|${country}|${all}`, () => fetchIndustry(industry, { country, all }));
+  const shown = data?.country ?? null;
+  const place = shown ? getCountryByIso2(shown)?.name ?? data?.countries[0]?.name ?? null : null;
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLTableSectionElement>(null);
   const visible = !data ? [] : open || data.countries.length <= FIRST + 3 ? data.countries : data.countries.slice(0, FIRST);
   return (
     <div className="about-page industries">
       <section className="about-hero"><div className="about-hero__grid"><div className="about-hero__content">
-        <p className="about-eyebrow"><Link to={`${INDUSTRIES_PATH}${all ? "?years=all" : ""}`}>All industries</Link></p>
+        <p className="about-eyebrow"><Link to={`${INDUSTRIES_PATH}${choices(country, all)}`}>All industries</Link></p>
         <h1>{industryHeading(industry)}</h1>
         <p>{industryIntro(industry)}</p>
       </div></div></section>
       <div className="industries__body">
-        <div className="industries__filters"><Period all={all} onChange={(value) => set("years", value ? "all" : null)} /></div>
-        {failed ? <Failed retry={retry} /> : !data ? <Waiting rows={8}>Counting cases…</Waiting> : !data.cases ? <p role="status">We hold no cases for {yearsText(data.years)}.</p> : (
+        <div className="industries__filters">
+          <Period all={all} onChange={(value) => set("years", value ? "all" : null)} />
+          {country && <button type="button" onClick={() => set("country", null)}>See every country</button>}
+        </div>
+        {failed ? <Failed retry={retry} /> : !data ? <Waiting rows={8}>Counting cases…</Waiting> : !data.cases ? <p role="status">We hold no cases for {shown ? `${place ?? "that country"}, ` : ""}{yearsText(data.years)}.</p> : (
           <div className={busy ? "is-busy" : undefined} aria-busy={busy}>
+            {shown && <h2>{place}, {yearsText(data.years)}{busy && <span role="status"> Updating…</span>}</h2>}
             <dl className="industries__facts">
-              <div><dt>Cases</dt><dd><Link to={casesHref(industry, { years: data.years })}>{data.cases.toLocaleString("en-GB")}</Link></dd></div>
+              <div><dt>Cases</dt><dd><Link to={casesHref(industry, { country: shown, years: data.years })}>{data.cases.toLocaleString("en-GB")}</Link></dd></div>
               <div><dt>With an amount</dt><dd>{data.priced.toLocaleString("en-GB")}</dd></div>
               <div><dt>Total amount</dt><dd>{data.priced ? money(data.amount) : "None published"}</dd></div>
               {data.median !== null && <div><dt>Typical amount (median)</dt><dd>{money(data.median)}</dd></div>}
             </dl>
+            {!shown && <>
             <h2>Where, {yearsText(data.years)}{busy && <span role="status"> Updating…</span>}</h2>
             <table>
               <thead><tr><th scope="col">Country</th><th scope="col" className="is-number">Cases</th><th scope="col" className="is-number">Total amount</th><th scope="col" className="is-number">Largest</th><th scope="col">Main reason recorded</th></tr></thead>
@@ -169,10 +181,11 @@ function Industry({ industry }: { industry: string }) {
               setOpen(true);
               window.setTimeout(() => body.current?.querySelectorAll<HTMLElement>("tr")[FIRST]?.querySelector("a")?.focus());
             }}>Show all {data.countries.length} countries</button>}
+            </>}
             {data.reasons.length > 0 && <>
               <h2>What cases are about</h2>
               <ul className="industries__reasons">
-                {data.reasons.map((reason) => <li key={reason.label}><Link to={casesHref(industry, { reason: reason.label, years: data.years })}>{reason.label}</Link> <span>{cases(reason.cases)}</span></li>)}
+                {data.reasons.map((reason) => <li key={reason.label}><Link to={casesHref(industry, { country: shown, reason: reason.label, years: data.years })}>{reason.label}</Link> <span>{cases(reason.cases)}</span></li>)}
               </ul>
               <p>We hold a reason for {percent(data.withReason, data.cases)} of these cases. A case can have more than one.</p>
             </>}

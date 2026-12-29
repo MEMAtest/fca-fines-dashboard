@@ -67,8 +67,8 @@ export async function listIndustries(sql: Sql, scope: Scope): Promise<IndustryOv
   };
 }
 
-export async function industryDetail(sql: Sql, industry: string, years: number[] | null): Promise<IndustryDetail> {
-  const { text, params } = scoped({ years });
+export async function industryDetail(sql: Sql, industry: string, { country = null, years = null }: Scope): Promise<IndustryDetail> {
+  const { text, params } = scoped({ country, years });
   const mine = `cases WHERE industry = $${params.push(industry)}`;
   const [found] = await sql.unsafe<Row[]>(`${text} SELECT
     ${json(`SELECT country_code AS code, MAX(country_name) AS name, COUNT(*)::int AS cases, COUNT(*) FILTER (WHERE amount > 0)::int AS priced, COALESCE(SUM(amount),0)::float8 AS amount, COALESCE(MAX(amount),0)::float8 AS largest FROM ${mine} GROUP BY 1`)} AS countries,
@@ -86,7 +86,7 @@ export async function industryDetail(sql: Sql, industry: string, years: number[]
   const sum = (key: "cases" | "priced" | "amount") => countries.reduce((value, row) => value + row[key], 0);
   const largest = found.largest.length ? await sql.unsafe<Row[]>(`SELECT id, regulator, regulator_full_name, country_code, country_name, firm_individual, firm_category, amount_original, currency, amount_gbp, amount_eur, date_issued, year_issued, month_issued, breach_type, breach_categories, summary, notice_url, source_url, public_case_id AS canonical_case_id, duplicate_count, amount_quality, requires_amount_review, amount_verification_url, source_link_status, source_checked_at FROM ${TABLE} WHERE regulator = ANY($2) AND id = ANY($1) ORDER BY amount_gbp DESC, id`, [found.largest, PUBLIC_REGULATOR_CODES]) : [];
   return {
-    industry, years, cases: sum("cases"), priced: sum("priced"), amount: sum("amount"), median: found.median,
+    industry, country, years, cases: sum("cases"), priced: sum("priced"), amount: sum("amount"), median: found.median,
     withReason: new Set(reasons.flatMap((row) => row.ids)).size,
     basis: Object.fromEntries(found.basis.map((row: Row) => [row.basis, row.cases])),
     countries, reasons: biggest(totals).slice(0, 8),

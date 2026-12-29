@@ -488,6 +488,10 @@ export const READ_INDUSTRIES: Readonly<Record<string, Readonly<Record<string, re
     "Technology and telecoms": [
       "ayo technology solutions limited", "comit technologies (pty) ltd", "dell computer (pty) limited",
     ],
+    "Pensions": [
+      "grant thornton capital (pty) limited", "retirement fund solutions holdings (pty) limited",
+      "tdf fund administrators (pty) limited", "ultimate fund administrators (pty) limited",
+    ],
   },
   "FSMA": {
     "Accounting and audit": [
