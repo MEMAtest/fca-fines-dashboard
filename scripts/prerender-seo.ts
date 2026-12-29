@@ -134,6 +134,7 @@ import {
   GOVERNANCE_VINTAGE,
   GOVERNANCE_LICENCE,
 } from "../src/data/governanceData.js";
+import { scoreUpdatePages, watchlistPage } from "./prerender/watchlistPages.js";
 import { customerCheckPage } from "./prerender/customerCheckPage.js";
 import { TERMS_DESCRIPTION, TERMS_INTRO, TERMS_SECTIONS, TERMS_URL } from "../src/data/termsOfUse.js";
 import { CPI_SOURCE, CPI_LICENCE, CPI_YEAR, CPI_TOTAL } from "../src/data/cpiData.js";
@@ -473,6 +474,7 @@ function footerCountryLinks(): Array<{ name: string; slug: string }> {
 const FOOTER_EXPLORE_LINKS: Array<[string, string]> = [
   ["Country risk reports", "/countries"],
   ["Customer check", "/customer-check"],
+  ["Country watchlist", "/watchlist"],
   ["Regulator data hub", "/regulators"],
   ["Enforcement topics", "/topics"],
   ["Breach categories", "/breaches"],
@@ -481,6 +483,7 @@ const FOOTER_EXPLORE_LINKS: Array<[string, string]> = [
 const FOOTER_DATA_LINKS: Array<[string, string]> = [
   ["Scoring methodology", "/countries/methodology"],
   ["Country risk changes", "/countries/changes"],
+  ["Monthly score updates", "/countries/score-updates"],
   ["Registered data API", "/developers"],
   ["FATF grey list", "/countries/fatf-grey-list"],
   ["Sitemap", "/sitemap"],
@@ -2253,7 +2256,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     });
   }
 
-  pages.push(customerCheckPage(escapeHtml, BASE_URL));
+  pages.push(customerCheckPage(escapeHtml, BASE_URL), watchlistPage(escapeHtml, BASE_URL), ...scoreUpdatePages(escapeHtml, BASE_URL));
 
   pages.push({
     path: "/terms",

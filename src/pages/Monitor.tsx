@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Bell, Pause, Play, Trash2 } from "lucide-react";
+import { CountryListEditor } from "../components/CountryListEditor.js";
+import { watchlistHref, watchlistPath } from "../data/countryList.js";
+import type { Country } from "../data/countries.js";
 import { WatchTopics } from "../components/PageWatchCard.js";
 import { resolvePageWatch, WATCH_TOPICS, watchTopics } from "../data/pageWatch.js";
 import { useSEO } from "../hooks/useSEO.js";
@@ -31,6 +34,7 @@ export function Monitor() {
   const [monitor, setMonitor] = useState<ManagedMonitor | null>(null);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState(status === "verified" ? "Confirmed. You will get an email when something changes." : "");
+  const [editing, setEditing] = useState<Country[] | null>(null);
   const unsubscribed = useRef(false);
   const endpoint = `/api/monitors/manage?token=${encodeURIComponent(token)}`;
 
@@ -77,7 +81,8 @@ export function Monitor() {
   const update = async (payload: Record<string, string | string[]>) => {
     const response = await fetch(endpoint, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => null);
     if (!response?.ok) {
-      setMessage("We could not save that. Please try again.");
+      const problem = response?.status === 409 ? await response.json().catch(() => null) as { error?: string } | null : null;
+      setMessage(problem?.error ? `${problem.error}.` : "We could not save that. Please try again.");
       return false;
     }
     await refresh().then(() => setMessage("Saved."), () => setMessage(TRY_AGAIN));
@@ -98,11 +103,13 @@ export function Monitor() {
   const topics = watchTopics(monitor?.scope?.topics);
   const watch = resolvePageWatch(monitor?.scope?.path ?? "", topics);
   const countryWatch = Boolean(watch?.countries.length);
+  const ownSchedule = countryWatch || watch?.kind === "scores";
+  const saveList = async () => { if (editing?.length && (await update({ list: watchlistPath(editing) }))) setEditing(null); };
   return (
     <div className="content-page">
       <header>
         <span className="eyebrow"><Bell size={15} aria-hidden="true" /> Email updates</span>
-        <h1>{monitor?.label || (failed ? "Your email updates" : "Loading…")}</h1>
+        <h1>{(monitor && (monitor.label.charAt(0).toUpperCase() + monitor.label.slice(1))) || (failed ? "Your email updates" : "Loading…")}</h1>
         {watch ? <p>{watch.promise}</p> : null}
       </header>
       {message ? <p role="status"><strong>{message}</strong></p> : null}
@@ -111,16 +118,28 @@ export function Monitor() {
           <dl>
             <div><dt>Status</dt><dd>{STATUS_WORDS[monitor.status] ?? monitor.status}</dd></div>
             <div><dt>Last run</dt><dd>{monitor.last_run_at ? new Date(monitor.last_run_at).toLocaleString("en-GB") : "First check is tomorrow morning"}</dd></div>
-            {countryWatch ? null : <>
+            {ownSchedule ? null : <>
               <div><dt>Latest results</dt><dd>{monitor.last_result_count}</dd></div>
               <div><dt>New items</dt><dd>{monitor.new_item_count}</dd></div>
             </>}
           </dl>
-          {monitor.scope?.path ? <p><Link to={monitor.scope.path}>{watch ? "Open the page" : "Open saved evidence scope"}</Link></p> : null}
+          {monitor.scope?.path ? <p><Link to={watchlistHref(monitor.scope.path)}>{watch ? "Open the page" : "Open saved evidence scope"}</Link></p> : null}
+          {watch?.kind === "list" && monitor.status !== "unsubscribed" && (editing ? (
+            <section aria-label="Change your list">
+              <CountryListEditor value={editing} onChange={setEditing} />
+              <div className="workspace-page__heading-actions">
+                <button className="workspace-button" type="button" disabled={!editing.length} onClick={() => void saveList()}>Save my list</button>
+                <button className="workspace-button" type="button" onClick={() => setEditing(null)}>Cancel</button>
+              </div>
+            </section>
+          ) : <>
+            <p>{watch.countries.map((country) => country.name).join(", ")}</p>
+            <p><button className="workspace-button" type="button" onClick={() => setEditing(watch.countries)}>Change my list</button></p>
+          </>)}
           {countryWatch && monitor.status !== "unsubscribed" && (
             <WatchTopics value={topics ?? WATCH_TOPICS.map((topic) => topic.id)} onChange={(next) => void chooseTopics(next)} />
           )}
-          {countryWatch || monitor.status === "unsubscribed" ? null : (
+          {ownSchedule || monitor.status === "unsubscribed" ? null : (
             <label>Frequency <select value={monitor.frequency} onChange={(event) => update({ frequency: event.target.value })}>
               <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
             </select></label>

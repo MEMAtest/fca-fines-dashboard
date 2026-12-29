@@ -42,6 +42,12 @@ export function Sitemap() {
                 <Link to="/customer-check">Customer check</Link>
               </li>
               <li>
+                <Link to="/watchlist">Country watchlist</Link>
+              </li>
+              <li>
+                <Link to="/countries/score-updates">Monthly country score updates</Link>
+              </li>
+              <li>
                 <Link to="/board-pack">Board Pack</Link>
               </li>
               <li>

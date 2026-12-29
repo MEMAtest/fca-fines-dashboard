@@ -280,20 +280,53 @@ export function monitorResultsFragment(input: {
 /** Before and after for each published answer that changed on a watched country page. */
 export function countryWatchFragment(input: {
   label: string;
-  changes: Array<{ country: string; what: string; before: string; after: string }>;
+  changes: Array<{ country: string; what: string; before: string; after: string; why?: string }>;
+  pageUrl: string;
+  manageUrl: string;
+  unsubscribeUrl: string;
+  /** A list of countries rather than one page. */
+  list?: boolean;
+}): { html: string; text: string } {
+  const n = input.changes.length;
+  const countries = new Set(input.changes.map((change) => change.country)).size;
+  return renderEmailFragment([
+    eyebrow(['Watch', input.list ? 'Your countries' : input.label]),
+    lede(input.list
+      ? `${n} ${plural(n, 'change')} in ${countries} ${plural(countries, 'country', 'countries')} on ${input.label}.`
+      : `${n} ${plural(n, 'change')} on the page you are watching.`),
+    ...storyList(input.changes.map((change) => ({
+      chips: [{ label: change.country }],
+      title: `${change.what}: ${change.after}`,
+      summary: `Previously: ${change.before}${change.why ? `. Why: ${change.why}` : ''}`,
+    }))),
+    ...buttons([{ label: input.list ? 'Open your list' : 'Open the page', href: input.pageUrl }]),
+    noteWithLinks('', [
+      { label: 'Unsubscribe', href: input.unsubscribeUrl },
+      { label: input.list ? 'Change your list or pause' : 'Pause or manage', href: input.manageUrl },
+    ]),
+  ]);
+}
+
+/** The monthly score update: every score that moved, before and after, and why. */
+export function scoreUpdateFragment(input: {
+  title: string;
+  summary: string;
+  moves: Array<{ name: string; before: number; after: number; reason: string }>;
   pageUrl: string;
   manageUrl: string;
   unsubscribeUrl: string;
 }): { html: string; text: string } {
+  const shown = input.moves.slice(0, 25);
   return renderEmailFragment([
-    eyebrow(['Watch', input.label]),
-    lede(`${input.changes.length} ${plural(input.changes.length, 'change')} on the page you are watching.`),
-    ...storyList(input.changes.map((change) => ({
-      chips: [{ label: change.country }],
-      title: `${change.what}: ${change.after}`,
-      summary: `Previously: ${change.before}`,
+    eyebrow(['Country scores', input.title]),
+    lede(input.summary),
+    ...storyList(shown.map((move) => ({
+      chips: [{ label: move.name }],
+      title: `${move.before.toFixed(1)} to ${move.after.toFixed(1)} out of 10`,
+      summary: move.reason,
     }))),
-    ...buttons([{ label: 'Open the page', href: input.pageUrl }]),
+    ...(input.moves.length > shown.length ? [smallPrint(`Showing the ${shown.length} largest of ${input.moves.length} moves.`)] : []),
+    ...buttons([{ label: 'Read the full update', href: input.pageUrl }]),
     noteWithLinks('', [
       { label: 'Unsubscribe', href: input.unsubscribeUrl },
       { label: 'Pause or manage', href: input.manageUrl },
