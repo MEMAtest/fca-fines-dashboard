@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropRepeatedSentences, findBrokenOpenings, findRepeatedSentences, removeClaims, splitSentences } from "./articleSentences.js";
+import { dropRepeatedSentences, findBrokenOpenings, findRepeatedSentences, findSentencesAbout, removeClaims, splitSentences } from "./articleSentences.js";
 
 // Wording from the draft rejected on 28 December 2026.
 const REDCARE = "BaFin imposed a fine of EUR 140,000 on Redcare Pharmacy N.V. for violations of the Market Abuse Regulation.";
@@ -49,6 +49,21 @@ describe("a claim nobody can support", () => {
     expect(removeClaims(text, ["Compliance professionals should watch whether future FinCEN actions continue to target money services businesses."]))
       .toBe("FinCEN fined Western Union USD 184,000,000. DNB fined CCV Netherlands B.V.");
     expect(removeClaims(text, ["A penalty of USD 5 on someone else entirely was imposed"])).toBe(text);
+  });
+});
+
+describe("finding the sentence a reviewer means", () => {
+  const bullet = "- Suri-Change had its licences withdrawn by DNB, a decision taken on 18 October 2023 and published on 30 May 2025, which places a Dutch licence outcome beside the CCV fine.";
+  const text = `DNB fined CCV Group B.V. EUR 2,650,000 on 13 July 2026.\n\n${bullet}\n- Get betal AB lost its authorisation as a payment institution. The decision applies immediately.`;
+
+  it("works from a paraphrase or from the words it quotes", () => {
+    expect(findSentencesAbout(text, "The Suri-Change decision was published on 30 May 2025.").map((item) => item.text)).toEqual([bullet]);
+    expect(findSentencesAbout(text, "Key Takeaways: 'published on 30 May 2025' for Suri-Change is not supported.").map((item) => item.text)).toEqual([bullet]);
+    expect(findSentencesAbout(text, "MAS revoked the licence of Bsquared Technology.")).toEqual([]);
+  });
+
+  it("takes a sentence that only follows on from it as well", () => {
+    expect(removeClaims(text, ["Get betal AB lost its authorisation as a payment institution."])).not.toContain("applies immediately");
   });
 });
 

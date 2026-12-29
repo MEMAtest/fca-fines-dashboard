@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 import { confirmedAmounts, removeFalseUnverifiedRemarks } from "./lib/articleAmountStatus.js";
 import { runBriefAgent } from "./lib/articleBrief.js";
-import { removeClaims } from "./lib/articleSentences.js";
+import { cutUnsupportedClaims } from "./lib/unsupportedClaims.js";
 import { getArticleQualityWordRange, runQualityGate } from "./lib/articleQuality.js";
 import {
   EDITORIAL_MODELS,
@@ -150,35 +150,22 @@ for (let attempt = 1; attempt <= MAX_EVIDENCE_REPAIRS; attempt++) {
   console.log(`[review:${slug}] stage=evidence-repair attempt=${attempt} complete passed=${initialRegulatoryReview.passed}`);
 }
 
-const unsupported = initialRegulatoryReview.claims.filter((claim) => claim.verdict !== "verified").map((claim) => claim.text);
-if (unsupported.length > 0) {
-  // A claim that survived two repairs without support is cut, and the shorter article is read again from the start.
-  const shorter = removeClaims(draft.content, unsupported);
-  if (shorter !== draft.content && runQualityGate({ ...draft, content: shorter }, draft.sourceRecords, articleWordRange).passed) {
-    const beforeHash = contentHash(draft);
-    draft.content = shorter;
-    draft.readTime = `${Math.ceil(draft.content.split(/\s+/).filter(Boolean).length / 200)} min read`;
-    draft.editorialManifest.contentHash = contentHash(draft);
-    draft.editorialManifest.repairHistory ||= [];
-    draft.editorialManifest.repairHistory.push({
-      completedAt: new Date().toISOString(),
-      model: "rule-check",
-      issues: unsupported.map((text) => `Removed, no support found: ${text}`),
-      affectedSections: [],
-      beforeHash,
-      afterHash: draft.editorialManifest.contentHash,
-    });
-    initialRegulatoryReview = await runRegulatoryVerifierAgent({
-      title: draft.title,
-      excerpt: draft.excerpt,
-      content: draft.content,
-      sources: draft.editorialManifest.sources,
-      webSearch: false,
-      stage: "initial",
-    });
-    console.log(`[review:${slug}] stage=unsupported-claims-removed count=${unsupported.length} passed=${initialRegulatoryReview.passed}`);
-  }
-}
+const passesQuality = (content: string) => runQualityGate({ ...draft, content }, draft.sourceRecords, articleWordRange).passed;
+const log = (message: string) => console.log(`[review:${slug}] ${message}`);
+initialRegulatoryReview = await cutUnsupportedClaims({
+  draft,
+  review: initialRegulatoryReview,
+  passesQuality,
+  log,
+  verify: () => runRegulatoryVerifierAgent({
+    title: draft.title,
+    excerpt: draft.excerpt,
+    content: draft.content,
+    sources: draft.editorialManifest.sources,
+    webSearch: false,
+    stage: "initial",
+  }),
+});
 
 const preCopyVerified = initialRegulatoryReview.passed
   && initialRegulatoryReview.claims.every((claim) => claim.verdict === "verified");
@@ -297,13 +284,13 @@ if (copyReview.passed) {
 }
 if (!copyReview.passed) Object.assign(draft, preCopySnapshot);
 
-const hash = contentHash(draft);
+let hash = contentHash(draft);
 draft.editorialManifest.contentHash = hash;
 
 let regulatoryReview = initialRegulatoryReview;
 if (copyReview.passed) {
   console.log(`[review:${slug}] stage=post-copy-regulatory start`);
-  regulatoryReview = await runRegulatoryVerifierAgent({
+  const readFinalText = () => runRegulatoryVerifierAgent({
     title: draft.title,
     excerpt: draft.excerpt,
     content: draft.content,
@@ -312,6 +299,10 @@ if (copyReview.passed) {
     webSearch: false,
     stage: "post-copy",
   });
+  regulatoryReview = await cutUnsupportedClaims({
+    draft, passesQuality, log, verify: readFinalText, maxRounds: 2, review: await readFinalText(),
+  });
+  hash = contentHash(draft);
   console.log(`[review:${slug}] stage=post-copy-regulatory complete passed=${regulatoryReview.passed} claims=${regulatoryReview.claims.length}`);
 } else {
   console.log(`[review:${slug}] stage=post-copy-regulatory skipped reason=copy-rejected`);

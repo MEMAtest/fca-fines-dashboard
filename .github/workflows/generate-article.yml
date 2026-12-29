@@ -92,7 +92,7 @@ jobs:
       - name: Check the new article page
         id: page_checks
         if: steps.publish.outcome == 'success'
-        run: npx vitest run src/data feature-validation/unit scripts/lib/article scripts/lib/editorial
+        run: npx vitest run src/data feature-validation/unit scripts/lib/article scripts/lib/editorial scripts/lib/unsupportedClaims
 
       - name: Commit editorial artifact
         id: publish_commit

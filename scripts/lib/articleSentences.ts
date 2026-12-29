@@ -88,19 +88,41 @@ export function findBrokenOpenings(content: string, names: string[] = []): strin
   });
 }
 
-const words = (text: string) => sentenceKey(text).split(" ").filter((word) => word.length > 2);
+/** Words that carry no fact, and the words a reviewer uses to talk about the article itself. */
+const EMPTY_WORDS = new Set(("the and for that this with from was were are has have had its their which who whom but not into than then also been being only "
+  + "article section sentence claim claims says said states stated describes described describe key takeaways overview analysis implications wording phrase").split(" "));
+const factWords = (text: string) => new Set(sentenceKey(text).split(" ").filter((word) => (word.length > 2 || /^\d+$/.test(word)) && !EMPTY_WORDS.has(word)));
+const quotedPhrases = (text: string) => [...text.matchAll(/["“'‘]([^"”“]{12,}?)["”'’](?=[\s.,;:)]|$)/g)]
+  .map((match) => sentenceKey(match[1]!)).filter((phrase) => phrase.split(" ").length >= 3);
 
-/**
- * Take out the sentences that make a claim nobody could support. The verifier quotes or closely
- * paraphrases them, so a sentence goes when it holds at least four fifths of the claim's words.
- */
-export function removeClaims(content: string, claims: string[]) {
-  const wanted = claims.map((claim) => new Set(words(claim))).filter((set) => set.size >= 4);
-  return removeSentences(content, content.split("\n").flatMap((line, lineNumber) => isProse(line)
-    ? splitSentences(line).flatMap((sentence, position) => {
-      const own = new Set(words(sentence));
-      return own.size >= 4 && wanted.some((claim) => [...claim].filter((word) => own.has(word)).length / claim.size >= 0.8)
-        ? [{ line: lineNumber, position }] : [];
+export interface ArticleSentence { text: string; line: number; position: number }
+
+/** The sentences a reviewer is talking about: they hold the words it quotes, or at least three quarters of the facts in its remark. */
+export function findSentencesAbout(content: string, remark: string): ArticleSentence[] {
+  const wanted = factWords(remark);
+  const phrases = quotedPhrases(remark);
+  return content.split("\n").flatMap((line, lineNumber) => isProse(line)
+    ? splitSentences(line).flatMap((text, position) => {
+      const key = sentenceKey(text);
+      const own = factWords(text);
+      const quoted = phrases.some((phrase) => key.includes(phrase));
+      const shared = [...wanted].filter((word) => own.has(word)).length;
+      return quoted || (wanted.size >= 3 && shared / wanted.size >= 0.75) ? [{ text, line: lineNumber, position }] : [];
     })
-    : []));
+    : []);
+}
+
+/** "The decision applies immediately." means nothing once the sentence about the decision has gone. */
+const DANGLES = /^(?:this|that|these|those|it|its|they|their|he|she|his|her|both|such|the (?:decision|order|action|matter|penalty|fine|notice|sanction|withdrawal|cancellation|case|firm|company))\b/i;
+
+/** Take out the sentences that make a claim nobody could support, with any that only follow on from them. */
+export function removeClaims(content: string, claims: string[]) {
+  const lines = content.split("\n");
+  const unwanted = claims.flatMap((claim) => findSentencesAbout(content, claim)).flatMap(({ line, position }) => {
+    const sentences = splitSentences(lines[line]!);
+    const taken = [{ line, position }];
+    for (let next = position + 1; next < sentences.length && DANGLES.test(sentences[next]!); next++) taken.push({ line, position: next });
+    return taken;
+  });
+  return removeSentences(content, unwanted);
 }

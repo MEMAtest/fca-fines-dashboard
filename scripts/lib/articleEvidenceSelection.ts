@@ -267,7 +267,11 @@ export function prepareEvidenceRecords(records: EnforcementRecord[], keywords: s
   const canonical = records.map((record) => ({
     ...record,
     raw_firm_individual: record.raw_firm_individual || record.firm_individual,
-    firm_individual: canonicaliseEntityName(record.raw_firm_individual || record.firm_individual, record.summary) || '',
+    // The FCA register labels some notices with their year: "Sajad Akhtar 2026".
+    firm_individual: canonicaliseEntityName(
+      (record.raw_firm_individual || record.firm_individual).replace(new RegExp(`\\s+${record.date_issued.slice(0, 4)}$`), ''),
+      record.summary,
+    ) || '',
   }));
   const eligible = cyberFocused ? canonical.filter(hasGroundedCyberConcept) : canonical;
   return dedupeEvidenceRecords(eligible)

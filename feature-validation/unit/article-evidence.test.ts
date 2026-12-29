@@ -204,6 +204,11 @@ describe('Editorial evidence contract', () => {
     })).toBe(false);
   });
 
+  test('drops the year a register adds to a name', () => {
+    const [record] = prepareEvidenceRecords([{ ...baseRecord, firm_individual: `Sajad Akhtar ${baseRecord.date_issued.slice(0, 4)}` }], []);
+    expect(record?.firm_individual).toBe('Sajad Akhtar');
+  });
+
   test('counts a case once however its name is punctuated', () => {
     const first = { ...baseRecord, id: 'a', firm_individual: 'James Robert Ptacek, Jr.', notice_url: 'https://www.sec.gov/a' };
     expect(dedupeEvidenceRecords([first, { ...first, id: 'b', firm_individual: 'James Robert Ptacek; Jr.', notice_url: 'https://www.sec.gov/b' }])).toHaveLength(1);

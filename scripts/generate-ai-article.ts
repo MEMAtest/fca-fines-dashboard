@@ -29,6 +29,7 @@ import { getEditorialArticleType, listTopicCandidates, type TopicSelection } fro
 import { getArticleQualityWordRange, runQualityGate, formatQualityReport, type QualityReport } from './lib/articleQuality.js';
 import { sendArticleReviewEmail } from './lib/articleReview.js';
 import { EDITORIAL_MODELS, EDITORIAL_PROMPT_VERSION, normaliseEditorialExcerpt, runDraftingAgent } from './lib/editorialAgents.js';
+import { largestConfirmed } from './lib/editorialSections.js';
 import { buildInitialEditorialManifest, normaliseToHouseStyle } from './lib/editorialWorkflow.js';
 import { buildEditorialFailureArtifact } from './lib/editorialFailureArtifact.js';
 import { getBrandVoiceSystemPrefix } from './lib/brandVoice.js';
@@ -312,7 +313,7 @@ function buildSystemPrompt(): string {
 
 Every claim about actions, amounts, regulators, dates or findings must come directly from the data provided. Never invent enforcement actions, fine amounts, firm names or regulatory references. An amount marked unverified or non-monetary must never be described as a fine. Distinguish penalties from investigations, examinations, restrictions, censures, redress, turnover, assets and accounting balances. If the data is insufficient, say exactly what it establishes and no more.
 
-Do not introduce predictions, causal explanations, regulatory initiatives, legislation, market trends or supervisory expectations unless the supplied rows state them directly. Never classify an action as non-monetary, say no fine or penalty was imposed, or claim an action was without a monetary penalty solely because its amount is unverified. Never collectively label actions with unknown amounts as “non-monetary actions”. Describe any source-backed order or remedial measure specifically, and state only that the monetary amount is not verified.
+Do not introduce predictions, causal explanations, regulatory initiatives, legislation, market trends or supervisory expectations unless the supplied rows state them directly. Never classify an action as non-monetary, say no fine or penalty was imposed, or claim an action was without a monetary penalty solely because its amount is unverified. Never collectively label actions with unknown amounts as “non-monetary actions”. Describe any source-backed order or remedial measure specifically, and leave the amount out.
 
 Do not recast AML or general control deficiencies as cyber, cybersecurity, data-breach, ICT-security or operational-resilience failures unless those concepts are explicitly present in the supplied source breach descriptions or summaries. Generic controls language alone is not evidence of cyber or operational-resilience relevance.
 
@@ -371,6 +372,8 @@ Requirements:
 - Preserve each verified amount's stated currency exactly
 - Never state a monetary figure from text marked as removed or unverified
 - Compare across at least 2 regulators
+- Lead with the cases that matter most to a compliance team. Largest confirmed penalties, in order: ${largestConfirmed(data.records, 3).map((record) => `${record.regulator}, ${record.firm_individual}`).join('; ') || 'none'}
+- Each section angle must be a point about conduct, controls or consequences. Currencies, confirmed amounts and the size of the dataset are not angles
 - Target 1300-1500 words and never return fewer than 1200 words
 - Put every ## heading on its own line, with blank lines separating headings from prose
 - Keep every sentence to 45 words or fewer

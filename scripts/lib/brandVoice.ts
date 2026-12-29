@@ -77,7 +77,7 @@ Required structural elements every article must include:
 1. At least one enforcement data table or structured breakdown early in the article
 2. Named enforcement cases, with amounts only where the source verifies a monetary penalty
 3. "## About the Data" as the penultimate section
-4. Forward-looking "what to watch" content in at least one section
+4. What a compliance team can check in its own firm, in at least one section. No forecasts
 
 `;
 }
