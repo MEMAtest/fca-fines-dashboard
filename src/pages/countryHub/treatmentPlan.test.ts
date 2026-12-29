@@ -111,9 +111,10 @@ describe("treatment checklists", () => {
   });
 
   it("states only the sanctions position we hold", () => {
-    const base = { country: "Malta", complete: true, imposers: [{ imposer: "UK", active: false }, { imposer: "EU", active: true, tierLabel: "Sectoral" }], euHighRisk: true };
-    expect(firmPlaceNote("UK", base)).toBe("The UK has no country sanctions on Malta. Named people and companies still need screening.");
-    expect(firmPlaceNote("EU", base)).toContain("sanctions on Malta (sectoral). Malta is on the EU high-risk list.");
+    const base = { iso2: "MT", country: "Malta", complete: true, imposers: [{ imposer: "UK", active: false }, { imposer: "EU", active: true, tierLabel: "Sectoral" }] };
+    expect(firmPlaceNote("UK", base)).toBe("UK law does not require enhanced checks because of Malta alone. The UK has no country sanctions on Malta. Named people and companies still need screening.");
+    expect(firmPlaceNote("EU", base)).toContain("sanctions on Malta (sectoral).");
+    expect(firmPlaceNote("EU", { ...base, iso2: "VN", country: "Vietnam" })).toContain("EU law requires enhanced checks for any business relationship or transaction that involves Vietnam.");
     expect(firmPlaceNote("UK", { ...base, complete: false })).toContain("have not finished checking");
     expect(firmPlaceNote("US", base)).toContain("have not finished checking");
     expect(firmPlaceNote("", base)).toBeNull();

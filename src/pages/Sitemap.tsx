@@ -42,6 +42,9 @@ export function Sitemap() {
                 <Link to="/customer-check">Customer check</Link>
               </li>
               <li>
+                <Link to="/countries/rules">Country risk under UK, EU and US rules</Link>
+              </li>
+              <li>
                 <Link to="/board-pack">Board Pack</Link>
               </li>
               <li>

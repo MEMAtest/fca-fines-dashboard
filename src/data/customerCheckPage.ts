@@ -11,6 +11,7 @@ export const CUSTOMER_CHECK_PRIVACY = "Countries only, no names. The check runs 
 export const CUSTOMER_CHECK_RULES: Array<{ heading: string; body: string }> = [
   { heading: "The riskiest country counts", body: "We never average. Three low-risk countries can’t hide one that matters." },
   { heading: "A passport doesn’t raise the level", body: "Nationality can prompt a sanctions check on the person. It never makes the customer higher risk by itself." },
+  { heading: "Your own rules", body: "Tell us whether you follow UK, EU or US rules. You’ll see what that law requires because of the country, and what is left to your judgement." },
   { heading: "Sanctions are shown separately", body: "Some countries under broad sanctions still have a moderate score. You see both, so neither is missed." },
   { heading: "You make the decision", body: "The check doesn’t accept or refuse anyone, and it doesn’t screen names against sanctions lists. You still need to do that." },
 ];

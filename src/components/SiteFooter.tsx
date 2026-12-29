@@ -27,6 +27,7 @@ const DATA_LINKS: Array<[string, string]> = [
   ["Country risk changes", "/countries/changes"],
   ["Registered data API", "/developers"],
   ["FATF grey list", "/countries/fatf-grey-list"],
+  ["UK, EU and US rules", "/countries/rules"],
   ["Sitemap", "/sitemap"],
 ];
 

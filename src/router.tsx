@@ -263,6 +263,7 @@ const Developers = lazyPage(() =>
     default: module.Developers,
   })),
 );
+const CountryRules = lazyPage(() => import("./pages/CountryRules.js").then((module) => ({ default: module.CountryRules })));
 const CustomerCheck = lazyPage(() =>
   import("./pages/CustomerCheck.js").then((module) => ({ default: module.CustomerCheck })),
 );
@@ -496,6 +497,10 @@ const router = createBrowserRouter([
             <CountryMethodologyV2 />
           </Suspense>
         ),
+      },
+      {
+        path: "/countries/rules/:place?",
+        element: <Suspense fallback={ROUTE_FALLBACK}><CountryRules /></Suspense>,
       },
       {
         path: "/countries/changes",

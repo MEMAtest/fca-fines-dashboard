@@ -1,7 +1,7 @@
 import React from "react";
 import { Circle, Document, Ellipse, Link, Page, Path, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { CustomerCheckInputError, LEVEL_LABELS, readCustomerLinks, runCustomerCheck, type CustomerCheckResult } from "../src/data/customerCheck.js";
+import { CustomerCheckInputError, LEVEL_LABELS, readCustomerLinks, readPlace, runCustomerCheck, type CustomerCheckResult } from "../src/data/customerCheck.js";
 import { sanctionsCheckedLabel as dateInWords } from "../src/data/countrySanctionsStatement.js";
 import { authoriseDeveloperApiRequest } from "../server/services/developerApiAccess.js";
 
@@ -73,6 +73,8 @@ function CustomerCheckPdf({ result }: { result: CustomerCheckResult }) {
         </View>
         <Text style={styles.heading}>Why</Text>
         <Bullets items={result.reasons} />
+        {result.rules && <Text style={styles.heading}>What {result.rules.place} law requires because of the country</Text>}
+        <Bullets items={result.rules?.summary ?? []} />
         {result.checks.length > 0 && <Text style={styles.heading}>What to check</Text>}
         <Bullets items={result.checks} />
         <Text style={styles.heading}>Countries checked</Text>
@@ -106,13 +108,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const format = String(req.query?.format ?? "json").toLowerCase();
   if (format !== "json" && format !== "pdf") return res.status(400).json({ error: "Unsupported format. Use json or pdf." });
   let links;
+  let place;
   try {
     // Reading the body is inside the try: on the live server that alone throws when the JSON is broken.
     // curl and some tools send a form by default, which would otherwise be refused for a confusing reason.
     if (req.body !== undefined && !/json/i.test(String(req.headers?.["content-type"] ?? ""))) {
       throw new CustomerCheckInputError("Send the request as JSON, with the header Content-Type: application/json.");
     }
-    links = readCustomerLinks(typeof req.body === "string" ? JSON.parse(req.body) : req.body);
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+    links = readCustomerLinks(body);
+    place = readPlace(body);
   } catch (error) {
     // Checked before the key is counted, so a badly formed request never uses up a paid check.
     const message = error instanceof CustomerCheckInputError ? error.message : "The request is not valid JSON.";
@@ -120,7 +125,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   const access = await authoriseDeveloperApiRequest(req, res, "/api/customer-check");
   if (!access) return;
-  const result = runCustomerCheck(links);
+  const result = runCustomerCheck(links, new Date(), place);
   if (format === "json") return res.status(200).json(result);
   const pdf = await renderToBuffer(<CustomerCheckPdf result={result} />);
   res.setHeader("Content-Type", "application/pdf");
