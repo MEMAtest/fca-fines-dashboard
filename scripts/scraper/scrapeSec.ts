@@ -29,7 +29,7 @@ const SEC_LISTING_PAGE_DELAY_MS = Number.parseInt(process.env.SEC_LISTING_PAGE_D
 const SEC_DETAIL_BATCH_DELAY_MS = Number.parseInt(process.env.SEC_DETAIL_BATCH_DELAY_MS || '250', 10);
 const SEC_DETAIL_BATCH_SIZE = Number.parseInt(process.env.SEC_DETAIL_BATCH_SIZE || '3', 10);
 const SEC_USER_AGENT = (process.env.SEC_USER_AGENT || '').trim() || 'MEMA Consultants research@memaconsultants.com';
-const SEC_HEADERS = {
+export const SEC_HEADERS = {
   // SEC Fair Access policy expects an identifying user agent with contact info.
   'User-Agent': SEC_USER_AGENT,
   'Accept-Language': 'en-US,en;q=0.9',

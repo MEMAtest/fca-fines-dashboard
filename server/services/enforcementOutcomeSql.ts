@@ -68,7 +68,12 @@ export function enforcementOutcomePredicate(
   if (!wanted) return null;
   // A trusted amount settles it without reading the text.
   const { trustedAmount } = outcomeParts(alias);
-  return outcome === "Monetary" ? `(${trustedAmount} OR ${says(wanted)})` : `(NOT ${trustedAmount} AND ${says(wanted)})`;
+  if (outcome === "Monetary") return `(${trustedAmount} OR ${says(wanted)})`;
+  // Said outright by the loader (OUTCOME_UNSTATED in src/data/enforcementOutcomes.ts); kept out of the indexed wording.
+  const unstated = `COALESCE(${alias ? `${alias}.` : ""}summary ~ 'Outcome not (published|final):|Complaint only:', FALSE)`;
+  return outcome === "Non-monetary"
+    ? `(NOT ${trustedAmount} AND ${says(wanted)} AND NOT ${unstated})`
+    : `(NOT ${trustedAmount} AND (${says(wanted)} OR ${unstated}))`;
 }
 
 /**

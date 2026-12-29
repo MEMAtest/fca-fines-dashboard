@@ -13,6 +13,7 @@ import { useSearchParams } from "react-router-dom";
 import { PUBLIC_REGULATOR_SHELL_ITEMS } from "../data/regulatorShellNav.js";
 import { WatchFirmButton } from "./WatchFirmButton.js";
 import { buildEvidenceCase } from "../utils/evidenceCase.js";
+import { statedOutcome } from "../utils/fineAmountLabel.js";
 import { useEvidenceModal } from "./EvidenceModalProvider.js";
 import {
   ENFORCEMENT_OUTCOME_LABELS,
@@ -939,6 +940,8 @@ export function EnforcementSearch() {
                       : "Review";
               const amountLabel = result.monetaryPenaltyStatus === "disclosed" && displayAmount
                 ? formatAmount(displayAmount, currency)
+                : statedOutcome(result.summary)
+                  ? statedOutcome(result.summary)!.value
                 : result.monetaryPenaltyStatus === "undisclosed"
                   ? "Amount not disclosed"
                   : result.monetaryPenaltyStatus === "none"

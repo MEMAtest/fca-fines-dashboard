@@ -109,6 +109,9 @@ const OUTCOME_RULES: Array<{
   },
 ];
 
+/** Written by scripts/scraper/lib/finraOutcomes.ts; the same words are in enforcementOutcomeSql.ts. */
+export const OUTCOME_UNSTATED = /Outcome not (?:published|final):|Complaint only:/;
+
 const MONETARY_PATTERN = /\b(fine[ds]?|financial penalty|monetary penalty|monetary sanction|civil (?:money )?penalty|administrative penalty|penalty of|penalised|penalized)\b/i;
 const ALERT_PATTERN = /\b(investor alert|consumer alert|fraud alert|scam alert|warning list|illegal operator|unauthori[sz]ed (?:firm|entity|operator|provider)|blacklist(?:ed)?)\b/i;
 const PENDING_PATTERN = /\b(charg(?:ed|es)|proceedings? (?:commenced|filed|opened|pending)|complaint filed|hearing scheduled|investigation (?:opened|ongoing|underway)|show cause notice|notice of allegations)\b/i;
@@ -191,6 +194,8 @@ export function classifyEnforcementOutcome(
 
   let monetaryPenaltyStatus: MonetaryPenaltyStatus = "unknown";
   if (trustedAmountDisclosed) monetaryPenaltyStatus = "disclosed";
+  // Nobody has said how the case ended, so it cannot be called a case without a fine.
+  else if (OUTCOME_UNSTATED.test(input.summary ?? "")) monetaryPenaltyStatus = "unknown";
   else if (outcomeTypes.includes("monetary_penalty")) monetaryPenaltyStatus = "undisclosed";
   else if (recordClass === "enforcement_outcome") monetaryPenaltyStatus = "none";
 

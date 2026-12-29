@@ -3,6 +3,27 @@ import { formatWorkspaceAmount } from "./workspaceAnalytics.js";
 
 export type FineAmountState = "disclosed" | "undisclosed" | "non-monetary" | "pending" | "alert" | "unknown";
 
+const SEVEREST: Array<[RegExp, string]> = [
+  [/\bexpelled\b/, "Expelled"], [/\bbarred\b/, "Barred"], [/\bsuspended\b/, "Suspended"], [/\bcensured\b/, "Censured"],
+  [/\bcourt order\b|\binjunction\b/, "Court order"], [/\brepay|\bgive up profits\b/, "Repayment, not a fine"],
+  [/\bwarn|\breprimand/, "Warning"], [/\bdismissed\b/, "Case dismissed"],
+];
+
+/**
+ * What a case with no fine came to, from the sentence its loader added (scripts/scraper/lib/finraOutcomes.ts).
+ * A register that only names the document cannot tell a ban from a fine we have not read.
+ */
+export function statedOutcome(summary: string | null | undefined): { state: FineAmountState; value: string } | null {
+  if (!summary) return null;
+  if (summary.includes("Complaint only:")) return { state: "pending", value: "Complaint only" };
+  if (summary.includes("Outcome not final:")) return { state: "pending", value: "Under appeal" };
+  if (summary.includes("Outcome not published:")) return { state: "unknown", value: "Outcome not published" };
+  // To the end: names such as "Inc." hold full stops, and this sentence comes last.
+  const said = summary.match(/Outcome in [^:]{3,80}: (.+)$/s)?.[1];
+  if (!said) return null;
+  return { state: "non-monetary", value: SEVEREST.find(([pattern]) => pattern.test(said))?.[1] ?? "Non-monetary" };
+}
+
 /** The one place that decides what we say about a case's money, on every page. */
 export function describeFineAmount(record: FineRecord, currency = "GBP"): { state: FineAmountState; value: string } {
   if (record.requires_amount_review) return { state: "undisclosed", value: "Fine amount under review" };
@@ -14,6 +35,8 @@ export function describeFineAmount(record: FineRecord, currency = "GBP"): { stat
     // Written by scripts/scraper/scrapeCmvm.ts: the figure is public and in the summary, but may never be paid.
     if (record.summary?.includes("The whole fine is suspended.")) return { state: "non-monetary", value: "Fine suspended" };
     if (record.summary?.includes("The fine is partly suspended.")) return { state: "non-monetary", value: "Fine partly suspended" };
+    const stated = statedOutcome(record.summary);
+    if (stated) return stated;
   }
   if (status === "disclosed") return { state: "disclosed", value: formatWorkspaceAmount(record.amount, currency) };
   if (status === "undisclosed") return { state: "undisclosed", value: "Amount not disclosed" };

@@ -15,4 +15,15 @@ describe("describeFineAmount", () => {
     expect(label({ monetary_penalty_status: "unknown" }).value).toBe("Fine details unavailable");
     expect(label({ monetary_penalty_status: "none" }).value).toBe("Non-monetary");
   });
+
+  it("says what a case with no fine came to, whatever the document looks like", () => {
+    const says = (summary: string, status: FineRecord["monetary_penalty_status"] = "none") => label({ summary, monetary_penalty_status: status });
+    expect(says("AWC. Outcome in FINRA's report for June 2005: barred.")).toEqual({ state: "non-monetary", value: "Barred" });
+    expect(says("Outcome in FINRA's report for June 2005: Ann Lee censured and suspended; B, Inc. expelled.").value).toBe("Expelled");
+    expect(says("Outcome in FINRA's report for June 2005: ordered to repay customers.").value).toBe("Repayment, not a fine");
+    expect(says("Complaint only: these are accusations, and this document decides nothing.")).toEqual({ state: "pending", value: "Complaint only" });
+    // A settlement we could not find must never read as "no fine".
+    expect(says("Letter of Acceptance, Waiver and Consent. Outcome not published: FINRA's monthly reports do not list this decision.")).toEqual({ state: "unknown", value: "Outcome not published" });
+    expect(label({ amount: 76400, monetary_penalty_status: "disclosed", summary: "Complaint only: x" }).state).toBe("disclosed");
+  });
 });
