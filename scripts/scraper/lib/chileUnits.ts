@@ -310,10 +310,12 @@ export function parseChileanAmount(text: string): ChileanAmount | null {
       return { value: v, unit: "UF" };
     }
   }
+  // "25 (veinticinco) Unidades de Fomento": words that disagree with the figures mean one was misread.
   const suffix = (pattern: string, unit: ChileUnit): ChileanAmount | null => {
-    const m = t.match(new RegExp(`${num}\\s*(?:${pattern})`, "i"));
+    const m = t.match(new RegExp(`${num}\\s*(?:\\(([^)]{2,60})\\)\\s*)?(?:${pattern})`, "i"));
     const v = m ? clean(m[1]) : null;
-    return v !== null && v > 0 ? { value: v, unit } : null;
+    const words = m?.[2] ? parseSpanishNumberWords(m[2]) : null;
+    return v !== null && v > 0 && (words === null || words === v) ? { value: v, unit } : null;
   };
   const uf = suffix("UF\\b|U\\.F\\.|Unidades\\s+de\\s+Fomento", "UF");
   if (uf) return uf;

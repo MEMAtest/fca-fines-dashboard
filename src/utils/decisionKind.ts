@@ -26,11 +26,15 @@ const KINDS: Array<[RegExp, DecisionKind]> = [
   [/\b(?:written|formal|supervisory) agreements?\b|\bmemorandum of understanding\b/, none("Agreement, not a fine")],
   [/\bcease and desist\b|\bpc&d\b|\bc&d\b|\b(?:consent|safety and soundness) orders?\b|\borders? to\b|\bdirectives?\b|\bremedial direction|\bprompt corrective action\b|\bcross guaranty\b|\bcapital directive\b/, none("Order, not a fine")],
   [/\breprimand|\bamonestaci|\badmoesta/, none("Reprimand")],
-  [/\bwarn(?:ing|ed|s)?\b|\bcautions?\b|\bcensure|\bapercibimiento\b/, none("Warning")],
+  [/\bcensure/, none("Censured")],
+  [/\bwarn(?:ing|ed|s)?\b|\bcautions?\b|\bapercibimiento\b/, none("Warning")],
   [/\bblacklist|\bunregistered\b|\bunregulated\b|\bunauthori[sz]ed\b/, { state: "alert", value: "Public warning" }],
 ];
 // Only plain statements of what was decided: a summary also tells the story around it.
 const SAID: Array<[RegExp, DecisionKind]> = [
+  // Mexico's register: "NAME: Cancelación del registro. LGOAAC - ..."
+  [/: cancelaci[oó]n del registro\./, none("Licence removed")],
+  [/: suspensi[oó]n\./, none("Suspended")],
   [/\bcleare?d?s?\b.{0,60}\b(?:of|for|persons?|accused)\b/, none("Cleared")],
   [/\bundertakings?\b/, none("Undertaking")],
   [/\bproposes? to\b/, { state: "pending", value: "Proposed action" }],

@@ -43,7 +43,7 @@ import {
 import { runScraper } from "./lib/runScraper.js";
 import { withStableIdentity } from "./lib/stableIdentity.js";
 import { convertUnitToClp, parseChileanAmount, type ChileanAmount } from "./lib/chileUnits.js";
-import { fetchPdfText, isNotFound, politeMap } from "./lib/politePdf.js";
+import { canReadScans, fetchPdfText, isNotFound, politeMap } from "./lib/politePdf.js";
 
 const UAF_CONFIG = {
   baseUrl: "https://www.uaf.cl",
@@ -54,13 +54,14 @@ const UAF_CONFIG = {
  * Decision PDFs published for resolutions dated after this are scanned images
  * (verified by sampling every half-year 2012-2025: text layers exist for
  * 2011-mid-2015 and are essentially absent afterwards), and are 2-6 MB each.
- * Fetching them only to find no text is wasteful, so they are not read unless
- * UAF_READ_ALL_PDFS=1. Their records keep amount null and say why.
+ * Without a text reader (tesseract with Spanish) fetching them is wasteful, so they
+ * are then skipped, and their records keep amount null and say why. All of those
+ * published up to December 2026 have been read and are in the cache.
  */
 export const UAF_TEXT_LAYER_CUTOFF = "2015-06-30";
 
-export function shouldReadUafPdf(row: Pick<UafRow, "dateIssued">): boolean {
-  return process.env.UAF_READ_ALL_PDFS === "1" || row.dateIssued <= UAF_TEXT_LAYER_CUTOFF;
+export function shouldReadUafPdf(row: Pick<UafRow, "dateIssued">, readsScans = canReadScans()): boolean {
+  return process.env.UAF_READ_ALL_PDFS === "1" || readsScans || row.dateIssued <= UAF_TEXT_LAYER_CUTOFF;
 }
 
 const CACHE_PATH = join(dirname(fileURLToPath(import.meta.url)), "data", "uafResolutions.json");
@@ -84,6 +85,8 @@ export interface UafDecision {
   textChars: number;
   kinds: UafActionKind[];
   amount: ChileanAmount | null;
+  /** What an appeal decision did to the sanction. */
+  appeal?: "upheld" | "reduced" | "annulled";
   /** The sanctioning clause (capped), kept so parser changes can re-read without re-downloading. */
   clause?: string;
 }
@@ -176,7 +179,9 @@ export function describeUafCausal(raw: string): string {
 /** Operative part of a UAF resolution: everything after the last "RESUELVO". */
 export function extractUafOperativePart(text: string): string | null {
   const flat = text.replace(/\s+/g, " ");
-  const idx = flat.search(/RESUELVO\s*:?(?![\s\S]*RESUELVO)/i);
+  // The heading has a colon; later clauses may mention "el presente Resuelvo" without one.
+  const heading = flat.search(/RESUELVO\s*:(?![\s\S]*RESUELVO\s*:)/i);
+  const idx = heading >= 0 ? heading : flat.search(/RESUELVO(?![\s\S]*RESUELVO)/i);
   if (idx < 0) return null;
   return flat.slice(idx).trim();
 }
@@ -187,7 +192,29 @@ export function parseUafDecisionText(text: string): UafDecision {
   const operative = extractUafOperativePart(text);
   if (!operative) return { textChars, kinds: [], amount: null };
 
-  return { textChars, ...readSanctionClause(operative) };
+  const read = readSanctionClause(operative);
+  return { textChars, ...(read.kinds.length ? read : readAppeal(text.replace(/\s+/g, " "), operative)) };
+}
+
+/** A decision on an appeal cuts the fine, lifts it, or turns the appeal down and leaves the sanction it describes. */
+function readAppeal(flat: string, operative: string): Omit<UafDecision, "textChars"> {
+  const cut = operative.match(/\bREB[AÁ]J[EA]?SE\b.{0,400}/i)?.[0];
+  if (cut) {
+    const amount = parseChileanAmount(cut);
+    return amount ? { kinds: ["fine"], amount, appeal: "reduced", clause: cut } : { kinds: [], amount: null };
+  }
+  const lifted = operative.match(/\b(?:D[EÉ]J[EA]?SE SIN EFECTO|ABSU[EÉ]LV[EA]?SE)\b.{0,200}/i)?.[0];
+  if (lifted) return /\b(?:multa|sanci[oó]n|cargos)/i.test(lifted) ? { kinds: [], amount: null, appeal: "annulled", clause: lifted } : { kinds: [], amount: null };
+  if (!/\b(?:RECH[AÁ][CZ][EA]?SE|NO HA LUGAR|NI[EÉ]GU?[EA]?SE)\b/i.test(operative)) return { kinds: [], amount: null };
+  const upheld = operative.match(/\bM[AÁ]NT[EÉ]NG[EA]?SE\b.{0,400}/i)?.[0] ?? flat.match(/\b(?:aplic[oó]|impuso)\s.{0,60}?\bsanci(?:[oó]n|ones)\s.{0,60}?\bconsistentes? en\s.{0,240}/i)?.[0];
+  return { ...readSanctionClause(`SANCIONESE ${upheld ?? ""}`), appeal: "upheld" };
+}
+
+/** What the sanction came to once any appeal was decided. */
+export function afterAppeal(first: UafDecision | undefined, appeal: UafDecision | undefined): UafDecision | undefined {
+  if (!appeal?.appeal) return first;
+  if (appeal.appeal === "upheld") return first?.kinds.length ? first : appeal.kinds.length ? appeal : first;
+  return { textChars: Math.max(first?.textChars ?? 0, appeal.textChars), kinds: appeal.kinds, amount: appeal.amount, appeal: appeal.appeal };
 }
 
 /**
@@ -243,13 +270,17 @@ export interface UafSummaryInput {
   clp: number | null;
   unitValue: number | null;
   reconsideration: UafRow | null;
+  /** The appeal decision was read and changed nothing. */
+  upheld?: boolean;
 }
 
 export function buildUafSummary(input: UafSummaryInput): string {
   const { row, sector, decision, clp, unitValue, reconsideration } = input;
   const basis = describeUafCausal(row.causalRaw);
   let outcome: string;
-  if (!decision) {
+  if (decision?.appeal === "annulled") {
+    outcome = "The sanction was lifted on appeal. Outcome in the regulator's record: cleared (on appeal).";
+  } else if (!decision) {
     outcome = "The sanction type and any fine are not read from the decision PDF, which for resolutions after mid-2015 is a scanned image; see the linked resolution for the penalty.";
   } else if (decision.textChars < 200) {
     outcome = "The sanction type and any fine are not machine-readable because the published decision PDF is a scanned image.";
@@ -266,8 +297,9 @@ export function buildUafSummary(input: UafSummaryInput): string {
   } else {
     outcome = "The sanction type could not be read reliably from the decision text.";
   }
+  const appealed = decision?.appeal === "reduced" ? "it cut the fine to the sum shown." : decision?.appeal === "annulled" ? "it lifted the sanction." : input.upheld ? "it left the sanction as it was." : "the outcome shown is from the original sanction resolution.";
   const reposicion = reconsideration
-    ? ` A reconsideration (recurso de reposición) decision dated ${reconsideration.dateIssued} is also published; the outcome shown is from the original sanction resolution.`
+    ? ` A reconsideration (recurso de reposición) decision dated ${reconsideration.dateIssued} is also published; ${appealed}`
     : "";
   return `${row.name} (${sector}) was sanctioned by Chile's Financial Analysis Unit (UAF), the anti-money-laundering authority, for ${basis} under ROL ${row.rol} (resolution dated ${row.dateIssued}). ${outcome}${reposicion}`;
 }
@@ -282,7 +314,9 @@ async function toDbRecords(rows: UafRow[], cache: Record<string, UafDecision>): 
   const records: DbReadyRecord[] = [];
   for (const row of rows) {
     if (isFollowUp(row) || !row.name) continue;
-    const decision = cache[row.pdfPath];
+    const reconsideration = reconsiderationByRol.get(row.rol) ?? null;
+    const appeal = reconsideration ? cache[reconsideration.pdfPath] : undefined;
+    const decision = afterAppeal(cache[row.pdfPath], appeal);
     const sector = normalizeUafSector(row.sectorRaw);
     let clp: number | null = null;
     let unitValue: number | null = null;
@@ -297,7 +331,6 @@ async function toDbRecords(rows: UafRow[], cache: Record<string, UafDecision>): 
       }
     }
     const kinds = decision?.kinds ?? [];
-    const reconsideration = reconsiderationByRol.get(row.rol) ?? null;
     records.push(
       withStableIdentity(buildEuFineRecord({
         regulator: "UAF",
@@ -315,7 +348,7 @@ async function toDbRecords(rows: UafRow[], cache: Record<string, UafDecision>): 
             ? "AML/CFT written warning"
             : "AML/CFT administrative sanction",
         breachCategories: ["AML_CFT", "SUPERVISORY_SANCTION", ...(kinds.includes("fine") ? ["MONETARY_PENALTY"] : []), ...(kinds.includes("warning") ? ["WARNING"] : [])],
-        summary: buildUafSummary({ row, sector, decision, clp, unitValue, reconsideration }),
+        summary: buildUafSummary({ row, sector, decision, clp, unitValue, reconsideration, upheld: appeal?.appeal === "upheld" }),
         finalNoticeUrl: row.pdfUrl,
         sourceUrl: UAF_CONFIG.listingUrl,
         // ROL + decision document are part of the identity: the same entity can
@@ -346,8 +379,7 @@ export async function loadUafLiveRecords(): Promise<DbReadyRecord[]> {
   console.log(`   Listing rows: ${rows.length}`);
 
   const cache = loadCache();
-  const mainRols = new Set(rows.filter((r) => !r.isReconsideration).map((r) => r.rol));
-  const todo = rows.filter((r) => !(r.isReconsideration && mainRols.has(r.rol)) && r.name && shouldReadUafPdf(r) && !cache[r.pdfPath]);
+  const todo = rows.filter((r) => r.name && shouldReadUafPdf(r) && !cache[r.pdfPath]);
   console.log(`   Decision PDFs to read: ${todo.length} (cached: ${Object.keys(cache).length})`);
 
   let failures = 0;
@@ -355,7 +387,7 @@ export async function loadUafLiveRecords(): Promise<DbReadyRecord[]> {
     todo,
     async (row) => {
       try {
-        const text = await fetchPdfText(row.pdfUrl);
+        const text = await fetchPdfText(row.pdfUrl, { scanLanguage: "spa" });
         cache[row.pdfPath] = parseUafDecisionText(text);
       } catch (error) {
         if (isNotFound(error)) {

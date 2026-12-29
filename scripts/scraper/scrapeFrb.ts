@@ -6,7 +6,7 @@
  * (linked from https://www.federalreserve.gov/supervisionreg/enforcementactions.htm).
  *
  * Difficulty: 3/10 (Low) — a single official CSV of every enforcement action.
- * Note: the FRB rarely publishes fine amounts in this export. Many actions are
+ * Note: since 2018 the FRB no longer puts fine amounts in this export (see lib/frbPenalty.ts). Many actions are
  *   non-monetary (Written Agreements, Cease & Desist, Prohibitions), so most rows
  *   carry a null amount. Where the Action column embeds a penalty (e.g.
  *   "Civil Money Penalty $5,000") the amount is parsed out.
@@ -28,6 +28,7 @@ import {
   parseScaledAmount,
   type DbReadyRecord,
 } from "./lib/euFineHelpers.js";
+import { fetchFrbPenalty } from "./lib/frbPenalty.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const FRB_CSV_URL =
@@ -45,7 +46,14 @@ export interface FrbCsvRow {
   url: string;
   name: string;
   note: string;
+  /** The sum read from the order itself, when the list gives none. */
+  penaltyRead?: number | null;
 }
+
+// Earlier fines were read once and are held in scripts/corrections/data/verifiedAmountCorrections.json.
+const READ_ORDERS_FROM = "2026-12-01";
+export const needsOrderRead = (row: FrbCsvRow) =>
+  /civil money penalt/i.test(row.action) && !row.action.includes("$") && /federalreserve\.gov|^\//.test(row.url) && row.effectiveDate.slice(0, 10) >= READ_ORDERS_FROM;
 
 interface RawCsvRecord {
   "Effective Date"?: string;
@@ -150,7 +158,7 @@ export function buildFrbRecord(row: FrbCsvRow): DbReadyRecord | null {
   }
 
   const action = normalizeWhitespace(row.action) || "Enforcement action";
-  const amount = parseFrbAmount(row.action);
+  const amount = parseFrbAmount(row.action) ?? row.penaltyRead ?? null;
   // The FRB CSV mixes absolute and relative notice URLs; a relative one stored
   // raw resolves against regactions.com and 404s. Absolutize before storing
   // AND before hashing so a later absolute re-serve doesn't duplicate the row.
@@ -199,7 +207,11 @@ export function buildFrbRecords(rows: FrbCsvRow[]): DbReadyRecord[] {
 export async function loadFrbLiveRecords(): Promise<DbReadyRecord[]> {
   const flags = getCliFlags();
   const csv = await fetchText(FRB_CSV_URL, { timeout: 90000 });
-  const records = buildFrbRecords(parseFrbCsv(csv));
+  const rows = parseFrbCsv(csv);
+  for (const row of rows.filter(needsOrderRead)) {
+    row.penaltyRead = await fetchFrbPenalty(row.individual || row.bankingOrganization, makeAbsoluteUrl(FRB_SOURCE_URL, row.url));
+  }
+  const records = buildFrbRecords(rows);
   return flags.limit && flags.limit > 0 ? records.slice(0, flags.limit) : records;
 }
 

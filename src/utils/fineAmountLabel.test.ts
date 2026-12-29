@@ -45,7 +45,20 @@ describe("describeFineAmount", () => {
     ["licence cancelled (the FCA refused to undo it)", "Licence removed"],
     ["barred (from regulated financial services work)", "Barred"],
     ["publicly named for a breach, with no fine", "Named publicly, no fine"],
+    ["immunity from a fine, for reporting the cartel", "Immunity, no fine"],
+    ["a procedural ruling (stay motion dismissed)", "Procedural step"],
+    ["case dropped (penalty notice withdrawn)", "Case dropped"],
+    ["violations found, penalties still to be set", "Penalty still to be set"],
+    ["earlier order ended (earlier penalty order terminated)", "Earlier order ended"],
+    ["bank closed (the FDIC was appointed receiver)", "Bank closed"],
+    ["cleared (on appeal)", "Cleared"],
   ])("reads the recorded outcome '%s'", (phrase, value) => {
     expect(label({ amount: null, monetary_penalty_status: "unknown", summary: `A case. Outcome in the regulator's record: ${phrase}.` } as never).value).toBe(value);
+  });
+
+  it("reads the Chilean collectors' own sentences", () => {
+    const says = (summary: string) => label({ amount: null, monetary_penalty_status: "undisclosed", summary } as never).value;
+    expect(says("A written warning (amonestación escrita) was imposed with no fine.")).toBe("Warning");
+    expect(says("The fine amount could not be read reliably from the register entry or decision text.")).toBe("Amount in the notice");
   });
 });

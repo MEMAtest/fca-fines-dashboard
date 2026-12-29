@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   UAF_TEXT_LAYER_CUTOFF,
+  afterAppeal,
   shouldReadUafPdf,
   buildUafSummary,
   describeUafCausal,
@@ -84,8 +85,9 @@ describe("UAF decision text", () => {
 
   it("does not download scanned-era PDFs just to find no text", () => {
     expect(UAF_TEXT_LAYER_CUTOFF).toBe("2015-06-30");
-    expect(shouldReadUafPdf({ dateIssued: "2014-12-15" })).toBe(true);
-    expect(shouldReadUafPdf({ dateIssued: "2025-04-29" })).toBe(false);
+    expect(shouldReadUafPdf({ dateIssued: "2014-12-15" }, false)).toBe(true);
+    expect(shouldReadUafPdf({ dateIssued: "2025-04-29" }, false)).toBe(false);
+    expect(shouldReadUafPdf({ dateIssued: "2025-04-29" }, true)).toBe(true);
   });
 
   it("states the scan limitation and the UF conversion in the English summary", () => {
@@ -96,5 +98,30 @@ describe("UAF decision text", () => {
     const fined = buildUafSummary({ row, sector: "Notaries and registrars", decision: { textChars: 9000, kinds: ["fine"], amount: { value: 30, unit: "UF" } }, clp: 1_000_000, unitValue: 33_333, reconsideration: null });
     expect(fined).toContain("UF 30");
     expect(fined).toContain("CLP 1,000,000");
+  });
+});
+
+describe("UAF appeals", () => {
+  const first = { textChars: 900, kinds: ["warning" as const, "fine" as const], amount: { value: 10, unit: "UF" as const } };
+  const appeal = (text: string) => parseUafDecisionText(`Que, por la Resolución Exenta N° 106-851-2012 se aplicó una sanción consistente en amonestación escrita y multa a beneficio fiscal de 10 (diez) Unidades de Fomento contra el sujeto obligado A Limitada. RESUELVO: ${text}`);
+
+  it("shows the fine as cut on appeal", () => {
+    const cut = appeal("1.- HA LUGAR a la reposición. 2.- REBÁJESE la multa impuesta mediante Resolución Exenta Dj. N°106-851-2012 a UF 2 (dos Unidades de Fomento).");
+    expect(cut).toMatchObject({ appeal: "reduced", amount: { value: 2, unit: "UF" } });
+    expect(afterAppeal(first, cut)?.amount).toEqual({ value: 2, unit: "UF" });
+  });
+  it("keeps the first sanction when the appeal is turned down", () => {
+    const upheld = appeal("1. RECHÁZASE la reposición interpuesta por el sujeto obligado A Limitada.");
+    expect(upheld).toMatchObject({ appeal: "upheld", kinds: ["warning", "fine"], amount: { value: 10, unit: "UF" } });
+    expect(afterAppeal(first, upheld)).toBe(first);
+    expect(afterAppeal(undefined, upheld)?.amount).toEqual({ value: 10, unit: "UF" });
+  });
+  it("shows no fine once the sanction is lifted, and changes nothing when it cannot tell", () => {
+    const lifted = appeal("1. HA LUGAR a la reposición. 2. DÉJESE SIN EFECTO la sanción de multa impuesta.");
+    expect(afterAppeal(first, lifted)).toMatchObject({ appeal: "annulled", amount: null });
+    expect(buildUafSummary({ row: rows[0], sector: "Notaries and registrars", decision: lifted, clp: null, unitValue: null, reconsideration: rows[0] })).toContain("cleared (on appeal)");
+    const unclear = appeal("1. HÁGASE LUGAR a la reposición, en cuanto a eliminar a la empresa del registro.");
+    expect(unclear.appeal).toBeUndefined();
+    expect(afterAppeal(first, unclear)).toBe(first);
   });
 });

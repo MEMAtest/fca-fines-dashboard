@@ -36,4 +36,10 @@ describe("decisionKind", () => {
     expect(label({ breach_type: "Removal/Prohibition Order", monetary_penalty_status: "unknown" })).toEqual({ state: "non-monetary", value: "Barred" });
     expect(label({ breach_type: "Removal/Prohibition Order", amount: 5000, monetary_penalty_status: "disclosed" }).state).toBe("disclosed");
   });
+
+  it("tells a censure from a warning, and reads Mexico's register", () => {
+    expect(decisionKind("Public Censure", null)?.value).toBe("Censured");
+    expect(decisionKind("LGOAAC - Prevención de Lavado de Dinero", "A, S.A.: Cancelación del registro. LGOAAC")?.value).toBe("Licence removed");
+    expect(decisionKind("LMV - Oferta", "B, S.A.: Suspensión. LMV")?.value).toBe("Suspended");
+  });
 });

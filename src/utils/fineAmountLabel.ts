@@ -8,7 +8,9 @@ const SEVEREST: Array<[RegExp, string, FineAmountState?]> = [
   [/\bfine struck out\b/, "Fine struck out"], [/\bcleared\b/, "Cleared"],
   // The regulator says the sum, but only inside a document we could not open.
   [/\bamount given in the regulator's notice\b/, "Amount in the notice", "undisclosed"], [/\bno longer published\b/, "Decision no longer online", "unknown"],
-  [/\bapplication refused\b/, "Application refused"], [/\bcourt proceedings started\b/, "Court case started", "pending"],
+  [/\bimmunity\b/, "Immunity, no fine"], [/\bapplication refused\b/, "Application refused"], [/\bcourt proceedings started\b/, "Court case started", "pending"],
+  [/\bpenalt(?:y|ies) still to be set\b/, "Penalty still to be set", "pending"], [/\bcase dropped\b/, "Case dropped"],
+  [/\bprocedural ruling\b/, "Procedural step"], [/\bearlier order ended\b/, "Earlier order ended"], [/\bbank closed\b/, "Bank closed"],
   [/\bprosecution\b|\bcriminal complaint\b/, "Prosecution started", "pending"], [/\binvestigation opened\b/, "Investigation opened", "pending"],
   [/\bproposed\b|\brecommended\b/, "Proposed action", "pending"], [/\bpublic warning\b/, "Public warning", "alert"],
   [/\baction against staff\b/, "Action against staff"],
@@ -61,6 +63,9 @@ export function describeFineAmount(record: FineRecord, currency = "GBP"): { stat
     // Written by scripts/scraper/lib/cmaCases.ts.
     if (record.summary?.includes("still being appealed")) return { state: "undisclosed", value: "Fine under appeal" };
     if (record.summary?.includes("The fine is partly suspended.")) return { state: "non-monetary", value: "Fine partly suspended" };
+    // Written by the Chilean collectors (scrapeUaf.ts, scrapeCmf.ts).
+    if (record.summary?.includes("was imposed with no fine.")) return { state: "non-monetary", value: "Warning" };
+    if (record.summary?.includes("The fine amount could not be read reliably from the register entry or decision text.")) return { state: "undisclosed", value: "Amount in the notice" };
     const stated = statedOutcome(record.summary);
     if (stated) return stated;
     if (struckOut(record.breach_type, record.summary)) return { state: "non-monetary", value: "Fine struck out" };
