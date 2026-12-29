@@ -39,3 +39,12 @@ it("covers the ICO, and says where its records start", () => {
   expect(ask("ICO fines").query).toBe("ICO fines");
   for (const typed of ["ICO fines 2025", "FCA data protection fines", "GDPR fines in Spain", "FCA fines"]) expect(ask(typed).notes, typed).not.toContain("ICO records");
 });
+it("reads an ICO abroad, or beside coins, as an initial coin offering", () => {
+  for (const [typed, query] of [["SEC ICO fines", "SEC"], ["ICO scams in the US", "US"], ["crypto ICO penalties", ""], ["ICO fraud", ""], ["fines for ICOs", ""], ["initial coin offerings fined by the SEC", "SEC"]]) {
+    const read = ask(typed);
+    expect(read.query, typed).not.toMatch(/\bICO\b/);
+    expect(read.query.toLowerCase(), typed).toContain("crypto");
+    expect(read.query, typed).toContain(query);
+  }
+  for (const typed of ["ICO fines", "FCA and ICO fines", "SEC and ICO fines", "ICO fines in the UK", "ICO or FCA fines 2025", "ICO fines on banks"]) expect(ask(typed).query, typed).toMatch(/\bICO\b/);
+});

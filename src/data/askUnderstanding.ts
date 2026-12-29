@@ -165,6 +165,18 @@ const MISSING: ReadonlyArray<[sectors: readonly string[], note: string]> = [
 ];
 const missingRegulators = (industries: readonly string[]) => MISSING.filter(([sectors]) => industries.some((industry) => sectors.includes(industry))).map(([, note]) => note);
 
+/** "ICO" is also an initial coin offering. Read it that way beside coin wording, or a regulator or country outside the UK. */
+export function coinOffering(question: string, now: number) {
+  if (!/\b(?:icos?|initial coin offerings?)\b/i.test(question)) return question;
+  const plain = question.replace(/\b(?:icos?|initial coin offerings?)\b/gi, " ");
+  const named = parseAsk(plain, now);
+  const listed = /\bico\b['’s]*\s*(?:,|\/|&|\+|\b(?:and|or|vs?|versus|against|with|than)\b)|(?:,|\/|&|\+|\b(?:and|or|vs?|versus|against|with|than))\s*(?:the |uk )*ico\b/i.test(question);
+  const abroad = !listed && (named.codes.some((code) => !["FCA", "PRA"].includes(code)) || (named.countries.length > 0 && !named.countries.some((place) => ["GB", "UK", "Europe"].includes(place))));
+  const coins = /\b(?:icos|initial coin|crypto\w*|tokens?|coins?|bitcoin|blockchain|scams?|frauds?|fraudulent|unregistered|promoters?)\b/i.test(question);
+  if (!abroad && !coins) return question;
+  return question.replace(/\b(?:icos?|initial coin offerings?)\b/gi, /\bcrypto/i.test(question) ? " " : "crypto").replace(/\s+/g, " ").trim();
+}
+
 export function understand(input: string, params: URLSearchParams, names: NameIndex, now = new Date().getUTCFullYear(), month = new Date().getUTCMonth() + 1): Understanding {
   const raw = input.trim().replace(/\s+/g, " ").replace(/[?!.\s]+$/, "");
   if (!raw || raw.length > 240) return { error: raw ? "Please shorten that question." : "Enter a question about a firm, regulator or topic." };
@@ -176,7 +188,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
   const alone = !old || !!prior.error || [restart, scrapped, turnsTo].some((pattern) => pattern.test(raw));
   if (alone && pointsBack(raw)) return { error: "Which firm or regulator do you mean? Type its name." };
   // "Show us" is a person speaking, not a country.
-  const question = (raw.replace(restart, "").replace(scrapped, "") || raw).replace(/\b(show|tell|give|get|find|let|help|send) us\b/gi, "$1 me")
+  const question = coinOffering(raw.replace(restart, "").replace(scrapped, "") || raw, now).replace(/\b(show|tell|give|get|find|let|help|send) us\b/gi, "$1 me")
     // "Who did the FCA nab" is not about National Australia Bank.
     .replace(/\b([Ww]ho|firms|banks|companies)\b(.*?)\bnab(?:bed)?\b(?!.*\b(?:fine|penal|sanction|ban))/g, "$1$2 fined");
   if (!alone) {
