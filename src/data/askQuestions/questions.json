@@ -1051,5 +1051,10 @@
 {"turns":[{"q":"who has the information commissioner fined","want":{"codes":["ICO"]}}]},
 {"turns":[{"q":"biggest ICO fine","want":{"codes":["ICO"]}}]},
 {"turns":[{"q":"ICO fines 2025","want":{"codes":["ICO"],"years":[2025,2025]}}]},
-{"turns":[{"q":"ICO reprimands","want":{"codes":["ICO"]}}]}
+{"turns":[{"q":"ICO reprimands","want":{"codes":["ICO"]}}]},
+{"turns":[{"q":"who has the CMA fined","want":{"codes":["CMA"]}}]},
+{"turns":[{"q":"biggest CMA fine","want":{"codes":["CMA"]}}]},
+{"turns":[{"q":"has the competition and markets authority fined any estate agents","want":{"codes":["CMA"],"sector":"Real estate"}}]},
+{"turns":[{"q":"CMA price fixing fines since 2020","want":{"codes":["CMA"],"topic":"COMPETITION","years":[2020,2026]}}]},
+{"turns":[{"q":"compare CMA and ICO fines","want":{"codes":["CMA","ICO"]}}]}
 ]

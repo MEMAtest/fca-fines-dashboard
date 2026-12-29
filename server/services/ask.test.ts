@@ -13,10 +13,10 @@ import { parseAsk, examples } from "../../src/data/ask.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 it("limits default questions to the public list", () => {
   expect(PUBLIC_REGULATOR_CODES).toHaveLength(65);
-  // Every regulator with its own page, the Bank of England's notices and the ICO.
-  expect(askQuery({ ask: "All fines" })?.params[0]).toEqual([...PUBLIC_REGULATOR_CODES, "PRA", "ICO"]);
+  // Every regulator with its own page, the Bank of England's notices, the ICO and the CMA.
+  expect(askQuery({ ask: "All fines" })?.params[0]).toEqual([...PUBLIC_REGULATOR_CODES, "PRA", "CMA", "ICO"]);
   // A court's fine in an ICO prosecution is not an ICO fine, whatever the summary says.
-  expect(askQuery({ ask: "ICO fines", askKind: "fines" })?.text).toContain("WHEN regulator='ICO' THEN breach_categories ? 'MONETARY_PENALTY'");
+  expect(askQuery({ ask: "ICO fines", askKind: "fines" })?.text).toContain("WHEN regulator IN ('ICO','CMA') THEN breach_categories ? 'MONETARY_PENALTY'");
 });
 it.each(PUBLIC_REGULATOR_CODES)(
   "understands %s without broadening the scope",

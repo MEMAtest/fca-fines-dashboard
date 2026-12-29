@@ -10,7 +10,8 @@ import {
   parsePlainAmount,
 } from "./lib/euFineHelpers.js";
 import type { UKEnforcementSeedRecord } from "./data/ukEnforcementSeed.js";
-import { REGULATORS, toRecord, cleanFirmName, parseGbpAmount, parseGbpAmounts, parseContextualGbpAmount, parseIsoFromDateText, parseIsoFromTimestamp, dedupeRecords } from "./lib/ukEnforcementCommon.js";
+import { REGULATORS, toRecord, cleanFirmName, parseGbpAmount, parseGbpAmounts, parseContextualGbpAmount, parseIsoFromDateText, dedupeRecords } from "./lib/ukEnforcementCommon.js";
+import { scrapeCmaEnforcement } from "./lib/cmaCases.js";
 import { scrapeIcoEnforcement } from "./lib/icoCases.js";
 import { unnamedParty, UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
 
@@ -25,7 +26,6 @@ const SOURCE_URLS = {
     "https://www.psr.org.uk/information-for-firms/enforcement/enforcement-cases/",
   ofsiCollection:
     "https://www.gov.uk/government/collections/enforcement-of-financial-sanctions",
-  cmaSearch: "https://www.gov.uk/api/search.json",
   frcCases: "https://www.frc.org.uk/library/enforcement/enforcement-cases/",
   tprPenaltyNotices:
     "https://www.thepensionsregulator.gov.uk/en/document-library/enforcement-activity/penalty-notices",
@@ -36,16 +36,6 @@ const SOURCE_URLS = {
     "https://www.thepensionsregulator.gov.uk/en/media-hub/press-releases/2025-press-releases/poorly-performing-small-schemes-hit-with-more-fines-as-poor-governance-tackled-by-tpr",
   ],
 };
-
-interface GovUkSearchResponse {
-  results?: Array<{
-    title?: string;
-    link?: string;
-    description?: string;
-    public_timestamp?: string;
-    format?: string;
-  }>;
-}
 
 function parsePraAmount(title: string, summary: string) {
   const titleAmount = parseGbpAmount(title);
@@ -139,30 +129,6 @@ function extractPsrFirm(title: string) {
   firm = firm
     .replace(/\s+(?:over|more\s+than)?\s*£[\d.,]+\s*(?:m|million)?\b.*$/i, "")
     .replace(/\s+for\s+.*$/i, "");
-
-  return firm || title;
-}
-
-function extractCmaFirm(title: string) {
-  let firm = normalizeWhitespace(title)
-    .replace(/^CMA\s+fines?\s+/i, "")
-    .replace(/^Court\s+upholds\s+CMA(?:'s|’s)?\s+£?[\d.,]+\s*(?:m|million)?\s+fine\s+on\s+/i, "")
-    .replace(/^CMA\s+secures\s+.*?\s+from\s+/i, "");
-
-  firm = firm
-    .replace(/\s+£[\d.,]+\s*(?:m|million|k)?\b.*$/i, "")
-    .replace(/\s+for\s+.*$/i, "")
-    .replace(/\s+over\s+.*$/i, "");
-
-  if (
-    !firm ||
-    /^(?:over|firms?|companies?|businesses?|suppliers?|retailers?|court|tribunal|case study|why we|£|\d)/i.test(
-      firm,
-    ) ||
-    /\b(?:fine|fined|fines|penalt(?:y|ies))\b/i.test(firm)
-  ) {
-    return title;
-  }
 
   return firm || title;
 }
@@ -430,82 +396,6 @@ export function parseOfsiCollection(html: string) {
 
 export async function scrapeOfsiEnforcement() {
   return parseOfsiCollection(await fetchText(SOURCE_URLS.ofsiCollection));
-}
-
-export function parseGovUkSearchResults(response: GovUkSearchResponse) {
-  return (response.results || [])
-    .map((item) => {
-      const title = normalizeWhitespace(item.title || "");
-      const description = normalizeWhitespace(item.description || "");
-      const dateIssued = parseIsoFromTimestamp(item.public_timestamp);
-      const link = item.link || "";
-      const searchableText = `${title}. ${description}`;
-      const amount = parseContextualGbpAmount(searchableText, [
-        "fine",
-        "fined",
-        "fines",
-        "penalty",
-        "penalties",
-      ]);
-
-      if (
-        !title ||
-        !link ||
-        !dateIssued ||
-        !/\b(fines?|fined|penalt(?:y|ies))\b/i.test(searchableText) ||
-        amount === null
-      ) {
-        return null;
-      }
-
-      return toRecord({
-        ...REGULATORS.CMA,
-        firmIndividual: extractCmaFirm(title),
-        firmCategory: item.format || null,
-        amount,
-        dateIssued,
-        breachType: "Competition or consumer enforcement penalty",
-        summary: description || title,
-        noticeUrl: makeAbsoluteUrl("https://www.gov.uk", link),
-        sourceUrl:
-          "https://www.gov.uk/search/all?organisations%5B%5D=competition-and-markets-authority",
-        sourceWindowNote: "Scraped from official GOV.UK search API for CMA publications.",
-      });
-    })
-    .filter((record): record is UKEnforcementSeedRecord => Boolean(record));
-}
-
-async function fetchCmaSearch(query: string, start: number) {
-  const url = new URL(SOURCE_URLS.cmaSearch);
-  url.searchParams.set("q", query);
-  url.searchParams.set("filter_organisations", "competition-and-markets-authority");
-  url.searchParams.set("count", "100");
-  url.searchParams.set("start", String(start));
-
-  const response = await fetch(url, {
-    headers: {
-      accept: "application/json",
-      "user-agent":
-        "Mozilla/5.0 (compatible; MEMA-Regulatory-Scraper/1.0; +https://regactions.com)",
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`CMA GOV.UK search failed with ${response.status}`);
-  }
-
-  return (await response.json()) as GovUkSearchResponse;
-}
-
-export async function scrapeCmaEnforcement() {
-  const queries = ["fine", "fined", "penalty"];
-  const responses: GovUkSearchResponse[] = [];
-
-  for (const query of queries) {
-    responses.push(await fetchCmaSearch(query, 0));
-  }
-
-  return dedupeRecords(responses.flatMap(parseGovUkSearchResults));
 }
 
 /** FRC register rows whose respondent is a role ("Accountant") rather than a named party. */

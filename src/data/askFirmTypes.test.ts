@@ -27,9 +27,8 @@ it("says when a type of firm is not separated, even if a company has the word in
 });
 it("names the regulator that is missing where it issues many of the fines", () => {
   expect(ask("fines on accountants").notes).toContain("doesn’t cover the FRC");
-  for (const question of ["have any charities been fined", "tech companies fined in the UK", "tech companies fined in Australia"]) expect(ask(question).notes).toBe("");
+  for (const question of ["have any charities been fined", "tech companies fined in the UK", "tech companies fined in Australia", "have any estate agents been fined"]) expect(ask(question).notes).toBe("");
   expect(ask("law firms fined in the UK").notes).toContain("Solicitors Regulation Authority");
-  expect(ask("have any estate agents been fined").notes).toContain("CMA");
   expect(ask("pension fines").notes).toContain("The Pensions Regulator");
   for (const question of ["law firms fined in South Africa", "pension firms fined by the FCA", "property fines in Chile", "fines on banks", "insurance fines"]) expect(ask(question).notes).toBe("");
   expect(ask("has Barclays been fined").notes).toBe("");
@@ -51,4 +50,9 @@ it("reads an ICO abroad, or beside coins, as an initial coin offering", () => {
 it("uses the word reprimands, and does not say it was left out", () => {
   expect(ask("ICO reprimands 2025").notes).toBe("");
   expect(ask("ICO reprimands").notes).toBe("Our ICO records start in 2022, so its earlier cases are not included.");
+});
+it("covers the CMA", () => {
+  for (const typed of ["CMA fines", "competition and markets authority fines", "fines by the UK competition regulator"]) expect(ask(typed).query, typed).toBe("CMA fines");
+  expect(ask("CMA fines on estate agents").query).toContain("CMA");
+  expect(ask("FCA and CMA fines").query).toMatch(/FCA.*CMA|CMA.*FCA/);
 });

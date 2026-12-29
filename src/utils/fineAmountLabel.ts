@@ -13,6 +13,8 @@ export function describeFineAmount(record: FineRecord, currency = "GBP"): { stat
     if (record.summary?.includes("counted once")) return { state: "non-monetary", value: "Shared amount, counted once" };
     // Written by scripts/scraper/scrapeCmvm.ts: the figure is public and in the summary, but may never be paid.
     if (record.summary?.includes("The whole fine is suspended.")) return { state: "non-monetary", value: "Fine suspended" };
+    // Written by scripts/scraper/lib/cmaCases.ts.
+    if (record.summary?.includes("That fine is still being appealed.")) return { state: "undisclosed", value: "Fine under appeal" };
     if (record.summary?.includes("The fine is partly suspended.")) return { state: "non-monetary", value: "Fine partly suspended" };
   }
   if (status === "disclosed") return { state: "disclosed", value: formatWorkspaceAmount(record.amount, currency) };

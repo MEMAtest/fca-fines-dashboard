@@ -160,7 +160,6 @@ const CONTINUES = /^compare (?:it |that |them |this )?(?:with|to|against)\b|^(?:
 const MISSING: ReadonlyArray<[sectors: readonly string[], note: string]> = [
   [["Accounting and audit"], "Ask doesn’t cover the FRC, the UK’s audit regulator, yet. It issues many of the fines for this type of firm."],
   [["Legal services"], "Ask doesn’t cover the Solicitors Regulation Authority yet. It can also fine UK law firms."],
-  [["Real estate"], "Ask doesn’t cover the CMA, the UK’s competition regulator, yet. It has fined UK estate agents for price fixing."],
   [["Pensions"], "Ask doesn’t cover The Pensions Regulator yet. It can fine UK pension schemes and their trustees."],
 ];
 const missingRegulators = (industries: readonly string[]) => MISSING.filter(([sectors]) => industries.some((industry) => sectors.includes(industry))).map(([, note]) => note);
