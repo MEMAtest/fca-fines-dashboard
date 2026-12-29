@@ -264,9 +264,11 @@ export function inlineLabel(label: string) {
 }
 
 /** "What matters now" sentence: honest about empty scopes, readable theme labels otherwise. */
-export function buildScopeInsight(code: string, themeLabel: string | undefined, count: number, total: number, ctx: ScopeContext = { totalRows: 0, filtersActive: false }) {
+export function buildScopeInsight(code: string, themeLabel: string | undefined, count: number, total: number, ctx: ScopeContext = { totalRows: 0, filtersActive: false }, share = 100) {
   const state = scopeState(count, ctx);
   if (state !== "ok") return `${code}: ${scopeEmptyCopy(state)}`;
+  // A theme that covers a small part of the fines is not where the regulator's work is concentrated.
+  if (themeLabel && share < 50) return `${code} has ${formatWorkspaceActionCount(count)} and ${formatWorkspaceAmount(total)} in disclosed fines in this view. No single theme makes up half of that value.`;
   const theme = themeLabel ? inlineLabel(formatBreachCategory(themeLabel)) : "no dominant theme";
   return `${code} enforcement activity in this view is concentrated in ${theme}, with ${formatWorkspaceActionCount(count)} and ${formatWorkspaceAmount(total)} in disclosed fines.`;
 }
@@ -278,5 +280,5 @@ export function buildLeadingThemeInsight(label: string | undefined, share: numbe
   if (state === "none_loaded") return "No actions are loaded yet, so no theme can be reported.";
   if (state === "no_match") return "No theme to report: no actions match the current filters.";
   if (!label) return "No leading theme is recorded.";
-  return `${formatBreachCategory(label)} accounts for ${(share ?? 0).toFixed(1)}% of classified fine value.`;
+  return `${formatBreachCategory(label)} accounts for ${(share ?? 0).toFixed(1)}% of disclosed fine value.`;
 }

@@ -1,3 +1,4 @@
+import { extractText, getDocumentProxy } from 'unpdf';
 import { fillSubjects } from './fillSubjects.js';
 import axios, { type AxiosRequestConfig } from 'axios';
 import crypto from 'crypto';
@@ -310,6 +311,12 @@ function getRetryDelayMs(error: unknown, attempt: number) {
   return 750 * attempt;
 }
 
+/** Text of a PDF without `pdftotext`, which the scraper server does not have. */
+export async function readPdfText(pdf: Uint8Array) {
+  const { text } = await extractText(await getDocumentProxy(new Uint8Array(pdf), { verbosity: 0 }), { mergePages: true });
+  return normalizeWhitespace(text);
+}
+
 export async function extractPdfTextFromUrl(url: string) {
   const tempDir = await mkdtemp(join(tmpdir(), 'mema-regulator-pdf-'));
   const pdfPath = join(tempDir, 'document.pdf');
@@ -317,8 +324,13 @@ export async function extractPdfTextFromUrl(url: string) {
   try {
     const buffer = await fetchBinary(url, { maxRedirects: 5 });
     await writeFile(pdfPath, buffer);
-    const { stdout } = await execFileAsync('pdftotext', ['-layout', pdfPath, '-']);
-    return normalizeWhitespace(stdout);
+    try {
+      const { stdout } = await execFileAsync('pdftotext', ['-layout', pdfPath, '-']);
+      return normalizeWhitespace(stdout);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      return await readPdfText(buffer);
+    }
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

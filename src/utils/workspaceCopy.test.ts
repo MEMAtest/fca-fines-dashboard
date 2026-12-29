@@ -6,7 +6,7 @@ describe("workspace copy", () => {
     const text = buildScopeInsight("SARB", "monetary_penalty", 4, 1_000_000);
     expect(text).toContain("monetary penalty");
     expect(text).not.toContain("monetary_penalty");
-    expect(buildLeadingThemeInsight("SUPERVISORY_SANCTION", 57.4, 4)).toBe("Supervisory Sanction accounts for 57.4% of classified fine value.");
+    expect(buildLeadingThemeInsight("SUPERVISORY_SANCTION", 57.4, 4)).toBe("Supervisory Sanction accounts for 57.4% of disclosed fine value.");
     expect(buildLeadingThemeInsight("aml_cft", 10, 4)).toContain("AML CFT");
   });
 
@@ -14,6 +14,11 @@ describe("workspace copy", () => {
     expect(buildScopeInsight("FIC", "aml", 4, 1_000_000)).toContain("concentrated in AML,");
     expect(buildScopeInsight("FIC", "AML_CFT", 4, 1_000_000)).toContain("concentrated in AML CFT,");
     expect(buildScopeInsight("SEC", "SYSTEMS_CONTROLS", 4, 1_000_000)).toContain("concentrated in systems & controls,");
+  });
+
+  it("does not call a small theme a concentration", () => {
+    const text = buildScopeInsight("CSSF", "ACCOUNTING", 178, 13_700_000, { totalRows: 178, filtersActive: false }, 1.1);
+    expect(text).toBe("CSSF has 178 actions and £13.7m in disclosed fines in this view. No single theme makes up half of that value.");
   });
 
   it("is honest when a regulator has no loaded actions", () => {
