@@ -129,7 +129,7 @@ function build() {
   words(FILLER).forEach((word) => add(word, { kind: "filler" }));
   list("fatf, fatf grey list, fatf gray list, fatf black list, grey list, gray list, black list, greylist, greylisted, blacklist, blacklisted, high risk, high risk list, risk rating, risk score, country rating, threshold, thresholds, consumer credit rules").forEach((phrase) => add(phrase, { kind: "filler" }));
   // Types of firm our records do not separate. Ask says so, rather than looking for a company called "Bookmakers".
-  list("bookmakers, bookies, betting shops, betting firms, betting companies, gambling firms, gambling companies, auction houses, football clubs").forEach((phrase) => add(phrase, { kind: "filler" }));
+  list("casinos, bookmakers, bookies, betting shops, betting firms, betting companies, gambling firms, gambling companies, auction houses, football clubs").forEach((phrase) => add(phrase, { kind: "filler" }));
   words(GENERIC).forEach((word) => add(word, { kind: "generic" }));
   const group = (dictionary: Record<string, string>, kind: "topic" | "control" | "sector" | "country" | "code") =>
     Object.entries(dictionary).forEach(([value, phrases]) => list(phrases).forEach((phrase) => add(phrase, { kind, value })));

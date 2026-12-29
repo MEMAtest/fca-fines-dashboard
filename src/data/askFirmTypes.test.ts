@@ -1,0 +1,36 @@
+import { expect, it } from "vitest";
+import { NameIndex } from "./askNames.js";
+import { understand } from "./askUnderstanding.js";
+
+const names = new NameIndex(["CASINOS DE JUEGOS DEL PACÍFICO", "University Hospital of Derby and Burton NHS Trust", "Manufacturers & Traders Trust Company", "Barclays Bank Plc", "Pharma Holdings Ltd"]
+  .map((name) => ({ raw: name.toLowerCase(), name, n: 1 })));
+const ask = (question: string) => {
+  const read = understand(question, new URLSearchParams(), names, 2026, 12);
+  return { query: new URLSearchParams(read.next).get("q") ?? "", notes: (read.notes ?? []).join(" "), error: read.error };
+};
+
+it("reads a type of firm as a type, not as a company", () => {
+  expect(ask("have any solicitors been fined").query).toBe("law firms fines");
+  expect(ask("fines on estate agents").query).toBe("property firms fines");
+  expect(ask("pension providers fined").query).toBe("pension schemes fines");
+});
+it("still finds companies whose names contain those words", () => {
+  for (const name of ["University Hospital of Derby and Burton NHS Trust", "Manufacturers & Traders Trust Company"])
+    expect(ask(`has ${name} been fined`).query).toBe(`"${name}" fines`);
+});
+it("says when a type of firm is not separated, even if a company has the word in its name", () => {
+  for (const question of ["fines on casinos", "bookmakers fined by the fca"]) {
+    const read = ask(question);
+    expect(read.notes).toContain("I can’t pick out that type of firm yet");
+    expect(read.query).not.toContain('"');
+  }
+});
+it("names the regulator that is missing where it issues many of the fines", () => {
+  expect(ask("have any charities been fined").notes).toContain("doesn’t cover the ICO");
+  expect(ask("tech companies fined in the UK").notes).toContain("doesn’t cover the ICO");
+  expect(ask("fines on accountants").notes).toContain("doesn’t cover the FRC");
+  expect(ask("tech companies fined in Australia").notes).not.toContain("ICO");
+  expect(ask("tech companies fined by ASIC").notes).not.toContain("ICO");
+  expect(ask("fines on law firms").notes).toBe("");
+  expect(ask("has Barclays been fined").notes).toBe("");
+});
