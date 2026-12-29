@@ -71,6 +71,16 @@ export const sectors: Record<string, string> = {
   "pension schemes": "Pensions",
   "audit firms": "Accounting and audit",
   "currency exchanges": "Currency exchange",
+  "law firms": "Legal services",
+  "property firms": "Real estate",
+  "trust companies": "Trust services",
+  "technology firms": "Technology and telecoms",
+  "healthcare firms": "Health and social care",
+  "energy firms": "Energy and utilities",
+  retailers: "Retail and manufacturing",
+  schools: "Education",
+  charities: "Charities and non-profits",
+  "public bodies": "Public services",
 };
 /** Labels that different regulators' records use for the same topic. */
 export const topicLabels = (topic: string) =>

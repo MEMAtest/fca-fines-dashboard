@@ -465,7 +465,7 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
       }
     }
     if (!p.firm) next = "company";
-    if (!p.firm && !p.industries.length && /\b(?:law firms?|solicitors|lawyers|accountants|accounting firms|auditors|audit firms|casinos|bookmakers|estate agents|charities)\b/.test(lower)) said = [...said, "I can’t pick out that type of firm yet, so this covers every type."];
+    if (!p.firm && !p.industries.length && /\b(?:casinos|bookmakers|bookies|betting (?:shops|firms|companies)|gambling (?:firms|companies)|auction houses|football clubs)\b/.test(lower)) said = [...said, "I can’t pick out that type of firm yet, so this covers every type."];
     // Say which words played no part, unless a note has already mentioned them.
     const unused = runs.flatMap((tokens, run) => tokens.filter((token, at) => token.text !== "and" && ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !implied?.used.test(token.text)).map((token) => typedAs(token.text)));
     const idle = unused.filter((word) => !said.some((note) => note.toLowerCase().includes(word.toLowerCase())));
