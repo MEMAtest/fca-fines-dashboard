@@ -1,4 +1,5 @@
 .industries a { color: var(--ra-accent-text); }
+.industries .about-eyebrow a { display: inline-flex; align-items: center; min-height: 44px; color: #9fe0c4; }
 .industries__body { max-width: 1120px; margin: 0 auto; padding: 1.4rem 1.5rem 1.8rem; }
 .industries h2 { margin: 1.8rem 0 .4rem; font-size: 1.25rem; line-height: 1.25; }
 .industries :is(.industries__body, .industries__panel) p { max-width: 82ch; margin: .8rem 0 0; color: var(--ra-text-secondary); font-size: .98rem; line-height: 1.6; }
@@ -13,6 +14,8 @@
 .industries thead th { border-bottom-color: var(--ra-ink); color: var(--ra-text-secondary); font-size: .85rem; }
 .industries table .is-number { padding-right: 1.6rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .industries__more { min-height: 44px; margin-top: .9rem; padding: 0 1.1rem; border: 1px solid var(--ra-accent-fill); border-radius: var(--ra-radius-md); background: none; color: var(--ra-accent-text); font: 600 .95rem var(--ra-font-sans); cursor: pointer; }
+.industries .is-busy :is(table, dl, ul, ol) { opacity: .45; }
+.industries h2 span { color: var(--ra-text-secondary); font: 400 .9rem var(--ra-font-sans); }
 .industries__facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 1.4rem 0 0; }
 .industries__facts dt { color: var(--ra-text-secondary); font-size: .88rem; }
 .industries__facts dd { margin: 0; font-size: 1.5rem; font-weight: 600; }

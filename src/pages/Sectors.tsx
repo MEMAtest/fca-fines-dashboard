@@ -21,15 +21,16 @@ const FIRST = 10;
 
 /** Loads again whenever `key` changes, and ignores an answer that arrives too late. */
 function useLoad<T>(key: string, load: () => Promise<T>) {
-  const [state, setState] = useState<{ key: string; data: T | null; failed: boolean }>({ key, data: null, failed: false });
+  const [state, setState] = useState<{ data: T | null; failed: boolean; loading: boolean }>({ data: null, failed: false, loading: true });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    setState((was) => ({ key, data: was.data, failed: false }));
-    load().then((data) => current && setState({ key, data, failed: false }), () => current && setState({ key, data: null, failed: true }));
+    setState((was) => ({ data: was.data, failed: false, loading: true }));
+    load().then((data) => current && setState({ data, failed: false, loading: false }), () => current && setState({ data: null, failed: true, loading: false }));
     return () => { current = false; };
   }, [key, attempt]);
-  return { data: state.data, failed: state.failed, retry: () => setAttempt((value) => value + 1) };
+  // Until the new figures arrive the old ones stay on screen, marked as updating.
+  return { data: state.data, busy: state.loading, failed: state.failed, retry: () => setAttempt((value) => value + 1) };
 }
 
 function Failed({ retry }: { retry: () => void }) {
@@ -67,8 +68,10 @@ function ReadIt() {
 export function Sectors() {
   useSEO({ title: INDUSTRIES_TITLE, description: INDUSTRIES_INTRO, canonicalPath: INDUSTRIES_PATH });
   const { all, country, set } = useChoices();
-  const { data, failed, retry } = useLoad(`${country}|${all}`, () => fetchIndustries({ country, all }));
-  const place = data?.countries.find((item) => item.code === country)?.name ?? null;
+  const { data, busy, failed, retry } = useLoad(`${country}|${all}`, () => fetchIndustries({ country, all }));
+  // Headings and links describe the figures on screen, not a choice still loading.
+  const shown = data?.country ?? null;
+  const place = data?.countries.find((item) => item.code === shown)?.name ?? null;
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLTableSectionElement>(null);
   const rows = data?.rows ?? [];
@@ -90,17 +93,17 @@ export function Sectors() {
           <Period all={all} onChange={(value) => set("years", value ? "all" : null)} />
         </div>
         {failed ? <Failed retry={retry} /> : !data ? <Waiting rows={8}>Counting cases…</Waiting> : !rows.length ? <p role="status">We hold no cases with a known industry for this choice. {data.cases > 0 && coverageLine(data)}</p> : (
-          <>
-            <h2>{place ?? "All countries"}, {yearsText(data.years)}</h2>
+          <div className={busy ? "is-busy" : undefined} aria-busy={busy}>
+            <h2>{place ?? "All countries"}, {yearsText(data.years)}{busy && <span role="status"> Updating…</span>}</h2>
             <table>
-              <thead><tr><th scope="col">Industry</th><th scope="col" className="is-number">Cases</th><th scope="col" className="is-number">Total amount</th><th scope="col">{country ? "Regulators" : "Where most cases are"}</th><th scope="col">Most common reason</th></tr></thead>
+              <thead><tr><th scope="col">Industry</th><th scope="col" className="is-number">Cases</th><th scope="col" className="is-number">Total amount</th><th scope="col">{shown ? "Regulators" : "Where most cases are"}</th><th scope="col">Main reason recorded</th></tr></thead>
               <tbody ref={body}>
                 {visible.map((row) => (
                   <tr key={row.industry}>
                     <th scope="row"><Link to={`${industryPath(row.industry)}${suffix}`}>{row.industry}</Link></th>
-                    <td data-label="Cases" className="is-number"><Link to={casesHref(row.industry, { country, years: data.years })}>{row.cases.toLocaleString("en-GB")}</Link></td>
+                    <td data-label="Cases" className="is-number"><Link to={casesHref(row.industry, { country: shown, years: data.years })}>{row.cases.toLocaleString("en-GB")}</Link></td>
                     <td data-label="Total amount" className="is-number">{row.priced ? money(row.amount) : "None published"}</td>
-                    <td data-label={country ? "Regulators" : "Where"}>{country ? row.regulators.map((item) => item.code).join(", ") : row.countries.map((item) => `${item.name} ${percent(item.cases, row.cases)}`).join(", ")}</td>
+                    <td data-label={shown ? "Regulators" : "Where"}>{shown ? row.regulators.map((item) => item.code).join(", ") : row.countries.map((item) => `${item.name} ${percent(item.cases, row.cases)}`).join(", ")}</td>
                     <td data-label="Reason">{row.reason ?? "Not recorded"}</td>
                   </tr>
                 ))}
@@ -112,7 +115,7 @@ export function Sectors() {
               window.setTimeout(() => body.current?.querySelectorAll<HTMLElement>("th a")[FIRST]?.focus());
             }}>Show all {rows.length} industries</button>}
             <p role="status">{coverageLine(data)} {basisLine(data.basis)}</p>
-          </>
+          </div>
         )}
       </div>
       <ReadIt />
@@ -123,7 +126,7 @@ export function Sectors() {
 function Industry({ industry }: { industry: string }) {
   useSEO({ title: industryTitle(industry), description: industryIntro(industry), canonicalPath: industryPath(industry) });
   const { all, set } = useChoices();
-  const { data, failed, retry } = useLoad(`${industry}|${all}`, () => fetchIndustry(industry, all));
+  const { data, busy, failed, retry } = useLoad(`${industry}|${all}`, () => fetchIndustry(industry, all));
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLTableSectionElement>(null);
   const visible = !data ? [] : open || data.countries.length <= FIRST + 3 ? data.countries : data.countries.slice(0, FIRST);
@@ -137,16 +140,16 @@ function Industry({ industry }: { industry: string }) {
       <div className="industries__body">
         <div className="industries__filters"><Period all={all} onChange={(value) => set("years", value ? "all" : null)} /></div>
         {failed ? <Failed retry={retry} /> : !data ? <Waiting rows={8}>Counting cases…</Waiting> : !data.cases ? <p role="status">We hold no cases for {yearsText(data.years)}.</p> : (
-          <>
+          <div className={busy ? "is-busy" : undefined} aria-busy={busy}>
             <dl className="industries__facts">
               <div><dt>Cases</dt><dd><Link to={casesHref(industry, { years: data.years })}>{data.cases.toLocaleString("en-GB")}</Link></dd></div>
               <div><dt>With an amount</dt><dd>{data.priced.toLocaleString("en-GB")}</dd></div>
               <div><dt>Total amount</dt><dd>{data.priced ? money(data.amount) : "None published"}</dd></div>
-              {data.median !== null && <div><dt>Typical amount</dt><dd>{money(data.median)}</dd></div>}
+              {data.median !== null && <div><dt>Typical amount (median)</dt><dd>{money(data.median)}</dd></div>}
             </dl>
-            <h2>Where</h2>
+            <h2>Where, {yearsText(data.years)}{busy && <span role="status"> Updating…</span>}</h2>
             <table>
-              <thead><tr><th scope="col">Country</th><th scope="col" className="is-number">Cases</th><th scope="col" className="is-number">Total amount</th><th scope="col" className="is-number">Largest</th><th scope="col">Most common reason</th></tr></thead>
+              <thead><tr><th scope="col">Country</th><th scope="col" className="is-number">Cases</th><th scope="col" className="is-number">Total amount</th><th scope="col" className="is-number">Largest</th><th scope="col">Main reason recorded</th></tr></thead>
               <tbody ref={body}>
                 {visible.map((row) => {
                   const page = getCountryByIso2(row.code);
@@ -186,7 +189,7 @@ function Industry({ industry }: { industry: string }) {
               </ol>
             </>}
             <p>{basisLine(data.basis)}</p>
-          </>
+          </div>
         )}
       </div>
       <ReadIt />
