@@ -406,6 +406,36 @@ export const faqItems: FAQItem[] = [
     slug: 'sanctions-evasion-enforcement',
   },
 
+  // ── Country research papers ──────────────────────────────────────────────
+  {
+    question: 'What is the difference between FATF technical compliance and effectiveness?',
+    answer: 'Technical compliance asks whether a country has the laws and powers FATF recommends. Effectiveness asks whether they work in practice, across 11 tests such as supervising firms and prosecuting money laundering. On the ratings we used in December 2026, 81% of the marks for rules were good but only 20% of the marks for practice.',
+    category: 'Financial Crime',
+    slug: 'fatf-technical-compliance-vs-effectiveness',
+    relatedArticle: 'global-aml-law-vs-practice-gap-2026',
+  },
+  {
+    question: 'How often are FATF effectiveness ratings updated?',
+    answer: 'Normally only when a country has a new full report, which can be many years apart. Follow-up reports can change the marks for written rules but do not normally change the marks for practice. In December 2026, 107 of 200 countries had a full report more than five years old.',
+    category: 'Financial Crime',
+    slug: 'fatf-effectiveness-ratings-updated',
+    relatedArticle: 'global-aml-law-vs-practice-gap-2026',
+  },
+  {
+    question: 'What is the threshold for customer checks on one-off payments?',
+    answer: 'It depends on the country. In December 2026 the general limit was £12,000 in the UK, €15,000 in Germany, AED 55,000 in the United Arab Emirates and R5,000 in South Africa. Money transfers often have a lower limit, such as more than £800 in the UK. A firm must also check a customer it suspects, whatever the amount.',
+    category: 'Financial Crime',
+    slug: 'customer-check-threshold-one-off-payments',
+    relatedArticle: 'global-aml-thresholds-by-country-2026',
+  },
+  {
+    question: 'How long must anti-money laundering records be kept?',
+    answer: 'Five years is the most common period. We found it in 86 of the 153 countries where the law gives a clear number. Another 42 countries ask for ten years or more, including Spain, Italy, Belgium, China and Brazil. Some privacy laws also require personal data to be deleted when the period ends.',
+    category: 'Financial Crime',
+    slug: 'aml-record-keeping-period',
+    relatedArticle: 'global-aml-thresholds-by-country-2026',
+  },
+
   // ── By Sector (new additions — revives dead category) ────────────────────
   {
     question: 'Which regulators fine banks the most?',

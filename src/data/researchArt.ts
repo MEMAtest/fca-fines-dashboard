@@ -36,6 +36,9 @@ export type ArtKey = keyof typeof RESEARCH_ART;
 
 /** Where the subject is clear from the article's address. First match wins. */
 const BY_SUBJECT: Array<[RegExp, ArtKey[]]> = [
+  [/law-vs-practice/, ["governance", "controls"]],
+  [/thresholds-by-country/, ["globalRisk", "payments"]],
+  [/how-to-use-regactions/, ["board", "riskBased"]],
   [/state-of-global-aml/, ["globalRisk", "amlControls"]],
   [/board-guide/, ["board", "amlControls"]],
   [/kyc/, ["dueDiligence", "ownership"]],

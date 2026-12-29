@@ -75,8 +75,9 @@
 .ap .an-visual--feature { min-height: 290px; padding: 0; border: 0; background: none; }
 .ap .an-visual--feature figcaption { justify-content: flex-start; font: 400 .9375rem/1.4 var(--ra-font-sans); }
 
-.ap-bars, .ap-lollipop { display: grid; gap: 12px; }
-.ap-bars li, .ap-lollipop li { display: grid; grid-template-columns: minmax(96px, 11em) minmax(0, 1fr) minmax(3.6em, auto); gap: 14px; align-items: center; font-size: 1rem; line-height: 1.35; }
+/* Rows share one set of columns, so every bar is drawn to the same scale however long its label is. */
+.ap-bars, .ap-lollipop { display: grid; grid-template-columns: minmax(96px, 11em) minmax(0, 1fr) minmax(3.6em, auto); gap: 12px 14px; }
+.ap-bars li, .ap-lollipop li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; font-size: 1rem; line-height: 1.35; }
 .ap-bars i, .ap-lollipop i { display: block; }
 .ap-bars b { display: block; height: 16px; border-radius: 0 4px 4px 0; background: #6f9a85; }
 .ap-bars.has-pick b { background: #c5d3c6; }
@@ -246,6 +247,7 @@
   .ap-links, .ap-related { grid-template-columns: minmax(0, 1fr); }
   .ap-why dl > div { grid-template-columns: minmax(0, 1fr); }
   .ap-checks { padding: 18px 16px 6px; }
+  .ap-bars, .ap-lollipop { grid-template-columns: minmax(0, 1fr); }
   .ap-bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
   .ap-bars i { grid-row: 2; grid-column: 1 / -1; }
   .ap-lollipop li { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }

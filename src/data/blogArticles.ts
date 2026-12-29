@@ -5,6 +5,7 @@ import { regulatorBlogs } from "./regulatorBlogs.js";
 import { blogArticleEditorialUpgrades } from "./blogArticleEditorialUpgrades.js";
 import { fcaMonthly2026Articles } from "./fcaMonthly2026/index.js";
 import { dataStudyArticles } from "./blogDataStudies.js";
+import { paperArticles } from "./blogDataPapers.js";
 import { blogCataloguePart01 } from "./blogCatalogue/part01.js";
 import { blogCataloguePart02 } from "./blogCatalogue/part02.js";
 import { blogCataloguePart03 } from "./blogCatalogue/part03.js";
@@ -130,6 +131,7 @@ export function isPublished(
 }
 
 const baseBlogArticles: BlogArticleMeta[] = [
+  ...paperArticles,
   ...dataStudyArticles,
   ...blogCataloguePart01,
   ...blogCataloguePart02,
