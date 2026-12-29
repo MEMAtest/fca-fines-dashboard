@@ -146,9 +146,9 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
 
       <Part title={home ? `Rules that apply to a firm in ${home === "fr" ? "" : "the "}${homeOf(home).short}` : "Rules that apply, by where a firm is based"}>
         <table>
-          <tbody>{home ? <><tr><td colSpan={2}><b>{rulesSummary(home, country.name, rules!)}</b></td></tr>
+          <tbody>{home ? <><tr><td colSpan={2}><b>{rulesSummary(home, m.ruleFacts.name, rules!)}</b></td></tr>
             {[...rules!.must, ...rules!.business].map((rule) => <tr key={rule.title}><td>{rule.title}<small>{rule.because}</small></td><td>{rule.provision}<small>{rule.who}</small></td></tr>)}</>
-            : FIRM_HOMES.map(({ id, label }) => <tr key={id}><td>{label}</td><td>{rulesSummary(id, country.name, countryRules(id, m.ruleFacts))}</td></tr>)}</tbody>
+            : FIRM_HOMES.map(({ id, label }) => <tr key={id}><td>{label}</td><td>{rulesSummary(id, m.ruleFacts.name, countryRules(id, m.ruleFacts))}</td></tr>)}</tbody>
         </table>
         <p className="pr-small">{RULES_SCOPE} Checked on {formatDate(RULES_CHECKED_AT)}.</p>
       </Part>

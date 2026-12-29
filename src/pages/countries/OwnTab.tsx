@@ -11,7 +11,7 @@ import { OwnRatingDialog } from "../../components/OwnRatingDialog.js";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import type { Country } from "../../data/countries.js";
 import { formatDate, type CountryIndexEntry } from "../../data/countryView.js";
-import { inForce, OWN_LEVEL_LABEL, reasonsToLook } from "../../data/ownRatings.js";
+import { inForce, localToday, OWN_LEVEL_LABEL, reasonsToLook } from "../../data/ownRatings.js";
 import { seenToday } from "../../data/seenToday.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import { countryPath } from "./data.js";
@@ -20,7 +20,7 @@ import { countryPath } from "./data.js";
 export function OwnTab({ index }: { index: CountryIndexEntry[] }) {
   const own = useOwnRatings();
   const [editing, setEditing] = useState<Country | null>(null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   const rows = useMemo(() => {
     const mine = inForce(own.decisions);
     return index.flatMap((entry) => {

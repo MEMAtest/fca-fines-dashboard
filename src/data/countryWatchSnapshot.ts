@@ -40,7 +40,8 @@ export function countrySnapshot(country: Country): CountrySnapshot {
   });
   return {
     fatf: view.statusHeading,
-    sanctions: sanctions.state === "incomplete" ? null : sanctions.predicate,
+    // Better wording about a region is not a change in the sanctions, so watchers are not told it is.
+    sanctions: sanctions.state === "incomplete" ? null : sanctions.regional ? "not under UN, UK, EU or US country sanctions" : sanctions.predicate,
     sanctionsKey: [...new Set((view.sanctions?.programs ?? []).map((item) => `${item.imposer}:${item.tier}`))].sort().join(","),
     euTaxList: isEuTaxListed(country.iso2) ? "On the EU tax list" : "Not on the EU tax list",
     dueDiligence: view.decision.treatmentHeadline,

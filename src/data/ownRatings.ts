@@ -27,6 +27,15 @@ export interface OwnDecision {
   at: string;
 }
 
+/** Today where the reader is, not in London or at the server. */
+export const localToday = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+/** A review date must be from today to ten years ahead. Null when it is fine. */
+export function reviewDateProblem(date: string, today: string): string | null {
+  const latest = `${Number(today.slice(0, 4)) + 10}${today.slice(4)}`;
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today && date <= latest ? null : "Choose a review date from today to ten years ahead.";
+}
+
 const newestFirst = (a: OwnDecision, b: OwnDecision) => b.id - a.id;
 
 /** The decision in force for each country, leaving out the ones the reader took back. */

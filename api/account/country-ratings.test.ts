@@ -27,14 +27,14 @@ async function call(method: string, body?: unknown) {
   await handler({ method, query: {}, body, headers: { "content-type": "application/json", host: "regactions.com", origin: "https://regactions.com" } } as unknown as VercelRequest, res as unknown as VercelResponse);
   return seen;
 }
-const good = { country: "PA", level: "high", reason: "No local staff to check papers", reviewOn: "2027-06-30" };
+const good = { country: "PA", level: "high", reason: "No local staff to check papers", reviewOn: "2027-06-30", account: "reader@example.com" };
 
 describe("a firm's own country ratings", () => {
   beforeEach(() => { db.rows.length = 0; db.member = 7; db.down = false; vi.spyOn(console, "error").mockImplementation(() => undefined); });
 
   it("keeps every decision, with what our rating was that day", async () => {
     await call("POST", good);
-    await call("POST", { country: "PA", level: null, reason: "We opened an office there" });
+    await call("POST", { ...good, level: null, reason: "We opened an office there", reviewOn: null });
     const { decisions } = (await call("GET")).body;
     expect(decisions.map((item: { id: number; level: string | null }) => [item.id, item.level])).toEqual([[2, null], [1, "high"]]);
     expect(decisions[1]).toMatchObject({ reason: good.reason, reviewOn: "2027-06-30", seen: { score: expect.any(Number), lists: expect.arrayContaining(["US drug list"]) } });
@@ -56,10 +56,16 @@ describe("a firm's own country ratings", () => {
   });
 
   it("refuses a rating without a real country, level, reason or date, or with our side filled in by the page", async () => {
-    for (const change of [{ country: "ZZ" }, { country: "pa" }, { level: "fine" }, { reason: "   x  " }, { reason: "x".repeat(601) }, { reviewOn: "2027-02-31" }, { seen: { score: 0 } }]) {
+    for (const change of [{ country: "ZZ" }, { country: "pa" }, { level: "fine" }, { reason: "   x  " }, { reason: "x".repeat(601) }, { reviewOn: "2027-02-31" }, { reviewOn: "0026-05-03" }, { reviewOn: "2026-01-01" }, { reviewOn: "2999-01-01" }, { seen: { score: 0 } }]) {
       expect((await call("POST", { ...good, ...change })).status).toBe(400);
     }
     expect(db.rows).toHaveLength(0);
+  });
+
+  it("saves nothing when another tab has changed who is signed in", async () => {
+    expect(await call("POST", { ...good, account: "other@example.com" })).toMatchObject({ status: 409, body: { error: "other_account" } });
+    expect(db.rows).toHaveLength(0);
+    expect((await call("GET")).body.email).toBe("reader@example.com");
   });
 
   it("says so when the database is down", async () => {

@@ -1,11 +1,12 @@
 /** The country risk Excel file: today's ratings, every score we can compare, dated changes, and a firm's own ratings. */
+import { REGIONAL_LIMITS } from "./occupiedRegions.js";
 import { bandRiskLabel, RISK_BANDS } from "../components/risk/riskBands.js";
 import type { Cell, Column, Sheet } from "../utils/workbook.js";
 import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { buildCountryChanges, CHANGE_KIND_LABELS } from "./countryChanges.js";
 import { publicCountryRiskStatusLabel } from "./countryRiskPresentation.js";
 import { SCORE_RULE_CHANGE } from "./countryRiskMethodology.js";
-import { buildCountryIndex, buildCountryView, formatDate } from "./countryView.js";
+import { buildCountryHubView, buildCountryIndex, formatDate } from "./countryView.js";
 import { officialListsFor } from "./officialLists.js";
 import { inForce, OWN_LEVEL_LABEL, reasonsToLook, type OwnDecision } from "./ownRatings.js";
 import { NAME_LISTS, nameTotal, type NameList } from "./sanctionedNames.js";
@@ -26,18 +27,18 @@ function todaySheet({ names, own, today }: WorkbookInput): Sheet {
   const mine = inForce(own);
   const lists = officialListsFor("GB");
   const columns: Column[] = [
-    { title: "Country", width: 28 }, { title: "Code", width: 7 }, { title: "Region", width: 14 },
+    { title: "Country", width: 34 }, { title: "Code", width: 7 }, { title: "Region", width: 14 },
     { title: "Score (0 to 10)", width: 10, kind: "score" }, { title: "Rating", width: 12, levels: true },
     ...(mine.size ? [{ title: "Your rating", width: 18, levels: true }, { title: "Your reason", width: 44, kind: "wrap" as const }, { title: "Decided", width: 13, kind: "date" as const }, { title: "Review by", width: 13, kind: "date" as const }, { title: "Look again?", width: 34, kind: "wrap" as const }] : []),
-    { title: "Information held", width: 22 }, { title: "Suggested checks", width: 34 },
+    { title: "Information held", width: 28 }, { title: "Suggested checks", width: 34 },
     ...lists.map((list) => ({ title: list.name, width: 15 })),
     ...["UN", "UK", "EU", "US"].map((imposer) => ({ title: `${imposer} country sanctions`, width: 17 })),
     ...(names ?? []).map((list) => ({ title: `Sanctioned names, ${NAME_LISTS[list.id].label} list`, width: 13, kind: "number" as const })),
-    { title: "Report", width: 44, kind: "link" },
+    { title: "Report", width: 62, kind: "link" },
   ];
   const rows = [...buildCountryIndex()].sort((a, b) => a.country.name.localeCompare(b.country.name)).map((entry): Cell[] => {
     const { country } = entry;
-    const view = buildCountryView(country);
+    const view = buildCountryHubView(country);
     const decision = mine.get(country.iso2);
     return [
       country.name, country.iso2, country.region, entry.score, entry.band ? RISK_BANDS[entry.band].label : unscoredStatusLabel(country.iso2),
@@ -46,7 +47,7 @@ function todaySheet({ names, own, today }: WorkbookInput): Sheet {
       ...officialListsFor(country.iso2).map((list) => list.status),
       ...["UN", "UK", "EU", "US"].map((imposer) => {
         const found = view.attribution.sanctions.imposers.find((item) => item.imposer === imposer);
-        return !entry.sanctionsCoverageComplete || !found ? "Check not complete" : found.active ? found.tierLabel ?? "In force" : "None";
+        return !view.sanctionsCoverageComplete || !found ? "Check not complete" : found.active ? found.tierLabel ?? "In force" : imposer !== "UN" && REGIONAL_LIMITS[country.iso2] ? REGIONAL_LIMITS[country.iso2].short : "None";
       }),
       ...(names ?? []).map((list) => nameTotal(list.countries[country.iso2])),
       `${SITE}/countries/${countrySlug(country)}`,

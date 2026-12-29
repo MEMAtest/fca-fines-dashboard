@@ -26,6 +26,8 @@ const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const PACKAGE = "http://schemas.openxmlformats.org/package/2006";
 
 const xml = (text: string) => text
+  // Excel reads _x0041_ as a letter code, so typed text that looks like one is marked as plain text.
+  .replace(/_(?=x[0-9A-Fa-f]{4}_)/g, "_x005F_")
   // Characters an XML file may not hold would stop Excel opening it at all.
   // eslint-disable-next-line no-control-regex
   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")

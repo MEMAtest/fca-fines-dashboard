@@ -25,7 +25,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
   const { country, view, rank, publicExplanation, publishedScore, publishedBand, globalAverage, decision, sanctionsStatement, watchpointsAll, riskV3, listNames, bandNote } = m;
   const missing = unscoredStatusLabel(country.iso2);
   const brief = countryBrief(view);
-  const restricted = sanctionsStatement.state !== "none" || brief.verify;
+  const restricted = sanctionsStatement.state !== "none" || sanctionsStatement.regional || brief.verify;
   const recent = recentChangesForCountry(country.iso2, 1)[0];
   const warnings = [
     publishedScore === null && "No score is published. This does not mean the risk is low.",
@@ -55,7 +55,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <button type="button" className="ol-open" onClick={() => go("evidence", "lists")}>{listNames.join(", ") || "On none of the six we check"}</button>
         </Fact>
         <Fact icon={Scale} label="Country sanctions" tone={restricted ? "alert" : undefined}>
-          {sanctionsStatement.state === "none" && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
+          {sanctionsStatement.state === "none" && !sanctionsStatement.regional && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
         </Fact>
         <Fact icon={ShieldCheck} label="Recommended treatment">{decision.treatmentHeadline}</Fact>
         <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
@@ -95,7 +95,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           })}
           <button type="button" className="cv-row" onClick={() => open({ kind: "rules" })}>
             <Landmark size={26} strokeWidth={1.6} aria-hidden="true" />
-            <span><strong>Which rules apply to you?</strong><small>What the law in the UK, EU, France or US asks because of {country.name}.</small></span>
+            <span><strong>Which rules apply to you?</strong><small>What the law in the UK, EU, France or US asks because of {m.ruleFacts.name}.</small></span>
             <ArrowRight size={18} aria-hidden="true" />
           </button>
         </section>

@@ -11,7 +11,7 @@ export interface ExportRequest {
 }
 
 let signedInAs: string | null = null;
-let checked: Promise<void> | null = null;
+let checked: Promise<boolean> | null = null;
 let signOuts = 0;
 const listeners = new Set<() => void>();
 
@@ -92,11 +92,18 @@ export async function verifyCode(input: { email: string; code: string; name?: st
   return reply;
 }
 
-/** Asks the server once per visit who is signed in. */
-export function checkSession(): Promise<void> {
+/** Another tab may have changed who is signed in, so ask again. */
+export function recheckSession(): Promise<boolean> {
+  checked = null;
+  return checkSession();
+}
+
+/** Asks the server once per visit who is signed in. False when it could not be reached. */
+export function checkSession(): Promise<boolean> {
   checked ??= accountCall("session").then(({ status, body }) => {
     if (status === 200) remember(body.signedIn ? body.email ?? null : null);
     else checked = null;
+    return status === 200;
   });
   return checked;
 }

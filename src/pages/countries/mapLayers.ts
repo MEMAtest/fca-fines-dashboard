@@ -91,7 +91,7 @@ function describe(id: LayerId, index: readonly CountryIndexEntry[], names: reado
     case "sanctions":
       return {
         id, title: "Under country sanctions", rest: "No country sanctions",
-        about: "Sanctions the UN, UK, EU or US aim at the country itself. People and firms can be sanctioned anywhere, so always screen names.",
+        about: "Sanctions the UN, UK, EU or US aim at the country itself. People and firms can be sanctioned anywhere, so always screen names. Ukraine is not coloured, but its occupied regions are under UK, EU and US bans.",
         groups: [
           { label: "Comprehensive", colour: RED, codes: where((entry) => entry.sanctionsTier === "comprehensive") },
           { label: "Sectoral", colour: AMBER, codes: where((entry) => entry.sanctionsTier === "sectoral") },

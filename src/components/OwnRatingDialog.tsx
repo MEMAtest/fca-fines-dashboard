@@ -1,14 +1,12 @@
 import "../styles/own-ratings.css";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { saveOwnRating, useOwnRatings } from "../account/ownRatingsStore.js";
 import { formatDate } from "../data/countryView.js";
 import type { Country } from "../data/countries.js";
-import { historyFor, inForce, OWN_LEVEL_LABEL, OWN_LEVELS, REASON_MAX, REASON_MIN, reasonsToLook, type OwnLevel } from "../data/ownRatings.js";
+import { historyFor, inForce, localToday, OWN_LEVEL_LABEL, OWN_LEVELS, REASON_MAX, REASON_MIN, reasonsToLook, reviewDateProblem, type OwnLevel } from "../data/ownRatings.js";
 import { seenToday } from "../data/seenToday.js";
 import { InsightDialog } from "./insight/InsightDialog.js";
 import { RiskPill } from "./risk/RiskPill.js";
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** Set a firm's own rating for one country, with a reason, and see every earlier decision. */
 export function OwnRatingDialog({ country, onClose }: { country: Country; onClose: () => void }) {
@@ -16,23 +14,30 @@ export function OwnRatingDialog({ country, onClose }: { country: Country; onClos
   const past = historyFor(own.decisions, country.iso2);
   const current = inForce(own.decisions).get(country.iso2);
   const ours = seenToday(country.iso2);
-  const look = current ? reasonsToLook(current, ours, today()) : [];
+  const look = current ? reasonsToLook(current, ours, localToday()) : [];
   const [level, setLevel] = useState<OwnLevel | "ours" | null>(null);
   const [reason, setReason] = useState("");
   const [reviewOn, setReviewOn] = useState("");
   const [busy, setBusy] = useState(false);
+  const sending = useRef(false);
+  const date = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const group = useId();
   const options: Array<[OwnLevel | "ours", string]> = [...OWN_LEVELS.map((id): [OwnLevel, string] => [id, OWN_LEVEL_LABEL[id]]), ...(current ? [["ours", "Go back to the RegActions rating"] as ["ours", string]] : [])];
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (busy) return;
+    if (sending.current) return;
     if (!level) return setProblem("Choose a rating.");
     if (reason.trim().length < REASON_MIN) return setProblem("Say why, in a few words.");
+    // A half-typed date reads as empty, so ask the field itself.
+    const dated = level !== "ours" && (date.current?.validity.badInput || (reviewOn && reviewDateProblem(reviewOn, localToday())));
+    if (dated) return setProblem("Choose a review date from today to ten years ahead.");
+    sending.current = true;
     setBusy(true);
     setProblem(null);
     const failed = await saveOwnRating({ country: country.iso2, level: level === "ours" ? null : level, reason: reason.trim(), reviewOn: level === "ours" ? null : reviewOn || null });
+    sending.current = false;
     setBusy(false);
     if (failed) return setProblem(failed);
     onClose();
@@ -58,11 +63,11 @@ export function OwnRatingDialog({ country, onClose }: { country: Country; onClos
         </label>
         {level !== "ours" && (
           <label className="own-field own-field--date">Look again on (optional)
-            <input type="date" value={reviewOn} min={today()} onChange={(event) => setReviewOn(event.target.value)} />
+            <input ref={date} type="date" value={reviewOn} min={localToday()} onChange={(event) => setReviewOn(event.target.value)} />
           </label>
         )}
         {problem && <p className="own-problem" role="alert">{problem}</p>}
-        <button type="submit" className="px-button px-button--primary" disabled={busy}>{busy ? "Saving…" : own.state === "signed-out" ? "Sign in and save" : "Save my rating"}</button>
+        <button type="submit" className="px-button px-button--primary" aria-busy={busy}>{busy ? "Saving…" : own.state === "signed-out" ? "Sign in and save" : "Save my rating"}</button>
       </form>
       {past.length > 0 && (
         <section className="own-past" aria-labelledby={`${group}-past`}>

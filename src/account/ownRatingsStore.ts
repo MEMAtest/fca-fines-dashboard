@@ -1,7 +1,7 @@
 /** The signed-in reader's own country ratings, read once and shared by every page that shows them. Held in memory only. */
 import { useEffect, useSyncExternalStore } from "react";
 import type { OwnDecision, OwnLevel } from "../data/ownRatings.js";
-import { accountCall, checkSession, signedInEmail, subscribeAccount } from "./accountApi.js";
+import { accountCall, checkSession, recheckSession, signedInEmail, subscribeAccount } from "./accountApi.js";
 import { requireSignIn } from "./exportAccess.js";
 
 export type OwnRatings = { state: "loading" | "signed-out" | "failed" | "ready"; decisions: readonly OwnDecision[] };
@@ -20,21 +20,32 @@ function put(next: OwnRatings) {
   listeners.forEach((listener) => listener());
 }
 
-async function read(): Promise<void> {
-  await checkSession();
+async function read(again = false): Promise<void> {
+  const reached = await checkSession();
   const email = signedInEmail();
   if (!email) {
     owner = null;
-    return put({ state: "signed-out", decisions: NONE });
+    // Not knowing who this is is not the same as knowing they are signed out.
+    return put({ state: reached ? "signed-out" : "failed", decisions: NONE });
   }
-  if (owner === email && held.state === "ready") return;
-  put({ state: "loading", decisions: NONE });
-  const { status, body } = await accountCall("country-ratings");
-  // Somebody else signed in, or this reader left, while the answer was on its way.
-  if (signedInEmail() !== email) return;
+  if (!again && owner === email && held.state === "ready") return;
+  if (owner !== email) put({ state: "loading", decisions: NONE });
   owner = email;
-  if (status === 200 && Array.isArray(body.decisions)) put({ state: "ready", decisions: body.decisions as OwnDecision[] });
-  else put({ state: "failed", decisions: NONE });
+  const { status, body } = await accountCall("country-ratings");
+  const now = signedInEmail();
+  if (now !== email) return now ? read() : put({ state: "signed-out", decisions: NONE });
+  if (status === 200 && Array.isArray(body.decisions)) {
+    if (body.email !== email) {
+      // Another tab signed somebody else in. Nothing of theirs is shown under this name.
+      put({ state: "loading", decisions: NONE });
+      owner = null;
+      await recheckSession();
+      return signedInEmail() === email ? put({ state: "failed", decisions: NONE }) : read();
+    }
+    return put({ state: "ready", decisions: body.decisions as OwnDecision[] });
+  }
+  // A list already on the page is still right, so it stays.
+  if (held.state !== "ready") put({ state: "failed", decisions: NONE });
 }
 
 export function loadOwnRatings(): Promise<void> {
@@ -51,25 +62,29 @@ subscribeAccount(() => {
   if (email && users) void Promise.resolve(asking).then(loadOwnRatings);
 });
 
+const NOT_SAVED = "Not saved. Sign in to keep your own ratings.";
+
 /** Null when it is saved, otherwise what to tell the reader. Signs them in first if needed. */
 export async function saveOwnRating(next: NewDecision): Promise<string | null> {
-  if (!signedInEmail() && !(await requireSignIn("rating"))) return "Not saved. Sign in to keep your own ratings.";
-  let reply = await accountCall("country-ratings", next);
+  if (!signedInEmail() && !(await requireSignIn("rating"))) return NOT_SAVED;
+  const send = () => accountCall("country-ratings", { ...next, account: signedInEmail() });
+  let reply = await send();
   if (reply.status === 401) {
-    if (!(await requireSignIn("rating"))) return "Not saved. Sign in to keep your own ratings.";
-    reply = await accountCall("country-ratings", next);
+    if (!(await requireSignIn("rating"))) return NOT_SAVED;
+    reply = await send();
   }
   const { status, body } = reply;
-  if (status !== 200 || !body.decision) return body.message ?? "Not saved. We could not reach RegActions. Check your connection and try again.";
-  // Read everything again: another device may have added some.
-  if (asking) await asking;
-  owner = null;
-  await loadOwnRatings();
-  const saved = body.decision as OwnDecision;
-  if (held.state !== "ready" || !held.decisions.some((item) => item.id === saved.id)) {
-    owner = signedInEmail();
-    put({ state: "ready", decisions: [saved, ...held.decisions] });
+  if (body.error === "other_account") {
+    await recheckSession();
+    return `Not saved. This browser is now signed in as ${signedInEmail() ?? "somebody else"}. Save again to keep it there.`;
   }
+  if (status !== 200 || !body.decision) return body.message ?? "Not saved. We could not reach RegActions. Check your connection and try again.";
+  // Show it at once if the rest of the list is here, then read everything: another device may have added some.
+  const saved = body.decision as OwnDecision;
+  if (asking) await asking;
+  if (held.state === "ready" && !held.decisions.some((item) => item.id === saved.id)) put({ state: "ready", decisions: [saved, ...held.decisions] });
+  asking = read(true).finally(() => { asking = null; });
+  await asking;
   return null;
 }
 

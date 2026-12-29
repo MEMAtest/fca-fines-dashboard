@@ -29,11 +29,11 @@ export function RulesDialog({ m, close }: { m: HubModel; close: () => void }) {
   const at = home ?? "uk";
   const rules = countryRules(at, m.ruleFacts);
   return (
-    <InsightDialog className="cv-dialog cv-dialog--wide" title="Which rules apply to you?" lead={`What the law asks of your firm because of ${m.country.name}. Choose where your firm is based.`} onClose={close}
+    <InsightDialog className="cv-dialog cv-dialog--wide" title="Which rules apply to you?" lead={`What the law asks of your firm because of ${m.ruleFacts.name}. Choose where your firm is based.`} onClose={close}
       footer={<button type="button" className="cv-button cv-button--main" onClick={close}>Done</button>}>
       <SubTabs id="cv-rules" label="Where your firm is based" value={at} items={FIRM_HOMES.map(({ id, label }) => ({ id, label }))} onChange={choose} />
       <TabPanel id="cv-rules" value={at}>
-        <p className="cv-rules__sum">{rulesSummary(at, m.country.name, rules)}</p>
+        <p className="cv-rules__sum">{rulesSummary(at, m.ruleFacts.name, rules)}</p>
         <Rules title="You must" rules={rules.must} />
         <Rules title="If you do this kind of business" rules={rules.business} />
         {rules.know.length > 0 && <section className="cv-rules"><h3>Good to know</h3><ul className="cv-rules__know">{rules.know.map((note) => <li key={note}>{note}</li>)}</ul></section>}

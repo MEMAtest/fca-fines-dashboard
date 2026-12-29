@@ -10,6 +10,7 @@
 import type { CountrySanctions, SanctionsImposer, SanctionsTier } from "./sanctionsStatus.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "./sanctionsApprovedData.js";
 import { SANCTIONS_CATALOGUE_REVIEWED_AS_OF } from "./sanctionsRegimeCandidates.js";
+import { REGIONAL_LIMITS } from "./occupiedRegions.js";
 import { getDomesticSanctionsRegime, type DomesticSanctionsRegime } from "./domesticSanctionsRegimes.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -50,6 +51,8 @@ export interface SanctionsStatement {
   predicate: string;
   /** Short value for compact tiles. */
   short: string;
+  /** True when only part of the country is restricted, so "none" must never stand alone. */
+  regional?: boolean;
   /** Who imposes it, e.g. "US, UK and EU"; empty when none. */
   imposers: string;
 }
@@ -78,6 +81,18 @@ export function buildSanctionsStatement(input: SanctionsStatementInput): Sanctio
   }
 
   const programs = sanctions?.programs ?? [];
+  const part = REGIONAL_LIMITS[iso2];
+  if (programs.length === 0 && part) {
+    return {
+      ...base,
+      state: "none",
+      regional: true,
+      headline: `${name} as a whole is not under UN, UK, EU or US country sanctions, but ${part.clause}.`,
+      predicate: `not under UN, UK, EU or US country sanctions as a whole, but ${part.clause}`,
+      short: part.short,
+      imposers: "",
+    };
+  }
   if (programs.length === 0) {
     return {
       ...base,

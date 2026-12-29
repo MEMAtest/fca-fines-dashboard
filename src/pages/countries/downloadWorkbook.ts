@@ -2,6 +2,7 @@ import { requireExportAccess } from "../../account/exportAccess.js";
 import { signedInEmail } from "../../account/accountApi.js";
 import { loadOwnRatings, ownRatingsNow } from "../../account/ownRatingsStore.js";
 import { buildCountryIndex } from "../../data/countryView.js";
+import { localToday } from "../../data/ownRatings.js";
 import { readSanctionedNames } from "../../hooks/useSanctionedNames.js";
 import { saveFile } from "../../utils/fileDownload.js";
 
@@ -15,8 +16,8 @@ export async function downloadWorkbook(): Promise<string | null> {
     ]);
     const own = ownRatingsNow();
     // Leaving a firm's own ratings out without a word would look as if they had none.
-    if (signedInEmail() && own.state === "failed") return "We could not read your own ratings, so the file was not made. Try again in a minute.";
-    const today = new Date().toISOString().slice(0, 10);
+    if (signedInEmail() && own.state !== "ready") return "We could not read your own ratings, so the file was not made. Try again in a minute.";
+    const today = localToday();
     const file = await makeWorkbook(countryWorkbook({ today, names, own: own.decisions }));
     saveFile(grant, new Blob([file], { type: XLSX_TYPE }), `regactions-country-risk-${today}.xlsx`);
     return null;

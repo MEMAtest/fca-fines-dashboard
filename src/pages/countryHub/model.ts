@@ -167,7 +167,8 @@ export function buildHubModel(
   const riskLists = Boolean(view.fatf) || euHighRisk;
   const position: Position = {
     country: country.name,
-    sanctions: sanctionsStatement.state,
+    // Limits on part of a country need the same check as limits on some of its business.
+    sanctions: sanctionsStatement.regional ? "sectoral" : sanctionsStatement.state,
     sanctionsLine: sanctionsStatement.headline,
     enhanced: decision.enhancedScope,
     callForAction: view.fatf?.listing === "call-for-action",

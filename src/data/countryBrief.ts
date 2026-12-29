@@ -114,6 +114,8 @@ export function countryBrief(view: CountryView, asOf = new Date()) {
     ? "EU decision 2026/" + euDecision + " amended these restrictions. Check the current measures and named parties before proceeding."
     : route === "verify-instrument-dates"
     ? "We could not confirm which restrictions still apply. Check the latest official rules before proceeding."
+    : sanctions.regional
+    ? sanctions.headline + " Find out which region the business is in, and screen people and companies."
     : sanctions.state === "none"
     ? "We found no country sanctions programme in the UN, UK, EU or US sources checked. Screen people and companies separately."
     : sanctions.state === "incomplete"

@@ -64,8 +64,8 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
         <RiskDial score={publishedScore} band={publishedBand} missing={unscoredStatusLabel(country.iso2)} />
         <dl className="cv-facts">
           <Fact icon={Layers} label="FATF and EU lists" tone={lists.length ? "alert" : undefined}>{lists.join(", ") || statusHeading}</Fact>
-          <Fact icon={Scale} label="Sanctions" tone={sanctionsStatement.state === "none" ? undefined : "alert"}>
-            {sanctionsStatement.state === "none" ? "No country sanctions" : sanctionsStatement.state === "incomplete" ? "Check not complete" : `${sanctionsStatement.state.charAt(0).toUpperCase()}${sanctionsStatement.state.slice(1)}`}
+          <Fact icon={Scale} label="Sanctions" tone={sanctionsStatement.state === "none" && !sanctionsStatement.regional ? undefined : "alert"}>
+            {sanctionsStatement.regional ? sanctionsStatement.short : sanctionsStatement.state === "none" ? "No country sanctions" : sanctionsStatement.state === "incomplete" ? "Check not complete" : `${sanctionsStatement.state.charAt(0).toUpperCase()}${sanctionsStatement.state.slice(1)}`}
           </Fact>
           <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
         </dl>
@@ -116,7 +116,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
           <div className="cv-place">
             <h3>Which rules apply to you?</h3>
             <Pick label="Your firm is in" options={FIRM_HOMES.map(({ id, label }) => [id, label] as const)} value={home ?? ""} onChange={(next) => isFirmHome(next) && chooseHome(next)} empty={home ? undefined : "Choose a place"} />
-            <p aria-live="polite">{home ? rulesSummary(home, country.name, countryRules(home, m.ruleFacts)) : `See what the law there asks because of ${country.name}.`}</p>
+            <p aria-live="polite">{home ? rulesSummary(home, m.ruleFacts.name, countryRules(home, m.ruleFacts)) : `See what the law there asks because of ${m.ruleFacts.name}.`}</p>
             <button type="button" className="cv-link" onClick={() => open({ kind: "rules" })}>See the rules <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
           <button type="button" className="cv-link" onClick={() => go("evidence")}>Review the country evidence <ArrowRight size={16} aria-hidden="true" /></button>

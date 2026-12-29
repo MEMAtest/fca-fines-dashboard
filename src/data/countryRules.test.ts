@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { countryRulesHtml } from "../../scripts/lib/countryRulesHtml.js";
 import { getCountryByIso2 } from "./countries.js";
 import { countryRules, FIRM_HOMES, rulesSummary, type FirmHome } from "./countryRules.js";
-import { buildCountryIndex, buildCountryView } from "./countryView.js";
+import { buildCountryHubView, buildCountryIndex, buildCountryView } from "./countryView.js";
+import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
+import { buildCountryFaqs } from "./countryFaq.js";
 import { officialListsFor } from "./officialLists.js";
 import { ruleFacts } from "./ruleFacts.js";
 
@@ -44,8 +46,52 @@ describe("which rules a country sets off", () => {
     const base = { iso2: "MT", name: "Malta", sanctionsComplete: true, imposers: [{ imposer: "UK", active: false }, { imposer: "EU", active: true, tierLabel: "Sectoral", program: "Test", sourceUrl: "https://example.eu" }] };
     expect(countryRules("uk", base).know[0]).toBe("The UK has no country sanctions on Malta. Named people and companies still need screening.");
     expect(countryRules("fr", base).must[0].because).toBe("The EU has sanctions on Malta (sectoral).");
-    expect(countryRules("uk", { ...base, sanctionsComplete: false }).know[0]).toContain("have not finished checking the UK’s");
-    expect(countryRules("us", base).know[0]).toContain("have not finished checking the US’s");
+    expect(countryRules("uk", { ...base, sanctionsComplete: false }).know[0]).toContain("could not finish checking the UK’s");
+    expect(countryRules("us", base).know[0]).toContain("could not finish checking the US’s");
+  });
+
+  it("never says there is no duty when sanctions could not be checked", () => {
+    for (const { iso2 } of every) for (const { id } of FIRM_HOMES) {
+      const at = { ...facts(iso2), sanctionsComplete: false };
+      const said = rulesSummary(id, at.name, countryRules(id, at));
+      expect(said).toMatch(/^We could not check (UK|EU|US) sanctions/);
+      expect(said).not.toMatch(/no duty|usual checks/);
+    }
+  });
+
+  it("says the same on the page and in the copy search engines read", () => {
+    for (const country of every) {
+      const at = ruleFacts(buildCountryHubView(country));
+      const html = countryRulesHtml(country);
+      for (const { id } of FIRM_HOMES) expect(html).toContain(rulesSummary(id, at.name, countryRules(id, at)));
+    }
+  });
+
+  it("never calls Ukraine free of sanctions without naming the occupied regions", () => {
+    for (const { id } of FIRM_HOMES) {
+      const found = rules(id, "UA");
+      expect(found.must[0].because, id).toContain("Crimea");
+      expect(rulesSummary(id, "Ukraine", found), id).toMatch(/you must do because of Ukraine/);
+    }
+    expect(rules("us", "UA").must[0].because).not.toContain("Kherson");
+    const view = buildCountryHubView(getCountryByIso2("UA")!);
+    const said = buildSanctionsStatement({ name: "Ukraine", iso2: "UA", sanctions: view.sanctions, coverageComplete: true });
+    expect(said.short).toBe("Occupied regions only");
+    expect(said.headline).toContain("occupied regions");
+    expect(buildCountryFaqs(view).map((faq) => faq.answer).join(" ")).not.toContain("No. Ukraine");
+  });
+
+  it("names the US investment and data rules for the countries they cover", () => {
+    const on = (title: string) => every.filter(({ iso2 }) => rules("us", iso2).business.some((rule) => rule.title.startsWith(title))).map(({ iso2 }) => iso2).sort();
+    expect(on("Investing in chips")).toEqual(["CN", "HK", "MO"]);
+    expect(on("Sharing Americans")).toEqual(["CN", "CU", "HK", "IR", "KP", "MO", "RU", "VE"]);
+  });
+
+  it("reads as a sentence", () => {
+    expect(facts("CF").name).toBe("the Central African Republic");
+    expect(facts("GM").name).toBe("the Gambia");
+    expect(rules("uk", "GB").know.join(" ")).toBe("Named people and companies still need screening.");
+    expect(rules("uk", "PA").know.join(" ")).toContain("Panama is on the French tax blacklist and US drug list");
   });
 
   it("answers for every country and home, with an official page behind every rule", () => {
