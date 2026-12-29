@@ -48,3 +48,7 @@ it("reads an ICO abroad, or beside coins, as an initial coin offering", () => {
   }
   for (const typed of ["ICO fines", "FCA and ICO fines", "SEC and ICO fines", "ICO fines in the UK", "ICO or FCA fines 2025", "ICO fines on banks"]) expect(ask(typed).query, typed).toMatch(/\bICO\b/);
 });
+it("uses the word reprimands, and does not say it was left out", () => {
+  expect(ask("ICO reprimands 2025").notes).toBe("");
+  expect(ask("ICO reprimands").notes).toBe("Our ICO records start in 2022, so its earlier cases are not included.");
+});

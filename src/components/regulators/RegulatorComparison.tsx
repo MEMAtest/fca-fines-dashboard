@@ -47,7 +47,7 @@ export function RegulatorComparison({ sides, options, onChoose, scope, search, o
       </div>
       <table className="reg-compare__figures">
         <caption>{scope}. The filters above apply to both.</caption>
-        <thead><tr><th scope="col">Figure</th>{sides.map((side) => <th scope="col" key={side.code}><RegulatorMark regulator={side.code} size="small" showCode /></th>)}</tr></thead>
+        <thead><tr><th scope="col">Figure</th>{sides.map((side) => <th scope="col" key={side.code}><RegulatorMark regulator={side.code} size="small" showCode decorative={false} /></th>)}</tr></thead>
         <tbody>
           {rows.map(([label, value, note]) => (
             <tr key={label}>
