@@ -20,9 +20,10 @@ export function Search() {
     keywords:
       "enforcement search, AML search, compliance search, regulatory fines search, firm enforcement lookup",
     canonicalPath: "/search",
-    ogTitle: "Enforcement Search — RegActions",
-    ogDescription:
-      "Search across 30+ global regulators and thousands of enforcement actions. Filter by firm, regulator, country, year, and fine amount.",
+    ogTitle: ask ? "Ask RegActions" : "Enforcement Search — RegActions",
+    ogDescription: ask
+      ? "Evidence-backed answers incorporating country, sector, enforcement and regulatory requirements."
+      : "Search across 30+ global regulators and thousands of enforcement actions. Filter by firm, regulator, country, year, and fine amount.",
     ogType: "website",
     ogImage: "https://regactions.com/og-image.png",
   });

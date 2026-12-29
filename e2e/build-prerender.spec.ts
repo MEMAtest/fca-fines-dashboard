@@ -66,7 +66,7 @@ test.describe('Build & Pre-rendering', () => {
       const searchHtml = readFileSync(searchPath, 'utf-8');
       const boardPackHtml = readFileSync(boardPackPath, 'utf-8');
 
-      expect(searchHtml).toContain('Enforcement Search');
+      expect(searchHtml).toContain('Ask RegActions');
       expect(boardPackHtml).toContain('Board Pack');
     });
 
