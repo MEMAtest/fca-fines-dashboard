@@ -24,7 +24,11 @@ describe("country watchlist", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
     const { container } = open();
     const file = new File(["Customer,Country\nJordan Smith,Kuwait\nChad Ltd,FR\n"], "clients.csv", { type: "text/csv" });
+    // jsdom has no File.text(); every browser we support does.
+    file.text = async () => "Customer,Country\nJordan Smith,Kuwait\nChad Ltd,FR\n";
     fireEvent.change(container.querySelector("input[type=file]")!, { target: { files: [file] } });
+    await waitFor(() => expect(screen.getAllByRole("status")[0]).not.toBeEmptyDOMElement(), { timeout: 8000 });
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent("Added 2 countries.");
     await waitFor(() => expect(where.hash).toBe("#fr-kw"));
     expect(fetchMock).not.toHaveBeenCalled();
   });
