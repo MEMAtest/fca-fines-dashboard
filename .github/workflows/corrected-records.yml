@@ -1,0 +1,36 @@
+name: Corrected records
+
+# Gives moved notices their new address and hides records a regulator has withdrawn or that are held twice.
+# Dry run by default; same DB host/name guard as the other repair workflows.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write the corrections (default: dry run)"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  correct:
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest is now 26.04 which Playwright does not support; see server/workflowRunnerPin.test.ts
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Correct records
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
+          REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          args=()
+          if [ "$APPLY" = "true" ]; then args+=(--apply); fi
+          npx tsx scripts/corrections/correctRecords202612.ts "${args[@]}"

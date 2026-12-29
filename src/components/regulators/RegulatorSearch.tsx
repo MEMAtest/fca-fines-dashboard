@@ -1,6 +1,6 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { Search } from "lucide-react";
-import { CountryFlag } from "../CountryFlag.js";
+import { RegulatorMark } from "../RegulatorMark.js";
 import { findRegulators } from "./model.js";
 
 /** Type a regulator or a country and pick from the list. */
@@ -64,7 +64,7 @@ export function RegulatorSearch({ onPick }: { onPick: (code: string) => void }) 
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => pick(item.code)}
           >
-            <CountryFlag iso2={item.countryCode} size="sm" />
+            <RegulatorMark regulator={item.code} size="small" />
             <b>{item.code}</b>
             <span>{item.fullName}, {item.country}</span>
           </li>

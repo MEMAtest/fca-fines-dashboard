@@ -117,9 +117,16 @@ export function sourceStatusCopy(evidence: EvidenceCase) {
       tone: "verified",
     } as const;
   }
+  if (evidence.noticeRetired) {
+    return {
+      label: "The regulator has taken this notice down",
+      detail: "This regulator removes its notices after about five years, and this one is older than that. Check with the regulator before you quote this case.",
+      tone: "listing",
+    } as const;
+  }
   if (evidence.sourceStatus === "official_unverified" && !evidence.directSourceUrl) {
     return {
-      label: "The regulator has moved this page",
+      label: "The regulator has moved or removed this page",
       detail: evidence.listingSourceUrl
         ? "The address we held no longer opens. Open the regulator’s list and look for the firm name and date above."
         : "The address we held no longer opens. Check with the regulator before you quote this case.",

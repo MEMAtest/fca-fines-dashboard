@@ -494,7 +494,7 @@ function HoverTooltip({ countryCode }: { countryCode: string }) {
             <span key={reg.code} className="regulator-badge regulator-badge--pipeline">{reg.code}</span>
           ) : (
             <a key={reg.code} href={`/regulators/${reg.code.toLowerCase()}`} className="regulator-badge regulator-badge--clickable">
-              {reg.code}
+              <RegulatorMark regulator={reg.code} size="small" />{reg.code}
             </a>
           )
         ))}

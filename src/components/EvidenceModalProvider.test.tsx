@@ -166,7 +166,7 @@ describe("EvidenceModalProvider", () => {
     expect(evidence.listingSourceUrl).not.toBe("https://www.amf-france.org/en/gone");
     renderEvidence(evidence);
     fireEvent.click(screen.getByRole("button", { name: "Open Alpha evidence" }));
-    expect(screen.getByText("The regulator has moved this page")).toBeInTheDocument();
+    expect(screen.getByText("The regulator has moved or removed this page")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open regulator source list/ })).toHaveAttribute("href", evidence.listingSourceUrl);
   });
 

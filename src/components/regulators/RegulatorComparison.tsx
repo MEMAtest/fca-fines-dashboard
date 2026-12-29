@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { FineAmount } from "../FineAmount.js";
+import { RegulatorMark } from "../RegulatorMark.js";
 import type { FineRecord } from "../../types.js";
 import { formatRecordDate } from "../../utils/recordDate.js";
 import { fineLabel, type regulatorFigures } from "../../utils/regulatorFigures.js";
@@ -46,7 +47,7 @@ export function RegulatorComparison({ sides, options, onChoose, scope, search, o
       </div>
       <table className="reg-compare__figures">
         <caption>{scope}. The filters above apply to both.</caption>
-        <thead><tr><th scope="col">Figure</th>{sides.map((side) => <th scope="col" key={side.code}>{side.code}</th>)}</tr></thead>
+        <thead><tr><th scope="col">Figure</th>{sides.map((side) => <th scope="col" key={side.code}><RegulatorMark regulator={side.code} size="small" showCode /></th>)}</tr></thead>
         <tbody>
           {rows.map(([label, value, note]) => (
             <tr key={label}>

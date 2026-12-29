@@ -19,7 +19,7 @@ describe("RegulatorMark", () => {
     ).toBeInTheDocument();
     expect(document.querySelector(".regulator-mark__image")).toHaveAttribute(
       "src",
-      "/regulator-logos/fca.ico",
+      "/regulator-logos/fca-mark.png",
     );
     expect(screen.getByText("FCA")).toBeInTheDocument();
   });
@@ -59,7 +59,7 @@ describe("RegulatorMark", () => {
     expect(document.querySelector(".regulator-mark__sigil")).toBeFalsy();
     expect(document.querySelector(".regulator-mark__image")).toHaveAttribute(
       "src",
-      "/regulator-logos/fca.ico",
+      "/regulator-logos/fca-mark.png",
     );
   });
 
