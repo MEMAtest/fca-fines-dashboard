@@ -20,6 +20,8 @@ function Columns({ visual, size }: { visual: VisualSpec; size: VisualSize }) {
   const totals = visual.labels.map((_, index) => visual.series.reduce((sum, item) => sum + (item.values[index] ?? 0), 0));
   const peak = Math.max(...(stacked ? totals : visual.series.flatMap((item) => item.values)), 1);
   const values = size === "feature" && visual.labels.length <= 14;
+  // "Dec 2025" does not fit under a column when a year of months is shown.
+  const crowded = visual.labels.length > 8;
   return (
     <div className={`an-columns${stacked ? " an-columns--stacked" : ""}${visual.highlight.length ? " has-highlight" : ""}`} aria-hidden="true">
       {visual.labels.map((label, index) => (
@@ -31,7 +33,7 @@ function Columns({ visual, size }: { visual: VisualSpec; size: VisualSize }) {
               </span>
             ))}
           </div>
-          {size === "feature" && <small>{label}</small>}
+          {size === "feature" && <small>{crowded ? label.replace(/^([A-Z][a-z]{2}) \d{4}$/, "$1") : label}</small>}
         </div>
       ))}
     </div>

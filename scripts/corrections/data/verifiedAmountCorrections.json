@@ -6682,6 +6682,86 @@
       "currency": "EUR",
       "qualityStatus": "verified_override",
       "reason": "AMF release: a fine of €50,000 on Hedios Patrimoine."
+    },
+    {
+      "regulator": "BDI",
+      "evidenceUrl": "https://www.bancaditalia.it/compiti/vigilanza/provvedimenti-sanzionatori/documenti/2026/Banco_di_Credito_Paolo_Azzoaglio_Spa_provv_281_del_29_09_2026_AML.pdf",
+      "amount": 80000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The decision imposes a 'sanzione amministrativa pecuniaria' of 80,000 euros."
+    },
+    {
+      "regulator": "BDI",
+      "evidenceUrl": "https://www.bancaditalia.it/compiti/vigilanza/provvedimenti-sanzionatori/documenti/2026/Cherry_Bank_Spa_provv_112_del_21_04_2026_AML.pdf",
+      "amount": 100000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The decision imposes a 'sanzione amministrativa pecuniaria' of 100,000 euros (130,000 is what the inspectors proposed)."
+    },
+    {
+      "regulator": "BDI",
+      "evidenceUrl": "https://www.bancaditalia.it/compiti/vigilanza/provvedimenti-sanzionatori/documenti/2026/Banca_Popolare_Pugliese_Scpa_provv_28_del_03_02_2026_AML.pdf",
+      "amount": 130000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The decision imposes a 'sanzione amministrativa pecuniaria' of 130,000 euros."
+    },
+    {
+      "regulator": "BDI",
+      "evidenceUrl": "https://www.bancaditalia.it/compiti/vigilanza/provvedimenti-sanzionatori/documenti/2026/Banca_Popolare_Commerciale_Spa_provv_190_del_23_06_2026_AML.pdf",
+      "amount": 40000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The decision imposes a 'sanzione amministrativa pecuniaria' of 40,000 euros."
+    },
+    {
+      "regulator": "BDI",
+      "evidenceUrl": "https://www.bancaditalia.it/compiti/vigilanza/provvedimenti-sanzionatori/documenti/2026/Banca_Progetto_Spa_in_a.s._provv_89_del_30_03_2026_AML.pdf",
+      "amount": 30000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The decision imposes a 'sanzione amministrativa pecuniaria' of 30,000 euros."
+    },
+    {
+      "regulator": "CSSF",
+      "evidenceUrl": "https://www.cssf.lu/wp-content/uploads/S_67_TRA_210826_en.pdf",
+      "amount": 20000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The CSSF notice of 21 August 2026 states an administrative fine of 20,000 euros on BigRep SE."
+    },
+    {
+      "regulator": "CSSF",
+      "evidenceUrl": "https://www.cssf.lu/wp-content/uploads/S_65_TRA_210826_en.pdf",
+      "amount": 20000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The CSSF notice of 21 August 2026 states an administrative fine of 20,000 euros on Corestate Capital Holding S.A.."
+    },
+    {
+      "regulator": "CSSF",
+      "evidenceUrl": "https://www.cssf.lu/wp-content/uploads/S_63_TRA_210826_en.pdf",
+      "amount": 20000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The CSSF notice of 21 August 2026 states an administrative fine of 20,000 euros on KSG Agro S.A.."
+    },
+    {
+      "regulator": "CSSF",
+      "evidenceUrl": "https://www.cssf.lu/wp-content/uploads/S_66_TRA_210826_en.pdf",
+      "amount": 20000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The CSSF notice of 21 August 2026 states an administrative fine of 20,000 euros on SMG Hospitality SE."
+    },
+    {
+      "regulator": "CSSF",
+      "evidenceUrl": "https://www.cssf.lu/wp-content/uploads/S_64_TRA_210826_en.pdf",
+      "amount": 10000,
+      "currency": "EUR",
+      "qualityStatus": "verified_override",
+      "reason": "The CSSF notice of 21 August 2026 states an administrative fine of 10,000 euros on Gaz Capital S.A.."
     }
   ],
   "additionalRespondents": [
