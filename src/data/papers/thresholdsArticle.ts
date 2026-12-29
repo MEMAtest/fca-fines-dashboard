@@ -26,7 +26,7 @@ The UK's limits have been in pounds only since 30 June 2026. Before that they we
 
 ## Compare the main limits
 
-Owner limits differ too. The Cayman Islands count anybody with 10% or more of a company. South African guidance starts at 5%. Elsewhere 25% is common, but "25% or more" and "more than 25%" are different tests. Four people who each hold exactly 25% are all owners under the first and none are under the second.
+Owner limits differ too. The Cayman Islands count anybody with 10% or more of a company. Guidance in South Africa and Nigeria starts at 5%. Elsewhere 25% is common, but "25% or more" and "more than 25%" are different tests. Four people who each hold exactly 25% are all owners under the first and none are under the second.
 
 ## Two rules that are easy to mix up
 
@@ -48,13 +48,15 @@ These are reporting limits. They are not the point at which you must check a cus
 
 ## Records: 42 countries ask for ten years or more
 
-Five years is the most common rule, in 85 of the 153 countries where the law gives a number. But 42 ask for at least ten years, including Spain, Italy, Belgium, China and Brazil. Australia and Japan ask for seven.
+Five years is the most common rule, in 86 of the 153 countries where the law gives a number. But 42 ask for at least ten years, including Spain, Italy, Belgium, China and Brazil. Australia and Japan ask for seven.
 
 A group that deletes everything after five years will break the rules in some countries. Keeping everything for ten can cause the opposite problem, because some privacy laws require personal data to be deleted once the period ends.
 
 ## The EU's limits change on 10 July 2027
 
 From that date one regulation applies directly in every EU country. It replaces limits that each country now writes into its own law. Football clubs and agents have until 10 July 2029.
+
+Record keeping changes too. The regulation sets five years, and an authority can ask for up to five more in a particular case. EU countries that now ask every firm for longer, such as Spain, Italy and Belgium, should expect to change. Other laws may still require some records for longer.
 
 ## Dates to plan for in 2027
 

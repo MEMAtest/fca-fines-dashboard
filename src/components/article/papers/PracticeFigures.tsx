@@ -89,7 +89,7 @@ export function ReviewAges() {
       </div>}
       table={<FigureTable caption={title} head={["Country", "Full report published", "Rules last re-marked", "Good marks in practice", "Rules met"]} rows={HUB_ROWS.map((row) => [row.name, monthYear(row.assessed), row.rated > row.assessed ? monthYear(row.rated) : "Not since", `${goodMarks(row)} of 11`, `${row.law} of ${row.rules}`])} />}>
       <p className="ap-exhibit__lead">Spain's 10 good marks come from a report published in 2014. The United Arab Emirates' one good mark comes from 2020.</p>
-      <p>The line between two dots is the time in which the rules could be re-marked while the practice score stood still.</p>
+      <p>A line joins the full report to the latest re-mark of the written rules. The practice marks normally did not change in that time.</p>
     </Exhibit>
   );
 }

@@ -38,8 +38,8 @@ export const LIMITS: Limit[] = [
     facts: { check: "More than ¥2 million in cash. More than ¥100,000 for a cash transfer", owner: "More than 25%", suspicious: "Promptly", records: "7 years" }, fromRules: ["owner"],
     sources: [{ label: "National Police Agency annual report, 2024", href: "https://www.npa.go.jp/sosikihanzai/jafic/en/nenzihokoku_e/data/jafic_e2024.pdf" }] },
   { iso2: "NG", name: "Nigeria", check: { amount: 1000, currency: "USD", text: "US$1,000" },
-    facts: { check: "More than US$1,000, including transfers", owner: "The Act sets no percentage", suspicious: "A written report within 24 hours", records: "At least 5 years" },
-    sources: [{ label: "Money Laundering (Prevention and Prohibition) Act 2022, on the financial intelligence unit's site", href: "https://www.nfiu.gov.ng/LawsAndRegulations" }] },
+    facts: { check: "More than US$1,000, including transfers", owner: "5% or more, in Central Bank guidance. The Act sets no percentage", suspicious: "A written report within 24 hours", records: "At least 5 years" },
+    sources: [{ label: "Money Laundering (Prevention and Prohibition) Act 2022, on the financial intelligence unit's site", href: "https://www.nfiu.gov.ng/LawsAndRegulations" }, { label: "Central Bank guidance on beneficial owners", href: "https://www.cbn.gov.ng/Out/2023/FPRD/Circular%20on%20Guidance%20Ultimate%20Beneficial%20Ownership%20of%20Legal%20Persons%20and%20Legal%20Arrangements.pdf" }] },
   { iso2: "SG", name: "Singapore", check: { amount: 20000, currency: "SGD", text: "S$20,000" },
     facts: { check: "More than S$20,000, at a bank", owner: "More than 25%", suspicious: "Promptly", records: "At least 5 years" },
     sources: [{ label: "MAS Notice 626", href: "https://www.mas.gov.sg/-/media/amld-amendments---30-june-2025/mas-notice-626.pdf" }, { label: "MAS guidelines on beneficial owners", href: "https://www.mas.gov.sg/-/media/amld-amendments---30-june-2025/guidelines-to-mas-notice-psn02.pdf" }] },
@@ -63,7 +63,7 @@ export const EU_CHANGES = [
   { rule: "One-off money transfer", now: "More than €1,000", next: "€1,000 or more" },
   { rule: "Beneficial owner", now: "More than 25%", next: "25% or more" },
   { rule: "Cash payments to a business", now: "Set by each country", next: "€10,000 at most, or lower if a country chooses" },
-  { rule: "Keeping records", now: "5 years, and a country can add up to 5 more", next: "5 years" },
+  { rule: "Keeping records", now: "5 years, and a country can add up to 5 more", next: "5 years. An authority can require up to 5 more, case by case" },
 ];
 
 export const DATES_2027 = [

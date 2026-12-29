@@ -124,9 +124,9 @@ You can also [search every fine](/fines) by country, regulator or subject.
 
 ## 6. Take it to your board
 
-The board pack builder asks for your type of firm and what the paper is for, then puts relevant cases, themes and questions into a PDF. Add your own rating decisions from step 3 and say what you are asking the board to approve.
+The board pack builder asks for your type of firm and what the paper is for, then puts relevant cases, themes and questions into a PDF. Type your rating decisions from step 3, and what you want the board to approve, into the box for committee decision notes.
 
-For one country, a [country decision pack](/countries/vietnam/decision-pack) records the exposure, your controls and whether you decided to hold, decline or go ahead.
+UK payments and e-money firms can also try our [country decision pack](/countries/vietnam/decision-pack), which is a pilot. It records the exposure to one country, your controls and whether you decided to hold, decline or go ahead.
 
 ## What this means: a rating is a starting point
 

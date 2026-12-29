@@ -430,7 +430,7 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'How long must anti-money laundering records be kept?',
-    answer: 'Five years is the most common period. We found it in 85 of the 153 countries where the law gives a clear number. Another 42 countries ask for ten years or more, including Spain, Italy, Belgium, China and Brazil. Some privacy laws also require personal data to be deleted when the period ends.',
+    answer: 'Five years is the most common period. We found it in 86 of the 153 countries where the law gives a clear number. Another 42 countries ask for ten years or more, including Spain, Italy, Belgium, China and Brazil. Some privacy laws also require personal data to be deleted when the period ends.',
     category: 'Financial Crime',
     slug: 'aml-record-keeping-period',
     relatedArticle: 'global-aml-thresholds-by-country-2026',
