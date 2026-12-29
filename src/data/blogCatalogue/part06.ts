@@ -390,7 +390,7 @@ Readers should use the linked FCA notice as the authoritative case source. RegAc
     id: "ai-regulatory-roundup-august-2026",
     slug: "regulatory-roundup-august-2026",
     title: "July 2026 Enforcement Actions: A Regulatory Analysis",
-    seoTitle: "July 2026 Enforcement Actions: A Regulatory Analysis | RegActions",
+    seoTitle: "Regulatory Fines July 2026: BaFin, FINRA and SFC Cases | RegActions",
     excerpt: "Global regulators issued 16 public enforcement actions in July 2026. This analysis examines key cases from FINRA, BaFin, and SEBI, highlighting critical compliance and operational failures across jurisdictions.",
     content: `## Overview
 
@@ -473,7 +473,7 @@ This analysis uses 16 topic-filtered actions linked to official regulatory sourc
     id: "ai-enforcement-weekly-2026-w33",
     slug: "enforcement-weekly-2026-w33",
     title: "Global Enforcement: AML, Reporting, and Conduct Penalties (27 July-10 August)",
-    seoTitle: "Global Enforcement: AML, Reporting, and Conduct Penalties (27 July-10 August) | RegActions",
+    seoTitle: "UBS US$20m AML Fine and More: 27 July to 10 August 2026 | RegActions",
     excerpt: "This analysis covers 12 global enforcement actions from 27 July to 10 August 2026, including a USD 20 million AML fine for UBS, a German financial reporting penalty, and diverse sanctions from SEBI, BaFin, and CIRO.",
     content: `## Overview
 
@@ -562,7 +562,7 @@ This analysis uses 12 topic-filtered actions linked to official regulatory sourc
     id: "ai-enforcement-spotlight-2026-w34",
     slug: "enforcement-spotlight-2026-w34",
     title: "Enforcement Spotlight: Individual Accountability and Fraud Prevention",
-    seoTitle: "Enforcement Spotlight: Individual Accountability and Fraud Prevention | RegActions",
+    seoTitle: "SEC Fraud Charges and CIRO Sanctions, August 2026 | RegActions",
     excerpt: "Recent regulatory actions highlight a persistent focus on individual accountability, fraud in opaque markets, and procedural enforcement across multiple jurisdictions.",
     content: `## Overview
 
@@ -631,7 +631,7 @@ This analysis uses 12 topic-filtered actions linked to official regulatory sourc
     id: "ai-market-abuse-insider-dealing-analysis",
     slug: "market-abuse-insider-dealing-analysis",
     title: "Market Abuse and Insider Dealing: A Cross-Jurisdictional Analysis",
-    seoTitle: "Market Abuse and Insider Dealing: A Cross-Jurisdictional Analysis | RegActions",
+    seoTitle: "Insider Dealing and Market Abuse Fines: Cases Compared | RegActions",
     excerpt: "An analysis of 30 recent enforcement actions reveals a global regulatory focus on market abuse, targeting individuals and firms for insider dealing, disclosure failures, and inadequate controls.",
     content: `## Overview
 
@@ -701,7 +701,7 @@ This analysis uses 30 topic-filtered actions linked to official regulatory sourc
     id: "ai-enforcement-weekly-2026-w36",
     slug: "enforcement-weekly-2026-w36",
     title: "Global Enforcement: Reporting Failures and Individual Accountability",
-    seoTitle: "Global Enforcement: Reporting Failures and Individual Accountability | RegActions",
+    seoTitle: "BaFin Fines and FCA Bans: Late August 2026 Cases | RegActions",
     excerpt: "Analysis of 23 enforcement actions from seven regulators reveals a focus on reporting failures, cross-border conduct, and individual accountability.",
     content: `## Overview
 

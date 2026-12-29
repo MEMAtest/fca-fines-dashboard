@@ -21,6 +21,15 @@ describe("choosing a topic", () => {
     expect(slugs("2027-01-08")).toHaveLength(8);
   });
 
+  it("names every topic in words that fit a search result", () => {
+    for (const date of ["2026-12-28", "2027-01-04", "2027-01-06", "2027-01-08"]) {
+      for (const topic of listTopicCandidates(undefined, { now: on(date) })) {
+        expect(topic.title.length, topic.title).toBeLessThanOrEqual(60);
+        expect(topic.title).not.toMatch(/[{}]/);
+      }
+    }
+  });
+
   it("covers the whole month before when the month has just begun", () => {
     const roundup = listTopicCandidates(undefined, { now: on("2027-01-04") }).find((topic) => topic.slug.startsWith("regulatory-roundup"))!;
     expect(roundup).toMatchObject({ slug: "regulatory-roundup-december-2026", window: { start: "2026-12-01", end: "2026-12-31" } });

@@ -17,8 +17,9 @@ import { heroArtFor, RESEARCH_ART, type ResearchArt } from "../researchArt.js";
 import briefsRaw from "./briefs.json" with { type: "json" };
 import caseStudiesRaw from "./caseStudies.json" with { type: "json" };
 import { RELATED_ARTICLES } from "./related.js";
-import { sectionsOf, type ArticlePart, type TextSection } from "./sections.js";
+import { breakLongParagraphs, sectionsOf, type ArticlePart, type TextSection } from "./sections.js";
 import type { ArticleBrief, CaseStudy } from "./types.js";
+import { STOCK_HEADINGS, type StockSection } from "./types.js";
 
 export type AnyArticle = BlogArticleMeta | YearlyArticleMeta;
 export interface PageLink { label: string; note: string; href: string }
@@ -353,12 +354,19 @@ const yearlySections = (article: YearlyArticleMeta): TextSection[] => [
 const COUNT_NOTES: Record<string, string> = {
 };
 
+/** The brief says what a stock section found; every other heading is the article's own. */
+function ownHeading(slug: string, heading: string | null) {
+  const stock = (Object.keys(STOCK_HEADINGS) as StockSection[]).find((key) => STOCK_HEADINGS[key] === heading);
+  return (stock && briefFor(slug)?.sections?.[stock]) || heading;
+}
+
 export function buildArticleModel(article: AnyArticle) {
   const { slug } = article;
   const template = templateFor(article);
   const yearly = isYearly(article);
   const study = caseStudyFor(slug);
-  const sections = yearly ? yearlySections(article) : article.structuredArticle ? structuredSections(article) : sectionsOf(article.content, article.title);
+  const sections = yearly ? yearlySections(article) : article.structuredArticle ? structuredSections(article) : sectionsOf(article.content, article.title)
+    .map((section) => ({ ...section, heading: ownHeading(slug, section.heading), text: breakLongParagraphs(section.text) }));
   const part = (name: ArticlePart) => sections.filter((section) => section.part === name && section.text);
   const month = coveredMonth(slug);
   const monthData = month ? evidence.months[month] : undefined;

@@ -3,14 +3,19 @@
  * Written from the approved article, checked by rule and by a second model, then saved beside the others.
  */
 import { z } from "zod";
-import type { ArticleBrief } from "../../src/data/articleProduct/types.js";
+import { STOCK_HEADINGS, type ArticleBrief } from "../../src/data/articleProduct/types.js";
 import type { EnforcementRecord } from "./articleData.js";
 import { confirmedAmounts, describeContradiction, findAmountContradictions } from "./articleAmountStatus.js";
 import type { GeneratedArticle } from "./editorialSchemas.js";
 import { EDITORIAL_MODELS, retryStructured, runStructured } from "./editorialRuntime.js";
 import { getHouseStyleIssues, normaliseToHouseStyle } from "./editorialWorkflow.js";
 
+/** What the writer returns: the brief shown on the page, and the title shown in search results. */
+export type WrittenBrief = ArticleBrief & { searchTitle: string };
+
 export const ArticleBriefSchema = z.object({
+  searchTitle: z.string().min(20),
+  sections: z.object({ actions: z.string().min(8), analysis: z.string().min(8), implications: z.string().min(8) }),
   takeaway: z.string().min(60),
   headings: z.object({ evidence: z.string().min(8), why: z.string().min(8), consider: z.string().min(8) }),
   points: z.array(z.string().min(20)).min(3).max(3),
@@ -22,6 +27,9 @@ const BriefCheckSchema = z.object({ problems: z.array(z.string()) });
 
 export const MAX_TAKEAWAY = 300;
 const MAX_HEADING = 70;
+/** Google cuts a longer one off. */
+export const MAX_SEARCH_TITLE = 58;
+const STOCK_WORDS = /^(?:(?:key )?enforcement actions|(?:the |our )?analysis|(?:regulatory )?implications|overview)$/i;
 const MAX_LINE = 260;
 /** Kept in step with articleProduct.test.ts, which every brief must also pass. */
 const PADDING = /—|\*\*|\b(?:leverage|robust|landscape|crucial|delve|holistic)\b/i;
@@ -34,14 +42,18 @@ const figuresIn = (text: string) =>
   });
 
 const linesOf = (brief: ArticleBrief) =>
-  [brief.takeaway, ...Object.values(brief.headings), ...brief.points, ...Object.values(brief.why), ...brief.consider];
+  [brief.takeaway, ...Object.values(brief.headings), ...Object.values(brief.sections ?? {}), ...brief.points, ...Object.values(brief.why), ...brief.consider];
 
 /** What is wrong with a brief, in words the writer can act on. */
-export function getBriefIssues(brief: ArticleBrief, article: GeneratedArticle, records: EnforcementRecord[]): string[] {
+export function getBriefIssues(brief: ArticleBrief & { searchTitle?: string }, article: GeneratedArticle, records: EnforcementRecord[]): string[] {
   const issues: string[] = [];
-  const lines = linesOf(brief);
+  const lines = [...linesOf(brief), ...(brief.searchTitle ? [brief.searchTitle] : [])];
+  if (brief.searchTitle && brief.searchTitle.length > MAX_SEARCH_TITLE) issues.push(`The search title is ${brief.searchTitle.length} characters; the most is ${MAX_SEARCH_TITLE}.`);
   if (brief.takeaway.length > MAX_TAKEAWAY) issues.push(`The takeaway is ${brief.takeaway.length} characters; the most is ${MAX_TAKEAWAY}.`);
-  for (const heading of Object.values(brief.headings)) if (heading.length > MAX_HEADING) issues.push(`The heading "${heading}" is over ${MAX_HEADING} characters.`);
+  for (const heading of [...Object.values(brief.headings), ...Object.values(brief.sections ?? {})]) {
+    if (heading.length > MAX_HEADING) issues.push(`The heading "${heading}" is over ${MAX_HEADING} characters.`);
+    if (STOCK_WORDS.test(heading.trim())) issues.push(`The heading "${heading}" says nothing about these cases.`);
+  }
   for (const line of lines) {
     if (line.length > Math.max(MAX_LINE, MAX_TAKEAWAY)) issues.push(`Shorten this line to ${MAX_LINE} characters: "${line.slice(0, 80)}..."`);
     const padding = line.match(PADDING)?.[0];
@@ -50,6 +62,8 @@ export function getBriefIssues(brief: ArticleBrief, article: GeneratedArticle, r
   if (new Set(lines.map((line) => line.toLowerCase())).size !== lines.length) issues.push("The same line appears twice.");
 
   const known = figuresIn(`${article.title} ${article.excerpt} ${article.content}`).map((figure) => figure.value);
+  // An article may say "in July"; its search title still needs the year.
+  known.push(...records.map((record) => Number(String(record.date_issued).slice(0, 4))));
   for (const figure of lines.flatMap(figuresIn)) {
     if (figure.unit === 1 && figure.value < 13) continue;
     const step = figure.unit / 10 ** figure.places;
@@ -62,7 +76,7 @@ export function getBriefIssues(brief: ArticleBrief, article: GeneratedArticle, r
   return [...new Set(issues)];
 }
 
-const styled = (brief: ArticleBrief): ArticleBrief => JSON.parse(JSON.stringify(brief), (_key, value) =>
+const styled = (brief: WrittenBrief): WrittenBrief => JSON.parse(JSON.stringify(brief), (_key, value) =>
   typeof value === "string" ? normaliseToHouseStyle(value).trim() : value);
 
 async function writeBrief(article: GeneratedArticle, records: EnforcementRecord[], corrections: string[]) {
@@ -77,6 +91,8 @@ async function writeBrief(article: GeneratedArticle, records: EnforcementRecord[
 Facts come only from the supplied article: no new case, figure, date, cause or trend, and give a party's name exactly as the article does. Copy each amount in the form the article uses.
 takeaway: the one thing to remember, naming one or two cases, at most ${MAX_TAKEAWAY} characters.
 headings: three short, specific headings of at most ${MAX_HEADING} characters each. evidence says what the cases show, why says why it matters, consider says what to check.
+sections: three more headings of at most ${MAX_HEADING} characters, shown above the article's sections called ${Object.values(STOCK_HEADINGS).join(", ")}. Each says what that section found, in plain words, and none repeats another heading.
+searchTitle: the title shown in Google, at most ${MAX_SEARCH_TITLE} characters. Start with the words a compliance officer would type, such as "AML fines", "FCA enforcement" or "market abuse cases", then the regulators, firms or month that set this article apart. Say "fines" only if the article confirms fines. No site name.
 points: exactly three facts about named cases that the takeaway does not already give.
 why: one or two sentences each for the compliance team, for management and for the board, on what these cases mean for their work. Each is shown beside its reader's name, so do not open with "For compliance teams" or the like. Do not claim that the law requires something unless the article says so.
 consider: four or five practical checks a firm can carry out, each starting with a verb.
@@ -86,7 +102,7 @@ Keep every line under ${MAX_LINE} characters. Put right everything in correction
 }
 
 /** A second model, from a different maker, reads the brief against the article. */
-async function checkBrief(brief: ArticleBrief, article: GeneratedArticle, records: EnforcementRecord[]) {
+async function checkBrief(brief: WrittenBrief, article: GeneratedArticle, records: EnforcementRecord[]) {
   const { problems } = await retryStructured(() => runStructured({
     model: EDITORIAL_MODELS.regulatoryFinal,
     name: "regactions_brief_check",
@@ -101,7 +117,7 @@ async function checkBrief(brief: ArticleBrief, article: GeneratedArticle, record
 }
 
 export interface BriefResult {
-  brief: ArticleBrief;
+  brief: WrittenBrief;
   issues: string[];
 }
 

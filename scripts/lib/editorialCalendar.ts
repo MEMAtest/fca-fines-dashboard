@@ -50,9 +50,9 @@ interface PublishedTopic {
 // ─── Topic Pools ───────────────────────────────────────────────────────────────
 
 const TIMELY_TEMPLATES: Array<{ titleTemplate: string; slugTemplate: string }> = [
-  { titleTemplate: 'Global Enforcement Weekly: {dateRange}', slugTemplate: 'enforcement-weekly-{week}' },
-  { titleTemplate: 'Enforcement Spotlight: {highlight}', slugTemplate: 'enforcement-spotlight-{week}' },
-  { titleTemplate: 'Monthly Regulatory Roundup: {month} {year}', slugTemplate: 'regulatory-roundup-{month}-{year}' },
+  { titleTemplate: 'Regulatory Fines and Bans: {dateRange}', slugTemplate: 'enforcement-weekly-{week}' },
+  { titleTemplate: 'Largest Regulatory Fines: {highlight}', slugTemplate: 'enforcement-spotlight-{week}' },
+  { titleTemplate: 'Regulatory Fines {month} {year}: The Main Cases', slugTemplate: 'regulatory-roundup-{month}-{year}' },
 ];
 
 interface EvergreenTheme {
@@ -63,31 +63,34 @@ interface EvergreenTheme {
 }
 
 /**
+ * Titles use the words people search for (our Search Console: "fca fines 2026", "aml fines", "enforcement notices").
+ * Never change the address of a topic that has been published.
+ *
  * Keywords are matched as whole phrases in the regulator's own words. Keep them specific:
  * "board" or "party" alone brings in cases that have nothing to do with the topic.
  */
 const EVERGREEN_THEMATIC: EvergreenTheme[] = [
-  { title: 'AML/KYC Enforcement Trends Across Global Regulators', slug: 'aml-kyc-enforcement-trends', keywords: ['AML', 'KYC', 'money laundering', 'anti-money laundering'], category: 'Enforcement Analysis' },
-  { title: 'Market Abuse and Insider Dealing: A Cross-Regulator Analysis', slug: 'market-abuse-insider-dealing-analysis', keywords: ['market abuse', 'insider dealing', 'insider trading', 'market manipulation'], category: 'Enforcement Analysis' },
-  { title: 'Consumer Protection Enforcement: Conduct Risk in Focus', slug: 'consumer-protection-conduct-risk', keywords: ['consumer protection', 'consumer credit', 'mis-selling', 'treating customers fairly', 'retail clients', 'unfair terms'], category: 'Enforcement Analysis' },
-  { title: 'Cyber and Operational Resilience: Enforcement Actions', slug: 'cyber-operational-resilience-enforcement', keywords: ['cyber', 'operational resilience', 'IT failure', 'technology risk'], category: 'Enforcement Analysis' },
-  { title: 'Sanctions Compliance Failures and Enforcement Outcomes', slug: 'sanctions-compliance-enforcement', keywords: ['economic sanctions', 'sanctions regulations', 'OFAC', 'embargo'], category: 'Enforcement Analysis' },
-  { title: 'Financial Promotions and Disclosure: What Regulators Penalise', slug: 'financial-promotions-disclosure-enforcement', keywords: ['financial promotion', 'misleading statement', 'misleading information', 'misleading advertising', 'failed to disclose', 'failure to disclose', 'disclosure obligation', 'marketing communication', 'advertising'], category: 'Enforcement Analysis' },
-  { title: 'Cross-Border Enforcement: Cases That Span Jurisdictions', slug: 'cross-border-enforcement-cooperation', keywords: ['cross-border', 'IOSCO', 'foreign regulator', 'overseas regulator', 'memorandum of understanding'], category: 'Enforcement Analysis' },
-  { title: 'Whistleblowing Cases: From Report to Enforcement Action', slug: 'whistleblowing-enforcement-cases', keywords: ['whistleblower', 'whistleblowing', 'protected disclosure'], category: 'Enforcement Analysis' },
-  { title: 'Payment Services Enforcement: AML Controls and Authorisation', slug: 'payment-services-enforcement', keywords: ['payment institution', 'payment services', 'payment service', 'e-money', 'electronic money', 'safeguarding requirement', 'safeguarding of funds', 'safeguard customer funds', 'money remittance', 'money transmitter', 'money services business'], category: 'Enforcement Analysis' },
-  { title: 'Prudential Enforcement: Capital and Liquidity Failures', slug: 'prudential-enforcement-capital-liquidity', keywords: ['own funds', 'capital adequacy', 'capital requirement', 'capital ratio', 'liquidity requirement', 'liquidity coverage', 'liquidity risk', 'solvency', 'large exposure', 'prudential requirement'], category: 'Enforcement Analysis' },
+  { title: 'AML Fines and KYC Failures Across Regulators', slug: 'aml-kyc-enforcement-trends', keywords: ['AML', 'KYC', 'money laundering', 'anti-money laundering'], category: 'Enforcement Analysis' },
+  { title: 'Insider Dealing and Market Abuse Fines Compared', slug: 'market-abuse-insider-dealing-analysis', keywords: ['market abuse', 'insider dealing', 'insider trading', 'market manipulation'], category: 'Enforcement Analysis' },
+  { title: 'Consumer Protection Fines: What Firms Got Wrong', slug: 'consumer-protection-conduct-risk', keywords: ['consumer protection', 'consumer credit', 'mis-selling', 'treating customers fairly', 'retail clients', 'unfair terms'], category: 'Enforcement Analysis' },
+  { title: 'Cyber Security Fines on Financial Firms', slug: 'cyber-operational-resilience-enforcement', keywords: ['cyber', 'operational resilience', 'IT failure', 'technology risk'], category: 'Enforcement Analysis' },
+  { title: 'Sanctions Breach Fines: OFAC, OFSI and Others', slug: 'sanctions-compliance-enforcement', keywords: ['economic sanctions', 'sanctions regulations', 'OFAC', 'embargo'], category: 'Enforcement Analysis' },
+  { title: 'Misleading Financial Promotions: Fines and Cases', slug: 'misleading-financial-promotions-fines', keywords: ['financial promotion', 'misleading statement', 'misleading information', 'misleading advertising', 'failed to disclose', 'failure to disclose', 'disclosure obligation', 'marketing communication', 'advertising'], category: 'Enforcement Analysis' },
+  { title: 'Cross-Border Enforcement: Cases With Two or More Regulators', slug: 'cross-border-enforcement-cases', keywords: ['cross-border', 'IOSCO', 'foreign regulator', 'overseas regulator', 'memorandum of understanding'], category: 'Enforcement Analysis' },
+  { title: 'Whistleblowing Fines and Cases in Financial Services', slug: 'whistleblowing-fines-financial-services', keywords: ['whistleblower', 'whistleblowing', 'protected disclosure'], category: 'Enforcement Analysis' },
+  { title: 'Payment Firm Fines: AML, Safeguarding and Licensing', slug: 'payment-firm-fines', keywords: ['payment institution', 'payment services', 'payment service', 'e-money', 'electronic money', 'safeguarding requirement', 'safeguarding of funds', 'safeguard customer funds', 'money remittance', 'money transmitter', 'money services business'], category: 'Enforcement Analysis' },
+  { title: 'Bank Capital and Liquidity Breaches: Fines and Orders', slug: 'bank-capital-liquidity-breaches-fines', keywords: ['own funds', 'capital adequacy', 'capital requirement', 'capital ratio', 'liquidity requirement', 'liquidity coverage', 'liquidity risk', 'solvency', 'large exposure', 'prudential requirement'], category: 'Enforcement Analysis' },
 ];
 
 const EVERGREEN_GUIDES: EvergreenTheme[] = [
-  { title: 'Board Guide: Building Effective AML Controls', slug: 'board-guide-aml-controls', keywords: ['AML', 'money laundering', 'anti-money laundering'], category: 'Board Governance' },
-  { title: 'Board Guide: Cyber Resilience and Regulatory Expectations', slug: 'board-guide-cyber-resilience', keywords: ['cyber', 'operational resilience', 'technology risk'], category: 'Board Governance' },
-  { title: 'Compliance Officer Checklist: Responding to a Regulator', slug: 'compliance-officer-enforcement-checklist', keywords: ['failure to cooperate', 'failed to cooperate', 'failed to respond', 'failure to respond', 'failed to provide information', 'failure to provide information', 'requests for information', 'false information', 'misleading information'], category: 'Practitioner Guide' },
-  { title: 'Senior Managers Regime: Personal Accountability in Practice', slug: 'senior-managers-personal-accountability', keywords: ['senior manager', 'chief executive officer', 'managing director', 'fit and proper', 'prohibition order', 'senior management'], category: 'Board Governance' },
-  { title: 'Regulatory Reporting Failures: Lessons from Enforcement', slug: 'regulatory-reporting-failures-lessons', keywords: ['transaction reporting', 'regulatory reporting', 'regulatory return', 'reporting obligation', 'failed to report', 'failure to report', 'failed to file', 'failed to submit', 'late filing', 'late submission'], category: 'Practitioner Guide' },
-  { title: 'Transaction Monitoring: What Regulators Expect', slug: 'transaction-monitoring-regulatory-expectations', keywords: ['transaction monitoring', 'suspicious activity', 'suspicious transaction', 'suspicious matter', 'monitoring system'], category: 'Practitioner Guide' },
-  { title: 'Third-Party Risk: Enforcement Actions on Outsourcing Failures', slug: 'third-party-risk-outsourcing-enforcement', keywords: ['outsourcing', 'outsourced', 'third-party provider', 'third-party vendor', 'third-party service provider', 'third-party arrangement', 'external service provider'], category: 'Practitioner Guide' },
-  { title: 'Culture and Governance: When Regulators Hold Boards Accountable', slug: 'culture-governance-board-accountability', keywords: ['corporate governance', 'governance arrangements', 'governance failings', 'board of directors', 'supervisory board', 'management body', 'internal control', 'risk culture'], category: 'Board Governance' },
+  { title: 'Board Guide to AML Controls: Lessons from Fines', slug: 'board-guide-aml-controls', keywords: ['AML', 'money laundering', 'anti-money laundering'], category: 'Board Governance' },
+  { title: 'Board Guide to Cyber Resilience: Lessons from Fines', slug: 'board-guide-cyber-resilience', keywords: ['cyber', 'operational resilience', 'technology risk'], category: 'Board Governance' },
+  { title: 'How to Respond to a Regulator: Lessons from Fines', slug: 'how-to-respond-to-a-regulator', keywords: ['failure to cooperate', 'failed to cooperate', 'failed to respond', 'failure to respond', 'failed to provide information', 'failure to provide information', 'requests for information', 'false information', 'misleading information'], category: 'Practitioner Guide' },
+  { title: 'Senior Manager Fines and Bans: Personal Accountability Cases', slug: 'senior-manager-fines-and-bans', keywords: ['senior manager', 'chief executive officer', 'managing director', 'fit and proper', 'prohibition order', 'senior management'], category: 'Board Governance' },
+  { title: 'Transaction and Regulatory Reporting Fines: Common Errors', slug: 'regulatory-reporting-fines', keywords: ['transaction reporting', 'regulatory reporting', 'regulatory return', 'reporting obligation', 'failed to report', 'failure to report', 'failed to file', 'failed to submit', 'late filing', 'late submission'], category: 'Practitioner Guide' },
+  { title: 'Transaction Monitoring Failures: Fines and Lessons', slug: 'transaction-monitoring-failures-fines', keywords: ['transaction monitoring', 'suspicious activity', 'suspicious transaction', 'suspicious matter', 'monitoring system'], category: 'Practitioner Guide' },
+  { title: 'Outsourcing and Third-Party Risk Fines: What Went Wrong', slug: 'outsourcing-third-party-risk-fines', keywords: ['outsourcing', 'outsourced', 'third-party provider', 'third-party vendor', 'third-party service provider', 'third-party arrangement', 'external service provider'], category: 'Practitioner Guide' },
+  { title: 'Governance Failures: Fines on Boards and Directors', slug: 'governance-failures-fines-boards', keywords: ['corporate governance', 'governance arrangements', 'governance failings', 'board of directors', 'supervisory board', 'management body', 'internal control', 'risk culture'], category: 'Board Governance' },
 ];
 
 // ─── Public API ────────────────────────────────────────────────────────────────
@@ -184,10 +187,10 @@ function buildTimelyTopics(now: Date): TopicSelection[] {
     return {
       track: 'timely',
       title: template.titleTemplate
-        .replace('{dateRange}', `${formatShortDate(fortnightAgo)} – ${formatShortDate(now)}`)
         .replace('{month}', month)
         .replace('{year}', templateYear)
-        .replace('{highlight}', 'Top Actions of the Past Fortnight'),
+        .replace('{highlight}', '{dateRange}')
+        .replace('{dateRange}', `${formatShortDate(fortnightAgo)} to ${formatShortDate(now)}`),
       slug: template.slugTemplate
         .replace('{week}', `${year}-w${week}`)
         .replace('{month}', month.toLowerCase())

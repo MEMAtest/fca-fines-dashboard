@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { formatDay, shortDay, type ArticleModel, type CaseTable, type PageLink } from "../../data/articleProduct/model.js";
 import type { TextSection } from "../../data/articleProduct/sections.js";
 import type { CaseStudy, StepStatus } from "../../data/articleProduct/types.js";
-import { heroArtFor, RESEARCH_ART } from "../../data/researchArt.js";
+import { cardArtFor, RESEARCH_ART } from "../../data/researchArt.js";
 import { renderMarkdownContent, RichText } from "../../utils/articleMarkdown.js";
 import { ArtImage } from "../research/ArtImage.js";
 import { ArticleVisual } from "../research/ArticleVisual.js";
@@ -197,6 +197,7 @@ export function ArticleDocument({ model, actions, after }: { model: ArticleModel
   const { brief, study, visual } = model;
   const figures = PAPER_FIGURES[model.slug];
   const second = ART_POOL.find((art) => art !== model.art)!;
+  const relatedArt = cardArtFor(model.related.map((item) => item.slug), [model.art, second]);
   return (
     <article className={`ap ap--${model.template}`}>
       <header className="ap-head">
@@ -276,8 +277,8 @@ export function ArticleDocument({ model, actions, after }: { model: ArticleModel
         </ul>
         <h3>Read next</h3>
         <ul className="ap-related">
-          {model.related.map((item) => (
-            <li key={item.slug}><Link to={`/blog/${item.slug}`}><ArtImage art={heroArtFor(item.slug)} quiet /><strong>{item.title}</strong><span>{item.excerpt}</span></Link></li>
+          {model.related.map((item, index) => (
+            <li key={item.slug}><Link to={`/blog/${item.slug}`}><ArtImage art={relatedArt[index]} quiet /><strong>{item.title}</strong><span>{item.excerpt}</span></Link></li>
           ))}
         </ul>
         {model.data.length > 0 && <div className="ap-data"><Prose sections={model.data} /></div>}
