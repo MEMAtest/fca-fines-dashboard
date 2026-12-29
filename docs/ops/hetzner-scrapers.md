@@ -63,7 +63,6 @@ Run serially (FlareSolverr shares the Postgres box). This lands the missing mont
 /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:sfc 120
 /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:ciro 120
 /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:fmanz 120
-/opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:finra 120
 /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:mfsa 120
 ```
 
@@ -81,7 +80,7 @@ appears in a GitHub matrix or if a live regulator has no schedule.
 | FCA fines, FCA enforcement | Hetzner | Cloudflare 403 on GitHub IPs (FlareSolverr) |
 | OCC, CSSF, ECB, BDI, FSRA, FISE, SFC | Hetzner | Moved off GitHub in May 2026 for IP blocks; kept on one path, now writing to the site DB |
 | CIRO, FMANZ | Hetzner | Cloudflare challenge needs FlareSolverr |
-| FINRA | Hetzner | Export 403 / archive 429 from GitHub runner IPs (2026-10-10 run) |
+| FINRA | GitHub | Reads FINRA's monthly reports, which robots.txt allows. The export answers 403 everywhere and the archive is ruled out by robots.txt, so neither is worked around |
 | MFSA | Hetzner | Cloudflare challenge; on GitHub it returned only the 2024-06 archive |
 | AUSTRAC | GitHub | Latest GitHub run succeeded; no blocking reason |
 | CMVM | GitHub | Failure was a worker timeout (fixed), not an IP block |
@@ -107,7 +106,6 @@ appears in a GitHub matrix or if a live regulator has no schedule.
 50 4 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:sfc 35
 20 5 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:ciro 40
 40 5 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:fmanz 30
-0 6 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:finra 45
 20 7 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:mfsa 40
 
 # full FCA fines archive weekly

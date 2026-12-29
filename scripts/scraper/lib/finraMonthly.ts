@@ -19,7 +19,16 @@ export interface FinraMonthlyEntry {
   date: string | null;
   /** Why there is no fine, or what was taken when the notice splits it. */
   reason: string | null;
+  /** What the case was about, in the report's words. Read for its subject, never shown. */
+  findings?: string;
+  /** "bar", "suspension" and so on, for this party when it is the only one. */
+  sanctions?: string[];
 }
+
+const SANCTIONS: Array<[string, RegExp]> = [
+  ["expulsion", /\bexpelled\b/i], ["bar", /\bbarred\b/i], ["suspension", /\bsuspended\b/i], ["censure", /\bcensured\b/i],
+  ["fine", /\bfined\b|\bfine of\b/i], ["restitution", /\brestitution\b/i], ["disgorgement", /\bdisgorge/i],
+];
 
 export const NO_FINE = "no fine";
 
@@ -338,6 +347,8 @@ function entriesIn(section: Section, chunk: string, caseNumbers: string[]): Finr
       isFirm: party.isFirm,
       date,
       ...shares[index]!,
+      findings: cut === -1 ? "" : body.slice(cut),
+      sanctions: parties.length === 1 ? SANCTIONS.filter(([, pattern]) => pattern.test(sanctions)).map(([name]) => name) : [],
     })),
   );
 }
