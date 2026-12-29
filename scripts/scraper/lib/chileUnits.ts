@@ -317,7 +317,7 @@ export function parseChileanAmount(text: string): ChileanAmount | null {
     const words = m?.[2] ? parseSpanishNumberWords(m[2]) : null;
     return v !== null && v > 0 && (words === null || words === v) ? { value: v, unit } : null;
   };
-  const uf = suffix("UF\\b|U\\.F\\.|Unidades\\s+de\\s+Fomento", "UF");
+  const uf = suffix("UF\\b|U\\.F\\.|Unidad(?:es)?\\s+de\\s+Fomento", "UF");
   if (uf) return uf;
   const utm = suffix("UTM\\b|Unidades\\s+Tributarias\\s+Mensuales", "UTM");
   if (utm) return utm;

@@ -7,6 +7,7 @@ import {
   afterAppeal,
   shouldReadUafPdf,
   buildUafSummary,
+  decideCases,
   describeUafCausal,
   normalizeUafSector,
   parseUafDate,
@@ -123,5 +124,20 @@ describe("UAF appeals", () => {
     const unclear = appeal("1. HÁGASE LUGAR a la reposición, en cuanto a eliminar a la empresa del registro.");
     expect(unclear.appeal).toBeUndefined();
     expect(afterAppeal(first, unclear)).toBe(first);
+  });
+  it("counts a case listed again for an appeal or a court ruling once, as it finally stood", () => {
+    const entry = (file: string, dateIssued: string, name = "Estrellamar Propiedades Ltda.") => ({ rol: "230-2011", name, sectorRaw: "", causalRaw: "", dateIssued, pdfUrl: file, pdfPath: file, isReconsideration: false });
+    const start = entry("230-2011.pdf", "2012-02-08"), cut = entry("230-2011_AREP.pdf", "2012-03-07"), other = entry("231.pdf", "2012-02-08", "Otra Sociedad");
+    const five = { textChars: 900, kinds: ["fine" as const], amount: { value: 5, unit: "UF" as const }, appeal: "reduced" as const };
+    const decided = decideCases([cut, start, other], { "230-2011.pdf": first, "230-2011_AREP.pdf": five, "231.pdf": first });
+    expect(decided.get(cut)).toMatchObject({ decision: { amount: { value: 5 } } });
+    expect(decided.get(start)?.laterDate).toBe("2012-03-07");
+    expect(decided.get(other)).toEqual({ decision: first });
+    const court = entry("230-2011_CA.pdf", "2012-09-21");
+    expect(decideCases([start, court], { "230-2011.pdf": first, "230-2011_CA.pdf": { textChars: 900, kinds: [], amount: null, appeal: "upheld" } }).get(court)?.decision).toBe(first);
+    expect(buildUafSummary({ row: start, sector: "", decision: first, clp: null, unitValue: null, reconsideration: null, laterDate: "2012-03-07" })).toContain("counted once");
+  });
+  it("lifts the fine and keeps the warning when the appeal says so", () => {
+    expect(appeal("1. HA LUGAR a la reposición, y DÉJESE SIN EFECTO la multa impuesta. 3. CONFÍRMESE en lo demás, la sanción aplicada.")).toMatchObject({ appeal: "fine lifted", kinds: ["warning"], amount: null });
   });
 });

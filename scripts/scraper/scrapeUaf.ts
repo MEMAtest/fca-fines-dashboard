@@ -86,7 +86,7 @@ export interface UafDecision {
   kinds: UafActionKind[];
   amount: ChileanAmount | null;
   /** What an appeal decision did to the sanction. */
-  appeal?: "upheld" | "reduced" | "annulled";
+  appeal?: "upheld" | "reduced" | "fine lifted" | "annulled" | "closed";
   /** The sanctioning clause (capped), kept so parser changes can re-read without re-downloading. */
   clause?: string;
 }
@@ -186,14 +186,20 @@ export function extractUafOperativePart(text: string): string | null {
   return flat.slice(idx).trim();
 }
 
-export function parseUafDecisionText(text: string): UafDecision {
+export function parseUafDecisionText(raw: string): UafDecision {
+  const text = raw.normalize("NFC");
   const textChars = text.trim().length;
   if (textChars < 200) return { textChars, kinds: [], amount: null };
-  const operative = extractUafOperativePart(text);
-  if (!operative) return { textChars, kinds: [], amount: null };
+  const operative = extractUafOperativePart(text) ?? "";
 
   const read = readSanctionClause(operative);
-  return { textChars, ...(read.kinds.length ? read : readAppeal(text.replace(/\s+/g, " "), operative)) };
+  if (read.kinds.length) return { textChars, ...read };
+  const whole = text.replace(/\s+/g, " ");
+  const appeal = readAppeal(whole, operative);
+  if (appeal.appeal) return { textChars, ...appeal };
+  // The orders can follow a page break or a second heading that the scan reader misplaced.
+  const clause = whole.match(/SANCI[OÓ]N[EI][S5]E\s?.*/)?.[0];
+  return { textChars, ...(clause ? readSanctionClause(clause.replace(/^SANCI[OÓ]N[EI][S5]E\s?/, "SANCIONESE ")) : appeal) };
 }
 
 /** A decision on an appeal cuts the fine, lifts it, or turns the appeal down and leaves the sanction it describes. */
@@ -204,9 +210,10 @@ function readAppeal(flat: string, operative: string): Omit<UafDecision, "textCha
     return amount ? { kinds: ["fine"], amount, appeal: "reduced", clause: cut } : { kinds: [], amount: null };
   }
   const lifted = operative.match(/\b(?:D[EÉ]J[EA]?SE SIN EFECTO|ABSU[EÉ]LV[EA]?SE)\b.{0,200}/i)?.[0];
+  if (lifted && /\bmulta\b/i.test(lifted) && /\bCONF[IÍ]RM[EA]?SE EN LO DEM[AÁ]S\b|corresponde a una amonestaci[oó]n/i.test(operative)) return { kinds: ["warning"], amount: null, appeal: "fine lifted", clause: lifted };
   if (lifted) return /\b(?:multa|sanci[oó]n|cargos)/i.test(lifted) ? { kinds: [], amount: null, appeal: "annulled", clause: lifted } : { kinds: [], amount: null };
   if (!/\b(?:RECH[AÁ][CZ][EA]?SE|NO HA LUGAR|NI[EÉ]GU?[EA]?SE)\b/i.test(operative)) return { kinds: [], amount: null };
-  const upheld = operative.match(/\bM[AÁ]NT[EÉ]NG[EA]?SE\b.{0,400}/i)?.[0] ?? flat.match(/\b(?:aplic[oó]|impuso)\s.{0,60}?\bsanci(?:[oó]n|ones)\s.{0,60}?\bconsistentes? en\s.{0,240}/i)?.[0];
+  const upheld = operative.match(/\bM[AÁ]NT[EÉ]NG[EA]?SE\b.{0,400}/i)?.[0] ?? flat.match(/\b(?:aplic(?:[oó]|[aá]ndose)|impuso)\s.{0,60}?\bsanci(?:[oó]n|ones)\s.{0,60}?\bconsistentes? en\s.{0,240}/i)?.[0];
   return { ...readSanctionClause(`SANCIONESE ${upheld ?? ""}`), appeal: "upheld" };
 }
 
@@ -272,13 +279,19 @@ export interface UafSummaryInput {
   reconsideration: UafRow | null;
   /** The appeal decision was read and changed nothing. */
   upheld?: boolean;
+  /** The register lists a later decision on the same case, which carries the final sanction. */
+  laterDate?: string;
 }
 
 export function buildUafSummary(input: UafSummaryInput): string {
   const { row, sector, decision, clp, unitValue, reconsideration } = input;
   const basis = describeUafCausal(row.causalRaw);
   let outcome: string;
-  if (decision?.appeal === "annulled") {
+  if (input.laterDate) {
+    outcome = `The register lists a later decision on this case, dated ${input.laterDate}. The sanction as it finally stood is counted once, on that entry.`;
+  } else if (decision?.appeal === "closed") {
+    outcome = "The case was closed with no sanction. Outcome in the regulator's record: cleared (the case was closed).";
+  } else if (decision?.appeal === "annulled") {
     outcome = "The sanction was lifted on appeal. Outcome in the regulator's record: cleared (on appeal).";
   } else if (!decision) {
     outcome = "The sanction type and any fine are not read from the decision PDF, which for resolutions after mid-2015 is a scanned image; see the linked resolution for the penalty.";
@@ -295,13 +308,40 @@ export function buildUafSummary(input: UafSummaryInput): string {
   } else if (decision.kinds.includes("warning")) {
     outcome = "A written warning (amonestación escrita) was imposed with no fine.";
   } else {
-    outcome = "The sanction type could not be read reliably from the decision text.";
+    outcome = decision.appeal === "upheld" ? "The sanction was upheld; the published ruling does not restate what it was." : "The sanction type could not be read reliably from the decision text.";
   }
-  const appealed = decision?.appeal === "reduced" ? "it cut the fine to the sum shown." : decision?.appeal === "annulled" ? "it lifted the sanction." : input.upheld ? "it left the sanction as it was." : "the outcome shown is from the original sanction resolution.";
+  const appealed = decision?.appeal === "reduced" ? "it cut the fine to the sum shown." : decision?.appeal === "annulled" ? "it lifted the sanction." : decision?.appeal === "fine lifted" ? "it lifted the fine and left the warning." : input.upheld ? "it left the sanction as it was." : "the outcome shown is from the original sanction resolution.";
   const reposicion = reconsideration
     ? ` A reconsideration (recurso de reposición) decision dated ${reconsideration.dateIssued} is also published; ${appealed}`
     : "";
   return `${row.name} (${sector}) was sanctioned by Chile's Financial Analysis Unit (UAF), the anti-money-laundering authority, for ${basis} under ROL ${row.rol} (resolution dated ${row.dateIssued}). ${outcome}${reposicion}`;
+}
+
+const sameCase = (row: UafRow) => `${row.rol}::${row.name.normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase().slice(0, 12)}`;
+
+/**
+ * One case can be listed again for the appeal and for each court that ruled on it. The sanction as it finally stood goes
+ * on the last of those entries; the earlier ones point to it, so that a fine is counted once.
+ */
+export function decideCases(rows: UafRow[], cache: Record<string, UafDecision>): Map<UafRow, { decision?: UafDecision; laterDate?: string }> {
+  const cases = new Map<string, UafRow[]>();
+  for (const row of rows) cases.set(sameCase(row), [...(cases.get(sameCase(row)) ?? []), row]);
+  const stage = (row: UafRow) => (/_CS\.pdf$/i.test(row.pdfPath) ? 3 : /_CA\.pdf$/i.test(row.pdfPath) ? 2 : /_A?REP|_AERP/i.test(row.pdfPath) ? 1 : 0);
+  const decided = new Map<UafRow, { decision?: UafDecision; laterDate?: string }>();
+  for (const entries of cases.values()) {
+    const ordered = [...entries].sort((a, b) => stage(a) - stage(b) || a.dateIssued.localeCompare(b.dateIssued));
+    const last = ordered[ordered.length - 1];
+    let outcome: UafDecision | undefined;
+    for (const row of ordered) {
+      const read = cache[row.pdfPath];
+      outcome = read?.appeal ? afterAppeal(outcome, read) : read?.kinds.length || !outcome ? read : outcome;
+    }
+    for (const row of ordered) {
+      const verbatim = row.pdfPath === last.pdfPath && row.dateIssued === last.dateIssued;
+      decided.set(row, row === last || verbatim ? { decision: outcome } : { decision: cache[row.pdfPath], laterDate: last.dateIssued });
+    }
+  }
+  return decided;
 }
 
 async function toDbRecords(rows: UafRow[], cache: Record<string, UafDecision>): Promise<DbReadyRecord[]> {
@@ -312,15 +352,17 @@ async function toDbRecords(rows: UafRow[], cache: Record<string, UafDecision>): 
   const isFollowUp = (row: UafRow) => row.isReconsideration && mainRols.has(row.rol);
 
   const records: DbReadyRecord[] = [];
+  const decided = decideCases(rows.filter((row) => !isFollowUp(row) && row.name), cache);
   for (const row of rows) {
     if (isFollowUp(row) || !row.name) continue;
     const reconsideration = reconsiderationByRol.get(row.rol) ?? null;
     const appeal = reconsideration ? cache[reconsideration.pdfPath] : undefined;
-    const decision = afterAppeal(cache[row.pdfPath], appeal);
+    const { decision: own, laterDate } = decided.get(row) ?? {};
+    const decision = afterAppeal(own, appeal);
     const sector = normalizeUafSector(row.sectorRaw);
     let clp: number | null = null;
     let unitValue: number | null = null;
-    if (decision?.amount && decision.kinds.includes("fine")) {
+    if (!laterDate && decision?.amount && decision.kinds.includes("fine")) {
       if (decision.amount.unit === "CLP") clp = Math.round(decision.amount.value);
       else {
         const c = await convertUnitToClp(decision.amount.value, decision.amount.unit, row.dateIssued);
@@ -348,7 +390,7 @@ async function toDbRecords(rows: UafRow[], cache: Record<string, UafDecision>): 
             ? "AML/CFT written warning"
             : "AML/CFT administrative sanction",
         breachCategories: ["AML_CFT", "SUPERVISORY_SANCTION", ...(kinds.includes("fine") ? ["MONETARY_PENALTY"] : []), ...(kinds.includes("warning") ? ["WARNING"] : [])],
-        summary: buildUafSummary({ row, sector, decision, clp, unitValue, reconsideration, upheld: appeal?.appeal === "upheld" }),
+        summary: buildUafSummary({ row, sector, decision, clp, unitValue, reconsideration, upheld: appeal?.appeal === "upheld", laterDate }),
         finalNoticeUrl: row.pdfUrl,
         sourceUrl: UAF_CONFIG.listingUrl,
         // ROL + decision document are part of the identity: the same entity can

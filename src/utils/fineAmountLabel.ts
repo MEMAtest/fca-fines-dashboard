@@ -65,7 +65,7 @@ export function describeFineAmount(record: FineRecord, currency = "GBP"): { stat
     if (record.summary?.includes("The fine is partly suspended.")) return { state: "non-monetary", value: "Fine partly suspended" };
     // Written by the Chilean collectors (scrapeUaf.ts, scrapeCmf.ts).
     if (record.summary?.includes("was imposed with no fine.")) return { state: "non-monetary", value: "Warning" };
-    if (record.summary?.includes("The fine amount could not be read reliably from the register entry or decision text.")) return { state: "undisclosed", value: "Amount in the notice" };
+    if (/amount could not be read reliably from the (?:register entry or )?decision text/.test(record.summary ?? "")) return { state: "undisclosed", value: "Amount in the notice" };
     const stated = statedOutcome(record.summary);
     if (stated) return stated;
     if (struckOut(record.breach_type, record.summary)) return { state: "non-monetary", value: "Fine struck out" };
