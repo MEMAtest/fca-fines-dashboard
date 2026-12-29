@@ -186,7 +186,7 @@
     { "source": "/compare-jurisdictions", "destination": "/app-shell.html" },
     { "source": "/firms/:slug", "destination": "/app-shell.html" },
     { "source": "/years/:year", "destination": "/app-shell.html" },
-    { "source": "/sectors/:slug", "destination": "/app-shell.html" },
+    { "source": "/sectors/:slug(banking|payments|fintech|fintech-or-payments|crypto|investments|securities-and-capital-markets|insurance|credit-and-lending|currency-exchange|pensions|trust-services|accounting-and-audit|legal-services|real-estate|technology-and-telecoms|public-services|health-and-social-care|education|charities-and-non-profits|energy-and-utilities|retail-and-manufacturing)", "destination": "/app-shell.html" },
     { "source": "/breaches/:slug", "destination": "/app-shell.html" },
     { "source": "/fca-fines/firms/:slug", "destination": "/app-shell.html" },
     { "source": "/((?!api/).*)", "destination": "/api/not-found" }
