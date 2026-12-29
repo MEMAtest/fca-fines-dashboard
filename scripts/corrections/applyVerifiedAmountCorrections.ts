@@ -30,7 +30,7 @@ const splitData = JSON.parse(readFileSync(join(here, "data", "amfRespondentSplit
   splits: AmfSplit[];
 };
 const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrections.json"), "utf8")) as {
-  corrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedAmount: number | null; newAmount: number | null; currency: string; evidenceUrl: string; quote: string }>;
+  corrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedAmount: number | null; newAmount: number | null; currency: string; /** Set when the stored currency is wrong too. */ expectedCurrency?: string; evidenceUrl: string; quote: string }>;
   nameCorrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedName: string; newName: string; reason: string; /** Set when the row was stored as an unnamed party. */ category?: string }>;
   quarantines?: Array<{ sourceRowId: string; evidenceUrl: string; reason: string }>;
   /** Open amount reviews resolved by fresh official text (matched figure or a correction above). */
@@ -68,7 +68,7 @@ async function main() {
       const already = c.newAmount === null ? row.amount === null : row.amount !== null && Math.abs(row.amount - c.newAmount) < 0.005;
       if (already) { console.log(JSON.stringify({ id: c.id, status: "already-correct" })); continue; }
       const expected = c.expectedAmount === null ? row.amount === null : row.amount !== null && Math.abs(row.amount - c.expectedAmount) <= 0.005;
-      if (!expected || row.currency.toUpperCase() !== c.currency) {
+      if (!expected || row.currency.toUpperCase() !== (c.expectedCurrency ?? c.currency)) {
         console.log(JSON.stringify({ id: c.id, status: "SKIPPED: stored value is not the expected wrong value", stored: row })); failures.push(`${c.id}: unexpected stored value`); continue;
       }
       const gbp = c.newAmount === null ? null : c.currency === "GBP" ? c.newAmount : convertToGbp(c.newAmount, c.currency);
@@ -76,8 +76,8 @@ async function main() {
       console.log(JSON.stringify({ id: c.id, table: c.table, before: row.amount, after: c.newAmount, gbp, eur, evidence: c.evidenceUrl }));
       if (apply) {
         const res = await sql.unsafe(
-          `UPDATE ${c.table} SET ${amountCol} = $2, amount_gbp = $3, amount_eur = $4, updated_at = now() WHERE id::text = $1 AND ${amountCol}::float IS NOT DISTINCT FROM $5::float`,
-          [c.id, c.newAmount, gbp, eur, c.expectedAmount],
+          `UPDATE ${c.table} SET ${amountCol} = $2, amount_gbp = $3, amount_eur = $4, currency = $6, updated_at = now() WHERE id::text = $1 AND ${amountCol}::float IS NOT DISTINCT FROM $5::float`,
+          [c.id, c.newAmount, gbp, eur, c.expectedAmount, c.expectedCurrency ? c.currency : row.currency],
         );
         if (res.count !== 1) { failures.push(`${c.id}: compare-and-set matched ${res.count} rows`); continue; }
       }
@@ -94,12 +94,12 @@ async function main() {
       changed++;
     }
     for (const r of data.recordRepairs ?? []) {
-      const cur = await sql.unsafe(`SELECT date_issued::date::text AS day, final_notice_url AS link FROM eu_fines WHERE id::text = $1 AND regulator = $2`, [r.id, r.regulator]);
-      const stored = cur[0] as unknown as { day: string; link: string | null } | undefined;
+      const cur = await sql.unsafe(`SELECT date_issued::date::text AS day, final_notice_url AS link, coalesce(summary, '') AS summary FROM eu_fines WHERE id::text = $1 AND regulator = $2`, [r.id, r.regulator]);
+      const stored = cur[0] as unknown as { day: string; link: string | null; summary: string } | undefined;
       const day = stored?.day;
       console.log(JSON.stringify({ repair: r.id, regulator: r.regulator, storedDate: day ?? null, newDate: r.dateIssued, reason: r.reason }));
-      // A repair that keeps the date is there for its link.
-      if (day === r.dateIssued && (r.dateIssued !== r.expectedDate || stored?.link === r.noticeUrl)) continue;
+      // A repair that keeps the date is there for its link or its text. A read outcome may follow the text.
+      if (day === r.dateIssued && (r.dateIssued !== r.expectedDate || (stored?.link === r.noticeUrl && stored.summary.startsWith(r.summary)))) continue;
       if (day !== r.expectedDate) { failures.push(`${r.id}: stored date is not the expected one`); continue; }
       if (apply) {
         const res = await sql.unsafe(

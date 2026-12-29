@@ -35,7 +35,7 @@ function parseCimaDate(input: string) {
 export function parseCimaAmount(text: string) {
   return parseLargestAmountFromText(text, {
     currency: "KYD",
-    symbols: ["KYD", "$"],
+    symbols: ["CI$", "KYD", "$"],
     keywords: ["fine", "penalty", "administrative fine", "sanction"],
   });
 }

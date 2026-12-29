@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { planIco, type StoredIco } from "../../corrections/icoCases.js";
 import { classifyEnforcementOutcome } from "../../../src/data/enforcementOutcomes.js";
-import { ICO_ACTIONS, icoAction, icoCategories, icoFine, icoParty, parseIcoSearchResponse } from "../lib/icoCases.js";
+import { ICO_ACTIONS, icoAction, icoCategories, icoFine, icoNoticeSum, icoParty, parseIcoSearchResponse, withNoticeSums } from "../lib/icoCases.js";
 
 const at = (name: string) => `https://ico.org.uk/action-weve-taken/enforcement/2026/01/${name}/`;
 const row = (id: string, party: string, name: string, text: string, amount: number | null = null): StoredIco =>
@@ -67,5 +67,22 @@ describe("ICO cases", () => {
     ] });
     expect(records).toHaveLength(1);
     expect(records[0]).toMatchObject({ firmIndividual: "Money Bubble Ltd", identityFirm: "Money Bubble Ltd MPN", amount: 120000, firmCategory: "Finance insurance and credit" });
+  });
+});
+
+describe("a fine whose sum is only in the notice", () => {
+  const decision = "The Commissioner has decided to issue ACME Ltd with a monetary penalty under section 55A of the Data Protection Act 1998 in the sum of £ 240, 000 (two hundred and forty thousand pounds).";
+  it("reads the sum the notice sets, and nothing when it is unclear", () => {
+    expect(icoNoticeSum(decision)).toBe(240_000);
+    expect(icoNoticeSum(`${decision} An earlier penalty was in the sum of £50,000.`)).toBeNull();
+    expect(icoNoticeSum("Turnover was in the sum of £900,000.")).toBeNull();
+  });
+  it("opens recent fines only, and survives a notice it cannot open", async () => {
+    const list = (date: string) => parseIcoSearchResponse({ results: [{ title: "ACME Ltd MPN", url: "/action-weve-taken/enforcement/acme-ltd-mpn/", description: "Nuisance calls.", filterItemMetaData: `${date}, Monetary penalties, Marketing` }] });
+    const read = { page: async () => '<a href="/media2/x/monetary-penalty-notice-acme.pdf">Notice</a>', pdf: async () => decision };
+    const today = new Date("2026-12-29");
+    expect((await withNoticeSums(list("10 December 2026"), read, today, 0))[0].amount).toBe(240_000);
+    expect((await withNoticeSums(list("10 December 2024"), read, today, 0))[0].amount).toBeNull();
+    expect((await withNoticeSums(list("10 December 2026"), { ...read, pdf: async () => { throw new Error("down"); } }, today, 0))[0].amount).toBeNull();
   });
 });

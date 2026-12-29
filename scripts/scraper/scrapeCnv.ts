@@ -23,11 +23,13 @@ import * as cheerio from "cheerio";
 import { fileURLToPath } from "node:url";
 import {
   buildEuFineRecord,
+  extractPdfTextFromUrl,
   fetchText,
   makeAbsoluteUrl,
   normalizeWhitespace,
   type DbReadyRecord,
 } from "./lib/euFineHelpers.js";
+import { readCnvFines, shareCnvFines } from "./lib/cnvFines.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const CNV_URL = "https://www.cnv.gov.ar/SitioWeb/ResolucionesDisciplinarias";
@@ -46,6 +48,8 @@ export interface CnvRow {
   proceedingStage: "opening" | "conclusion";
   /** CNV's published decision for conclusions (for example Multa). */
   decision: string | null;
+  /** From the resolution itself (lib/cnvFines.ts). */
+  fine?: { amount: number | null; note: string | null };
 }
 
 /** CNV dates are D/M/YYYY (single-digit day/month allowed). */
@@ -253,8 +257,9 @@ export function buildCnvRecord(row: CnvRow): DbReadyRecord {
     countryName: "Argentina",
     firmIndividual: row.party,
     firmCategory: "Sumariado",
-    // Monetary figure lives in the resolution PDF, not the grid — fail to null.
-    amount: null,
+    amount: row.fine?.amount ?? null,
+    // Records were first stored without a sum, and are still matched that way.
+    legacyAmountIdentity: null,
     currency: "ARS",
     dateIssued: row.dateIssued,
     breachType: row.decision
@@ -266,12 +271,30 @@ export function buildCnvRecord(row: CnvRow): DbReadyRecord {
       row.decision
         ? `${row.party}: CNV publicó la conclusión ${row.resolutionNumber} del ${row.dateIssued}. Decisión: ${row.decision}.`
         : `${row.party}: resolución disciplinaria CNV ${row.resolutionNumber} del ${row.dateIssued}. ${row.caratula}`,
-    ).slice(0, 500),
+    ).slice(0, 500) + (row.fine?.note ? ` ${row.fine.note}` : ""),
     finalNoticeUrl: row.resolutionUrl,
     sourceUrl: CNV_URL,
     // Resolution number + party gives a stable per-sanction key.
     dedupeKey: `${row.resolutionNumber}::${row.party}`,
     rawPayload: row,
+  });
+}
+
+/** Opens each resolution that ends in a fine and gives its parties their sums. One that cannot be read stays without. */
+export async function withFines(rows: CnvRow[], read: (url: string) => Promise<string>): Promise<CnvRow[]> {
+  const fined = rows.filter((row) => row.resolutionUrl && /\bmulta/i.test(row.decision ?? ""));
+  const shares = new Map<string, ReturnType<typeof shareCnvFines>>();
+  for (const url of new Set(fined.map((row) => row.resolutionUrl!))) {
+    try {
+      const fines = readCnvFines(await read(url));
+      if (fines) shares.set(url, shareCnvFines(fined.filter((row) => row.resolutionUrl === url).map((row) => row.party), fines));
+    } catch (error) {
+      console.warn(`CNV: resolution not read: ${url} (${error instanceof Error ? error.message : error})`);
+    }
+  }
+  return rows.map((row) => {
+    const fine = row.decision && row.resolutionUrl ? shares.get(row.resolutionUrl)?.get(row.party) : undefined;
+    return fine && /\bmulta/i.test(row.decision!) ? { ...row, fine } : row;
   });
 }
 
@@ -297,7 +320,7 @@ export function buildCnvRecords(rows: CnvRow[]): DbReadyRecord[] {
 
 export async function loadCnvLiveRecords(): Promise<DbReadyRecord[]> {
   const html = await fetchText(CNV_URL, { timeout: 60_000 });
-  return buildCnvRecords(parseCnvHtml(html));
+  return buildCnvRecords(await withFines(parseCnvHtml(html), extractPdfTextFromUrl));
 }
 
 export async function main() {

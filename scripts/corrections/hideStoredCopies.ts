@@ -70,7 +70,9 @@ async function main() {
     // FINRA's copies are settled by its own scripts.
     const rows = await sql<StoredCopy[]>`
       SELECT e.id::text AS id, upper(e.regulator) AS regulator, e.firm_individual AS party, e.date_issued::date::text AS date,
-             normalise_regulatory_evidence_url(coalesce(nullif(e.final_notice_url, ''), nullif(e.source_url, ''), '')) AS page,
+             -- CySEC's documents share one address and differ only in the query.
+             normalise_regulatory_evidence_url(coalesce(nullif(e.final_notice_url, ''), nullif(e.source_url, ''), ''))
+               || CASE WHEN e.final_notice_url ILIKE '%/GetFile.aspx?%' THEN lower(substring(e.final_notice_url FROM '[?].*$')) ELSE '' END AS page,
              EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text) AS hidden
         FROM eu_fines e WHERE upper(e.regulator) <> 'FINRA'`;
     const plan = planCopies([...rows], read, hidden, before);

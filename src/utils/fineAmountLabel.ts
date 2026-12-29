@@ -1,15 +1,26 @@
 import type { FineRecord } from "../types.js";
+import { decisionKind, struckOut } from "./decisionKind.js";
 import { formatWorkspaceAmount } from "./workspaceAnalytics.js";
 
 export type FineAmountState = "disclosed" | "undisclosed" | "non-monetary" | "pending" | "alert" | "unknown";
 
-const SEVEREST: Array<[RegExp, string]> = [
+const SEVEREST: Array<[RegExp, string, FineAmountState?]> = [
+  [/\bfine struck out\b/, "Fine struck out"], [/\bcleared\b/, "Cleared"],
+  // The regulator says the sum, but only inside a document we could not open.
+  [/\bamount given in the regulator's notice\b/, "Amount in the notice", "undisclosed"], [/\bno longer published\b/, "Decision no longer online", "unknown"],
+  [/\bapplication refused\b/, "Application refused"], [/\bcourt proceedings started\b/, "Court case started", "pending"],
+  [/\bprosecution\b|\bcriminal complaint\b/, "Prosecution started", "pending"], [/\binvestigation opened\b/, "Investigation opened", "pending"],
+  [/\bproposed\b|\brecommended\b/, "Proposed action", "pending"], [/\bpublic warning\b/, "Public warning", "alert"],
   [/\baction against staff\b/, "Action against staff"],
   [/\bexpelled\b/, "Expelled"], [/\bbarred\b|\bbanned\b/, "Barred"], [/\blicence (?:cancelled|withdrawn)\b/, "Licence removed"],
   [/\bsuspended\b/, "Suspended"], [/\bcourt sentence\b/, "Court sentence"], [/\bcensured\b/, "Censured"], [/\bagreed payment\b/, "Agreed payment"],
   [/\brepay|\bgive up profits\b/, "Repayment, not a fine"], [/\bundertaking\b/, "Undertaking"],
-  [/\bwarn|\breprimand|\bcaution\b/, "Warning"], [/\binstruction\b/, "Instruction"], [/\border(?:ed)?\b|\binjunction\b/, "Order, not a fine"],
+  [/\breprimand/, "Reprimand"], [/\bwarn|\bcaution\b/, "Warning"], [/\binstruction\b/, "Instruction"], [/\border(?:ed)?\b|\binjunction\b/, "Order, not a fine"],
   [/\bdismissed or set aside\b/, "Dismissed or set aside"],
+  [/\bwound up\b/, "Wound up"], [/\bliquidators?\b|\bcontrollers?\b|\badministrator\b/, "Administrators appointed"],
+  [/\blicence restricted\b/, "Licence restricted"], [/\blicence ended\b/, "Licence ended"], [/\bconvicted\b/, "Convicted"],
+  [/\bagreement\b/, "Agreement, not a fine"], [/\baccounting error\b/, "Accounting error found"],
+  [/\bdecision notice\b/, "Decision notice"], [/\bnot a penalty\b/, "Not a penalty"], [/\bpublicly named\b/, "Named publicly, no fine"],
 ];
 
 /**
@@ -31,7 +42,10 @@ export function statedOutcome(summary: string | null | undefined): { state: Fine
   // To the end: names such as "Inc." hold full stops, and this sentence comes last.
   const said = summary.match(/Outcome in [^:]{3,80}: (.+)$/s)?.[1];
   if (!said) return null;
-  return { state: "non-monetary", value: SEVEREST.find(([pattern]) => pattern.test(said))?.[1] ?? "Non-monetary" };
+  // What is in brackets is detail: "an order (banned from voting its shares)" is an order.
+  const decided = said.replace(/\([^)]*\)/g, "");
+  const [, value, state] = SEVEREST.find(([pattern]) => pattern.test(decided)) ?? [null, "Non-monetary"];
+  return { state: state ?? "non-monetary", value };
 }
 
 /** The one place that decides what we say about a case's money, on every page. */
@@ -49,9 +63,13 @@ export function describeFineAmount(record: FineRecord, currency = "GBP"): { stat
     if (record.summary?.includes("The fine is partly suspended.")) return { state: "non-monetary", value: "Fine partly suspended" };
     const stated = statedOutcome(record.summary);
     if (stated) return stated;
+    if (struckOut(record.breach_type, record.summary)) return { state: "non-monetary", value: "Fine struck out" };
   }
   if (status === "disclosed") return { state: "disclosed", value: formatWorkspaceAmount(record.amount, currency) };
   if (status === "undisclosed") return { state: "undisclosed", value: "Amount not disclosed" };
+  const kind = decisionKind(record.breach_type, record.summary);
+  // An alert list says who to avoid; an order with no money in it is not one.
+  if (kind && !(status === "none" && kind.state === "alert")) return kind;
   if (status === "none") return { state: "non-monetary", value: "Non-monetary" };
   if (record.record_class === "proceeding") return { state: "pending", value: "Outcome pending" };
   if (record.record_class === "regulatory_alert") return { state: "alert", value: "Alert only" };

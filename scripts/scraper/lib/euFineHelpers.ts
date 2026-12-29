@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import * as dotenv from 'dotenv';
-import { loadVerifiedCorrectionIds, protectVerifiedAmounts } from './protectVerifiedAmounts.js';
+import { loadVerifiedCorrectionIds, loadVerifiedNameIds, protectVerifiedAmounts } from './protectVerifiedAmounts.js';
 import { assertExpectedDbTarget, resolveConnectionString } from '../../lib/dbTarget.js';
 import { extractAmountFromText } from './amountText.js';
 import { decodeHtmlEntities } from './entityName.js';
@@ -791,6 +791,7 @@ export async function upsertEuFines(
   );
   await fillSubjects(sql, 'eu_fines', records, (r) => r.contentHash,
     (r) => ({ regulator: r.regulator, firm: r.firmIndividual, breachType: r.breachType, summary: r.summary, raw: r.rawPayload }));
+  const namedByHand = loadVerifiedNameIds('eu_fines');
   const outcomes = await mapWithConcurrency(records, 8, async (record) => {
     try {
       const protectedRow = await isAmountProtected(sql, record);
@@ -827,7 +828,7 @@ export async function upsertEuFines(
           NOW()
         )
         ON CONFLICT (content_hash) DO UPDATE SET
-          firm_individual = EXCLUDED.firm_individual,
+          firm_individual = CASE WHEN eu_fines.id::text = ANY(${namedByHand}::text[]) THEN eu_fines.firm_individual ELSE EXCLUDED.firm_individual END,
           firm_category = CASE WHEN EXCLUDED.firm_category = 'Unnamed party' OR eu_fines.firm_category = 'Unnamed party'
                                THEN EXCLUDED.firm_category ELSE eu_fines.firm_category END,
           amount = CASE

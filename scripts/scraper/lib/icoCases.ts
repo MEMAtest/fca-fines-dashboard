@@ -6,7 +6,7 @@
  * "monetary penalty", and both pages were counted.
  */
 import type { UKEnforcementSeedRecord } from "../data/ukEnforcementSeed.js";
-import { makeAbsoluteUrl, normalizeWhitespace } from "./euFineHelpers.js";
+import { extractPdfTextFromUrl, fetchText, makeAbsoluteUrl, normalizeWhitespace } from "./euFineHelpers.js";
 import { classifyBlocked, SourceBlockedError } from "./sourceFetchGuard.js";
 import { categoriesForText, dedupeRecords, parseFirstGbpAmount, parseIsoFromDateText, REGULATORS, toRecord } from "./ukEnforcementCommon.js";
 
@@ -106,6 +106,43 @@ export function parseIcoSearchResponse(response: IcoSearchResponse): UKEnforceme
 /** ico.org.uk/robots.txt asks for six seconds between requests. */
 const PAUSE_MS = 6_000;
 
+/** "... a monetary penalty in the sum of £ 240, 000 (two hundred and forty thousand pounds)": the notice's own decision. */
+export function icoNoticeSum(text: string): number | null {
+  const sums = [...normalizeWhitespace(text).matchAll(/\bpenalty\b[^£.]{0,140}?\bin the sum of £\s?(\d{1,3}(?:,\s?\d{3})+|\d+)/gi)].map((match) => Number(match[1].replace(/\D/g, "")));
+  return new Set(sums).size === 1 && sums[0] > 0 ? sums[0] : null;
+}
+
+const RECENT_DAYS = 90;
+
+/** The list often leaves the sum to the notice. New fines without one are opened; older ones are already stored. */
+export async function withNoticeSums(
+  records: UKEnforcementSeedRecord[],
+  read: { page: (url: string) => Promise<string>; pdf: (url: string) => Promise<string> } = { page: fetchText, pdf: extractPdfTextFromUrl },
+  today = new Date(),
+  pauseMs = PAUSE_MS,
+): Promise<UKEnforcementSeedRecord[]> {
+  const since = new Date(today.getTime() - RECENT_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const out: UKEnforcementSeedRecord[] = [];
+  for (const record of records) {
+    let amount = record.amount;
+    if (amount === null && record.breachType === ICO_ACTIONS.fine && record.dateIssued >= since) {
+      try {
+        const pause = () => new Promise((resolve) => setTimeout(resolve, pauseMs));
+        await pause();
+        const notice = (await read.page(record.noticeUrl)).match(/href="([^"]*penalty[^"]*\.pdf)"/i)?.[1];
+        if (notice) {
+          await pause();
+          amount = icoNoticeSum(await read.pdf(makeAbsoluteUrl("https://ico.org.uk", notice)));
+        }
+      } catch (error) {
+        console.warn(`ICO: notice not read: ${record.noticeUrl} (${error instanceof Error ? error.message : error})`);
+      }
+    }
+    out.push(amount === record.amount ? record : { ...record, amount });
+  }
+  return out;
+}
+
 async function fetchIcoSearchPage(pageNumber: number) {
   const response = await fetch("https://ico.org.uk/api/search", {
     method: "POST",
@@ -130,5 +167,5 @@ export async function scrapeIcoEnforcement() {
     results.push(...((await fetchIcoSearchPage(page)).results ?? []));
   }
   // A case's two pages can fall on different result pages, so they are paired once all are read.
-  return dedupeRecords(parseIcoSearchResponse({ results }));
+  return withNoticeSums(dedupeRecords(parseIcoSearchResponse({ results })));
 }

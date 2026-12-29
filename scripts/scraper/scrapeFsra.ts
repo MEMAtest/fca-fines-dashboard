@@ -84,7 +84,8 @@ async function enrichFsraAmount(row: FsraRow): Promise<{ amount: number | null; 
       ...parseFsraPenalty(pdfText),
       legacy: legacyParseLargestAmountFromText(pdfText, options),
     };
-  } catch {
+  } catch (error) {
+    console.warn(`FSRA: notice not read: ${row.noticeUrl} (${error instanceof Error ? error.message : error})`);
     return { amount: null, currency: 'USD', legacy: null };
   }
 }

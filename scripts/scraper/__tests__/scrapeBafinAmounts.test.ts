@@ -80,4 +80,15 @@ describe('page furniture around a BaFin name', () => {
     expect(extractFirm(['pferdewetten(.)de AG: BaFin stellt Fehler fest'])).toBe('pferdewetten.de AG');
     expect(extractFirm(['pferdewetten(.)de AG: BaFin stellt Fehler fest'], true)).toBe('pferdewetten(.)de AG');
   });
+
+  it.each([
+    ['imposed administrative fines totalling 1,460,000 euros on Aberdeen Corporate Services Limited.', 1_460_000],
+    ['imposed an administrative fine amounting to EUR 3 million on ABN AMRO Bank N.V. Frankfurt Branch.', 3_000_000],
+    ['imposed a disciplinary fine amounting to 750.000,- euros on ZhongDe Waste Technology AG.', 750_000],
+    ['Die Finanzaufsicht Bafin hat am 11. November 2026 Geldbußen von 8 Millionen Euro gegen die Deutsche Bank verhängt.', 8_000_000],
+    ['Die Bafin hat sechs Geldbußen in Höhe von je 40.000 Euro gegen eine natürliche Person festgesetzt.', 240_000],
+    ['BaFin ordered NAKIKI SE to publish its report and threatened to impose coercive fines of 45,000 euros.', null],
+  ])('reads what was imposed: %s', (text, amount) => {
+    expect(extractSanctionAmount([text])).toBe(amount);
+  });
 });

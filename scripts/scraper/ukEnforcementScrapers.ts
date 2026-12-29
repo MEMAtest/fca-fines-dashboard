@@ -2,6 +2,7 @@ import * as cheerio from "cheerio";
 import { classifyBlocked, SourceBlockedError } from "./lib/sourceFetchGuard.js";
 import type { UKEnforcementDomain } from "../../src/data/ukEnforcement.js";
 import {
+  extractPdfTextFromUrl,
   fetchText,
   makeAbsoluteUrl,
   mapWithConcurrency,
@@ -12,6 +13,7 @@ import {
 import type { UKEnforcementSeedRecord } from "./data/ukEnforcementSeed.js";
 import { REGULATORS, toRecord, cleanFirmName, parseGbpAmount, parseGbpAmounts, parseContextualGbpAmount, parseIsoFromDateText, dedupeRecords } from "./lib/ukEnforcementCommon.js";
 import { scrapeCmaEnforcement } from "./lib/cmaCases.js";
+import { frcSanction } from "./lib/frcSanction.js";
 import { scrapeIcoEnforcement } from "./lib/icoCases.js";
 import { unnamedParty, UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
 
@@ -474,18 +476,15 @@ export async function scrapeFrcEnforcement() {
   const enriched = await mapWithConcurrency(parsed, 4, async (record) => {
     if (record.amount !== null || !record.noticeUrl) return record;
     try {
-      const html = await fetchText(record.noticeUrl);
-      const text = detailBody(html);
+      const isPdf = /\.pdf(?:$|\?)/i.test(record.noticeUrl);
+      const html = isPdf ? "" : await fetchText(record.noticeUrl);
+      const text = isPdf ? await extractPdfTextFromUrl(record.noticeUrl) : detailBody(html);
+      const intro = isPdf ? "" : detailSummary(html);
       return {
         ...record,
-        amount: parseContextualGbpAmount(text, [
-          "fine",
-          "fined",
-          "financial sanction",
-          "sanction",
-          "penalty",
-        ]),
-        summary: detailSummary(html) || record.summary,
+amount: frcSanction(text, !isGenericFrcRespondent(record.identityFirm ?? record.firmIndividual)),
+        // Some pages open with their tags ("News types: Investigations") instead of a sentence.
+        summary: intro && !/^News types:/i.test(intro) ? intro : record.summary,
       };
     } catch {
       return record;

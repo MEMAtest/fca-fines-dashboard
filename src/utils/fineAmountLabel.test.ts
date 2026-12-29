@@ -35,4 +35,17 @@ describe("describeFineAmount", () => {
     expect(read("a financial sanction, with no amount published")).toBe("Amount not disclosed");
     expect(label({ amount: 76400, monetary_penalty_status: "disclosed", summary: "Complaint only: x" }).state).toBe("disclosed");
   });
+
+  it.each([
+    ["fined, amount given in the regulator's notice", "Amount in the notice"],
+    ["a sanction whose decision is no longer published", "Decision no longer online"],
+    ["application refused (the FCA)", "Application refused"],
+    ["court proceedings started (against the firm)", "Court case started"],
+    ["reprimanded", "Reprimand"],
+    ["licence cancelled (the FCA refused to undo it)", "Licence removed"],
+    ["barred (from regulated financial services work)", "Barred"],
+    ["publicly named for a breach, with no fine", "Named publicly, no fine"],
+  ])("reads the recorded outcome '%s'", (phrase, value) => {
+    expect(label({ amount: null, monetary_penalty_status: "unknown", summary: `A case. Outcome in the regulator's record: ${phrase}.` } as never).value).toBe(value);
+  });
 });

@@ -115,7 +115,9 @@ const TOPIC_ONLY = /^(finanzberichterstattung|marktmanipulation|marktmissbrauch|
  */
 function tidyName(value: string): string {
   return value
+    .replace(/\u00ad/g, '')
     .replace(/^Aktuelles\s*&\s*Presse\s*[-–|:]\s*/i, '')
+    .replace(/\s+-\s+BaFin$/i, '')
     .replace(/\(\.\)/g, '.')
     .replace(/^((?:die|der|das)\s+)?Norddeutschen Landesbank/i, 'Norddeutsche Landesbank');
 }
@@ -217,13 +219,17 @@ const GERMAN_SCALES: Record<string, string> = {
  * Gesamtumsatzes") is the legal maximum the regulator COULD impose, not the fine it imposed. */
 // Only explicit ceiling words count. "beträgt 250.000 Euro" and "in Höhe von 500.000 Euro oder
 // 2 Prozent" state an imposed amount and must be kept.
-const STATUTORY_CAP_BEFORE = /\b(maximal|höchstens|bis zu|Höchstbetrag)\s*(?:von|in Höhe von|:)?\s*(?:\w+\s+){0,2}$/i;
+const STATUTORY_CAP_BEFORE = /\b(maximal|höchstens|bis zu|Höchstbetrag)\s*(?:von|in Höhe von|:)?\s*(?:\w+\s+){0,2}$|\bHöchstbetrag\b[^.]{0,40}$/i;
 
 export function isStatutoryCapMention(text: string, matchIndex: number, _matchLength: number): boolean {
   return STATUTORY_CAP_BEFORE.test(text.slice(Math.max(0, matchIndex - 60), matchIndex));
 }
 
-const MONETARY_SANCTION_CONTEXT = /\b(Geldbuße|Geldbusse|Bußgeld|Bussgeld|Ordnungsgeld|Zwangsgeld|Geldstrafe|finanzielle Sanktion|festgesetzt|verhängt|auferlegt)\b/i;
+const MONETARY_SANCTION_CONTEXT = /\b(Geldbußen?|Geldbussen?|(?:Buß|Buss|Ordnungs|Zwangs)geld(?:er)?|Geldstrafen?|finanzielle Sanktion|festgesetzt|verhängt|auferlegt|(?:administrative|disciplinary|coercive) fines?)\b/i;
+
+/** "sechs Geldbußen in Höhe von je 40.000 Euro" are 240,000 euros in all. */
+const HOW_MANY: Record<string, number> = { zwei: 2, two: 2, drei: 3, three: 3, vier: 4, four: 4, fünf: 5, five: 5, sechs: 6, six: 6, sieben: 7, acht: 8, neun: 9, zehn: 10 };
+const EACH = /\b(zwei|two|drei|three|vier|four|fünf|five|sechs|six|sieben|acht|neun|zehn)\s+(?:Geldbußen|Bußgelder|Ordnungsgelder|Zwangsgelder|(?:administrative|disciplinary|coercive) fines)\s+(?:in Höhe von|von|of)\s+(?:je|jeweils|EUR)?\s*$/i;
 
 /** Pull any monetary reference from the page. This value is retained only for
  * stable record identity (it feeds content_hash) when the page is not a monetary
@@ -266,8 +272,8 @@ export function extractReferencedAmount(texts: string[]): number | null {
  * describes a monetary sanction. This prevents accounting balances, tax
  * receivables, turnover and assets from being recorded as BaFin fines. */
 export function extractSanctionAmount(texts: string[]): number | null {
-  const trailing = /(\d[\d.,]*)\s*(Mio\.?|Mrd\.?|Millionen|Milliarden|Milliarde|Tausend)?\s*(?:Euro|EUR|€)/gi;
-  const leading = /€\s*(\d[\d.,]*)\s*(Mio\.?|Mrd\.?|Millionen|Milliarden|Milliarde|Tausend)?/gi;
+  const trailing = /(\d[\d.,]*)(?:-\s*)?\s*(Mio\.?|Mrd\.?|Millionen|Million|Milliarden|Milliarde|Tausend)?\s*(?:Euro|EUR|€)/gi;
+  const leading = /(?:€|\bEUR)\s*(\d[\d.,]*)\s*(Mio\.?|Mrd\.?|Millionen|Million|Milliarden|Milliarde|Tausend)?/gi;
 
   // The first text that states an imposed amount is authoritative (meta description
   // is the headline sentence); later body text may restate ceilings and balances.
@@ -288,11 +294,16 @@ export function extractSanctionAmount(texts: string[]): number | null {
         const end = Math.min(text.length, match.index + match[0].length + 140);
         if (!MONETARY_SANCTION_CONTEXT.test(text.slice(start, end))) continue;
         if (isStatutoryCapMention(text, match.index, match[0].length)) continue;
+        // An order that names the fine to come if it is ignored is not a fine.
+        if (/\b(?:threaten(?:s|ed|ing)?|threat|angedroht|droht)\b/i.test(text.slice(Math.max(0, match.index - 260), end))) continue;
         const scaleWord = (match[2] || '').toLowerCase().replace(/\.$/, '');
-        const value = parseScaledAmount(match[1], GERMAN_SCALES[scaleWord] ?? null);
+        const each = /\b(?:je|jeweils|each)\s*$/i.test(text.slice(0, match.index)) || /^\s*each\b/i.test(text.slice(match.index + match[0].length))
+          ? HOW_MANY[(text.slice(Math.max(0, match.index - 90), match.index).match(EACH)?.[1] ?? "").toLowerCase()] ?? 1 : 1;
+        const one = parseScaledAmount(match[1].replace(/[.,]+$/, ""), GERMAN_SCALES[scaleWord] ?? null);
+        const value = one === null ? null : one * each;
         if (value !== null && value > 0) {
           verified.push(value);
-          if (/\b(?:insgesamt|gesamtbetrag|gesamthöhe|gesamthoehe|in summe)\s*(?:von|in Höhe von|in Hoehe von)?\s*(?:ca\.\s*)?$/i.test(text.slice(Math.max(0, match.index - 40), match.index))) totals.push(value);
+          if (/\b(?:insgesamt|totall?ing(?: to)?|gesamtbetrag|gesamthöhe|gesamthoehe|in summe)\s*(?:von|in Höhe von|in Hoehe von)?\s*(?:ca\.\s*)?$/i.test(text.slice(Math.max(0, match.index - 40), match.index))) totals.push(value);
         }
       }
     }
