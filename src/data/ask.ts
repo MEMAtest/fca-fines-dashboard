@@ -290,6 +290,8 @@ export type Answer = {
     same?: number | null; words?: number | null };
   /** Other records for the firm or regulator that do not clearly state a fine. */
   unclear?: number;
+  /** Fines still before a court, which are left out of the total. */
+  appealed?: number;
   largest?: (Pick<AskRecord, "day" | "regulator" | "firm" | "url"> & { amount: number } & Partial<Pick<AskRecord, "reason" | "headline" | "topics">>) | null;
   /** Date of the newest record, leaving out those with no date. */
   latest?: string | null;

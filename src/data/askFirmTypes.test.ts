@@ -58,9 +58,12 @@ it("covers the CMA", () => {
   expect(ask("FCA and CMA fines").query).toMatch(/FCA.*CMA|CMA.*FCA/);
 });
 it("finds the companies the CMA has fined by the names people type", () => {
-  const rows = ["Gold's Gym (UK) Limited", "BT", "Vp plc", "GlaxoSmithKline plc", "The AA (Automobile Association Developments Limited)", "StubHub UK (Ticketbis S.L.)", "Barclays PLC"].map((name) => ({ raw: name.toLowerCase(), name, n: 1 }));
+  const rows = ["Gold's Gym (UK) Limited", "BT", "Vp plc", "GlaxoSmithKline plc", "The AA (Automobile Association Developments Limited)", "StubHub UK (Ticketbis S.L.)", "Barclays PLC", "Facebook", "Facebook Servicos Online Do Brasil Ltda.", "Meta Platforms, Inc. (Facebook)", "Meta Comercial Ltda"].map((name) => ({ raw: name.toLowerCase(), name, n: 1 }));
   const held = new NameIndex(rows);
   const read = (typed: string) => { const r = understand(typed, new URLSearchParams(), held, 2026, 12); return r.error ?? new URLSearchParams(r.next).get("q")!; };
   for (const [typed, name] of [["has Gold's Gym been fined", "Gold's Gym"], ["BT CMA fine", "BT"], ["Vp CMA fines", "Vp"], ["GSK fine", "GlaxoSmithKline"], ["has the AA been fined", "The AA"], ["StubHub fine", "StubHub UK"], ["Barclay's fines", "Barclays"]]) expect.soft(read(typed), typed).toContain(`"${name}`);
+  // Facebook became Meta, and our records use both names.
+  for (const label of ["Facebook", "Meta"]) expect(held.raws(label, "group").sort()).toEqual(["facebook", "facebook servicos online do brasil ltda.", "meta platforms, inc. (facebook)"]);
+  expect(read("has Facebook been fined by the CMA")).toBe('"Facebook" CMA fines');
   expect(read("recent CMA fines")).toBe("CMA fines");
 });

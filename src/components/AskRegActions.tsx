@@ -434,7 +434,7 @@ export function AskRegActions() {
                 {a.n > 0 && (
                   <p>
                     {a.priced > 0 && <><b>{money(a.total)}</b> disclosed{a.n > 1 ? ` across ${count(a.priced)}` : ""}. </>}
-                    {a.n === 1 && !a.priced ? "The record gives no usable amount in pounds. " : a.n > a.priced && `${count(a.n - a.priced)} without a usable amount in pounds. `}
+                    {a.n === 1 && a.appealed ? "The fine is still being appealed, so it has no amount here yet. " : a.n === 1 && !a.priced ? "The record gives no usable amount in pounds. " : a.n > a.priced && `${count(a.n - a.priced)} without a usable amount in pounds${a.appealed ? `, ${a.appealed === a.n - a.priced ? "" : `${a.appealed.toLocaleString("en-GB")} of them `}because ${a.appealed === 1 ? "the fine is" : "the fines are"} still being appealed` : ""}. `}
                     {a.n > 1 && (a.repeats
                       ? `${count(a.sharing ?? a.repeats + 1)} share a regulator, date and amount with another, so there may be nearer ${(a.n - a.repeats).toLocaleString("en-GB")} separate cases.`
                       : "Each is one record per regulator and case, which is not always a separate event.")}
