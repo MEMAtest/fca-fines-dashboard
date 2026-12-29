@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { EditorialDraftArtifact } from "./editorialWorkflow.js";
-import { cutUnsupportedClaims } from "./unsupportedClaims.js";
+import { cutUnsupportedClaims, excerptFromArticle } from "./unsupportedClaims.js";
 
 const claim = (text: string, verdict: "verified" | "unsupported") => ({
   id: text, text, verdict, kind: "date" as const, sourceIds: ["s"], recordIds: ["r"], notes: "", verifier: "regulatory-verifier-agent" as const,
@@ -29,5 +29,16 @@ describe("cutting what nobody can support", () => {
     expect(verify).not.toHaveBeenCalled();
     expect((await cutUnsupportedClaims({ draft, review: failed, verify, passesQuality: () => true, log: () => {} })).passed).toBe(false);
     expect(verify).toHaveBeenCalledTimes(1);
+  });
+
+  it("replaces an excerpt the verifier rejects with the article's own words", async () => {
+    const opening = "FinCEN fined Binance Holdings Limited USD 3,400,000,000 in November 2023 for failures in its anti-money laundering programme at a money services business.";
+    const draft = draftWith(`## Overview\n\n${good}\n\n${opening}`);
+    const rejected = { passed: false, issues: [], claims: [claim("Excerpt: three regulators sanctioned payment firms for everything.", "unsupported")] };
+    const review = await cutUnsupportedClaims({ draft, review: rejected, passesQuality: () => true, log: () => {}, verify: async () => ({ passed: true, issues: [], claims: [] }) });
+    expect(review.passed).toBe(true);
+    expect(draft.excerpt).toBe(opening);
+    expect(draft.content).toContain(good);
+    expect(excerptFromArticle("## Overview\n\nToo short.")).toBeNull();
   });
 });

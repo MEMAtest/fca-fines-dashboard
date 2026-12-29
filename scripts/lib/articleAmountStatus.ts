@@ -7,6 +7,8 @@ import { extractAmounts } from "./articleAmounts.js";
 import { removeSentences, splitSentences } from "./articleSentences.js";
 
 const SAYS_UNVERIFIED = /\b(?:not (?:been |yet been |yet )?verified|unverified|without (?:a |any )?verified|no verified)\b/i;
+const plainAmount = (amount: number) => amount.toLocaleString("en-GB", { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 });
+
 /** "Not confirmed" is also said of decisions, so it counts only beside a word for money. */
 const SAYS_UNCONFIRMED = /\b(?:not (?:been |yet been |yet )?confirmed|unconfirmed|without (?:a |any )?confirmed|no confirmed)\b/i;
 const MONEY_WORD = /\b(?:amounts?|figures?|sums?|penalt(?:y|ies)|fines?|value)\b/i;
@@ -57,7 +59,7 @@ export function findAmountContradictions(content: string, records: Dated[]): Amo
       if (!named.every((firm) => firm.verified) && !SPEAKS_OF_ALL.test(sentence)) return [];
       return named.filter((firm) => firm.verified && !states(sentence, firm)).map((firm) => ({
         firm: firm.name,
-        amount: firm.own.map((record) => `${record.currency} ${record.amount.toLocaleString("en-GB")}`).join(" and "),
+        amount: firm.own.map((record) => `${record.currency} ${plainAmount(record.amount)}`).join(" and "),
         sentence,
         line: lineNumber,
         position: index,
@@ -80,6 +82,6 @@ export const confirmedAmounts = (records: Array<Dated & Pick<EnforcementRecord, 
     regulator: record.regulator,
     date: record.date_issued,
     amount: record.amount_verified && record.amount > 0
-      ? `${record.currency} ${record.amount.toLocaleString("en-GB")}`
+      ? `${record.currency} ${plainAmount(record.amount)}`
       : "not confirmed",
   }));

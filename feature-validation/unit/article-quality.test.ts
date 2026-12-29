@@ -173,6 +173,14 @@ describe("Article Quality Gate", () => {
     expect(amountCheck?.message).toContain("Entity-amount mismatch");
   });
 
+  test("reads a sentence whole, so a name ending in Inc. does not split it", () => {
+    const article = buildValidArticle();
+    const [first, second] = sampleRecords.filter((record) => record.amount > 0);
+    const sources = sampleRecords.map((record) => record === second ? { ...record, firm_individual: "Bittrex, Inc." } : record);
+    article.content += `\n\n${first!.firm_individual} was fined ${first!.currency} ${first!.amount.toLocaleString("en-GB")}, and Bittrex, Inc. was fined ${second!.currency} ${second!.amount.toLocaleString("en-GB")}.`;
+    expect(runQualityGate(article, sources).checks.find((check) => check.id === "amount_accuracy")?.message).not.toContain("mismatch");
+  });
+
   test("allows a source-backed penalty range beside one named endpoint", () => {
     const article = buildValidArticle();
     article.content += "\n\nVerified penalties range from £1.5M to £2M, with the penalty against Acme Bank Ltd at the lower endpoint.";

@@ -4,6 +4,7 @@ import {
   SECTION_BLUEPRINTS,
   composeDraftedSections,
   getArticleLengthRepairPlan,
+  metadataIssues,
   normaliseEditorialOutline,
   replaceArticleSections,
   routeRegulatoryIssuesToSections,
@@ -109,6 +110,15 @@ describe("section-based editorial pipeline", () => {
     const routed = routeRegulatoryIssuesToSections(content, { passed: false, claims: [claim], issues: ["Overview: the opening is vague."] });
     expect([...routed.keys()].sort()).toEqual(["overview", "takeaways"]);
     expect(routed.get("takeaways")![0]).toContain(wrong);
+  });
+
+  test("keeps an objection to the excerpt away from the sections", () => {
+    const normalised = normaliseEditorialOutline(outline(), records);
+    const content = composeDraftedSections(normalised, normalised.sections.map((section) => ({ key: section.key, markdown: `${section.heading} discussion of ${section.key}.` })));
+    const review = { passed: false, claims: [], issues: ["Excerpt states that FinCEN sanctioned payment institutions."] };
+    expect(routeRegulatoryIssuesToSections(content, review).size).toBe(0);
+    expect(metadataIssues({ title: "Payment firms", excerpt: "Three regulators acted." }, review)).toHaveLength(1);
+    expect(metadataIssues({ title: "Payment firms", excerpt: "Three regulators acted." }, { claims: [], issues: ["Overview: the opening is vague."] })).toHaveLength(0);
   });
 
   test("replaces only the repaired section", () => {

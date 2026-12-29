@@ -18,7 +18,7 @@ import { buildArticleEvidenceContract, getArticleEvidenceContractIssues, GROUNDE
 import type { ArticleEvidenceContract } from '../../src/types/editorial.js';
 import { CURRENCY_CODES, extractAmounts, type MonetaryClaim } from './articleAmounts.js';
 import { contentMentionsFirm, describeContradiction, findAmountContradictions } from './articleAmountStatus.js';
-import { findBrokenOpenings, findRepeatedSentences } from './articleSentences.js';
+import { findBrokenOpenings, findRepeatedSentences, splitSentences } from './articleSentences.js';
 
 export { extractAmounts } from './articleAmounts.js';
 
@@ -167,9 +167,10 @@ function checkGroundedCyberTopic(article: ArticleContent, records: EnforcementRe
 }
 
 function checkTakeawayStructure(content: string): QualityCheck {
+  // Writers aim for five or six. Four sound ones are enough when the verifier has had one cut.
   const match = content.match(/(?:^|\n)## Key Takeaways\s*\n([\s\S]*?)(?=\n## |\s*$)/);
   const bulletCount = (match?.[1].match(/^[-*] /gm) || []).length;
-  const passed = Boolean(match) && bulletCount >= 5 && bulletCount <= 6;
+  const passed = Boolean(match) && bulletCount >= 4 && bulletCount <= 6;
   return {
     id: 'takeaway_structure',
     name: 'Key Takeaway Structure',
@@ -177,7 +178,7 @@ function checkTakeawayStructure(content: string): QualityCheck {
     passed,
     message: passed
       ? `${bulletCount} substantive Markdown bullets`
-      : `Key Takeaways must contain 5-6 Markdown bullets (found ${bulletCount})`,
+      : `Key Takeaways must contain 4-6 Markdown bullets (found ${bulletCount})`,
   };
 }
 
@@ -324,7 +325,8 @@ function checkAmountAccuracy(content: string, sourceData: EnforcementRecord[]): 
   }
 
   const pairingIssues: string[] = [];
-  const segments = content.split(/\n+|[!?]\s+|\.(?!\d)\s+/).filter(Boolean);
+  // Whole sentences: splitting at "Inc." would pair one firm with the next firm's amount.
+  const segments = content.split(/\n+/).flatMap(splitSentences).filter(Boolean);
   for (const segment of segments) {
     if (/\brange(?:s|d)?\s+from\b/i.test(segment)) continue;
     const entityRecords = verifiedSources.filter((record) => contentMentionsFirm(record.firm_individual, segment));

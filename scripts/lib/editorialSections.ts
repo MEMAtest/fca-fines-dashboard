@@ -202,6 +202,7 @@ export function routeRegulatoryIssuesToSections(
     routed.set(key, [...(routed.get(key) || []), issue]);
   };
   const route = (remark: string, issue: string) => {
+    if (ABOUT_METADATA.test(remark)) return;
     let placed = false;
     for (const section of sections) {
       const sentences = [...new Set(findSentencesAbout(section.markdown, remark).map((sentence) => sentence.text))];
@@ -221,6 +222,16 @@ export function routeRegulatoryIssuesToSections(
   for (const issue of review.issues) route(issue, issue);
   return routed;
 }
+
+/** Objections to the title or excerpt, which belong to no section. */
+const ABOUT_METADATA = /^\W*(?:the )?(?:article )?(?:title|excerpt|keywords?)\b/i;
+export const metadataIssues = (
+  article: { title: string; excerpt: string },
+  review: Pick<RegulatoryReview, "issues" | "claims">,
+) => [
+  ...review.claims.filter((claim) => claim.verdict !== "verified").map((claim) => `${claim.text}${claim.notes ? ` (${claim.notes})` : ""}`),
+  ...review.issues,
+].filter((remark) => ABOUT_METADATA.test(remark) || findSentencesAbout(`${article.title}\n${article.excerpt}`, remark).length > 0);
 
 export function replaceArticleSections(
   content: string,

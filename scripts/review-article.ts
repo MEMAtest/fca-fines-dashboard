@@ -97,7 +97,7 @@ let initialRegulatoryReview = await runRegulatoryVerifierAgent({
 });
 console.log(`[review:${slug}] stage=initial-regulatory complete passed=${initialRegulatoryReview.passed} claims=${initialRegulatoryReview.claims.length}`);
 
-const MAX_EVIDENCE_REPAIRS = 2;
+const MAX_EVIDENCE_REPAIRS = 3;
 for (let attempt = 1; attempt <= MAX_EVIDENCE_REPAIRS; attempt++) {
   const fullyVerified = initialRegulatoryReview.passed
     && initialRegulatoryReview.claims.every((claim) => claim.verdict === "verified");
@@ -111,7 +111,7 @@ for (let attempt = 1; attempt <= MAX_EVIDENCE_REPAIRS; attempt++) {
     outline: draft.editorialManifest.outline,
     minimumWords: articleWordRange.minimumWords,
   });
-  if (repaired.affectedSections.length === 0) break;
+  if (repaired.article === draft) break;
   draft.title = repaired.article.title;
   draft.seoTitle = `${repaired.article.title} | RegActions`;
   draft.excerpt = repaired.article.excerpt;
@@ -150,7 +150,7 @@ for (let attempt = 1; attempt <= MAX_EVIDENCE_REPAIRS; attempt++) {
   console.log(`[review:${slug}] stage=evidence-repair attempt=${attempt} complete passed=${initialRegulatoryReview.passed}`);
 }
 
-const passesQuality = (content: string) => runQualityGate({ ...draft, content }, draft.sourceRecords, articleWordRange).passed;
+const passesQuality = (changed: { content: string; excerpt: string }) => runQualityGate({ ...draft, ...changed }, draft.sourceRecords, articleWordRange).passed;
 const log = (message: string) => console.log(`[review:${slug}] ${message}`);
 initialRegulatoryReview = await cutUnsupportedClaims({
   draft,
