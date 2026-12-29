@@ -99,7 +99,7 @@ describe("FINRA official XLSX export", () => {
     expect(records).toHaveLength(4);
     expect(records[0]).toMatchObject({
       regulator: "FINRA",
-      firmIndividual: "Raymond James & Associates; Inc.",
+      firmIndividual: "Raymond James & Associates, Inc.",
       dateIssued: "2026-08-18",
       amount: 35000,
       sourceUrl: "https://data-portal.finra.org/fda_documents/raymond-james.pdf",

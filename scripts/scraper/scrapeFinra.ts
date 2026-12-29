@@ -9,6 +9,7 @@ import {
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
 import {
+  tidyFinraName,
   assignFinraFines,
   buildFineIndex,
   storedFinraFineRows,
@@ -241,7 +242,7 @@ export function buildFinraRecords(
     const usable = !/^complaint/i.test(entry.documentType) && respondents.get(entry.caseNumber)!.size === 1;
     const summary = fine ? withFineSentence(entry.summary, entry.respondent, fine) : entry.summary;
 
-    return buildEuFineRecord({
+    const record = buildEuFineRecord({
       regulator: "FINRA",
       regulatorFullName: "Financial Industry Regulatory Authority",
       countryCode: "US",
@@ -261,6 +262,8 @@ export function buildFinraRecords(
       sourceUrl: entry.actionUrl,
       rawPayload: entry,
     });
+    // Tidied after the hash is made, which holds FINRA's own wording, so stored rows still match.
+    return { ...record, firmIndividual: tidyFinraName(entry.respondent) };
   });
 }
 

@@ -29,6 +29,12 @@ const fileOf = (url: string) => url.replace(/^.*\/fda_documents\//, "");
 const caseOf = (url: string) => fileOf(url).match(/^[A-Z0-9]*\d{6}(?![A-Z0-9])/i)?.[0].toUpperCase() ?? null;
 const nameOf = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
+/** Owners whose old row showed their firm's fine. Each decision, read 29 Dec 2026, fines only the firm. */
+const FIRM_WAS_FINED = new Set([
+  "2018-02-27|byronbbarkleyjamescsnow", "2023-03-28|johndlowrykimmmonchik",
+  "2024-03-22|charlesfrederiklek", "2012-09-28|williammdratel",
+]);
+
 /** Old rows and the newer row that stands for each. `kept` lists those that would take a fine off the site. */
 export function planOldAddress(rows: FinraRow[]) {
   const newer = new Map<string, FinraRow[]>();
@@ -49,7 +55,8 @@ export function planOldAddress(rows: FinraRow[]) {
     const replacement = found.find((item) => nameOf(item.party) === nameOf(row.party))
       ?? found.find((item) => names.includes(nameOf(item.party)))
       ?? (names.length > 1 || found.length === 1 ? found[0] : undefined);
-    if (!replacement || (row.shown !== null && !found.some((item) => item.shown !== null))) kept.push({ row, replacement: replacement ?? null });
+    const firmsFine = FIRM_WAS_FINED.has(`${row.date}|${nameOf(row.party)}`);
+    if (!replacement || (!firmsFine && row.shown !== null && !found.some((item) => item.shown !== null))) kept.push({ row, replacement: replacement ?? null });
     else hide.push({ row, replacement });
   }
   return { hide, kept };

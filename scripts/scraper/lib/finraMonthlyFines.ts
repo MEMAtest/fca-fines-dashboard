@@ -4,6 +4,7 @@
  * build-finra-fines.ts; do not edit it by hand.
  */
 import stored from "../data/finraMonthlyFines.json" with { type: "json" };
+import press from "../data/finraPressFines.json" with { type: "json" };
 import { NO_FINE, type FinraMonthlyEntry } from "./finraMonthly.js";
 
 export interface FinraFineRow extends FinraMonthlyEntry {
@@ -11,27 +12,55 @@ export interface FinraFineRow extends FinraMonthlyEntry {
   report: string;
 }
 
+const PRESS = "press release";
+
 export const FINRA_FINE_COLUMNS = [
   "caseNumber", "party", "crd", "isFirm", "fine", "date", "report", "reason",
 ] as const;
 
-export const storedFinraFineRows = (): FinraFineRow[] =>
-  (stored.rows as unknown[][]).map((row) =>
-    Object.fromEntries(FINRA_FINE_COLUMNS.map((column, index) => [column, row[index]])) as unknown as FinraFineRow,
-  );
+/**
+ * FINRA's largest fines are announced in the press-release pages at the back of a monthly report, without a case
+ * number, so the reader cannot tie them to a record. data/finraPressFines.json does, read by hand on 29 Dec 2026.
+ * A line was taken only when one record of that firm, from the two months before, had no fine, that case is described
+ * nowhere else in the reports, and the sum stands beside the firm's name. A row that names several firms holds the
+ * sum of their fines. Fines shared with exchanges are left out unless FINRA's own part is stated.
+ */
+export const REVIEWED_PRESS_FINES: FinraFineRow[] = (press.rows as Array<[string, string, number, string, string]>).map(
+  ([caseNumber, party, fine, date, report]) => ({ caseNumber, party, crd: "", isFirm: true, fine, date, report, reason: PRESS }),
+);
+
+export const storedFinraFineRows = (): FinraFineRow[] => [
+  ...(stored.rows as unknown[][])
+    .map((row) => Object.fromEntries(FINRA_FINE_COLUMNS.map((column, index) => [column, row[index]])) as unknown as FinraFineRow)
+    .filter((row) => row.reason !== PRESS),
+  ...REVIEWED_PRESS_FINES,
+];
+
+/** Four rows of the register have numbers where the name should be. The names are from the notices themselves. */
+const NAMES_GIVEN_AS_NUMBERS: Record<string, string> = {
+  "142866": "Shopoff Securities, Inc.",
+  "20130": "Traderfield Securities Inc.",
+  "2017054848101": "Jonathon Hartwig",
+  "47263;2118724;4701170;1605568": "Edward J. Rudiger, Jr.; Clifford R. Reid; Kelli A. Mezzatesta; Marc Harrison",
+};
 
 /**
- * Fines that appear only in a report's press release, tied to a record by hand.
- * The release has no case number, so each line was checked against the record.
+ * FINRA's register writes "; " for a comma ("GOLDMAN; SACHS & CO.") and ";" with no space between parties.
+ * The record's raw_payload keeps the wording FINRA gave.
  */
-export const REVIEWED_PRESS_FINES: FinraFineRow[] = [
-  {
-    // September 2026 report: "FINRA has fined UBS Financial Services Inc. (UBS Financial) $20 million"
-    // for foreign currency wires from January 2019 to June 2023, the same period and failure as this case.
-    caseNumber: "2021069426901", party: "UBS Financial Services Inc.", crd: "8174", isFirm: true,
-    fine: 20_000_000, date: "2026-07-31", report: "2026-09", reason: "press release",
-  },
-];
+export function tidyFinraName(name: string) {
+  if (NAMES_GIVEN_AS_NUMBERS[name]) return NAMES_GIVEN_AS_NUMBERS[name];
+  return name
+    .split(/;(?=\S)(?!\.)/)
+    .map((party) => party
+      .replace(/;\s+|;\./g, ", ")
+      .replace(/[,;]?\s*\((?:["“'”][^)]*)\)\s*$/, "") // the short name a notice gives itself: ("DBSI")
+      .replace(/\s+,/g, ",").replace(/,(?:\s*,)+/g, ",").replace(/\s+/g, " ")
+      .replace(/[,;]\s*$/, "").trim())
+    // A stray number between the semicolons is not a party.
+    .filter((party, _index, all) => party && (all.length === 1 || !/^\d+$/.test(party)))
+    .join("; ") || name;
+}
 
 export function normalizeParty(name: string) {
   return name

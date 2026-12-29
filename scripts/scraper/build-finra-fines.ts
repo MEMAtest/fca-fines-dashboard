@@ -17,7 +17,6 @@ import { listMonthlyReports, reportText } from "./lib/finraMonthlyReports.js";
 import {
   compactFineRows,
   FINRA_FINE_COLUMNS,
-  REVIEWED_PRESS_FINES,
   type FinraFineRow,
 } from "./lib/finraMonthlyFines.js";
 
@@ -54,7 +53,7 @@ async function main() {
       .map((row) => Object.fromEntries(FINRA_FINE_COLUMNS.map((column, index) => [column, row[index]])) as unknown as FinraFineRow)
       .filter((row) => !months.includes(row.report) && row.reason !== "press release")
     : [];
-  const all = compactFineRows([...kept, ...rows, ...REVIEWED_PRESS_FINES]);
+  const all = compactFineRows([...kept, ...rows]);
   const covered = [...new Set([...months, ...kept.map((row) => row.report)])].sort();
 
   const lines = all.map((row) => JSON.stringify(FINRA_FINE_COLUMNS.map((column) => row[column])));
