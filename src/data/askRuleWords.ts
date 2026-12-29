@@ -54,6 +54,6 @@ export function impliedRules(text: string, p: Pick<Plan, "topics" | "controlCode
     controls: kept.flatMap(({ control }) => (control && !has(control) ? [control] : [])),
     topics: kept.flatMap(({ topic }) => (topic && !has(topic) ? [topic] : [])),
     countries: placed ? [] : [...new Set(kept.flatMap(({ country }) => country ?? []))],
-    used: /^(?:complaints?|transactions?|trades|suspicio(?:us|n)|adverti\w+|marketing|accounts?|opening|senior|onboard\w*|fast|soon|quickly|incidents?)$/,
+    used: /^(?:complaints?|transactions?|trades|suspicio(?:us|n)|adverti\w+|marketing|accounts?|opening|senior|onboard\w*|fast|soon|quickly|incidents?|places?)$/,
   };
 }
