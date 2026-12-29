@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { assertExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget.js";
 import { assignFinraFines, buildFineIndex, storedFinraFineRows } from "../scraper/lib/finraMonthlyFines.js";
+import { withoutOutcome } from "../scraper/lib/finraOutcomeSync.js";
 import { refreshAllFinesSerialised } from "../scraper/lib/refreshViews.js";
 
 export const SUPERSEDED = "FINRA-SUPERSEDED";
@@ -34,6 +35,14 @@ export interface AssessedRow {
   reported: number | null;
   /** Read by hand and found not to be fined at all. */
   notFined?: boolean;
+  /** Its summary now says how the case ended without a fine of its own, so an old sum must not show beside it. */
+  settled?: boolean;
+}
+
+/** The sum a record's own summary says FINRA's report gives: the way fines read by hand, or for several parties, are recorded. */
+export function statedFine(summary: string) {
+  const match = /(?:was fined|Fines in this case total) USD ([\d,]+(?:\.\d+)?), as stated in the monthly disciplinary report/.exec(summary);
+  return match ? Number(match[1]!.replace(/,/g, "")) : null;
 }
 
 /** Notices whose assessment can go, and those where it still hides an amount the reports do not confirm. */
@@ -43,11 +52,11 @@ export function planRetirement(rows: AssessedRow[]) {
   const retire: AssessedRow[][] = [];
   const keep: AssessedRow[][] = [];
   for (const group of notices.values()) {
-    const changes = group.some((row) => row.stored !== null && row.stored !== row.assessed);
+    const changes = group.some((row) => (row.stored !== null ? row.stored !== row.assessed : row.settled && row.assessed !== null));
     if (!changes) continue;
     const proven = group.every((row) => row.notFined || row.stored === null || (row.reported !== null && Math.abs(row.stored - row.reported) < 1));
     // Without the assessment a row with no stored amount goes blank, so it must not be the only thing showing a fine.
-    const loses = group.some((row) => !row.notFined && row.stored === null && row.assessed !== null);
+    const loses = group.some((row) => !row.notFined && !row.settled && row.stored === null && row.assessed !== null);
     (proven && !loses ? retire : keep).push(group);
   }
   return { retire, keep };
@@ -64,19 +73,22 @@ async function main() {
     connection: { default_transaction_read_only: !apply },
   });
   try {
-    const rows = await sql<Array<{ id: string; party: string; caseNumber: string; documentType: string; date: string; stored: number | null; assessed: number | null; evidence: string }>>`
+    const rows = await sql<Array<{ id: string; party: string; caseNumber: string; documentType: string; date: string; stored: number | null; assessed: number | null; evidence: string; summary: string }>>`
       SELECT e.id::text AS id, e.firm_individual AS party, coalesce(e.raw_payload->>'caseNumber', '') AS "caseNumber",
              coalesce(e.breach_type, '') AS "documentType", to_char(e.date_issued, 'YYYY-MM-DD') AS date,
-             e.amount::float AS stored, o.amount_original::float AS assessed, o.evidence_url AS evidence
+             e.amount::float AS stored, o.amount_original::float AS assessed, o.evidence_url AS evidence, coalesce(e.summary, '') AS summary
         FROM all_regulatory_fines f
         JOIN eu_fines e ON e.id::text = f.id
         JOIN regulatory_amount_overrides o ON o.regulator = 'FINRA' AND o.quality_status <> 'verified_override'
          AND o.evidence_url = normalise_regulatory_evidence_url(coalesce(nullif(f.notice_url, ''), nullif(f.source_url, ''), ''))
-       WHERE f.regulator = 'FINRA'`;
+       WHERE f.regulator = 'FINRA'
+         -- A hidden copy shows nothing, so its old sum proves nothing either way.
+         AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)`;
     const fines = assignFinraFines([...rows], buildFineIndex(storedFinraFineRows()));
     const { retire, keep } = planRetirement(rows.map((row) => ({
       ...row,
-      reported: fines.get(row)?.fine ?? null,
+      reported: statedFine(row.summary) ?? fines.get(row)?.fine ?? null,
+      settled: withoutOutcome(row.summary) !== row.summary.trim(),
       notFined: NOT_FINED.some((item) => item.caseNumber === row.caseNumber && item.party.test(row.party)),
     })));
     const clear = retire.flat().filter((row) => row.notFined && row.stored !== null);

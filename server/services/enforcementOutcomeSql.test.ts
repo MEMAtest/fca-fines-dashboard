@@ -22,6 +22,10 @@ describe("Fines outcome SQL predicate", () => {
     expect(predicate).toContain("final notice");
   });
 
+  it("never lists a case we could not settle as non-monetary", () => {
+    expect(enforcementOutcomePredicate("Non-monetary")).toMatch(/NOT[^']*COALESCE\([^']*'Outcome not/);
+  });
+
   it("applies final-outcome precedence before pending and alert wording", () => {
     const predicate = enforcementOutcomePredicate("Pending and alerts")!;
     expect(predicate).toContain("investor alert");
@@ -48,5 +52,8 @@ describe("Fines outcome SQL predicate", () => {
     expect(outcomes.get("korean-no-rule-match")?.recordClass).toBe("unknown");
     expect(outcomes.get("ascii-token-next-to-hangul")?.outcomeTypes).toContain("monetary_penalty");
     expect(outcomes.get("source-url-evidence")?.outcomeTypes).toContain("monetary_penalty");
+    for (const id of ["read-complaint-only", "read-not-published", "read-not-stated", "read-fine-not-separate"]) {
+      expect(outcomes.get(id)?.monetaryPenaltyStatus, id).toBe("unknown");
+    }
   });
 });

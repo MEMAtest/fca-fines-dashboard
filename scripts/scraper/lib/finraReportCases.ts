@@ -9,7 +9,7 @@ import { buildEuFineRecord } from "./euFineHelpers.js";
 import { firstSubject } from "./enforcementSubject.js";
 import { ENGLISH } from "./enforcementSubjectRules.js";
 import type { FinraMonthlyEntry } from "./finraMonthly.js";
-import { normalizeParty, withFineSentence } from "./finraMonthlyFines.js";
+import { finraCaseKey, normalizeParty, withFineSentence } from "./finraMonthlyFines.js";
 import type { FinraMonthlyReport } from "./finraMonthlyReports.js";
 
 /** A complaint is an allegation, and a case on appeal is not final. Neither is a new case yet. */
@@ -63,7 +63,7 @@ export function reportCases(report: FinraMonthlyReport, entries: FinraMonthlyEnt
 }
 
 export interface StoredFinraCase { caseNumber: string; party: string; contentHash: string }
-const keyOf = (caseNumber: string, party: string) => `${caseNumber}|${normalizeParty(party)}`;
+const keyOf = (caseNumber: string, party: string) => `${finraCaseKey(caseNumber)}|${normalizeParty(party)}`;
 const recordKey = (record: DbReadyRecord) => {
   const payload = (typeof record.rawPayload === "string" ? JSON.parse(record.rawPayload) : record.rawPayload) as { caseNumber?: string };
   return keyOf(payload.caseNumber ?? "", record.firmIndividual);

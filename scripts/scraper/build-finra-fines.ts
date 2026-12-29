@@ -56,7 +56,7 @@ async function main() {
   const all = compactFineRows([...kept, ...rows]);
   const covered = [...new Set([...months, ...kept.map((row) => row.report)])].sort();
 
-  const lines = all.map((row) => JSON.stringify(FINRA_FINE_COLUMNS.map((column) => row[column])));
+  const lines = all.map((row) => JSON.stringify(FINRA_FINE_COLUMNS.map((column) => row[column] ?? null)));
   await writeFile(
     DATA_FILE,
     `{"columns":${JSON.stringify(FINRA_FINE_COLUMNS)},\n"reports":${JSON.stringify(covered)},\n"rows":[\n${lines.join(",\n")}\n]}\n`,

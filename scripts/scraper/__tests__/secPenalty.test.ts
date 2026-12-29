@@ -117,6 +117,10 @@ describe('itemised relief, restated lede figures and boilerplate (2026-12 residu
   });
 });
 
+it("leaves out a penalty paid in a parallel criminal matter", () => {
+  expect(parseSecCivilPenaltyAmount("Avon agreed to pay disgorgement of $52,850,000. In the parallel criminal matter, Avon entities agreed to pay $67,648,000 in penalties.")).toBeNull();
+});
+
 describe("a repayment ordered from someone else", () => {
   it("is never the penalty of the person newly charged", () => {
     const body =

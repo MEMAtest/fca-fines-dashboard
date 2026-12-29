@@ -4,6 +4,11 @@ name: Weekly SEC Backfill
 # late, so once a week re-scan a full year. Promotion is idempotent (content hash).
 on:
   workflow_dispatch:
+    inputs:
+      text_only:
+        description: "Only fetch the full text of releases stored without it (changes no names or amounts)"
+        type: boolean
+        default: false
   schedule:
     - cron: "30 7 * * 0" # Sunday 07:30 UTC, after the daily and fragile batches
 
@@ -25,6 +30,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Rescan SEC press releases (365 days)
+        if: ${{ !inputs.text_only }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           REGACTIONS_DATABASE_URL: ${{ secrets.REGACTIONS_DATABASE_URL }}
@@ -34,3 +40,12 @@ jobs:
           SEC_INCREMENTAL_DAYS: "365"
           TS_NODE_PROJECT: tsconfig.json
         run: timeout --signal=TERM --kill-after=30s 55m npm run scrape:sec
+      - name: Fetch the full text of releases stored without it
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REGACTIONS_DATABASE_URL: ${{ secrets.REGACTIONS_DATABASE_URL }}
+          REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
+          REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT || 'MEMA Consultants research@memaconsultants.com' }}
+          TS_NODE_PROJECT: tsconfig.json
+        run: timeout --signal=TERM --kill-after=30s 50m npx tsx scripts/scraper/fillSecReleaseText.ts --apply

@@ -21,12 +21,15 @@ export interface FinraMonthlyEntry {
   reason: string | null;
   /** What the case was about, in the report's words. Read for its subject, never shown. */
   findings?: string;
-  /** "bar", "suspension" and so on, for this party when it is the only one. */
+  /** "bar", "suspension" and so on, for this party. Empty when the entry does not say whose they are. */
   sanctions?: string[];
 }
 
+/** Barred only from being a principal or supervisor: the person can still work for a member. */
+const SOME_ROLES = String.raw`(?:[^.;]|\.\d){0,70}?\bin (?:any|a|all) (?:and all )?[\w -]{0,40}?(?:principal|supervisory|proprietary)`;
+
 const SANCTIONS: Array<[string, RegExp]> = [
-  ["expulsion", /\bexpelled\b/i], ["bar", /\bbarred\b/i], ["suspension", /\bsuspended\b/i], ["censure", /\bcensured\b/i],
+  ["expulsion", /\bexpelled\b/i], ["bar", new RegExp(String.raw`\bbarred\b(?!${SOME_ROLES})`, "i")], ["role bar", new RegExp(String.raw`\bbarred\b(?=${SOME_ROLES})`, "i")], ["suspension", /\bsuspended\b/i], ["censure", /\bcensured\b/i],
   ["fine", /\bfined\b|\bfine of\b/i], ["restitution", /\brestitution\b/i], ["disgorgement", /\bdisgorge/i],
 ];
 
@@ -317,6 +320,22 @@ function finesOf(parties: Party[], sanctions: string): Share[] {
   });
 }
 
+/** What each party of one entry was given. Nothing is said about anybody when one sanction cannot be attributed. */
+function sanctionsOf(parties: Party[], text: string): string[][] {
+  if (parties.length === 1) return [SANCTIONS.filter(([, pattern]) => pattern.test(text)).map(([name]) => name)];
+  const found = parties.map(() => new Set<string>());
+  for (const sentence of sentences(text)) {
+    for (const [name, pattern] of SANCTIONS) {
+      const match = sentence.match(pattern);
+      if (!match) continue;
+      const subject = subjectsOf(parties, `${sentence.slice(0, match.index)}`, sentence.slice(match.index! + match[0].length));
+      if (!subject) return parties.map(() => []);
+      for (const party of subject.who) found[parties.indexOf(party)]!.add(name);
+    }
+  }
+  return found.map((names) => SANCTIONS.map(([name]) => name).filter((name) => names.has(name)));
+}
+
 function isoDate(body: string) {
   const match = body.match(new RegExp(`^\\s*(${MONTH_NAMES}) (\\d{1,2}), (\\d{4})\\s*[–—-]`));
   if (!match) return null;
@@ -339,6 +358,7 @@ function entriesIn(section: Section, chunk: string, caseNumbers: string[]): Finr
     : pending
       ? parties.map(() => ({ fine: null, reason: "on appeal or under review" }))
       : finesOf(parties, sanctions);
+  const given = sanctionsOf(parties, sanctions);
   return caseNumbers.flatMap((caseNumber) =>
     parties.map((party, index) => ({
       caseNumber,
@@ -348,14 +368,17 @@ function entriesIn(section: Section, chunk: string, caseNumbers: string[]): Finr
       date,
       ...shares[index]!,
       findings: cut === -1 ? "" : body.slice(cut),
-      sanctions: parties.length === 1 ? SANCTIONS.filter(([, pattern]) => pattern.test(sanctions)).map(([name]) => name) : [],
+      sanctions: given[index]!,
     })),
   );
 }
 
+/** "See also Merrill Lynch, NASD Case #CLG050067, below." points to another entry; its number ends nothing. */
+const POINTER = /See also [^()]{3,200}?Cases?\s+#[\w\s-]{5,30}?,\s+(?:above|below)\.?/g;
+
 export function parseFinraMonthlyReport(text: string): FinraMonthlyEntry[] {
   const entries: FinraMonthlyEntry[] = [];
-  for (const part of sections(text)) {
+  for (const part of sections(text.replace(POINTER, ""))) {
     let start = 0;
     for (const marker of part.text.matchAll(CASE_MARKER)) {
       const chunk = part.text.slice(start, marker.index);

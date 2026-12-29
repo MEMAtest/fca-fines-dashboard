@@ -15,8 +15,10 @@ import {
   storedFinraFineRows,
   withFineSentence,
   type FinraFineIndex,
+  type FinraFineRow,
 } from "./lib/finraMonthlyFines.js";
-import { loadFinraFineIndex, loadRecentReports } from "./lib/finraFineSources.js";
+import { syncFinraOutcomes } from "./lib/finraOutcomeSync.js";
+import { loadFinraFineIndex, loadRecentReports, mergeFineRows } from "./lib/finraFineSources.js";
 import { FINRA_MONTHLY_USER_AGENT } from "./lib/finraMonthlyReports.js";
 import { matchFinraCases, reportCases } from "./lib/finraReportCases.js";
 
@@ -283,8 +285,13 @@ async function loadExport() {
   return entries;
 }
 
+/** The report lines of this run, so the outcome step does not ask FINRA for them again. */
+let recentLines: FinraFineRow[] = [];
+
 export async function loadFinraReportRecords() {
-  const records = (await loadRecentReports()).flatMap(({ report, entries }) => reportCases(report, entries));
+  const reports = await loadRecentReports();
+  recentLines = reports.flatMap(({ report, entries }) => entries.map((entry) => ({ ...entry, report: report.month })));
+  const records = reports.flatMap(({ report, entries }) => reportCases(report, entries));
   console.log(`📊 FINRA's newest monthly reports list ${records.length} final actions`);
   return records;
 }
@@ -300,6 +307,7 @@ export async function main() {
     testLoader: load,
     // A report that cannot be read must not clear an amount already stored.
     preserveExistingEnrichmentWhenIncomingAmountNull: true,
+    afterUpsert: async (sql) => { await syncFinraOutcomes(sql, mergeFineRows(storedFinraFineRows(), recentLines)); },
     // Three months of reports are not the whole register.
     ...(entries ? {} : { qualityContract: { preparedBatchScope: "incremental" as const }, matchStored: matchFinraCases }),
   });

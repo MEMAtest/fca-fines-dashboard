@@ -15,4 +15,21 @@ describe("describeFineAmount", () => {
     expect(label({ monetary_penalty_status: "unknown" }).value).toBe("Fine details unavailable");
     expect(label({ monetary_penalty_status: "none" }).value).toBe("Non-monetary");
   });
+
+  it("says what a case with no fine came to, whatever the document looks like", () => {
+    const says = (summary: string, status: FineRecord["monetary_penalty_status"] = "none") => label({ summary, monetary_penalty_status: status });
+    expect(says("AWC. Outcome in FINRA's report for June 2005: barred.")).toEqual({ state: "non-monetary", value: "Barred" });
+    expect(says("Outcome in FINRA's report for June 2005: Ann Lee censured and suspended; B, Inc. expelled.").value).toBe("Expelled");
+    expect(says("Outcome in FINRA's report for June 2005: ordered to repay customers.").value).toBe("Repayment, not a fine");
+    expect(says("Complaint only: these are accusations, and this document decides nothing.")).toEqual({ state: "pending", value: "Complaint only" });
+    // A settlement we could not find must never read as "no fine".
+    expect(says("Letter of Acceptance, Waiver and Consent. Outcome not published: FINRA's monthly reports do not list this decision.")).toEqual({ state: "unknown", value: "Outcome not published" });
+    expect(says("CIRO notice. Outcome not stated: CIRO's headline does not give the result.")).toEqual({ state: "unknown", value: "Outcome not stated" });
+    expect(says("SEC charges A. Outcome not final: penalty left to the court.")).toEqual({ state: "pending", value: "Penalty left to the court" });
+    const read = (words: string) => says(`Outcome in the regulator's record: ${words}.`).value;
+    expect(["a warning", "censured", "licence cancelled", "banned", "a court sentence with no fine", "an agreed payment under an undertaking, not a fine", "an order", "a binding instruction"].map(read))
+      .toEqual(["Warning", "Censured", "Licence removed", "Barred", "Court sentence", "Agreed payment", "Order, not a fine", "Instruction"]);
+    expect(read("a financial sanction, with no amount published")).toBe("Amount not disclosed");
+    expect(label({ amount: 76400, monetary_penalty_status: "disclosed", summary: "Complaint only: x" }).state).toBe("disclosed");
+  });
 });

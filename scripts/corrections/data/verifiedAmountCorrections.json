@@ -897,6 +897,2096 @@
       "currency": "USD",
       "evidenceUrl": "https://orders.fdic.gov/sfc/servlet.shepherd/document/download/069t0000002Z4kLAAS?operationContext=S1",
       "quote": "IT IS HEREBY ORDERED, that a penalty in the amount of $10,900,000 be, and hereby is, assessed"
+    },
+    {
+      "table": "eu_fines",
+      "id": "5780d50e-d436-498b-bd78-9076c81278a7",
+      "expectedAmount": null,
+      "newAmount": 2075000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-9716",
+      "quote": "multa por importe de 2.000.000 de euros (dos millones de euros) … multa por importe de 75.000 euros (setenta y cinco mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "qrentasa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "757bf26b-c97c-4aa7-8b27-0e22ad2f9a9a",
+      "expectedAmount": null,
+      "newAmount": 150000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-10155",
+      "quote": "Imponer a don Alberto Muñoz Fernández […] multa por importe de 150.000 euros (ciento cincuenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "albertomuozfernndez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "99c6dfa0-c512-485c-9e14-b2dfa73be1e7",
+      "expectedAmount": null,
+      "newAmount": 60000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-10579",
+      "quote": "Imponer a Ibervalles […] multa por importe de 60.000 euros (sesenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "ibervallessl"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6b6e110d-7832-4c29-9c93-2c58550c9e24",
+      "expectedAmount": null,
+      "newAmount": 400000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-12818",
+      "quote": "Imponer a Man Group PLC […] multa por importe de 400.000 euros (cuatrocientos mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "mangroupplc"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0986b6e3-4f20-4e58-816a-360206924be4",
+      "expectedAmount": null,
+      "newAmount": 140000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-12942",
+      "quote": "multa por importe de 20.000 euros (veinte mil euros) (total of: Gonzalo Urquijo Fernández de Araoz 20,000; Manuel Castro Aladro 20,000; José Luis del Valle Doblado 20,000; José Wahnon Levy 20,000; Ramón Sotomayor Jáuregui 20,000; Pilar Cavero Mestre 20,000; Josep Piqué Camps 20,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "gonzalourquijofernndezdearaozmanuelcastroaladrojosluisdelvalledobladojoswahnonlevyramnsotomayorjureguipilarcaveromestreyjoseppiqucamps"
+    },
+    {
+      "table": "eu_fines",
+      "id": "03fa66cb-223e-452f-9eb8-cb15ca842d94",
+      "expectedAmount": null,
+      "newAmount": 120000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-16027",
+      "quote": "multa por importe de 35.000 euros (treinta y cinco mil euros) … Multa por importe de 85.000 euros (ochenta y cinco mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "atl12capitalinversionesavsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4ef95f58-6e81-4e5f-b38b-c4ef503445d4",
+      "expectedAmount": null,
+      "newAmount": 75000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-18969",
+      "quote": "Imponer a don Andrei Ivanov […] multa por importe de 75.000 euros (setenta y cinco mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "andreiivanov"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c0c855f4-b5c9-4e29-9531-68637fcb5f43",
+      "expectedAmount": null,
+      "newAmount": 300000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-18968",
+      "quote": "Imponer a don David Martínez Guzmán […] multa por importe de 300.000 euros (trescientos mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "davidmartnezguzmn"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0b91815b-e81b-4269-87cd-06db767d249e",
+      "expectedAmount": null,
+      "newAmount": 130000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-18970",
+      "quote": "Imponer a Housers Global Properties […] multa por importe de 130.000 euros (ciento treinta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "housersglobalpropertiespfpsl"
+    },
+    {
+      "table": "eu_fines",
+      "id": "8f806cac-f218-495b-bd53-228b631ead3f",
+      "expectedAmount": null,
+      "newAmount": 15000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-21303",
+      "quote": "Imponer a doña Sara Zárate Lacalle […] multa por importe de 15.000 (quince mil) euros",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "sarazratelacalle"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4b9e20a3-08c8-480c-acb8-5781debcff58",
+      "expectedAmount": null,
+      "newAmount": 310000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2021-21786",
+      "quote": "multa por importe de 250.000 euros (doscientos cincuenta mil euros) … multa por importe de 15.000 euros (quince mil euros) a cada uno de ellos (total of: Obrascon Huarte Lain, SA 250,000; José Antonio Fernández Gallar 15,000; Juan José Nieto Bueso 15,000; Manuel Garrido y Ruano 15,000; César Cañedo-Argüelles Torrejón 15,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "obrasconhuartelainsajosantoniofernndezgallarjuanjosnietobuesomanuelgarridoyruanoycsarcaedoargellestorrejn"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b99a9d7f-0411-4082-9f8d-d706c86a667f",
+      "expectedAmount": null,
+      "newAmount": 15000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-1771",
+      "quote": "Imponer a don Fulgencio Tomás Olivo Sánchez […] multa por importe de 15.000 euros (quince mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "fulgenciotomsolivosnchez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "fffe3d91-afd9-46be-ab30-05ce924676f4",
+      "expectedAmount": null,
+      "newAmount": 3000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-4968",
+      "quote": "Imponer a Deutsche Bank […] multa por importe de 3.000.000 de euros (tres millones de euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "deutschebanksae"
+    },
+    {
+      "table": "eu_fines",
+      "id": "337d7098-4e02-4675-894d-b38cb08a7213",
+      "expectedAmount": null,
+      "newAmount": 120000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-9282",
+      "quote": "multa por importe de 90.000 euros (noventa mil euros) … multa por importe de 20.000 euros (veinte mil euros) … multa por importe de 10.000 euros (diez mil euros) (total of: David Peña Delgado 110,000; Manuel Sánchez Sánchez 10,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "davidpeadelgadoyporinfraccingraveimpuestaamanuelsnchezsnchez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "96379d26-8590-4c88-98ea-187db7a783d4",
+      "expectedAmount": null,
+      "newAmount": 15000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-9281",
+      "quote": "Imponer a don Tomás Peinado Alcaraz […] multa por importe de 15.000 euros (quince mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "tomspeinadoalcaraz"
+    },
+    {
+      "table": "eu_fines",
+      "id": "10db2416-e0be-4e28-9d65-e5f7239e3ba4",
+      "expectedAmount": null,
+      "newAmount": 34000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-8452",
+      "quote": "multa por importe de 9.000 euros (nueve mil euros) … multa por importe de 5.000 euros (cinco mil euros) … multa por importe de 20.000 euros (veinte mil euros) (total of: AF Corona Boreal, SA 9,000; Serbal de Abantos, SL 5,000; Francisco Vaquero Reoyo 20,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "afcoronaborealsaserbaldeabantosslyfranciscovaqueroreoyo"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e7518f83-3c4e-440d-bd61-885006b6a500",
+      "expectedAmount": null,
+      "newAmount": 15000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-8451",
+      "quote": "Imponer a don Marc Albajar Viñas […] multa por importe de 15.000 euros (quince mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "marcalbajarvias"
+    },
+    {
+      "table": "eu_fines",
+      "id": "679e8e83-191a-4cde-a34f-d1a133b6f5db",
+      "expectedAmount": null,
+      "newAmount": 180000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-10033",
+      "quote": "multa por importe de 100.000 euros (cien mil euros) … multa por importe de 65.000 euros (sesenta y cinco mil euros) … multa por importe de 15.000 euros (quince mil euros) (total of: José María Castillo Lacabex 100,000; María Victoria Lacabex Retana 65,000; Arturo Sotillo Alonso 15,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "josmaracastillolacabexmaravictorialacabexretanayarturosotilloalonso"
+    },
+    {
+      "table": "eu_fines",
+      "id": "8fd1a1a9-0f7f-44a9-81b8-950141fc8d00",
+      "expectedAmount": null,
+      "newAmount": 3250000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-10032",
+      "quote": "multa por importe de 2.500.000 euros (dos millones quinientos mil euros) … multa por importe de 750.000 euros (setecientos cincuenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "caixabanksa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "333cae60-18e3-4c2c-9a6b-9a5045dd571a",
+      "expectedAmount": null,
+      "newAmount": 220000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-12643",
+      "quote": "multa por importe de 150.000 euros (ciento cincuenta mil euros) … multa por importe de 20.000 euros (veinte mil euros) … multa por importe de 10.000 euros (diez mil euros) (total of: Deoleo, SA 150,000; Gianluca Bolla 20,000; Francisco Javier López-García Asenjo 20,000; Theatre Directorship Service Delta SARL 20,000; Ignacio Silva Alcalde 10,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "deoleosagianlucabollafranciscojavierlpezgarcaasenjotheatredirectorshipservicedeltasarlyignaciosilvaalcalde"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3f04f518-08b5-4e14-9378-6a8325c08110",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17646",
+      "quote": "Imponer a Catalana Occidente Capital […] multa por importe de 100.000 euros (cien mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "catalanaoccidentecapitalavsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7c7ca62b-7e74-4c5d-9249-6a49904b40d5",
+      "expectedAmount": null,
+      "newAmount": 35000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17820",
+      "quote": "Imponer a don Miguel Ángel Blanco Galende […] multa por importe de 35.000 euros (treinta y cinco mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "miguelngelblancogalende"
+    },
+    {
+      "table": "eu_fines",
+      "id": "24b26f13-cf97-49a7-8f1f-b327c52dd8e8",
+      "expectedAmount": null,
+      "newAmount": 88000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17521",
+      "quote": "multa por importe de 50.000 euros (cincuenta mil euros) … multa por importe de 38.000 euros (treinta y ocho mil euros) (total of: Amine Saoudi Hassani 50,000; Hind Frata El Idrissu 38,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "aminesaoudihassaniyhindfrataelidrissu"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7c4ea7ae-97ec-49e5-94b0-587c01dc1417",
+      "expectedAmount": null,
+      "newAmount": 20000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17819",
+      "quote": "Imponer a ACapital BB […] multa por importe de 20.000 euros (veinte mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "acapitalbbavsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c1d42a2d-0fdf-49a1-afdc-579ab438763d",
+      "expectedAmount": null,
+      "newAmount": 270000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17647",
+      "quote": "multa por importe de 150.000 euros (ciento cincuenta mil euros) … multa por importe de 50.000 euros (cincuenta mil euros) … multa por importe de 10.000 euros (diez mil euros) … multa por importe de 60.000 euros (sesenta mil (total of: Montebalito, SA 150,000; Metambiente, SA 50,000; Tam Inversiones Mirasierra, SL 10,000; José Alberto Barreras Barreras 60,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "josalbertobarrerasbarrerasmontebalitosataminversionesmirasierraslymetambientesa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "ed6fbbc9-b489-4758-b465-45c39cd4a082",
+      "expectedAmount": null,
+      "newAmount": 340000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17411",
+      "quote": "multa por importe de 170.000 euros (ciento setenta mil euros) … multa por importe de 170.000 euros (ciento setenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "esferacapitalgestinsgiicsaenliquidacin"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c453113a-3778-4cf3-bced-523fc5d95156",
+      "expectedAmount": null,
+      "newAmount": 200000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17466",
+      "quote": "Imponer a Deutsche Bank […] multa por importe de 200.000 (doscientos mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "deutschebanksae"
+    },
+    {
+      "table": "eu_fines",
+      "id": "03e6f140-75d2-4cc8-bfdc-e3d91fd633f7",
+      "expectedAmount": null,
+      "newAmount": 245000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17720",
+      "quote": "multa por importe de 120.000 euros (ciento veinte mil euros) … multa por importe de 125.000 euros (ciento veinticinco mil euros) (total of: Trea Asset Management, SGIIC, SA 120,000; Link Securities, SV, SA 125,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "treaassetmanagementsgiicsaylinksecuritiessvsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a62916f8-9b6d-4fe9-a1b6-bb90d8ef7aab",
+      "expectedAmount": null,
+      "newAmount": 35000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-17410",
+      "quote": "multa por importe de 10.000 euros (diez mil euros) … multa por importe de 15.000 euros (quince mil euros) (total of: Rafael Grau San Martín 10,000; Siegfried Marissens 10,000; Javier Carrasco Martín 15,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "rafaelgrausanmartnsiegfriedmarissensyjaviercarrascomartn"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0c9d99e2-aadf-4503-9c7d-697ec84a067c",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-22464",
+      "quote": "Imponer a Abengoa […] multa por importe de cien mil euros (100.000 €)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "abengoasa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "bda58b4b-de83-4947-bef0-e732a9e335c1",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-22465",
+      "quote": "Imponer a Codere […] multa por importe de cien mil euros (100.000 €)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "coderesa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "44887c97-bd82-4b2c-8670-239f4a63edf5",
+      "expectedAmount": null,
+      "newAmount": 40000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-22462",
+      "quote": "Imponer a Renta 4 Banco […] multa por importe de 40.000 euros (cuarenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "renta4bancosa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "65d5d04b-1a49-4dce-92ca-ab7fdcf592a1",
+      "expectedAmount": null,
+      "newAmount": 250000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-22463",
+      "quote": "Imponer a Squirrel Capital […] multa por importe de 250.000 euros (doscientos cincuenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "squirrelcapitalsl"
+    },
+    {
+      "table": "eu_fines",
+      "id": "43f1caa5-618b-4c12-9d34-aa675b6edc64",
+      "expectedAmount": null,
+      "newAmount": 15000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-1952",
+      "quote": "Imponer a don Agustín Marco Ortuño […] multa por importe de 15.000 euros (quince mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "agustnmarcoortuo"
+    },
+    {
+      "table": "eu_fines",
+      "id": "754922ad-5299-4557-955c-20ea60ea5349",
+      "expectedAmount": null,
+      "newAmount": 15000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-8112",
+      "quote": "Imponer a don Bricio Jesús Valera López […] multa por importe de 15.000 euros (quince mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "briciojessvaleralpez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "d36104f9-abbc-44c6-b6aa-a725b33a50be",
+      "expectedAmount": null,
+      "newAmount": 145000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-13935",
+      "quote": "multa por importe de 100.000 euros (cien mil euros) … multa por importe de 15.000 euros (quince mil euros) a cada uno de ellos (total of: Carlos Villaseca García 100,000; Norman Raul Sorensen Valdez 15,000; Matthew Charles Turner 15,000; Timothy Paul Lavelle 15,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "carlosvillasecagarcanormanraulsorensenvaldezmatthewcharlesturnerytimothypaullavelle"
+    },
+    {
+      "table": "eu_fines",
+      "id": "8b881345-5f79-4406-ac30-f1a95b615cb3",
+      "expectedAmount": null,
+      "newAmount": 545000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-17427",
+      "quote": "Multa por importe de 100.000 euros (cien mil euros) … Multa por importe de 135.000 euros (ciento treinta y cinco mil euros) … Multa por importe de 30.000 euros (treinta mil euros) … Multa por importe de 30.000 euros (total of: Esfera Capital, SA 100,000; José Antonio Andrés Ruiz 135,000; Isabel María Andrés Ruiz 30,000; Felipe Andrés Ruiz 30,000; Fernando Cantón Ruiz 30,000; Universal UP2ME, SL 120,000; Jordi Busoms Julia 100,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "esferacapitalsajosantonioandrsruizisabelmaraandrsruizfelipeandrsruizfernandocantnruizuniversalup2meslyjordibusomsjulia"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2b5fd192-db04-4ecb-bcc2-82fd0c470631",
+      "expectedAmount": null,
+      "newAmount": 60000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-17638",
+      "quote": "multa por importe de 50.000 euros (cincuenta mil euros) … multa por importe de 10.000 euros (diez mil euros) (total of: Activotrade, AV, SA 50,000; Ángel Yepes Doallo 10,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "activotradeavsayngelyepesdoallo"
+    },
+    {
+      "table": "eu_fines",
+      "id": "cbcd581e-71eb-40e3-99d9-32e2f7917542",
+      "expectedAmount": null,
+      "newAmount": 570000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-18206",
+      "quote": "A Link Securities, SV, SA: 100.000 euros … A don Rufino Gallego Bernal: 30.000 euros … A doña Macarena Fernández-Figares Rodríguez: 30.000 euros … A don Enrique Zamacola Ballestero: 50.000 euros … A don Gonzalo Zamacola García-Rodulfo: 15.000 euros (total of: Link Securities, SV, SA 250,000; Rufino Gallego Bernal 80,000; Macarena Fernández-Figares Rodríguez 80,000; Enrique Zamacola Ballestero 120,000; Gonzalo Zamacola García-Rodulfo 40,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "linksecuritiessvsarufinogallegobernalmacarenafernndezfigaresrodrguezenriquezamacolaballesteroygonzalozamacolagarcarodulfo"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f7a5ffef-e585-4ac1-af36-ff75e68c7d6c",
+      "expectedAmount": null,
+      "newAmount": 105000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-18207",
+      "quote": "multa por importe de 70.000 euros (setenta mil euros) … multa por importe de 35.000 euros (treinta y cinco mil euros) (total of: Alba Sande Martínez 70,000; Íñigo Escalante Suquía 35,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "albasandemartnezyigoescalantesuqua"
+    },
+    {
+      "table": "eu_fines",
+      "id": "aa36576b-2dde-492e-8f2b-226020993e13",
+      "expectedAmount": null,
+      "newAmount": 65000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-21568",
+      "quote": "multa por importe de 50.000 euros (cincuenta mil euros) … multa por importe de 15.000 euros (quince mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "pablolpezyepes"
+    },
+    {
+      "table": "eu_fines",
+      "id": "22f10564-cd2f-4091-b6d5-eab759bcaf89",
+      "expectedAmount": null,
+      "newAmount": 80000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-24186",
+      "quote": "Imponer a don Raza Pérez Martínez […] multa por importe de 80.000 euros (ochenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "razaprezmartnez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2e0133b4-cbac-46dd-bec0-7f6e850f3552",
+      "expectedAmount": null,
+      "newAmount": 20000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-24475",
+      "quote": "multa por importe de 10.000 € (diez mil euros) a cada uno. (total of: Alejandro González Yánquez 10,000; Fernando de la Mata Viader 10,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "alejandrogonzlezynquezyfernandodelamataviader"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9e8bc026-baa5-4447-8a7f-cfa8708e89f2",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-26721",
+      "quote": "Imponer a Renta 4 Banco […] multa por importe de 100.000 euros (cien mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "renta4bancosa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "461d7f7a-dc10-48b4-84f4-86d01cbf542d",
+      "expectedAmount": null,
+      "newAmount": 56000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-26720",
+      "quote": "multa por importe de 28.000 euros (veintiocho mil euros) … multa por importe de 28.000 euros (veintiocho mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "civislendpfpsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2937d05b-ca99-4147-bbe0-6a3250f94e4d",
+      "expectedAmount": null,
+      "newAmount": 30000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-3024",
+      "quote": "multas por importe de diez mil euros (10.000 €) cada una … multas por importe de cinco mil euros (5.000 €) cada una",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "miolodesarrollossl"
+    },
+    {
+      "table": "eu_fines",
+      "id": "62d7fb62-c093-46d2-9877-e58f8acaced0",
+      "expectedAmount": null,
+      "newAmount": 300000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-8172",
+      "quote": "Imponer a Quadriga Asset Managers […] multa por importe de 300.000 euros (trescientos mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "quadrigaassetmanagerssgiicsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a56aa505-5d72-4ad1-bda3-db1180080ac1",
+      "expectedAmount": null,
+      "newAmount": 50000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-11055",
+      "quote": "multa por importe de 30.000 euros (treinta mil euros) … Multa por importe de 20.000 euros (veinte mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "solventissvsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9b6b5edd-8563-4606-88b3-621325abd8cd",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-11478",
+      "quote": "multa por importe de sesenta mil euros (60.000 €) … multa por importe de cuarenta mil euros (40.000 €) (total of: Enrique Manuel López Carmona 60,000; María del Mar Reinoso Casado 40,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "enriquemanuellpezcarmonaymaradelmarreinosocasado"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e2a3297e-ad9f-4d6b-81c4-2f024a4eaa31",
+      "expectedAmount": null,
+      "newAmount": 40000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-11534",
+      "quote": "Imponer a don Francisco Bellón del Rosal […] multa por importe de 40.000 euros (cuarenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "franciscobellndelrosal"
+    },
+    {
+      "table": "eu_fines",
+      "id": "ba29fd7b-a880-45a7-9ffc-7a1f3c3f4e19",
+      "expectedAmount": null,
+      "newAmount": 45000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-11054",
+      "quote": "Imponer a don José Javier García Belinchón […] multa por importe de 45.000 euros (cuarenta y cinco mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "josjaviergarcabelinchn"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7a557be1-a555-4f84-bffc-e3236eaf102d",
+      "expectedAmount": null,
+      "newAmount": 40000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-11477",
+      "quote": "Imponer a don Juan Gualberto Nogués Ortuño […] multa por importe de cuarenta mil euros (40.000 €)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "juangualbertonogusortuo"
+    },
+    {
+      "table": "eu_fines",
+      "id": "26f3f70b-db34-42b9-9816-312e9d036139",
+      "expectedAmount": null,
+      "newAmount": 60000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-13096",
+      "quote": "Multa por importe de 20.000 euros (veinte mil euros) … multa por importe de 40.000 euros (cuarenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "globalfinanzasinvestmentgroupavsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "73c4d4bb-0af3-466d-a944-c117cf79fdc2",
+      "expectedAmount": null,
+      "newAmount": 275000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-13095",
+      "quote": "multa por importe de 200.000 euros (doscientos mil euros) … multa por importe de 75.000 euros (setenta y cinco mil euros) (total of: Lleidanetworks Serveis Telemàtics, SA 200,000; Francisco Sapena Soler 75,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "lleidanetworksservistelemticssayfranciscosapenasoler"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f1448684-baf5-45de-bdca-6e8eb8aade06",
+      "expectedAmount": null,
+      "newAmount": 180000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-13097",
+      "quote": "multa por importe de 80.000 euros (ochenta mil euros) … multa por importe de 100.000 euros (cien mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "rentamarketssvsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "48ec5f1f-3a8b-4f7f-90b0-96ee53e13df7",
+      "expectedAmount": null,
+      "newAmount": 55000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-16325",
+      "quote": "Multa por importe de 20.000 euros (veinte mil euros) … Multa por importe de 10.000 euros (diez mil euros) … Multa por importe de 5.000 euros (cinco mil euros) a cada uno (total of: Desarrollos Especiales de Sistemas de Anclaje, SA 20,000; José María Vidal Vía 10,000; Enrique Morera Balaguer 5,000; Enrique Morera Guajardo 5,000; Oriol Segarra Brufau 5,000; Aitor Barrenechea Delgado 5,000; Aitor Careaga Azcárraga 5,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "desarrollosespecialesdesistemasdeanclajesajosmaravidalvaenriquemorerabalaguerenriquemoreraguajardooriolsegarrabrufauaitorbarrenecheadelgadoyaitorcareagaazcrraga"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2c393a78-cd2b-41dc-809d-4e97c7474a7c",
+      "expectedAmount": null,
+      "newAmount": 435000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-20287",
+      "quote": "multa por importe de 120.000 euros (ciento veinte mil euros) … multa por importe de 60.000 euros (sesenta mil euros) … multa por importe de 75.000 euros (setenta y cinco mil euros) … multa por importe de 90.000 euros",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "gestindepatrimoniosmobiliariossvsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "11ad55c4-e91e-487c-892a-967d3d612826",
+      "expectedAmount": null,
+      "newAmount": 245000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-20286",
+      "quote": "Multa por importe de 40.000 euros (cuarenta mil euros) … Multa por importe de 20.000 euros (veinte mil euros) … Multa por importe de 20.000 euros (veinte mil euros) … Multa por importe de 10.000 euros (diez mil euros) (total of: Juan José Llinares Santisteban 125,000; Francisco Javier Caro Fernández 62,000; Ernesto González Quesada 58,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "juanjosllinaressantistebanfranciscojaviercarofernndezyernestogonzlezquesada"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9305cd7a-5ade-4b3f-929a-67b24162b644",
+      "expectedAmount": null,
+      "newAmount": 140000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-22430",
+      "quote": "multa por importe de 50.000 euros (cincuenta mil euros) … multa por importe de 90.000 euros (noventa mil euros) (total of: Jorge López-Balcells Gallardo 50,000; Víctor Manuel Romero Gallardo 90,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "jorgelpezbalcellsgallardoyvctormanuelromerogallardo"
+    },
+    {
+      "table": "eu_fines",
+      "id": "1bf49850-953d-486e-b8e0-349e906d7bf2",
+      "expectedAmount": null,
+      "newAmount": 140000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-22429",
+      "quote": "Imponer a Riva y García Gestión […] multa por importe de 140.000 euros (ciento cuarenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "rivaygarcagestinsgiicsa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "ce90ead0-4ddd-46c3-a624-3928d88c1088",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-22428",
+      "quote": "Imponer a don Ernesto Bermúdez de Castro Arróniz […] multa por importe de 100.000 euros (cien mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "ernestobermdezdecastroarrniz"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3e4cc270-9127-4c49-a4e8-b9bc11f429be",
+      "expectedAmount": null,
+      "newAmount": 150000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-1726",
+      "quote": "Imponer a don Pablo San José Casaseca por la comisión de una infracción continuada […] multa por importe de 150.000 euros (ciento cincuenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "pablosanjoscasaseca"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0333d11d-8e85-4f0f-ac22-6473a1d25833",
+      "expectedAmount": null,
+      "newAmount": 40000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-1728",
+      "quote": "Multa por importe de 30.000 euros (treinta mil euros) … Multa por importe de 10.000 (diez mil euros) (total of: Liwe Española, SA 30,000; Juan Carlos Pardo Cano 10,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "liweespaolasayjuancarlospardocano"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4e07791e-f49f-4c7a-9e1e-ca0ca566d821",
+      "expectedAmount": null,
+      "newAmount": 10000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-2497",
+      "quote": "Multa por importe de 5.000.000 (cinco millones) de euros … multa por importe de 5.000.000 (cinco millones) de euros",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "deutschebanksae"
+    },
+    {
+      "table": "eu_fines",
+      "id": "1b1a37b6-22b6-428f-8081-9fe2602b6a3f",
+      "expectedAmount": null,
+      "newAmount": 90000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-2496",
+      "quote": "multa por importe de 70.000 euros (setenta mil euros) … multa por importe de 20.000 euros (veinte mil euros) (total of: Alfonso Ortín Castellano 70,000; María Dolores Carrascal Peña 20,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "alfonsoortncastellanoymaradolorescarrascalpea"
+    },
+    {
+      "table": "eu_fines",
+      "id": "38c9ee00-b71e-405b-b153-b1a0481bbc90",
+      "expectedAmount": null,
+      "newAmount": 1000000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7034",
+      "quote": "Imponer a March Asset Management […] multa por importe de un millón de euros (1.000.000 €)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "marchassetmanagementsgiicsau"
+    },
+    {
+      "table": "eu_fines",
+      "id": "201a6a61-1c6f-4d34-afd1-11451c2fe60e",
+      "expectedAmount": null,
+      "newAmount": 10000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-8290",
+      "quote": "Imponer a don Antonio Pérez Vílchez por la comisión de una infracción continuada grave tipificada en el artículo 295.13 de la Ley del Mercado de Valores […] multa por importe de 10.000 euros (diez mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "antonioprezvlchez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7295883e-0b13-4187-8187-147e07f9498d",
+      "expectedAmount": null,
+      "newAmount": 145000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-14958",
+      "quote": "multa por importe de 75.000 euros (setenta y cinco mil euros) … multa por importe de 70.000 euros (setenta mil euros) (total of: Mariano Schoendorff Pérez-González 75,000; Cerrina Inversiones, SL 70,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "marianoschoendorffprezgonzlezycerrinainversionessl"
+    },
+    {
+      "table": "eu_fines",
+      "id": "54978ec9-1161-486e-967e-5c7e323c9b7b",
+      "expectedAmount": null,
+      "newAmount": 70000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-14960",
+      "quote": "Imponer a don Manuel Barba Panal […] multa por importe de 70.000 euros (setenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "manuelbarbapanal"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0cb9e8f0-e3c3-4a39-99cf-6946443024b0",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-14959",
+      "quote": "Imponer a Bestinver Gestión […] multa por importe de 100.000 euros (cien mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "bestinvergestinsasgiic"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0f45c8dd-de43-4926-85d0-3efa4a5de3b2",
+      "expectedAmount": null,
+      "newAmount": 1356000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-16320",
+      "quote": "Multa por importe de 800.000 euros (ochocientos mil euros) … Multas por importe de 40.000 euros (cuarenta mil euros) … Multa por importe de 30.000 euros (treinta mil euros) … Multas por importe de 20.000 euros (veinte mil euros) (total of: Grifols, SA 1,000,000; Raimon Grifols Roura 52,000; Victor Grifols Deu 52,000; Carina Szpilka Lázaro 52,000; Thomas Glanzmann 32,000; Iñigo Sánchez-Asiaín Mardones 39,000; Steven F. Mayer 26,000; Montserrat Muñoz Abellana 26,000; Tomás Dagá Gelabert 19,000; Belén Villalonga Morenés 13,000; Victor Grifols Roura 9,000; Enriqueta Felip Font 9,000; Susana González Rodríguez 9,000; James Costos 9,000; Marla E. Salmon 3,000; José Ignacio Abia Buenache 3,000; Albert Grifols Coma-Cros 3,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "grifolssaraimongrifolsrouravictorgrifolsdeuthomasglanzmannstevenfmayercarinaszpilkalzaroiigosnchezasianmardonesbelnvillalongamorenstomsdaggelabertmonserratmuozabellanavictorgrifolsrouraenriquetafelipfontjamescostosmarlaesalmonsusanagonzlezrodrguezjosignacioabiabuenacheyalbertgrifolscomacros"
+    },
+    {
+      "table": "eu_fines",
+      "id": "db714f28-d812-47ac-b28d-260b2ebc8e14",
+      "expectedAmount": null,
+      "newAmount": 480000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-16321",
+      "quote": "multa por importe de 60.000 euros (sesenta mil euros) … multa por importe de 70.000 euros (setenta mil euros) … multa por importe de 350.000 euros (trescientos cincuenta mil euros) (total of: Jesús María García Sánchez 130,000; Valerio Ferro 350,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "jessmaragarcasnchezyvalerioferro"
+    },
+    {
+      "table": "eu_fines",
+      "id": "fa8eea4a-d133-408e-a5a6-ed1bfc87a4de",
+      "expectedAmount": null,
+      "newAmount": 6400000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-16492",
+      "quote": "multa por importe de 1.500.000 euros (un millón quinientos mil euros) … multa por importe de 1.500.000 euros (un millón quinientos mil euros) … multa por importe de 1.000.000 de euros (un millón de euros) … multa por importe (total of: Liquidaciones Vizcaya, SL 1,500,000; Albujón Solar 81, SL 1,500,000; Óscar Antonio Romero Martínez 1,000,000; Arkaitz Lozano Hurtado 300,000; Enrique Noya Santos 100,000; Fernando Romero Martínez 2,000,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "liquidacionesvizcayaslalbujnsolar81slscarantonioromeromartnezarkaitzlozanohurtadoenriquenoyasantosyfernandoromeromartnez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "195d6078-4ff9-4bb7-b534-fe9653565aa4",
+      "expectedAmount": null,
+      "newAmount": 40000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-18960",
+      "quote": "Imponer a don Ernesto González Quesada […] multa por importe de 40.000 euros (cuarenta mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "ernestogonzlezquesada"
+    },
+    {
+      "table": "eu_fines",
+      "id": "8dc4fd04-26cf-4778-a7e6-3e1d15ec05df",
+      "expectedAmount": null,
+      "newAmount": 1200000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-20495",
+      "quote": "multa por importe de 200.000 euros (doscientos mil euros) … multa por importe de 1.000.000 de euros (un millón de euros) (total of: Rebeca Alonso Abril 200,000; Fernando Romero Martínez 1,000,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "rebecaalonsoabrilyfernandoromeromartnez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a0905366-27d9-45fb-af97-8ee317179921",
+      "expectedAmount": null,
+      "newAmount": 400000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21658",
+      "quote": "multa por importe de 200.000 euros (doscientos mil euros) … multa por importe de 200.000 euros (doscientos mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "caindosuezwealtheuropesucursalenespaa"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3d7b976c-e6b7-4277-9a52-a679e9e278fa",
+      "expectedAmount": null,
+      "newAmount": 90000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-2464",
+      "quote": "Imponer a don Jaime María Malo de Molina Olaso […] multa por importe de 90.000 euros (noventa mil euros)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "jaimemaramalodemolinaolaso"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7b570575-922b-46c3-99ab-6cfe3c97f626",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-4961",
+      "quote": "multa por importe de 70.000 euros (setenta mil euros) … multa por importe de 15.000 euros (quince mil euros) … multa por importe de 15.000 euros (quince mil euros) (total of: Jesús de la Lama Obando 70,000; Francisco de Asís Escacena Campos 15,000; María Inmaculada Obando Santaella 15,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "jessdelalamaobandofranciscodeassescacenacamposymarainmaculadaobandosantaella"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c7a09190-0997-431f-ab9c-48df0267ef67",
+      "expectedAmount": null,
+      "newAmount": 715000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-6638",
+      "quote": "multa por importe de 200.000 euros (doscientos mil euros) … multa por importe de 150.000 euros (ciento cincuenta mil euros) … multa por importe de 250.000 euros (doscientos cincuenta mil euros) … multa por importe de 30.000 euros (treinta (total of: Pilar Pascual Zárate 200,000; Ramón Sebastián Valdelomar Ruiz 150,000; Víctor Florencio Pascual Artacho 280,000; Víctor Pascual Zárate 25,000; Belén Sánchez Martínez 60,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "pilarpascualzrateramnsebastinvaldelomarruizvctorflorenciopascualartachovctorpascualzrateybelnsnchezmartnez"
+    },
+    {
+      "table": "eu_fines",
+      "id": "17de2d25-834d-4f52-9e3d-a5e02dab95f9",
+      "expectedAmount": null,
+      "newAmount": 140000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-6540",
+      "quote": "multa por importe de 50.000 euros (cincuenta mil euros) … multa por importe de 90.000 euros (noventa mil euros) (total of: Pilar Pascual Zárate 50,000; Ramón Sebastián Valdelomar Ruiz 90,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "pilarpascualzrateyramnsebastinvaldelomarruiz"
+    },
+    {
+      "table": "eu_fines",
+      "id": "67644af3-b0aa-4578-ace1-7659a3ebed26",
+      "expectedAmount": null,
+      "newAmount": 300000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-10225",
+      "quote": "multa por importe de 100.000 euros (cien mil euros) … multa por importe de 200.000 euros (doscientos mil euros) (total of: Francisco José Elías Navarro 100,000; Gerard Piqué Bernabéu 200,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "franciscojoselasnavarroygerardpiqubernabu"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c62ecd76-ee80-48fc-9f0e-4c303219aa6f",
+      "expectedAmount": null,
+      "newAmount": 200000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-16921",
+      "quote": "Multa por importe de 50.000 euros (cincuenta mil euros) … Multa por importe de 40.000 euros (cuarenta mil euros) … Multa por importe de 30.000 euros (treinta mil euros) … Multa por importe de 20.000 euros (veinte mil euros) (total of: Gesconsult, SA, SGIIC 115,000; Juan Lladó García-Lomas 85,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "gesconsultsasgiicyjuanlladgarcalomas"
+    },
+    {
+      "table": "eu_fines",
+      "id": "86fa6380-792f-4eff-b8ba-c5c2408db210",
+      "expectedAmount": null,
+      "newAmount": 80000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-16753",
+      "quote": "multa por importe de 25.000 euros (veinticinco mil euros) … multa por importe de 15.000 euros (quince mil euros) (total of: Santiago Reyna Herrero 25,000; Luis Manuel Martínez Fernández 25,000; Nicolás Gerardi Álvarez 15,000; Borja Diez de Rivera López de Ayala 15,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "santiagoreynaherreroluismanuelmartnezfernndeznicolsgerardilvarezyborjadiezderiveralpezdeayala"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f395e8aa-5998-4506-b9fa-bd03c789679d",
+      "expectedAmount": null,
+      "newAmount": 1048000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21776",
+      "quote": "Multa por importe de 300.000 euros (trescientos mil euros) … Multas por importe de 80.000 euros (ochenta mil euros) … Multa por importe de 64.000 euros (sesenta y cuatro mil euros) … Multa por importe de 100.000 euros (cien (total of: Sapiens Markets EU, SV, SA 600,000; Juan Colón Bolea 160,000; Javier Colón Bolea 160,000; Ignacio Sánchez-Asiaín Sanz 128,000)",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "sapiensmarketseusvsaignaciosnchezasiansanzjuancolnboleayjaviercolnbolea"
+    },
+    {
+      "table": "eu_fines",
+      "id": "93086eeb-789e-4cb3-bbac-4b13e0e8fe66",
+      "expectedAmount": null,
+      "newAmount": 35000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.dnb.nl/en/general-news/enforcement-measures-2026/administrative-fine-imposed-on-de-facto-director-for-having-effectively-directed-the-unauthorised-provison-of-trust-services/",
+      "quote": "De Nederlandsche Bank (DNB) imposed an administrative fine of EUR 35,000 on a de facto director.",
+      "stableUrl": "https://www.dnb.nl/en/general-news/enforcement-measures-2026/administrative-fine-imposed-on-de-facto-director-for-having-effectively-directed-the-unauthorised-provison-of-trust-services",
+      "stableFirm": "defactodirector"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3fd96c88-6ac7-4970-8007-d6b0807d9c39",
+      "expectedAmount": null,
+      "newAmount": 20000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-walser-privatbank-aktiengesellschaft-for-a-breach-of-organisational-rules-as-well-as-reporting-obligations-towards-customers/",
+      "quote": "it has imposed a fine of Euro 20,000.00 against Walser Privatbank Aktiengesellschaft",
+      "stableUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-walser-privatbank-aktiengesellschaft-for-a-breach-of-organisational-rules-as-well-as-reporting-obligations-towards-customers",
+      "stableFirm": "walserprivatbankaktiengesellschaft"
+    },
+    {
+      "table": "eu_fines",
+      "id": "335db9fb-9834-48c5-a3cf-9093c3c039f8",
+      "expectedAmount": null,
+      "newAmount": 2800,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-alpenbank-ag-for-two-breaches-of-notification-obligations-pursuant-to-the-stock-exchange-act-2018-borseg-2018/",
+      "quote": "it has imposed a fine of 2,800.00 Euro against Alpenbank AG",
+      "stableUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-alpenbank-ag-for-two-breaches-of-notification-obligations-pursuant-to-the-stock-exchange-act-2018-borseg-2018",
+      "stableFirm": "alpenbankag"
+    },
+    {
+      "table": "eu_fines",
+      "id": "945300a0-6ba4-4c86-be30-ade80563cc1d",
+      "expectedAmount": null,
+      "newAmount": 875,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-a-private-investor-for-a-breach-against-the-ban-on-market-manipulation-7/",
+      "quote": "it has imposed a fine of 875 Euro against a private investor",
+      "stableUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-a-private-investor-for-a-breach-against-the-ban-on-market-manipulation-7",
+      "stableFirm": "marketabuseregulationsregulationeu5962014"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a0df2126-cff0-4191-8d43-9a8a57806b0e",
+      "expectedAmount": null,
+      "newAmount": 9200,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-security-kapitalanlage-aktiengesellschaft-for-a-breach-against-investment-provisions/",
+      "quote": "gegen die Security Kapitalanlage Aktiengesellschaft als juristische Person eine Geldstrafe von 9.200 Euro",
+      "stableUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-security-kapitalanlage-aktiengesellschaft-for-a-breach-against-investment-provisions",
+      "stableFirm": "securitykapitalanlageaktiengesellschaft"
+    },
+    {
+      "table": "eu_fines",
+      "id": "594a442c-99d4-4d53-87bb-4c147daf679b",
+      "expectedAmount": null,
+      "newAmount": 2000,
+      "currency": "EUR",
+      "evidenceUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-on-a-private-person-for-a-delayed-notification-of-a-proprietary-trade-2/",
+      "quote": "has imposed a fine of Euro 2,000 against the Chief Executive Officer of an issuer.",
+      "stableUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-on-a-private-person-for-a-delayed-notification-of-a-proprietary-trade-2",
+      "stableFirm": "chiefexecutiveofficerofanissuer"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7d0f8823-9a12-48c6-bd62-2df1c17a9dfb",
+      "expectedAmount": null,
+      "newAmount": 5500,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1302973/33505-12A.pdf",
+      "quote": "The applicable penalty in this notice is $1,100 (5 infringement notice(s): 1,100 + 1,100 + 1,100 + 1,100 + 1,100)",
+      "stableUrl": "https://download.asic.gov.au/media/1302973/33505-12a.pdf",
+      "stableFirm": "grahamclauderendelltradingaskeycredit"
+    },
+    {
+      "table": "eu_fines",
+      "id": "57743f0f-6714-49e6-abfd-fda3713eb35b",
+      "expectedAmount": null,
+      "newAmount": 13200,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1339148/infringement-notice-city-index-A.pdf",
+      "quote": "The applicable penalty in this notice is $6,600 (2 infringement notice(s): 6,600 + 6,600)",
+      "stableUrl": "https://download.asic.gov.au/media/1339148/infringement-notice-city-index-a.pdf",
+      "stableFirm": "cityindexaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2785d26e-b22b-4397-aafd-dd87e7ffef3d",
+      "expectedAmount": null,
+      "newAmount": 6600,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1309957/A3739114.pdf",
+      "quote": "The penalty under this notice is $6,600 (1 infringement notice(s): 6,600)",
+      "stableUrl": "https://download.asic.gov.au/media/1309957/a3739114.pdf",
+      "stableFirm": "forresterscommunityfinancelimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6986540a-6046-48fd-953b-51679918f2e8",
+      "expectedAmount": null,
+      "newAmount": 27500,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1303477/53701-11-redacted.pdf",
+      "quote": "The applicable penalty in this notice is $27,500 (1 infringement notice(s): 27,500)",
+      "stableUrl": "https://download.asic.gov.au/media/1303477/53701-11-redacted.pdf",
+      "stableFirm": "renttherooptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "aac705ba-36ff-4446-8476-8fb9a9c43155",
+      "expectedAmount": null,
+      "newAmount": 10200,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1309975/a3934308.pdf",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (1 infringement notice(s): 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1309975/a3934308.pdf",
+      "stableFirm": "mediasuperlimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3647af4a-abe5-49a1-9ae2-a6b6cf694199",
+      "expectedAmount": null,
+      "newAmount": 10200,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1339160/Infringement-notice-Ferratum-20130920.pdf",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (1 infringement notice(s): 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1339160/infringement-notice-ferratum-20130920.pdf",
+      "stableFirm": "ferratumaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f04133b5-91c8-4e6a-9b21-f59fbc7d2c26",
+      "expectedAmount": null,
+      "newAmount": 22000,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1302871/25750-11A.pdf",
+      "quote": "The applicable penalty in this notice is $11,000 (2 infringement notice(s): 11,000 + 11,000)",
+      "stableUrl": "https://download.asic.gov.au/media/1302871/25750-11a.pdf",
+      "stableFirm": "fairloansfoundationltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "ba0828f5-f631-4040-ad4c-7b1ee3c19e0a",
+      "expectedAmount": null,
+      "newAmount": 27500,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1322095/B664940.pdf",
+      "quote": "The applicable penalty in this notice is $27,500 (1 infringement notice(s): 27,500)",
+      "stableUrl": "https://download.asic.gov.au/media/1322095/b664940.pdf",
+      "stableFirm": "selabsolutereturnfundsaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "eae448fc-73cb-441c-b78f-6c2c648c27be",
+      "expectedAmount": null,
+      "newAmount": 10200,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1322089/B661581.pdf",
+      "quote": "The penalty payable under this notice is $10,200 (1 infringement notice(s): 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1322089/b661581.pdf",
+      "stableFirm": "smsfpropertycapitalptyltdpreviouslyknownassmsfpropertyadvisersptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "1e486721-e369-4414-8525-4068a36fc323",
+      "expectedAmount": null,
+      "newAmount": 20400,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1322101/B667429.pdf",
+      "quote": "The penalty under this notice is $10,200 (2 infringement notice(s): 10,200 + 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1322101/b667429.pdf",
+      "stableFirm": "jeremywaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2b539420-f673-4503-a90d-6fa808fc60de",
+      "expectedAmount": null,
+      "newAmount": 10200,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1322113/B716146.pdf",
+      "quote": "The penalty payable under this notice is $10,200 (1 infringement notice(s): 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1322113/b716146.pdf",
+      "stableFirm": "superhelpaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c71325f2-f4d6-4df8-8636-67e6c3c5c772",
+      "expectedAmount": null,
+      "newAmount": 30600,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1336688/D141599.pdf",
+      "quote": "The applicable penalty in this Notice is $10,200 (3 infringement notice(s): 10,200 + 10,200 + 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1336688/d141599.pdf",
+      "stableFirm": "paidinternationallimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "022d8aa2-c9a3-4a3c-b4da-e2c7df02b932",
+      "expectedAmount": null,
+      "newAmount": 20400,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1322119/B735726.pdf",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (2 infringement notice(s): 10,200 + 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1322119/b735726.pdf",
+      "stableFirm": "wealthwithinltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "dbbfde60-31b6-4c8f-9e2f-03a8da339b62",
+      "expectedAmount": null,
+      "newAmount": 30600,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1309987/A4045993.pdf",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (3 infringement notice(s): 10,200 + 10,200 + 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1309987/a4045993.pdf",
+      "stableFirm": "virginmoneyaustraliaptylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "917ff62d-3820-4942-816b-c1ea9fc798b6",
+      "expectedAmount": null,
+      "newAmount": 20400,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1310005/A4065224.pdf",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (2 infringement notice(s): 10,200 + 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1310005/a4065224.pdf",
+      "stableFirm": "australianmutualholdingslimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "721532b9-acea-4c52-bce8-4ae78222420b",
+      "expectedAmount": null,
+      "newAmount": 2040,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1901848/a4184434.pdf",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $2,040 (1 infringement notice(s): 2,040)",
+      "stableUrl": "https://download.asic.gov.au/media/1901848/a4184434.pdf",
+      "stableFirm": "melissamcinnestradingasyoursuperaccountant"
+    },
+    {
+      "table": "eu_fines",
+      "id": "091ebeb9-6b89-44dc-bdb1-53a01d3de046",
+      "expectedAmount": null,
+      "newAmount": 20400,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1901890/b793626.pdf",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (2 infringement notice(s): 10,200 + 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1901890/b793626.pdf",
+      "stableFirm": "makeitminefinanceptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3629f149-106f-4721-ac4a-ace66802b045",
+      "expectedAmount": null,
+      "newAmount": 30600,
+      "currency": "AUD",
+      "evidenceUrl": "https://download.asic.gov.au/media/1322131/B774081%20-%20Infringement%20Notice%20to%20Esuperfund%20Pty%20Ltd.pdf",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (3 infringement notice(s): 10,200 + 10,200 + 10,200)",
+      "stableUrl": "https://download.asic.gov.au/media/1322131/b774081%20-%20infringement%20notice%20to%20esuperfund%20pty%20ltd.pdf",
+      "stableFirm": "esuperfundptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "d10ec143-b2b1-4816-a6d9-1ca6c99c3f97",
+      "expectedAmount": null,
+      "newAmount": 42500,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2014-releases/14-313mr-payday-lender-penalised-for-breaching-new-responsible-lending-laws",
+      "quote": "The applicable penalty in this notice is $42,500 (1 infringement notice(s): 42,500)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2014-releases/14-313mr-payday-lender-penalised-for-breaching-new-responsible-lending-laws",
+      "stableFirm": "abazptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2bce3b0e-3656-4949-8bcb-28ce1031edd3",
+      "expectedAmount": null,
+      "newAmount": 40800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2015-releases/15-215mr-perth-based-nicheliving-companies-penalised-for-misleading-advertising",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (4 infringement notice(s): 10,200 + 10,200 + 10,200 + 10,200)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2015-releases/15-215mr-perth-based-nicheliving-companies-penalised-for-misleading-advertising",
+      "stableFirm": "australianpropertyallianceptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "dbec8120-7d03-4071-bcb9-9ce3bf118ffd",
+      "expectedAmount": null,
+      "newAmount": 10200,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2015-releases/15-190mr-omniwealth-pays-penalty-for-potentially-misleading-advertising",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (1 infringement notice(s): 10,200)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2015-releases/15-190mr-omniwealth-pays-penalty-for-potentially-misleading-advertising",
+      "stableFirm": "omniwealthservicesptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e712442a-da97-4321-9f39-13ab877edf22",
+      "expectedAmount": null,
+      "newAmount": 20400,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2015-releases/15-207mr-dixon-advisory-group-pays-an-infringement-notice-for-potentially-misleading-advertising",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (2 infringement notice(s): 10,200 + 10,200)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2015-releases/15-207mr-dixon-advisory-group-pays-an-infringement-notice-for-potentially-misleading-advertising",
+      "stableFirm": "dixonadvisorygrouplimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "8f0cff1b-32c7-4fc7-8151-0b41ad1500c4",
+      "expectedAmount": null,
+      "newAmount": 10200,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2015-releases/15-361mr-insuranceline-penalised-for-misleading-advertising",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,200 (1 infringement notice(s): 10,200)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2015-releases/15-361mr-insuranceline-penalised-for-misleading-advertising",
+      "stableFirm": "taldirectptylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "65caa11b-dca3-40f9-aecd-f73fb7346dad",
+      "expectedAmount": null,
+      "newAmount": 34000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-027mr-payday-lender-penalised-for-overcharging-consumers",
+      "quote": "The applicable penalty in this notice is $17,000.00 (2 infringement notice(s): 17,000 + 17,000)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-027mr-payday-lender-penalised-for-overcharging-consumers",
+      "stableFirm": "fairgofinanceptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "99a7875b-d8c5-4f53-9cfa-7f8bab30c90a",
+      "expectedAmount": null,
+      "newAmount": 10800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-203mr-kovacs-property-group-pays-penalty-for-misleading-advertising",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,800 (1 infringement notice(s): 10,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-203mr-kovacs-property-group-pays-penalty-for-misleading-advertising",
+      "stableFirm": "kovacspropertygrouplimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c793b4cb-98ba-4a6f-9ede-3fa5f63c88d7",
+      "expectedAmount": null,
+      "newAmount": 10800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-266mr-r-s-capital-partners-pty-ltd-pays-infringement-notice-following-free-smsf-set-up-claims",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,800 (1 infringement notice(s): 10,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-266mr-r-s-capital-partners-pty-ltd-pays-infringement-notice-following-free-smsf-set-up-claims",
+      "stableFirm": "rscapitalpartnersptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e3825ec5-7f61-41a0-8970-814c9feaae28",
+      "expectedAmount": null,
+      "newAmount": 10800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-324mr-lt-management-pays-infringement-notice-in-relation-to-free-smsf-set-up-claims",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,800.00 (1 infringement notice(s): 10,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-324mr-lt-management-pays-infringement-notice-in-relation-to-free-smsf-set-up-claims",
+      "stableFirm": "ltmanagementptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "75bd7e75-978b-4e52-8ef9-37b07fab992e",
+      "expectedAmount": null,
+      "newAmount": 33000,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-319mr-sydney-stock-exchange-listed-company-pays-penalty-for-alleged-continuous-disclosure-breach",
+      "quote": "pay a penalty to ASIC, on behalf of the Commonwealth, in the sum of $33,000 (1 infringement notice(s): 33,000)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2016-releases/16-319mr-sydney-stock-exchange-listed-company-pays-penalty-for-alleged-continuous-disclosure-breach",
+      "stableFirm": "sanhebuildingmaterialstechnologycompanylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "639ab71a-fae9-487c-98bc-2deeb0a3df1c",
+      "expectedAmount": null,
+      "newAmount": 10800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2017-releases/17-130mr-asic-crackdown-on-misleading-advertising-by-debt-management-firms",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,800 (1 infringement notice(s): 10,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2017-releases/17-130mr-asic-crackdown-on-misleading-advertising-by-debt-management-firms",
+      "stableFirm": "capitaldebtsolutionsaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9e414fe4-b33c-4ea0-9dcd-e6f37c635942",
+      "expectedAmount": null,
+      "newAmount": 12600,
+      "currency": "AUD",
+      "evidenceUrl": "https://asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-098mr-superannuation-trustee-and-promoter-penalised-for-false-and-misleading-conduct/",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $12,600 (1 infringement notice(s): 12,600)",
+      "stableUrl": "https://asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-098mr-superannuation-trustee-and-promoter-penalised-for-false-and-misleading-conduct",
+      "stableFirm": "tidswellfinancialserviceslimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "aec58d5b-a75c-4617-9e42-7ee796671966",
+      "expectedAmount": null,
+      "newAmount": 12600,
+      "currency": "AUD",
+      "evidenceUrl": "https://asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-098mr-superannuation-trustee-and-promoter-penalised-for-false-and-misleading-conduct/",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $12,600 (1 infringement notice(s): 12,600)",
+      "stableUrl": "https://asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-098mr-superannuation-trustee-and-promoter-penalised-for-false-and-misleading-conduct",
+      "stableFirm": "spaceshipfinancialservicesptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "da9f2efe-728d-4b7f-9309-786cfc73df9c",
+      "expectedAmount": null,
+      "newAmount": 43200,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-085mr-raa-insurance-pays-43-200-in-penalties-for-misleading-car-insurance-advertising",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $10,800.00 (4 infringement notice(s): 10,800 + 10,800 + 10,800 + 10,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-085mr-raa-insurance-pays-43-200-in-penalties-for-misleading-car-insurance-advertising",
+      "stableFirm": "raainsuranceltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e2365d61-f84f-43d8-bef1-100e8ad9e2a4",
+      "expectedAmount": null,
+      "newAmount": 37800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-148mr-fox-symes-pays-37-800-for-misleading-advertising",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $12,600 (3 infringement notice(s): 12,600 + 12,600 + 12,600)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-148mr-fox-symes-pays-37-800-for-misleading-advertising",
+      "stableFirm": "foxsymesandassociatesptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6bd79a2d-bc3d-43a6-ba8c-ae73db0670aa",
+      "expectedAmount": null,
+      "newAmount": 50400,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-173mr-bananacoast-community-credit-union-pays-50-400-for-misleading-advertising-and-provides-remediation-to-consumers",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $12,600 (4 infringement notice(s): 12,600 + 12,600 + 12,600 + 12,600)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-173mr-bananacoast-community-credit-union-pays-50-400-for-misleading-advertising-and-provides-remediation-to-consumers",
+      "stableFirm": "bananacoastcommunitycreditunionltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7c4317ca-ab16-4722-afba-28ec0fa1e350",
+      "expectedAmount": null,
+      "newAmount": 157500,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-337mr-local-appliance-rentals-to-remediate-customers-and-pays-257-500",
+      "quote": "The applicable penalty in this notice is $52,500 (3 infringement notice(s): 52,500 + 52,500 + 52,500)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-337mr-local-appliance-rentals-to-remediate-customers-and-pays-257-500",
+      "stableFirm": "localappliancerentalsptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3530007b-8344-44c4-9fa1-adc90a784ce3",
+      "expectedAmount": null,
+      "newAmount": 50400,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-296mr-metricon-homes-pays-50-400-in-penalties-for-misleading-first-home-buyers",
+      "quote": "The penalty payable under this notice in relation to the alleged contravention is $12,600 (4 infringement notice(s): 12,600 + 12,600 + 12,600 + 12,600)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2018-releases/18-296mr-metricon-homes-pays-50-400-in-penalties-for-misleading-first-home-buyers",
+      "stableFirm": "metriconhomesptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9b65a777-5857-42e1-9a15-5a501058ab33",
+      "expectedAmount": null,
+      "newAmount": 12600,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2019-releases/19-106mr-super-fund-removes-independent-financial-advice-message-and-pays-penalty",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $12,600 (1 infringement notice(s): 12,600)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2019-releases/19-106mr-super-fund-removes-independent-financial-advice-message-and-pays-penalty",
+      "stableFirm": "hostplusptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "974c82cb-609a-461a-9a12-5accd530a07b",
+      "expectedAmount": null,
+      "newAmount": 26640,
+      "currency": "AUD",
+      "evidenceUrl": "https://asic.gov.au/about-asic/news-centre/find-a-media-release/2022-releases/22-100mr-infringement-notices-issued-to-maritime-super-for-member-fee-statements/",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (2 infringement notice(s): 13,320 + 13,320)",
+      "stableUrl": "https://asic.gov.au/about-asic/news-centre/find-a-media-release/2022-releases/22-100mr-infringement-notices-issued-to-maritime-super-for-member-fee-statements",
+      "stableFirm": "maritimesuperptylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "cbf2e88b-aaa0-4f2e-b974-52f1f6a9f843",
+      "expectedAmount": null,
+      "newAmount": 53280,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2022-releases/22-294mr-asic-acts-against-greenwashing-by-energy-company#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (4 infringement notice(s): 13,320 + 13,320 + 13,320 + 13,320)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2022-releases/22-294mr-asic-acts-against-greenwashing-by-energy-company",
+      "stableFirm": "tlouenergyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4677b445-47af-41c1-ae42-99c3f11b9f49",
+      "expectedAmount": null,
+      "newAmount": 39960,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2022-releases/22-336mr-asic-issues-infringement-notices-against-investment-manager-for-greenwashing",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (3 infringement notice(s): 13,320 + 13,320 + 13,320)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2022-releases/22-336mr-asic-issues-infringement-notices-against-investment-manager-for-greenwashing",
+      "stableFirm": "vanguardinvestmentsaustralialtd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b8bace41-b71d-4f55-a47d-05e42f9ded8b",
+      "expectedAmount": null,
+      "newAmount": 13320,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2022-releases/22-379mr-asic-issues-infringement-notice-against-superannuation-trustee-for-greenwashing#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (1 infringement notice(s): 13,320)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2022-releases/22-379mr-asic-issues-infringement-notice-against-superannuation-trustee-for-greenwashing",
+      "stableFirm": "diversatrusteeslimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "511315c3-83d5-4ec7-8cad-01bf430d9ea5",
+      "expectedAmount": null,
+      "newAmount": 39960,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-001mr-asic-issues-infringement-notices-to-energy-company-for-greenwashing#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (3 infringement notice(s): 13,320 + 13,320 + 13,320)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-001mr-asic-issues-infringement-notices-to-energy-company-for-greenwashing",
+      "stableFirm": "blackmountainenergylimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2aa01d55-e24e-46d2-962a-f1a5a1702574",
+      "expectedAmount": null,
+      "newAmount": 26640,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-028mr-repayment-calculator-leads-to-infringement-notices-against-credit-company#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (2 infringement notice(s): 13,320 + 13,320)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-028mr-repayment-calculator-leads-to-infringement-notices-against-credit-company",
+      "stableFirm": "jacarandafinanceptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "ebd904ba-25af-4bf8-a87c-b3cb4c665aa8",
+      "expectedAmount": null,
+      "newAmount": 13320,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-110mr-asic-issues-infringement-notice-to-superannuation-fund-promoter-for-greenwashing#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (1 infringement notice(s): 13,320)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-110mr-asic-issues-infringement-notice-to-superannuation-fund-promoter-for-greenwashing",
+      "stableFirm": "futuresuperinvestmentservicesptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6b9d6b78-9b12-4d0d-963f-6120f6330074",
+      "expectedAmount": null,
+      "newAmount": 53280,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-261mr-fintech-company-pays-penalties-for-crypto-product-representations#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (4 infringement notice(s): 13,320 + 13,320 + 13,320 + 13,320)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-261mr-fintech-company-pays-penalties-for-crypto-product-representations",
+      "stableFirm": "bobbobptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0d88db87-8e81-4677-80d7-af5b6a920fbf",
+      "expectedAmount": null,
+      "newAmount": 48600,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-299mr-hesta-trustee-pays-infringement-notices-for-misleading-marketing#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (3 infringement notice(s): 13,320 + 16,500 + 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-299mr-hesta-trustee-pays-infringement-notices-for-misleading-marketing",
+      "stableFirm": "hestaustralialtd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9e3c5548-0281-4016-a5b8-b756127924d1",
+      "expectedAmount": null,
+      "newAmount": 29820,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-324mr-asic-issues-infringement-notices-to-morningstar-for-statements-regarding-exposure-to-weapon-investments#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (2 infringement notice(s): 13,320 + 16,500)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-324mr-asic-issues-infringement-notices-to-morningstar-for-statements-regarding-exposure-to-weapon-investments",
+      "stableFirm": "morningstarinvestmentmanagementaustralialimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "20f68c09-096f-4df7-823c-9960393de581",
+      "expectedAmount": null,
+      "newAmount": 29820,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-344mr-asic-issues-infringement-notices-to-northern-trust-asset-management-for-greenwashing#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (2 infringement notice(s): 13,320 + 16,500)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2023-releases/23-344mr-asic-issues-infringement-notices-to-northern-trust-asset-management-for-greenwashing",
+      "stableFirm": "northerntrustassetmanagementaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "1fabbe1d-3dfe-4aa7-a0d2-95e1fbe1fc38",
+      "expectedAmount": null,
+      "newAmount": 13320,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2024-releases/24-029mr-asic-issues-infringement-notice-to-melbourne-securities-for-greenwashing#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $13,320 (1 infringement notice(s): 13,320)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2024-releases/24-029mr-asic-issues-infringement-notice-to-melbourne-securities-for-greenwashing",
+      "stableFirm": "melbournesecuritiescorporationlimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "725071ee-0b31-4835-8d3c-17cb9db81f1b",
+      "expectedAmount": null,
+      "newAmount": 37560,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2024-releases/24-133mr-asx-listed-company-pays-two-infringement-notices-for-greenwashing-in-market-announcements#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $18,780 (2 infringement notice(s): 18,780 + 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2024-releases/24-133mr-asx-listed-company-pays-two-infringement-notices-for-greenwashing-in-market-announcements",
+      "stableFirm": "fertozlimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e82c8dd9-0cec-4fdf-b763-e3668c1e9284",
+      "expectedAmount": null,
+      "newAmount": 31300,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-053mr-advice-licensees-pay-penalty-for-authorising-advisers-who-gave-advice-while-unregistered#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $31,300 (1 infringement notice(s): 31,300)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-053mr-advice-licensees-pay-penalty-for-authorising-advisers-who-gave-advice-while-unregistered",
+      "stableFirm": "australianadvicenetworkptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e67fa2fe-7f0a-440e-9a93-b8e0392b4650",
+      "expectedAmount": null,
+      "newAmount": 31300,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-053mr-advice-licensees-pay-penalty-for-authorising-advisers-who-gave-advice-while-unregistered#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $31,300 (1 infringement notice(s): 31,300)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-053mr-advice-licensees-pay-penalty-for-authorising-advisers-who-gave-advice-while-unregistered",
+      "stableFirm": "iaadviceptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f1681f3e-4ef9-4d85-9a0e-7f65e74a7644",
+      "expectedAmount": null,
+      "newAmount": 31300,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-053mr-advice-licensees-pay-penalty-for-authorising-advisers-who-gave-advice-while-unregistered#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $ 31,300 (1 infringement notice(s): 31,300)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-053mr-advice-licensees-pay-penalty-for-authorising-advisers-who-gave-advice-while-unregistered",
+      "stableFirm": "sherrinpartnersservicesptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "22cde384-7434-4842-9143-db325dd9cc4b",
+      "expectedAmount": null,
+      "newAmount": 18780,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-061mr-asic-fines-chapter-two-holdings-for-misrepresenting-debt-management-outcomes-offered-to-consumers",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $18,780 (1 infringement notice(s): 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-061mr-asic-fines-chapter-two-holdings-for-misrepresenting-debt-management-outcomes-offered-to-consumers",
+      "stableFirm": "chaptertwoholdingsptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "5ea25988-e906-4916-8625-e536525f77b1",
+      "expectedAmount": null,
+      "newAmount": 37560,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-077mr-zurich-pays-two-infringement-notices-for-trauma-insurance-claims-handling-failure#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $18,780 (2 infringement notice(s): 18,780 + 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-077mr-zurich-pays-two-infringement-notices-for-trauma-insurance-claims-handling-failure",
+      "stableFirm": "zurichaustralialimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4c038d67-fd76-49b4-84d5-cf2cca6a1023",
+      "expectedAmount": null,
+      "newAmount": 18780,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-089mr-australian-retirement-trust-pays-infringement-notice-over-allegedly-misleading-performance-data#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $18,780 (1 infringement notice(s): 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-089mr-australian-retirement-trust-pays-infringement-notice-over-allegedly-misleading-performance-data",
+      "stableFirm": "australianretirementtrustptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "33734799-30cc-4053-b3e1-4151d204a647",
+      "expectedAmount": null,
+      "newAmount": 56340,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-105mr-asic-issues-equity-trustees-infringement-notices-for-misleading-investment-statements#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $18,780 (3 infringement notice(s): 18,780 + 18,780 + 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-105mr-asic-issues-equity-trustees-infringement-notices-for-misleading-investment-statements",
+      "stableFirm": "equitytrusteeslimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e545274d-90b5-4db9-845c-a24225b3228d",
+      "expectedAmount": null,
+      "newAmount": 31300,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-138mr-asic-pursues-licensees-after-financial-advisers-gave-advice-while-unregistered#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $31,300 (1 infringement notice(s): 31,300)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-138mr-asic-pursues-licensees-after-financial-advisers-gave-advice-while-unregistered",
+      "stableFirm": "skyemoneyptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "5a4c1280-1510-43be-9618-8025fb2ae031",
+      "expectedAmount": null,
+      "newAmount": 31300,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-138mr-asic-pursues-licensees-after-financial-advisers-gave-advice-while-unregistered#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $31,300 (1 infringement notice(s): 31,300)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-138mr-asic-pursues-licensees-after-financial-advisers-gave-advice-while-unregistered",
+      "stableFirm": "smartfinancialcapitalptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "3fa27f09-0a94-47fb-a7ce-ae7c69dc7aef",
+      "expectedAmount": null,
+      "newAmount": 37560,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-218mr-rest-pays-two-infringement-notices-in-relation-to-insurance-failures#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $18,780 (2 infringement notice(s): 18,780 + 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-218mr-rest-pays-two-infringement-notices-in-relation-to-insurance-failures",
+      "stableFirm": "retailemployeessuperannuationptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "d72f354f-43bd-4706-94fa-4e64f152d1ab",
+      "expectedAmount": null,
+      "newAmount": 78250,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-221mr-nexia-perth-audit-pays-penalty-because-of-alleged-prohibited-non-assurance-services-provided-by-firm#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $78,250 (1 infringement notice(s): 78,250)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-221mr-nexia-perth-audit-pays-penalty-because-of-alleged-prohibited-non-assurance-services-provided-by-firm",
+      "stableFirm": "nexiaperthauditservicesptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2c2793e5-dc87-4772-96fe-2f62d43f8a11",
+      "expectedAmount": null,
+      "newAmount": 187800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-278mr-infrabuild-companies-pay-infringement-notices-for-failing-to-lodge-financial-reports-on-time#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $187,800 (1 infringement notice(s): 187,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-278mr-infrabuild-companies-pay-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "libertyinfrabuildltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7811761e-24ee-42b2-908e-c503edbe9ce3",
+      "expectedAmount": null,
+      "newAmount": 187800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-278mr-infrabuild-companies-pay-infringement-notices-for-failing-to-lodge-financial-reports-on-time#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $187,800 (1 infringement notice(s): 187,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-278mr-infrabuild-companies-pay-infringement-notices-for-failing-to-lodge-financial-reports-on-time",
+      "stableFirm": "libertyholdingsaustraliaptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b1e5af7a-fdf3-43c1-b303-7cf5f1ee113f",
+      "expectedAmount": null,
+      "newAmount": 18780,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-267mr-prime-super-pays-asic-infringement-notice-alleging-misleading-statements-about-tobacco-investments",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $18,780 (1 infringement notice(s): 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-267mr-prime-super-pays-asic-infringement-notice-alleging-misleading-statements-about-tobacco-investments",
+      "stableFirm": "primesuperptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a32f21e3-d3ef-440a-93d5-79ed94e0b348",
+      "expectedAmount": null,
+      "newAmount": 37560,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-266mr-hesta-pays-asic-infringement-notices-alleging-misleading-statements-about-carbon-emissions",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $18,780 (2 infringement notice(s): 18,780 + 18,780)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2025-releases/25-266mr-hesta-pays-asic-infringement-notices-alleging-misleading-statements-about-carbon-emissions",
+      "stableFirm": "hestaustralialtd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "55b8def8-5f6e-426f-a11f-1765e7208b9f",
+      "expectedAmount": null,
+      "newAmount": 19800,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-030mr-fundhost-pays-infringement-notice-for-making-misleading-representations-about-polen-capital-global-growth-fund#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $19,800 (1 infringement notice(s): 19,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-030mr-fundhost-pays-infringement-notice-for-making-misleading-representations-about-polen-capital-global-growth-fund",
+      "stableFirm": "fundhostlimited"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b1917dca-2de9-4cdc-97c8-58be14ff9bf1",
+      "expectedAmount": null,
+      "newAmount": 39600,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-212mr-three-super-funds-issued-infringement-notices-for-misleading-investment-disclosures#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $19,800 (2 infringement notice(s): 19,800 + 19,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-212mr-three-super-funds-issued-infringement-notices-for-misleading-investment-disclosures",
+      "stableFirm": "australianretirementtrustptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "38393534-7463-46f6-9451-af8217b8ec1c",
+      "expectedAmount": null,
+      "newAmount": 39600,
+      "currency": "AUD",
+      "evidenceUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-212mr-three-super-funds-issued-infringement-notices-for-misleading-investment-disclosures#",
+      "quote": "The amount payable under this notice in relation to the alleged contravention is $19,800 (2 infringement notice(s): 19,800 + 19,800)",
+      "stableUrl": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-212mr-three-super-funds-issued-infringement-notices-for-misleading-investment-disclosures",
+      "stableFirm": "tetraservicingptyltdformerlytelstrasuperptyltd"
+    },
+    {
+      "table": "eu_fines",
+      "id": "976a3b06-b772-40a2-93de-7a05c8a2a4f4",
+      "expectedAmount": 2155000,
+      "newAmount": 1875000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-75862.pdf",
+      "quote": "pay a $1.5 million penalty",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2015/34-75862.pdf",
+      "stableFirm": "bdo"
+    },
+    {
+      "table": "eu_fines",
+      "id": "40a05f5f-62d1-48fc-b2d0-56d06e1705d6",
+      "expectedAmount": null,
+      "newAmount": 4120000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/News/PressRelease/Detail/PressRelease/1370541090828",
+      "quote": "they will pay civil penalties based on the number and size",
+      "stableUrl": "http://www.sec.gov/news/pressrelease/detail/pressrelease/1370541090828",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "151ad3d0-d468-45f2-8614-18f340db78af",
+      "expectedAmount": null,
+      "newAmount": 613859.18,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/newsroom/press-releases/2015-290",
+      "quote": "plus pay penalties of $306,929.59 each",
+      "stableUrl": "https://www.sec.gov/newsroom/press-releases/2015-290",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "297219fc-15b5-49a8-95e1-435372da9811",
+      "expectedAmount": 800000,
+      "newAmount": 1000000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-7.pdf",
+      "quote": "must pay a $250,000 penalty.",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-7.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a55935d6-00b4-4109-a65e-394efbe4cd3e",
+      "expectedAmount": null,
+      "newAmount": 50000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-191.pdf",
+      "quote": "each agreed to pay $25,000 penalties to settle the charges",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-191.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "716294f5-130a-4d67-95b3-a36910d86d48",
+      "expectedAmount": null,
+      "newAmount": 18500000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2016/33-10272.pdf",
+      "quote": "pay $18.5 million penalties to the SEC and NYAG for a total of $37 million",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2016/33-10272.pdf",
+      "stableFirm": "deutschebank"
+    },
+    {
+      "table": "eu_fines",
+      "id": "eada42af-693a-47db-bfcb-8c1a3f63a126",
+      "expectedAmount": null,
+      "newAmount": 30000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2017/34-82206.pdf",
+      "quote": "They each agreed to pay $15,000 penalties",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2017/34-82206.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "2ce9059a-4467-4ef3-8cde-6c5a14f7ab4a",
+      "expectedAmount": null,
+      "newAmount": 1970000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2018/33-10528.pdf",
+      "quote": "to pay penalties of $1.9 million, $30,000, and $40,000 respectively",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2018/33-10528.pdf",
+      "stableFirm": "cloudcommunicationscompany"
+    },
+    {
+      "table": "eu_fines",
+      "id": "1186bf4e-7cdf-44ee-b864-d246df9d8009",
+      "expectedAmount": null,
+      "newAmount": 5000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2018/33-10565.pdf",
+      "quote": "require Credit Suisse to pay $5 million to the SEC and $5 million to the NYAG",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2018/33-10565.pdf",
+      "stableFirm": "creditsuisse"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6128cec2-2d02-460a-97bf-b90d749fc011",
+      "expectedAmount": null,
+      "newAmount": 65000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2018/comp-pr2018-263.pdf",
+      "quote": "Colucci and Noska each agreed to a $25,000 penalty",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2018/comp-pr2018-263.pdf",
+      "stableFirm": "gigaentertainmentmedia"
+    },
+    {
+      "table": "eu_fines",
+      "id": "5fc8a8e5-6986-4585-82e5-4d0cddaa7407",
+      "expectedAmount": null,
+      "newAmount": 500000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2018/33-10575.pdf",
+      "quote": "The orders impose $250,000 penalties against each company",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2018/33-10575.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "4a4e3d7c-e38b-40b9-b601-23bbb38ee5f6",
+      "expectedAmount": null,
+      "newAmount": 15000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2019/34-86871.pdf",
+      "quote": "$15 million under the SEC’s order and $5 million under the CFTC’s order",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2019/34-86871.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c4306292-7ff7-48d3-b381-73981dbbc078",
+      "expectedAmount": null,
+      "newAmount": 1000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2020/ia-5510.pdf",
+      "quote": "to pay a civil penalty of one million dollars.",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2020/ia-5510.pdf",
+      "stableFirm": "aresmanagementllc"
+    },
+    {
+      "table": "eu_fines",
+      "id": "b9ae231b-5d2b-4ee1-b5fd-a92a11145006",
+      "expectedAmount": null,
+      "newAmount": 12000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2022/33-11107.pdf",
+      "quote": "Compass is ordered to pay $12 million to settle the charges.",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2022/33-11107.pdf",
+      "stableFirm": "compassminerals"
+    },
+    {
+      "table": "eu_fines",
+      "id": "9f4061ea-ccb1-491b-b887-d97c879e109d",
+      "expectedAmount": null,
+      "newAmount": 850000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/ia-6404.pdf",
+      "quote": "pay $850,000 in combined penalties.",
+      "stableUrl": "https://www.sec.gov/files/litigation/admin/2023/ia-6404.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "63ac1db1-f68e-48e1-9388-9431724db05f",
+      "expectedAmount": null,
+      "newAmount": 1569000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/34-98552.pdf",
+      "quote": "agreed to cease and desist from violating the respective charged provisions and to pay the civil penalties set forth below",
+      "stableUrl": "https://www.sec.gov/files/litigation/admin/2023/34-98552.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "6cc2e619-70ef-4d1b-9bd8-7d931f2c1c09",
+      "expectedAmount": null,
+      "newAmount": 250000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2023/33-11262.pdf",
+      "quote": "Ward and Murray each agreed to pay a $125,000 civil penalties.",
+      "stableUrl": "https://www.sec.gov/files/litigation/admin/2023/33-11262.pdf",
+      "stableFirm": "barnbridgedao"
+    },
+    {
+      "table": "eu_fines",
+      "id": "75baf492-a9c9-4336-b72f-55b5444f3d63",
+      "expectedAmount": null,
+      "newAmount": 3425000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/files/litigation/admin/2024/34-101053.pdf",
+      "quote": "Nine of the firms will pay more than $3.4 million in combined civil penalties.",
+      "stableUrl": "https://www.sec.gov/files/litigation/admin/2024/34-101053.pdf",
+      "stableFirm": "11institutionalinvestmentmanagers"
+    },
+    {
+      "table": "eu_fines",
+      "id": "30b38a83-81bc-4667-967e-25046717b0f0",
+      "expectedAmount": 103000000,
+      "newAmount": 3000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26666",
+      "quote": "would order him to pay a $3 million penalty",
+      "stableUrl": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26666",
+      "stableFirm": "kenleech"
+    },
+    {
+      "table": "eu_fines",
+      "id": "00ef5dbf-7483-4c3c-81af-88e578d1a24b",
+      "expectedAmount": null,
+      "newAmount": 200000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2013/comp-pr2013-196.pdf",
+      "quote": "agreed to settle the SEC’s charges by paying penalties of $100,000 each",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2013/comp-pr2013-196.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c70d14fe-3b2f-4944-84c6-4022912959f3",
+      "expectedAmount": null,
+      "newAmount": 400000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2013/ia-3702.pdf",
+      "quote": "MPM, Damasco, and Ohm agreed to be censured and pay a total of $175,000 in penalties.",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2013/ia-3702.pdf",
+      "stableFirm": "undercomplianceprograminitiative"
+    },
+    {
+      "table": "eu_fines",
+      "id": "680fea63-950c-462d-98e4-122040602d6c",
+      "expectedAmount": 4506200.3,
+      "newAmount": 1952165.55,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2014/33-9559.pdf",
+      "quote": "BDL Manager agreed to pay disgorgement of $1,550,565.55, prejudgment interest of $196,608.97, and a penalty of $1,550,565.55.",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2014/33-9559.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "7180b020-8211-4e22-9221-bf85e487070b",
+      "expectedAmount": null,
+      "newAmount": 7500000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2014/34-71717.pdf",
+      "quote": "Lions Gate agreed to pay $7.5 million and admit wrongdoing to settle the SEC’s charges.",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2014/34-71717.pdf",
+      "stableFirm": "lionsgate"
+    },
+    {
+      "table": "eu_fines",
+      "id": "31311b09-e1f7-428a-8541-c97152bd1df5",
+      "expectedAmount": null,
+      "newAmount": 883200,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/newsroom/press-releases/2014-246",
+      "quote": "Each firm agreed to settle the SEC’s charges and pay penalties ranging from $54,000 to $130,000.",
+      "stableUrl": "https://www.sec.gov/newsroom/press-releases/2014-246",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "fc2a5a49-c23d-4def-be3c-86a2b866fd93",
+      "expectedAmount": 97801.88,
+      "newAmount": 32000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/33-9699.pdf",
+      "quote": "Carnie must pay disgorgement of $6,000 plus prejudgment interest of $337.85 and a penalty of $12,000",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2015/33-9699.pdf",
+      "stableFirm": "attorneysandauditorsinmicrocapschemeinvolvingpurportedminingcompanies"
+    },
+    {
+      "table": "eu_fines",
+      "id": "f8f3fec8-3e4f-47ea-b79a-3b61453122c8",
+      "expectedAmount": 6555000,
+      "newAmount": 1010000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-74586.pdf",
+      "quote": "They must collectively pay nearly $5 million in disgorgement of profits plus approximately $1 million in penalties. “Global Fixed Income essentially hired firms to act as brokers on its behalf and purchase billions",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2015/34-74586.pdf",
+      "stableFirm": "nearlytwodozenunregisteredbrokerdealers"
+    },
+    {
+      "table": "eu_fines",
+      "id": "a42625f3-7aaf-4cd8-b3c6-495c4474988a",
+      "expectedAmount": null,
+      "newAmount": 640000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-74782.pdf",
+      "quote": "has agreed to pay $640,000 to settle the SEC’s charges relating to eight missed filings",
+      "stableUrl": "http://www.sec.gov/litigation/admin/2015/34-74782.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "33840070-a29e-4cc7-9eaf-8b30391910f2",
+      "expectedAmount": null,
+      "newAmount": 9290000,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/News/PressRelease/Detail/PressRelease/1370541090828",
+      "quote": "they will pay civil penalties based on the number and size of the fraudulent offerings identified",
+      "stableUrl": "http://www.sec.gov/news/pressrelease/detail/pressrelease/1370541090828",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "c0787dcf-0d87-4f2b-b214-5903fd22a477",
+      "expectedAmount": 2946727,
+      "newAmount": 1809191,
+      "currency": "USD",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2015/comp-pr2015-167.pdf",
+      "quote": "Signator and Mitchell agreed to pay penalties of $450,000 and $15,000 respectively",
+      "stableUrl": "http://www.sec.gov/litigation/complaints/2015/comp-pr2015-167.pdf",
+      "stableFirm": "jamesrglover"
+    },
+    {
+      "table": "eu_fines",
+      "id": "0ff746ea-5cef-4000-a845-7dca995ed3eb",
+      "expectedAmount": null,
+      "newAmount": 5000000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2012/34-67857.pdf",
+      "quote": "NYSE and its parent company NYSE Euronext agreed to a $5 million penalty",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2012/34-67857.pdf",
+      "stableFirm": "newyorkstockexchange"
+    },
+    {
+      "table": "eu_fines",
+      "id": "e665453f-f356-4739-b9b0-28285655ba33",
+      "expectedAmount": 7785000,
+      "newAmount": 2125000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2012/34-67924.pdf",
+      "quote": "Hold Brothers agreed to pay $635,000 in disgorgement and interest and nearly $1.9 million in penalties.",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2012/34-67924.pdf",
+      "stableFirm": "unnamedpartysec"
+    },
+    {
+      "table": "eu_fines",
+      "id": "ea71dbda-5e60-4b50-87f1-ea3a8db9193f",
+      "expectedAmount": null,
+      "newAmount": 100000,
+      "currency": "USD",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2013/ic-30502.pdf",
+      "quote": "GFS and NLCS each agreed to pay $50,000 penalties",
+      "stableUrl": "https://www.sec.gov/litigation/admin/2013/ic-30502.pdf",
+      "stableFirm": "gatekeepersoftwomutualfundtrusts"
     }
   ],
   "nameCorrections": [
@@ -1144,6 +3234,20 @@
       "expectedName": "pferdewetten(.)de AG",
       "newName": "pferdewetten.de AG",
       "reason": "BaFin writes the full stop in brackets so that it is not read as a link."
+    },
+    {
+      "table": "eu_fines",
+      "id": "337d7098-4e02-4675-894d-b38cb08a7213",
+      "expectedName": "David Peña Delgado y por infracción grave impuesta a Manuel Sánchez Sánchez",
+      "newName": "David Peña Delgado, Manuel Sánchez Sánchez",
+      "reason": "Sentence text was stored inside the name."
+    },
+    {
+      "table": "eu_fines",
+      "id": "945300a0-6ba4-4c86-be30-ade80563cc1d",
+      "expectedName": "Market Abuse Regulations (Regulation (EU) 596/2014)",
+      "newName": "Unnamed private investor (FMA Austria)",
+      "reason": "The regulation was stored as the party; the notice says a private investor."
     }
   ],
   "suppressions": [
@@ -6277,6 +8381,403 @@
         "firm": "psdbankwesteg",
         "amount": null
       }
+    },
+    {
+      "sourceRowId": "de57be21-55a0-4063-b0b9-2757da92acba",
+      "regulator": "CNMV",
+      "replacementSourceRowId": "c7a09190-0997-431f-ab9c-48df0267ef67",
+      "reason": "The same CNMV resolution, published in the register twice.",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "unnamedpartycnmv",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.cnmv.es/webservices/verdocumento/ver",
+        "firm": "pilarpascualzrateramnsebastinvaldelomarruizvctorflorenciopascualartachovctorpascualzrateybelnsnchezmartnez",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "708f1137-19d4-4a65-a65d-cbcfcc8d88b4",
+      "regulator": "CNMV",
+      "replacementSourceRowId": "f395e8aa-5998-4506-b9fa-bd03c789679d",
+      "reason": "The same CNMV resolution, published in the register twice.",
+      "stableUrl": "https://www.cnmv.es/webservices/verdocumento/ver",
+      "stableFirm": "sapiensmarketseusvsaignaciosnchezasiansanzjuancolnboleayjaviercolnbolea",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.cnmv.es/webservices/verdocumento/ver",
+        "firm": "sapiensmarketseusvsaignaciosnchezasiansanzjuancolnboleayjaviercolnbolea",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "3122f3bd-bc7e-42c9-a723-5dea1531c1d1",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "3629f149-106f-4721-ac4a-ace66802b045",
+      "reason": "Second address of the same ASIC notice.",
+      "stableUrl": "https://download.asic.gov.au/media/1322131/b774081 - infringement notice to esuperfund pty ltd.pdf",
+      "stableFirm": "esuperfundptyltd",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://download.asic.gov.au/media/1322131/b774081%20-%20infringement%20notice%20to%20esuperfund%20pty%20ltd.pdf",
+        "firm": "esuperfundptyltd",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "db33d65a-cf76-43a5-b470-66cb27aceb38",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "3629f149-106f-4721-ac4a-ace66802b045",
+      "reason": "Second address of the same ASIC notice.",
+      "stableUrl": "https://download.asic.gov.au/media/1322131/b774081-infringementnoticetoesuperfundptyltd.pdf",
+      "stableFirm": "esuperfundptyltd",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://download.asic.gov.au/media/1322131/b774081%20-%20infringement%20notice%20to%20esuperfund%20pty%20ltd.pdf",
+        "firm": "esuperfundptyltd",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "88c7306a-e374-42a7-87b7-d12cad28b1eb",
+      "regulator": "ASIC",
+      "replacementSourceRowId": "3629f149-106f-4721-ac4a-ace66802b045",
+      "reason": "Second address of the same ASIC notice.",
+      "stableUrl": "https://www.asic.gov.au/media/1322131/b774081%20-%20infringement%20notice%20to%20esuperfund%20pty%20ltd.pdf",
+      "stableFirm": "esuperfundptyltd",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://download.asic.gov.au/media/1322131/b774081%20-%20infringement%20notice%20to%20esuperfund%20pty%20ltd.pdf",
+        "firm": "esuperfundptyltd",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "ca01bdf0-c476-4bd6-a5b5-2db762f9deee",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "91ff3337-cd03-4ca5-be4b-4b3c6adf7ad8",
+      "reason": "A second page for the same FMA case, with the same penalty.",
+      "stableUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/warminger",
+      "stableFirm": "markwarminger",
+      "stableAmount": 400000,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/warminger-penalty-judgment-170630-judgment-civ2015-404-1727.1.pdf",
+        "firm": "markwarminger",
+        "amount": 400000
+      }
+    },
+    {
+      "sourceRowId": "7efd82d9-03a1-4281-acf8-6a9c50d25205",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "3e817121-add9-49dd-b769-3b784f38af12",
+      "reason": "A second page for the same FMA case, with the same penalty.",
+      "stableUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/morgan-devere-n-rene-moorby",
+      "stableFirm": "morgandeverecorporatefinancelimitedanddirectorrenemoorby",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/fma-vs-morgan-de-vere-corporate-finance-ltd-decision-of-judge-thompson.pdf",
+        "firm": "morgandeverecorporatefinancelimitedanddirectorrenemoorby",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "f999d89c-5916-435f-b570-f09e7f84a923",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "a5e3f560-c6de-41be-ab2f-7e7e462f3891",
+      "reason": "A second page for the same FMA case, with the same penalty.",
+      "stableUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/insider-trading-case-involving-heartland-group-shares",
+      "stableFirm": "insidertradingcaseinvolvingheartlandgroupholdinglimitedshares",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/about-us/enforcement/cases/kevin-young",
+        "firm": "kevinyoung",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "cb248364-05a0-41de-959e-d0309a9d84dd",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "524dcc25-7ae3-4279-a475-6b0acccdc659",
+      "reason": "A second page for the same FMA case, with the same penalty.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/judgements/peter-huljish-judgment.pdf",
+      "stableFirm": "pushpayshares",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/financial-markets-authority-v-huljich-banning-order.pdf",
+        "firm": "pushpaysharespeterandsarahhuljich",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "cec15fd1-9047-43c3-8378-0837ca8b0af5",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "cf1eda6e-d5b4-4f80-a2d1-3e73367f4bbc",
+      "reason": "A second page for the same FMA case, with the same penalty.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/judgments/financial-markets-authority-v-4j-enterprise-limited-2026-nzdc-23628.pdf",
+      "stableFirm": "4jenterpriselimited",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/about-us/enforcement/cases/4j-enterprise-limited",
+        "firm": "4jenterpriselimited",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "264f9cbe-3752-4b7a-a6bb-63e636cc7a0d",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "e8f67be5-50e1-41dd-89d8-2b30fb3c11ba",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/apple-fields-limited",
+      "stableFirm": "applefieldslimitedjustinprainandmarkschroeder",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/160630-prain-and-schroeder-v-fma-court-of-appeal.pdf",
+        "firm": "applefieldslimitedjustinprainandmarkschroeder",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "4fc814e3-8522-4f97-b936-f492a19cce81",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "89cbf49d-f546-4a0e-b5c3-3da9fbe3ad08",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/judgements/fma-v-booster-investment-management-ltd-ors.pdf",
+      "stableFirm": "boosterinvestmentmanagementlimited",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/about-us/enforcement/cases/booster-investment-management-limited",
+        "firm": "boosterinvestmentmanagementlimited",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "d51ccd1f-e638-497c-9125-a35662a5005d",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "ebbaa89e-e694-4a82-a74d-41bceb17e111",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/circle-markets-limited",
+      "stableFirm": "circlemarketslimited",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/warnings/formal-warning-circle-markets-limited.pdf",
+        "firm": "circlemarketslimited",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "3ed4f16a-f9c8-4385-aad7-d0ed0dbeaa1f",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "1b71f874-ef97-4305-9d2f-c2df80886b6e",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/warnings/squirrel-p2p-trustee-limited-warning-dec-2021.pdf",
+      "stableFirm": "squirrelp2ptrusteelimited",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/about-us/enforcement/cases/squirrel-p2p-trustee-limited",
+        "firm": "squirrelp2ptrusteelimited",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "08a21398-2b31-44b1-9c4f-4c3766760669",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "5bcbadca-b6f3-4d35-802d-54504248b858",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/judgements/fma-v-chance-voight-investments-corporation-ltd-in-interim-liquidation-redacted-2026-nzhc-2113-24-july-2026.pdf",
+      "stableFirm": "chancevoight",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/financial-markets-authority-v-chance-voight-investment-corporation-ltd-ors.pdf",
+        "firm": "chancevoight",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "6ba90449-bb93-456f-aa22-a990399ffaa4",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "5bcbadca-b6f3-4d35-802d-54504248b858",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/judgements/financial-markets-authority-v-chance-voight-investment-corporation-ltd-ors.pdf",
+      "stableFirm": "chancevoight",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/financial-markets-authority-v-chance-voight-investment-corporation-ltd-ors.pdf",
+        "firm": "chancevoight",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "3c95c433-b90e-4e7e-a0af-37acc992a2e2",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "5bcbadca-b6f3-4d35-802d-54504248b858",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/decisions/judgement-12-12-25.pdf",
+      "stableFirm": "chancevoight",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/financial-markets-authority-v-chance-voight-investment-corporation-ltd-ors.pdf",
+        "firm": "chancevoight",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "4a189082-f1d9-4a0d-884e-4bd4be05938a",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "5bcbadca-b6f3-4d35-802d-54504248b858",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/cases/fma-investor-update-letter-chance-voight.pdf",
+      "stableFirm": "chancevoight",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/financial-markets-authority-v-chance-voight-investment-corporation-ltd-ors.pdf",
+        "firm": "chancevoight",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "64f4bb4f-7fda-40f8-a68d-438c818cfd06",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "5bcbadca-b6f3-4d35-802d-54504248b858",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.fma.govt.nz/assets/enforcement/cases/interim-liquidators-report-for-approval-by-court.pdf",
+      "stableFirm": "chancevoight",
+      "stableAmount": null,
+      "replacementStable": {
+        "url": "https://www.fma.govt.nz/assets/enforcement/judgements/financial-markets-authority-v-chance-voight-investment-corporation-ltd-ors.pdf",
+        "firm": "chancevoight",
+        "amount": null
+      }
+    },
+    {
+      "sourceRowId": "4ad38780-cadb-44b7-9293-5edaa077b4fd",
+      "regulator": "FMANZ",
+      "replacementSourceRowId": "62cbe544-5f28-42f2-a148-0afd6610fe83",
+      "reason": "The same FMA case page stored again.",
+      "stableUrl": "https://www.courtsofnz.govt.nz/assets/cases/2025/2025-nzhc-295.pdf",
+      "stableFirm": "cbl",
+      "stableAmount": 641250,
+      "replacementStable": {
+        "url": "https://www.courtsofnz.govt.nz/assets/cases/2025/2025-nzhc-295.pdf",
+        "firm": "cbl",
+        "amount": 1400000
+      }
+    },
+    {
+      "sourceRowId": "87b733b0-8c6a-4fb4-ac05-3e8c9b6195bf",
+      "regulator": "SEC",
+      "replacementSourceRowId": null,
+      "reason": "Not an enforcement case: SEC news about rules, investor education or a reporting programme.",
+      "stableUrl": "https://www.sec.gov/rules/other/2018/33-10503.pdf",
+      "stableFirm": "modernizesthedeliveryoffundreportsandseekspublicfeedbackonimprovingfunddisclosure",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "fc197112-ee39-41f4-9161-4c12bfbc62a1",
+      "regulator": "SEC",
+      "replacementSourceRowId": null,
+      "reason": "Not an enforcement case: SEC news about rules, investor education or a reporting programme.",
+      "stableUrl": "https://www.investor.gov/additional-resources/news-alerts/investor-alerts/dont-buy-investment-scam-investor-alert",
+      "stableFirm": "educationalvideosaimtohelpinvestorsspotandavoidfraud",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "473fdf4a-c9fb-47fe-947a-1c913abe53bf",
+      "regulator": "SEC",
+      "replacementSourceRowId": null,
+      "reason": "Not an enforcement case: SEC news about rules, investor education or a reporting programme.",
+      "stableUrl": "https://www.sec.gov/enforce/announcement/scsd-initiative",
+      "stableFirm": "launchesshareclassselectiondisclosureinitiativetoencourageselfreportingandthepromptreturnoffundstoinvestors",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "f78de600-f5cc-402b-b537-33ffd9e041d5",
+      "regulator": "SEC",
+      "replacementSourceRowId": null,
+      "reason": "Not an enforcement case: SEC news about rules, investor education or a reporting programme.",
+      "stableUrl": "https://www.sec.gov/enforce/educationhelpguidesfaqs/share-class-selection-disclosure-initiative-faqs",
+      "stableFirm": "unnamedpartysec",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "3fabe13d-fb15-4017-9aef-e407b558ba2f",
+      "regulator": "SEC",
+      "replacementSourceRowId": "a3488d28-944a-4956-9bc2-4e9797c2356c",
+      "reason": "The 2012 announcement of the case that settled in March 2013; both showed the same penalty.",
+      "stableUrl": "https://www.sec.gov/litigation/complaints/2012/comp-pr2012-145.pdf",
+      "stableFirm": "freezesassetsofinsidertradersinnexenacquisition",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "edca957b-42d2-4924-bc27-1ebd182649b3",
+      "regulator": "FMAAT",
+      "replacementSourceRowId": "42e9c40a-3f7a-4151-b6cf-3cdc761c0c4a",
+      "reason": "A copy that took the size of an unpaid bond sum (EUR 5 million) as the fine; the fine is EUR 46,000.",
+      "stableUrl": "https://www.fma.gv.at/en/announcement-fma-imposes-sanction-against-united-benefit-holding-gmbh-for-breaches-of-the-prospectus-regulation",
+      "stableFirm": "unitedbenefitholdinggmbh",
+      "stableAmount": 5000000
+    },
+    {
+      "sourceRowId": "a55fe1f4-4894-4484-823e-79f5de5389c4",
+      "regulator": "HKMA",
+      "replacementSourceRowId": "6c6a7f9d-e417-4c34-ba17-abb691210417",
+      "reason": "The same case as the row that shows its fine.",
+      "stableUrl": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2015/07/20150731-5",
+      "stableFirm": "statebankofindiahongkongbranch",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "6751b023-5b44-4336-a07c-914b66345b02",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "913fef2a-2138-471f-9b22-c68de4bc53d6",
+      "reason": "The same case as the row that shows its fine.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "presidentsecuritiescoltd",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "695dbfdc-5c93-4e56-ae0f-c7b6f90035bc",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "1e09c3dd-5aa2-46d4-8e08-a929949e70d7",
+      "reason": "The same case as the row that shows its fine.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "shenghuaentertainmentcommunicationcoltd",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "61209252-feef-4d06-91d7-c0f4401324f0",
+      "regulator": "TWFSC",
+      "replacementSourceRowId": "46410d95-2ba9-4892-a4eb-c100719f12b8",
+      "reason": "The same case as the row that shows its fine.",
+      "stableUrl": "https://www.sfb.gov.tw/en/home.jsp",
+      "stableFirm": "thedalueinternationalholdingcoltd",
+      "stableAmount": null
+    },
+    {
+      "sourceRowId": "a1985b3c-1227-462d-877e-2c9bf0dd07e1",
+      "regulator": "GFSC",
+      "replacementSourceRowId": "e3f76503-2cd4-4b8b-a18f-a44eab7244ea",
+      "reason": "The first penalty of £150,000 was set aside by the Royal Court in May 2016 and replaced by £100,000, which the kept row shows.",
+      "stableUrl": "https://www.gfsc.gg/commission/enforcement/public-statements",
+      "stableFirm": "bordeauxservicesguernseylimited",
+      "stableAmount": 150000
+    },
+    {
+      "sourceRowId": "e8b17d10-9523-4242-8a1b-da86218339ab",
+      "regulator": "GFSC",
+      "replacementSourceRowId": "e3f76503-2cd4-4b8b-a18f-a44eab7244ea",
+      "reason": "The first penalty of £150,000 was set aside by the Royal Court in May 2016 and replaced by £100,000, which the kept row shows.",
+      "stableUrl": "https://www.gfsc.gg/commission/enforcement/public-statements",
+      "stableFirm": "bordeaux",
+      "stableAmount": 150000
+    },
+    {
+      "sourceRowId": "53cca33a-7654-4847-b2af-538af415300f",
+      "regulator": "GFSC",
+      "replacementSourceRowId": "e3f76503-2cd4-4b8b-a18f-a44eab7244ea",
+      "reason": "The same penalty under a shortened name.",
+      "stableUrl": "https://www.gfsc.gg/commission/enforcement/public-statements",
+      "stableFirm": "bordeaux",
+      "stableAmount": 100000
     }
   ],
   "quarantines": [],
@@ -6762,6 +9263,174 @@
       "currency": "EUR",
       "qualityStatus": "verified_override",
       "reason": "The CSSF notice of 21 August 2026 states an administrative fine of 10,000 euros on Gaz Capital S.A.."
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/assets/Enforcement/Judgements/FMA-VS-Morgan-De-Vere-Corporate-Finance-LTD-Decision-of-Judge-Thompson.pdf",
+      "amount": 40000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: On 6 June 2019, Morgan DeVere Corporate Finance Limited was fined $40,000"
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/assets/Enforcement/Decisions/FMA-v-PEGASUS-MARKET-LTD-and-Anor-sent-20201223.pdf",
+      "amount": 200000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: Judge Jelas sentenced Pegasus Markets Ltd to a fine of NZD 200,000."
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/alliant-perpetual/",
+      "amount": 7500,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: The FMA’s infringement notice requires Alliant to pay a $7,500 fee for an infringement offence"
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/rangi-savage/",
+      "amount": 142500,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: was ordered to pay compensation of $126,214 to investors and a pecuniary penalty of $142,500"
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/asb-bank/",
+      "amount": 2100000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: The High Court has imposed a final penalty of $2.1 million on ASB Bank Limited"
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/kevin-young/",
+      "amount": 11241,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: has today been sentenced to six months home detention and ordered to pay a fine of $11,241"
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/assets/Enforcement/Judgements/Financial-Markets-Authority-v-Huljich-banning-order.pdf",
+      "amount": 200000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: increasing the fine from $100,000 to $200,000."
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/pharmazen/",
+      "amount": 7500,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: required Pharmazen to pay a $7,500 fee for an infringement offence"
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/4j-enterprise-limited/",
+      "amount": 15000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: On 14 October 2026, the Christchurch District Court fined 4J $15,000."
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/assets/Enforcement/Judgements/Judgment-FMA-v-Zhong-Ors.pdf",
+      "amount": 2400000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: High Court penalties on the four people in this case: $1.33m (Zhong), $760,000 (Ding), $180,000 (Meng) and $130,000 (Qian)."
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/cbl/",
+      "amount": 1400000,
+      "currency": "NZD",
+      "qualityStatus": "verified_override",
+      "reason": "FMA case page: on 22 August 2024 the High Court ordered Peter Harris to pay a $1.4 million penalty. The $641,250 penalty on Carden Mulholland is on its own record."
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/assets/Enforcement/Judgements/Rowan-Charles-Kearns-Judgment-.pdf",
+      "amount": null,
+      "currency": "NZD",
+      "qualityStatus": "not_disclosed",
+      "reason": "Rowan Kearns was sentenced to four months' community detention and 100 hours' community work. The $100,000 is the maximum fine for one of the charges, not a fine imposed."
+    },
+    {
+      "regulator": "FMANZ",
+      "evidenceUrl": "https://www.fma.govt.nz/about-us/enforcement/cases/fmg/",
+      "amount": null,
+      "currency": "NZD",
+      "qualityStatus": "not_disclosed",
+      "reason": "FMG paid $2.1 million in lieu of a penalty under an enforceable undertaking. It is not a fine."
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-75862.pdf",
+      "amount": 1875000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: pay a $1.5 million penalty"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2016/comp-pr2016-7.pdf",
+      "amount": 1000000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: must pay a $250,000 penalty."
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26666",
+      "amount": 3000000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: would order him to pay a $3 million penalty"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2014/33-9559.pdf",
+      "amount": 1952165.55,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: BDL Manager agreed to pay disgorgement of $1,550,565.55, prejudgment interest of $196,608.97, and a penalty of $1,550,565.55."
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/33-9699.pdf",
+      "amount": 32000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: Carnie must pay disgorgement of $6,000 plus prejudgment interest of $337.85 and a penalty of $12,000"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/admin/2015/34-74586.pdf",
+      "amount": 1010000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: They must collectively pay nearly $5 million in disgorgement of profits plus approximately $1 million in penalties. “Global Fixed Income essentially hired firms to act as brokers on its behalf and purchase billions"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "http://www.sec.gov/litigation/complaints/2015/comp-pr2015-167.pdf",
+      "amount": 1809191,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: Signator and Mitchell agreed to pay penalties of $450,000 and $15,000 respectively"
+    },
+    {
+      "regulator": "SEC",
+      "evidenceUrl": "https://www.sec.gov/litigation/admin/2012/34-67924.pdf",
+      "amount": 2125000,
+      "currency": "USD",
+      "qualityStatus": "verified_override",
+      "reason": "Civil penalties in the SEC release, all parties: Hold Brothers agreed to pay $635,000 in disgorgement and interest and nearly $1.9 million in penalties."
     }
   ],
   "additionalRespondents": [

@@ -22,4 +22,9 @@ export const ENFORCEMENT_OUTCOME_SQL_FIXTURES: Array<{
   { id: "ascii-token-next-to-hangul", input: { summary: "한국fine was imposed." } },
   { id: "category-array-final", input: { breachCategories: ["administrative action"], breachType: "" } },
   { id: "category-string-guidance", input: { breachCategories: "policy statement", summary: "Fine reporting guidance" } },
+  { id: "read-ban", input: { breachType: "Decision", summary: "Decision. Outcome in FINRA's report for June 2005: barred." } },
+  { id: "read-complaint-only", input: { breachType: "Decision", summary: "SEC order seeks a civil penalty. Complaint only: nothing has been decided." } },
+  { id: "read-not-published", input: { breachType: "Decision", summary: "Final notice. Outcome not published: the reports do not list this decision." } },
+  { id: "read-not-stated", input: { summary: "Sanctions A. Outcome not stated: the headline does not give the result." } },
+  { id: "read-fine-not-separate", input: { summary: "Order. Fine not stated separately: one sum covers the settlement." } },
 ];

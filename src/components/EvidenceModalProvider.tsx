@@ -26,6 +26,7 @@ import type { EvidenceCase } from "../utils/evidenceCase.js";
 import { caseStudyFor } from "../data/articleTemplates.js";
 import { ControlMatches } from "./ControlMatches.js";
 import { useEvidenceBasket } from "../hooks/useEvidenceBasket.js";
+import { statedOutcome } from "../utils/fineAmountLabel.js";
 import { trackEvent } from "../utils/analytics.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import RegulatorMark from "./RegulatorMark.js";
@@ -314,7 +315,7 @@ export function EvidenceModalProvider({ children }: { children: ReactNode }) {
 
           <div className="evidence-modal__facts" aria-label="Case facts">
             <div><CalendarDays size={16} /><span>Date</span><strong>{formatDate(evidence.dateIssued)}</strong></div>
-            <div><Scale size={16} /><span>Amount</span><strong>{evidence.requiresAmountReview ? "Amount under review" : evidence.penaltyStatus === "none" ? "Non-financial action" : evidence.penaltyStatus === "undisclosed" ? "Amount not disclosed" : evidence.penaltyStatus === "unknown" ? "Fine details unavailable" : formatAmount(evidence.amount, evidence.currency)}</strong></div>
+            <div><Scale size={16} /><span>Amount</span><strong>{evidence.requiresAmountReview ? "Amount under review" : evidence.penaltyStatus !== "disclosed" && statedOutcome(evidence.summary) ? statedOutcome(evidence.summary)!.value : evidence.penaltyStatus === "none" ? "Non-financial action" : evidence.penaltyStatus === "undisclosed" ? "Amount not disclosed" : evidence.penaltyStatus === "unknown" ? "Fine details unavailable" : formatAmount(evidence.amount, evidence.currency)}</strong></div>
             <div><Landmark size={16} /><span>Regulator</span><strong>{evidence.regulatorFullName || evidence.regulator}</strong></div>
           </div>
 

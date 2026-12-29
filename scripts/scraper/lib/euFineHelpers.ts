@@ -860,6 +860,10 @@ export async function upsertEuFines(
               AND EXCLUDED.amount IS NULL
               AND eu_fines.amount IS NOT NULL
             THEN eu_fines.summary
+            -- What a person read the case to have come to stays for as long as the regulator's own text is the same.
+            WHEN eu_fines.summary ~ ' (Outcome (in|not)|Complaint only:|The sum in this case is counted once|Fine not stated separately:)'
+              AND starts_with(eu_fines.summary, EXCLUDED.summary)
+            THEN eu_fines.summary
             ELSE EXCLUDED.summary
           END,
           breach_type = EXCLUDED.breach_type,

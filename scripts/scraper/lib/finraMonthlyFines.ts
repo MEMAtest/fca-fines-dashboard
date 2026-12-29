@@ -5,7 +5,7 @@
  */
 import stored from "../data/finraMonthlyFines.json" with { type: "json" };
 import press from "../data/finraPressFines.json" with { type: "json" };
-import { NO_FINE, type FinraMonthlyEntry } from "./finraMonthly.js";
+import type { FinraMonthlyEntry } from "./finraMonthly.js";
 
 export interface FinraFineRow extends FinraMonthlyEntry {
   /** Month of the report, YYYY-MM. */
@@ -15,7 +15,7 @@ export interface FinraFineRow extends FinraMonthlyEntry {
 const PRESS = "press release";
 
 export const FINRA_FINE_COLUMNS = [
-  "caseNumber", "party", "crd", "isFirm", "fine", "date", "report", "reason",
+  "caseNumber", "party", "crd", "isFirm", "fine", "date", "report", "reason", "sanctions",
 ] as const;
 
 /**
@@ -88,21 +88,28 @@ const firstAndLast = (name: string) => {
 const withoutForm = (name: string) =>
   normalizeParty(name).replace(/(?: (?:inc|llc|llp|lp|lc|corp|co|ltd|limited|respondent))+$/, "");
 
+/**
+ * FINRA prints one case number in several ways: 20042000193-01 in a report is
+ * 2004200019301 in its register.
+ */
+export const finraCaseKey = (caseNumber: string) => caseNumber.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
 export type FinraFineIndex = Map<string, FinraFineRow[]>;
 
 export function buildFineIndex(rows: FinraFineRow[]): FinraFineIndex {
   const index: FinraFineIndex = new Map();
   for (const row of rows) {
-    const list = index.get(row.caseNumber);
+    const key = finraCaseKey(row.caseNumber);
+    const list = index.get(key);
     if (list) list.push(row);
-    else index.set(row.caseNumber, [row]);
+    else index.set(key, [row]);
   }
   return index;
 }
 
 /** Every report line about this party of this case. */
 export function linesFor(index: FinraFineIndex, caseNumber: string, party: string) {
-  const rows = index.get(caseNumber.trim()) ?? [];
+  const rows = index.get(finraCaseKey(caseNumber)) ?? [];
   const wanted = normalizeParty(party);
   const exact = rows.filter((row) => normalizeParty(row.party) === wanted);
   if (exact.length) return exact;
@@ -157,7 +164,7 @@ export function assignFinraFines<T extends FinraRecordRef>(records: T[], index: 
   const groups = new Map<string, T[]>();
   for (const record of records) {
     if (!record.caseNumber || isComplaint(record.documentType)) continue;
-    const key = `${record.caseNumber.trim()}|${normalizeParty(record.party)}`;
+    const key = `${finraCaseKey(record.caseNumber)}|${normalizeParty(record.party)}`;
     const group = groups.get(key);
     if (group) group.push(record);
     else groups.set(key, [record]);
@@ -185,23 +192,25 @@ export function assignFinraFines<T extends FinraRecordRef>(records: T[], index: 
   return assigned;
 }
 
-/** Rows worth keeping: every fine or withheld fine, and any other line on a case and party that has a fine. */
+/** Every line once. Lines without a fine are kept too: they say how the case ended (finraOutcomes.ts). */
 export function compactFineRows(rows: FinraFineRow[]) {
-  const key = (row: FinraFineRow) => `${row.caseNumber}|${normalizeParty(row.party)}`;
-  const fined = new Set(rows.filter((row) => row.fine !== null).map(key));
-  const kept = rows.filter((row) => fined.has(key(row)) || row.reason !== NO_FINE);
-  return [...new Map(kept.map((row) => [JSON.stringify(FINRA_FINE_COLUMNS.map((column) => row[column])), row])).values()]
+  return [...new Map(rows.map((row) => [JSON.stringify(FINRA_FINE_COLUMNS.map((column) => row[column])), row])).values()]
     .sort((a, b) => a.report.localeCompare(b.report) || a.caseNumber.localeCompare(b.caseNumber) || a.party.localeCompare(b.party));
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
 
+/** "2005-06" as "June 2005". */
+export const reportMonth = (report: string) => {
+  const [year, month] = report.split("-").map(Number) as [number, number];
+  return `${MONTHS[month - 1]} ${year}`;
+};
+
 /** The sentence a record's summary gains, so a reader sees where the figure is from. */
 export function finraFineSentence(party: string, fine: FinraFine) {
-  const [year, month] = fine.report.split("-").map(Number) as [number, number];
   const share = fine.reason?.startsWith("FINRA share") ? ` This is the ${fine.reason}.` : "";
-  return `${tidyFinraName(party)} was fined USD ${fine.fine.toLocaleString("en-US")}, as stated in the monthly disciplinary report for ${MONTHS[month - 1]} ${year}.${share}`;
+  return `${tidyFinraName(party)} was fined USD ${fine.fine.toLocaleString("en-US")}, as stated in the monthly disciplinary report for ${reportMonth(fine.report)}.${share}`;
 }
 
 const FINE_SENTENCE = /was fined USD [\d,.]+, as stated in the monthly disciplinary report for [A-Z][a-z]+ \d{4}\./;
