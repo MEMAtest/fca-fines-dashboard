@@ -1,8 +1,7 @@
 import type { Sql } from "postgres";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
-import { INDUSTRIES, UNSPECIFIED, type IndustryDetail, type IndustryOverview } from "../../src/data/industries.js";
+import { INDUSTRIES, REASONS, UNSPECIFIED, type IndustryDetail, type IndustryOverview } from "../../src/data/industries.js";
 import { UNCLASSIFIED, UNKNOWN_SECTOR } from "../../src/data/sectorGroups.js";
-import { isThemeCategory } from "../../src/utils/labelConversion.js";
 import { currentNoticeUrl } from "../../src/utils/sourceLinks.js";
 import { categoryExpression } from "./overviewFilter.js";
 import { industryWithBasisSql } from "./sectorSql.js";
@@ -22,13 +21,15 @@ function scoped({ country, years }: Scope) {
   cases AS MATERIALIZED (SELECT *, split_part(answer,'|',1) AS industry, split_part(answer,'|',2) AS basis FROM found)`;
   return { text, params };
 }
+/** The plain reason a stored theme belongs to, or NULL. Built only from our own list. */
+const REASON = `CASE ${REASONS.map((reason) => `WHEN category.value IN (${reason.codes.map((code) => `'${code}'`).join(",")}) THEN '${reason.label}'`).join(" ")} END`;
 const json = (query: string) => `(SELECT COALESCE(json_agg(t),'[]'::json) FROM (${query}) t)`;
 const addTo = <T extends { cases: number }>(list: T[], same: (item: T) => boolean, item: T) => {
   const found = list.find(same);
   if (found) found.cases += item.cases; else list.push(item);
 };
 const biggest = <T extends { cases: number }>(list: T[]) => list.sort((a, b) => b.cases - a.cases);
-const topReason = (rows: Row[]) => rows.filter((row) => isThemeCategory(row.code)).sort((a, b) => b.cases - a.cases)[0]?.code ?? null;
+const topReason = (rows: Row[]) => rows.filter((row) => row.label).sort((a, b) => b.cases - a.cases)[0]?.label ?? null;
 
 export async function listIndustries(sql: Sql, scope: Scope): Promise<IndustryOverview> {
   const { text, params } = scoped(scope);
@@ -36,7 +37,7 @@ export async function listIndustries(sql: Sql, scope: Scope): Promise<IndustryOv
     sql.unsafe<Row[]>(`${text} SELECT
       ${json("SELECT industry, regulator, country_code, MAX(country_name) AS country_name, COUNT(*)::int AS cases, COUNT(*) FILTER (WHERE amount > 0)::int AS priced, COALESCE(SUM(amount),0)::float8 AS amount FROM cases GROUP BY 1,2,3")} AS groups,
       ${json("SELECT basis, COUNT(*)::int AS cases FROM cases GROUP BY 1")} AS basis,
-      ${json("SELECT industry, category.value AS code, COUNT(DISTINCT id)::int AS cases FROM cases CROSS JOIN LATERAL jsonb_array_elements_text(categories) category(value) GROUP BY 1,2")} AS reasons`, params as any[]),
+      ${json(`SELECT industry, ${REASON} AS label, COUNT(DISTINCT id)::int AS cases FROM cases CROSS JOIN LATERAL jsonb_array_elements_text(categories) category(value) GROUP BY 1,2`)} AS reasons`, params as any[]),
     sql.unsafe<Row[]>(`SELECT country_code AS code, MAX(country_name) AS name, COUNT(*)::int AS cases FROM ${TABLE} WHERE regulator = ANY($1) GROUP BY 1 ORDER BY 2`, [PUBLIC_REGULATOR_CODES]),
   ]);
   const groups: Row[] = found.groups;
@@ -72,12 +73,12 @@ export async function industryDetail(sql: Sql, industry: string, years: number[]
   const [found] = await sql.unsafe<Row[]>(`${text} SELECT
     ${json(`SELECT country_code AS code, MAX(country_name) AS name, COUNT(*)::int AS cases, COUNT(*) FILTER (WHERE amount > 0)::int AS priced, COALESCE(SUM(amount),0)::float8 AS amount, COALESCE(MAX(amount),0)::float8 AS largest FROM ${mine} GROUP BY 1`)} AS countries,
     ${json(`SELECT basis, COUNT(*)::int AS cases FROM ${mine} GROUP BY 1`)} AS basis,
-    ${json(`SELECT country_code, category.value AS code, array_agg(DISTINCT id) AS ids FROM (SELECT * FROM ${mine}) picked CROSS JOIN LATERAL jsonb_array_elements_text(categories) category(value) GROUP BY 1,2`)} AS reasons,
+    ${json(`SELECT country_code, ${REASON} AS label, array_agg(DISTINCT id) AS ids FROM (SELECT * FROM ${mine}) picked CROSS JOIN LATERAL jsonb_array_elements_text(categories) category(value) GROUP BY 1,2`)} AS reasons,
     (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY amount)::float8 FROM ${mine} AND amount > 0) AS median,
     ARRAY(SELECT id FROM ${mine} AND amount > 0 ORDER BY amount DESC, id LIMIT 8) AS largest`, params as any[]);
-  const reasons = (found.reasons as Row[]).filter((row) => isThemeCategory(row.code)).map((row) => ({ ...row, cases: row.ids.length } as Row));
-  const totals: Array<{ code: string; cases: number }> = [];
-  for (const row of reasons) addTo(totals, (item) => item.code === row.code, { code: row.code, cases: row.cases });
+  const reasons = (found.reasons as Row[]).filter((row) => row.label).map((row) => ({ ...row, cases: row.ids.length } as Row));
+  const totals: Array<{ label: string; cases: number }> = [];
+  for (const row of reasons) addTo(totals, (item) => item.label === row.label, { label: row.label, cases: row.cases });
   const countries = biggest((found.countries as Row[]).map((row) => ({
     code: row.code, name: row.name, cases: row.cases, priced: row.priced, amount: row.amount, largest: row.largest,
     reason: topReason(reasons.filter((reason) => reason.country_code === row.code)),

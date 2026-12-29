@@ -13,6 +13,30 @@ export const industrySlug = (name: string) => name.toLowerCase().replace(/[^a-z]
 export const industryPath = (name: string) => `${INDUSTRIES_PATH}/${industrySlug(name)}`;
 export const industryFromSlug = (slug?: string) => INDUSTRIES.find((name) => industrySlug(name) === slug) ?? null;
 
+/**
+ * What cases are about, in plain words. Codes that only repeat the industry
+ * ("Insurance", "Lending") or name no wrongdoing ("Principles") are left out.
+ */
+export const REASONS: ReadonlyArray<{ label: string; codes: readonly string[] }> = [
+  { label: "Money laundering controls", codes: ["AML", "AML_CFT", "CUSTOMER_DUE_DILIGENCE", "HAWALA"] },
+  { label: "Market abuse", codes: ["MARKET_ABUSE", "MARKET_MANIPULATION", "INSIDER_TRADING", "INSIDER_DEALING", "FRONT_RUNNING", "SHORT_SELLING"] },
+  { label: "Late or wrong disclosure", codes: ["DISCLOSURE", "REPORTING"] },
+  { label: "Weak systems and controls", codes: ["SYSTEMS_AND_CONTROLS", "SYSTEMS_CONTROLS", "CONTROLS", "SURVEILLANCE"] },
+  { label: "Accounts and records", codes: ["ACCOUNTING", "BOOKS_AND_RECORDS", "RECORD_KEEPING", "AUDIT", "AUDIT_FAILINGS"] },
+  { label: "Capital and safety rules", codes: ["PRUDENTIAL", "CAPITAL", "CAPITAL_LIQUIDITY", "LARGE_EXPOSURES"] },
+  { label: "No licence or registration", codes: ["LICENSING", "AUTHORIZATION", "AUTHORISATION", "UNREGISTERED_ACTIVITY", "UNREGISTERED_ADVISORY", "UNAUTHORISED_ACTIVITY"] },
+  { label: "Treatment of customers", codes: ["CONSUMER_PROTECTION", "CLIENT_PROTECTION", "MIS_SELLING", "MISLEADING_CONDUCT", "FINANCIAL_PROMOTIONS", "PROMOTIONS", "SUITABILITY", "COMPLAINTS"] },
+  { label: "Client money", codes: ["CLIENT_MONEY", "CLIENT_ASSETS"] },
+  { label: "Fraud", codes: ["FRAUD", "FRAUD_RISK"] },
+  { label: "Conduct", codes: ["CONDUCT", "MARKET_CONDUCT", "INDIVIDUAL_ACCOUNTABILITY"] },
+  { label: "Governance", codes: ["GOVERNANCE", "CONFLICTS"] },
+  { label: "Personal data", codes: ["DATA_PROTECTION"] },
+  { label: "Bribery", codes: ["BRIBERY"] },
+  { label: "Sanctions", codes: ["SANCTIONS"] },
+  { label: "Competition", codes: ["COMPETITION"] },
+];
+export const reasonCodes = (label: string) => REASONS.find((reason) => reason.label === label)?.codes.join(",") ?? null;
+
 export interface IndustryRow {
   industry: string;
   cases: number;
@@ -22,7 +46,7 @@ export interface IndustryRow {
   /** Largest first. */
   countries: Array<{ code: string; name: string; cases: number }>;
   regulators: Array<{ code: string; cases: number }>;
-  /** Most common reason recorded, as a theme code. */
+  /** Most common reason recorded, from REASONS. */
   reason: string | null;
 }
 export interface IndustryOverview {
@@ -48,7 +72,7 @@ export interface IndustryDetail<Case = Record<string, unknown>> {
   withReason: number;
   basis: Record<string, number>;
   countries: IndustryCountry[];
-  reasons: Array<{ code: string; cases: number }>;
+  reasons: Array<{ label: string; cases: number }>;
   largest: Case[];
 }
 
@@ -60,7 +84,8 @@ export const yearsText = (years: number[] | null) => years ? `${years[0]} to ${y
 export function casesHref(industry: string, { country, reason, years }: { country?: string | null; reason?: string | null; years?: number[] | null }) {
   const query = new URLSearchParams({ sector: industry });
   if (country) query.set("country", country);
-  if (reason) query.set("theme", reason);
+  const codes = reason ? reasonCodes(reason) : null;
+  if (codes) query.set("theme", codes);
   if (years) query.set("year", years.join(","));
   return `/fines/actions?${query}`;
 }
@@ -93,6 +118,7 @@ const BASIS: Array<[string, string]> = [
   ["remit", "the regulator covers only that industry"],
   ["name", "the firm’s name says so"],
   ["case", "the case says so"],
+  ["read", "we read the case"],
 ];
 /** How we know the industry, most common way first. */
 export function basisLine(basis: Record<string, number>) {
