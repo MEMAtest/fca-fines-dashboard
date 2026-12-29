@@ -16,6 +16,7 @@ const words = (text: string) => text.trim().split(/\s+/);
 const REGULATORS: Record<string, string> = {
   FRB: "the fed, federal reserve, us federal reserve, us fed, federal reserve bank", SEC: "us sec, securities and exchange commission, securities exchange commission",
   PRA: "bank of england, the bank of england, boe, uk pra, uk prudential regulator, bank of england pra",
+  ICO: "information commissioner, the information commissioner, information commissioners, information commission, information commissioners office, uk ico, data protection regulator, uk data protection regulator, data regulator, privacy regulator, data watchdog, privacy watchdog",
   FCA: "uk fca, british regulator, uk regulator, uk watchdog, uk financial regulator, city watchdog, city regulator, financial services authority, fsa",
   BaFin: "baffin, bafin germany, german regulator, german watchdog", CBI: "ireland central bank, irish central bank, irish regulator", CNMV: "spanish regulator", DNB: "dutch central bank",
   SEBI: "indian regulator", FINMA: "swiss regulator", MAS: "singapore regulator", ASIC: "australian regulator", BDI: "banca ditalia, italian central bank",
@@ -28,7 +29,7 @@ const REGULATORS: Record<string, string> = {
   OCC: "office of the comptroller, comptroller of the currency", CBUAE: "uae central bank", DFSA: "dubai regulator", FSRA: "adgm regulator", JFSC: "jersey regulator", GFSC: "guernsey regulator",
 };
 /** Real bodies whose actions Ask does not search. Saying so is better than an empty answer. */
-const OUTSIDE = "ico, information commissioner, information commissioners office, ofcom, ofgem, psr, payment systems regulator, tpr, the pensions regulator, pensions regulator, cma, competition and markets authority, frc, financial reporting council, ofsi, office of financial sanctions implementation, serious fraud office, sfo, hmrc, sra, solicitors regulation authority, japanese fsa, japan fsa, financial services agency, gambling commission, financial ombudsman, cftc, cfpb, nydfs, doj, department of justice, ftc, esma, eba, amla";
+const OUTSIDE = "ofcom, ofgem, psr, payment systems regulator, tpr, the pensions regulator, pensions regulator, cma, competition and markets authority, frc, financial reporting council, ofsi, office of financial sanctions implementation, serious fraud office, sfo, hmrc, sra, solicitors regulation authority, japanese fsa, japan fsa, financial services agency, gambling commission, financial ombudsman, cftc, cfpb, nydfs, doj, department of justice, ftc, esma, eba, amla";
 
 const COUNTRY_WORDS: Record<string, string> = {
   GB: "uk, united kingdom, britain, great britain, british, england, scotland, wales", US: "us, usa, america, united states, united states of america, american, the states",

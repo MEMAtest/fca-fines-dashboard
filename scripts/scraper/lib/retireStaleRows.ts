@@ -48,10 +48,12 @@ export function planRetirement(input: {
   /** Explicit mode: ids the caller has already decided to retire. */
   retireIds?: string[];
   protectedIds: Set<string>;
+  /** Rows the site hides on purpose, such as a second page about one case. The collector may rightly stop sending them. */
+  hiddenIds?: Set<string>;
   label: string;
 }): RetirementPlan {
-  const { stored, keepKeys, retireIds, protectedIds, label } = input;
-  const storedCount = stored.length;
+  const { stored, keepKeys, retireIds, protectedIds, hiddenIds, label } = input;
+  const storedCount = stored.filter((row) => !(keepKeys && hiddenIds?.has(row.id) && !(row.key && keepKeys.has(row.key)))).length;
   if (keepKeys && keepKeys.size < Math.ceil(storedCount * MIN_FETCH_RATIO)) {
     return {
       retire: [], protectedKept: [],
@@ -110,20 +112,24 @@ export async function retireStaleRows(options: RetireOptions): Promise<{ retired
     ? stored.filter((row) => row.key === null || !options.keepKeys!.has(row.key)).map((row) => row.id)
     : (options.retireIds ?? []);
   const protectedIds = new Set<string>(correctionsFileIds());
+  const hiddenIds = new Set<string>();
   if (candidateIds.length > 0) {
     const rows = (await sql.unsafe(
-      `SELECT t.id::text AS id FROM ${table} t WHERE t.id::text = ANY($1) AND (
+      `SELECT t.id::text AS id, EXISTS (SELECT 1 FROM public.regulatory_case_suppressions s WHERE s.source_row_id = t.id::text) AS hidden FROM ${table} t WHERE t.id::text = ANY($1) AND (
          EXISTS (SELECT 1 FROM public.regulatory_case_suppressions s WHERE s.source_row_id = t.id::text)
          OR EXISTS (SELECT 1 FROM public.regulatory_case_amount_reviews r WHERE r.source_row_id = t.id::text)
          OR EXISTS (SELECT 1 FROM public.regulatory_amount_overrides o WHERE o.regulator = upper(t.regulator)
               AND o.evidence_url = public.normalise_regulatory_evidence_url(COALESCE(NULLIF(t.${cfg.urlColumn}, ''), NULLIF(t.source_url, ''), '')))
        )`,
       [candidateIds],
-    )) as unknown as Array<{ id: string }>;
-    for (const row of rows) protectedIds.add(row.id);
+    )) as unknown as Array<{ id: string; hidden?: boolean }>;
+    for (const row of rows) {
+      protectedIds.add(row.id);
+      if (row.hidden) hiddenIds.add(row.id);
+    }
   }
 
-  const plan = planRetirement({ stored, keepKeys: options.keepKeys, retireIds: options.retireIds, protectedIds, label });
+  const plan = planRetirement({ stored, keepKeys: options.keepKeys, retireIds: options.retireIds, protectedIds, hiddenIds, label });
   if (plan.abort) {
     recordRunWarning(plan.abort);
     throw new RetirementAbortError(plan.abort);

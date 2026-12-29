@@ -21,6 +21,15 @@ describe("planRetirement", () => {
     expect(plan.retire).toEqual(["id-4"]);
     expect(plan.protectedKept).toEqual(["id-3"]);
   });
+  it("hidden second copies the collector no longer sends do not look like a partial fetch", () => {
+    // 520 UK rows, 47 of them the hidden second page of an ICO case.
+    const hidden = Array.from({ length: 47 }, (_, i) => i);
+    const input = { stored: rows(520), keepKeys: keys(520, hidden), protectedIds: new Set(hidden.map((i) => `id-${i}`)), label: "T" };
+    expect(planRetirement(input).abort).toMatch(/partial fetch/);
+    expect(planRetirement({ ...input, hiddenIds: input.protectedIds })).toMatchObject({ abort: null, retire: [] });
+    // A real partial fetch still stops.
+    expect(planRetirement({ ...input, keepKeys: keys(400, hidden), hiddenIds: input.protectedIds }).abort).toMatch(/partial fetch/);
+  });
   it("a normal small retirement is planned", () => {
     const plan = planRetirement({ stored: rows(1000), keepKeys: keys(1000, [7]), protectedIds: new Set(), label: "T" });
     expect(plan).toMatchObject({ abort: null, retire: ["id-7"] });
