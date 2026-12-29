@@ -81,7 +81,9 @@ async function main() {
         JOIN eu_fines e ON e.id::text = f.id
         JOIN regulatory_amount_overrides o ON o.regulator = 'FINRA' AND o.quality_status <> 'verified_override'
          AND o.evidence_url = normalise_regulatory_evidence_url(coalesce(nullif(f.notice_url, ''), nullif(f.source_url, ''), ''))
-       WHERE f.regulator = 'FINRA'`;
+       WHERE f.regulator = 'FINRA'
+         -- A hidden copy shows nothing, so its old sum proves nothing either way.
+         AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)`;
     const fines = assignFinraFines([...rows], buildFineIndex(storedFinraFineRows()));
     const { retire, keep } = planRetirement(rows.map((row) => ({
       ...row,
