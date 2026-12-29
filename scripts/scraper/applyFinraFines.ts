@@ -119,12 +119,12 @@ async function main() {
           UPDATE eu_fines SET amount = ${fine.fine}, currency = 'USD',
                  amount_eur = ${convertToEur(fine.fine, "USD")}, amount_gbp = ${convertToGbp(fine.fine, "USD")},
                  summary = ${withFineSentence(row.summary, row.party, fine)}, updated_at = NOW()
-           WHERE id::text = ${row.id} AND amount IS NOT DISTINCT FROM ${row.amount}`;
+           WHERE id = ${row.id}::uuid AND amount IS NOT DISTINCT FROM ${row.amount}`;
       }
       for (const row of complaints) {
         await tx`
           UPDATE eu_fines SET amount = NULL, amount_eur = NULL, amount_gbp = NULL, updated_at = NOW()
-           WHERE id::text = ${row.id}`;
+           WHERE id = ${row.id}::uuid`;
       }
     });
     await refreshAllFinesSerialised(sql);
