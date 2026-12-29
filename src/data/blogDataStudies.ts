@@ -18,6 +18,8 @@ export const dataStudyArticles: BlogArticleMeta[] = [
 
 **This study covers enforcement actions dated 1 Jul 2026 to 30 Sept 2026, taken from RegActions' enforcement database on 6 Nov 2026.** Every figure was computed by a script from the database and then recomputed with a separately written query; the two results match. The definitions below say what each number includes and what was left out.
 
+**Note added 29 Dec 2026:** the figures here stay as they were on 6 November. Since then we have added the fines from FINRA's monthly reports, including USD 20 million against UBS Financial Services, and cases that regulators published later. Totals on our live pages are therefore higher.
+
 ## Key Takeaways
 
 - **Volume:** RegActions recorded **1,210 distinct enforcement actions** from **45 regulators**, which is 8.8% lower than the 1,327 recorded in the same quarter of 2025 and 23.7% lower than the 1,585 in the previous quarter.

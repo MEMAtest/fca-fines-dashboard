@@ -35,6 +35,7 @@ export const REVIEWED_CORRECTIONS = new Set([
   "2020066741301", "2020068424201", "2021073044801", "2019064531501",
   "2007007682501", // $10,000, stored as $10
   "2009018486401", // fined a total of $20,000, stored as one $5,000 part
+  "2009018668801", // $1,425,000; the headline rounds it to $1.4 million
   "2019064499301", // the firm's fine is $475,000, stored as the individual's $10,000
 ]);
 
