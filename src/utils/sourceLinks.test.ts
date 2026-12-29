@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveSourceLinkStatus, getBestRecordSourceUrl, getRecordSourceStatus } from "./sourceLinks.js";
+import { deriveSourceLinkStatus, getBestRecordSourceUrl, getRecordListingUrl, getRecordSourceStatus } from "./sourceLinks.js";
 
 it("maps only the legacy Sanne link to the official case statement without upgrading status", () => {
   const record = { regulator: "JFSC", detail_url: "https://www.jerseyfsc.org/news-and-events/jfsc-enforces-first-financial-penalty-on-local-firm/", source_link_status: "official_unverified" as const };
@@ -69,4 +69,12 @@ describe("deriveSourceLinkStatus", () => {
     expect(deriveSourceLinkStatus("FCA", "not-a-url", null)).toBe("missing");
     expect(deriveSourceLinkStatus("FCA", "https://", null)).toBe("missing");
   });
+});
+
+it("replaces a dead notice with the regulator's current list, never the old one or a report", () => {
+  const dead = (regulator: string) => ({ regulator, detail_url: "https://example.org/case.pdf", source_url: "https://example.org/old-list", source_link_status: "official_unverified" as const, source_http_status: 404 });
+  expect(getBestRecordSourceUrl(dead("CSSF"))).toBeNull();
+  expect(getRecordListingUrl(dead("CSSF"))).toBe("https://www.cssf.lu/en/search/sanction");
+  expect(getRecordListingUrl(dead("BaFin"))).toBeNull(); // all we hold is an annual report
+  expect(getRecordListingUrl({ ...dead("CSSF"), source_http_status: 200 })).toBe("https://example.org/old-list");
 });
