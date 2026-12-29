@@ -109,9 +109,9 @@ describe("the daily check on a watched country", () => {
 
 describe("a list of countries", () => {
   const today = Object.fromEntries(["GB", "LB", "PA"].map((iso2) => [iso2, countrySnapshot(getCountryByIso2(iso2)!)]));
-  const run = async (scope: object, frequency = "daily") => {
+  const run = async (scope: object, frequency = "daily", more: object = {}) => {
     sql.mockImplementation(async (...call: unknown[]) => text(call).includes("WHERE status = 'active'")
-      ? [{ id: "m", email: "a@example.com", label: "x", scope, frequency, management_token: "tok", last_run_at: null }] : []);
+      ? [{ id: "m", email: "a@example.com", label: "x", scope, frequency, management_token: "tok", last_run_at: null, ...more }] : []);
     const res = response();
     await processMonitors({ method: "GET", query: {}, headers: { authorization: "Bearer s" } } as any, res);
     return res;
@@ -170,6 +170,9 @@ describe("a list of countries", () => {
       expect((await run({ path: "/countries/score-updates", lastUpdate: "2026-12" }, "monthly")).body.notified).toBe(0);
       expect(enqueue).not.toHaveBeenCalled();
       expect((await run({ path: "/countries/score-updates", lastUpdate: "2026-11" }, "monthly")).body.notified).toBe(1);
+      // Joined on the last day of the month, after that day's check.
+      expect((await run({ path: "/countries/score-updates" }, "monthly", { created_at: new Date("2026-12-31T20:00:00Z") })).body.notified).toBe(1);
+      expect((await run({ path: "/countries/score-updates" }, "monthly", { created_at: new Date("2027-01-01T20:00:00Z") })).body.notified).toBe(0);
     } finally { vi.useRealTimers(); }
     const item = enqueue.mock.calls[0][1] as any;
     expect(item).toMatchObject({ cadence: "daily", subject: "Country scores, December 2026: 8 moves" });

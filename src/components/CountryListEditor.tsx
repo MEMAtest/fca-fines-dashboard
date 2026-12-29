@@ -8,19 +8,35 @@ import "../styles/country-list.css";
 const MAX_BYTES = 5_000_000;
 const byName = [...COUNTRIES].sort((a, b) => a.name.localeCompare(b.name));
 
-/** Reads a spreadsheet or text file in the browser. Every sheet is looked at, because the list is not always on the first. */
+/** Excel's plain CSV is not UTF-8, which would garble names like Côte d'Ivoire. */
+function decode(bytes: ArrayBuffer): string {
+  const [a, b] = new Uint8Array(bytes.slice(0, 2));
+  if (a === 0xff && b === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (a === 0xfe && b === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+/** Reads a spreadsheet or text file in the browser. Every sheet a person can see is looked at. Hidden ones hold dropdown choices. */
 async function readFile(file: File): Promise<ParsedCountryList> {
-  if (/\.(txt)$/i.test(file.name)) return parseCountryText(await file.text());
+  if (/\.(txt)$/i.test(file.name)) return parseCountryText(decode(await file.arrayBuffer()));
   const { read, utils } = await import("xlsx");
   const book = /\.csv$/i.test(file.name)
-    ? read(await file.text(), { type: "string", raw: true })
+    ? read(decode(await file.arrayBuffer()), { type: "string", raw: true })
     : read(await file.arrayBuffer(), { type: "array" });
   const all: ParsedCountryList = { countries: [], unknown: [] };
-  for (const name of book.SheetNames) {
+  const leftOver: string[] = [];
+  for (const [index, name] of book.SheetNames.entries()) {
+    if (book.Workbook?.Sheets?.[index]?.Hidden) continue;
     const found = parseCountryRows(utils.sheet_to_json<string[]>(book.Sheets[name], { header: 1, raw: false, defval: "" }));
     for (const country of found.countries) if (!all.countries.includes(country)) all.countries.push(country);
-    if (found.countries.length) all.unknown.push(...found.unknown.filter((item) => !all.unknown.includes(item)));
+    (found.countries.length ? all.unknown : leftOver).push(...found.unknown);
   }
+  // With no country anywhere, what we could not read is the only clue to what went wrong.
+  all.unknown = [...new Set(all.countries.length ? all.unknown : leftOver)];
   return all;
 }
 
@@ -30,6 +46,7 @@ export function CountryListEditor({ value, onChange }: { value: Country[]; onCha
   const [text, setText] = useState("");
   const [unknown, setUnknown] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  const [choice, setChoice] = useState("");
   const [reading, setReading] = useState(false);
   const chips = useRef<HTMLUListElement>(null);
   const removedAt = useRef<number | null>(null);
@@ -39,7 +56,7 @@ export function CountryListEditor({ value, onChange }: { value: Country[]; onCha
     const added = found.countries.filter((country) => !picked.has(country.iso2));
     if (added.length) onChange([...value, ...added]);
     setUnknown(found.unknown);
-    setMessage(!found.countries.length ? `We found no countries in ${source}.`
+    setMessage(!found.countries.length ? `We found no countries in ${source}.${source === "that file" ? " Please check it has a column headed Country." : ""}`
       : added.length ? `Added ${added.length} ${added.length === 1 ? "country" : "countries"}.`
       : "Those countries are already on your list.");
     return found.countries.length > 0;
@@ -86,10 +103,13 @@ export function CountryListEditor({ value, onChange }: { value: Country[]; onCha
           <Upload size={16} aria-hidden="true" /> {reading ? "Reading…" : "Upload a file"}
           <input type="file" accept=".xlsx,.xls,.csv,.txt" disabled={reading} onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ""; }} />
         </label>
-        <select aria-label="Add one country" value="" onChange={(event) => { const country = getCountryByIso2(event.target.value); if (country) take({ countries: [country], unknown: [] }, ""); }}>
-          <option value="">Add one country</option>
+        <span className="country-list__one">
+        <select aria-label="Choose one country" value={choice} onChange={(event) => setChoice(event.target.value)}>
+          <option value="">Choose one country</option>
           {byName.filter((country) => !picked.has(country.iso2)).map((country) => <option key={country.iso2} value={country.iso2}>{country.name}</option>)}
         </select>
+        <button type="button" disabled={!choice} onClick={() => { const country = getCountryByIso2(choice); setChoice(""); if (country) take({ countries: [country], unknown: [] }, ""); }}>Add</button>
+        </span>
       </div>
       <p className="country-list__message" role="status">{message}</p>
       {unknown.length > 0 && (

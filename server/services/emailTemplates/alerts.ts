@@ -325,7 +325,7 @@ export function scoreUpdateFragment(input: {
       title: `${move.before.toFixed(1)} to ${move.after.toFixed(1)} out of 10`,
       summary: move.reason,
     }))),
-    ...(input.moves.length > shown.length ? [smallPrint(`Showing the ${shown.length} largest of ${input.moves.length} moves.`)] : []),
+    ...(input.moves.length > shown.length ? [paragraph(`Also moved: ${input.moves.slice(shown.length).map((move) => `${move.name} (${move.before.toFixed(1)} to ${move.after.toFixed(1)})`).join(", ")}.`)] : []),
     ...buttons([{ label: 'Read the full update', href: input.pageUrl }]),
     noteWithLinks('', [
       { label: 'Unsubscribe', href: input.unsubscribeUrl },

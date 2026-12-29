@@ -21,6 +21,7 @@ interface MonitorRow extends Record<string, unknown> {
   frequency: "daily" | "weekly" | "monthly";
   management_token: string;
   last_run_at: string | null;
+  created_at?: string | Date;
 }
 
 interface MonitorResultRow extends Record<string, unknown> {
@@ -229,7 +230,9 @@ async function processScoreUpdate(sql: SqlClient, monitor: MonitorRow, today = n
   const scope = typeof monitor.scope === "string" ? JSON.parse(monitor.scope) : monitor.scope;
   const update = lastFinishedUpdate(today);
   const latest = update?.month ?? "";
-  const due = Boolean(update) && scope.lastUpdate !== undefined && scope.lastUpdate < latest;
+  // Someone who joined while that month was still running was promised it, even if this is their first check.
+  const seen = scope.lastUpdate ?? (monitor.created_at && today.slice(8) <= "07" && new Date(monitor.created_at).toISOString().slice(0, 7) <= latest ? "" : latest);
+  const due = Boolean(update) && seen < latest;
   let messageId: string | null = null;
   if (due && update) {
     const manageUrl = `${BASE_URL}/monitor?token=${encodeURIComponent(monitor.management_token)}`;
@@ -349,7 +352,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const monitors = await sql(
-    `SELECT id::text, email, label, scope, frequency, management_token::text, last_run_at::text
+    `SELECT id::text, email, label, scope, frequency, management_token::text, last_run_at::text, created_at
      FROM public.monitor_profiles
      WHERE status = 'active'
        AND (last_run_at IS NULL

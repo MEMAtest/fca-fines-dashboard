@@ -36,6 +36,7 @@ export function Monitor() {
   const [message, setMessage] = useState(status === "verified" ? "Confirmed. You will get an email when something changes." : "");
   const [editing, setEditing] = useState<Country[] | null>(null);
   const unsubscribed = useRef(false);
+  const listArea = useRef<HTMLDivElement>(null);
   const endpoint = `/api/monitors/manage?token=${encodeURIComponent(token)}`;
 
   const show = (next: ManagedMonitor) => {
@@ -104,7 +105,12 @@ export function Monitor() {
   const watch = resolvePageWatch(monitor?.scope?.path ?? "", topics);
   const countryWatch = Boolean(watch?.countries.length);
   const ownSchedule = countryWatch || watch?.kind === "scores";
-  const saveList = async () => { if (editing?.length && (await update({ list: watchlistPath(editing) }))) setEditing(null); };
+  // The pressed button disappears each time, so the keyboard moves to what took its place.
+  const edit = (next: typeof editing) => {
+    setEditing(next);
+    window.setTimeout(() => (listArea.current?.querySelector<HTMLElement>("textarea") ?? listArea.current?.querySelector("button"))?.focus());
+  };
+  const saveList = async () => { if (editing?.length && (await update({ list: watchlistPath(editing) }))) edit(null); };
   return (
     <div className="content-page">
       <header>
@@ -124,18 +130,18 @@ export function Monitor() {
             </>}
           </dl>
           {monitor.scope?.path ? <p><Link to={watchlistHref(monitor.scope.path)}>{watch ? "Open the page" : "Open saved evidence scope"}</Link></p> : null}
-          {watch?.kind === "list" && monitor.status !== "unsubscribed" && (editing ? (
+          {watch?.kind === "list" && monitor.status !== "unsubscribed" && <div ref={listArea}>{editing ? (
             <section aria-label="Change your list">
               <CountryListEditor value={editing} onChange={setEditing} />
               <div className="workspace-page__heading-actions">
                 <button className="workspace-button" type="button" disabled={!editing.length} onClick={() => void saveList()}>Save my list</button>
-                <button className="workspace-button" type="button" onClick={() => setEditing(null)}>Cancel</button>
+                <button className="workspace-button" type="button" onClick={() => edit(null)}>Cancel</button>
               </div>
             </section>
           ) : <>
             <p>{watch.countries.map((country) => country.name).join(", ")}</p>
-            <p><button className="workspace-button" type="button" onClick={() => setEditing(watch.countries)}>Change my list</button></p>
-          </>)}
+            <p><button className="workspace-button" type="button" onClick={() => edit(watch.countries)}>Change my list</button></p>
+          </>}</div>}
           {countryWatch && monitor.status !== "unsubscribed" && (
             <WatchTopics value={topics ?? WATCH_TOPICS.map((topic) => topic.id)} onChange={(next) => void chooseTopics(next)} />
           )}
