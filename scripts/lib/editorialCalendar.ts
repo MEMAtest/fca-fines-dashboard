@@ -6,13 +6,13 @@
  *  - Wednesday: Thematic deep-dive (AML trends, market abuse, etc.)
  *  - Friday:    Board/practitioner guide (governance, compliance ops)
  *
- * Topics rotate with 60-day repeat prevention.
+ * A topic that is already live is never picked again, except as a new year's edition.
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import type { RegulatorStats } from './articleData.js';
+import type { TimelyWindow } from './articleData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -28,6 +28,8 @@ export interface TopicSelection {
   category: string;
   keywords: string[];       // DB search keywords for data fetching
   dataType: 'timely' | 'thematic';
+  /** The dates a timely article covers. */
+  window?: TimelyWindow;
 }
 
 export function getEditorialArticleType(topic: TopicSelection): "monthly" | "thematic" | "trends" {
@@ -60,74 +62,80 @@ interface EvergreenTheme {
   category: string;
 }
 
+/**
+ * Keywords are matched as whole phrases in the regulator's own words. Keep them specific:
+ * "board" or "party" alone brings in cases that have nothing to do with the topic.
+ */
 const EVERGREEN_THEMATIC: EvergreenTheme[] = [
-  { title: 'AML/KYC Enforcement Trends Across Global Regulators', slug: 'aml-kyc-enforcement-trends', keywords: ['AML', 'KYC', 'money laundering', 'anti-money'], category: 'Enforcement Analysis' },
-  { title: 'Market Abuse and Insider Dealing: A Cross-Regulator Analysis', slug: 'market-abuse-insider-dealing-analysis', keywords: ['market abuse', 'insider dealing', 'insider trading', 'manipulation'], category: 'Enforcement Analysis' },
-  { title: 'Consumer Protection Enforcement: Conduct Risk in Focus', slug: 'consumer-protection-conduct-risk', keywords: ['consumer', 'conduct', 'mis-selling', 'treating customers'], category: 'Enforcement Analysis' },
-  { title: 'Cyber and Operational Resilience: Enforcement Actions Rising', slug: 'cyber-operational-resilience-enforcement', keywords: ['cyber', 'operational resilience', 'IT failure', 'technology'], category: 'Enforcement Analysis' },
-  { title: 'Sanctions Compliance Failures and Enforcement Outcomes', slug: 'sanctions-compliance-enforcement', keywords: ['sanctions', 'OFAC', 'embargo', 'designated'], category: 'Enforcement Analysis' },
-  { title: 'Financial Promotions and Disclosure: Regulatory Crackdown', slug: 'financial-promotions-disclosure-enforcement', keywords: ['financial promotion', 'disclosure', 'misleading', 'communication'], category: 'Enforcement Analysis' },
-  { title: 'Cross-Border Enforcement Cooperation: Joint Regulatory Actions', slug: 'cross-border-enforcement-cooperation', keywords: ['cross-border', 'cooperation', 'joint', 'mutual assistance'], category: 'Enforcement Analysis' },
-  { title: 'Whistleblowing Cases: From Report to Enforcement Action', slug: 'whistleblowing-enforcement-cases', keywords: ['whistleblow', 'whistleblower', 'protected disclosure', 'informant'], category: 'Enforcement Analysis' },
-  { title: 'Payment Services Enforcement: Safeguarding and Conduct', slug: 'payment-services-enforcement', keywords: ['payment', 'e-money', 'safeguarding', 'PSR'], category: 'Enforcement Analysis' },
-  { title: 'Prudential Enforcement: Capital and Liquidity Failures', slug: 'prudential-enforcement-capital-liquidity', keywords: ['prudential', 'capital', 'liquidity', 'solvency'], category: 'Enforcement Analysis' },
+  { title: 'AML/KYC Enforcement Trends Across Global Regulators', slug: 'aml-kyc-enforcement-trends', keywords: ['AML', 'KYC', 'money laundering', 'anti-money laundering'], category: 'Enforcement Analysis' },
+  { title: 'Market Abuse and Insider Dealing: A Cross-Regulator Analysis', slug: 'market-abuse-insider-dealing-analysis', keywords: ['market abuse', 'insider dealing', 'insider trading', 'market manipulation'], category: 'Enforcement Analysis' },
+  { title: 'Consumer Protection Enforcement: Conduct Risk in Focus', slug: 'consumer-protection-conduct-risk', keywords: ['consumer protection', 'consumer credit', 'mis-selling', 'treating customers fairly', 'retail clients', 'unfair terms'], category: 'Enforcement Analysis' },
+  { title: 'Cyber and Operational Resilience: Enforcement Actions', slug: 'cyber-operational-resilience-enforcement', keywords: ['cyber', 'operational resilience', 'IT failure', 'technology risk'], category: 'Enforcement Analysis' },
+  { title: 'Sanctions Compliance Failures and Enforcement Outcomes', slug: 'sanctions-compliance-enforcement', keywords: ['economic sanctions', 'sanctions regulations', 'OFAC', 'embargo'], category: 'Enforcement Analysis' },
+  { title: 'Financial Promotions and Disclosure: What Regulators Penalise', slug: 'financial-promotions-disclosure-enforcement', keywords: ['financial promotion', 'misleading statement', 'misleading information', 'misleading advertising', 'failed to disclose', 'failure to disclose', 'disclosure obligation', 'marketing communication', 'advertising'], category: 'Enforcement Analysis' },
+  { title: 'Cross-Border Enforcement: Cases That Span Jurisdictions', slug: 'cross-border-enforcement-cooperation', keywords: ['cross-border', 'IOSCO', 'foreign regulator', 'overseas regulator', 'memorandum of understanding'], category: 'Enforcement Analysis' },
+  { title: 'Whistleblowing Cases: From Report to Enforcement Action', slug: 'whistleblowing-enforcement-cases', keywords: ['whistleblower', 'whistleblowing', 'protected disclosure'], category: 'Enforcement Analysis' },
+  { title: 'Payment Services Enforcement: Safeguarding and Conduct', slug: 'payment-services-enforcement', keywords: ['payment institution', 'payment services', 'payment service', 'e-money', 'electronic money', 'safeguarding', 'money remittance', 'money transmitter', 'money services business'], category: 'Enforcement Analysis' },
+  { title: 'Prudential Enforcement: Capital and Liquidity Failures', slug: 'prudential-enforcement-capital-liquidity', keywords: ['own funds', 'capital adequacy', 'capital requirement', 'capital ratio', 'liquidity requirement', 'liquidity coverage', 'liquidity risk', 'solvency', 'large exposure', 'prudential requirement'], category: 'Enforcement Analysis' },
 ];
 
 const EVERGREEN_GUIDES: EvergreenTheme[] = [
-  { title: 'Board Guide: Building Effective AML Controls', slug: 'board-guide-aml-controls', keywords: ['AML', 'board', 'governance', 'controls'], category: 'Board Governance' },
-  { title: 'Board Guide: Cyber Resilience and Regulatory Expectations', slug: 'board-guide-cyber-resilience', keywords: ['cyber', 'resilience', 'board', 'operational'], category: 'Board Governance' },
-  { title: 'Compliance Officer Checklist: Responding to Enforcement Notices', slug: 'compliance-officer-enforcement-checklist', keywords: ['compliance', 'enforcement', 'notice', 'response'], category: 'Practitioner Guide' },
-  { title: 'Senior Managers Regime: Personal Accountability in Practice', slug: 'senior-managers-personal-accountability', keywords: ['SM&CR', 'senior manager', 'accountability', 'individual'], category: 'Board Governance' },
-  { title: 'Regulatory Reporting Failures: Lessons from Enforcement', slug: 'regulatory-reporting-failures-lessons', keywords: ['reporting', 'regulatory return', 'SUP', 'filing'], category: 'Practitioner Guide' },
-  { title: 'Transaction Monitoring: What Regulators Expect', slug: 'transaction-monitoring-regulatory-expectations', keywords: ['transaction monitoring', 'suspicious', 'SAR', 'detection'], category: 'Practitioner Guide' },
-  { title: 'Third-Party Risk: Enforcement Actions on Outsourcing Failures', slug: 'third-party-risk-outsourcing-enforcement', keywords: ['outsourcing', 'third party', 'vendor', 'delegation'], category: 'Practitioner Guide' },
-  { title: 'Culture and Governance: When Regulators Hold Boards Accountable', slug: 'culture-governance-board-accountability', keywords: ['culture', 'governance', 'board', 'accountability'], category: 'Board Governance' },
+  { title: 'Board Guide: Building Effective AML Controls', slug: 'board-guide-aml-controls', keywords: ['AML', 'money laundering', 'anti-money laundering'], category: 'Board Governance' },
+  { title: 'Board Guide: Cyber Resilience and Regulatory Expectations', slug: 'board-guide-cyber-resilience', keywords: ['cyber', 'operational resilience', 'technology risk'], category: 'Board Governance' },
+  { title: 'Compliance Officer Checklist: Responding to a Regulator', slug: 'compliance-officer-enforcement-checklist', keywords: ['failure to cooperate', 'failed to cooperate', 'failed to respond', 'failure to respond', 'failed to provide information', 'failure to provide information', 'requests for information', 'false information', 'misleading information'], category: 'Practitioner Guide' },
+  { title: 'Senior Managers Regime: Personal Accountability in Practice', slug: 'senior-managers-personal-accountability', keywords: ['senior manager', 'chief executive officer', 'managing director', 'fit and proper', 'prohibition order', 'senior management'], category: 'Board Governance' },
+  { title: 'Regulatory Reporting Failures: Lessons from Enforcement', slug: 'regulatory-reporting-failures-lessons', keywords: ['transaction reporting', 'regulatory reporting', 'regulatory return', 'reporting obligation', 'failed to report', 'failure to report', 'failed to file', 'failed to submit', 'late filing', 'late submission'], category: 'Practitioner Guide' },
+  { title: 'Transaction Monitoring: What Regulators Expect', slug: 'transaction-monitoring-regulatory-expectations', keywords: ['transaction monitoring', 'suspicious activity', 'suspicious transaction', 'suspicious matter', 'monitoring system'], category: 'Practitioner Guide' },
+  { title: 'Third-Party Risk: Enforcement Actions on Outsourcing Failures', slug: 'third-party-risk-outsourcing-enforcement', keywords: ['outsourcing', 'outsourced', 'third-party provider', 'third-party vendor', 'third-party service provider', 'third-party arrangement', 'external service provider'], category: 'Practitioner Guide' },
+  { title: 'Culture and Governance: When Regulators Hold Boards Accountable', slug: 'culture-governance-board-accountability', keywords: ['corporate governance', 'governance arrangements', 'governance failings', 'board of directors', 'supervisory board', 'management body', 'internal control', 'risk culture'], category: 'Board Governance' },
 ];
 
 // ─── Public API ────────────────────────────────────────────────────────────────
 
-/**
- * Select the next topic based on the current day of the week and historical usage.
- */
-export function selectTopic(
-  overrideTopic?: string,
-  stats?: RegulatorStats[]
-): TopicSelection {
-  if (overrideTopic) {
-    return buildOverrideTopic(overrideTopic);
-  }
-
-  const track = getTrackForToday();
-  const recentSlugs = getRecentSlugs(60);
-
-  if (track === 'timely') {
-    return buildTimelyTopic();
-  }
-
-  const pool = track === 'evergreen-thematic' ? EVERGREEN_THEMATIC : EVERGREEN_GUIDES;
-  const available = pool.filter(t => !recentSlugs.has(t.slug));
-
-  // If all topics exhausted, use oldest published
-  let selected: EvergreenTheme;
-  if (available.length > 0) {
-    // Prefer topics with more data activity (if stats provided)
-    selected = stats ? rankByActivity(available, stats) : available[0];
-  } else {
-    selected = pool[0];
-  }
-
-  return {
-    track,
-    title: selected.title,
-    slug: selected.slug,
-    category: selected.category,
-    keywords: selected.keywords,
-    dataType: 'thematic',
-  };
+export interface TopicOptions {
+  now?: Date;
+  /** Every address already in use, so a topic that is live is never written again only to be refused. */
+  liveSlugs?: ReadonlySet<string>;
 }
 
 /**
- * Record a published topic to prevent repeats within 60 days.
+ * Today's topics in the order to try them. The first with enough evidence is written.
+ *
+ * The starting point moves on each week, so a topic that is short of evidence or keeps failing review
+ * cannot hold up the ones behind it (the cyber guide did exactly that from November to Christmas 2026).
+ */
+export function listTopicCandidates(overrideTopic?: string, { now = new Date(), liveSlugs = new Set() }: TopicOptions = {}): TopicSelection[] {
+  if (overrideTopic) return [buildOverrideTopic(overrideTopic)];
+  const track = getTrackForToday(now);
+  if (track === 'timely') return buildTimelyTopics(now).filter((topic) => !liveSlugs.has(topic.slug));
+
+  const pool = track === 'evergreen-thematic' ? EVERGREEN_THEMATIC : EVERGREEN_GUIDES;
+  const fresh = pool.filter((theme) => !liveSlugs.has(theme.slug));
+  const start = fresh.length ? getISOWeek(now) % fresh.length : 0;
+  const ordered = [...fresh.slice(start), ...fresh.slice(0, start)];
+  return [...ordered, ...yearlyEditions(pool, now, liveSlugs)].map((theme) => ({ track, ...theme, dataType: 'thematic' as const }));
+}
+
+export const selectTopic = (overrideTopic?: string, options?: TopicOptions): TopicSelection | undefined =>
+  listTopicCandidates(overrideTopic, options)[0];
+
+/** Once a topic has been written, it comes round again only as a new year's edition with its own address. */
+function yearlyEditions(pool: EvergreenTheme[], now: Date, liveSlugs: ReadonlySet<string>): EvergreenTheme[] {
+  const year = now.getUTCFullYear();
+  const lastPublished = new Map<string, string>();
+  for (const { slug, publishedAt } of loadHistory()) {
+    const base = slug.replace(/-20\d{2}$/, '');
+    if (publishedAt > (lastPublished.get(base) ?? '')) lastPublished.set(base, publishedAt);
+  }
+  return pool
+    .filter((theme) => liveSlugs.has(theme.slug) && !liveSlugs.has(`${theme.slug}-${year}`))
+    .filter((theme) => Number((lastPublished.get(theme.slug) ?? `${year}`).slice(0, 4)) < year)
+    .sort((a, b) => lastPublished.get(a.slug)!.localeCompare(lastPublished.get(b.slug)!))
+    .map((theme) => ({ ...theme, slug: `${theme.slug}-${year}`, title: `${theme.title} (${year})` }));
+}
+
+/**
+ * Record a published topic, so a later year's edition knows when it last ran.
  */
 export function recordPublishedTopic(topic: TopicSelection): void {
   const history = loadHistory();
@@ -141,10 +149,10 @@ export function recordPublishedTopic(topic: TopicSelection): void {
 }
 
 /**
- * Get the editorial track for the current day.
+ * Get the editorial track for the day.
  */
-export function getTrackForToday(): TopicTrack {
-  const day = new Date().getDay(); // 0=Sun, 1=Mon, ... 5=Fri
+export function getTrackForToday(now = new Date()): TopicTrack {
+  const day = now.getUTCDay(); // 0=Sun, 1=Mon, ... 5=Fri
   if (day === 1) return 'timely';           // Monday
   if (day === 3) return 'evergreen-thematic'; // Wednesday
   return 'evergreen-guide';                  // Friday (default)
@@ -152,38 +160,44 @@ export function getTrackForToday(): TopicTrack {
 
 // ─── Internal Helpers ──────────────────────────────────────────────────────────
 
-function buildTimelyTopic(): TopicSelection {
-  const now = new Date();
-  const weekNum = getISOWeek(now);
-  const year = now.getFullYear();
-  const month = now.toLocaleString('en-US', { month: 'long' });
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
-  // Alternate between weekly and monthly templates
-  const templateIdx = weekNum % TIMELY_TEMPLATES.length;
-  const template = TIMELY_TEMPLATES[templateIdx];
+/** In the first half of a month there is too little to round up, so the roundup covers the month before. */
+function roundupMonth(now: Date) {
+  const offset = now.getUTCDate() <= 14 ? 1 : 0;
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+  const last = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0));
+  return { start, end: offset ? last : now };
+}
 
-  const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
-  const dateRange = `${formatShortDate(twoWeeksAgo)} – ${formatShortDate(now)}`;
+function buildTimelyTopics(now: Date): TopicSelection[] {
+  const week = getISOWeek(now);
+  const year = now.getUTCFullYear();
+  const period = roundupMonth(now);
+  const month = period.start.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+  const fortnightAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
 
-  const title = template.titleTemplate
-    .replace('{dateRange}', dateRange)
-    .replace('{month}', month)
-    .replace('{year}', String(year))
-    .replace('{highlight}', 'Top Actions This Week');
-
-  const slug = template.slugTemplate
-    .replace('{week}', `${year}-w${weekNum}`)
-    .replace('{month}', month.toLowerCase())
-    .replace('{year}', String(year));
-
-  return {
-    track: 'timely',
-    title,
-    slug,
-    category: 'Enforcement Roundup',
-    keywords: [],
-    dataType: 'timely',
-  };
+  // Each week starts from the next kind of article; the others stand in when that one is already live.
+  return TIMELY_TEMPLATES.map((_, step) => TIMELY_TEMPLATES[(week + step) % TIMELY_TEMPLATES.length]!).map((template) => {
+    const monthly = template.slugTemplate.includes('{month}');
+    const templateYear = String(monthly ? period.start.getUTCFullYear() : year);
+    return {
+      track: 'timely',
+      title: template.titleTemplate
+        .replace('{dateRange}', `${formatShortDate(fortnightAgo)} – ${formatShortDate(now)}`)
+        .replace('{month}', month)
+        .replace('{year}', templateYear)
+        .replace('{highlight}', 'Top Actions of the Past Fortnight'),
+      slug: template.slugTemplate
+        .replace('{week}', `${year}-w${week}`)
+        .replace('{month}', month.toLowerCase())
+        .replace('{year}', templateYear),
+      category: 'Enforcement Roundup',
+      keywords: [],
+      dataType: 'timely',
+      window: monthly ? { start: isoDay(period.start), end: isoDay(period.end) } : 'rolling',
+    };
+  });
 }
 
 function buildOverrideTopic(topic: string): TopicSelection {
@@ -221,25 +235,6 @@ export function getOverrideTopicKeywords(topic: string) {
     .filter((word) => word.length >= 3 && !OVERRIDE_STOP_WORDS.has(word.toLowerCase()));
 }
 
-function rankByActivity(themes: EvergreenTheme[], stats: RegulatorStats[]): EvergreenTheme {
-  // Simple heuristic: prefer themes whose keywords appear in top regulators by recency
-  // For now, just return the first available (can be refined with actual keyword scoring)
-  return themes[0];
-}
-
-function getRecentSlugs(days: number): Set<string> {
-  const history = loadHistory();
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - days);
-  const cutoffStr = cutoff.toISOString().slice(0, 10);
-
-  return new Set(
-    history
-      .filter(t => t.publishedAt >= cutoffStr)
-      .map(t => t.slug)
-  );
-}
-
 function loadHistory(): PublishedTopic[] {
   if (!existsSync(TOPICS_FILE)) return [];
   try {
@@ -254,13 +249,11 @@ function saveHistory(history: PublishedTopic[]): void {
 }
 
 function getISOWeek(date: Date): number {
-  const d = new Date(date.getTime());
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
-  const week1 = new Date(d.getFullYear(), 0, 4);
-  return 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  return Math.ceil(((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86_400_000 + 1) / 7);
 }
 
 function formatShortDate(date: Date): string {
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 }

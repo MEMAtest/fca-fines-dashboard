@@ -1,0 +1,89 @@
+/**
+ * Splitting article text into sentences, and finding the ones that are said twice.
+ * The drafting step and the quality check share these rules, so one never undoes the other.
+ */
+
+/** A full stop that belongs to a name or a short form, not to the end of a sentence: "N.V.", "Inc.", "No. 9". */
+const SHORT_FORM = /(?:^|[\s("'“‘])(?:(?:[A-Z]\.)+[A-Z]?\.?|(?:Mr|Mrs|Ms|Dr|No|Nos|Art|Arts|Inc|Ltd|Corp|Co|Pty|Bhd|Sdn|Tbk|St|v|vs|e\.g|i\.e|approx)\.)$/;
+
+export function splitSentences(text: string): string[] {
+  const sentences: string[] = [];
+  for (const piece of text.split(/(?<=[.!?])\s+/)) {
+    const previous = sentences[sentences.length - 1];
+    const continues = previous !== undefined && (SHORT_FORM.test(previous) || /^\p{Ll}/u.test(piece));
+    if (continues) sentences[sentences.length - 1] = `${previous} ${piece}`;
+    else sentences.push(piece);
+  }
+  return sentences;
+}
+
+/** Shorter repeats are ordinary phrasing and are left alone. */
+const MIN_REPEAT_LENGTH = 45;
+/** A repeat that only says an amount is missing adds nothing the second time. */
+const STOCK_LINE = /\b(?:not (?:been )?verified|unverified|no verified)\b/i;
+/** "The order requires..." means nothing once the sentence naming the order has gone. */
+const LEANS_ON_PREVIOUS = /^(?:the|this|that|these|those|it|its|they|their|he|his|she|her|both|each|such|a further|in addition|additionally|as a result)\b/i;
+
+export interface RepeatedSentence {
+  text: string;
+  line: number;
+  position: number;
+  /** The next sentence in the paragraph depends on this one, so it cannot simply be cut. */
+  needed: boolean;
+}
+
+const sentenceKey = (sentence: string) => sentence.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const isProse = (line: string) => Boolean(line.trim()) && !/^\s*(#|\|)/.test(line);
+
+export function findRepeatedSentences(content: string): RepeatedSentence[] {
+  const seen = new Set<string>();
+  return content.split("\n").flatMap((line, lineNumber) => {
+    if (!isProse(line)) return [];
+    const sentences = splitSentences(line);
+    return sentences.flatMap((text, position) => {
+      const key = sentenceKey(text);
+      if (key.length < MIN_REPEAT_LENGTH) return [];
+      if (!seen.has(key)) {
+        seen.add(key);
+        return [];
+      }
+      const next = sentences[position + 1];
+      return [{ text, line: lineNumber, position, needed: leansOnPrevious(next) && !STOCK_LINE.test(text) }];
+    });
+  });
+}
+
+/**
+ * Keep the first copy of any sentence and drop later identical ones. Sections are drafted
+ * separately, so stock lines ("The monetary amount for this action is not verified.") recur.
+ * A repeat that the next sentence leans on is kept: a section may restate the fact it discusses.
+ */
+export function dropRepeatedSentences(content: string) {
+  return removeSentences(content, findRepeatedSentences(content).filter((item) => !item.needed));
+}
+
+/** Take sentences out by position. A bullet or paragraph left with nothing but its label goes too. */
+export function removeSentences(content: string, unwanted: Array<Pick<RepeatedSentence, "line" | "position">>) {
+  const dropped = new Set(unwanted.map((item) => `${item.line}:${item.position}`));
+  return content.split("\n").flatMap((line, lineNumber) => {
+    const sentences = splitSentences(line);
+    const kept = sentences.filter((_, position) => !dropped.has(`${lineNumber}:${position}`));
+    if (kept.length === sentences.length) return [line];
+    const text = kept.join(" ");
+    return /^\s*(?:[-*]|\d+\.)?\s*(?:\*\*[^*]*\*\*:?)?\s*$/.test(text) ? [] : [text];
+  }).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/** Whether the sentence after this one only makes sense because of it. */
+export const leansOnPrevious = (sentence: string | undefined) => Boolean(sentence && LEANS_ON_PREVIOUS.test(sentence));
+
+/** Paragraphs that open mid-sentence, which means the start of the sentence has been lost. */
+export function findBrokenOpenings(content: string, names: string[] = []): string[] {
+  const known = names.map((name) => name.toLowerCase());
+  return content.split("\n").map((line) => line.trim().replace(/^(?:[-*]|\d+\.)\s+/, "")).filter((line) => {
+    if (!/^\p{Ll}/u.test(line)) return false;
+    const first = line.split(/\s+/)[0]!;
+    // Names such as "eToro" or "d.i.e. Bank" really do start with a small letter.
+    return !/\p{Lu}/u.test(first) && !known.some((name) => line.toLowerCase().startsWith(name));
+  });
+}

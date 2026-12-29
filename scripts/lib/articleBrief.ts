@@ -1,0 +1,134 @@
+/**
+ * The brief at the top of every research page: the takeaway, three points, why it matters and what to check.
+ * Written from the approved article, checked by rule and by a second model, then saved beside the others.
+ */
+import { z } from "zod";
+import type { ArticleBrief } from "../../src/data/articleProduct/types.js";
+import type { EnforcementRecord } from "./articleData.js";
+import { confirmedAmounts, describeContradiction, findAmountContradictions } from "./articleAmountStatus.js";
+import type { GeneratedArticle } from "./editorialSchemas.js";
+import { EDITORIAL_MODELS, retryStructured, runStructured } from "./editorialRuntime.js";
+import { getHouseStyleIssues, normaliseToHouseStyle } from "./editorialWorkflow.js";
+
+export const ArticleBriefSchema = z.object({
+  takeaway: z.string().min(60),
+  headings: z.object({ evidence: z.string().min(8), why: z.string().min(8), consider: z.string().min(8) }),
+  points: z.array(z.string().min(20)).min(3).max(3),
+  why: z.object({ compliance: z.string().min(40), management: z.string().min(40), board: z.string().min(40) }),
+  consider: z.array(z.string().min(20)).min(4).max(5),
+});
+
+const BriefCheckSchema = z.object({ problems: z.array(z.string()) });
+
+export const MAX_TAKEAWAY = 300;
+const MAX_HEADING = 70;
+const MAX_LINE = 260;
+/** Kept in step with articleProduct.test.ts, which every brief must also pass. */
+const PADDING = /—|\*\*|\b(?:leverage|robust|landscape|crucial|delve|holistic)\b/i;
+
+const SCALE: Array<[RegExp, number]> = [[/^(?:bn|billion)/i, 1e9], [/^(?:m|million)\b/i, 1e6], [/^k/i, 1e3]];
+const figuresIn = (text: string) =>
+  [...text.matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s?(bn|billion|m\b|million|k\b))?/gi)].map((match) => {
+    const unit = SCALE.find(([pattern]) => pattern.test(match[2] ?? ""))?.[1] ?? 1;
+    return { text: match[0].trim(), unit, value: Number(match[1]!.replace(/,/g, "")) * unit, places: (match[1]!.split(".")[1] ?? "").length };
+  });
+
+const linesOf = (brief: ArticleBrief) =>
+  [brief.takeaway, ...Object.values(brief.headings), ...brief.points, ...Object.values(brief.why), ...brief.consider];
+
+/** What is wrong with a brief, in words the writer can act on. */
+export function getBriefIssues(brief: ArticleBrief, article: GeneratedArticle, records: EnforcementRecord[]): string[] {
+  const issues: string[] = [];
+  const lines = linesOf(brief);
+  if (brief.takeaway.length > MAX_TAKEAWAY) issues.push(`The takeaway is ${brief.takeaway.length} characters; the most is ${MAX_TAKEAWAY}.`);
+  for (const heading of Object.values(brief.headings)) if (heading.length > MAX_HEADING) issues.push(`The heading "${heading}" is over ${MAX_HEADING} characters.`);
+  for (const line of lines) {
+    if (line.length > Math.max(MAX_LINE, MAX_TAKEAWAY)) issues.push(`Shorten this line to ${MAX_LINE} characters: "${line.slice(0, 80)}..."`);
+    const padding = line.match(PADDING)?.[0];
+    if (padding) issues.push(`Remove "${padding}" from: "${line.slice(0, 80)}"`);
+  }
+  if (new Set(lines.map((line) => line.toLowerCase())).size !== lines.length) issues.push("The same line appears twice.");
+
+  const known = figuresIn(`${article.title} ${article.excerpt} ${article.content}`).map((figure) => figure.value);
+  for (const figure of lines.flatMap(figuresIn)) {
+    if (figure.unit === 1 && figure.value < 13) continue;
+    const step = figure.unit / 10 ** figure.places;
+    if (!known.some((value) => value === figure.value || (figure.unit > 1 && Math.abs(value - figure.value) <= step / 2 + 1e-6))) {
+      issues.push(`The figure ${figure.text} is not in the article.`);
+    }
+  }
+  issues.push(...getHouseStyleIssues({ title: "", excerpt: "", content: lines.join("\n") }));
+  issues.push(...findAmountContradictions(lines.join("\n"), records).map(describeContradiction));
+  return [...new Set(issues)];
+}
+
+const styled = (brief: ArticleBrief): ArticleBrief => JSON.parse(JSON.stringify(brief), (_key, value) =>
+  typeof value === "string" ? normaliseToHouseStyle(value).trim() : value);
+
+async function writeBrief(article: GeneratedArticle, records: EnforcementRecord[], corrections: string[]) {
+  return styled(await retryStructured(() => runStructured({
+    model: EDITORIAL_MODELS.copy,
+    name: "regactions_article_brief",
+    schema: ArticleBriefSchema,
+    maxTokens: 2_000,
+    temperature: 0.2,
+    reasoningEffort: "none",
+    developer: `You write the short brief shown at the top of a RegActions research page for busy compliance officers, managers and directors. Use UK English, plain words and full sentences. Never use an em dash, bold marks, first person, or the words leverage, robust, landscape, crucial, delve or holistic.
+Facts come only from the supplied article: no new case, figure, date, cause or trend, and give a party's name exactly as the article does. Copy each amount in the form the article uses.
+takeaway: the one thing to remember, naming one or two cases, at most ${MAX_TAKEAWAY} characters.
+headings: three short, specific headings of at most ${MAX_HEADING} characters each. evidence says what the cases show, why says why it matters, consider says what to check.
+points: exactly three facts about named cases that the takeaway does not already give.
+why: one or two sentences each for the compliance team, for management and for the board, on what these cases mean for their work. Do not claim that the law requires something unless the article says so.
+consider: four or five practical checks a firm can carry out, each starting with a verb.
+Keep every line under ${MAX_LINE} characters. Put right everything in corrections.`,
+    user: JSON.stringify({ article: { title: article.title, excerpt: article.excerpt, content: article.content }, confirmedAmounts: confirmedAmounts(records), corrections }),
+  })));
+}
+
+/** A second model, from a different maker, reads the brief against the article. */
+async function checkBrief(brief: ArticleBrief, article: GeneratedArticle, records: EnforcementRecord[]) {
+  const { problems } = await retryStructured(() => runStructured({
+    model: EDITORIAL_MODELS.regulatoryFinal,
+    name: "regactions_brief_check",
+    schema: BriefCheckSchema,
+    maxTokens: 1_500,
+    temperature: 0,
+    reasoningEffort: "none",
+    developer: `Compare a short brief with the article it summarises. List a problem only where the brief states a case, party, amount, date, outcome or legal duty that the article does not state, or gets one wrong. Quote the words and say what the article says. General advice under "why" and "consider" is not a problem unless it states such a fact. Return an empty list when there is nothing wrong.`,
+    user: JSON.stringify({ brief, article: { title: article.title, content: article.content }, confirmedAmounts: confirmedAmounts(records) }),
+  }));
+  return problems;
+}
+
+export interface BriefResult {
+  brief: ArticleBrief;
+  issues: string[];
+}
+
+export async function runBriefAgent(
+  article: GeneratedArticle,
+  records: EnforcementRecord[],
+  { attempts = 4, write = writeBrief, check = checkBrief } = {},
+): Promise<BriefResult> {
+  let issues: string[] = [];
+  for (let attempt = 1; ; attempt++) {
+    const brief = await write(article, records, issues);
+    issues = getBriefIssues(brief, article, records);
+    if (issues.length === 0) issues = await check(brief, article, records);
+    if (issues.length === 0 || attempt >= attempts) return { brief, issues };
+  }
+}
+
+/** The briefs file keeps one article to a line, so a new one changes one line. */
+export function insertBrief(source: string, slug: string, brief: ArticleBrief): string {
+  const line = `${JSON.stringify(slug)}: ${JSON.stringify(brief)}`;
+  const lines = source.trimEnd().split("\n");
+  if (lines[0] !== "{" || lines[lines.length - 1] !== "}") throw new Error("briefs.json is not one article to a line");
+  const entries = lines.slice(1, -1).map((entry) => entry.replace(/,$/, ""));
+  const at = entries.findIndex((entry) => entry.startsWith(`${JSON.stringify(slug)}:`));
+  if (at >= 0) entries[at] = line;
+  else entries.push(line);
+  const result = `{\n${entries.join(",\n")}\n}\n`;
+  JSON.parse(result);
+  return result;
+}

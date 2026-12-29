@@ -5,6 +5,9 @@ import type {
   EvidenceClaim,
 } from "../../src/types/editorial.js";
 import type { ArticleOutline, DraftedSection, RegulatoryReview } from "./editorialSchemas.js";
+import { dropRepeatedSentences } from "./articleSentences.js";
+
+export { dropRepeatedSentences } from "./articleSentences.js";
 
 export interface OutlineEvidenceRecord {
   id: string;
@@ -143,27 +146,6 @@ export function composeDraftedSections(
       .trim();
     return `## ${section.heading}\n\n${withoutHeading}`;
   }).join("\n\n"));
-}
-
-/**
- * Keep the first copy of any sentence and drop later identical ones. Sections are drafted
- * separately, so stock lines ("The monetary amount for this action is not verified.") recur and
- * fail the duplicate check. Uses the same 45-character rule as that check in articleQuality.ts.
- */
-export function dropRepeatedSentences(content: string) {
-  const seen = new Set<string>();
-  const lines = content.split("\n").flatMap((line) => {
-    if (!line.trim() || /^\s*(#|\|)/.test(line)) return [line];
-    const kept = line.split(/(?<=[.!?])\s+/).filter((sentence) => {
-      const key = sentence.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-      if (key.length < 45) return true;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).join(" ");
-    return kept.replace(/^\s*(?:[-*]|\d+\.)?\s*$/, "") ? [kept] : [];
-  });
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
 export interface ParsedArticleSection {

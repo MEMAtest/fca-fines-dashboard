@@ -15,6 +15,9 @@ const TOPIC_STOP_WORDS = new Set([
 ]);
 
 const INVALID_ENTITY_PATTERNS = [
+  // An article cannot name a party the regulator did not name, or one written only in another script.
+  /^unnamed\b/i,
+  /^[^A-Za-z\u00C0-\u024F]+$/,
   /^(?:in particular|mr|unknown|n\/?a|not specified|unnamed subject)$/i,
   /^(?:firm|issuer|investment adviser|company|bank|broker-dealer)$/i,
   /^(?:a|an|the)\s+(?:branch|foreign bank|retail investor|public company officer)\b/i,
@@ -125,10 +128,8 @@ function meaningfulTopicTerms(keywords: string[]) {
   const terms = new Set<string>();
   for (const keyword of keywords) {
     const phrase = keyword.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    // A phrase counts only as a whole: "third party" must not match every "party".
     if (phrase && !TOPIC_STOP_WORDS.has(phrase)) terms.add(phrase);
-    for (const token of phrase.split(/\s+/)) {
-      if (token.length >= 3 && !TOPIC_STOP_WORDS.has(token)) terms.add(token);
-    }
   }
   return [...terms];
 }
@@ -136,21 +137,18 @@ function meaningfulTopicTerms(keywords: string[]) {
 function evidenceRelevance(record: EnforcementRecord, terms: string[]) {
   if (terms.length === 0) return 1;
   const breach = record.breach_type.toLowerCase();
-  const summary = record.summary.toLowerCase();
+  // A firm called "Outsourcing Internacional" says nothing about outsourcing.
   const entity = record.firm_individual.toLowerCase();
+  const summary = (entity ? record.summary.toLowerCase().split(entity).join(' ') : record.summary.toLowerCase());
   const containsTerm = (value: string, term: string) => {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(value);
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s-]+');
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:e?s)?(?:$|[^a-z0-9])`, 'i').test(value);
   };
   let corroboratedOutsideClassification = false;
   const score = terms.reduce((total, term) => {
     const summaryMatch = containsTerm(summary, term);
-    const entityMatch = containsTerm(entity, term);
-    if (summaryMatch || entityMatch) corroboratedOutsideClassification = true;
-    return total
-      + (containsTerm(breach, term) ? 3 : 0)
-      + (summaryMatch ? 4 : 0)
-      + (entityMatch ? 1 : 0);
+    if (summaryMatch) corroboratedOutsideClassification = true;
+    return total + (containsTerm(breach, term) ? 3 : 0) + (summaryMatch ? 4 : 0);
   }, 0);
   return corroboratedOutsideClassification ? score : 0;
 }
@@ -244,6 +242,8 @@ export function hasUnresolvedJointPenaltyAttribution(
   record: Pick<EnforcementRecord, 'firm_individual' | 'summary' | 'breach_type'>,
 ) {
   const corpus = `${record.breach_type} ${record.summary}`;
+  // "Fines of €300,000 and €80,000 respectively on A and B": the stored sum belongs to neither of them.
+  if (/\b(?:fine[ds]?|penalt(?:y|ies))\b[^\n]{0,160}\brespectively\b/i.test(corpus)) return true;
   const jointTotal = /\b(?:fined|penalised|penalized)\b[^.]{0,240}\b(?:and|alongside|together with)\b[^.]{0,180}\b(?:a\s+)?(?:combined\s+)?total\s+of\b/i.test(corpus);
   if (!jointTotal) return false;
 
@@ -297,6 +297,35 @@ export function selectEvidenceSample(records: EnforcementRecord[], limit: number
     if (selected.length >= limit) break;
   }
   return selected;
+}
+
+/**
+ * A month's article leads with its largest confirmed penalties, then one case from each other regulator,
+ * so "December" never means only the last ten days of it. No regulator takes more than four of the lead places.
+ */
+export function selectMonthSample(records: EnforcementRecord[], limit = 25) {
+  const lead: EnforcementRecord[] = [];
+  const perRegulator = new Map<string, number>();
+  for (const record of records.filter((item) => item.amount_verified).sort((a, b) => b.amount_gbp - a.amount_gbp)) {
+    const used = perRegulator.get(record.regulator) ?? 0;
+    if (lead.length >= 12) break;
+    if (used >= 4) continue;
+    lead.push(record);
+    perRegulator.set(record.regulator, used + 1);
+  }
+  const chosen = new Set(lead.map((record) => record.id));
+  const others = records.filter((record) => !chosen.has(record.id));
+  const unseen = others.filter((record) => !perRegulator.has(record.regulator));
+  const seen = others.filter((record) => perRegulator.has(record.regulator));
+  const rest = selectEvidenceSample([...unseen, ...seen], Math.max(0, limit - lead.length));
+  return [...lead, ...rest].slice(0, limit);
+}
+
+/** Enough to write from: at least five official cases, from at least two regulators to compare. */
+export function evidenceShortfall(records: Array<Pick<EnforcementRecord, 'regulator'>>): string | null {
+  if (records.length < 5) return `Insufficient credible evidence: ${records.length} official-source records; minimum is 5.`;
+  const regulators = new Set(records.map((record) => record.regulator)).size;
+  return regulators < 2 ? 'Insufficient credible evidence: every record comes from one regulator, so there is nothing to compare.' : null;
 }
 
 export function getCitationEligibleEntities(records: EnforcementRecord[]) {

@@ -11,10 +11,12 @@ import {
 } from "./editorialSchemas.js";
 import { formatDataTable, type EnforcementRecord } from "./articleData.js";
 import { buildArticleEvidenceContract, renderArticleEvidenceMethodology } from "./articleEvidenceContract.js";
+import { confirmedAmounts, contentMentionsFirm, describeContradiction, findAmountContradictions, removeFalseUnverifiedRemarks } from "./articleAmountStatus.js";
 import { runQualityGate } from "./articleQuality.js";
 import {
   composeDraftedSections,
   countSectionWords,
+  dropRepeatedSentences,
   getArticleLengthRepairPlan,
   normaliseEditorialOutline,
   replaceArticleSections,
@@ -41,14 +43,15 @@ export interface SectionedGeneratedArticle extends GeneratedArticle {
   outline?: EditorialOutline;
 }
 
-function recordsForSection(
-  records: EnforcementRecord[],
-  sourceRecordIds: string[],
-) {
+/** A section's chosen cases, plus any other case its text already names, so a repair never works blind. */
+export function recordsForSection(records: EnforcementRecord[], sourceRecordIds: string[], text = "") {
   const allowed = new Set(sourceRecordIds);
-  const selected = records.filter((record) => allowed.has(record.id));
+  const selected = records.filter((record) => allowed.has(record.id)
+    || (text && record.firm_individual && contentMentionsFirm(record.firm_individual, text)));
   return selected.length > 0 ? selected : records.slice(0, 6);
 }
+
+const AMOUNT_RULE = "confirmedAmounts lists every case in the article and whether its amount is confirmed. Never say an amount is unverified, unknown or not stated when that list gives one. Mention that an amount is not confirmed only where the reader would otherwise expect a figure, and at most once in a section. Start every paragraph with a complete sentence that names the party it is about.";
 
 export function buildSectionEditorialBrief(editorialBrief: string) {
   return `Original article brief and any prior-attempt quality feedback (both apply to this section):\n${editorialBrief}\n\nThe deterministic About the Data section supplies reconciled dataset totals, regulator counts, date bounds, and verified-amount counts. Do not restate those methodology totals elsewhere. Minimum case-citation and amount-citation targets are coverage requirements, not sample totals.`;
@@ -82,7 +85,7 @@ async function draftSection({
     maxTokens: 2_500,
     temperature: 0.2,
     reasoningEffort: "none",
-    developer: `You are drafting one bounded section of a RegActions regulatory article. Use UK English, never use an em dash, and write with senior-regulator restraint and strategy-consulting clarity. Use only the supplied evidence rows. Use exact firm and individual names from those rows. When a source names multiple people or firms, attribute each amount, remedy and finding only to the party explicitly linked to it; a combined amount belongs to the combined entity label. Do not add forecasts, legislation, causal explanations, regulatory expectations or compliance prescriptions that the evidence does not directly support. Do not introduce cyber, cybersecurity, data-breach, ICT-security or operational-resilience concepts unless those concepts appear in the supplied source breach descriptions or summaries; AML or general control deficiencies alone do not establish cyber or operational-resilience relevance. Never classify an action as non-monetary, say no fine or penalty was imposed, or claim an action was without a monetary penalty solely because its amount is unverified. Do not collectively label actions with unknown amounts as “non-monetary actions”. If a source establishes an order or remedial measure, describe that specific evidenced outcome and state only that the monetary amount is not verified. Never mention internal Record IDs or source IDs. ${amountInstruction} Do not repeat the section heading. ${formatInstruction} Return ${lower}-${upper} words of Markdown prose.`,
+    developer: `You are drafting one bounded section of a RegActions regulatory article. Use UK English, never use an em dash, and write with senior-regulator restraint and strategy-consulting clarity. Use only the supplied evidence rows. Use exact firm and individual names from those rows. When a source names multiple people or firms, attribute each amount, remedy and finding only to the party explicitly linked to it; a combined amount belongs to the combined entity label. Do not add forecasts, legislation, causal explanations, regulatory expectations or compliance prescriptions that the evidence does not directly support. Do not introduce cyber, cybersecurity, data-breach, ICT-security or operational-resilience concepts unless those concepts appear in the supplied source breach descriptions or summaries; AML or general control deficiencies alone do not establish cyber or operational-resilience relevance. Never classify an action as non-monetary, say no fine or penalty was imposed, or claim an action was without a monetary penalty solely because its amount is unverified. Do not collectively label actions with unknown amounts as “non-monetary actions”. If a source establishes an order or remedial measure, describe that specific evidenced outcome and state only that the monetary amount is not verified. Never mention internal Record IDs or source IDs. ${AMOUNT_RULE} ${amountInstruction} Do not repeat the section heading. ${formatInstruction} Return ${lower}-${upper} words of Markdown prose.`,
     user: JSON.stringify({
       articleTitle: outline.title,
       sectionKey: section.key,
@@ -91,6 +94,7 @@ async function draftSection({
       targetWords: section.targetWords,
       editorialBrief: buildSectionEditorialBrief(editorialBrief),
       evidenceTable: formatDataTable(selected),
+      confirmedAmounts: confirmedAmounts(records),
       exactSourceRecordIds: selected.map((record) => record.id),
     }),
   }));
@@ -112,6 +116,7 @@ export async function runSectionRepairAgent({
   targetWords,
   issues,
   records,
+  allRecords = records,
 }: {
   articleTitle: string;
   sectionKey: EditorialSectionKey;
@@ -120,6 +125,8 @@ export async function runSectionRepairAgent({
   targetWords: number;
   issues: string[];
   records: EnforcementRecord[];
+  /** Every case in the article, for the list of confirmed amounts. */
+  allRecords?: EnforcementRecord[];
 }): Promise<DraftedSection> {
   const formatInstruction = sectionKey === "takeaways"
     ? "Return exactly five or six substantive Markdown bullet points, each beginning with '- '."
@@ -131,7 +138,7 @@ export async function runSectionRepairAgent({
     maxTokens: 2_500,
     temperature: 0.1,
     reasoningEffort: "none",
-    developer: `You are the RegActions evidence repair editor. Rewrite only the supplied section. Remove every unsupported or ambiguous claim identified in the issues. Do not replace removed claims with new facts. Use only the supplied official-source rows and use exact firm or individual names. When a source names multiple people or firms, attribute each amount, remedy and finding only to the party explicitly linked to it; a combined amount belongs to the combined entity label. Do not introduce cyber, cybersecurity, data-breach, ICT-security or operational-resilience concepts unless the supplied source breach descriptions or summaries state them; AML or general control deficiencies alone do not establish these concepts. Never classify an action as non-monetary, say no fine or penalty was imposed, or claim an action was without a monetary penalty solely because its amount is unverified; do not collectively label actions with unknown amounts as “non-monetary actions”. Describe any evidenced order or remedial measure specifically, and state only that the monetary amount is not verified. If an issue requires monetary specificity, cite exact verified penalties from the Amount column in their source currency and never use an unverified figure. Preserve UK English, use no em dash, keep each sentence below 45 words, omit the heading, and return between ${Math.max(80, targetWords - 20)} and ${targetWords + 20} words of Markdown. ${formatInstruction}`,
+    developer: `You are the RegActions evidence repair editor. Rewrite only the supplied section. Remove every unsupported or ambiguous claim identified in the issues. Do not replace removed claims with new facts. Use only the supplied official-source rows and use exact firm or individual names. When a source names multiple people or firms, attribute each amount, remedy and finding only to the party explicitly linked to it; a combined amount belongs to the combined entity label. Do not introduce cyber, cybersecurity, data-breach, ICT-security or operational-resilience concepts unless the supplied source breach descriptions or summaries state them; AML or general control deficiencies alone do not establish these concepts. Never classify an action as non-monetary, say no fine or penalty was imposed, or claim an action was without a monetary penalty solely because its amount is unverified; do not collectively label actions with unknown amounts as “non-monetary actions”. Describe any evidenced order or remedial measure specifically, and state only that the monetary amount is not verified. If an issue requires monetary specificity, cite exact verified penalties from the Amount column in their source currency and never use an unverified figure. ${AMOUNT_RULE} Preserve UK English, use no em dash, keep each sentence below 45 words, omit the heading, and return between ${Math.max(80, targetWords - 20)} and ${targetWords + 20} words of Markdown. ${formatInstruction}`,
     user: JSON.stringify({
       articleTitle,
       sectionKey,
@@ -139,6 +146,7 @@ export async function runSectionRepairAgent({
       currentMarkdown: markdown,
       issues,
       evidenceTable: formatDataTable(records),
+      confirmedAmounts: confirmedAmounts(allRecords),
       exactSourceRecordIds: records.map((record) => record.id),
     }),
   }));
@@ -202,7 +210,7 @@ export async function repairArticleFromRegulatoryReview({
     const current = parsed.find((section) => section.key === key);
     if (!current) return;
     const outlineSection = outline?.sections.find((section) => section.key === key);
-    const selected = recordsForSection(records, outlineSection?.sourceRecordIds || records.map((record) => record.id).slice(0, 10));
+    const selected = recordsForSection(records, outlineSection?.sourceRecordIds || records.map((record) => record.id).slice(0, 10), current.markdown);
     const repaired = await runSectionRepairAgent({
       articleTitle: article.title,
       sectionKey: key,
@@ -211,6 +219,7 @@ export async function repairArticleFromRegulatoryReview({
       targetWords: outlineSection?.targetWords || Math.max(140, countSectionWords(current.markdown)),
       issues,
       records: selected,
+      allRecords: records,
     });
     replacements.set(key, repaired.markdown);
   }));
@@ -227,11 +236,13 @@ export async function repairArticleFromRegulatoryReview({
         markdown: current.markdown,
         targetWords: lengthPlan.targetWords,
         issues: [`Evidence repair reduced the assembled article to ${lengthPlan.totalWords} words. Restore at least ${minimumWords} words by clarifying only the supplied evidence in this section; do not introduce a new fact or claim.`],
-        records: recordsForSection(records, outlineSection.sourceRecordIds),
+        records: recordsForSection(records, outlineSection.sourceRecordIds, current.markdown),
+        allRecords: records,
       });
       content = replaceArticleSections(content, new Map([[lengthPlan.key, expanded.markdown]]));
     }
   }
+  content = dropRepeatedSentences(removeFalseUnverifiedRemarks(content, records));
   const metadata = await runMetadataRepairAgent({ article: { ...article, content }, issues: [...routed.values()].flat() });
   return {
     article: { ...metadata, content },
@@ -301,7 +312,8 @@ export async function runDraftingAgent(
           `Section length is ${countSectionWords(section.markdown)} words. It must be between ${Math.max(80, spec.targetWords - 20)} and ${spec.targetWords + 20} words; target ${spec.targetWords} words. This is bounded expansion of supplied evidence, not permission to add facts.`,
           ...(section.key === "takeaways" ? ["Key Takeaways must contain exactly five or six Markdown bullet points, with each bullet no longer than 45 words."] : []),
         ],
-        records: recordsForSection(records, spec.sourceRecordIds),
+        records: recordsForSection(records, spec.sourceRecordIds, section.markdown),
+        allRecords: records,
       });
     }));
     const replacements = new Map(repaired.map((section) => [section.key, section]));
@@ -322,7 +334,8 @@ export async function runDraftingAgent(
       markdown: takeawaysAfterRepair.markdown,
       targetWords: spec.targetWords,
       issues: [`The prior repair produced ${takeawayBulletCount} Markdown bullets and a longest bullet of ${longestTakeawayBullet} words. Return exactly five or six concise bullets, each no longer than 45 words.`],
-      records: recordsForSection(records, spec.sourceRecordIds),
+      records: recordsForSection(records, spec.sourceRecordIds, takeawaysAfterRepair.markdown),
+      allRecords: records,
     });
     sections = sections.map((section) => section.key === "takeaways" ? repaired : section);
   }
@@ -383,7 +396,7 @@ export async function runDraftingAgent(
   }, records, { minimumWords, maximumWords });
   const amountIssue = postSpecificityQuality.checks.find((check) => check.id === "amount_accuracy" && !check.passed);
   if (amountIssue) {
-    const amountTokens = amountIssue.message.match(/(?:£|\$|€)\s*[\d,.]+\s*(?:B|M|K|billion|million|thousand)?|\b(?:GBP|USD|EUR|AUD|NZD|CAD|CHF|SGD|HKD)\s+[\d,.]+/g) || [];
+    const amountTokens = amountIssue.message.match(/(?:£|\$|€)\s*[\d,.]+\s*(?:B|M|K|billion|million|thousand)?|\b[A-Z]{3}\s+\d[\d,.]*/g) || [];
     const affected = sections.filter((section) =>
       amountTokens.some((token) => section.markdown.toLowerCase().includes(token.toLowerCase()))
     );
@@ -397,13 +410,40 @@ export async function runDraftingAgent(
         markdown: section.markdown,
         targetWords: spec.targetWords,
         issues: [amountIssue.message, "Remove every unverified or incorrectly attributed amount. Retain only exact verified penalties from the evidence table."],
-        records: recordsForSection(records, spec.sourceRecordIds),
+        records: recordsForSection(records, spec.sourceRecordIds, section.markdown),
+        allRecords: records,
       });
     }));
     const replacements = new Map(repaired.map((section) => [section.key, section]));
     sections = sections.map((section) => replacements.get(section.key) || section);
     assembledContent = composeDraftedSections(outline, sections);
   }
+
+  // A remark that a confirmed amount is "not verified" is rewritten with the figure, or failing that removed.
+  const doubtful = sections.map((section) => ({ section, faults: findAmountContradictions(section.markdown, records) }))
+    .filter(({ section, faults }) => section.key !== "data" && faults.length > 0);
+  if (doubtful.length > 0) {
+    const repaired = await Promise.all(doubtful.map(({ section, faults }) => {
+      const spec = outline.sections.find((item) => item.key === section.key)!;
+      return runSectionRepairAgent({
+        articleTitle: outline.title,
+        sectionKey: section.key,
+        heading: spec.heading,
+        markdown: section.markdown,
+        targetWords: spec.targetWords,
+        issues: faults.map(describeContradiction),
+        records: recordsForSection(records, spec.sourceRecordIds, section.markdown),
+        allRecords: records,
+      });
+    }));
+    const replacements = new Map(repaired.map((section) => [section.key, section]));
+    sections = sections.map((section) => replacements.get(section.key) || section);
+  }
+  const settled = () => sections.map((section) => section.key === "data"
+    ? section
+    : { ...section, markdown: removeFalseUnverifiedRemarks(section.markdown, records) });
+  sections = settled();
+  assembledContent = composeDraftedSections(outline, sections);
 
   for (let finalLengthAttempt = 1; finalLengthAttempt <= 2; finalLengthAttempt++) {
     const finalWordCount = countSectionWords(assembledContent);
@@ -423,9 +463,11 @@ export async function runDraftingAgent(
         markdown: candidate.section.markdown,
         targetWords: countSectionWords(candidate.section.markdown) + (minimumWords - finalWordCount) + 40,
         issues: [`The assembled article is ${finalWordCount} words and must be at least ${minimumWords} words. Expand this section within its stated word band using only clarification and comparison of the supplied evidence.`],
-        records: recordsForSection(records, candidate.spec.sourceRecordIds),
+        records: recordsForSection(records, candidate.spec.sourceRecordIds, candidate.section.markdown),
+        allRecords: records,
       });
       sections = sections.map((section) => section.key === candidate.section.key ? repaired : section);
+      sections = settled();
       assembledContent = composeDraftedSections(outline, sections);
     }
   }

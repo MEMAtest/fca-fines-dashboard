@@ -10,6 +10,7 @@
  *   npx tsx scripts/approve-article.ts aml-kyc-enforcement-trends
  */
 
+import { execFileSync } from 'child_process';
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -17,7 +18,7 @@ import { config } from 'dotenv';
 import { assertPublishableDraft, type EditorialDraftArtifact } from './lib/editorialWorkflow.js';
 import { assertFreshArticleQuality } from './lib/articleQuality.js';
 import { renderEditorialChartSpecs } from './lib/articleCharts.js';
-import { publishApprovedAiImages } from './lib/editorialImages.js';
+import { insertBrief } from './lib/articleBrief.js';
 import type { PublicationManifest } from '../src/types/editorial.js';
 import { recordPublishedTopic } from './lib/editorialCalendar.js';
 import {
@@ -33,6 +34,7 @@ config({ path: join(ROOT, '.env.local'), override: false });
 const DRAFTS_DIR = join(__dirname, 'data', 'drafts');
 const PUBLISHED_DIR = join(__dirname, 'data', 'published');
 const BLOG_DATA_PATH = join(ROOT, 'src', 'data', 'blogArticles.ts');
+const BRIEFS_PATH = join(ROOT, 'src', 'data', 'articleProduct', 'briefs.json');
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 
@@ -77,7 +79,6 @@ if (draft.qualityReport?.passed !== true) {
 
 // The Publisher Agent materialises only visuals approved against this content hash.
 await renderEditorialChartSpecs(draft.editorialManifest.charts);
-publishApprovedAiImages(ROOT, draft.editorialManifest.images);
 
 // 2. Set status. A future calendar date remains scheduled. Once an article is
 // actually released, its public date is the release date rather than an
@@ -114,6 +115,10 @@ const otherSlugs = new Set<string>(
 
 insertArticle(entry);
 console.log(`  ✓ Inserted article into blogArticles.ts`);
+writeFileSync(BRIEFS_PATH, insertBrief(readFileSync(BRIEFS_PATH, 'utf-8'), slug, draft.brief!), 'utf-8');
+console.log('  ✓ Saved the brief');
+// A fresh process, because this one has already read the list without the new article.
+execFileSync(process.execPath, ['--import', 'tsx/esm', join(__dirname, 'generate-blog-index.ts'), '--write'], { cwd: ROOT, stdio: 'inherit' });
 if (draft.topicTrack) {
   recordPublishedTopic({
     track: draft.topicTrack,

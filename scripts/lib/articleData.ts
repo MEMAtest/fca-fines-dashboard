@@ -6,6 +6,7 @@
  */
 
 import pg from 'pg';
+import { withDatabaseRetry } from './databaseRetry.js';
 import { resolveConnectionString, buildPgPoolConfig } from '../../server/db.js';
 import { isVerifiedPenaltyAmount } from './editorialWorkflow.js';
 import {
@@ -16,6 +17,7 @@ import {
   prepareEvidenceRecords,
   redactUnverifiedMonetaryFigures,
   selectEvidenceSample,
+  selectMonthSample,
 } from './articleEvidenceSelection.js';
 import { CONTROL_DEFINITIONS, CONTROL_TAXONOMY_VERSION } from '../../src/data/controlTaxonomy.js';
 import { CONTROL_DISCOVERY_REGULATOR_CODES } from '../../src/data/controlDiscoveryScope.js';
@@ -99,13 +101,14 @@ function getPool(): pg.Pool {
     if (!connectionString) {
       throw new Error('No DATABASE_URL found for article data queries');
     }
-    pool = new pg.Pool(buildPgPoolConfig(connectionString));
+    pool = new pg.Pool({ ...buildPgPoolConfig(connectionString), connectionTimeoutMillis: 20_000 });
   }
   return pool;
 }
 
 async function query(sql: string, params: unknown[] = []): Promise<Record<string, unknown>[]> {
-  const client = await getPool().connect();
+  // Only opening the connection is retried: these are reads, but a fault in the query itself must be seen.
+  const client = await withDatabaseRetry(() => getPool().connect());
   try {
     await client.query('SET search_path TO public');
     const result = await client.query(sql, params);
@@ -118,7 +121,10 @@ async function query(sql: string, params: unknown[] = []): Promise<Record<string
 /**
  * Fetch recent enforcement actions (last N days) for timely roundup articles.
  */
-export function getTimelyWindow(days: number, now = new Date(), window: 'rolling' | 'month-to-date' = 'rolling') {
+export type TimelyWindow = 'rolling' | 'month-to-date' | { start: string; end: string };
+
+export function getTimelyWindow(days: number, now = new Date(), window: TimelyWindow = 'rolling') {
+  if (typeof window === 'object') return window;
   const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   if (window === 'month-to-date') {
     return { start: formatCalendarDate(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))), end: formatCalendarDate(end) };
@@ -136,11 +142,13 @@ export function shouldContinueTimelyPaging(records: EnforcementRecord[], pageLen
   return pageLength === pageSize && prepareEvidenceRecords(records).length < 25;
 }
 
-export async function getTimelyData(days: number = 14, window: 'rolling' | 'month-to-date' = 'rolling', now = new Date()): Promise<EnforcementRecord[]> {
+export async function getTimelyData(days: number = 14, window: TimelyWindow = 'rolling', now = new Date()): Promise<EnforcementRecord[]> {
   const bounds = getTimelyWindow(days, now, window);
   const accepted: EnforcementRecord[] = [];
   const pageSize = 100;
-  const maxPages = 5;
+  // A month is read whole before choosing from it; a fortnight can stop once it has enough.
+  const wholeMonth = window !== 'rolling';
+  const maxPages = wholeMonth ? 12 : 5;
   for (let page = 0; page < maxPages; page++) {
     const rows = await query(`
       SELECT id::text, regulator, firm_individual,
@@ -154,9 +162,10 @@ export async function getTimelyData(days: number = 14, window: 'rolling' | 'mont
       LIMIT $3 OFFSET $4
     `, [bounds.start, bounds.end, pageSize, page * pageSize]);
     accepted.push(...rows.map(normalizeRecord));
-    if (!shouldContinueTimelyPaging(accepted, rows.length, pageSize)) break;
+    if (wholeMonth ? rows.length < pageSize : !shouldContinueTimelyPaging(accepted, rows.length, pageSize)) break;
   }
-  return prepareEvidenceRecords(accepted).slice(0, 25);
+  const prepared = prepareEvidenceRecords(accepted);
+  return wholeMonth ? selectMonthSample(prepared, 25) : prepared.slice(0, 25);
 }
 
 /**
@@ -286,7 +295,7 @@ export async function buildDataContext(
   type: 'timely' | 'thematic',
   keywords?: string[],
   controlCodes?: string[],
-  timelyWindow: 'rolling' | 'month-to-date' = 'rolling',
+  timelyWindow: TimelyWindow = 'rolling',
 ): Promise<DataContext> {
   const records = type === 'timely'
     ? await getTimelyData(14, timelyWindow)

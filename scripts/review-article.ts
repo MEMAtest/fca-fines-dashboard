@@ -3,11 +3,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
-import {
-  cleanupReviewImageCandidates,
-  generateAiImageCandidates,
-  imageCandidatesForReview,
-} from "./lib/editorialImages.js";
+import { confirmedAmounts, removeFalseUnverifiedRemarks } from "./lib/articleAmountStatus.js";
+import { runBriefAgent } from "./lib/articleBrief.js";
 import { getArticleQualityWordRange, runQualityGate } from "./lib/articleQuality.js";
 import {
   EDITORIAL_MODELS,
@@ -17,16 +14,15 @@ import {
   runCopyEditorAgent,
   runHeadEditorialAgent,
   runRegulatoryVerifierAgent,
-  runVisualEditorAgent,
 } from "./lib/editorialAgents.js";
 import {
-  applyVisualReviewApprovals,
   contentHash,
   getDeterministicEditorialIssues,
   makeAgentReview,
   makeHeadApproval,
   normaliseToHouseStyle,
   preserveAboutDataContract,
+  reviewGeneratedVisuals,
   type EditorialDraftArtifact,
 } from "./lib/editorialWorkflow.js";
 
@@ -195,18 +191,34 @@ const preCopySnapshot = {
   readTime: draft.readTime,
 };
 const protectedEntityNames = [...new Set(draft.sourceRecords.map((record) => record.firm_individual).filter(Boolean))];
+const confirmedFacts = confirmedAmounts(draft.sourceRecords).map((fact, index) => ({
+  ...fact,
+  action: draft.sourceRecords[index]!.breach_type.slice(0, 240),
+}));
 const applyCopyReview = (review: { revisedTitle: string; revisedExcerpt: string; revisedContent: string }) => {
   draft.title = normaliseToHouseStyle(review.revisedTitle);
   draft.excerpt = normaliseToHouseStyle(review.revisedExcerpt);
-  draft.content = preserveAboutDataContract(normaliseToHouseStyle(review.revisedContent), draft.sourceRecords);
+  draft.content = preserveAboutDataContract(removeFalseUnverifiedRemarks(normaliseToHouseStyle(review.revisedContent), draft.sourceRecords), draft.sourceRecords);
   draft.seoTitle = `${draft.title} | RegActions`;
   draft.readTime = `${Math.ceil(draft.content.split(/\s+/).filter(Boolean).length / 200)} min read`;
 };
 let copyReview = await runCopyEditorAgent({
   ...draft,
   protectedEntityNames,
+  confirmedFacts,
 });
 console.log(`[review:${slug}] stage=copy-editor complete passed=${copyReview.passed}`);
+if (!copyReview.passed) {
+  // Whatever it could not settle goes back once, with the facts it needs. The verifier reads the result either way.
+  console.log(`[review:${slug}] stage=copy-editor second-pass reason=${copyReview.issues.join("; ")}`);
+  copyReview = await runCopyEditorAgent({
+    ...draft,
+    protectedEntityNames,
+    confirmedFacts,
+    mandatoryCorrections: copyReview.issues,
+  });
+  console.log(`[review:${slug}] stage=copy-editor second-pass complete passed=${copyReview.passed}`);
+}
 if (copyReview.passed) {
   applyCopyReview(copyReview);
   const copySafetyReport = runQualityGate(draft, draft.sourceRecords, articleWordRange);
@@ -219,6 +231,7 @@ if (copyReview.passed) {
     copyReview = await runCopyEditorAgent({
       ...draft,
       protectedEntityNames,
+      confirmedFacts,
       mandatoryCorrections: safetyIssues,
     });
     console.log(`[review:${slug}] stage=copy-editor safety-retry complete passed=${copyReview.passed}`);
@@ -336,51 +349,12 @@ if (textOnly) {
   process.exit(textApproved ? 0 : 2);
 }
 
-const reviewRoot = join(__dirname, "..");
-const MAX_VISUAL_CANDIDATE_ATTEMPTS = 3;
-let visualReview: Awaited<ReturnType<typeof runVisualEditorAgent>> | null = null;
-for (let attempt = 1; attempt <= MAX_VISUAL_CANDIDATE_ATTEMPTS; attempt++) {
-  draft.editorialManifest.images = await generateAiImageCandidates(
-    reviewRoot,
-    draft.editorialManifest.images,
-  );
-  visualReview = await runVisualEditorAgent({
-    charts: draft.editorialManifest.charts,
-    images: draft.editorialManifest.images,
-    sourceIds: draft.editorialManifest.sources.map((source) => source.id),
-    candidateImages: imageCandidatesForReview(reviewRoot, draft.editorialManifest.images),
-  });
-  draft.editorialManifest.images = applyVisualReviewApprovals(
-    draft.editorialManifest.images,
-    visualReview.approvedImageIds,
-  );
-  const rejectedAiImages = draft.editorialManifest.images.filter(
-    (image) => image.generatedBy === "openrouter-image" && !image.approved,
-  );
-  if (visualReview.passed && rejectedAiImages.length === 0) break;
-  if (attempt === MAX_VISUAL_CANDIDATE_ATTEMPTS || rejectedAiImages.length === 0) break;
+const visualReview = reviewGeneratedVisuals(draft.editorialManifest.charts, draft.editorialManifest.images, draft.sourceRecords);
 
-  console.log(`[review:${slug}] stage=visual-editor candidate-retry attempt=${attempt + 1}`);
-  cleanupReviewImageCandidates(reviewRoot, rejectedAiImages);
-  const rejectedIds = new Set(rejectedAiImages.map((image) => image.id));
-  draft.editorialManifest.images = draft.editorialManifest.images.map((image) =>
-    rejectedIds.has(image.id)
-      ? { ...image, approved: false, reviewAssetPath: undefined, assetHash: undefined }
-      : image
-  );
-}
-if (!visualReview) throw new Error("Visual Editor did not return a review");
-const visualApprovalIssues: string[] = [];
-for (const image of draft.editorialManifest.images) {
-  if (!image.approved) {
-    visualApprovalIssues.push(`Visual Editor did not approve image ${image.id}`);
-  }
-}
-for (const chart of draft.editorialManifest.charts) {
-  if (!visualReview.approvedChartIds.includes(chart.id)) {
-    visualApprovalIssues.push(`Visual Editor did not approve chart ${chart.id}`);
-  }
-}
+console.log(`[review:${slug}] stage=brief start`);
+const { brief, issues: briefIssues } = await runBriefAgent(draft, draft.sourceRecords);
+draft.brief = brief;
+console.log(`[review:${slug}] stage=brief complete passed=${briefIssues.length === 0}`);
 
 const qualityReport = runQualityGate(draft, draft.sourceRecords, articleWordRange);
 const deterministicIssues = getDeterministicEditorialIssues({
@@ -395,7 +369,7 @@ const deterministicIssues = getDeterministicEditorialIssues({
 if (!initialRegulatoryReview.passed || initialRegulatoryReview.claims.some((claim) => claim.verdict !== "verified")) {
   deterministicIssues.push("Initial Regulatory Verifier review did not fully pass before copy editing");
 }
-deterministicIssues.push(...visualApprovalIssues);
+deterministicIssues.push(...visualReview.issues, ...briefIssues.map((issue) => `Brief: ${issue}`));
 if (!qualityReport.passed) {
   deterministicIssues.push(
     ...qualityReport.checks.filter((check) => !check.passed).map((check) => `${check.name}: ${check.message}`),
@@ -429,10 +403,10 @@ const reviews = [
   }),
   makeAgentReview({
     role: "visual-editor-agent",
-    model: EDITORIAL_MODELS.visual,
+    model: "rule-check",
     promptVersion: EDITORIAL_PROMPT_VERSION,
-    passed: visualReview.passed && visualApprovalIssues.length === 0,
-    issues: [...visualReview.issues, ...visualApprovalIssues],
+    passed: visualReview.passed,
+    issues: visualReview.issues,
     hash,
   }),
 ];
@@ -443,6 +417,7 @@ const headDecision = await runHeadEditorialAgent({
   regulatoryReview,
   copyReview,
   visualReview,
+  brief,
   deterministicIssues,
 });
 const allGatesPass = deterministicIssues.length === 0 && reviews.every((review) => review.passed);
@@ -468,9 +443,6 @@ draft.qualityReport = qualityReport;
 
 if (!dryRun) {
   writeFileSync(draftPath, `${JSON.stringify(draft, null, 2)}\n`, "utf8");
-}
-if (!approved || dryRun) {
-  cleanupReviewImageCandidates(join(__dirname, ".."), draft.editorialManifest.images);
 }
 
 console.log(JSON.stringify({

@@ -19,7 +19,6 @@ const OPENAI_DEFAULT_MODELS = {
   regulatoryInitial: "gpt-5.5",
   regulatoryFinal: "gpt-5.5",
   copy: "gpt-5.4-mini",
-  visual: "gpt-5.4-mini",
   head: "gpt-5.5",
 } as const;
 
@@ -28,7 +27,6 @@ const OPENROUTER_DEFAULT_MODELS = {
   regulatoryInitial: "mistralai/mistral-small-3.2-24b-instruct",
   regulatoryFinal: "openai/gpt-4.1-mini",
   copy: "anthropic/claude-haiku-5.5",
-  visual: "anthropic/claude-haiku-5.5",
   head: "anthropic/claude-haiku-5.5",
 } as const;
 
@@ -51,7 +49,6 @@ export const EDITORIAL_MODELS = {
       || defaultModel("regulatoryFinal");
   },
   get copy() { return process.env.EDITORIAL_COPY_MODEL?.trim() || defaultModel("copy"); },
-  get visual() { return process.env.EDITORIAL_VISUAL_MODEL?.trim() || defaultModel("visual"); },
   get head() { return process.env.EDITORIAL_HEAD_MODEL?.trim() || defaultModel("head"); },
 } as const;
 

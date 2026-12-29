@@ -19,18 +19,20 @@ import { fileURLToPath } from 'url';
 import {
   buildDataContext,
   closePool,
+  evidenceShortfall,
   formatDataTable,
   getRequiredCaseCitationCount,
   getRequiredVerifiedAmountCount,
   type DataContext,
 } from './lib/articleData.js';
-import { getEditorialArticleType, selectTopic, type TopicSelection } from './lib/editorialCalendar.js';
+import { getEditorialArticleType, listTopicCandidates, type TopicSelection } from './lib/editorialCalendar.js';
 import { getArticleQualityWordRange, runQualityGate, formatQualityReport, type QualityReport } from './lib/articleQuality.js';
 import { sendArticleReviewEmail } from './lib/articleReview.js';
 import { EDITORIAL_MODELS, EDITORIAL_PROMPT_VERSION, normaliseEditorialExcerpt, runDraftingAgent } from './lib/editorialAgents.js';
 import { buildInitialEditorialManifest, normaliseToHouseStyle } from './lib/editorialWorkflow.js';
 import { buildEditorialFailureArtifact } from './lib/editorialFailureArtifact.js';
 import { getBrandVoiceSystemPrefix } from './lib/brandVoice.js';
+import { allBlogArticles } from '../src/data/blogArticles.js';
 import type { EditorialOutline } from '../src/types/editorial.js';
 import { config } from 'dotenv';
 
@@ -83,33 +85,44 @@ async function main(): Promise<void> {
   console.log(`Mode: ${dryRun ? 'DRY RUN' : trial ? 'TRIAL' : 'LIVE'}`);
   console.log('');
 
-  // 1. Select topic
-  const topic = selectTopic(topicOverride || undefined);
-  console.log(`Topic: ${topic.title}`);
-  console.log(`Track: ${topic.track} | Slug: ${topic.slug}`);
-  console.log('');
-  const articleType = getEditorialArticleType(topic);
-  const wordRange = getArticleQualityWordRange(articleType);
+  // 1. Take the first topic that is not already live and has enough evidence
+  const liveSlugs = new Set<string>(allBlogArticles.map((item: { slug: string }) => item.slug));
+  const candidates = listTopicCandidates(topicOverride || undefined, { liveSlugs });
+  let selected: { topic: TopicSelection; dataContext: DataContext } | null = null;
+  let skip: Record<string, unknown> = { status: 'skipped', reason: 'Every topic for today is already live.' };
 
-  // 2. Fetch enforcement data
-  console.log('Querying enforcement data...');
-  const timelyWindow = /monthly regulatory roundup/i.test(topic.title) ? 'month-to-date' : 'rolling';
-  const dataContext = await buildDataContext(topic.dataType, topic.keywords, undefined, timelyWindow);
-  console.log(`  Records: ${dataContext.records.length}`);
-  console.log(`  Date range: ${dataContext.dateRange.start} to ${dataContext.dateRange.end}`);
-  console.log(`  Top regulators: ${dataContext.topRegulators.slice(0, 5).join(', ')}`);
-  console.log('');
+  for (const topic of candidates) {
+    console.log(`Topic: ${topic.title}`);
+    console.log(`Track: ${topic.track} | Slug: ${topic.slug}`);
+    if (liveSlugs.has(topic.slug)) throw new Error(`An article is already live at /blog/${topic.slug}`);
 
-  if (dataContext.records.length < 5) {
-    const reason = `Insufficient credible evidence: ${dataContext.records.length} official-source records; minimum is 5.`;
-    console.warn(`${reason} Skipping generation.`);
-    logResult(topic, null, null, 'skipped_insufficient_evidence', trial ? trialDir! : undefined);
-    if (resultFile) {
-      writeFileSync(resultFile, `${JSON.stringify({ status: 'skipped', reason, slug: topic.slug, sourceRecordCount: dataContext.records.length, sourceRecordIds: dataContext.records.map((record) => record.id), dateRange: dataContext.dateRange })}\n`, 'utf-8');
+    console.log('Querying enforcement data...');
+    const dataContext = await buildDataContext(topic.dataType, topic.keywords, undefined, topic.window);
+    console.log(`  Records: ${dataContext.records.length}`);
+    console.log(`  Date range: ${dataContext.dateRange.start} to ${dataContext.dateRange.end}`);
+    console.log(`  Top regulators: ${dataContext.topRegulators.slice(0, 5).join(', ')}`);
+    console.log('');
+
+    const reason = evidenceShortfall(dataContext.records);
+    if (!reason) {
+      selected = { topic, dataContext };
+      break;
     }
+    console.warn(`${reason} Trying the next topic.`);
+    logResult(topic, null, null, 'skipped_insufficient_evidence', trial ? trialDir! : undefined);
+    skip = { status: 'skipped', reason, slug: topic.slug, sourceRecordCount: dataContext.records.length, sourceRecordIds: dataContext.records.map((record) => record.id), dateRange: dataContext.dateRange };
+  }
+
+  // 2. Nothing can be written today: say so and stop, before any model is called
+  if (!selected) {
+    console.warn(`${skip.reason} Skipping generation.`);
+    if (resultFile) writeFileSync(resultFile, `${JSON.stringify(skip)}\n`, 'utf-8');
     await closePool();
     return;
   }
+  const { topic, dataContext } = selected;
+  const articleType = getEditorialArticleType(topic);
+  const wordRange = getArticleQualityWordRange(articleType);
 
   // 3. Generate article with retries
   let article: GeneratedArticle | null = null;

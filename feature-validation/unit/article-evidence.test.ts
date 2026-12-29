@@ -204,6 +204,20 @@ describe('Editorial evidence contract', () => {
     })).toBe(false);
   });
 
+  test('never credits one party with separate fines on several', () => {
+    expect(hasUnresolvedJointPenaltyAttribution({
+      firm_individual: 'MC Finances',
+      breach_type: 'Regulatory Breach',
+      summary: 'In its decision of 8 December 2026, the Enforcement Committee imposed fines of €300,000 and €80,000 respectively on MC Finances and its president.',
+    })).toBe(true);
+  });
+
+  test("does not take a firm's own name as evidence of the topic", () => {
+    const outsourcer = { ...baseRecord, firm_individual: 'Outsourcing Internacional', breach_type: 'Censure', summary: 'Outsourcing Internacional was sanctioned with a censure for late filing.' };
+    expect(prepareEvidenceRecords([outsourcer], ['outsourcing'])).toEqual([]);
+    expect(prepareEvidenceRecords([{ ...outsourcer, summary: 'The bank failed to oversee its outsourcing of customer checks.' }], ['outsourcing'])).toHaveLength(1);
+  });
+
   test('preserves original currency and rejects the wrong currency', () => {
     expect(formatDataTable([baseRecord])).toContain('$100.0M');
     expect(amountCheck('The verified penalty was $100 million.', [baseRecord])?.passed).toBe(true);
