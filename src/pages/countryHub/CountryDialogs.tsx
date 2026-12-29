@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, ExternalLink, Info, Landmark, ShieldCheck } from "lucide-react";
 import { CountryRiskContextPanel } from "../../components/CountryRiskContextPanel.js";
 import { InsightDialog } from "../../components/insight/InsightDialog.js";
+import { OwnRatingDialog } from "../../components/OwnRatingDialog.js";
 import { PageWatchCard } from "../../components/PageWatchCard.js";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
@@ -21,6 +22,7 @@ import { indicatorsFor } from "./indicators.js";
 import { Art, figure, Level, Meter, RiskScale, SubTabs, TabPanel } from "./kit.js";
 import type { HubModel } from "./model.js";
 import { OnboardingBrief } from "./OnboardingBrief.js";
+import { RulesDialog } from "./RulesDialog.js";
 import { Frameworks, WhoRegulates } from "./RegulatorySections.js";
 import { CONSIDER_ICON, PILLAR_ICON } from "./shared.js";
 import { sourceLibrary, SOURCE_USE_LABEL } from "./sourceLibrary.js";
@@ -331,6 +333,8 @@ export default function CountryDialogs({ detail, list, ...shared }: Shared & { d
     case "watch": return <Watch key={detail.tab} {...shared} tab={detail.tab} />;
     case "check": return <CheckDetail key={detail.id} {...shared} activity={detail.activity} check={detail.id} list={list} />;
     case "guidance": return <Guidance {...shared} part={detail.part} />;
+    case "rules": return <RulesDialog m={shared.m} close={shared.close} />;
+    case "own": return <OwnRatingDialog country={shared.m.country} onClose={shared.close} />;
     case "ownership": return <Ownership {...shared} />;
     default: return <Plain {...shared} kind={detail.kind} />;
   }

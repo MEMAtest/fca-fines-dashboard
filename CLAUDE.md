@@ -88,7 +88,7 @@ npm run check:live-freshness  # Check scraper health
 **Alerts (4):** `/api/alerts/{subscribe,verify/[token],unsubscribe/[token],resend-verification}`
 **Digest (3):** `/api/digest/{subscribe,verify/[token],unsubscribe/[token]}`
 **Watchlist (3):** `/api/watchlist/{add,verify/[token],unsubscribe/[token]}`
-**Account (5):** `/api/account/{start,verify,session,sign-out,export}` — tables in `migrations/20261228_export_members.sql`
+**Account (7):** `/api/account/{start,verify,session,sign-out,export,checklist,country-ratings}` — tables in `migrations/20261228_export_members.sql`
 **Other:** `/api/homepage/stats`, `/api/contact`, `/api/daily-digest`, `/api/search`, `/api/pageview`
 
 ## Environment Variables
@@ -140,6 +140,8 @@ FCA_YEARS=2026,2025         # Years to scrape
 - **Name the party, not the company the case is about** — SESC and SEBI titles often name a company whose shares were traded. `lib/sescCase.ts` and `extractSebiParty` return no party when the notice names none, and the notice's own title is shown
 - **Official lists are shown, not scored** — `src/data/officialLists.ts` answers the six lists for the country page, print and prerender; `src/pages/countries/mapLayers.ts` colours the map. Only the FATF and EU high-risk lists affect scores, and that happens elsewhere. `check-official-lists.ts` looks for new US and French editions every Sunday; read the new names from the official text, then update `usCountryLists.ts` or `frenchTaxList.ts`
 - **Sanctioned name counts come from the database** — `refresh-sanctioned-names.ts` runs daily and writes `names-un`, `names-uk`, `names-eu` and `names-us` rows to `country_risk_source_runs`. A new country spelling stops that list from saving: add it to `NAMES` in `scripts/country-risk/lib/sanctionedNames.ts`. Never add the four lists together, they overlap
+- **A firm's own country ratings are only ever added to** — `member_country_ratings` keeps every decision, its reason and what our rating was that day; the newest row per country is in force. Never update or delete a row from the site. `src/data/ownRatings.ts` decides when a decision is worth another look
+- **Excel files are written in `src/utils/workbook.ts`** — the xlsx library cannot style cells, so it only zips the sheets. `src/data/countryWorkbook.ts` fills the country file; its scores must match the pages, and own ratings are included only when they were read
 - **An article is marked checked only when every claim in it was** — `reviewed` and `sources` in `articleProduct/briefs.json`
 - **Build has 3 steps:** `vite build` → `generate-og-images.ts` → `prerender-seo.ts`
 - **Dev requires two processes:** Vite frontend (5173) + Express API (4000). Vite proxies `/api` to Express

@@ -21,6 +21,8 @@ function ask(): Promise<NameList[]> {
   return asking;
 }
 
+export const readSanctionedNames = (): Promise<NameList[]> => (held ? Promise.resolve(held) : ask());
+
 export function useSanctionedNames(wanted = true): SanctionedNames {
   const [answer, setAnswer] = useState<SanctionedNames>(() => (held ? { state: "ready", lists: held } : { state: wanted ? "loading" : "idle", lists: [] }));
   useEffect(() => {

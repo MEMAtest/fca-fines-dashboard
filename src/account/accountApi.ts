@@ -7,7 +7,7 @@ export interface ExportRequest {
   format: string;
   rows: number;
   /** Set when the reader is signing in to keep something, not to take a file. */
-  keep?: "checklist";
+  keep?: "checklist" | "rating";
 }
 
 let signedInAs: string | null = null;
@@ -36,7 +36,7 @@ export function resetAccount() {
 
 export interface Reply {
   status: number;
-  body: { error?: string; message?: string; email?: string; signedIn?: boolean; needsDetails?: boolean; saved?: unknown; savedAt?: string | null };
+  body: { error?: string; message?: string; email?: string; signedIn?: boolean; needsDetails?: boolean; saved?: unknown; savedAt?: string | null; decisions?: unknown; decision?: unknown };
 }
 
 /** Status 0 means the request never got an answer. */

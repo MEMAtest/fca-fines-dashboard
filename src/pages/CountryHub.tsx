@@ -92,7 +92,7 @@ export function CountryHub() {
 
   return (
     <div className="px-page cp-page cv-page" key={country.iso2}>
-      <HubHeader m={m} onWatch={() => setDetail({ kind: "watch", tab: "settings" })} />
+      <HubHeader m={m} onWatch={() => setDetail({ kind: "watch", tab: "settings" })} onOwn={() => setDetail({ kind: "own" })} />
 
       <div className="px-tabs cp-tabs" role="tablist" aria-label="Report sections" onKeyDown={onTabKey}>
         {PROFILE_TABS.map((item) => (

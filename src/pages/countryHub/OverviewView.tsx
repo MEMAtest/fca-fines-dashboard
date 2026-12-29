@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { ArrowRight, Binoculars, BookOpen, Info, Layers, Newspaper, Repeat, Scale, Search, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Binoculars, BookOpen, Info, Layers, Landmark, Newspaper, Repeat, Scale, Search, ShieldCheck, Users } from "lucide-react";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { recentChangesForCountry } from "../../data/countryChanges.js";
 import { countryBrief } from "../../data/countryBrief.js";
@@ -93,6 +93,11 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
               </button>
             );
           })}
+          <button type="button" className="cv-row" onClick={() => open({ kind: "rules" })}>
+            <Landmark size={26} strokeWidth={1.6} aria-hidden="true" />
+            <span><strong>Which rules apply to you?</strong><small>What the law in the UK, EU, France or US asks because of {country.name}.</small></span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
         </section>
       </div>
 

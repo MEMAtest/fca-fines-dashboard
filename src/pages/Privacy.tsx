@@ -14,7 +14,7 @@ export function Privacy() {
         <div className="about-hero__grid"><div className="about-hero__content">
           <p className="about-eyebrow">Privacy</p>
           <h1>Privacy notice</h1>
-          <p>Last updated 28 December 2026</p>
+          <p>Last updated 29 December 2026</p>
         </div></div>
       </section>
       <section className="about-section">
@@ -25,7 +25,8 @@ export function Privacy() {
         <p>We keep your name, organisation, email address, whether you asked for the weekly digest, when you signed up, and a record of each export: what it was, the file format, the number of rows, the page and the time. We use this to know who uses the data and what is useful, and to protect the service from abuse, on the basis of our legitimate interests in running it. Signing up is not marketing consent. The weekly digest is a separate choice that starts unticked, and every digest has an unsubscribe link.</p>
         <p>While a code is waiting we store only a scrambled (keyed hash) form of it, and of your email and network address to limit how many codes can be sent and how many wrong tries can be made. These are cleared after a day. When you sign in we set one cookie so you stay signed in for up to 180 days. You can sign out from any export, or at the bottom of the page.</p>
         <p>If you save a country checklist it is kept in your browser. If you are signed in we also keep it with your account, so it opens on your other devices: your answers, ticks and notes, and when you saved it. Please leave customer names out of your notes. To remove one, clear the checklist and save it again.</p>
-        <p>We delete your sign-up, export record and saved checklists after 24 months without an export or a saved checklist. To have them deleted sooner, email <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>.</p>
+        <p>If you set your own rating for a country we keep it with your account: the rating, your reason, any review date, when you set it and what our rating was that day. Earlier ratings stay on the record so you can show why you decided. Please leave customer names out of your reasons.</p>
+        <p>We delete your sign-up, export record, saved checklists and own ratings after 24 months without an export, a saved checklist or a new rating. To have them deleted sooner, email <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>.</p>
         <ExportAccountLine check />
         <h2>Board Pack downloads</h2>
         <p>When you request a Board Pack, we collect your name, work email address, organisation, selected firm profile, consent choices, request time, IP address and browser information. We use these details to provide the requested PDF, record the request, protect the service from abuse, maintain an audit trail and notify the MEMA board advisory team.</p>

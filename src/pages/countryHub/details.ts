@@ -16,7 +16,9 @@ export type Detail =
   | { kind: "regulators" }
   | { kind: "crime" }
   | { kind: "conflict" }
-  | { kind: "research" };
+  | { kind: "research" }
+  | { kind: "own" }
+  | { kind: "rules" };
 
 export type OpenDetail = (detail: Detail) => void;
 
@@ -33,6 +35,7 @@ const PLACES: Record<string, Place> = {
   "cx-sec-sector": { tab: "drivers", view: "sectors" },
   "cx-sec-treatment": { tab: "treatment" },
   "cx-sec-consider": { tab: "treatment", detail: { kind: "guidance", part: "why" } },
+  rules: { tab: "treatment", detail: { kind: "rules" } },
   controls: { tab: "treatment", detail: { kind: "guidance", part: "controls" } },
   "edd-triggers": { tab: "treatment", detail: { kind: "guidance", part: "triggers" } },
   "activity-customer-onboarding": { tab: "treatment", view: "onboarding" },
