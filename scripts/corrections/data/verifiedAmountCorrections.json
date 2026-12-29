@@ -5723,6 +5723,12 @@
       "regulator": "FINCEN",
       "replacementSourceRowId": "ac6d8a98-758d-4f26-a2f9-196e29cba240",
       "reason": "FinCEN lists the same HSBC Bank USA assessment of 11 December 2012 at two addresses; the text is identical."
+    },
+    {
+      "sourceRowId": "d4f0cc84-8098-432d-9e39-ad82fa42355d",
+      "regulator": "FINCEN",
+      "replacementSourceRowId": "ac6d8a98-758d-4f26-a2f9-196e29cba240",
+      "reason": "An older stored copy of the same HSBC Bank USA assessment of 11 December 2012, listed by FinCEN at a second address."
     }
   ],
   "quarantines": [],
