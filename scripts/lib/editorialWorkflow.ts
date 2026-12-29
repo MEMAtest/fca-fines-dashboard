@@ -200,8 +200,10 @@ export function normaliseToHouseStyle(value: string) {
   return output;
 }
 
-export function getHouseStyleIssues(article: Pick<GeneratedArticle, "title" | "excerpt" | "content">) {
-  const text = `${article.title}\n${article.excerpt}\n${article.content}`;
+/** Firm names keep their own spelling, so "Brentwood Capital Advisors" is not a house style mistake. */
+export function getHouseStyleIssues(article: Pick<GeneratedArticle, "title" | "excerpt" | "content">, firmNames: string[] = []) {
+  let text = `${article.title}\n${article.excerpt}\n${article.content}`;
+  for (const name of firmNames) if (name) text = text.split(name).join("the firm");
   const lower = text.toLowerCase();
   const issues: string[] = [];
 

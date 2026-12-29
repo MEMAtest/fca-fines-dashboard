@@ -10,11 +10,23 @@ const originalPublicationDates: Record<string, string> = {
   "aml-kyc-enforcement-trends": "2026-08-12",
   "cyber-operational-resilience-enforcement": "2026-09-16",
   "regulatory-roundup-october-2026": "2026-10-05",
+  // Rewritten from the official notices on 29 December 2026.
+  "board-guide-aml-controls": "2026-11-13",
+  "consumer-protection-conduct-risk": "2026-09-02",
+  "enforcement-spotlight-2026-w34": "2026-08-17",
+  "enforcement-spotlight-2026-w40": "2026-09-28",
+  "enforcement-weekly-2026-w33": "2026-08-10",
+  "enforcement-weekly-2026-w36": "2026-08-31",
+  "market-abuse-insider-dealing-analysis": "2026-08-26",
+  "regulatory-roundup-august-2026": "2026-08-03",
+  "regulatory-roundup-september-2026": "2026-09-14",
+  "sanctions-compliance-enforcement": "2026-09-30",
 };
 
 describe("revised published article artifacts", () => {
-  it("keeps all three reviewed revisions hash-bound, contract-bound, and at 100% deterministic quality", () => {
-    for (const slug of ARTICLE_REVISION_SLUGS) {
+  it("keeps every reviewed revision hash-bound, contract-bound, and at 100% deterministic quality", () => {
+    expect(Object.keys(originalPublicationDates)).toEqual(expect.arrayContaining([...ARTICLE_REVISION_SLUGS]));
+    for (const slug of Object.keys(originalPublicationDates)) {
       const article = JSON.parse(readFileSync(`scripts/data/published/${slug}.json`, "utf8")) as Record<string, any>;
       const revision = article.revisionManifest as ArticleRevisionManifest | undefined;
 

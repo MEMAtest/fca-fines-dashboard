@@ -146,8 +146,8 @@ function objectString(object: ts.ObjectLiteralExpression, name: string, file: ts
   return ts.isStringLiteralLike(property.initializer) ? property.initializer.text : undefined;
 }
 
-function objectBySlug(source: string, slug: string) {
-  const { file, array } = getArray(source, "baseBlogArticles");
+function objectBySlug(source: string, slug: string, arrayName = "baseBlogArticles") {
+  const { file, array } = getArray(source, arrayName);
   const matches = array.elements.filter((element) =>
     ts.isObjectLiteralExpression(element) && objectString(element, "slug", file) === slug,
   );
@@ -172,8 +172,8 @@ function jsonFromObject(object: ts.ObjectLiteralExpression, file: ts.SourceFile)
   return result;
 }
 
-export function readArticleMetaFromSource(source: string, slug: string): Record<string, unknown> {
-  const { file, object } = objectBySlug(source, slug);
+export function readArticleMetaFromSource(source: string, slug: string, arrayName?: string): Record<string, unknown> {
+  const { file, object } = objectBySlug(source, slug, arrayName);
   return jsonFromObject(object, file);
 }
 
@@ -368,8 +368,9 @@ export function replaceReviewedArticleSourceEntry(
   slug: string,
   values: Record<string, unknown>,
   remove: Set<string>,
+  arrayName?: string,
 ) {
-  const { file, object } = objectBySlug(source, slug);
+  const { file, object } = objectBySlug(source, slug, arrayName);
   const properties = new Map<string, string>();
   for (const property of object.properties) {
     const name = propertyName(property, file);

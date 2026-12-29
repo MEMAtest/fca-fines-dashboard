@@ -216,7 +216,10 @@ const recordName = (name: string) => RECORD_NAMES[name] ?? name;
 
 /** The cases an article was written from, when it kept a list of them. */
 function citedCases(article: BlogArticleMeta): ArticleCase[] {
-  if (article.revisionManifest) return [];
+  if (article.revisionManifest) return article.revisionManifest.sources.flatMap(({ name, date, regulator, url, amount, currency, record }) => name && date ? [{
+    name, regulator, date, gbp: 0, notice: url, penalty: amount && currency ? `${MARKS[currency] ?? `${currency} `}${amount.toLocaleString("en-GB")}` : "",
+    href: `/search?${record ? `q=${encodeURIComponent(record)}&` : ""}regulator=${encodeURIComponent(regulator)}`,
+  }] : []).sort((a, b) => b.date.localeCompare(a.date));
   return (article.editorialManifest?.sources ?? []).filter((source) => source.official).flatMap((source) => {
     const name = source.title.match(/ action concerning (.+)$/)?.[1].replace(/^Aktuelles & Presse - /, "");
     const facts = source.excerpt?.match(SOURCE_FACTS);
@@ -373,7 +376,8 @@ export function buildArticleModel(article: AnyArticle) {
   const visual = visualFor({ slug, category: article.category, dateISO: article.dateISO });
   const cases = casesFor(article, template);
   const brief = briefFor(slug);
-  const revised = article.revisionManifest?.sources ?? [];
+  // Sources with a name are already listed as the cases behind the article.
+  const revised = (article.revisionManifest?.sources ?? []).filter((source) => !source.name);
   const ownSources: PageLink[] = countryStudyFor(slug)?.sources ?? (study
     ? [{ label: `${study.regulator} Final Notice: ${study.firm}`, note: "The full decision", href: study.noticeUrl }, { label: `${study.regulator} press release`, note: "The announcement", href: study.pressUrl }]
     : article.structuredArticle ? article.structuredArticle.sourceLinks.map((link) => ({ label: link.label, note: link.description, href: link.url }))

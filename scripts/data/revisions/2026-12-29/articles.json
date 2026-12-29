@@ -1,0 +1,205 @@
+{
+  "completedAt": "2026-12-29T17:55:00.000Z",
+  "articles": [
+    {
+      "slug": "board-guide-aml-controls",
+      "title": "Board Guide to AML Controls: Lessons From Recent Fines",
+      "seoTitle": "AML Controls: A Board Guide With Real Fines",
+      "excerpt": "UBS, American Express and Coinbase Europe show where anti-money laundering controls fail: the data, the testing and the follow-up. The cases, and what a board should ask.",
+      "keywords": ["AML controls", "board oversight", "transaction monitoring", "independent AML testing", "FINRA AML fines", "BaFin money laundering fines", "outsourced MLRO"],
+      "records": [
+        { "regulator": "FINRA", "name": "^UBS Financial", "date": "2026-07-31", "as": "UBS Financial Services", "amount": 20000000, "currency": "USD" },
+        { "regulator": "FINCEN", "name": "^UBS Financial", "date": "2026-08-03", "as": "UBS Financial Services", "amount": 125000000, "currency": "USD" },
+        { "regulator": "CBI", "name": "^Coinbase Europe", "date": "2025-11-06", "as": "Coinbase Europe" },
+        { "regulator": "FINRA", "name": "^RBC Capital Markets", "date": "2026-07-28", "as": "RBC Capital Markets", "amount": 275000, "currency": "USD" },
+        { "regulator": "OCC", "name": "^American Express National Bank", "date": "2026-10-08", "amount": 350000000, "currency": "USD", "notice": "2026-47" },
+        { "regulator": "FINRA", "name": "^Prime Number Capital", "date": "2026-06-10", "as": "Prime Number Capital", "amount": 335000, "currency": "USD" },
+        { "regulator": "FINRA", "name": "^Brentwood Capital", "date": "2026-04-14", "as": "Brentwood Capital Advisors", "amount": 45000, "currency": "USD" },
+        { "regulator": "FINRA", "name": "^MCAP", "date": "2026-04-09", "as": "MCAP", "amount": 15000, "currency": "USD" },
+        { "regulator": "FINRA", "name": "^Moors & Cabot", "date": "2026-08-24", "as": "Moors & Cabot", "amount": 125000, "currency": "USD" },
+        { "regulator": "BaFin", "name": "^Volksbank D", "date": "2026-09-17", "as": "Volksbank Düsseldorf Neuss" },
+        { "regulator": "BDI", "name": "Azzoaglio", "date": "2026-09-29", "as": "Banco di Credito Paolo Azzoaglio", "amount": 80000, "currency": "EUR" },
+        { "regulator": "BDI", "name": "^Cherry Bank", "date": "2026-04-21", "as": "Cherry Bank", "amount": 100000, "currency": "EUR", "notice": "AML" },
+        { "regulator": "BDI", "name": "^Banca Popolare Pugliese", "date": "2026-02-03", "as": "Banca Popolare Pugliese", "amount": 130000, "currency": "EUR", "notice": "AML" },
+        { "regulator": "CBUAE", "name": "^Omda", "date": "2025-12-23" },
+        { "regulator": "SFC", "name": "^Zheng Da", "date": "2026-09-29", "as": "Zheng Da International Financial Holding" }
+      ]
+    },
+    {
+      "slug": "market-abuse-insider-dealing-analysis",
+      "title": "Market Abuse and Insider Dealing Fines: Cases and Lessons",
+      "seoTitle": "Insider Dealing and Market Abuse Fines: Recent Cases",
+      "excerpt": "Recent fines for insider dealing, late announcements, misleading trades and weak surveillance, from the FCA, BaFin, the AMF, Austria's FMA and the DFSA, and what each one teaches.",
+      "keywords": ["insider dealing fines", "market abuse cases", "FCA insider dealing", "BaFin ad hoc disclosure", "market manipulation", "trade surveillance", "closed periods"],
+      "records": [
+        { "regulator": "FCA", "name": "Dwane", "date": "2025-10-13", "as": "Neil Dwane" },
+        { "regulator": "FCA", "name": "Hirani", "date": "2026-01-27" },
+        { "regulator": "FCA", "name": "Kerai", "date": "2026-01-27" },
+        { "regulator": "AMF", "name": "Mamou", "date": "2026-05-22" },
+        { "regulator": "AMF", "name": "Houri", "date": "2026-05-22" },
+        { "regulator": "FCA", "name": "^András Seb", "date": "2024-11-26" },
+        { "regulator": "BaFin", "name": "^flatexDEGIRO SE", "date": "2026-04-30", "as": "flatexDEGIRO" },
+        { "regulator": "BaFin", "name": "^VARTA", "date": "2026-07-01", "as": "VARTA" },
+        { "regulator": "BaFin", "name": "^TeamViewer", "date": "2026-07-20", "as": "TeamViewer" },
+        { "regulator": "BaFin", "name": "^Schaeffler", "date": "2026-03-26", "as": "Schaeffler" },
+        { "regulator": "BaFin", "name": "^DEUTZ", "date": "2025-09-05", "as": "DEUTZ" },
+        { "regulator": "FMAAT", "name": "^CA Immobilien", "date": "2025-04-07", "as": "CA Immobilien Anlagen" },
+        { "regulator": "FMAAT", "name": "^STRABAG", "date": "2026-03-03", "as": "STRABAG" },
+        { "regulator": "FCA", "name": "Urra", "date": "2025-08-05" },
+        { "regulator": "FCA", "name": "Lopez Gonzalez", "date": "2025-08-05" },
+        { "regulator": "FCA", "name": "Sheth", "date": "2025-08-05" },
+        { "regulator": "FCA", "name": "^Carillion", "date": "2026-02-16", "as": "Carillion" },
+        { "regulator": "FCA", "name": "^Zafar Khan", "date": "2026-01-07", "amount": 138900, "currency": "GBP", "notice": "final-notices" },
+        { "regulator": "FCA", "name": "^Dinosaur", "date": "2026-03-24", "as": "Dinosaur Merchant Bank" },
+        { "regulator": "DFSA", "name": "^Ark Capital", "date": "2026-02-06", "as": "Ark Capital Management" }
+      ]
+    },
+    {
+      "slug": "sanctions-compliance-enforcement",
+      "title": "Why Sanctions Controls Fail: OFSI and OFAC Cases of 2026",
+      "seoTitle": "Sanctions Compliance Failures: OFSI and OFAC Cases 2026",
+      "excerpt": "Citibank, Bank of America, Apple and a school all fell foul of sanctions rules. What went wrong in ten OFSI and OFAC cases published in 2026, and what to test in your own checks.",
+      "keywords": ["sanctions compliance failures", "OFSI penalties 2026", "OFAC settlements 2026", "sanctions screening", "ownership checks", "voluntary disclosure"],
+      "records": [
+        { "regulator": "OFSI", "name": "^Bank of Scotland", "date": "2026-01-26", "as": "Bank of Scotland" },
+        { "regulator": "OFSI", "name": "^Citibank", "date": "2026-09-02", "as": "Citibank N.A., London Branch" },
+        { "regulator": "OFAC", "name": "^Bank of America", "date": "2026-10-13", "as": "Bank of America" },
+        { "regulator": "OFSI", "name": "^Apple", "date": "2026-03-30", "as": "Apple Distribution International" },
+        { "regulator": "OFSI", "name": "^Deutsche Bank", "date": "2026-05-19", "as": "Deutsche Bank AG London Branch" },
+        { "regulator": "OFAC", "name": "^TradeStation", "date": "2026-03-17", "as": "TradeStation" },
+        { "regulator": "OFAC", "name": "^Adani", "date": "2026-05-18", "as": "Adani Enterprises" },
+        { "regulator": "OFSI", "name": "^Sabre", "date": "2026-06-17", "as": "Sabre Global Technologies" },
+        { "regulator": "OFAC", "name": "^FTI", "date": "2026-06-01", "as": "FTI Consulting" },
+        { "regulator": "OFSI", "name": "^Russell School", "date": "2026-12-08", "as": "Royal Russell School" }
+      ]
+    },
+    {
+      "slug": "enforcement-weekly-2026-w36",
+      "title": "FCA Fines Dolfin Directors Over Tier 1 Visa Loan Scheme",
+      "seoTitle": "FCA Fines Dolfin Directors Over Tier 1 Visa Scheme",
+      "excerpt": "The FCA fined and banned Denisz Nagy and Sanjay Maraj over Dolfin's investor visa scheme. Also in late August 2026: late accounts in Luxembourg and BaFin fines on bunq and Wise Europe.",
+      "keywords": ["Dolfin Financial", "Denisz Nagy", "Sanjay Maraj", "Tier 1 investor visa", "FCA ban", "CSSF fines", "BaFin account comparison"],
+      "records": [
+        { "regulator": "FCA", "name": "Nagy$", "date": "2026-08-25", "as": "Denisz Nagy" },
+        { "regulator": "FCA", "name": "Maraj$", "date": "2026-08-25" },
+        { "regulator": "BaFin", "name": "^pferdewetten", "date": "2026-08-28", "as": "pferdewetten.de" },
+        { "regulator": "CSSF", "name": "^BigRep", "date": "2026-08-21", "as": "BigRep", "amount": 20000, "currency": "EUR" },
+        { "regulator": "CSSF", "name": "^Corestate", "date": "2026-08-21", "as": "Corestate Capital Holding", "amount": 20000, "currency": "EUR" },
+        { "regulator": "CSSF", "name": "^KSG Agro", "date": "2026-08-21", "as": "KSG Agro", "amount": 20000, "currency": "EUR" },
+        { "regulator": "CSSF", "name": "^SMG Hospitality", "date": "2026-08-21", "as": "SMG Hospitality", "amount": 20000, "currency": "EUR" },
+        { "regulator": "CSSF", "name": "^Gaz Capital", "date": "2026-08-21", "as": "Gaz Capital", "amount": 10000, "currency": "EUR" },
+        { "regulator": "BaFin", "name": "^bunq", "date": "2026-08-26", "as": "bunq" },
+        { "regulator": "BaFin", "name": "^BforBank", "date": "2026-08-26", "as": "BforBank" },
+        { "regulator": "BaFin", "name": "^Wise Europe", "date": "2026-08-26", "as": "Wise Europe" },
+        { "regulator": "FMAAT", "name": "^Raiffeisenverband Salzburg", "date": "2026-08-21", "as": "Raiffeisenverband Salzburg" },
+        { "regulator": "SFC", "name": "Ernest Chan", "date": "2026-08-24" },
+        { "regulator": "FCA", "name": "^JS Motors", "date": "2026-08-28" },
+        { "regulator": "FCA", "name": "^LEASE AND CONTRACT", "date": "2026-08-27", "as": "Lease and Contract Cars" },
+        { "regulator": "FCA", "name": "^Lewis George", "date": "2026-08-25", "as": "Lewis George Automotive" },
+        { "regulator": "FCA", "name": "^West London Motors", "date": "2026-08-24", "as": "West London Motors" },
+        { "regulator": "FCA", "name": "^Downshire", "date": "2026-08-25", "as": "Downshire Camping and Caravans" }
+      ]
+    },
+    {
+      "slug": "enforcement-spotlight-2026-w40",
+      "title": "BaFin Fines Volksbank Düsseldorf Neuss Over AML Controls",
+      "seoTitle": "BaFin Fines Volksbank Düsseldorf Neuss Over AML",
+      "excerpt": "BaFin fined Volksbank Düsseldorf Neuss €210,000 for weak controls, although its money laundering officer was outsourced. Plus Vivid Money, a Dutch trust office and US and Australian cases from September 2026.",
+      "keywords": ["Volksbank Düsseldorf Neuss", "BaFin AML fine", "outsourced money laundering officer", "Vivid Money fine", "DNB trust office", "September 2026 enforcement"],
+      "records": [
+        { "regulator": "BaFin", "name": "^Volksbank D", "date": "2026-09-17", "as": "Volksbank Düsseldorf Neuss" },
+        { "regulator": "BaFin", "name": "^Vivid Money", "date": "2026-09-22", "as": "Vivid Money" },
+        { "regulator": "BaFin", "name": "^Raiffeisenbank Reute", "date": "2026-09-22", "as": "Raiffeisenbank Reute-Gaisbeuren" },
+        { "regulator": "DNB", "name": "^Erez", "date": "2026-09-17", "as": "Erez Corporate Service", "paid": true },
+        { "regulator": "BaFin", "name": "^Accentro", "date": "2026-09-14", "as": "Accentro Real Estate" },
+        { "regulator": "SEC", "name": "^CMI Capital", "date": "2026-09-23", "as": "CMI Capital" },
+        { "regulator": "ASIC", "name": "^Fundo", "date": "2026-09-17", "as": "Fundo Loans" },
+        { "regulator": "FRB", "name": "^Renee Nicole", "date": "2026-09-16" }
+      ]
+    },
+    {
+      "slug": "regulatory-roundup-september-2026",
+      "title": "Citibank's £4.7m Sanctions Fine and Early September Cases",
+      "seoTitle": "Citibank OFSI Fine and September 2026 Enforcement",
+      "excerpt": "OFSI fined Citibank's London branch £4,732,830.58 for breaching UK sanctions. Also in the first half of September 2026: GMG Europe, H2 Core, Rentenbank, Cloudbreak Pharma and J.P. Morgan.",
+      "keywords": ["Citibank OFSI fine", "UK sanctions penalty", "September 2026 enforcement", "BaFin orders", "DNB fine", "Cloudbreak Pharma suspension"],
+      "records": [
+        { "regulator": "OFSI", "name": "^Citibank", "date": "2026-09-02", "as": "Citibank N.A., London Branch" },
+        { "regulator": "DNB", "name": "^GMG Europe", "date": "2026-09-07", "as": "GMG Europe" },
+        { "regulator": "BaFin", "name": "^Landwirtschaftliche Rentenbank", "date": "2026-09-08" },
+        { "regulator": "BaFin", "name": "^Cadence Growth", "date": "2026-09-11", "as": "Cadence Growth Capital" },
+        { "regulator": "BaFin", "name": "^H2 Core", "date": "2026-09-08", "as": "H2 Core" },
+        { "regulator": "BaFin", "name": "^a.i.s", "date": "2026-09-01", "as": "a.i.s." },
+        { "regulator": "SFC", "name": "^Cloudbreak", "date": "2026-09-10", "as": "Cloudbreak Pharma" },
+        { "regulator": "FINRA", "name": "^J.P. Morgan Securities", "date": "2026-09-03", "as": "J.P. Morgan Securities" },
+        { "regulator": "FINRA", "name": "Diaz$", "date": "2026-09-02" },
+        { "regulator": "FCA", "name": "^O B Payments", "date": "2026-09-11", "as": "O B Payments" },
+        { "regulator": "FCA", "name": "^Professional Liability", "date": "2026-09-11" }
+      ]
+    },
+    {
+      "slug": "regulatory-roundup-august-2026",
+      "title": "RBC, Logan Group and Luk Fook: Enforcement in July 2026",
+      "seoTitle": "July 2026 Enforcement: RBC, Logan Group, Luk Fook",
+      "excerpt": "FINRA fined RBC Capital Markets $275,000 for monitoring rules that caught too little. Also in late July 2026: Reg BI, a slow system recovery and hidden minibond commission.",
+      "keywords": ["RBC Capital Markets fine", "July 2026 enforcement", "Reg BI fine", "Luk Fook ransomware", "Equity for Growth", "minibond promotions"],
+      "records": [
+        { "regulator": "FINRA", "name": "^RBC Capital Markets", "date": "2026-07-28", "as": "RBC Capital Markets", "amount": 275000, "currency": "USD" },
+        { "regulator": "FINRA", "name": "Logan Group", "date": "2026-07-27", "as": "The Logan Group", "amount": 70000, "currency": "USD" },
+        { "regulator": "SFC", "name": "^Luk Fook", "date": "2026-07-28", "as": "Luk Fook Securities" },
+        { "regulator": "FCA", "name": "^Equity for Growth", "date": "2026-07-30", "as": "Equity for Growth" },
+        { "regulator": "BaFin", "name": "^Leo International", "date": "2026-07-30", "as": "Leo International Precision Health" },
+        { "regulator": "BaFin", "name": "^Crefo Factoring", "date": "2026-07-28", "as": "Crefo Factoring Westfalen" },
+        { "regulator": "FINRA", "name": "^David Cooper", "date": "2026-07-27" },
+        { "regulator": "FRB", "name": "Mojica", "date": "2026-07-27" },
+        { "regulator": "FCA", "name": "^Monarch Sterling", "date": "2026-07-30", "as": "Monarch Sterling" },
+        { "regulator": "FCA", "name": "^Route 28", "date": "2026-07-27", "as": "Route 28" },
+        { "regulator": "FCA", "name": "^SEAFRONT", "date": "2026-07-27", "as": "Seafront Motors" }
+      ]
+    },
+    {
+      "slug": "enforcement-weekly-2026-w33",
+      "title": "UBS Fined Twice Over Unmonitored Foreign Currency Wires",
+      "seoTitle": "UBS AML Fines 2026: FINRA US$20m and FinCEN US$125m",
+      "excerpt": "FINRA and FinCEN penalised UBS Financial Services within four days in 2026 over foreign currency wires it did not properly monitor. What failed, and how the two penalties fit together.",
+      "keywords": ["UBS AML fine 2026", "FINRA UBS", "FinCEN UBS penalty", "foreign currency wires", "transaction monitoring", "Nord/LB BaFin"],
+      "records": [
+        { "regulator": "FINRA", "name": "^UBS Financial", "date": "2026-07-31", "as": "UBS Financial Services", "amount": 20000000, "currency": "USD" },
+        { "regulator": "FINCEN", "name": "^UBS Financial", "date": "2026-08-03", "as": "UBS Financial Services", "amount": 125000000, "currency": "USD" },
+        { "regulator": "BaFin", "name": "^Norddeutsche Landesbank", "date": "2026-08-03", "as": "Nord/LB" },
+        { "regulator": "BaFin", "name": "^Leo International", "date": "2026-07-30", "as": "Leo International Precision Health" },
+        { "regulator": "FINRA", "name": "^Thomas Warren", "date": "2026-08-03", "as": "Thomas Warren Jacobs", "amount": 2500, "currency": "USD" }
+      ]
+    },
+    {
+      "slug": "enforcement-spotlight-2026-w34",
+      "title": "Pre-IPO Share Fraud: The SEC's August 2026 Cases",
+      "seoTitle": "Pre-IPO Share Fraud: SEC Cases in August 2026",
+      "excerpt": "The SEC charged Adit Ventures and Andrew Spaventa over funds that offered access to shares in private companies, and three people over a community investment fraud. What to check before investing.",
+      "keywords": ["pre-IPO share fraud", "Adit Ventures SEC", "Andrew Spaventa", "affinity fraud", "Toms River SEC", "hidden fees"],
+      "records": [
+        { "regulator": "SEC", "date": "2026-08-10", "notice": "pr2026-73", "as": "Adit Ventures Management" },
+        { "regulator": "SEC", "date": "2026-08-14", "notice": "pr2026-75", "as": "Andrew Spaventa" },
+        { "regulator": "SEC", "date": "2026-08-13", "notice": "pr2026-74", "as": "Leor Moshe" },
+        { "regulator": "SFC", "date": "2026-08-13", "as": "Oliver Chow Pak Wah", "fromOriginal": "Hearing adjourned" },
+        { "regulator": "FRB", "name": "^Elazia", "date": "2026-08-05" }
+      ]
+    },
+    {
+      "slug": "consumer-protection-conduct-risk",
+      "title": "Overcharging Customers: Fines on Insurers, Banks and Brokers",
+      "seoTitle": "Overcharging Customers: Tower, Kiwibank and Other Fines",
+      "excerpt": "Tower, Kiwibank, ANZ New Zealand and tastytrade were penalised over failures in ordinary systems and checks. How each error happened, how long it ran and what to test.",
+      "keywords": ["consumer protection fines", "overcharging customers", "Tower insurance penalty", "Kiwibank FMA", "tastytrade best execution", "conduct risk"],
+      "records": [
+        { "regulator": "FMANZ", "name": "^Tower", "date": "2025-12-09", "as": "Tower" },
+        { "regulator": "FMANZ", "name": "^Kiwibank", "date": "2025-08-06", "olderAmount": true },
+        { "regulator": "FMANZ", "name": "^ANZ Bank", "date": "2025-09-08", "as": "ANZ Bank New Zealand", "olderAmount": true },
+        { "regulator": "FINRA", "name": "^tastytrade", "date": "2026-07-21", "as": "tastytrade", "amount": 850000, "currency": "USD" },
+        { "regulator": "FINRA", "name": "^tastytrade", "date": "2026-05-29", "as": "tastytrade", "amount": 200000, "currency": "USD" },
+        { "regulator": "FINRA", "name": "Cupello", "date": "2026-02-18", "amount": 5000, "currency": "USD" },
+        { "regulator": "OCC", "name": "^The Federal Savings Bank", "date": "2026-04-02" }
+      ]
+    }
+  ]
+}

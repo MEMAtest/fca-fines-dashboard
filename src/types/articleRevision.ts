@@ -18,7 +18,7 @@ export interface ArticleRevisionManifest {
   sourceRecordIds: string[];
   approvalManifestSha256: string;
   checks: Array<{ id: string; passed: true }>;
-  sources: Array<{ id: string; regulator: string; url: string; title?: string }>;
+  sources: RevisionSource[];
   publicationHistory: Array<{
     dateISO: string;
     publishedAt?: string;
@@ -27,6 +27,20 @@ export interface ArticleRevisionManifest {
     originalContentHash: string;
     originalArtifactSha256: string;
   }>;
+}
+
+/** With a name and date, the page lists the source as one of the cases behind the article. */
+export interface RevisionSource {
+  id: string;
+  regulator: string;
+  url: string;
+  title?: string;
+  name?: string;
+  date?: string;
+  amount?: number;
+  currency?: string;
+  /** The name our record uses, for a link to the case, when the record names the party. */
+  record?: string;
 }
 
 /** External, immutable operator authorization consumed by revise-articles. */

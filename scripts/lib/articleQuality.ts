@@ -82,7 +82,7 @@ export function runQualityGate(
     checkNoHallucinatedFirms(article.content, sourceData),
     checkNoInternalRecordIds(article.content, sourceData),
     checkTitleQuality(article.title, article.excerpt),
-    checkHouseStyle(article),
+    checkHouseStyle(article, sourceData.map((record) => record.firm_individual)),
     checkDataUsage(article.content, sourceData),
     checkSpecificity(article.content, sourceData),
     checkKeywordCount(article.keywords),
@@ -197,8 +197,8 @@ function checkNoInternalRecordIds(content: string, sourceData: EnforcementRecord
   };
 }
 
-function checkHouseStyle(article: ArticleContent): QualityCheck {
-  const issues = getHouseStyleIssues(article);
+function checkHouseStyle(article: ArticleContent, firmNames: string[]): QualityCheck {
+  const issues = getHouseStyleIssues(article, firmNames);
   return {
     id: 'house_style',
     name: 'RegActions House Style',
