@@ -7,9 +7,10 @@
  * level, not inside it: Cuba scores as moderate and is still under full US sanctions.
  */
 import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL, isEuHighRiskListed } from "./euHighRiskList.js";
-import { countryDuty, PLACE_RULES, PLACES, RULES_CHECKED_AT, type CountryDuty, type Place } from "./operatingRules.js";
+import { countryDuty, REGIONAL_SANCTIONS, PLACE_RULES, PLACES, RULES_CHECKED_AT, type CountryDuty, type Place } from "./operatingRules.js";
 import { inSentence as the } from "../utils/countryName.js";
 import type { EnhancedScope } from "./countryDecision.js";
+import { reviewRoute } from "./countrySanctionsReview.js";
 import { buildCountryView } from "./countryView.js";
 import { computeCountryRiskV3, COUNTRY_RISK_V3_METHODOLOGY_VERSION, type CountryRiskV3Result } from "./countryRiskV3.js";
 import { countrySlug, getCountryByIso2, type Country } from "./countries.js";
@@ -45,7 +46,7 @@ export const LINK_TYPES = {
 export type LinkType = keyof typeof LINK_TYPES;
 export type CheckLevel = "low" | "moderate" | "high" | "very-high";
 /** From most to least restrictive. "old-claims" bars settling certain old claims and leaves ordinary business alone. */
-export type Restriction = "broad-sanctions" | "partial-sanctions" | "not-confirmed" | "arms-embargo" | "named-targets" | "old-claims" | "none";
+export type Restriction = "broad-sanctions" | "partial-sanctions" | "not-confirmed" | "occupied-regions" | "arms-embargo" | "named-targets" | "old-claims" | "none";
 export type HumanReview = "required" | "recommended" | "not-indicated" | "more-information-needed";
 
 export interface CustomerLink { type: LinkType; country: string }
@@ -145,8 +146,8 @@ export function readPlace(body: unknown): Place | null {
   return value as Place;
 }
 
-export type Measure = Exclude<Restriction, "not-confirmed" | "none">;
-const SEVERITY: Restriction[] = ["broad-sanctions", "partial-sanctions", "not-confirmed", "arms-embargo", "named-targets", "old-claims", "none"];
+export type Measure = Exclude<Restriction, "not-confirmed" | "occupied-regions" | "none">;
+const SEVERITY: Restriction[] = ["broad-sanctions", "partial-sanctions", "not-confirmed", "occupied-regions", "arms-embargo", "named-targets", "old-claims", "none"];
 const PHRASES: Record<Measure, (by: string) => string> = {
   "broad-sanctions": (by) => `broad sanctions from the ${by}`,
   "partial-sanctions": (by) => `sanctions from the ${by} that restrict some kinds of business`,
@@ -172,16 +173,21 @@ export function measureOf({ tier, program, measures }: ApprovedSanctionsProgram)
 }
 
 /** Names everyone who imposes something, each once, under the most restrictive thing it does. */
-function restrictionFor(country: string, result: CountryRiskV3Result): { restriction: Restriction; by: string[]; summary: string } {
-  const { programs, coverageComplete } = result.overlays.sanctions;
+function restrictionFor(country: string, result: CountryRiskV3Result, asOf: Date): { restriction: Restriction; by: string[]; summary: string } {
+  const { programs } = result.overlays.sanctions;
+  // The same test as the country page: evidence that is unfinished or out of date is never "no sanctions".
+  const complete = !reviewRoute(result.overlays.sanctions, asOf).route.startsWith("verify-");
   const strongest = Object.keys(IMPOSERS).flatMap((key) => {
     const measures = programs.filter((item) => item.imposer === key).map(measureOf).sort((a, b) => SEVERITY.indexOf(a) - SEVERITY.indexOf(b));
     return measures.length ? [{ by: IMPOSERS[key], measure: measures[0] }] : [];
   });
   const kinds = (Object.keys(PHRASES) as Measure[]).filter((kind) => strongest.some((item) => item.measure === kind));
   const top = kinds[0];
-  if (!coverageComplete && top !== "broad-sanctions" && top !== "partial-sanctions") {
+  if (!complete && top !== "broad-sanctions" && top !== "partial-sanctions") {
     return { restriction: "not-confirmed", by: strongest.map((item) => item.by), summary: `We have not finished checking sanctions on ${country}. Check the official lists before relying on this result.` };
+  }
+  if (!top && REGIONAL_SANCTIONS[result.iso2]) {
+    return { restriction: "occupied-regions", by: ["UK", "EU", "US"], summary: `${capital(country)} itself is not under sanctions, but the UK, EU and US ban most trade and investment with the regions Russia occupies. Find out which region the customer or payment is in.` };
   }
   if (!top) return { restriction: "none", by: [], summary: "" };
   const phrases = kinds.map((kind) => PHRASES[kind](list(strongest.filter((item) => item.measure === kind).map((item) => item.by))));
@@ -196,7 +202,7 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date(),
     const [type, iso2] = key.split(":") as [LinkType, string];
     const country = getCountryByIso2(iso2) as Country;
     const result = results.get(iso2) ?? computeCountryRiskV3(iso2, { asOf });
-    const { restriction, by, summary } = restrictionFor(the(country.name), result);
+    const { restriction, by, summary } = restrictionFor(the(country.name), result, asOf);
     if (!results.has(iso2)) {
       results.set(iso2, result);
       summaries.set(iso2, summary);

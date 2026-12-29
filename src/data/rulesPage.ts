@@ -1,9 +1,9 @@
 /** Words and rows for /countries/rules, shared by the page and its prerendered copy. No React imports. */
 import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { computeCountryRiskV3 } from "./countryRiskV3.js";
-import { pageCountries } from "./countryView.js";
+import { buildCountryHubView, pageCountries } from "./countryView.js";
 import { measureOf, type Measure } from "./customerCheck.js";
-import { countryDuty, crimeAndControls, dutyCountries, ownProgrammes, type CrimeAndControls, type DutyStatus, type Place } from "./operatingRules.js";
+import { countryDuty, crimeAndControls, dutyCountries, ownProgrammes, REGIONAL_SANCTIONS, type CrimeAndControls, type DutyStatus, type Place } from "./operatingRules.js";
 
 export const RULES_PATH = "/countries/rules";
 export const placePath = (place: Place) => `${RULES_PATH}/${place.toLowerCase()}`;
@@ -62,12 +62,15 @@ export function rulesRows(place: Place): RulesRow[] {
   return pageCountries().map((country): RulesRow => {
     const result = computeCountryRiskV3(country.iso2);
     const duty = countryDuty(country.iso2, place);
-    const { programs, coverageComplete } = result.overlays.sanctions;
+    const { programs } = result.overlays.sanctions;
+    // The same test as the country page: out-of-date evidence never reads as "None".
+    const complete = buildCountryHubView(country).sanctionsCoverageComplete;
+    const regional = REGIONAL_SANCTIONS[country.iso2];
     const measures = ownProgrammes(programs, place).map(measureOf).sort((a, b) => SEVERITY.indexOf(a) - SEVERITY.indexOf(b));
     return {
       iso2: country.iso2, name: country.name, href: `/countries/${countrySlug(country)}`, status: duty.status, duty: duty.label, dutySummary: duty.summary,
-      sanctions: measures.length ? SANCTION_LABELS[measures[0]] : coverageComplete ? "None" : "Check not complete",
-      sanctioned: measures.length > 0, score: result.score, ...crimeAndControls(country.iso2),
+      sanctions: measures.length ? SANCTION_LABELS[measures[0]] : regional ?? (complete ? "None" : "Check not finished"),
+      sanctioned: measures.length > 0 || Boolean(regional), score: result.score, ...crimeAndControls(country.iso2),
     };
   }).sort((a, b) => DUTY_ORDER.indexOf(a.status) - DUTY_ORDER.indexOf(b.status) || Number(b.sanctioned) - Number(a.sanctioned)
     || (b.score ?? -1) - (a.score ?? -1) || a.name.localeCompare(b.name));

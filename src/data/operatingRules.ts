@@ -54,7 +54,7 @@ export const PLACE_RULES: Record<Place, PlaceRule> = {
   US: {
     trigger: "A US bank or similar firm holds, or could give access to, an account for a bank from North Korea, Iran or Myanmar.",
     duty: "Do not hold accounts for North Korean or Iranian banks, and take reasonable steps to stop them reaching you through another bank. For Myanmar, an account is allowed only with special due diligence on the bank.",
-    limit: "These rules are about accounts for foreign banks. US law has no general list of countries that forces enhanced checks on every customer. US sanctions apply separately and often go much further.",
+    limit: "These rules are about accounts for foreign banks. US law has no general list of countries that forces enhanced checks on every customer. US sanctions apply separately and often go much further. Other US rules limit some technology investment linked to China, and some sharing of Americans’ personal data with China, Cuba, Iran, North Korea, Russia and Venezuela.",
     sources: [
       { name: "US rules on North Korea, Iran and Myanmar (31 CFR 1010, Subpart F)", url: "https://www.ecfr.gov/current/title-31/part-1010/subpart-F" },
       { name: "US due diligence on foreign bank accounts (31 CFR 1010.610)", url: "https://www.ecfr.gov/current/title-31/section-1010.610" },
@@ -83,7 +83,7 @@ export function countryDuty(code: string, place: Place): CountryDuty {
   const iso2 = code.toUpperCase();
   const name = inSentence(getCountryByIso2(iso2)?.name ?? iso2);
   const listing = getFatfStatus(iso2)?.listing;
-  const none = (summary: string): CountryDuty => ({ place, status: "none", label: "No automatic rule", summary });
+  const none = (summary: string): CountryDuty => ({ place, status: "none", label: "No automatic checks", summary });
   if (place === "UK") {
     if (listing === "call-for-action") return { place, status: "enhanced-checks", label: "Enhanced checks required", summary: `UK law requires enhanced checks when the customer, or the other party to a transaction, is established in ${name}.` };
     return none(`UK law does not require enhanced checks because of ${name} alone.${listing ? " It is on the FATF grey list, so weigh that in your own risk assessment." : ""}`);
@@ -107,6 +107,8 @@ export function dutyCountries(place: Place): string[] {
 }
 
 const IMPOSER: Record<Place, ApprovedSanctionsProgram["imposer"]> = { UK: "UK", EU: "EU", US: "OFAC" };
+/** The country is not sanctioned, but the UK, the EU and the US ban most trade and investment with regions Russia occupies. */
+export const REGIONAL_SANCTIONS: Readonly<Record<string, string>> = { UA: "Occupied regions only" };
 /** The programmes that bind a firm in this place: its own, not those of the other two. */
 export const ownProgrammes = (programs: ApprovedSanctionsProgram[], place: Place) => programs.filter((item) => item.imposer === IMPOSER[place]);
 

@@ -65,7 +65,7 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     fields: [
       { name: "level", type: "string | null", description: "low | moderate | high | very-high. Null when only a nationality was sent, or when a country that sets the level has no score and no other link is already very high." },
       { name: "drivenBy[]", type: "object[]", description: "The link or links that set the level, each with type and country." },
-      { name: "legalRestrictions[]", type: "object[]", description: "Sanctions linked to a country, with restriction (broad-sanctions | partial-sanctions | not-confirmed | arms-embargo | named-targets | old-claims) and a one-sentence summary. These are separate from the level." },
+      { name: "legalRestrictions[]", type: "object[]", description: "Sanctions linked to a country, with restriction (broad-sanctions | partial-sanctions | not-confirmed | occupied-regions | arms-embargo | named-targets | old-claims) and a one-sentence summary. These are separate from the level." },
       { name: "rules", type: "object | null", description: "Only when you send \"rules\": \"UK\", \"EU\" or \"US\" beside links. Says what that law requires because of the countries alone: place, dutyApplies, summary[] and duties[] with country, status (enhanced-checks | bank-accounts) and summary." },
       { name: "humanReview", type: "string", description: "required | recommended | not-indicated | more-information-needed. nextStep says the same in one sentence." },
       { name: "reasons[]", type: "string[]", description: "Why the result came out this way, ready to show to your staff." },

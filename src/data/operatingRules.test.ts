@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { pageCountries } from "./countryView.js";
+import { getCountryByIso2 } from "./countries.js";
+import { buildCountryHubView, pageCountries } from "./countryView.js";
 import { EU_HIGH_RISK_LIST } from "./euHighRiskList.js";
 import { controlRating, countryDuty, crimeAndControls, dutyCountries } from "./operatingRules.js";
 import { placeFromSlug, rulesRows } from "./rulesPage.js";
@@ -40,6 +41,12 @@ describe("crime and controls", () => {
     }
     expect(rulesRows("UK").find((row) => row.iso2 === "CU")!.sanctions).toBe("None");
     expect(rulesRows("US").find((row) => row.iso2 === "CU")!.sanctions).toBe("Broad");
+  });
+  it("never shows an unfinished sanctions check, or Ukraine's occupied regions, as none", () => {
+    for (const place of ["UK", "EU", "US"] as const) for (const row of rulesRows(place)) {
+      if (!row.sanctioned && !buildCountryHubView(getCountryByIso2(row.iso2)!).sanctionsCoverageComplete) expect(row.sanctions, row.name).toBe("Check not finished");
+    }
+    expect(rulesRows("UK").find((row) => row.iso2 === "UA")!.sanctions).toBe("Occupied regions only");
   });
   it("knows its three addresses only", () => {
     expect([placeFromSlug("uk"), placeFromSlug("fr"), placeFromSlug(undefined)]).toEqual(["UK", null, null]);
