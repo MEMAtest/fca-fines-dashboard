@@ -43,7 +43,7 @@ DR Congo has further to go. It is rated non-compliant on seven recommendations, 
 
 ## The EU list has not caught up
 
-Côte d'Ivoire, DR Congo and Monaco are still on the EU list of high-risk third countries. The European Commission adopted a change on 7 December 2026 that would remove all three, along with Algeria and Namibia, but it was not in force when we last checked on 27 December 2026. The same change would add Iraq, Kuwait and Papua New Guinea.
+Côte d'Ivoire, DR Congo and Monaco are still on the EU list of high-risk third countries. The European Commission adopted a change on 7 December 2026 that would remove all three, along with Algeria and Namibia, but it was not in force on 27 December 2026. The same change would add Iraq, Kuwait and Papua New Guinea.
 
 Until it is, firms under EU rules still have to treat the three as high-risk third countries. Bulgaria is an EU member state, so it is not on that list.
 
@@ -53,7 +53,7 @@ This is also why Monaco scores 5.0. Its three drivers work out at 4.7, and our m
 
 Both the EU and the US run sanctions programmes for DR Congo. The EU measures include an arms embargo, asset freezes and travel bans. Leaving the grey list has no effect on either programme.
 
-We found no country sanctions programme for Bulgaria, Côte d'Ivoire or Monaco when we last checked on 27 December 2026.
+We found no country sanctions programme for Bulgaria, Côte d'Ivoire or Monaco as at 27 December 2026.
 
 ## What this means for each relationship
 
@@ -67,7 +67,7 @@ Two dates matter. One is the day the EU change takes effect, which will be publi
 
 ## About the data
 
-Ratings come from the RegActions country risk model. FATF ratings are from its published table of assessment ratings. The grey-list change is from the FATF meeting that ended on 30 October 2026. EU list status is from the European Commission's own page, checked on 27 December 2026. Evaluation dates are those shown in the FATF table. This is general information, not legal advice.`,
+Ratings come from the RegActions country risk model. FATF ratings are from its published table of assessment ratings. The grey-list change is from the FATF meeting that ended on 30 October 2026. EU list status is from the European Commission's own page as at 27 December 2026. Evaluation dates are those shown in the FATF table. This is general information, not legal advice.`,
     category: "Country Risk",
     readTime: "6 min read",
     date: "28 December 2026",

@@ -37,7 +37,7 @@ export function sourceLibrary(m: HubModel): LibrarySource[] {
     const item = freshness.get(id)!;
     const rows: Array<[string, string | null]> = [
       ["Evaluation", day(item.assessmentDate)], ["Follow-up ratings", day(item.ratingsDate)],
-      ["Data as of", day(item.underlyingDataEffectiveAt)], ["Last checked by us", day(item.verifiedAt)],
+      ["Data as of", day(item.underlyingDataEffectiveAt)], ["Our copy as at", day(item.verifiedAt)],
     ];
     return { state: STATE[item.sourceState] ?? "Not available", url: item.sourceUrl, dates: rows.filter((row): row is [string, string] => Boolean(row[1])) };
   };
@@ -76,7 +76,7 @@ export function sourceLibrary(m: HubModel): LibrarySource[] {
       id: "eu-high-risk", title: "EU high-risk country list", publisher: "European Commission", finding: `Listed since ${formatDate(euSince)}.`,
       about: "Countries the EU says have weak controls against money laundering and terrorist financing. A listing sets a minimum score.",
       use: "treatment", pillars: [], state: "Current", url: EU_HIGH_RISK_SOURCE_URL, changes: changes("eu-aml"),
-      dates: [["In force since", formatDate(euSince)], ["Last checked by us", formatDate(EU_HIGH_RISK_CHECKED_AT)]],
+      dates: [["In force since", formatDate(euSince)], ["Our copy as at", formatDate(EU_HIGH_RISK_CHECKED_AT)]],
     });
   }
   const context: Record<string, { title: string; publisher: string; about: string; kinds: ChangeKind[] }> = {
@@ -89,7 +89,7 @@ export function sourceLibrary(m: HubModel): LibrarySource[] {
   for (const [id, info] of Object.entries(context)) {
     const signal = publicSurface.contextualSignals.find((item) => item.id === id);
     if (!signal) continue;
-    const rows: Array<[string, string | null]> = [["Data as of", day(signal.effectiveAt)], ["Last checked by us", day(signal.retrievedAt)]];
+    const rows: Array<[string, string | null]> = [["Data as of", day(signal.effectiveAt)], ["Our copy as at", day(signal.retrievedAt)]];
     list.push({
       id, title: info.title, publisher: info.publisher, about: info.about, finding: `${signal.value}.`, use: "context", pillars: [],
       state: signal.state === "unavailable" ? "No entry for this country" : "Current", url: signal.sourceUrl,

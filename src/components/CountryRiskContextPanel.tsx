@@ -75,7 +75,7 @@ export function CountryRiskContextPanel({ context, open }: { context: CountryRis
           </p>
         </div>
         <span className="cx-context__badge">
-          <Info size={12} /> Research checked {formatDate(context.asOf)}
+          <Info size={12} /> Research as at {formatDate(context.asOf)}
         </span>
       </div>
 

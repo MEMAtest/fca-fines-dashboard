@@ -129,7 +129,7 @@ export function OffshoreCentres() {
       <p>Some names are not indexed. Open a publication or the authority’s register to check the original.</p>
     </details>
     <div className="co-foot">
-      <p><a href={FATF_SOURCE_URL}>FATF</a>, {formatDate(FATF_LAST_PLENARY)}. Sanctions checked {snapshot ? formatDate(snapshot.slice(0,10)) : "on an unknown date"}. Check current lists and screen each person or company before acting.</p>
+      <p><a href={FATF_SOURCE_URL}>FATF</a>, {formatDate(FATF_LAST_PLENARY)}. Sanctions as at {snapshot ? formatDate(snapshot.slice(0,10)) : "an unknown date"}. Check current lists and screen each person or company before acting.</p>
       <p><a href={BO_REGISTERS_SOURCE_URL}>Open Ownership</a> (CC BY 4.0), as at {formatDate(BO_REGISTERS_REVIEWED)}. Access to a register does not show who owns a particular company.</p>
       <p><a href={EU_TAX_LIST_SOURCE_URL}>EU Council</a>, {formatDate(EU_TAX_LIST_REVIEWED)}. Annex II means commitments are still outstanding, not an Annex I listing. Tax status does not change the score. Regulators cover different sectors, so their publication counts are not comparable.</p>
       <nav aria-label="More on country risk"><Link to="/countries">All country ratings</Link><Link to="/countries/fatf-grey-list">FATF grey and black list</Link><Link to="/countries/methodology">How scores are calculated</Link></nav>

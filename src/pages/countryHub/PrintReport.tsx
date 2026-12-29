@@ -135,7 +135,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
 
       <Part title="Official lists">
         <table>
-          <thead><tr><th>List</th><th>{country.name}</th><th>List dated</th><th>We last checked</th></tr></thead>
+          <thead><tr><th>List</th><th>{country.name}</th><th>List dated</th><th>As at</th></tr></thead>
           <tbody>{officialLists.map((row) => (
             <tr key={row.id}><td>{row.name}<small>{row.publisher}</small></td><td><b>{row.status}</b>{row.note && <small>{row.note}</small>}</td>
               <td>{row.edition ? formatDate(row.edition) : "No date given"}</td><td>{formatDate(row.checkedAt)}</td></tr>
@@ -150,7 +150,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
             {[...rules!.must, ...rules!.business].map((rule) => <tr key={rule.title}><td>{rule.title}<small>{rule.because}</small></td><td>{rule.provision}<small>{rule.who}</small></td></tr>)}</>
             : FIRM_HOMES.map(({ id, label }) => <tr key={id}><td>{label}</td><td>{rulesSummary(id, m.ruleFacts.name, countryRules(id, m.ruleFacts))}</td></tr>)}</tbody>
         </table>
-        <p className="pr-small">{RULES_SCOPE} Checked on {formatDate(RULES_CHECKED_AT)}.</p>
+        <p className="pr-small">{RULES_SCOPE} Rules as at {formatDate(RULES_CHECKED_AT)}.</p>
       </Part>
 
       <Part title="Regulators">

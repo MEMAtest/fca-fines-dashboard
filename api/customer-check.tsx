@@ -66,7 +66,7 @@ function CustomerCheckPdf({ result }: { result: CustomerCheckResult }) {
       <Page size="A4" style={styles.page}>
         <View style={styles.brand}><Logo /><Text>regactions.com</Text></View>
         <Text style={styles.title}>Customer country risk check</Text>
-        <Text style={styles.meta}>Checked {when}. Scores version {result.methodologyVersion}, check rules version {result.checkVersion}.</Text>
+        <Text style={styles.meta}>Date of this check: {when}. Scores version {result.methodologyVersion}, check rules version {result.checkVersion}.</Text>
         <View style={{ ...styles.level, backgroundColor: result.level ? LEVEL_COLOURS[result.level] : muted }}>
           <Text style={styles.levelText}>{result.level ? LEVEL_LABELS[result.level] : "No overall level"}</Text>
           <Text>{result.nextStep}</Text>
@@ -89,7 +89,7 @@ function CustomerCheckPdf({ result }: { result: CustomerCheckResult }) {
         <View style={styles.limits} wrap={false}><Text>{result.limits}</Text></View>
         <Text style={styles.heading}>Sources</Text>
         {result.sources.map((source) => (
-          <Link key={`${source.name}-${source.url}`} src={source.url} style={styles.source}>{source.name}{source.checkedAt ? ` (checked ${dateInWords(source.checkedAt)})` : ""}</Link>
+          <Link key={`${source.name}-${source.url}`} src={source.url} style={styles.source}>{source.name}{source.checkedAt ? ` (as at ${dateInWords(source.checkedAt)})` : ""}</Link>
         ))}
         <Text style={styles.footerLeft} fixed>Data: RegActions, regactions.com</Text>
         <Text style={styles.footerRight} fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />

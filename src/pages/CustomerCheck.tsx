@@ -58,7 +58,7 @@ function Result({ result }: { result: CustomerCheckResult }) {
       </ul>
       <details>
         <summary>Sources ({result.sources.length})</summary>
-        <ul>{result.sources.map((source) => <li key={`${source.name}-${source.url}`}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>{source.checkedAt && `, checked ${dateInWords(source.checkedAt)}`}</li>)}</ul>
+        <ul>{result.sources.map((source) => <li key={`${source.name}-${source.url}`}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>{source.checkedAt && `, as at ${dateInWords(source.checkedAt)}`}</li>)}</ul>
       </details>
       <p className="customer-check__limits">{result.limits}</p>
     </>
