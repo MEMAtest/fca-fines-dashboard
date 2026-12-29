@@ -45,7 +45,7 @@ describe("unified Fines overview", () => {
     }
     expect(calls[0][0]).toContain("COUNT(DISTINCT regulator)::int AS regulators_in_view");
     // An unnamed case is not another firm: Portugal alone would add 99 "names".
-    expect(calls[0][0]).toContain("COUNT(DISTINCT firm_individual) FILTER (WHERE firm_category IS DISTINCT FROM 'Unnamed party')::int AS affected_firms");
+    expect(calls[0][0]).toContain("COUNT(DISTINCT firm_individual) FILTER (WHERE firm_category IS DISTINCT FROM 'Unnamed party' AND firm_individual !~* '^unnamed ')::int AS affected_firms");
     // The busiest regulators often have small totals, so the list must not stop at the largest 20 by value.
     const byRegulator = calls.map(([query]) => String(query)).find((query) => query.startsWith("SELECT regulator AS label"));
     expect(byRegulator).toMatch(/GROUP BY regulator ORDER BY amount DESC$/);

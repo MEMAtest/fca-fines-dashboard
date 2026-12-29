@@ -73,7 +73,7 @@ export function getWorkspaceMetrics(records: FineRecord[]): WorkspaceMetrics {
     average: records.length ? total / records.length : 0,
     median,
     largest,
-    affectedFirms: new Set(records.filter((record) => record.firm_category !== "Unnamed party").map((record) => record.firm_individual)).size,
+    affectedFirms: new Set(records.filter((record) => record.firm_category !== "Unnamed party" && !/^unnamed /i.test(record.firm_individual ?? "")).map((record) => record.firm_individual)).size,
   };
 }
 

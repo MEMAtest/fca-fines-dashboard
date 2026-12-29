@@ -378,7 +378,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
     money ? fineLabel(item.amount, item.count) : formatWorkspaceActionCount(item.count);
   const countOnly = !money && metrics.count > 0;
   const sectorLeader = leadingSector(code, sectors);
-  const namedParties = overview?.metrics.affectedFirms ?? new Set(records.filter(r => r.firm_category !== "Unnamed party").map(r => r.firm_individual).filter(Boolean)).size;
+  const namedParties = overview?.metrics.affectedFirms ?? new Set(records.filter(r => r.firm_category !== "Unnamed party" && !/^unnamed /i.test(r.firm_individual ?? "")).map(r => r.firm_individual).filter(Boolean)).size;
   const periods = year ? overview?.monthly ?? buildMonthlyTrend(chartRows) : yearly;
   const trend = periods.map(point => ({ ...point, fine: point.amount > 0 ? point.amount : null }));
   const latestPeriod = trend[trend.length - 1];
