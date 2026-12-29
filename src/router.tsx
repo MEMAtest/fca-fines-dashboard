@@ -264,6 +264,8 @@ const Developers = lazyPage(() =>
   })),
 );
 const CountryRules = lazyPage(() => import("./pages/CountryRules.js").then((module) => ({ default: module.CountryRules })));
+const Watchlist = lazyPage(() => import("./pages/Watchlist.js").then((module) => ({ default: module.Watchlist })));
+const ScoreUpdates = lazyPage(() => import("./pages/ScoreUpdates.js").then((module) => ({ default: module.ScoreUpdates })));
 const CustomerCheck = lazyPage(() =>
   import("./pages/CustomerCheck.js").then((module) => ({ default: module.CustomerCheck })),
 );
@@ -384,6 +386,14 @@ const router = createBrowserRouter([
             <About />
           </Suspense>
         ),
+      },
+      {
+        path: "/watchlist",
+        element: <Suspense fallback={ROUTE_FALLBACK}><Watchlist /></Suspense>,
+      },
+      {
+        path: "/countries/score-updates/:month?",
+        element: <Suspense fallback={ROUTE_FALLBACK}><ScoreUpdates /></Suspense>,
       },
       {
         path: "/customer-check",

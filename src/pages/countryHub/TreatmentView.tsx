@@ -28,7 +28,7 @@ function Flow({ activity, answers, country }: { activity: ActivityId; answers: A
 }
 
 export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: string | null; go: Go; open: OpenDetail; list: Checklist }) {
-  const { country, decision, publishedScore, publishedBand, sanctionsStatement, attribution, statusHeading, publicExplanation, lists } = m;
+  const { country, decision, publishedScore, publishedBand, sanctionsStatement, attribution, statusHeading, publicExplanation, lists, euHighRisk } = m;
   const activity = activityById(view);
   const row = decision.businessImpact.find((item) => item.activity === activity.source);
   const work = list.workFor(activity.id);
@@ -37,7 +37,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
   const [place, setPlace] = useState("");
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
   const note = firmPlaceNote(place, {
-    country: country.name, complete: m.view.sanctionsCoverageComplete, imposers: attribution.sanctions.imposers, iso2: country.iso2,
+    country: country.name, complete: m.view.sanctionsCoverageComplete, imposers: attribution.sanctions.imposers, euHighRisk,
   });
   const done = checks.filter((item) => work.done.includes(item.key)).length;
   const started = work.done.length > 0 || Object.values(work.points).some((ticked) => ticked.length > 0) || Object.values(work.notes).some(Boolean);
@@ -116,7 +116,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
           </ul>
           <div className="cv-place">
             <Pick label="Where is your firm?" options={FIRM_PLACES} value={place} onChange={setPlace} empty="Choose a place" />
-            <p aria-live="polite">{note ?? `See what your own law requires because of ${country.name}.`}</p>
+            <p aria-live="polite">{note ?? `See whether your own authorities have sanctions on ${country.name}.`}</p>
           </div>
           <button type="button" className="cv-link" onClick={() => go("evidence")}>Review the country evidence <ArrowRight size={16} aria-hidden="true" /></button>
         </aside>

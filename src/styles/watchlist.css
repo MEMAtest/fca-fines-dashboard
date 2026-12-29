@@ -1,0 +1,25 @@
+.watchlist h1 { text-wrap: balance; }
+.watchlist__tool { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem 0; align-items: start; }
+@media (min-width: 900px) { .watchlist__tool { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.watchlist__card { box-sizing: border-box; min-width: 0; padding: 1.5rem; border: 1px solid var(--ra-border); border-radius: var(--ra-radius-lg); background: var(--ra-surface); box-shadow: var(--ra-shadow-card); }
+.watchlist__empty h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.watchlist__empty p { margin: 0; color: var(--ra-text-secondary); line-height: 1.6; }
+.watchlist__privacy { margin: 1rem 0 0; color: var(--ra-text-secondary); font-size: .875rem; line-height: 1.55; }
+.watchlist__example { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ra-accent-text); font: 600 .95rem var(--ra-font-sans); cursor: pointer; }
+.watchlist__bad { margin: 0 0 1rem; color: #a12f2f; font-weight: 600; }
+.watchlist__today { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem 0; }
+.watchlist__today h2 { margin: 0 0 .6rem; font-size: 1.35rem; }
+.watchlist__today table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.watchlist__today :is(th, td) { padding: .7rem .8rem .7rem 0; border-bottom: 1px solid var(--ra-border); text-align: left; vertical-align: top; }
+.watchlist__today thead th { border-bottom-color: var(--ra-ink); color: var(--ra-text-secondary); font-size: .85rem; font-weight: 600; }
+.watchlist__today tbody th a { color: var(--ra-accent-text); font-weight: 600; }
+.watchlist__rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1.2rem 2rem; margin: 1.2rem 0; }
+.watchlist__rules h3 { margin: 0; font-size: 1.05rem; }
+.watchlist__rules p { margin: .3rem 0 0; }
+@media (max-width: 700px) {
+  .watchlist__today thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .watchlist__today tr { display: grid; gap: .15rem; padding: .8rem 0; border-bottom: 1px solid var(--ra-border); }
+  .watchlist__today tbody :is(th, td) { padding: 0; border: 0; }
+  .watchlist__today td { display: grid; grid-template-columns: 9rem minmax(0, 1fr); }
+  .watchlist__today td::before { content: attr(data-label); color: var(--ra-text-secondary); }
+}

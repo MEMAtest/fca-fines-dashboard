@@ -5,7 +5,6 @@
  * and the ownership points follow the country, from the record behind the rest of
  * the page. Answers change which checks appear.
  */
-import { countryDuty } from "../../data/operatingRules.js";
 import type { SanctionsStatement } from "../../data/countrySanctionsStatement.js";
 
 /** What the country's own record adds to a checklist. */
@@ -347,7 +346,8 @@ export const FIRM_PLACES: Array<[id: "UK" | "EU" | "US", label: string, words: s
   ["UK", "United Kingdom", "The UK"], ["EU", "European Union", "The EU"], ["US", "United States", "The US"],
 ];
 export function firmPlaceNote(place: string, input: {
-  iso2: string; country: string; complete: boolean; imposers: Array<{ imposer: string; active: boolean; tierLabel?: string }>; }): string | null {
+  country: string; complete: boolean; imposers: Array<{ imposer: string; active: boolean; tierLabel?: string }>; euHighRisk: boolean;
+}): string | null {
   const entry = FIRM_PLACES.find(([id]) => id === place);
   if (!entry) return null;
   const [id, , words] = entry;
@@ -357,5 +357,5 @@ export function firmPlaceNote(place: string, input: {
     : found.active
       ? `${words} has sanctions on ${input.country} (${(found.tierLabel ?? "in force").toLowerCase()}).`
       : `${words} has no country sanctions on ${input.country}.`;
-  return `${countryDuty(input.iso2, id).summary} ${sanctions} Named people and companies still need screening.`;
+  return `${sanctions}${id === "EU" && input.euHighRisk ? ` ${input.country} is on the EU high-risk list.` : ""} Named people and companies still need screening.`;
 }

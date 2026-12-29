@@ -45,6 +45,12 @@ export function Sitemap() {
                 <Link to="/countries/rules">Country risk under UK, EU and US rules</Link>
               </li>
               <li>
+                <Link to="/watchlist">Country watchlist</Link>
+              </li>
+              <li>
+                <Link to="/countries/score-updates">Monthly country score updates</Link>
+              </li>
+              <li>
                 <Link to="/board-pack">Board Pack</Link>
               </li>
               <li>

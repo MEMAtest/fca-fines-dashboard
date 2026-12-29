@@ -10,7 +10,7 @@ const before = { LB: { ...today, fatf: "Not currently listed", score: today.scor
 
 describe("alert topics", () => {
   it("treats all, none and nonsense as every topic", () => {
-    for (const value of [undefined, null, "fatf", [], ["nonsense"], ["fatf", "sanctions", "eu-tax", "due-diligence", "score"]]) expect(watchTopics(value)).toBeNull();
+    for (const value of [undefined, null, "fatf", [], ["nonsense"], ["fatf", "sanctions", "eu-high-risk", "eu-tax", "due-diligence", "score"]]) expect(watchTopics(value)).toBeNull();
     expect(watchTopics(["score", "x", "fatf", "fatf"])).toEqual(["fatf", "score"]);
   });
 
@@ -28,6 +28,6 @@ describe("alert topics", () => {
 
   it("promises exactly what was chosen", () => {
     expect(resolvePageWatch("/countries/lebanon", ["score"])!.promise).toBe("We check every day and email you only when Lebanon's risk score changes.");
-    expect(watch.promise).toContain("FATF status, sanctions, EU tax list status, recommended due diligence or risk score changes");
+    expect(watch.promise).toContain("FATF status, sanctions, EU high-risk list status, EU tax list status, recommended due diligence or risk score changes");
   });
 });

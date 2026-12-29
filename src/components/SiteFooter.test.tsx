@@ -15,7 +15,7 @@ describe("the footer", () => {
     show();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByRole("link", { name: "Country risk reports" })).toBeTruthy();
-    expect(document.querySelectorAll(".site-footer__col a")).toHaveLength(37);
+    expect(document.querySelectorAll(".site-footer__col a")).toHaveLength(39);
   });
 
   it("folds each group behind its heading on a phone and keeps every link on the page", () => {
@@ -26,7 +26,7 @@ describe("the footer", () => {
     fireEvent.click(explore);
     expect(explore.getAttribute("aria-expanded")).toBe("true");
     expect(explore.closest("nav")?.hasAttribute("data-open")).toBe(true);
-    expect(document.getElementById(explore.getAttribute("aria-controls")!)?.querySelectorAll("a")).toHaveLength(5);
-    expect(document.querySelectorAll(".site-footer__col a")).toHaveLength(37);
+    expect(document.getElementById(explore.getAttribute("aria-controls")!)?.querySelectorAll("a")).toHaveLength(6);
+    expect(document.querySelectorAll(".site-footer__col a")).toHaveLength(39);
   });
 });

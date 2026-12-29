@@ -12,7 +12,8 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <AppRouter />
     {analyticsAllowed
       // Browsers driven by a test script, ours included, are not visitors.
-      ? <Analytics beforeSend={(event) => (navigator.webdriver ? null : event)} />
+      // What follows a # stays in the browser: on the watchlist it is the reader's own list.
+      ? <Analytics beforeSend={(event) => (navigator.webdriver ? null : { ...event, url: event.url.split("#")[0] })} />
       : null}
   </React.StrictMode>,
 );

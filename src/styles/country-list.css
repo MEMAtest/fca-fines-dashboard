@@ -1,0 +1,20 @@
+.country-list label { display: block; font-weight: 600; }
+.country-list textarea { box-sizing: border-box; width: 100%; margin-top: .4rem; padding: .7rem .8rem; border: 1px solid #71828a; border-radius: var(--ra-radius-sm); background: var(--ra-surface); color: var(--ra-ink); font: 400 1rem/1.5 var(--ra-font-sans); resize: vertical; }
+.country-list__hint { margin: .3rem 0 0; color: var(--ra-text-secondary); font-size: .875rem; }
+.country-list__actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.country-list__primary, .country-list__one button, .country-list .country-list__upload, .country-list select { box-sizing: border-box; min-height: 46px; padding: 0 1rem; border: 1px solid var(--ra-accent-fill); border-radius: var(--ra-radius-md); font: 600 .95rem/1.2 var(--ra-font-sans); cursor: pointer; }
+.country-list__primary { background: var(--ra-accent-fill); color: #fff; }
+.country-list__primary:disabled { border-color: #6b7c84; background: #6b7c84; cursor: default; }
+.country-list .country-list__upload { position: relative; display: inline-flex; align-items: center; gap: .45rem; background: var(--ra-surface); color: var(--ra-accent-text); }
+.country-list__upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.country-list__upload:focus-within { outline: 3px solid var(--ra-accent-fill); outline-offset: 2px; }
+.country-list select { flex: 1 1 170px; min-width: 0; max-width: 100%; border-color: #71828a; background: var(--ra-surface); color: var(--ra-ink); font-weight: 500; font-size: 1rem; }
+.country-list__message { min-height: 1.4em; margin: .6rem 0 0; color: var(--ra-accent-text); font-size: .92rem; font-weight: 600; }
+.country-list__unknown { margin: .3rem 0 0; color: #8a4b08; font-size: .92rem; line-height: 1.5; overflow-wrap: anywhere; }
+.country-list__chips { display: flex; flex-wrap: wrap; gap: .45rem; max-height: 340px; margin: .7rem 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.country-list__chips li { display: inline-flex; align-items: center; gap: .4rem; padding-left: .7rem; border: 1px solid var(--ra-border); border-radius: 999px; background: var(--ra-surface); font-size: .92rem; }
+.country-list__chips button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: none; color: var(--ra-text-secondary); cursor: pointer; }
+.country-list__chips button:hover { color: #a12f2f; }
+.country-list__one { display: flex; flex: 1 1 240px; gap: .5rem; min-width: 0; }
+.country-list__one button { background: none; color: var(--ra-accent-text); }
+.country-list__one button:disabled { border-color: #71828a; color: var(--ra-text-secondary); cursor: default; }

@@ -67,7 +67,9 @@ jobs:
           token: ${{ github.token }}
           branch: automation/weekly-score-snapshot
           delete-branch: true
-          add-paths: src/data/scoreSnapshots.json
+          add-paths: |
+            src/data/scoreSnapshots.json
+            scripts/data/scoreParts.json
           commit-message: "data(countries): weekly score snapshot"
           title: "data(countries): weekly score snapshot"
           body: |

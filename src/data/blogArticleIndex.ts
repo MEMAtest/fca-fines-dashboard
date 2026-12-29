@@ -290,7 +290,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "amf-fines-enforcement-guide",
     "title": "Autorité des marchés financiers (AMF) Fines & Enforcement Guide",
-    "excerpt": "Autorité des marchés financiers (AMF) enforcement analysis covering 132 tracked actions across 2014-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
+    "excerpt": "Autorité des marchés financiers (AMF) enforcement analysis covering 133 tracked actions across 2014-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -308,7 +308,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "cbi-fines-enforcement-guide",
     "title": "Central Bank of Ireland (CBI) Fines & Enforcement Guide",
-    "excerpt": "Central Bank of Ireland (CBI) enforcement analysis covering 117 tracked actions across 2007-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
+    "excerpt": "Central Bank of Ireland (CBI) enforcement analysis covering 116 tracked actions across 2007-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",

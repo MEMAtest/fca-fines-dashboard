@@ -17,6 +17,7 @@ const FOOTER_COUNTRY_ISO2 = [
 const EXPLORE_LINKS: Array<[string, string]> = [
   ["Country risk reports", "/countries"],
   ["Customer check", "/customer-check"],
+  ["Country watchlist", "/watchlist"],
   ["Regulator data hub", "/regulators"],
   ["Enforcement topics", "/topics"],
   ["Breach categories", "/breaches"],
@@ -25,6 +26,7 @@ const EXPLORE_LINKS: Array<[string, string]> = [
 const DATA_LINKS: Array<[string, string]> = [
   ["Scoring methodology", "/countries/methodology"],
   ["Country risk changes", "/countries/changes"],
+  ["Monthly score updates", "/countries/score-updates"],
   ["Registered data API", "/developers"],
   ["FATF grey list", "/countries/fatf-grey-list"],
   ["UK, EU and US rules", "/countries/rules"],
