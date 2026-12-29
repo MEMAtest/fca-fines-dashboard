@@ -157,6 +157,12 @@ function wantFrom(typed: string): Want {
 
 const CONTINUES = /^compare (?:it |that |them |this )?(?:with|to|against)\b|^(?:and|but|also|i mean|i meant|sorry|no|actually|what about|how about|what if|same|do the same|now (?:just|only)|then|ok|only|just|add|include|instead|plus)\b|\b(?:they|them|their|theirs|it|its|those|these|that|this one|instead|too|as well|same|similar|ones|any other|any more|others)\b|\b(?:only|specifically|i meant?)$/;
 
+const MISSING: ReadonlyArray<[sectors: readonly string[], note: string]> = [
+  [["Technology and telecoms", "Health and social care", "Education", "Charities and non-profits", "Energy and utilities", "Public services"], "Ask doesn’t cover the ICO, the UK’s data protection regulator, yet. It issues many of the fines for this type of organisation."],
+  [["Accounting and audit"], "Ask doesn’t cover the FRC, the UK’s audit regulator, yet. It issues many of the fines for this type of firm."],
+];
+const missingRegulators = (industries: readonly string[]) => MISSING.filter(([sectors]) => industries.some((industry) => sectors.includes(industry))).map(([, note]) => note);
+
 export function understand(input: string, params: URLSearchParams, names: NameIndex, now = new Date().getUTCFullYear(), month = new Date().getUTCMonth() + 1): Understanding {
   const raw = input.trim().replace(/\s+/g, " ").replace(/[?!.\s]+$/, "");
   if (!raw || raw.length > 240) return { error: raw ? "Please shorten that question." : "Enter a question about a firm, regulator or topic." };
@@ -466,6 +472,8 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     }
     if (!p.firm) next = "company";
     if (!p.firm && !p.industries.length && /\b(?:casinos|bookmakers|bookies|betting (?:shops|firms|companies)|gambling (?:firms|companies)|auction houses|football clubs)\b/.test(lower)) said = [...said, "I can’t pick out that type of firm yet, so this covers every type."];
+    // These firms are mostly fined by a UK regulator we leave out, so a low number would mislead.
+    if (!p.firm && !p.codes.length && (!p.countries.length || p.countries.some((place) => ["GB", "UK", "Europe"].includes(place)))) said = [...said, ...missingRegulators(p.industries)];
     // Say which words played no part, unless a note has already mentioned them.
     const unused = runs.flatMap((tokens, run) => tokens.filter((token, at) => token.text !== "and" && ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !implied?.used.test(token.text)).map((token) => typedAs(token.text)));
     const idle = unused.filter((word) => !said.some((note) => note.toLowerCase().includes(word.toLowerCase())));
