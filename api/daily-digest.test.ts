@@ -62,6 +62,7 @@ describe('daily digest endpoint controls', () => {
     mockedGetDailySummary.mockReset();
     mockedGetDailySummary.mockResolvedValue({
       totalPageviews: 12,
+      otherPageviews: 30,
       topPaths: [{ path: '/fines', hits: 8 }],
       latestNotice: null,
     });

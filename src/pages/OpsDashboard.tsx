@@ -1,5 +1,6 @@
 import { OpsExportSignups, OpsSiteActivity, type ExportSignups, type SiteAction, type SiteDownload } from "../components/OpsSiteActivity.js";
 import { OpsAskReport, type AskReport } from "../components/OpsAskReport.js";
+import { OpsVisitors, type VisitorReport } from "../components/OpsVisitors.js";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Activity,
@@ -52,6 +53,7 @@ interface OpsSummary {
   configuration: Record<string, boolean>;
   signups?: ExportSignups | null;
   ask?: AskReport | null;
+  visitors?: VisitorReport | null;
 }
 
 interface DeveloperApiOperations {
@@ -193,6 +195,8 @@ export function OpsDashboard() {
       <article className="ops-card"><header><MailCheck/><div><span>Delivery layer</span><h2>Evidence monitors</h2></div><StatusBadge status={summary.sections.monitors.status}/></header><div className="ops-metrics"><Metric label="Active" value={summary.sections.monitors.metrics.active}/><Metric label="Pending verification" value={summary.sections.monitors.metrics.pending_verification}/><Metric label="Failures, 24h" value={summary.sections.monitors.metrics.recent_failures}/><Metric label="No baseline" value={summary.sections.monitors.metrics.active_without_baseline}/></div></article>
       <article className="ops-card"><header><FileText/><div><span>Delivery layer</span><h2>Board Pack</h2></div><StatusBadge status={summary.sections.boardPack.status}/></header><div className="ops-metrics"><Metric label="Sent, 24h" value={summary.sections.boardPack.metrics.sent_last_24_hours}/><Metric label="Pending" value={summary.sections.boardPack.metrics.pending}/><Metric label="Overdue" value={summary.sections.boardPack.metrics.overdue}/><Metric label="Failed" value={summary.sections.boardPack.metrics.failed}/></div></article>
     </section>
+
+    <OpsVisitors report={summary.visitors} />
 
     <section className="ops-api" aria-labelledby="ops-api-title">
       <header className="ops-section-heading"><div><span>Registered developer service</span><h2 id="ops-api-title">Applications, keys and usage</h2><p>Seven-day activity. Secrets and raw network identifiers are never displayed.</p></div><KeyRound/></header>

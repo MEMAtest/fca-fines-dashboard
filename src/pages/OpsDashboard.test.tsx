@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OpsDashboard } from "./OpsDashboard.js";
+import { renderToStaticMarkup } from "react-dom/server";
+import { OpsVisitors } from "../components/OpsVisitors.js";
 
 const summary = {
   generatedAt: "2026-07-18T12:00:00.000Z",
@@ -31,6 +33,21 @@ function readyFetch() {
     ? { ok: true, status: 200, json: async () => apiOperations }
     : { ok: true, status: 200, json: async () => summary });
 }
+
+describe("who is looking at the site", () => {
+  it("shows people, robots and our own testing apart, with every day in the table", () => {
+    const html = renderToStaticMarkup(<OpsVisitors report={{ days: 2, totals: { people: 60, robots: 30, ours: 10 }, daily: [{ day: "2026-12-29", people: 40, robots: 10, ours: 10 }, { day: "2026-12-30", people: 20, robots: 20, ours: 0 }], pages: [{ path: "/", views: 12 }] }} />);
+    expect(html).toContain("100 page views, last 2 days");
+    expect(html).toContain("60%, about 30 a day");
+    expect(html).toContain("Home page");
+    expect(html.match(/<tr>/g)).toHaveLength(3);
+  });
+
+  it("says when the views could not be read, and copes with none", () => {
+    expect(renderToStaticMarkup(<OpsVisitors report={null} />)).toContain("could not be read");
+    expect(renderToStaticMarkup(<OpsVisitors report={{ days: 30, totals: { people: 0, robots: 0, ours: 0 }, daily: [], pages: [] }} />)).toContain("No views yet");
+  });
+});
 
 describe("operations dashboard", () => {
   beforeEach(() => vi.restoreAllMocks());
