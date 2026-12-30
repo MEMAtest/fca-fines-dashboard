@@ -1,4 +1,5 @@
-import { adoptStoredEuFineRows, alignStoredCopies, type StoredCopy } from "./adoptStoredRows.js";
+import { adoptSameEuFineCases, adoptStoredEuFineRows, alignStoredCopies, type StoredCopy } from "./adoptStoredRows.js";
+import { restoreRecorded } from "./outcomeNotes.js";
 import { assertExpectedDbTarget } from "../../lib/dbTarget.js";
 import { runLoaderWithGuard, SourceBlockedError } from "./sourceFetchGuard.js";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -353,6 +354,9 @@ async function runScraperAttempt(
       const matched = await adoptStoredEuFineRows(sql, contract.regulatorCode, records);
       copies = matched.copies;
       if (matched.adopted > 0) console.log(`🔗 ${matched.adopted} record${matched.adopted === 1 ? '' : 's'} matched to the stored row for the same notice`);
+    } else if (!options.matchStored) {
+      const adopted = await adoptSameEuFineCases(sql, contract.regulatorCode, records);
+      if (adopted > 0) console.log(`🔗 ${adopted} record${adopted === 1 ? '' : 's'} read differently, kept on the row already stored`);
     }
 
     // Persist the official, prepared source evidence before any public-record
@@ -394,6 +398,7 @@ async function runScraperAttempt(
     }
 
     console.log("\n🔄 Refreshing unified regulatory fines view...");
+    await restoreRecorded(sql);
     await refreshUnifiedView(sql);
     console.log("✅ View refreshed");
 

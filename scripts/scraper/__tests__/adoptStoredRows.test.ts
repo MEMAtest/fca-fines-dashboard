@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DbReadyRecord } from "../lib/euFineHelpers.js";
-import { adoptStoredRows, findStoredCopies } from "../lib/adoptStoredRows.js";
+import { adoptSameCases, adoptStoredRows, findStoredCopies } from "../lib/adoptStoredRows.js";
 
 const record = (contentHash: string, finalNoticeUrl: string, dateIssued = "2025-12-02", firmIndividual = "One Bank") => ({ contentHash, firmIndividual, finalNoticeUrl, sourceUrl: finalNoticeUrl, dateIssued }) as DbReadyRecord;
 const stored = (contentHash: string, noticeUrl: string, updatedAt = "2026-04-17", dateIssued = "2025-12-02", firmIndividual = "One Bank") => ({ contentHash, firmIndividual, noticeUrl, dateIssued, updatedAt });
@@ -87,5 +87,23 @@ describe("Belgium, where a notice has one line whoever it names", () => {
     const other = { ...belgian("z", "Unnamed party"), regulator: "AMF" } as DbReadyRecord;
     expect(adoptStoredRows([other], rows)).toBe(0);
     expect(findStoredCopies([other], rows)).toEqual([]);
+  });
+});
+
+describe("the check every other collection gets", () => {
+  const own = (contentHash: string, url: string, over: Partial<Parameters<typeof adoptSameCases>[1][number]> = {}) => ({ ...stored(contentHash, url), hasNotice: true, ...over });
+
+  it("keeps a case on its row when only our reading of it changed", () => {
+    const same = record("new", "https://x.test/n"); const renamed = record("new2", "https://x.test/m", "2025-12-02", "two former agents of One Bank");
+    expect(adoptSameCases([same, renamed], [own("hidden", "https://x.test/n", { hidden: true, updatedAt: "2026-12-01" }), own("old", "https://x.test/n"), own("fixed", "https://x.test/m", { firmIndividual: "A. Person" })])).toBe(2);
+    expect([same.contentHash, renamed.contentHash]).toEqual(["old", "fixed"]);
+  });
+
+  it("never joins cases on a list page, a shared notice, or a notice stored for other parties", () => {
+    const list = record("a", "https://x.test/list"); const [one, two] = [record("b", "https://x.test/s"), record("c", "https://x.test/s", "2025-12-02", "Two Bank")];
+    const third = record("d", "https://x.test/p", "2025-12-02", "Third Bank"); const noNotice = { ...record("e", ""), sourceUrl: "https://x.test/src" };
+    const rows = [own("l1", "https://x.test/list"), own("l2", "https://x.test/list", { dateIssued: "2024-01-01" }), own("s", "https://x.test/s"),
+      own("p1", "https://x.test/p"), own("p2", "https://x.test/p", { firmIndividual: "Two Bank" }), { ...stored("src", "https://x.test/src"), hasNotice: false }];
+    expect(adoptSameCases([list, one, two, third, noNotice], rows)).toBe(0);
   });
 });

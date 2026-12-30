@@ -36,7 +36,7 @@ export const stableFirm = (name: string | null | undefined) => (name ?? '').toLo
 
 export interface VerifiedFile {
   corrections: Array<{ table: string; id: string; newAmount: number | null; currency: string; stableUrl?: string; stableFirm?: string }>;
-  nameCorrections?: Array<{ table: string; id: string }>;
+  nameCorrections?: Array<{ table: string; id: string; expectedName?: string; newName?: string }>;
   suppressions: Array<{ sourceRowId: string; replacementSourceRowId?: string; stableUrl?: string; stableFirm?: string; stableAmount?: number | null; replacementStable?: { url: string; firm: string; amount: number | null } }>;
 }
 let verifiedFile: VerifiedFile | null = null;

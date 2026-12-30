@@ -73,6 +73,16 @@ describe("OCC register", () => {
     expect(result).toMatchObject({ matched: first.length, unused: [] });
   });
 
+  it("leaves a line on its hidden row, so it does not come back beside the case it repeats", () => {
+    const ban = line({ TypeCode: "Prohibition", Amount: "" });
+    const records = buildOccRecords([ban]);
+    expect(matchOccRows(records, [{ ...stored("hidden", ban), hidden: true }])).toMatchObject({ matched: 1, unused: [] });
+    expect(records[0]!.contentHash).toBe("hash-hidden");
+    const again = buildOccRecords([ban]);
+    matchOccRows(again, [{ ...stored("hidden", ban, "2026-12-30"), hidden: true }, stored("shown", ban)]);
+    expect(again[0]!.contentHash).toBe("hash-shown");
+  });
+
   it("says why a stored row is dropped", () => {
     const register = [line({ Individual: "Calk, Stephen M.", TypeCode: "Suspension" })];
     const reasons = explainUnused([

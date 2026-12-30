@@ -223,14 +223,15 @@ export function buildOccRecords(rows: OccExportRow[]): DbReadyRecord[] {
   });
 }
 
-export interface StoredOccRow { id: string; contentHash: string; payload: OccPayload; updatedAt: string }
+export interface StoredOccRow { id: string; contentHash: string; payload: OccPayload; updatedAt: string; /** Hidden on the site as a second line about one case. */ hidden?: boolean }
 
 /**
  * Points each record at the row already stored for it, so an order keeps its row when the OCC adds a
  * docket number or this file words it differently. Returns the stored rows that no record uses.
  */
 export function matchOccRows(records: DbReadyRecord[], stored: StoredOccRow[]): { matched: number; unused: StoredOccRow[] } {
-  const newest = [...stored].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
+  const shown = stored.filter((row) => !row.hidden);
+  const newest = [...shown].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
   const free = new Set(newest.map((row) => row.contentHash));
   const index = (keyOf: (row: OccExportRow) => string, rows: StoredOccRow[]) => {
     const map = new Map<string, StoredOccRow[]>();
@@ -266,16 +267,24 @@ export function matchOccRows(records: DbReadyRecord[], stored: StoredOccRow[]): 
     const rows = looseRows.get(key) ?? [];
     if (group.length === 1 && rows.length === 1) take(group[0]!, rows[0]);
   }
+  // A line whose row is hidden stays on that row. Stored afresh, it would come back beside the case it repeats.
+  const hidden = index(occEntryKey, stored.filter((row) => row.hidden));
+  const used = new Set<string>();
+  for (const record of [...waiting]) {
+    const row = hidden.get(occEntryKey(payloads.get(record)!))?.find((item) => !used.has(item.contentHash));
+    if (row) used.add(row.contentHash);
+    take(record, row);
+  }
   return { matched, unused: newest.filter((row) => free.has(row.contentHash)) };
 }
 
 export async function readStoredOccRows(sql: postgres.Sql): Promise<StoredOccRow[]> {
   const rows = await sql`
-    SELECT id::text AS id, content_hash, raw_payload, COALESCE(updated_at, created_at)::text AS updated_at
-    FROM eu_fines e WHERE regulator = 'OCC' AND raw_payload ? 'TypeCode'
-      AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)`;
+    SELECT id::text AS id, content_hash, raw_payload, COALESCE(updated_at, created_at)::text AS updated_at,
+           EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text) AS hidden
+    FROM eu_fines e WHERE regulator = 'OCC' AND raw_payload ? 'TypeCode'`;
   return rows.map((row) => ({
-    id: String(row.id), contentHash: String(row.content_hash), payload: row.raw_payload as OccPayload, updatedAt: String(row.updated_at ?? ""),
+    id: String(row.id), contentHash: String(row.content_hash), payload: row.raw_payload as OccPayload, updatedAt: String(row.updated_at ?? ""), hidden: row.hidden === true,
   }));
 }
 

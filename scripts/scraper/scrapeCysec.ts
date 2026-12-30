@@ -290,9 +290,8 @@ export async function loadCysecLiveRecords() {
       const actionType = classifyCysecAction(entry.subject || entry.title);
       const nonMonetary = isCysecNonMonetaryAction(actionType);
       let amount = nonMonetary ? null : parseCysecAmount(`${entry.title} ${entry.subject}`);
-      // Hash identity replays the pre-fix chain, including its PDF fetch, so
-      // non-monetary rows (whose displayed amount is now null) keep their hash.
-      let legacyAmountIdentity = legacyIdentity(() => parseCysecAmount(`${entry.title} ${entry.subject}`));
+      // Hash identity comes from the list alone: rows were stored where the PDF could not be opened.
+      const legacyAmountIdentity = legacyIdentity(() => parseCysecAmount(`${entry.title} ${entry.subject}`));
 
       if (legacyAmountIdentity === null && index < pdfEnrichLimit) {
         try {
@@ -304,10 +303,9 @@ export async function loadCysecLiveRecords() {
         if (!nonMonetary && amount === null) {
           amount = parseCysecAmount(`${entry.title} ${entry.subject} ${pdfText}`);
         }
-        legacyAmountIdentity = legacyIdentity(() => parseCysecAmount(`${entry.title} ${entry.subject} ${pdfText}`));
       }
 
-      const textCorpus = `${entry.title} ${entry.legislation} ${entry.subject} ${pdfText}`;
+      const textCorpus = `${entry.title} ${entry.legislation} ${entry.subject}`;
       const summary = [...new Set([entry.subject, entry.legislation, entry.title]
         .map(normalizeWhitespace)
         .filter(Boolean))].join(" — ");

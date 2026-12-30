@@ -288,7 +288,8 @@ async function enrichFiseEntry(entry: FiseEntry) {
     }
   }
 
-  const textCorpus = `${entry.title} ${entry.intro} ${detail.summary} ${pdfText}`;
+  // The announcement states the fine. The decision behind it also quotes turnover, earlier fines and the legal maximum.
+  const textCorpus = `${entry.title} ${entry.intro} ${detail.summary}`;
   const headlineName = extractFiseFirm(entry.title, `${entry.intro} ${detail.summary} ${pdfText}`);
   const firmIndividual = headlineName && correctFiseSibling(headlineName, `${entry.intro} ${detail.summary}`);
 
