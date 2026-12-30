@@ -55,6 +55,19 @@ describe("unified search theme filtering", () => {
     expect(res.status).toHaveBeenCalledWith(200);
   });
 
+  it("covers every UK regulator once an industry is picked, so the table matches its own total", async () => {
+    const regulatorsFor = async (query: Record<string, string>) => {
+      unsafe.mockReset();
+      unsafe.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "0" }]);
+      await handler({ method: "GET", query, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any, response());
+      return [unsafe.mock.calls[0][1][0], unsafe.mock.calls[1][1][0]];
+    };
+    for (const codes of await regulatorsFor({ sector: "Legal services", country: "GB" })) {
+      expect(codes).toEqual(expect.arrayContaining(["SRA", "FRC", "CMA", "ICO"]));
+    }
+    for (const codes of await regulatorsFor({ country: "GB" })) expect(codes).not.toContain("SRA");
+  });
+
   it("requires firm and AML-topic evidence while expanding AML to its official-text synonym", async () => {
     unsafe.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "0" }]);
     const req = { method: "GET", query: { q: "China CITIC Bank AML" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any;
