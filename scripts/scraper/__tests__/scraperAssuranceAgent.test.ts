@@ -122,6 +122,25 @@ describe("scraperAssuranceAgent", () => {
     ]);
   });
 
+  it("accepts a recorded decision that a payment is not a fine, but not a sum that merely vanished", () => {
+    const rows = reviewedAmountRows();
+    const ordinal = getReviewedFmanzAmountEvents().findIndex((event) => event.firm.startsWith("FMG Insurance"));
+    rows[ordinal] = {
+      ...rows[ordinal]!,
+      amountOriginal: null,
+      trustedAmountGbp: null,
+      amountQuality: "not_disclosed",
+      amountVerificationUrl: "https://www.fma.govt.nz/about-us/enforcement/cases/fmg/",
+      amountOverrideReason: "Paid in lieu of a penalty under an enforceable undertaking. It is not a fine.",
+    };
+    expect(buildReviewedAmountRegressionIssues(rows)).toEqual([]);
+
+    rows[ordinal] = { ...rows[ordinal]!, amountOverrideReason: null };
+    expect(buildReviewedAmountRegressionIssues(rows).map((issue) => issue.reasonCode)).toEqual([
+      "reviewed_source_amount_changed",
+    ]);
+  });
+
   it("raises a bounded action-required issue for a missing reviewed identity and ignores unreviewed source growth", () => {
     const rows = reviewedAmountRows();
     const towerOrdinal = getReviewedFmanzAmountEvents().findIndex((event) => event.firm === "Tower Limited");
