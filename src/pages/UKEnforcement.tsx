@@ -121,9 +121,9 @@ export function UKEnforcement() {
   useSEO({
     title: "UK Enforcement | Financial and Adjacent Regulatory Penalties",
     description:
-      "Search UK financial, sanctions, data, competition, audit, and pensions enforcement actions from official regulator sources.",
+      "Search UK financial, sanctions, data, competition, audit, pensions and law firm enforcement actions from official regulator sources.",
     keywords:
-      "UK enforcement, PRA fines, PSR fines, OFSI penalties, ICO monetary penalties, CMA fines, FRC sanctions, pensions regulator penalties",
+      "UK enforcement, PRA fines, PSR fines, OFSI penalties, ICO monetary penalties, CMA fines, FRC sanctions, pensions regulator penalties, SRA law firm fines",
     canonicalPath: "/uk-enforcement",
     ogType: "website",
   });
@@ -223,7 +223,7 @@ export function UKEnforcement() {
           <h1>UK Regulatory Actions</h1>
           <p className="uk-enforcement__intro">
             Search financial conduct, prudential, payments, sanctions, data,
-            competition, audit and pensions actions in one place.
+            competition, audit, pensions and law firm actions in one place.
           </p>
           <div className="uk-enforcement__source-rail" aria-label="UK enforcement sources">
             {sourceCodes.map((code) => {

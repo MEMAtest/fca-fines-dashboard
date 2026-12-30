@@ -1056,5 +1056,17 @@
 {"turns":[{"q":"biggest CMA fine","want":{"codes":["CMA"]}}]},
 {"turns":[{"q":"has the competition and markets authority fined any estate agents","want":{"codes":["CMA"],"sector":"Real estate"}}]},
 {"turns":[{"q":"CMA price fixing fines since 2020","want":{"codes":["CMA"],"topic":"COMPETITION","years":[2020,2026]}}]},
-{"turns":[{"q":"compare CMA and ICO fines","want":{"codes":["CMA","ICO"]}}]}
+{"turns":[{"q":"compare CMA and ICO fines","want":{"codes":["CMA","ICO"]}}]},
+{"turns":[{"q":"who has the FRC fined","want":{"codes":["FRC"]}}]},
+{"turns":[{"q":"biggest fine by the audit regulator","want":{"codes":["FRC"]}}]},
+{"turns":[{"q":"has the financial reporting council fined KPMG","want":{"firm":"kpmg","codes":["FRC"]}}]},
+{"turns":[{"q":"FRC fines 2025","want":{"codes":["FRC"],"years":[2025,2025]}}]},
+{"turns":[{"q":"OFSI penalties","want":{"codes":["OFSI"]}}]},
+{"turns":[{"q":"has OFSI fined any banks","want":{"codes":["OFSI"],"sector":"Banking"}}]},
+{"turns":[{"q":"payment systems regulator fines","want":{"codes":["PSR"]}}]},
+{"turns":[{"q":"TPR fines","want":{"codes":["TPR"]}}]},
+{"turns":[{"q":"which employers has the pensions regulator fined","want":{"codes":["TPR"]}}]},
+{"turns":[{"q":"SRA fines over money laundering","want":{"codes":["SRA"],"topic":"AML"}}]},
+{"turns":[{"q":"how many law firms has the solicitors regulation authority fined","want":{"codes":["SRA"],"sector":"Legal services"}}]},
+{"turns":[{"q":"compare FRC and SRA fines","want":{"codes":["FRC","SRA"]}}]}
 ]

@@ -1,0 +1,95 @@
+{
+ "about": "Every fine the Payment Systems Regulator has announced, with each company’s own share.",
+ "cases": [
+  {
+   "party": "KEB Hana Bank, London Branch",
+   "date": "2026-12-03",
+   "amount": 193700,
+   "kind": "payments",
+   "summary": "The Payment Systems Regulator fined KEB Hana Bank, London Branch for bringing in Confirmation of Payee, the check that a name matches the account being paid, more than eight months late.",
+   "industry": "Banking",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/psr-fines-keb-hana-bank-almost-200k-over-confirmation-of-payee-failures/",
+   "quote": "has fined KEB Hana Bank’s London Branch (KEB) £193,700"
+  },
+  {
+   "party": "Bank of Ireland (UK) plc",
+   "date": "2026-02-19",
+   "amount": 3779300,
+   "kind": "payments",
+   "summary": "The Payment Systems Regulator fined Bank of Ireland (UK) plc for bringing in Confirmation of Payee, the check that a name matches the account being paid, 14 months late.",
+   "industry": "Banking",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/psr-fines-bank-of-ireland-uk-over-37m-for-failing-to-implement-confirmation-of-payee/",
+   "quote": "Bank of Ireland UK plc (BOIUK) has been fined £3,779,300"
+  },
+  {
+   "party": "Barclays Bank",
+   "date": "2022-12-01",
+   "amount": 8400000,
+   "kind": "payments",
+   "summary": "The Payment Systems Regulator fined Barclays Bank for not giving retailers full information about what its card services cost, between December 2015 and December 2018.",
+   "industry": "Banking",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/psr-fines-barclays-bank-84m-for-breaking-interchange-fee-rule/",
+   "quote": "the PSR has imposed a fine of £8.4m on Barclays"
+  },
+  {
+   "party": "NatWest Group",
+   "date": "2022-05-12",
+   "amount": 1820000,
+   "kind": "payments",
+   "summary": "The Payment Systems Regulator fined four NatWest Group banks (National Westminster Bank, Royal Bank of Scotland, Ulster Bank and Coutts) for charging too much in credit card interchange fees.",
+   "industry": "Banking",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/psr-fines-natwest-group-banks-182m-for-overcharging-interchange-fees-on-credit-cards/",
+   "quote": "The PSR has also fined the banks £1.82m"
+  },
+  {
+   "party": "Mastercard",
+   "date": "2022-01-18",
+   "amount": 31560062,
+   "kind": "competition",
+   "summary": "The Payment Systems Regulator fined Mastercard for its part in a cartel over prepaid cards used by councils to pay welfare benefits. It agreed to settle.",
+   "industry": "Payments",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/the-psr-fines-five-companies-more-than-33-million-for-cartel-behaviour-in-the-prepaid-cards-market/",
+   "quote": "Mastercard: £31,560,062; PFS: £916,746; allpay: £28,553; APS: £755,419 and Sulion: £572"
+  },
+  {
+   "party": "Prepaid Financial Services Limited",
+   "date": "2022-01-18",
+   "amount": 916746,
+   "kind": "competition",
+   "summary": "The Payment Systems Regulator fined Prepaid Financial Services Limited for its part in a cartel over prepaid cards used by councils to pay welfare benefits. It took part in two cartels and agreed to settle.",
+   "industry": "Payments",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/the-psr-fines-five-companies-more-than-33-million-for-cartel-behaviour-in-the-prepaid-cards-market/",
+   "quote": "Mastercard: £31,560,062; PFS: £916,746; allpay: £28,553; APS: £755,419 and Sulion: £572"
+  },
+  {
+   "party": "Advanced Payment Solutions Limited",
+   "date": "2022-01-18",
+   "amount": 755419,
+   "kind": "competition",
+   "summary": "The Payment Systems Regulator fined Advanced Payment Solutions Limited for its part in a cartel over prepaid cards used by councils to pay welfare benefits. It took part in two cartels and agreed to settle.",
+   "industry": "Payments",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/the-psr-fines-five-companies-more-than-33-million-for-cartel-behaviour-in-the-prepaid-cards-market/",
+   "quote": "Mastercard: £31,560,062; PFS: £916,746; allpay: £28,553; APS: £755,419 and Sulion: £572"
+  },
+  {
+   "party": "allpay Limited",
+   "date": "2022-01-18",
+   "amount": 28553,
+   "kind": "competition",
+   "summary": "The Payment Systems Regulator fined allpay Limited for its part in a cartel over prepaid cards used by councils to pay welfare benefits. It agreed to settle.",
+   "industry": "Payments",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/the-psr-fines-five-companies-more-than-33-million-for-cartel-behaviour-in-the-prepaid-cards-market/",
+   "quote": "Mastercard: £31,560,062; PFS: £916,746; allpay: £28,553; APS: £755,419 and Sulion: £572"
+  },
+  {
+   "party": "Sulion Limited",
+   "date": "2022-01-18",
+   "amount": 572,
+   "kind": "competition",
+   "summary": "The Payment Systems Regulator fined Sulion Limited for its part in a cartel over prepaid cards used by councils to pay welfare benefits. It helped the cartel to run and agreed to settle.",
+   "industry": "Payments",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/news/the-psr-fines-five-companies-more-than-33-million-for-cartel-behaviour-in-the-prepaid-cards-market/",
+   "quote": "Mastercard: £31,560,062; PFS: £916,746; allpay: £28,553; APS: £755,419 and Sulion: £572"
+  }
+ ]
+}

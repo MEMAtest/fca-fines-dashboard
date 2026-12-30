@@ -6,7 +6,8 @@ export type UKEnforcementDomain =
   | "data_protection"
   | "competition_consumer"
   | "audit_reporting"
-  | "pensions";
+  | "pensions"
+  | "legal";
 
 export interface UKEnforcementOfficialSource {
   label: string;
@@ -34,6 +35,7 @@ export const UK_ENFORCEMENT_DOMAIN_LABELS: Record<UKEnforcementDomain, string> =
     competition_consumer: "Competition & Consumer",
     audit_reporting: "Audit & Reporting",
     pensions: "Pensions",
+    legal: "Legal Services",
   };
 
 export const UK_ENFORCEMENT_REGULATORS: UKEnforcementRegulator[] = [
@@ -162,6 +164,22 @@ export const UK_ENFORCEMENT_REGULATORS: UKEnforcementRegulator[] = [
         label: "TPR enforcement activity",
         url: "https://www.thepensionsregulator.gov.uk/en/document-library/enforcement-activity",
         description: "Official TPR enforcement reports and notices.",
+      },
+    ],
+  },
+  {
+    code: "SRA",
+    name: "SRA",
+    fullName: "Solicitors Regulation Authority",
+    domain: "legal",
+    stage: "live",
+    sourceWindowNote:
+      "Official SRA fines on law firms. Decisions about individual solicitors are not included.",
+    officialSources: [
+      {
+        label: "SRA recent decisions",
+        url: "https://www.sra.org.uk/consumers/solicitor-check/recent-decisions/",
+        description: "Fines on law firms in the SRA's published decisions.",
       },
     ],
   },

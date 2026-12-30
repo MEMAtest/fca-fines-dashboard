@@ -22,6 +22,7 @@ export const REGULATOR_LOGO_FILES: Record<string, OfficialRegulatorLogo> = {
   CMA: logo("cma-mark.png", "https://assets.publishing.service.gov.uk/media/6ab516708cb3c0580e50115b/ARTBOARD_300_288_PNG_version.png", "2026-12-29", { backgroundMode: "light-box-required" }),
   FRC: logo("frc-mark.png", "https://www.frc.org.uk/static/images/frc-logo.b3966863da67.svg", "2026-12-29", { backgroundMode: "light-box-required" }),
   TPR: logo("tpr-mark.png", "https://www.thepensionsregulator.gov.uk/ThePensionsRegulator.Frontend/img/tpr-logo-footer.svg?v=10.1.7.0", "2026-12-29", { backgroundMode: "light-box-required" }),
+  SRA: logo("sra-mark.png", "https://www.sra.org.uk/Static/images/sra-web-logo.svg", "2026-12-30", { backgroundMode: "light-box-required" }),
   BAFIN: logo("bafin-mark.png", "https://www.bafin.de/SiteGlobals/Frontend/Images/favicons/favicon.svg?__blob=normal&v=3", "2026-12-29", { backgroundMode: "light-box-required" }),
   AMF: logo("amf-mark.png", "https://www.amf-france.org/sites/institutionnel/files/logo/AMF_petit_logo_site.svg", "2026-12-29", { backgroundMode: "light-box-required" }),
   CNMV: logo("cnmv.svg", "https://commons.wikimedia.org/wiki/Special:Redirect/file/CNMV_logo.svg", "2026-04-03", { sourceType: "community-mirror" }),

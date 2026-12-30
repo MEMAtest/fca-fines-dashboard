@@ -32,7 +32,7 @@ describe("ukEnforcementHealth", () => {
       regulator: regulator("PSR"),
       stats: {
         regulator: "PSR",
-        recordCount: 4,
+        recordCount: 9,
         earliestRecordDate: "2022-01-01",
         latestRecordDate: "2025-01-01",
       },
@@ -47,7 +47,7 @@ describe("ukEnforcementHealth", () => {
     });
 
     expect(result.status).toBe("stale");
-    expect(result.ageDays).toBeGreaterThan(180);
+    expect(result.ageDays).toBeGreaterThan(400);
     expect(isFailingUKEnforcementHealth(result)).toBe(false);
   });
 
@@ -56,8 +56,8 @@ describe("ukEnforcementHealth", () => {
       regulator: regulator("TPR"),
       stats: {
         regulator: "TPR",
-        recordCount: 50,
-        earliestRecordDate: "2024-12-31",
+        recordCount: 131,
+        earliestRecordDate: "2023-12-31",
         latestRecordDate: "2025-07-18",
       },
       run: {
@@ -71,7 +71,7 @@ describe("ukEnforcementHealth", () => {
     });
 
     expect(result.status).toBe("ok");
-    expect(result.freshnessWindowDays).toBe(365);
+    expect(result.freshnessWindowDays).toBe(900);
     expect(result.ageDays).toBe(300);
   });
 
@@ -233,7 +233,7 @@ describe("ukEnforcementHealth", () => {
       },
       {
         regulator: "PSR",
-        recordCount: 4,
+        recordCount: 9,
         earliestRecordDate: "2022-01-01",
         latestRecordDate: "2025-01-01",
       },
@@ -263,12 +263,18 @@ describe("ukEnforcementHealth", () => {
       },
       {
         regulator: "TPR",
-        recordCount: 48,
+        recordCount: 131,
         earliestRecordDate: "2022-01-01",
         latestRecordDate: "2026-04-20",
       },
+      {
+        regulator: "SRA",
+        recordCount: 300,
+        earliestRecordDate: "2023-09-25",
+        latestRecordDate: "2026-04-20",
+      },
     ];
-    const runRows = ["FCA", "FCA_FINES", "PRA", "PSR", "OFSI", "ICO", "CMA", "FRC", "TPR"].map(
+    const runRows = ["FCA", "FCA_FINES", "PRA", "PSR", "OFSI", "ICO", "CMA", "FRC", "TPR", "SRA"].map(
       (code) => ({
         regulator: code,
         lastRunAt: "2026-04-24T00:00:00.000Z",
@@ -284,7 +290,7 @@ describe("ukEnforcementHealth", () => {
       referenceDate,
     });
 
-    expect(report.totals.sources).toBe(8);
+    expect(report.totals.sources).toBe(9);
     expect(report.totals.failing).toBe(0);
     expect(report.success).toBe(true);
     expect(report.sources.find((source) => source.regulator === "PSR")?.status)
