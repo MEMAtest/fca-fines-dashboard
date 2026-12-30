@@ -3,8 +3,9 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
-import { confirmedAmounts, removeFalseUnverifiedRemarks } from "./lib/articleAmountStatus.js";
+import { confirmedFactsFor, removeFalseUnverifiedRemarks } from "./lib/articleAmountStatus.js";
 import { runBriefAgent } from "./lib/articleBrief.js";
+import { decideWithOneCorrection } from "./lib/headCorrection.js";
 import { cutUnsupportedClaims } from "./lib/unsupportedClaims.js";
 import { getArticleQualityWordRange, runQualityGate } from "./lib/articleQuality.js";
 import {
@@ -210,10 +211,7 @@ const preCopySnapshot = {
   readTime: draft.readTime,
 };
 const protectedEntityNames = [...new Set(draft.sourceRecords.map((record) => record.firm_individual).filter(Boolean))];
-const confirmedFacts = confirmedAmounts(draft.sourceRecords).map((fact, index) => ({
-  ...fact,
-  action: draft.sourceRecords[index]!.breach_type.slice(0, 240),
-}));
+const confirmedFacts = confirmedFactsFor(draft.sourceRecords);
 const applyCopyReview = (review: { revisedTitle: string; revisedExcerpt: string; revisedContent: string }) => {
   draft.title = normaliseToHouseStyle(review.revisedTitle);
   draft.excerpt = normaliseToHouseStyle(review.revisedExcerpt);
@@ -289,7 +287,7 @@ let hash = contentHash(draft);
 draft.editorialManifest.contentHash = hash;
 
 let regulatoryReview = initialRegulatoryReview;
-if (copyReview.passed) {
+const verifyFinalText = async () => {
   console.log(`[review:${slug}] stage=post-copy-regulatory start`);
   const readFinalText = (priorClaims = initialRegulatoryReview.claims) => runRegulatoryVerifierAgent({
     title: draft.title,
@@ -305,6 +303,9 @@ if (copyReview.passed) {
   });
   hash = contentHash(draft);
   console.log(`[review:${slug}] stage=post-copy-regulatory complete passed=${regulatoryReview.passed} claims=${regulatoryReview.claims.length}`);
+};
+if (copyReview.passed) {
+  await verifyFinalText();
 } else {
   console.log(`[review:${slug}] stage=post-copy-regulatory skipped reason=copy-rejected`);
 }
@@ -372,97 +373,127 @@ if (textOnly) {
   process.exit(textApproved ? 0 : 2);
 }
 
-const visualReview = reviewGeneratedVisuals(draft.editorialManifest.charts, draft.editorialManifest.images, draft.sourceRecords);
+/** Everything after the text is settled: pictures, brief, quality checks and the head editor. */
+const decide = async (corrections: string[]) => {
+  const visualReview = reviewGeneratedVisuals(draft.editorialManifest.charts, draft.editorialManifest.images, draft.sourceRecords);
 
-console.log(`[review:${slug}] stage=brief start`);
-const { brief, issues: briefIssues } = await runBriefAgent(draft, draft.sourceRecords);
-draft.brief = brief;
-console.log(`[review:${slug}] stage=brief complete passed=${briefIssues.length === 0}`);
+  console.log(`[review:${slug}] stage=brief start`);
+  const { brief, issues: briefIssues } = await runBriefAgent(draft, draft.sourceRecords, { corrections });
+  draft.brief = brief;
+  console.log(`[review:${slug}] stage=brief complete passed=${briefIssues.length === 0}`);
 
-const qualityReport = runQualityGate(draft, draft.sourceRecords, articleWordRange);
-const deterministicIssues = getDeterministicEditorialIssues({
-  article: draft,
-  sources: draft.editorialManifest.sources,
-  claims: draft.editorialManifest.claims,
-  charts: draft.editorialManifest.charts,
-  images: draft.editorialManifest.images,
-  articleType: draft.articleType,
-  records: draft.sourceRecords,
-});
-if (!initialRegulatoryReview.passed || initialRegulatoryReview.claims.some((claim) => claim.verdict !== "verified")) {
-  deterministicIssues.push("Initial Regulatory Verifier review did not fully pass before copy editing");
-}
-deterministicIssues.push(...visualReview.issues, ...briefIssues.map((issue) => `Brief: ${issue}`));
-if (!qualityReport.passed) {
-  deterministicIssues.push(
-    ...qualityReport.checks.filter((check) => !check.passed).map((check) => `${check.name}: ${check.message}`),
-  );
-}
+  const qualityReport = runQualityGate(draft, draft.sourceRecords, articleWordRange);
+  const deterministicIssues = getDeterministicEditorialIssues({
+    article: draft,
+    sources: draft.editorialManifest.sources,
+    claims: draft.editorialManifest.claims,
+    charts: draft.editorialManifest.charts,
+    images: draft.editorialManifest.images,
+    articleType: draft.articleType,
+    records: draft.sourceRecords,
+  });
+  if (!initialRegulatoryReview.passed || initialRegulatoryReview.claims.some((claim) => claim.verdict !== "verified")) {
+    deterministicIssues.push("Initial Regulatory Verifier review did not fully pass before copy editing");
+  }
+  deterministicIssues.push(...visualReview.issues, ...briefIssues.map((issue) => `Brief: ${issue}`));
+  if (!qualityReport.passed) {
+    deterministicIssues.push(
+      ...qualityReport.checks.filter((check) => !check.passed).map((check) => `${check.name}: ${check.message}`),
+    );
+  }
 
-const reviews = [
-  makeAgentReview({
-    role: "regulatory-verifier-agent",
-    model: EDITORIAL_MODELS.regulatoryInitial,
-    promptVersion: EDITORIAL_PROMPT_VERSION,
-    passed: initialRegulatoryReview.passed && initialRegulatoryReview.claims.every((claim) => claim.verdict === "verified"),
-    issues: initialRegulatoryReview.issues.map((issue) => `Initial review: ${issue}`),
-    hash: preCopyHash,
-  }),
-  makeAgentReview({
-    role: "regulatory-verifier-agent",
-    model: EDITORIAL_MODELS.regulatoryFinal,
-    promptVersion: EDITORIAL_PROMPT_VERSION,
-    passed: regulatoryReview.passed && regulatoryReview.claims.every((claim) => claim.verdict === "verified"),
-    issues: regulatoryReview.issues.map((issue) => `Post-copy review: ${issue}`),
+  const reviews = [
+    makeAgentReview({
+      role: "regulatory-verifier-agent",
+      model: EDITORIAL_MODELS.regulatoryInitial,
+      promptVersion: EDITORIAL_PROMPT_VERSION,
+      passed: initialRegulatoryReview.passed && initialRegulatoryReview.claims.every((claim) => claim.verdict === "verified"),
+      issues: initialRegulatoryReview.issues.map((issue) => `Initial review: ${issue}`),
+      hash: preCopyHash,
+    }),
+    makeAgentReview({
+      role: "regulatory-verifier-agent",
+      model: EDITORIAL_MODELS.regulatoryFinal,
+      promptVersion: EDITORIAL_PROMPT_VERSION,
+      passed: regulatoryReview.passed && regulatoryReview.claims.every((claim) => claim.verdict === "verified"),
+      issues: regulatoryReview.issues.map((issue) => `Post-copy review: ${issue}`),
+      hash,
+    }),
+    makeAgentReview({
+      role: "copy-editor-agent",
+      model: EDITORIAL_MODELS.copy,
+      promptVersion: EDITORIAL_PROMPT_VERSION,
+      passed: copyReview.passed,
+      issues: copyReview.issues,
+      hash,
+    }),
+    makeAgentReview({
+      role: "visual-editor-agent",
+      model: "rule-check",
+      promptVersion: EDITORIAL_PROMPT_VERSION,
+      passed: visualReview.passed,
+      issues: visualReview.issues,
+      hash,
+    }),
+  ];
+  draft.editorialManifest.reviews = reviews;
+
+  const headDecision = await runHeadEditorialAgent({
+    article: draft,
+    regulatoryReview,
+    copyReview,
+    visualReview,
+    brief,
+    officialRecords: confirmedFacts,
+    deterministicIssues,
+  });
+  const allGatesPass = deterministicIssues.length === 0 && reviews.every((review) => review.passed);
+  const approved = allGatesPass && headDecision.status === "approved" && headDecision.blockingIssues.length === 0;
+
+  draft.editorialManifest.headApproval = makeHeadApproval({
+    approved,
     hash,
-  }),
-  makeAgentReview({
-    role: "copy-editor-agent",
-    model: EDITORIAL_MODELS.copy,
+    model: EDITORIAL_MODELS.head,
     promptVersion: EDITORIAL_PROMPT_VERSION,
-    passed: copyReview.passed,
-    issues: copyReview.issues,
-    hash,
-  }),
-  makeAgentReview({
-    role: "visual-editor-agent",
-    model: "rule-check",
+    rationale: headDecision.rationale,
+  });
+  draft.editorialManifest.reviews.push(makeAgentReview({
+    role: "head-editorial-agent",
+    model: EDITORIAL_MODELS.head,
     promptVersion: EDITORIAL_PROMPT_VERSION,
-    passed: visualReview.passed,
-    issues: visualReview.issues,
+    passed: approved,
+    issues: [...headDecision.blockingIssues, ...deterministicIssues],
     hash,
-  }),
-];
-draft.editorialManifest.reviews = reviews;
+  }));
+  draft.editorialManifest.status = approved ? "head_approved" : "blocked";
+  draft.qualityReport = qualityReport;
+  // A refusal always says why, if only in its rationale.
+  const blockingIssues = headDecision.blockingIssues.length > 0 || approved ? headDecision.blockingIssues : [headDecision.rationale];
+  return { approved, gatesPass: allGatesPass, blockingIssues, deterministicIssues };
+};
 
-const headDecision = await runHeadEditorialAgent({
-  article: draft,
-  regulatoryReview,
-  copyReview,
-  visualReview,
-  brief,
-  deterministicIssues,
-});
-const allGatesPass = deterministicIssues.length === 0 && reviews.every((review) => review.passed);
-const approved = allGatesPass && headDecision.status === "approved" && headDecision.blockingIssues.length === 0;
+const correctFromHead = async (issues: string[]) => {
+  const before = { title: draft.title, seoTitle: draft.seoTitle, excerpt: draft.excerpt, content: draft.content, readTime: draft.readTime };
+  const standing = { copyReview, regulatoryReview, hash };
+  const corrected = await runCopyEditorAgent({ ...draft, protectedEntityNames, confirmedFacts, mandatoryCorrections: issues });
+  if (corrected.passed) {
+    applyCopyReview(corrected);
+    if (runQualityGate(draft, draft.sourceRecords, articleWordRange).passed) {
+      copyReview = corrected;
+      await verifyFinalText();
+      draft.editorialManifest.contentHash = hash;
+      draft.editorialManifest.claims = regulatoryReview.claims;
+      if (regulatoryReview.passed && regulatoryReview.claims.every((claim) => claim.verdict === "verified")) return true;
+    }
+  }
+  Object.assign(draft, before);
+  ({ copyReview, regulatoryReview, hash } = standing);
+  draft.editorialManifest.contentHash = hash;
+  draft.editorialManifest.claims = regulatoryReview.claims;
+  return false;
+};
 
-draft.editorialManifest.headApproval = makeHeadApproval({
-  approved,
-  hash,
-  model: EDITORIAL_MODELS.head,
-  promptVersion: EDITORIAL_PROMPT_VERSION,
-  rationale: headDecision.rationale,
-});
-draft.editorialManifest.reviews.push(makeAgentReview({
-  role: "head-editorial-agent",
-  model: EDITORIAL_MODELS.head,
-  promptVersion: EDITORIAL_PROMPT_VERSION,
-  passed: approved,
-  issues: [...headDecision.blockingIssues, ...deterministicIssues],
-  hash,
-}));
-draft.editorialManifest.status = approved ? "head_approved" : "blocked";
-draft.qualityReport = qualityReport;
+const { approved, deterministicIssues } = await decideWithOneCorrection({ decide, correct: correctFromHead, log });
 
 if (!dryRun) {
   writeFileSync(draftPath, `${JSON.stringify(draft, null, 2)}\n`, "utf8");

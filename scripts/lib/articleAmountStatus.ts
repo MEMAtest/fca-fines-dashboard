@@ -85,3 +85,11 @@ export const confirmedAmounts = (records: Array<Dated & Pick<EnforcementRecord, 
       ? `${record.currency} ${plainAmount(record.amount)}`
       : "not confirmed",
   }));
+
+export type ConfirmedFact = ReturnType<typeof confirmedAmounts>[number] & { action: string };
+
+/** The same list with what each official record says happened, for whoever has to judge or correct a sentence. */
+export const confirmedFactsFor = (records: EnforcementRecord[]): ConfirmedFact[] => {
+  const amounts = confirmedAmounts(records);
+  return records.map((record, index) => ({ ...amounts[index]!, action: `${record.breach_type}. ${record.summary ?? ""}`.trim().slice(0, 500) }));
+};
