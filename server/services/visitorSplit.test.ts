@@ -7,7 +7,7 @@ const WINDOWS = "Windows NT 10.0; Win64; x64", MAC = "Macintosh; Intel Mac OS X 
 const at = (day: number, time = "10:00:00") => Date.parse(`2026-12-${String(day).padStart(2, "0")}T${time}Z`);
 const view = (browser: string, day: number, time?: string, path = "/fines"): PageView => ({ browser, path, at: at(day, time) });
 /** A reader on the newest Chrome, three days running, so the newest version is known. */
-const reader = [1, 2, 3].map((day) => view(chrome(WINDOWS, 159), day));
+const reader = [1, 2, 3].map((day) => view(chrome(day === 2 ? MAC : WINDOWS, 159), day));
 const kinds = (views: PageView[], browser: string) => [...new Set(splitViews([...reader, ...views]).filter((item) => item.browser === browser).map((item) => item.kind))];
 
 describe("splitting page views", () => {
@@ -28,7 +28,7 @@ describe("splitting page views", () => {
   });
 
   it("does not let one false version make everyone else look old", () => {
-    expect(splitViews([...reader, view(chrome(WINDOWS, 250), 2)]).filter((item) => item.kind === "robots")).toEqual([]);
+    expect(splitViews([...reader, ...[1, 2, 3, 4].map((day) => view(chrome(WINDOWS, 250), day))]).filter((item) => item.kind === "robots")).toEqual([]);
   });
 
   it("catches five pages in a few seconds, but only that sitting", () => {
@@ -52,9 +52,31 @@ describe("splitting page views", () => {
     expect(kinds(list([1, 2]), "script")).toEqual(["people"]);
   });
 
-  it("does not call a common browser a robot for being seen all day", () => {
-    const crowd = Array.from({ length: 14 }, (_, i) => view(chrome(WINDOWS, 159), 2, `${String(i + 6).padStart(2, "0")}:00:00`, i % 2 ? "/" : "/fines"));
-    expect(kinds(crowd, chrome(WINDOWS, 159))).toEqual(["people"]);
+  const SAFARI = shortHash("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1");
+  it("does not hold a busy day against a browser many people share", () => {
+    const hour = (i: number) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "31" : "00"}:00`;
+    for (const browser of [chrome(WINDOWS, 159), SAFARI]) {
+      const allDay = Array.from({ length: 48 }, (_, i) => view(browser, 2, hour(i), i % 2 ? "/" : "/fines"));
+      const differentPages = Array.from({ length: 48 }, (_, i) => view(browser, 2, hour(i), `/case-${i}`));
+      const sharedLink = Array.from({ length: 48 }, (_, i) => view(browser, 2, hour(i), "/"));
+      const regular = [1, 2, 3].flatMap((day) => [0, 1, 2, 3, 4].map((i) => view(browser, day, `10:0${i}:00`, `/page-${i}`)));
+      for (const views of [allDay, differentPages, sharedLink, regular]) expect(kinds(views, browser)).toEqual(["people"]);
+    }
+  });
+
+  it("marks only the day a common browser was used to crawl", () => {
+    const browser = chrome(WINDOWS, 159);
+    const usual = Array.from({ length: 20 }, (_, i) => [8, 13, 18].map((hour) => view(browser, i + 1, `${String(hour).padStart(2, "0")}:00:00`))).flat();
+    const crawl = Array.from({ length: 120 }, (_, i) => view(browser, 25, `${String(8 + Math.floor(i / 12)).padStart(2, "0")}:${String((i % 12) * 5).padStart(2, "0")}:00`, `/case-${i}`));
+    const split = splitViews([...usual, ...crawl, view(chrome(MAC, 159), 2)]);
+    expect(split.filter((item) => item.kind === "robots")).toHaveLength(120);
+    expect(split.filter((item) => item.kind === "people")).toHaveLength(61);
+  });
+
+  it("keeps a rare browser's ordinary days when it misbehaves on one", () => {
+    const pinged = Array.from({ length: 10 }, (_, i) => view("rare", 2, `10:${10 + i * 4}:00`, "/"));
+    const split = splitViews([...reader, ...pinged, view("rare", 5), view("rare", 6)]).filter((item) => item.browser === "rare");
+    expect(split.filter((item) => item.kind === "people").map((item) => item.at)).toEqual([at(5), at(6)]);
   });
 });
 

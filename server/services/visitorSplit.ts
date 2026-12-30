@@ -26,9 +26,10 @@ const SYSTEMS = {
   Linux: "X11; Linux x86_64",
   Android: "Linux; Android 10; K",
 } as const;
-interface KnownBrowser { version: number; scripted: boolean; system: keyof typeof SYSTEMS }
+/** `version` is Chrome's or Edge's. Safari and Firefox have none here: they are known only so a busy day is not held against them. */
+interface KnownBrowser { version: number | null; scripted: boolean; system: keyof typeof SYSTEMS | "Apple" | "Firefox" }
 
-/** Browser names are stored scrambled, so scramble the standard Chrome and Edge names and compare. */
+/** Browser names are stored scrambled, so scramble the standard names and compare. */
 export function knownBrowsers(): Map<string, KnownBrowser> {
   const known = new Map<string, KnownBrowser>();
   for (const system of Object.keys(SYSTEMS) as Array<keyof typeof SYSTEMS>) {
@@ -38,6 +39,21 @@ export function knownBrowsers(): Map<string, KnownBrowser> {
           const name = `Mozilla/5.0 (${SYSTEMS[system]}) AppleWebKit/537.36 (KHTML, like Gecko) ${scripted ? "Headless" : ""}Chrome/${version}.0.0.0 ${phone}Safari/537.36`;
           for (const full of [name, `${name} Edg/${version}.0.0.0`]) known.set(shortHash(full), { version, scripted, system });
         }
+      }
+    }
+  }
+  const add = (name: string, system: KnownBrowser["system"]) => known.set(shortHash(name), { version: null, scripted: false, system });
+  for (let version = 115; version <= 260; version += 1) {
+    for (const system of ["Windows NT 10.0; Win64; x64", "Macintosh; Intel Mac OS X 10.15"]) add(`Mozilla/5.0 (${system}; rv:${version}.0) Gecko/20100101 Firefox/${version}.0`, "Firefox");
+  }
+  for (let major = 15; major <= 30; major += 1) {
+    for (let minor = 0; minor <= 9; minor += 1) {
+      const safari = "AppleWebKit/605.1.15 (KHTML, like Gecko)", version = `${major}.${minor}`;
+      add(`Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${safari} Version/${version} Safari/605.1.15`, "Apple");
+      // Since iOS 26 the phone's own version stays at 18 in the name while Safari's moves on.
+      const systems = [`${major}_${minor}`, ...[1, 2, 3, 4, 5].map((patch) => `${major}_${minor}_${patch}`), ...(major >= 26 ? [5, 6, 7].map((frozen) => `18_${frozen}`) : [])];
+      for (const system of systems) {
+        for (const device of ["iPhone; CPU iPhone OS", "iPad; CPU OS"]) add(`Mozilla/5.0 (${device} ${system} like Mac OS X) ${safari} Version/${version} Mobile/15E148 Safari/604.1`, "Apple");
       }
     }
   }
@@ -57,22 +73,40 @@ function groupBy<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
 }
 const middle = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-/** The newest Chrome seen on at least three days, so one false name cannot move it. */
+/** The newest Chrome seen on three days and on two kinds of device, so one false name cannot make everyone else look old. */
 function newestVersion(views: PageView[], known: Map<string, KnownBrowser>): number {
-  const days = new Map<number, Set<string>>();
+  const seen = new Map<number, { days: Set<string>; systems: Set<string> }>();
   for (const view of views) {
     const browser = known.get(view.browser);
-    if (browser && !browser.scripted) days.set(browser.version, (days.get(browser.version) ?? new Set()).add(dayOf(view.at)));
+    if (!browser?.version || browser.scripted) continue;
+    const found = seen.get(browser.version) ?? { days: new Set<string>(), systems: new Set<string>() };
+    found.days.add(dayOf(view.at));
+    found.systems.add(browser.system);
+    seen.set(browser.version, found);
   }
-  return Math.max(0, ...[...days].filter(([, seen]) => seen.size >= 3).map(([version]) => version));
+  return Math.max(0, ...[...seen].filter(([, { days, systems }]) => days.size >= 3 && systems.size >= 2).map(([version]) => version));
 }
 
-/** One browser type's views on one day, judged together. */
-function looksAutomatic(day: PageView[], common: boolean): boolean {
-  const pages = new Set(day.map((view) => view.path)).size;
-  if (day.length >= 10 && pages === 1) return true; // only ever checks one page
-  if (day.length >= 20 && pages / day.length >= 0.85) return true; // works through the site page by page
-  return !common && new Set(day.map((view) => new Date(view.at).getUTCHours())).size >= 12; // awake all day and night
+const pagesIn = (day: PageView[]) => new Set(day.map((view) => view.path));
+/** Page after page with hardly any repeats. Readers keep coming back to the same few. */
+const crawls = (day: PageView[]) => day.length >= 20 && pagesIn(day).size / day.length >= 0.85;
+
+/** Days on which a common browser, shared by many people, was used to crawl: many pages at once, and far more than it ever has. */
+function crawlDays(days: Map<string, PageView[]>): Set<string> {
+  const usual = middle([...days.values()].map((day) => day.length));
+  return new Set([...days].filter(([, day]) => days.size >= 5 && day.length >= usual * 5 && crawls(day)).map(([name]) => name));
+}
+
+/** Days on which a rare browser behaved like a program. So few people have one that its views can be judged together. */
+function programDays(days: Map<string, PageView[]>): Set<string> {
+  const listOf = (day: PageView[]) => [...pagesIn(day)].sort().join(" ");
+  const lists = groupBy([...days].filter(([, day]) => pagesIn(day).size >= 5), ([, day]) => listOf(day));
+  return new Set([...days].filter(([, day]) =>
+    crawls(day)
+    || (day.length >= 10 && pagesIn(day).size === 1) // only ever checks one page
+    || new Set(day.map((view) => new Date(view.at).getUTCHours())).size >= 12 // awake all day and night
+    || (lists.get(listOf(day))?.length ?? 0) >= 3, // opens the same list of pages on three days
+  ).map(([name]) => name));
 }
 
 /** Views less than 30 minutes apart are one sitting. Nobody reads five pages at under two seconds each. */
@@ -88,37 +122,25 @@ function sittings(day: PageView[]): PageView[][] {
 const tooFast = (sitting: PageView[]) =>
   sitting.length >= 5 && middle(sitting.slice(1).map((view, i) => view.at - sitting[i].at)) < 2_000;
 
-/** The same five or more pages, no more and no fewer, on three days: a script with a list. */
-function followsList(views: PageView[]): boolean {
-  const lists = new Map<string, number>();
-  for (const day of groupBy(views, (view) => dayOf(view.at)).values()) {
-    const pages = [...new Set(day.map((view) => view.path))].sort();
-    if (pages.length >= 5) lists.set(pages.join(" "), (lists.get(pages.join(" ")) ?? 0) + 1);
-  }
-  return Math.max(0, ...lists.values()) >= 3;
-}
-
-/** What one browser type is, when its name or its habits over the whole period give it away. */
-function judgeType(views: PageView[], browser: KnownBrowser | undefined, newest: number): { kind: ViewKind | null; robotDays: Set<string> } {
-  const robotDays = new Set<string>();
-  if (views[0].browser === RELEASE_CHECK || (browser?.scripted && browser.system === "Mac")) return { kind: "ours", robotDays };
-  if (browser?.scripted || (browser && browser.version <= newest - VERSIONS_BEHIND)) return { kind: "robots", robotDays };
-  if (views.length >= 20 && new Set(views.map((view) => view.path)).size === 1) return { kind: "robots", robotDays };
-  if (followsList(views)) return { kind: "robots", robotDays };
-  // Many people share a common browser, so being seen all day proves nothing about it. Few people here use Linux.
-  const common = Boolean(browser) && browser!.system !== "Linux";
-  let caught = 0;
-  for (const [day, seen] of groupBy(views, (view) => dayOf(view.at))) {
-    if (looksAutomatic(seen, common)) { robotDays.add(day); caught += seen.length; }
-  }
-  return { kind: caught * 2 >= views.length ? "robots" : null, robotDays };
+/** What one browser type is, or the days on which it was a robot. */
+function judgeType(days: Map<string, PageView[]>, name: string, browser: KnownBrowser | undefined, newest: number): { kind: ViewKind | null; robotDays: Set<string> } {
+  const none = new Set<string>();
+  if (name === RELEASE_CHECK || (browser?.scripted && browser.system === "Mac")) return { kind: "ours", robotDays: none };
+  if (browser?.scripted || (browser?.version && browser.version <= newest - VERSIONS_BEHIND)) return { kind: "robots", robotDays: none };
+  // Few readers here use Linux, so it is judged like a rare browser.
+  if (browser && browser.system !== "Linux") return { kind: null, robotDays: crawlDays(days) };
+  const robotDays = programDays(days);
+  const all = [...days.values()].flat(), caught = all.filter((view) => robotDays.has(dayOf(view.at))).length;
+  const always = (robotDays.size >= 3 && caught * 2 >= all.length) || (all.length >= 20 && days.size >= 3 && pagesIn(all).size === 1);
+  return { kind: always ? "robots" : null, robotDays };
 }
 
 export function splitViews(views: PageView[]): Array<PageView & { kind: ViewKind }> {
   const known = knownBrowsers(), newest = newestVersion(views, known), out: Array<PageView & { kind: ViewKind }> = [];
   for (const [name, seen] of groupBy([...views].sort((a, b) => a.at - b.at), (view) => view.browser)) {
-    const { kind, robotDays } = judgeType(seen, known.get(name), newest);
-    for (const [day, dayViews] of groupBy(seen, (view) => dayOf(view.at))) {
+    const days = groupBy(seen, (view) => dayOf(view.at));
+    const { kind, robotDays } = judgeType(days, name, known.get(name), newest);
+    for (const [day, dayViews] of days) {
       const whole = kind ?? (robotDays.has(day) ? "robots" : null);
       for (const sitting of whole ? [dayViews] : sittings(dayViews)) {
         const verdict = whole ?? (tooFast(sitting) ? "robots" : "people");

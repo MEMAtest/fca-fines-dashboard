@@ -16,7 +16,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       loadOpsSummary(),
       loadExportSignups(),
       loadAskReport(sql, 30).catch(() => null),
-      loadVisitorReport(sql, 30).catch(() => null),
+      loadVisitorReport(sql, 30).catch((error) => {
+        console.error("Visitor split failed", error instanceof Error ? error.message : error);
+        return null;
+      }),
     ]);
     return res.status(200).json({ ...summary, signups, ask, visitors });
   } catch (error) {

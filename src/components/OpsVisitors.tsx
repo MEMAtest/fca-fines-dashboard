@@ -16,7 +16,7 @@ export function OpsVisitors({ report }: { report?: VisitorReport | null }) {
   if (!report) return <section className="ops-grid ops-visitors"><article className="ops-panel"><header><div><span>Page views</span><h2>Not available</h2></div><UsersRound /></header><div className="ops-empty"><UsersRound />The page views could not be read.</div></article></section>;
   const { people, robots, ours } = report.totals, total = people + robots + ours;
   const share = (value: number) => `${total ? Math.round((value / total) * 100) : 0}%`;
-  const most = Math.max(1, ...report.daily.map((day) => day.people));
+  const most = Math.max(0, ...report.daily.map((day) => day.people));
   return (
     <section className="ops-grid ops-visitors">
       <article className="ops-panel">
@@ -29,11 +29,11 @@ export function OpsVisitors({ report }: { report?: VisitorReport | null }) {
         <div className="ops-visitors__detail">
           <div>
             <h3>Views that could be people, by day</h3>
-            <div className="ops-visitors__chart" role="img" aria-label={`Views that could be people, by day. The busiest day had ${most}. The table below has every day.`}>
+            <div className="ops-visitors__chart" role="img" aria-label={`Views that could be people, by day. The busiest day had ${most}. Open “Every day in numbers” below for each day.`}>
               <span className="ops-visitors__most">{count(most)}</span>
               {report.daily.map((day) => (
                 <div key={day.day} className="ops-visitors__day">
-                  <i style={{ height: `${(day.people / most) * 100}%` }} />
+                  <i style={{ height: `${(day.people / (most || 1)) * 100}%` }} />
                   <b><strong>{count(day.people)}</strong> could be people<br />{count(day.robots)} robots, {count(day.ours)} testing<br />{date(day.day)}</b>
                 </div>
               ))}
@@ -45,7 +45,7 @@ export function OpsVisitors({ report }: { report?: VisitorReport | null }) {
             {report.pages.length ? <ol className="ops-visitors__pages">{report.pages.map((page) => <li key={page.path}><span>{page.path === "/" ? "Home page" : page.path}</span><strong>{count(page.views)}</strong></li>)}</ol> : <div className="ops-empty">No views yet.</div>}
           </div>
         </div>
-        <p className="ops-visitors__note">This is an estimate from how each browser behaves. “Could be people” includes you and the team, and some robots that hide well. Tests that give their name are no longer counted at all.</p>
+        <p className="ops-visitors__note">This is an estimate from how each browser behaves. “Could be people” includes you and the team, and robots that hide well. Tests that give their name are no longer counted at all.</p>
         <details><summary>Every day in numbers</summary><div className="ops-table-wrap"><table>
           <thead><tr><th>Day</th><th>Could be people</th><th>Likely robots</th><th>Our own testing</th></tr></thead>
           <tbody>{[...report.daily].reverse().map((day) => <tr key={day.day}><td>{date(day.day)}</td><td><strong>{count(day.people)}</strong></td><td>{count(day.robots)}</td><td>{count(day.ours)}</td></tr>)}</tbody>
