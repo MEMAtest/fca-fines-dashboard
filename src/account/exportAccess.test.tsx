@@ -72,13 +72,13 @@ describe("requireExportAccess", () => {
     expect(screen.getByRole("dialog", { name: "Sign up to export" })).toHaveTextContent("CSV file (1,234 rows)");
     expect(screen.getByRole("link", { name: "Privacy notice" })).toHaveAttribute("href", "/privacy");
     expect(screen.getByRole("checkbox")).not.toBeChecked();
-    expect(screen.getByLabelText("Email")).toHaveFocus();
+    await waitFor(() => expect(screen.getByLabelText("Email")).toHaveFocus());
     await toCodeStep();
     expect(bodiesFor("start")).toEqual([{ email: "alex@example.test", weeklyDigest: false, website: "" }]);
     const code = screen.getByLabelText("6-digit code");
     expect(code).toHaveAttribute("inputmode", "numeric");
     expect(code).toHaveAttribute("autocomplete", "one-time-code");
-    expect(code).toHaveFocus();
+    await waitFor(() => expect(code).toHaveFocus());
     type("6-digit code", "123 456");
     expect(code).toHaveValue("123456");
     press("Continue");
