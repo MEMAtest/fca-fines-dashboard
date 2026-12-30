@@ -64,6 +64,8 @@ describe('daily digest endpoint controls', () => {
       totalPageviews: 12,
       otherPageviews: 30,
       topPaths: [{ path: '/fines', hits: 8 }],
+      countries: [{ code: 'GB', visits: 5 }],
+      sources: [{ name: 'Google', visits: 3 }],
       latestNotice: null,
     });
     send.mockReset();

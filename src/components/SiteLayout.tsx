@@ -7,8 +7,11 @@ import { PrintBrand, PrintSources } from "./PrintBrand.js";
 import { PageProgress } from "./Waiting.js";
 import { ScrollToTop } from "./ScrollToTop.js";
 import { ExportAccessHost } from "../account/ExportAccessHost.js";
-import { canonicalizeAnalyticsPath } from "../utils/analyticsPath.js";
+import { arrivalQuery, canonicalizeAnalyticsPath } from "../utils/analyticsPath.js";
 import { startSiteActionTracking } from "../utils/siteActions.js";
+
+/** How someone reached us is sent once, with the first page. */
+let arrived = false;
 
 function PageviewTracker() {
   const location = useLocation();
@@ -18,7 +21,9 @@ function PageviewTracker() {
 
     // Never include query params in analytics (can contain PII).
     const path = canonicalizeAnalyticsPath(location.pathname);
-    fetch("/api/pageview?path=" + encodeURIComponent(path), {
+    const arrival = arrived ? "" : arrivalQuery(document.referrer, window.location);
+    arrived = true;
+    fetch("/api/pageview?path=" + encodeURIComponent(path) + arrival, {
       keepalive: true,
     }).catch(() => {});
   }, [location.pathname]);

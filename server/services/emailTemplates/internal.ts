@@ -271,9 +271,14 @@ export function dailySummaryEmail(input: {
   pageviews: number;
   otherPageviews: number;
   topPaths: Array<{ path: string; hits: number }>;
+  countries: Array<{ name: string; visits: number }>;
+  sources: Array<{ name: string; visits: number }>;
   latestNotice: { firm: string; amountText: string; date: string } | null;
   now?: Date;
 }): { html: string } {
+  const visits = (list: Array<{ name: string; visits: number }>, title: string) => list.length
+    ? [storyList(list.map((item) => ({ title: item.name, summary: `${item.visits} ${item.visits === 1 ? 'visit' : 'visits'}` })), { title })].flat()
+    : [];
   const blocks: Block[] = [
     eyebrow(['Daily summary', 'Last 24 hours']),
     headline('RegActions – Daily Summary'),
@@ -281,6 +286,8 @@ export function dailySummaryEmail(input: {
     ...(input.topPaths.length
       ? storyList(input.topPaths.map((p) => ({ title: p.path, summary: `${p.hits} ${p.hits === 1 ? 'hit' : 'hits'}` })), { title: 'Top paths' })
       : [sectionHeading('Top paths'), paragraph('None')]),
+    ...visits(input.countries, 'Where they were from'),
+    ...visits(input.sources, 'How they arrived'),
     sectionHeading('Latest notice (last 24h)'),
     paragraph(input.latestNotice ? `${input.latestNotice.firm} · ${input.latestNotice.amountText} · ${input.latestNotice.date}` : 'None detected'),
   ];

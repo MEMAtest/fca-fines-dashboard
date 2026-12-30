@@ -4,6 +4,7 @@ import {
   canonicalizeAnalyticsPath,
   isSensitiveAnalyticsPath,
   REDACTED_BOARD_PACK_SHARE_PATH,
+  arrivalQuery,
 } from "./analyticsPath.js";
 
 describe("analytics path privacy", () => {
@@ -15,6 +16,16 @@ describe("analytics path privacy", () => {
 
   it("preserves ordinary paths while removing query and hash data", () => {
     expect(canonicalizeAnalyticsPath("/fines?firm=Example#results")).toBe("/fines");
+  });
+});
+
+describe("how a visit arrived", () => {
+  const here = { hostname: "regactions.com", search: "" };
+  it("sends only the name of the linking site and the label on our own links", () => {
+    expect(arrivalQuery("https://www.google.com/search?q=secret", here)).toBe("&from=www.google.com");
+    expect(arrivalQuery("https://regactions.com/fines", here)).toBe("");
+    expect(arrivalQuery("", { ...here, search: "?q=private&utm_source=email" })).toBe("&campaign=email");
+    expect(arrivalQuery("not an address", here)).toBe("");
   });
 });
 

@@ -1,15 +1,22 @@
 import { createHash } from "node:crypto";
 import type { SqlClient } from "../db.js";
+import { loadVisitActions, summariseOrigins, type OriginReport } from "./visitOrigins.js";
 
 /**
  * Splits page views into our own testing, likely robots and views that could be people.
- * It reads only what each view already holds: the page, the time and a scrambled browser name.
- * Nothing says which visitor made a view, so "could be people" is the most it can say.
+ * Older views hold only the page, the time and a scrambled browser name, so they are judged by browser type.
+ * Since 31 December 2026 a view also holds a code that changes daily, so each visitor is judged by what they did.
+ * Robots that behave like readers still get through, so "could be people" is the most it can say.
  */
 export type ViewKind = "people" | "robots" | "ours";
-export interface PageView { browser: string; path: string; at: number }
+export interface PageView {
+  browser: string; path: string; at: number;
+  visitor?: string | null; country?: string | null; city?: string | null; source?: string | null; campaign?: string | null; device?: string | null;
+  /** Opened by someone signed in to the operations page. */
+  team?: boolean;
+}
 export interface VisitorDay { day: string; people: number; robots: number; ours: number }
-export interface VisitorReport { days: number; totals: Record<ViewKind, number>; daily: VisitorDay[]; pages: Array<{ path: string; views: number }> }
+export interface VisitorReport { days: number; totals: Record<ViewKind, number>; daily: VisitorDay[]; pages: Array<{ path: string; views: number }>; origins?: OriginReport }
 
 /** The release check, up to 23 December 2026. Since then our checks give their name and are not counted. */
 const RELEASE_CHECK = "cc3036d78a";
@@ -122,25 +129,36 @@ function sittings(day: PageView[]): PageView[][] {
 const tooFast = (sitting: PageView[]) =>
   sitting.length >= 5 && middle(sitting.slice(1).map((view, i) => view.at - sitting[i].at)) < 2_000;
 
+/** One visitor's day that no reader has: pages in a burst, forty different pages, or awake all day and night. */
+const isProgram = (day: PageView[]) =>
+  sittings(day).some(tooFast) || (day.length >= 40 && crawls(day)) || new Set(day.map((view) => new Date(view.at).getUTCHours())).size >= 12;
+
+/** Few readers here use Linux, so it is judged like a rare browser. */
+const shared = (browser: KnownBrowser | undefined) => Boolean(browser && browser.system !== "Linux");
+
 /** What one browser type is, or the days on which it was a robot. */
 function judgeType(days: Map<string, PageView[]>, name: string, browser: KnownBrowser | undefined, newest: number): { kind: ViewKind | null; robotDays: Set<string> } {
   const none = new Set<string>();
   if (name === RELEASE_CHECK || (browser?.scripted && browser.system === "Mac")) return { kind: "ours", robotDays: none };
   if (browser?.scripted || (browser?.version && browser.version <= newest - VERSIONS_BEHIND)) return { kind: "robots", robotDays: none };
-  // Few readers here use Linux, so it is judged like a rare browser.
-  if (browser && browser.system !== "Linux") return { kind: null, robotDays: crawlDays(days) };
+  if (shared(browser)) return { kind: null, robotDays: crawlDays(days) };
   const robotDays = programDays(days);
   const all = [...days.values()].flat(), caught = all.filter((view) => robotDays.has(dayOf(view.at))).length;
   const always = (robotDays.size >= 3 && caught * 2 >= all.length) || (all.length >= 20 && days.size >= 3 && pagesIn(all).size === 1);
   return { kind: always ? "robots" : null, robotDays };
 }
 
-export function splitViews(views: PageView[]): Array<PageView & { kind: ViewKind }> {
-  const known = knownBrowsers(), newest = newestVersion(views, known), out: Array<PageView & { kind: ViewKind }> = [];
+export function splitViews(views: PageView[]): Judged[] {
+  const known = knownBrowsers(), newest = newestVersion(views, known), out: Judged[] = [];
   for (const [name, seen] of groupBy([...views].sort((a, b) => a.at - b.at), (view) => view.browser)) {
-    const days = groupBy(seen, (view) => dayOf(view.at));
-    const { kind, robotDays } = judgeType(days, name, known.get(name), newest);
-    for (const [day, dayViews] of days) {
+    // With a visitor code nobody on a common browser needs judging by what others on it did.
+    const together = shared(known.get(name)) ? seen.filter((view) => !view.visitor) : seen;
+    const { kind, robotDays } = judgeType(groupBy(together, (view) => dayOf(view.at)), name, known.get(name), newest);
+    for (const views of groupBy(seen.filter((view) => view.visitor), (view) => view.visitor!).values()) {
+      const verdict = kind ?? ((!shared(known.get(name)) && robotDays.has(dayOf(views[0].at))) || isProgram(views) ? "robots" : "people");
+      for (const view of views) out.push({ ...view, kind: verdict });
+    }
+    for (const [day, dayViews] of groupBy(seen.filter((view) => !view.visitor), (view) => dayOf(view.at))) {
       const whole = kind ?? (robotDays.has(day) ? "robots" : null);
       for (const sitting of whole ? [dayViews] : sittings(dayViews)) {
         const verdict = whole ?? (tooFast(sitting) ? "robots" : "people");
@@ -148,7 +166,33 @@ export function splitViews(views: PageView[]): Array<PageView & { kind: ViewKind
       }
     }
   }
-  return out;
+  return withoutSwarms(withTeam(out));
+}
+
+type Judged = PageView & { kind: ViewKind };
+/** Whoever opened the operations page is one of us, for the whole of that day. */
+function withTeam(views: Judged[]): Judged[] {
+  const team = new Set(views.filter((view) => view.team && view.visitor).map((view) => view.visitor));
+  return views.map((view) => (view.team || team.has(view.visitor ?? "") ? { ...view, kind: "ours" } : view));
+}
+
+/**
+ * A swarm: one country, or one browser within it, sending visitor after visitor who opens a single page, says nothing
+ * about where they came from and never returns. That is one robot changing its address, not a crowd of readers.
+ */
+function withoutSwarms(views: Judged[]): Judged[] {
+  const visits = [...groupBy(views.filter((view) => view.kind === "people" && view.visitor && view.country), (view) => view.visitor!).values()];
+  const quiet = (visit: Judged[]) => visit.length === 1 && !visit[0].source && !visit[0].campaign;
+  const swarm = new Set<string>();
+  for (const key of [(visit: Judged[]) => visit[0].country!, (visit: Judged[]) => `${visit[0].country} ${visit[0].browser}`]) {
+    const groups = new Map<string, Judged[][]>();
+    for (const visit of visits) groups.set(key(visit), [...(groups.get(key(visit)) ?? []), visit]);
+    for (const group of groups.values()) {
+      const alone = group.filter(quiet);
+      if (group.length >= 20 && alone.length / group.length >= 0.9) for (const visit of alone) swarm.add(visit[0].visitor!);
+    }
+  }
+  return views.map((view) => (view.kind === "people" && swarm.has(view.visitor ?? "") ? { ...view, kind: "robots" } : view));
 }
 
 const DAY = 24 * 60 * MINUTE;
@@ -157,15 +201,19 @@ const startOf = (days: number, now: Date) => Date.parse(dayOf(now.getTime())) - 
 
 async function loadViews(sql: SqlClient, since: number): Promise<PageView[]> {
   const rows = await sql(
-    `SELECT left(user_agent_hash, 10) AS browser, path, (extract(epoch FROM created_at) * 1000)::float8 AS at
+    `SELECT left(user_agent_hash, 10) AS browser, path, (extract(epoch FROM created_at) * 1000)::float8 AS at,
+            visitor_day AS visitor, country_code AS country, city, source_host AS source, campaign, device, team
      FROM public.fca_pageviews WHERE created_at >= $1::timestamptz ORDER BY created_at`,
     [new Date(since).toISOString()],
   );
-  return rows.map((row) => ({ browser: String(row.browser ?? ""), path: String(row.path), at: Number(row.at) }));
+  return rows.map((row) => ({ ...row, browser: String(row.browser ?? ""), path: String(row.path), at: Number(row.at) }));
 }
 
 export async function loadVisitorReport(sql: SqlClient, days: number, now = new Date()): Promise<VisitorReport> {
-  return summarise(await loadViews(sql, startOf(days, now)), days, now);
+  const since = startOf(days, now);
+  const [views, actions] = await Promise.all([loadViews(sql, since), loadVisitActions(sql, new Date(since))]);
+  const split = splitViews(views);
+  return { ...summarise(split, days, now), origins: summariseOrigins(split.filter((view) => view.kind === "people"), actions) };
 }
 
 /** Views since a moment, judged against the last 30 days because one day alone shows too little of a robot's habits. */
@@ -173,11 +221,11 @@ export async function loadRecentViews(sql: SqlClient, since: Date, now = new Dat
   return splitViews(await loadViews(sql, Math.min(startOf(30, now), since.getTime()))).filter((view) => view.at >= since.getTime());
 }
 
-export function summarise(views: PageView[], days: number, now: Date): VisitorReport {
+export function summarise(split: Judged[], days: number, now: Date): VisitorReport {
   const totals: Record<ViewKind, number> = { people: 0, robots: 0, ours: 0 }, pages = new Map<string, number>();
   const daily = Array.from({ length: days }, (_, i): VisitorDay => ({ day: dayOf(now.getTime() - (days - 1 - i) * DAY), people: 0, robots: 0, ours: 0 }));
   const byDay = new Map(daily.map((day) => [day.day, day]));
-  for (const view of splitViews(views)) {
+  for (const view of split) {
     const day = byDay.get(dayOf(view.at));
     if (!day) continue;
     day[view.kind] += 1;

@@ -20,3 +20,18 @@ export function analyticsUrl(address: string): string {
   url.hash = "";
   return url.toString();
 }
+
+/** How a visit arrived: the name of the site that linked here, never its page, and the label on a link of ours. */
+export function arrivalQuery(referrer: string, here: { hostname: string; search: string }): string {
+  const parts = new URLSearchParams();
+  try {
+    const host = new URL(referrer).hostname;
+    if (host && host !== here.hostname) parts.set("from", host.slice(0, 100));
+  } catch {
+    // No referrer: typed in, bookmarked, or the other site keeps it private.
+  }
+  const campaign = new URLSearchParams(here.search).get("utm_source");
+  if (campaign) parts.set("campaign", campaign.slice(0, 40));
+  const query = parts.toString();
+  return query ? `&${query}` : "";
+}

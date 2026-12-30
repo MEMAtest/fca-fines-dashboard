@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { recordPageview } from '../server/services/analytics.js';
 import { isOwnAutomation, isRobot } from '../server/services/ownAutomation.js';
+import { describePageVisit } from '../server/services/visitDetails.js';
 import { canonicalizeAnalyticsPath } from '../src/utils/analyticsPath.js';
 
 function sanitizePath(input: unknown): string {
@@ -41,7 +42,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const path = sanitizePath(req.query?.path as string);
     const userAgent = req.headers['user-agent'] || '';
-    await recordPageview(path, Array.isArray(userAgent) ? userAgent[0] : userAgent);
+    await recordPageview(path, Array.isArray(userAgent) ? userAgent[0] : userAgent, describePageVisit(req.headers, req.query));
     res.status(204).end();
   } catch (error) {
     console.error('Pageview logging failed', error);

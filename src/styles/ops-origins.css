@@ -1,0 +1,28 @@
+.ops-origins { margin-top: 14px; }
+.ops-origins__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.ops-origins__tiles small { font-size: 12px; color: var(--ops-muted); }
+.ops-origins__detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 24px; }
+.ops-origins h3 { margin: 0 0 10px; font-size: 14px; }
+.ops-origins h4 { margin: 0 0 8px; font-size: 13px; }
+.ops-origins__hint { margin: 0 0 10px; font-size: 13px; color: var(--ops-muted); }
+.ops-origins__country { border-top: 1px solid var(--ops-border); }
+.ops-origins__country summary { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.5em; align-items: center; gap: 12px; min-height: 40px; font-size: 13px; cursor: pointer; list-style: none; }
+.ops-origins__country summary::-webkit-details-marker { display: none; }
+.ops-origins__country summary span::before { content: "+"; display: inline-block; width: 1.1em; font-weight: 700; color: var(--ops-green); }
+.ops-origins__country[open] summary span::before { content: "\2212"; }
+.ops-origins__country summary i { height: 10px; }
+.ops-origins__country summary b { display: block; height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--ops-green); }
+.ops-origins__country summary strong { text-align: right; font-variant-numeric: tabular-nums; }
+.ops-origins__country > p { margin: 2px 0 12px; font-size: 13px; color: var(--ops-muted); }
+.ops-origins__more { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; padding-bottom: 16px; }
+.ops-origins__side { display: grid; align-content: start; gap: 24px; }
+.ops-origins ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.ops-origins li { display: flex; justify-content: space-between; gap: 14px; }
+.ops-origins li span { min-width: 0; overflow-wrap: anywhere; }
+.ops-origins .ops-origins__visits { margin-top: 28px; }
+.ops-origins__path { min-width: 260px; overflow-wrap: anywhere; }
+.ops-origins__note { margin: 20px 0 0; font-size: 13px; line-height: 1.55; color: var(--ops-muted); }
+@media (max-width: 900px) {
+  .ops-origins__detail { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ops-origins__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

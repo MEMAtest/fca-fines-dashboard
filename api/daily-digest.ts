@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { SendEmailCommand, SESClient } from '@aws-sdk/client-ses';
 import { getDailySummary } from '../server/services/analytics.js';
+import { countryLabel } from '../src/utils/countryLabel.js';
 import { dailySummaryEmail } from '../server/services/emailTemplates/internal.js';
 
 async function sendEmail(subject: string, text: string, html?: string) {
@@ -75,6 +76,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(summary.topPaths.length
         ? summary.topPaths.map((p) => `- ${p.path} (${p.hits})`)
         : ['- None']),
+      `Where they were from:`,
+      ...(summary.countries.length ? summary.countries.map((c) => `- ${countryLabel(c.code)} (${c.visits})`) : ['- Not known']),
+      `How they arrived:`,
+      ...(summary.sources.length ? summary.sources.map((s) => `- ${s.name} (${s.visits})`) : ['- Not known']),
       ``,
       `Latest notice (last 24h):`,
       summary.latestNotice
@@ -87,6 +92,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       pageviews: summary.totalPageviews,
       otherPageviews: summary.otherPageviews,
       topPaths: summary.topPaths,
+      countries: summary.countries.map((c) => ({ name: countryLabel(c.code), visits: c.visits })),
+      sources: summary.sources,
       latestNotice: summary.latestNotice
         ? { firm: summary.latestNotice.firm, amountText: formatCurrency(summary.latestNotice.amount), date: String(summary.latestNotice.date) }
         : null,

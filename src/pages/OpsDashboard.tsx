@@ -1,5 +1,6 @@
 import { OpsExportSignups, OpsSiteActivity, type ExportSignups, type SiteAction, type SiteDownload } from "../components/OpsSiteActivity.js";
 import { OpsAskReport, type AskReport } from "../components/OpsAskReport.js";
+import { OpsOrigins } from "../components/OpsOrigins.js";
 import { OpsVisitors, type VisitorReport } from "../components/OpsVisitors.js";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
@@ -197,6 +198,7 @@ export function OpsDashboard() {
     </section>
 
     <OpsVisitors report={summary.visitors} />
+    <OpsOrigins report={summary.visitors?.origins} />
 
     <section className="ops-api" aria-labelledby="ops-api-title">
       <header className="ops-section-heading"><div><span>Registered developer service</span><h2 id="ops-api-title">Applications, keys and usage</h2><p>Seven-day activity. Secrets and raw network identifiers are never displayed.</p></div><KeyRound/></header>

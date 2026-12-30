@@ -80,10 +80,45 @@ describe("splitting page views", () => {
   });
 });
 
+describe("views that hold a visitor code", () => {
+  const NEW = chrome(WINDOWS, 159);
+  const visit = (visitor: string, paths: string[], extra: Partial<PageView> = {}, gap = 40, day = 2, browser = NEW): PageView[] =>
+    paths.map((path, i) => ({ browser, path, at: at(day) + i * gap * 1000, visitor, country: "GB", ...extra }));
+  const kindOf = (views: PageView[], visitor: string) => [...new Set(splitViews([...reader, ...views]).filter((item) => item.visitor === visitor).map((item) => item.kind))];
+
+  it("judges each visitor by what they did, not by others on the same browser", () => {
+    const pages = Array.from({ length: 45 }, (_, i) => `/case-${i}`);
+    const views = [...visit("crawler", pages, {}, 5), ...visit("burst", pages.slice(0, 6), {}, 1), ...visit("reader", ["/", "/fines", "/fines", "/countries"])];
+    expect(kindOf(views, "crawler")).toEqual(["robots"]);
+    expect(kindOf(views, "burst")).toEqual(["robots"]);
+    expect(kindOf(views, "reader")).toEqual(["people"]);
+  });
+
+  it("keeps two people apart when they read at the same moment", () => {
+    const views = ["a", "b", "c", "d", "e", "f"].flatMap((name, i) => visit(name, ["/"], {}).map((item) => ({ ...item, at: item.at + i * 300 })));
+    for (const name of ["a", "f"]) expect(kindOf(views, name)).toEqual(["people"]);
+  });
+
+  it("finds a robot that changes its address, and leaves real readers from the same country alone", () => {
+    const swarm = Array.from({ length: 30 }, (_, i) => visit(`swarm-${i}`, [`/case-${i}`], { country: "SG" }, 40, 1 + (i % 20))).flat();
+    const readers = [...visit("from-google", ["/fines"], { country: "SG", source: "google.com" }), ...visit("reads-on", ["/", "/fines"], { country: "SG" })];
+    expect(kindOf([...swarm, ...readers], "swarm-3")).toEqual(["robots"]);
+    expect(kindOf([...swarm, ...readers], "from-google")).toEqual(["people"]);
+    expect(kindOf([...swarm, ...readers], "reads-on")).toEqual(["people"]);
+    expect(kindOf(swarm.slice(0, 19), "swarm-3")).toEqual(["people"]);
+  });
+
+  it("counts whoever opened the operations page as us for that day", () => {
+    const views = [...visit("me", ["/", "/fines"]), ...visit("me", ["/ops"], { team: true }), ...visit("other", ["/"])];
+    expect(kindOf(views, "me")).toEqual(["ours"]);
+    expect(kindOf(views, "other")).toEqual(["people"]);
+  });
+});
+
 describe("the visitor report", () => {
   it("counts every view once and lists only pages that could have been opened by people", () => {
     const views = [...reader, view(chrome(MAC, 159, true), 3, "11:00:00", "/ops-test"), view(chrome(WINDOWS, 120), 3, "11:00:00", "/robot-page")];
-    const report = summarise(views, 3, new Date("2026-12-03T20:00:00Z"));
+    const report = summarise(splitViews(views), 3, new Date("2026-12-03T20:00:00Z"));
     expect(report.totals).toEqual({ people: 3, robots: 1, ours: 1 });
     expect(report.daily).toEqual([
       { day: "2026-12-01", people: 1, robots: 0, ours: 0 },
