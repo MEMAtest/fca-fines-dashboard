@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { assertExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget.js";
 import { refreshAllFinesSerialised } from "../scraper/lib/refreshViews.js";
-import { outcomeNotes } from "./recordReadOutcomes.js";
+import { outcomeNotes } from "../scraper/lib/outcomeNotes.js";
 
 export interface StoredCopy { id: string; regulator: string; party: string; date: string; page: string; hidden: boolean }
 /** How a record was stored before its date or name was corrected; its twins still carry that. */

@@ -250,8 +250,10 @@ async function enrichFtnoEntry(entry: FtnoEntry) {
     }
   }
 
-  const textCorpus = `${entry.title} ${detail.title} ${detail.body} ${pdfText}`;
-  const firmIndividual = extractFtnoFirm(entry.title, `${detail.body} ${pdfText}`);
+  // Stored rows were matched on the page alone, before the PDF could be opened, so identity and subject still are.
+  const textCorpus = `${entry.title} ${detail.title} ${detail.body}`;
+  const pageFirm = extractFtnoFirm(entry.title, detail.body);
+  const firmIndividual = pageFirm || extractFtnoFirm(entry.title, pdfText);
   if (!firmIndividual) {
     return null;
   }

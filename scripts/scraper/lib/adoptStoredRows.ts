@@ -2,7 +2,7 @@ import type postgres from "postgres";
 import { loadVerifiedCorrectionIds } from "./protectVerifiedAmounts.js";
 import type { DbReadyRecord } from "./euFineHelpers.js";
 
-export interface StoredRowKey { contentHash: string; firmIndividual: string; dateIssued: string; noticeUrl: string; sourceUrl?: string; updatedAt: string }
+export interface StoredRowKey { contentHash: string; firmIndividual: string; dateIssued: string; noticeUrl: string; sourceUrl?: string; updatedAt: string; /** The address is the notice's own, not the list it came from. */ hasNotice?: boolean; hidden?: boolean }
 
 /** Finanstilsynet renamed this section in December 2026; the old addresses redirect. */
 const RENAMED: Array<[RegExp, string]> = [[/\/tilsyn\/inspektionsredegoerelser-og-afgoerelser\//, "/tilsyn/inspektion-og-afgoerelser/"]];
@@ -44,6 +44,41 @@ export function adoptStoredRows(records: DbReadyRecord[], stored: StoredRowKey[]
     // Copies of one party are fine. Several parties on the notice: only the one this record names.
     const several = !ONE_LINE_PER_NOTICE.has(record.regulator) && new Set(rows.map((item) => nameKey(item.firmIndividual))).size > 1;
     const row = several ? rows.find((item) => nameKey(item.firmIndividual) === nameKey(record.firmIndividual)) : rows[0];
+    if (!row) continue;
+    record.contentHash = row.contentHash;
+    taken.add(row.contentHash);
+    adopted += 1;
+  }
+  return adopted;
+}
+
+/**
+ * The check every other collection gets. A record whose hash is new, although the same party, date and notice are
+ * already stored, is that same case read differently, never a second one. Addresses that hold several cases are
+ * left alone: a list page, or a notice that several incoming records share.
+ */
+export function adoptSameCases(records: DbReadyRecord[], stored: StoredRowKey[]): number {
+  const held = new Set(stored.map((row) => row.contentHash));
+  const taken = new Set(records.map((record) => record.contentHash));
+  const uses = new Map<string, number>();
+  const dates = new Map<string, Set<string>>();
+  const count = (key: string, date: string) => dates.set(key, (dates.get(key) ?? new Set()).add(date));
+  for (const row of stored) if (row.hasNotice) count(noticeKey(row.noticeUrl), row.dateIssued);
+  for (const record of records) {
+    const key = noticeKey(record.finalNoticeUrl);
+    uses.set(key, (uses.get(key) ?? 0) + 1);
+    count(key, record.dateIssued);
+  }
+  const visibleFirst = [...stored].sort((a, b) => Number(a.hidden ?? false) - Number(b.hidden ?? false) || b.updatedAt.localeCompare(a.updatedAt));
+
+  let adopted = 0;
+  for (const record of records) {
+    const key = noticeKey(record.finalNoticeUrl);
+    if (held.has(record.contentHash) || !key || uses.get(key) !== 1 || dates.get(key)!.size !== 1) continue;
+    const rows = visibleFirst.filter((item) => item.hasNotice && noticeKey(item.noticeUrl) === key && !taken.has(item.contentHash));
+    const shown = new Set(rows.filter((item) => !item.hidden).map((item) => nameKey(item.firmIndividual)));
+    // One party shown for the notice: its name was corrected here, or is read differently now.
+    const row = rows.find((item) => nameKey(item.firmIndividual) === nameKey(record.firmIndividual)) ?? (shown.size === 1 ? rows[0] : undefined);
     if (!row) continue;
     record.contentHash = row.contentHash;
     taken.add(row.contentHash);
@@ -103,11 +138,14 @@ export function findStoredCopies(records: DbReadyRecord[], stored: StoredRowKey[
 async function readStored(sql: postgres.Sql, regulator: string): Promise<StoredRowKey[]> {
   const rows = await sql`
     SELECT content_hash, firm_individual, date_issued::text AS date_issued, source_url,
-           COALESCE(NULLIF(final_notice_url, ''), source_url) AS url, COALESCE(updated_at, created_at)::text AS updated_at
+           COALESCE(NULLIF(final_notice_url, ''), source_url) AS url, COALESCE(updated_at, created_at)::text AS updated_at,
+           COALESCE(final_notice_url, '') <> '' AS has_notice,
+           EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = eu_fines.id::text) AS hidden
     FROM eu_fines WHERE regulator = ${regulator}`;
   return rows.map((row) => ({
     contentHash: String(row.content_hash), firmIndividual: String(row.firm_individual), dateIssued: String(row.date_issued),
     noticeUrl: String(row.url ?? ""), sourceUrl: String(row.source_url ?? ""), updatedAt: String(row.updated_at ?? ""),
+    hasNotice: row.has_notice === true, hidden: row.hidden === true,
   }));
 }
 
@@ -115,6 +153,10 @@ async function readStored(sql: postgres.Sql, regulator: string): Promise<StoredR
 export async function adoptStoredEuFineRows(sql: postgres.Sql, regulator: string, records: DbReadyRecord[]) {
   const stored = await readStored(sql, regulator);
   return { adopted: adoptStoredRows(records, stored), copies: findStoredCopies(records, stored) };
+}
+
+export async function adoptSameEuFineCases(sql: postgres.Sql, regulator: string, records: DbReadyRecord[]) {
+  return adoptSameCases(records, await readStored(sql, regulator));
 }
 
 /** Gives each copy the values of the row just written. Reviewed, corrected and suppressed rows are left as they are, and their values are not passed on. */

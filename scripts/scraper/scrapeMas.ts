@@ -416,16 +416,15 @@ async function enrichMasEntry(entry: MasEntry) {
   const textCorpus = normalizeWhitespace(
     [entry.title, detail.summary, detail.body, stripMasBoilerplate(pdfText)].filter(Boolean).join(" "),
   );
-  const firmIndividual = extractMasFirm(entry.title, textCorpus);
+  // Without the release PDF, as when the rows were first stored.
+  const pageText = normalizeWhitespace([entry.title, detail.summary, detail.body].filter(Boolean).join(" "));
+  const firmIndividual = extractMasFirm(entry.title, pageText) || extractMasFirm(entry.title, textCorpus);
 
   if (!firmIndividual) {
     return null;
   }
 
-  const summary =
-    detail.summary
-    || firstSentence(pdfText)
-    || entry.title;
+  const summary = detail.summary || entry.title;
 
   return buildEuFineRecord({
     regulator: "MAS",
@@ -435,11 +434,11 @@ async function enrichMasEntry(entry: MasEntry) {
     firmIndividual,
     firmCategory: "Financial Institution",
     amount: isBanOnly(entry.title) ? null : parseMasAmount(textCorpus),
-    legacyAmountIdentity: legacyIdentity(() => parseMasAmount(textCorpus)),
+    legacyAmountIdentity: legacyIdentity(() => parseMasAmount(pageText)),
     currency: "SGD",
     dateIssued: detail.dateIssued || entry.dateIssued,
     breachType: detail.title || entry.title,
-    breachCategories: categorizeMasRecord(textCorpus),
+    breachCategories: categorizeMasRecord(pageText),
     summary,
     finalNoticeUrl: detail.pdfUrl || detail.detailUrl,
     sourceUrl: detail.detailUrl,

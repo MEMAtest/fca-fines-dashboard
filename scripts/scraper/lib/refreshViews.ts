@@ -1,4 +1,5 @@
 import postgres, { type Sql } from "postgres";
+import { restoreRecorded } from "./outcomeNotes.js";
 import { resolveConnectionString } from "../../lib/dbTarget.js";
 
 /** Advisory-lock key shared by every writer so unified-view refreshes run one at a time. */
@@ -45,8 +46,9 @@ export async function withUnifiedViewRefreshLock<T>(
   }
 }
 
-/** `SELECT refresh_all_fines()` under the shared refresh lock. */
-export function refreshAllFinesSerialised(sql: Sql<any>) {
+/** Puts recorded outcomes and names back, then runs `SELECT refresh_all_fines()` under the shared refresh lock. */
+export async function refreshAllFinesSerialised(sql: Sql<any>) {
+  await restoreRecorded(sql);
   return withUnifiedViewRefreshLock(sql, (conn) => conn`SELECT refresh_all_fines()`);
 }
 

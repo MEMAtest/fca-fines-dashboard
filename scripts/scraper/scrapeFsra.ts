@@ -6,7 +6,6 @@ import {
   extractPdfTextFromUrl,
   fetchText,
   normalizeWhitespace,
-  legacyParseLargestAmountFromText,
   parseMonthNameDate,
   parseScaledAmount,
 } from './lib/euFineHelpers.js';
@@ -75,14 +74,10 @@ async function enrichFsraAmount(row: FsraRow): Promise<{ amount: number | null; 
 
   try {
     const pdfText = await extractPdfTextFromUrl(row.noticeUrl);
-    const options = {
-      currency: 'USD',
-      symbols: ['US$', '$'],
-      keywords: ['financial penalty', 'penalty', 'fine'],
-    };
     return {
       ...parseFsraPenalty(pdfText),
-      legacy: legacyParseLargestAmountFromText(pdfText, options),
+      // Rows were stored before the notice could be opened on the server, so their identity holds no sum.
+      legacy: null,
     };
   } catch (error) {
     console.warn(`FSRA: notice not read: ${row.noticeUrl} (${error instanceof Error ? error.message : error})`);

@@ -8,25 +8,12 @@
  */
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
-import data from "./data/readOutcomes.json" with { type: "json" };
 import { assertExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget.js";
-import { withoutOutcome } from "../scraper/lib/finraOutcomeSync.js";
+import { outcomeNotes, planNotes } from "../scraper/lib/outcomeNotes.js";
 import { refreshAllFinesSerialised } from "../scraper/lib/refreshViews.js";
 
 /** UK records carry their own readable ids. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-/;
-
-export interface OutcomeNote { id: string; regulator: string; party: string; note: string }
-export const outcomeNotes = data.notes as OutcomeNote[];
-
-export function planNotes(notes: OutcomeNote[], rows: Array<{ id: string; summary: string }>) {
-  const stored = new Map(rows.map((row) => [row.id, row.summary]));
-  const missing = notes.filter(({ id }) => !stored.has(id));
-  const changes = notes.filter(({ id }) => stored.has(id))
-    .map(({ id, note }) => ({ id, was: stored.get(id)!, summary: `${withoutOutcome(stored.get(id)!)} ${note}`.trim() }))
-    .filter(({ was, summary }) => was !== summary);
-  return { changes, missing };
-}
 
 async function main() {
   const apply = process.argv.includes("--apply");

@@ -1,5 +1,6 @@
 {
   "corrections": [
+    {"table": "eu_fines", "id": "ce15c1c7-7ab5-48ca-aad6-cf8e689f9f04", "expectedAmount": 2300000, "newAmount": null, "currency": "SEK", "evidenceUrl": "https://www.fi.se/contentassets/73496a3482dd43e2b783134abb5a52ee/my-change-22-23-eng.pdf", "quote": "Finansinspektionen is issuing an injunction to My Change Scandinavia AB (My Change) to cease its currency exchange operations."},
     {
       "table": "eu_fines",
       "id": "ce328b9c-25b5-488e-8385-acfd70c585ea",
