@@ -49,10 +49,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const sql = getSqlClient();
       history = await sql(
         `SELECT sr.id AS score_run_id, sr.run_hash, sr.completed_at,
+                sr.input_source_runs->>'publishedDate' AS published_date,
                 s.score, s.band, s.publication_status, s.confidence, s.arithmetic
          FROM country_risk_scores s
          JOIN country_risk_score_runs sr ON sr.id = s.score_run_id
          WHERE s.iso2 = $1 AND sr.methodology_version = $2
+           AND sr.status = 'succeeded' AND sr.completed_at IS NOT NULL
          ORDER BY sr.completed_at DESC, sr.id DESC LIMIT 12`,
         [iso2, result.methodologyVersion],
       );

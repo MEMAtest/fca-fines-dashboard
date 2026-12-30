@@ -1,0 +1,68 @@
+name: Record published country ratings
+
+# A proposed PR, a preview or a failed deployment must never create score history.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  record:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production' &&
+      github.event.deployment.creator.login == 'vercel[bot]' &&
+      github.event.deployment_status.creator.login == 'vercel[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RELEASE_SHA: ${{ github.event.deployment.sha }}
+      RELEASE_ID: ${{ github.event.deployment.id }}
+    steps:
+      - name: Confirm this is the current main release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$RELEASE_SHA" == "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.current == 'true'
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Only published snapshot changes or the initial history release
+        if: steps.check.outputs.current == 'true'
+        id: snapshot
+        run: |
+          files=$(git diff --name-only HEAD^ HEAD -- src/data/scoreSnapshots.json .github/workflows/published-country-history.yml)
+          if [[ -n "$files" ]]; then
+            echo "record=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.snapshot.outputs.record == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.snapshot.outputs.record == 'true'
+        run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Validate the current publication and recheck its production identity
+        if: steps.snapshot.outputs.record == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm test -- --run scripts/country-risk/lib/publishedSnapshot.test.ts scripts/country-risk/lib/publishedHistory.test.ts
+          test "$RELEASE_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          test "$RELEASE_ID" = "$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=Production&per_page=1" --jq '.[0].id')"
+          test success = "$(gh api "repos/$GITHUB_REPOSITORY/deployments/$RELEASE_ID/statuses" --jq '.[0].state')"
+      - name: Append once and verify committed scores and evidence
+        if: steps.snapshot.outputs.record == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
+          REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
+        run: node --import tsx/esm scripts/country-risk/record-published-history.ts --apply "$RELEASE_SHA"
