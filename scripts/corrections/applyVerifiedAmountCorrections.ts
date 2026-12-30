@@ -34,7 +34,7 @@ const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrectio
   nameCorrections: Array<{ table: "eu_fines" | "uk_enforcement_actions"; id: string; expectedName: string; newName: string; reason: string; /** Set when the row was stored as an unnamed party. */ category?: string }>;
   quarantines?: Array<{ sourceRowId: string; evidenceUrl: string; reason: string }>;
   /** Open amount reviews resolved by fresh official text (matched figure or a correction above). */
-  reviewReleases?: Array<{ sourceRowId: string; evidenceUrl: string; quote: string; reviewedBy?: string }>;
+  reviewReleases?: Array<{ sourceRowId: string; evidenceUrl: string; quote: string; reviewedBy?: string; /** A figure read in the regulator's text before the outlier monitor asks: recorded as approved so it is never withheld. */ signOff?: boolean }>;
   suppressions: Array<{ sourceRowId: string; regulator: string; replacementSourceRowId: string | null; reason: string; sourceDeleted?: boolean }>;
   /** Per-URL verified amount overrides: they survive re-ingest because the canonical view joins them by notice URL. */
   amountOverrides?: Array<{ regulator: string; evidenceUrl: string; amount: number | null; currency: string; qualityStatus: "verified_override" | "not_disclosed"; reason: string }>;
@@ -147,6 +147,18 @@ async function main() {
       const rev = await sql.unsafe(`SELECT review_status FROM public.regulatory_case_amount_reviews WHERE source_row_id = $1`, [r.sourceRowId]);
       const status = (rev[0] as unknown as { review_status: string } | undefined)?.review_status ?? null;
       console.log(JSON.stringify({ releaseReview: r.sourceRowId, currentStatus: status, evidence: r.evidenceUrl }));
+      if (status === null && r.signOff) {
+        if (apply) {
+          const res = await sql.unsafe(
+            `INSERT INTO public.regulatory_case_amount_reviews (source_row_id, review_status, reason, evidence_url, reviewed_by, reviewed_at)
+             SELECT id, 'approved', 'Read before the outlier monitor asked: ' || $2::text, $3, $4, now() FROM public.all_regulatory_fines WHERE id = $1`,
+            [r.sourceRowId, r.quote.slice(0, 460), r.evidenceUrl, r.reviewedBy ?? null],
+          );
+          if (res.count !== 1) { failures.push(`${r.sourceRowId}: sign-off matched ${res.count} rows`); continue; }
+        }
+        changed++;
+        continue;
+      }
       if (status !== "required") continue;
       if (apply) {
         const res = await sql.unsafe(

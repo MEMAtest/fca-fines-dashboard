@@ -334,6 +334,13 @@ export function buildReviewedAmountRegressionIssues(
       && trustedPositive;
     if (verifiedManualOverride) return;
 
+    // A recorded decision that the sum is not a fine (a payment under an undertaking) is an answer, not drift.
+    const decidedNotAFine = row.amountQuality === "not_disclosed"
+      && row.amountOriginal === null
+      && Boolean(row.amountVerificationUrl?.trim())
+      && Boolean(row.amountOverrideReason?.trim());
+    if (decidedNotAFine) return;
+
     if (Number(row.amountOriginal) !== event.amount) {
       addIssue(event, "reviewed_source_amount_changed", matchingRows);
       return;
