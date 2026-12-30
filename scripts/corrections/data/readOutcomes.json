@@ -3024,7 +3024,7 @@
 {"id": "9af36032-51c5-43b4-8a38-2e85c3bd1c30", "regulator": "FDIC", "party": "William J.Burnell", "note": "Outcome in the regulator's record: case dropped (penalty notice dismissed)."},
 {"id": "abb86da9-dc4e-4491-9afc-7abc7f6ac0df", "regulator": "FDIC", "party": "WILLIAM S. ELLIOTT", "note": "Outcome in the regulator's record: cleared (penalty action dismissed by the Board)."},
 {"id": "51508098-2bab-4267-b9b3-59d3a7c200b4", "regulator": "OCC", "party": "Addisha Jackson", "note": "Outcome in the regulator's record: proposed action (a notice of charges was issued, and the regulator's list does not say how it ended)."},
-{"id": "1bd44f8f-e844-40a6-b0f9-ebb62f03c903", "regulator": "OCC", "party": "Aileen Faccenda", "note": "Outcome in the regulator's record: fined, amount given in the regulator's list, also prohibited from banking."},
+{"id": "1bd44f8f-e844-40a6-b0f9-ebb62f03c903", "regulator": "OCC", "party": "Aileen Faccenda", "note": "Outcome in the regulator's record: fined, amount given in the regulator's notice, also prohibited from banking."},
 {"id": "186d3d97-04d8-4b51-9b71-b97df1b09afe", "regulator": "OCC", "party": "Amsouth Bank, N.A.", "note": "Outcome not stated: the regulator's list says only that this was a securities enforcement action."},
 {"id": "0898edc5-50f1-4053-916f-4933c72020bb", "regulator": "OCC", "party": "Archie G. Overby", "note": "Outcome in the regulator's record: proposed action (a notice of charges was issued, and the regulator's list does not say how it ended)."},
 {"id": "2d360788-0158-45bf-8975-6ac915fa93d4", "regulator": "OCC", "party": "Armando De Leon", "note": "Outcome in the regulator's record: proposed action (a notice of charges was issued, and the regulator's list does not say how it ended)."},
@@ -3887,8 +3887,8 @@
 {"id": "dd30ea91-eec5-4f21-8732-4c0c5870321e", "regulator": "FDIC", "party": "First Bank of Delaware", "note": "Outcome in the regulator's record: an order on the same USD 304,000 fine, counted once, on the October 2008 entry."},
 {"id": "0106f962-425d-41ab-90ef-8c1a9e59807b", "regulator": "FDIC", "party": "PINNACLE BANK", "note": "Outcome in the regulator's record: an order on the same USD 4,200 fine, counted once, on the June 1998 entry."},
 {"id": "1dbdae70-2b9a-43f9-9561-d4eba33e5ee2", "regulator": "FDIC", "party": "Cornelius Campbell Burgess", "note": "Outcome not final: the FDIC set a USD 200,000 penalty and a ban, and a court of appeals put the order on hold in September 2017."},
-{"id": "a9e06a5c-817e-4134-9a3a-e49b2c165277", "regulator": "OCC", "party": "Henry Ward", "note": "Outcome in the regulator's record: fined, amount given in the regulator's list, also prohibited from banking."},
-{"id": "058dcb19-d958-4355-a05d-7f0509237974", "regulator": "OCC", "party": "Ira Lee Brannan", "note": "Outcome in the regulator's record: fined, amount given in the regulator's list, also prohibited from banking."},
-{"id": "ffa53acd-fb74-4b83-8daf-351dd91fd62d", "regulator": "OCC", "party": "Frank McFarland", "note": "Outcome in the regulator's record: fined, amount given in the regulator's list, also issued with a notice of charges."}
+{"id": "a9e06a5c-817e-4134-9a3a-e49b2c165277", "regulator": "OCC", "party": "Henry Ward", "note": "Outcome in the regulator's record: fined, amount given in the regulator's notice, also prohibited from banking."},
+{"id": "058dcb19-d958-4355-a05d-7f0509237974", "regulator": "OCC", "party": "Ira Lee Brannan", "note": "Outcome in the regulator's record: fined, amount given in the regulator's notice, also prohibited from banking."},
+{"id": "ffa53acd-fb74-4b83-8daf-351dd91fd62d", "regulator": "OCC", "party": "Frank McFarland", "note": "Outcome in the regulator's record: fined, amount given in the regulator's notice, also issued with a notice of charges."}
 ]
 }
