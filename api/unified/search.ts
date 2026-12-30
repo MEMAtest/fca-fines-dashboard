@@ -67,7 +67,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       if (Object.values(req.query).some(value => typeof value !== "string")) return res.status(400).json({error:"Invalid question"});
       const asked = req.query as Record<string,string>;
-      if (asked.askRead !== undefined) return res.status(200).json(await readAsk(run, asked.ask, asked.askRead));
+      if (asked.askRead !== undefined) {
+        const read = await readAsk(run, asked.ask, asked.askRead);
+        // Learn from what Ask missed. This must never slow or break an answer.
+        const { isVisitor, recordAsk } = await import("../../server/services/askMisses.js");
+        if (access.mode === "public-site" && isVisitor(req.headers) && asked.ask.trim()) {
+          const kept = recordAsk(((text: string, params: unknown[]) => sql.unsafe(text, params as never[])) as never, asked.ask, read)
+            .catch((error) => console.error("Ask question not recorded", error instanceof Error ? error.message : error));
+          if (process.env.VERCEL) (await import("@vercel/functions")).waitUntil(kept);
+        }
+        return res.status(200).json(read);
+      }
       const { status, body } = await answerAsk(run, asked);
       return res.status(status).json(body);
     }

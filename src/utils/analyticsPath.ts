@@ -12,3 +12,11 @@ export function canonicalizeAnalyticsPath(path: string): string {
     ? REDACTED_BOARD_PACK_SHARE_PATH
     : pathname || "/";
 }
+
+/** The address given to visitor statistics: the page and where the visit came from, never what was typed or listed. */
+export function analyticsUrl(address: string): string {
+  const url = new URL(address);
+  for (const key of [...url.searchParams.keys()]) if (!key.startsWith("utm_")) url.searchParams.delete(key);
+  url.hash = "";
+  return url.toString();
+}
