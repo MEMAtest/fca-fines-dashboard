@@ -123,7 +123,7 @@ export function Developers() {
                 Start with the API <ArrowUpRight aria-hidden="true" />
               </a>
               <a href="#access" className="developers-button">Discuss a data licence <ArrowUpRight aria-hidden="true" /></a>
-              <Link to="/countries/methodology/v2" className="developers-button">
+              <Link to="/countries/methodology" className="developers-button">
                 <BookOpen aria-hidden="true" /> Methodology
               </Link>
             </div>
@@ -131,7 +131,7 @@ export function Developers() {
           <div className="developers-hero__code" aria-label="Registered API example">
             <div className="developers-hero__code-bar"><span>GET</span><code>/api/country-risk/list</code></div>
             <pre><code>{`{
-  "methodologyVersion": "4.0.0",
+  "methodologyVersion": "4.1.0",
   "count": 214,
   "readyForDefault": true,
   "results": [ ... ]

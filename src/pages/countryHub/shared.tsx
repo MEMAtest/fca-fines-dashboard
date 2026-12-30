@@ -1,4 +1,4 @@
-import { Flag, Landmark, Layers, Scale, ShieldCheck } from "lucide-react";
+import { Activity, Flag, Landmark, Layers, Scale, ShieldCheck } from "lucide-react";
 import { type RiskBand } from "../../data/countryRiskScore.js";
 import { publicAuthoritySiteStatus } from "../../data/regulatorySignal.js";
 
@@ -7,6 +7,7 @@ export const PILLAR_ICON: Record<string, typeof Scale> = {
   effectiveness: ShieldCheck,
   safeguards: Scale,
   governance: Landmark,
+  stability: Activity,
   icrg: Flag,
 };
 

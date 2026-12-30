@@ -21,7 +21,7 @@ function Calculation({ m }: { m: HubModel }) {
       <h2>How this score was calculated</h2>
       <div className="cx-card cx-meth">
         <p>
-          Three current pillars; higher means greater underlying country risk. Missing information is never treated as
+          Higher scores mean greater underlying country risk. Missing information is never treated as
           zero risk. FATF status and sanctions are shown separately, except for the labelled FATF listing status used
           where no mutual evaluation exists and the minimum scores for EU-listed jurisdictions and specified financial restrictions.
           {publicExplanation.minimumNote && ` ${publicExplanation.minimumNote}`}
@@ -90,7 +90,7 @@ export function AllFigures({ m, open }: { m: HubModel; open?: boolean }) {
     ["Position by risk", rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} of ${rank.total}`],
     ["Global average", globalAverage.toFixed(1)],
     ...publicExplanation.pillars.map((pillar): [string, string] => [pillar.label, pillar.score === null ? "Not available" : `${pillar.score.toFixed(1)} / 10`]),
-    ...governanceEvidenceRows.map((row): [string, string] => [row.label, `${row.risk.toFixed(1)} / 10 risk (World Bank ${row.percentile.toFixed(1)}/100)`]),
+    ...governanceEvidenceRows.map((row): [string, string] => [`World Bank: ${row.label}`, `${row.risk.toFixed(1)} / 10 risk (World Bank ${row.percentile.toFixed(1)}/100)`]),
     ...frameworkSignals.map((signal): [string, string] => [signal.label, signal.value]),
   ];
   return (

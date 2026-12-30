@@ -57,7 +57,7 @@ export function sourceLibrary(m: HubModel): LibrarySource[] {
       id: "governance", title: "World Bank governance indicators", publisher: "World Bank",
       finding: governance === null ? "No governance figures are published." : `Governance and institutions ${governance.toFixed(1)}/10 risk.`,
       about: "Six measures of corruption control, rule of law, regulation, government, stability and accountability.",
-      use: "score", pillars: scored.has("governance") ? ["governance"] : [], changes: [], ...dated("governance"),
+      use: "score", pillars: ["governance", "stability"].filter(key => scored.has(key)), changes: [], ...dated("governance"),
     },
     {
       id: "fatf-list", title: "FATF grey and black lists", publisher: "FATF", finding: `${statusHeading}.`,

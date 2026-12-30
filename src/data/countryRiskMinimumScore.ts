@@ -2,7 +2,7 @@
  * RegActions policy minimums. The V3.2 rule remains the safety net, including
  * for provisional ratings. Only comparable V4 assessments use the second rule.
  *
- * The three weighted pillars measure a country's own controls and institutions.
+ * The four weighted pillars measure a country's own controls and institutions.
  * They cannot see that the EU has formally listed a country as high risk, or that
  * the US, UK and EU have all restricted whole sectors of its economy. Without a
  * minimum, Russia scored "moderate". The rule only ever raises a score.
@@ -126,12 +126,13 @@ export function countryRiskMinimumScoreV4(
   const banks = systems("specified-banks") >= 2;
   const transfers = systems("territorial-transfers") > 0;
   if (!reserves && !banks && !transfers) return incumbent;
-  const value = reserves && banks ? 7 : 5;
+  const value = reserves && banks ? 8 : reserves || banks ? 7 : 5;
   if (incumbent && incumbent.value > value) return incumbent;
-  const reason = transfers
+  const reason = !reserves && !banks && transfers
     ? "subject to US restrictions on certain transfers. This reflects US exposure, not a blanket UK or EU ban"
     : reserves && banks
       ? "subject to restrictions on central bank reserves and specific banks in multiple jurisdictions"
+      : banks ? "subject to restrictions on specific banks in multiple jurisdictions"
       : "subject to EU and UK restrictions on services for managing central bank reserves";
   return {
     value, applied: underlyingScore < value, reason,

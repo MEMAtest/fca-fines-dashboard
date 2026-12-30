@@ -557,6 +557,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean): Count
       { key: "effectiveness", label: "AML/CFT effectiveness", risk: riskV3.pillars.effectiveness.score, appliedWeight: riskV3.pillars.effectiveness.appliedWeight, contribution: riskV3.pillars.effectiveness.contribution },
       { key: "safeguards", label: "Technical compliance", risk: riskV3.pillars.safeguards.score, appliedWeight: riskV3.pillars.safeguards.appliedWeight, contribution: riskV3.pillars.safeguards.contribution },
       { key: "governance", label: "Governance and institutions", risk: riskV3.pillars.governance.score, appliedWeight: riskV3.pillars.governance.appliedWeight, contribution: riskV3.pillars.governance.contribution },
+      ...(riskV3.pillars.stability.score === null ? [] : [{ key: "stability" as const, label: "Political stability", risk: riskV3.pillars.stability.score, appliedWeight: riskV3.pillars.stability.appliedWeight, contribution: riskV3.pillars.stability.contribution }]),
     ],
     currentGovernanceDomains: [
       { key: "corruption", label: "Corruption and integrity", risk: governanceRisk(country.iso2, "cc") },
@@ -830,6 +831,7 @@ export function regionalAverages(): RegionalAverage[] {
 }
 
 export interface PillarAverages {
+  stability: number;
   /** Mean current v3 contribution from FATF effectiveness. */
   effectiveness: number;
   /** Mean current v3 contribution from technical compliance. */
@@ -857,7 +859,7 @@ export function pillarAverages(): PillarAverages {
     const scores = results.map((result) => result.pillars[key].score).filter((score): score is number => score !== null);
     return scores.length ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10 : 0;
   };
-  _pillarAverages = { effectiveness: mean("effectiveness"), safeguards: mean("safeguards"), governance: mean("governance") };
+  _pillarAverages = { effectiveness: mean("effectiveness"), safeguards: mean("safeguards"), governance: mean("governance"), stability: mean("stability") };
   return _pillarAverages;
 }
 

@@ -1,3 +1,4 @@
+import { usesV4Governance } from "../../data/governanceV4.js";
 /**
  * What stands behind each part of the score, in groups a reader can compare.
  * FATF's own ratings are turned into the same 0 to 10 risk direction as the
@@ -83,8 +84,10 @@ function recommendation(record: FatfAssessmentRecord, index: number): Rating {
 
 /** The evidence groups for one part of the score. Empty when we hold none. */
 export function indicatorsFor(iso2: string, pillar: string): Indicator[] {
-  if (pillar === "governance") {
-    return buildCountryRiskGovernanceEvidenceRows(iso2).map((row) => ({
+  if (pillar === "governance" || pillar === "stability") {
+    return buildCountryRiskGovernanceEvidenceRows(iso2)
+      .filter(row => pillar === "stability" ? row.key === "pv" : row.key !== "pv" || !usesV4Governance(iso2))
+      .map((row) => ({
       label: row.label, note: `World Bank score: ${row.percentile.toFixed(1)} out of 100`, risk: row.risk, ratings: [],
     }));
   }

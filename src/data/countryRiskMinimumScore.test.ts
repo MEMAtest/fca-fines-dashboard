@@ -18,21 +18,22 @@ const asOf = new Date("2026-12-29T12:00:00Z");
 const approved = (iso: string) => getApprovedSanctions(iso)?.programs ?? [];
 
 describe("minimum country scores", () => {
-  it("raises only the four weighted values below a reviewed minimum", () => {
+  it("raises only the five weighted values below a reviewed minimum", () => {
     const moved = pageCountries()
       .map((country) => computeCountryRiskV3(country.iso2, { asOf }))
       .filter((result) => result.score !== result.underlyingScore)
       .map((result) => ({ iso2: result.iso2, before: result.underlyingScore, after: result.score }))
       .sort((a, b) => b.iso2.localeCompare(a.iso2));
     expect(moved).toEqual([
-      { iso2: "RU", before: 4.5, after: 7 },
-      { iso2: "MC", before: 4.7, after: 5 },
-      { iso2: "CU", before: 4.5, after: 5 },
-      { iso2: "BY", before: 4.9, after: 5 },
+      { iso2: "TT", before: 4.9, after: 5 },
+      { iso2: "RU", before: 4.4, after: 8 },
+      { iso2: "MC", before: 4.4, after: 5 },
+      { iso2: "CU", before: 4.2, after: 5 },
+      { iso2: "BY", before: 4.7, after: 7 },
     ]);
-    expect(computeCountryRiskV3("RU").band).toBe("very-high");
+    expect(computeCountryRiskV3("RU", { asOf }).band).toBe("very-high");
     expect(computeCountryRiskV3("MC").band).toBe("high");
-    expect(computeCountryRiskV3("GB")).toMatchObject({ score: 2.4, band: "low", minimumScore: null });
+    expect(computeCountryRiskV3("GB")).toMatchObject({ score: 2.3, band: "low", minimumScore: null });
   });
 
   it("retains the established EU list and broad sanctions safety net", () => {
@@ -57,18 +58,21 @@ describe("minimum country scores", () => {
         score, status: "provisional", minimumScore: { value: 7, applied: false },
       });
     }
-    expect(computeCountryRiskV3("VE", { asOf })).toMatchObject({ score: 8.2, minimumScore: { value: 7, applied: false } });
+    expect(computeCountryRiskV3("VE", { asOf })).toMatchObject({ score: 7.9, minimumScore: { value: 7, applied: false } });
   });
 
   it("counts each authority once per financial restriction, irrespective of the EU AML list", () => {
     const european = approved("RU").filter(p => p.imposer !== "OFAC");
     expect(countryRiskMinimumScoreV4("RU", 4.5, european, false, asOf)).toMatchObject({
-      value: 7, applied: true, checkedAt: "2026-12-29",
+      value: 8, applied: true, checkedAt: "2026-12-29",
     });
     const uk = european.filter(p => p.imposer === "UK");
     expect(countryRiskMinimumScoreV4("RU", 4.5, [...uk, ...uk], false, asOf)).toBeNull();
     expect(countryRiskMinimumScoreV4("RU", null, approved("RU"), true, asOf)).toBeNull();
     expect(countryRiskMinimumScoreV4("BY", 4.9, approved("BY"), false, asOf)?.evidence?.map(e => e.authority)).toEqual(["EU", "UK"]);
+    expect(countryRiskMinimumScoreV4("BY", 4.7, approved("BY"), false, asOf)).toMatchObject({ value: 7, applied: true });
+    expect(countryRiskMinimumScoreV4("BY", 7.3, approved("BY"), false, asOf)).toMatchObject({ value: 7, applied: false });
+    expect(countryRiskMinimumScoreV4("RU", 8.3, approved("RU"), true, asOf)).toMatchObject({ value: 8, applied: false });
     // Belarus's OFAC programme is not a second central-bank measure.
     expect(countryRiskMinimumScoreV4("BY", 4.9, approved("BY").filter(p => p.imposer !== "UK"), false, asOf)).toBeNull();
     expect(countryRiskMinimumScoreV4("BY", 4.9, approved("BY"), false, new Date("2027-03-01"))).toBeNull();
@@ -94,12 +98,12 @@ describe("minimum country scores", () => {
 
   it("explains itself and keeps the sums honest", () => {
     const russia = computeCountryRiskV3("RU", { asOf });
-    expect(minimumScoreSentence(russia)).toBe("Raised from 4.5 to our 7.0 minimum because it is subject to restrictions on central bank reserves and specific banks in multiple jurisdictions.");
-    expect(russia.arithmetic).toMatch(/= 4\.5; raised to the 7\.0 minimum/);
+    expect(minimumScoreSentence(russia)).toBe("Raised from 4.4 to our 8.0 minimum because it is subject to restrictions on central bank reserves and specific banks in multiple jurisdictions.");
+    expect(russia.arithmetic).toMatch(/= 4\.4; raised to the 8\.0 minimum/);
     expect(russia.sensitivity).toMatchObject({ nearThreshold: false, scoreRange: null });
     const calculation = buildCountryRiskV3PublicExplanation(russia).calculation!;
-    expect(calculation.total).toBe(4.5);
-    expect(calculation.minimum?.value).toBe(7);
+    expect(calculation.total).toBe(4.4);
+    expect(calculation.minimum?.value).toBe(8);
     expect(buildCountryRiskV3PublicExplanation(computeCountryRiskV3("GB")).calculation!.minimum).toBeNull();
   });
 
@@ -113,9 +117,20 @@ describe("minimum country scores", () => {
     ];
     expect(scoreDeltaEvents(snapshots)).toEqual([]);
     expect(computeMovers(1, snapshots, []).status).toBe("insufficient");
-    const current = [...snapshots,
+    const prior = [...snapshots,
       { date: "2026-12-29", scores: { RU: 7, FR: 3 }, methodologyVersion: "4.0.0" },
       { date: "2027-01-05", scores: { RU: 7, FR: 3.6 }, methodologyVersion: "4.0.0" },
+    ];
+    expect(scoreDeltaEvents(prior, 0.5, "4.0.0").map(event => event.iso2)).toEqual(["FR"]);
+    const previousMovers = computeMovers(1, prior, [], 10, "4.0.0");
+    expect(previousMovers.status === "ready" && previousMovers.risers.map(mover => mover.iso2)).toEqual(["FR"]);
+    const rebase = [...prior,
+      { date: "2027-01-06", scores: { RU: 8, FR: 3 }, methodologyVersion: "4.1.0" },
+    ];
+    expect(scoreDeltaEvents(rebase)).toEqual([]);
+    expect(computeMovers(1, rebase, []).status).toBe("insufficient");
+    const current = [...rebase,
+      { date: "2027-01-13", scores: { RU: 8, FR: 3.6 }, methodologyVersion: "4.1.0" },
     ];
     expect(scoreDeltaEvents(current).map(event => event.iso2)).toEqual(["FR"]);
     const movers = computeMovers(1, current, []);
@@ -132,7 +147,7 @@ describe("minimum country scores", () => {
     expect(snapshotChanges("France", { ...france, score: france.score! - 1, methodology: "3.2.0" }, france, "FR")).toEqual([]);
     expect(snapshotChanges("France", { ...france, score: france.score! - 1 }, france, "FR").map((change) => change.what))
       .toEqual(["Risk score"]);
-    expect(buildCountryDecisionPackEvidence("RU", new Date()).baseline.minimumNote).toContain("7.0 minimum");
+    expect(buildCountryDecisionPackEvidence("RU", asOf).baseline.minimumNote).toContain("8.0 minimum");
   });
 
   it("holds only real countries and spots a change in the Commission's table", () => {

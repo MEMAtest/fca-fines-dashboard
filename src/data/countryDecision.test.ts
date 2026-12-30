@@ -47,7 +47,7 @@ describe("v3 score-driver explainability", () => {
   it("orders Venezuela's scored pillars by contribution and separates overlays", () => {
     const decision = decisionFor("VE");
     expect(decision.scoreDrivers[0]).toMatch(/^AML\/CFT effectiveness:/);
-    expect(decision.scoreDrivers[0]).toContain("= 4.4 points");
+    expect(decision.scoreDrivers[0]).toContain("= 3.9 points");
     expect(decision.scoreDrivers.join(" ")).not.toMatch(/FATF|sanctions/i);
     expect(decision.treatmentOverlays.join(" ")).toMatch(/FATF treatment overlay/i);
     expect(decision.treatmentOverlays.join(" ")).toMatch(/Sanctions: Venezuela is under sectoral sanctions/);

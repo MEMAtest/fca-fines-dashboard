@@ -65,7 +65,7 @@ export const COUNTRY_RISK_METHODOLOGIES: Record<CountryRiskMethodology, CountryR
 
 /** Resolve an explicit API/history selector; no unknown version silently falls back. */
 export function resolveCountryRiskMethodology(value: string | null | undefined): CountryRiskMethodology {
-  if (!value || value === "current" || value === "latest" || value === "v4" || value === "v3" || value === COUNTRY_RISK_V3_METHODOLOGY_VERSION) return "v3";
+  if (!value || value === "current" || value === "latest" || value === "v4" || value === "4.0.0" || value === "v4.1" || value === "v3" || value === COUNTRY_RISK_V3_METHODOLOGY_VERSION) return "v3";
   // v3.0.0 was the pre-release label used while the same v3 formula was being
   // finalised. Keep it as an explicit compatibility alias so saved links and
   // API clients do not fail after a v3 minor release (3.1.0 likewise). It is

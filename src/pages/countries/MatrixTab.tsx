@@ -46,6 +46,7 @@ export function MatrixTab({ index }: { index: CountryIndexEntry[] }) {
     { key: "effectiveness", label: "FATF effectiveness", value: pillars.effectiveness },
     { key: "safeguards", label: "Technical safeguards", value: pillars.safeguards },
     { key: "governance", label: "Governance and institutions", value: pillars.governance },
+    { key: "stability", label: "Political stability", value: pillars.stability },
   ];
 
   return (

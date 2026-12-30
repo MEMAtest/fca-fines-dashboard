@@ -190,6 +190,21 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       retrievedAt: bundle.exportedAt,
       sourceUrl: "https://regactions.com/countries/methodology",
     });
+    const age = bundle.v3.sensitivity.assessmentAge;
+    if (age) {
+      rows.push({
+        section: "score",
+        key: "full-assessment",
+        value: age.bandSensitive
+          ? `${age.fullAssessment}. A one-point change in effectiveness risk could change the band. Later technical reviews do not reset this date.`
+          : `${age.fullAssessment}. Later technical reviews do not reset this date.`,
+        status: "context",
+        scored: "false",
+        effectiveAt: age.fullAssessment,
+        retrievedAt: bundle.exportedAt,
+        sourceUrl: "https://www.fatf-gafi.org/en/publications/Mutualevaluations/Assessment-ratings.html",
+      });
+    }
     rows[1] = {
       section: "score",
       key: "confidence",
@@ -210,7 +225,7 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
         scored: "true",
         effectiveAt: bundle.v3.asOf,
         retrievedAt: bundle.exportedAt,
-        sourceUrl: key === "governance"
+        sourceUrl: key === "governance" || key === "stability"
           ? "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
           : key === "icrg"
             ? "https://www.fatf-gafi.org/en/publications/High-risk-and-other-monitored-jurisdictions.html"

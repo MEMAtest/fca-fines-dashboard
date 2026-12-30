@@ -444,6 +444,7 @@ function topDriver(hi: CountryView, lo: CountryView): string | undefined {
     effectiveness: "AML/CFT effectiveness",
     safeguards: "technical compliance",
     governance: "governance and institutions",
+    stability: "political stability",
   } as const;
   const keys = Object.keys(labels) as Array<keyof typeof labels>;
   const candidates = keys

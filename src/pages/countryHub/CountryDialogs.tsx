@@ -10,7 +10,7 @@ import { RiskPill } from "../../components/risk/RiskPill.js";
 import { BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
 import { CHANGE_KIND_LABELS, recentChangesForCountry } from "../../data/countryChanges.js";
 import { countrySlug } from "../../data/countries.js";
-import { COUNTRY_RISK_V3_PILLAR_PLAIN } from "../../data/countryRiskV3Presentation.js";
+import { contributionShares, COUNTRY_RISK_V3_PILLAR_PLAIN } from "../../data/countryRiskV3Presentation.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import { AttrCard } from "./cards.js";
@@ -44,6 +44,7 @@ function Calculation({ m, close, go }: Shared) {
     return { ...row, adds: row.score * weight };
   });
   const sum = rows.reduce((total, row) => total + row.adds, 0);
+  const shares = contributionShares(rows.map(row => row.adds));
   const shade = ["#b5521f", "#3c8a5c", "#0c4a35", "#a8742a"];
   return (
     <InsightDialog className="cv-dialog cv-dialog--wide" title="How the country risk score is calculated" lead={`${country.name} · V4: each part is scored from 0 to 10, weighted and added together.`} onClose={close}
@@ -66,8 +67,9 @@ function Calculation({ m, close, go }: Shared) {
               );
             })}
           </ul>
+          <p className="cv-note">Share of the score before any minimum</p>
           <div className="cv-calc__bar" aria-hidden="true">
-            {rows.map((row, index) => row.adds > 0 && <span key={row.key} style={{ flexGrow: row.adds, background: shade[index] }}>{Math.round((row.adds / sum) * 100)}%</span>)}
+            {rows.map((row, index) => row.adds > 0 && <span key={row.key} style={{ flexGrow: row.adds, background: shade[index] }}>{shares[index]}%</span>)}
           </div>
           <p className="cv-calc__sum">{rows.map((row) => row.adds.toFixed(3)).join(" + ")} = <b>{sum.toFixed(3)}</b> <ArrowRight size={16} aria-hidden="true" /> <b className="cv-chip">{calculation!.total.toFixed(1)} rounded</b></p>
           {calculation!.minimum && <p className="cv-warn">{publicExplanation.minimumNote}{" "}
@@ -75,10 +77,11 @@ function Calculation({ m, close, go }: Shared) {
         </>
       ) : <p className="cv-warn">No headline score is published for {country.name}, so there is no calculation to show.</p>}
       {m.riskV3.status === "provisional" && <p className="cv-warn">Provisional rating. The calculation uses the previous weights for the evidence available.</p>}
-      {country.iso2 === "SL" && <p className="cv-note">Two technical grades differ between the consolidated ratings and the regional follow-up. Neither reading changes this rating.</p>}
+      {m.riskV3.sensitivity.assessmentAge && <p className="cv-note">Full assessment: {m.riskV3.sensitivity.assessmentAge.fullAssessment}. A later review of laws does not by itself update the effectiveness grades.</p>}
+      {country.iso2 === "SL" && <p className="cv-note">The sixth regional follow-up updated two technical grades (R19 and R34) to largely compliant. This affects the rules score, not the assessment of how controls work.</p>}
       {m.riskV3.sensitivity.nearThreshold && <p className="cv-note">Close to a rating boundary. Check the underlying evidence before changing customer checks.</p>}
       {m.bandNote && <p className="cv-warn">{m.bandNote}</p>}
-      {missingInformation.length > 0 && <p className="cv-warn">{missingInformation.join(". ")}. Missing information is never treated as zero risk.</p>}
+      {missingInformation.length > 0 && <p className="cv-warn">{missingInformation.join(". ")}.{m.riskV3.status === "provisional" && " Missing information is never treated as zero risk."}</p>}
       <div className="cv-calc__notes">
         <div><h3>What affects the score</h3><p>{rows.map((row) => `${row.label} (${row.weightPct}%)`).join(", ")}. The EU high-risk list and certain financial restrictions can set a minimum. Only the highest minimum applies.</p></div>
         <div><h3>What does not</h3><p>A single named designation, enforcement activity and the corruption index do not add points. A FATF listing counts only where FATF has never evaluated the country. The rating is not a decision about a customer.</p></div>
@@ -92,7 +95,7 @@ function Assessment({ m, pillar: key, close, open }: Shared & { pillar: string }
   const pillar = publicExplanation.pillars.find((item) => item.key === key) ?? publicExplanation.pillars[0];
   const groups = indicatorsFor(country.iso2, pillar.key);
   const [group, setGroup] = useState("all");
-  const source = sourceLibrary(m).find((item) => item.id === (key === "governance" ? "governance" : key === "icrg" ? "fatf-list" : "fatf-assessment"))!;
+  const source = sourceLibrary(m).find((item) => item.id === (key === "governance" || key === "stability" ? "governance" : key === "icrg" ? "fatf-list" : "fatf-assessment"))!;
   const ratings = groups.filter((item) => group === "all" || item.label === group).flatMap((item) => item.ratings);
   return (
     <InsightDialog className="cv-dialog cv-dialog--wide" title={`${pillar.label}: ${pillar.score === null ? "not available" : `${pillar.score.toFixed(1)} out of 10`}`} lead={COUNTRY_RISK_V3_PILLAR_PLAIN[pillar.key]} onClose={close}
@@ -112,7 +115,7 @@ function Assessment({ m, pillar: key, close, open }: Shared & { pillar: string }
           )}
         </div>
       )}
-      <p className="cv-note">Higher figures mean more risk. {pillar.key === "governance" ? "Stronger World Bank governance indicators mean lower risk." : pillar.key === "icrg" ? "" : "The figures come from FATF’s published ratings, converted to a 0 to 10 scale."}</p>
+      <p className="cv-note">Higher figures mean more risk. {pillar.key === "governance" || pillar.key === "stability" ? "Stronger World Bank governance indicators mean lower risk." : pillar.key === "icrg" ? "" : "The figures come from FATF’s published ratings, converted to a 0 to 10 scale."}</p>
     </InsightDialog>
   );
 }
