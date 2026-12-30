@@ -2432,17 +2432,17 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     path: "/uk-enforcement",
     title: "UK Enforcement | Financial and Adjacent Regulatory Penalties",
     description:
-      "Search UK financial, sanctions, data, competition, audit, and pensions enforcement actions from official regulator sources.",
+      "Search UK financial, sanctions, data, competition, audit, pensions and law firm enforcement actions from official regulator sources.",
     keywords:
-      "UK enforcement, PRA fines, PSR fines, OFSI penalties, ICO monetary penalties, CMA fines, FRC sanctions, pensions regulator penalties",
+      "UK enforcement, PRA fines, PSR fines, OFSI penalties, ICO monetary penalties, CMA fines, FRC sanctions, pensions regulator penalties, SRA law firm fines",
     ogType: "website",
     bodyContent: renderStaticPageBody(
       "UK Enforcement",
-      "Search UK financial and adjacent regulator enforcement across FCA, PRA, PSR, OFSI, ICO, CMA, FRC, and pensions sources.",
+      "Search UK financial and adjacent regulator enforcement across FCA, PRA, PSR, OFSI, ICO, CMA, FRC, TPR and SRA sources.",
       [
         {
           heading: "Focused UK View",
-          body: "The UK workspace keeps financial, sanctions, competition, data protection, audit, and pensions enforcement in one focused search surface.",
+          body: "The UK workspace keeps financial, sanctions, competition, data protection, audit, pensions and law firm enforcement in one focused search surface.",
         },
         {
           heading: "Official-Source Monitoring",

@@ -157,12 +157,12 @@ function wantFrom(typed: string): Want {
 
 const CONTINUES = /^compare (?:it |that |them |this )?(?:with|to|against)\b|^(?:and|but|also|i mean|i meant|sorry|no|actually|what about|how about|what if|same|do the same|now (?:just|only)|then|ok|only|just|add|include|instead|plus)\b|\b(?:they|them|their|theirs|it|its|those|these|that|this one|instead|too|as well|same|similar|ones|any other|any more|others)\b|\b(?:only|specifically|i meant?)$/;
 
-const MISSING: ReadonlyArray<[sectors: readonly string[], note: string]> = [
-  [["Accounting and audit"], "Ask doesn’t cover the FRC, the UK’s audit regulator, yet. It issues many of the fines for this type of firm."],
-  [["Legal services"], "Ask doesn’t cover the Solicitors Regulation Authority yet. It can also fine UK law firms."],
-  [["Pensions"], "Ask doesn’t cover The Pensions Regulator yet. It can fine UK pension schemes and their trustees."],
+/** What our records of a UK regulator leave out, so a count is never read as everything it did. */
+const PARTIAL: ReadonlyArray<[code: string, sector: string, note: string]> = [
+  ["SRA", "Legal services", "Our Solicitors Regulation Authority records cover law firms, not individual solicitors, and start in SRA_START."],
+  ["TPR", "Pensions", "The Pensions Regulator names only some of those it fines, and our records of its fines start in July 2023."],
+  ["FRC", "", "FRC fines are shown after any discount for settling early."],
 ];
-const missingRegulators = (industries: readonly string[]) => MISSING.filter(([sectors]) => industries.some((industry) => sectors.includes(industry))).map(([, note]) => note);
 
 /** "ICO" is also an initial coin offering. Read it that way beside coin wording, or a regulator or country outside the UK. */
 export function coinOffering(question: string, now: number) {
@@ -485,8 +485,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     }
     if (!p.firm) next = "company";
     if (!p.firm && !p.industries.length && /\b(?:casinos|bookmakers|bookies|betting (?:shops|firms|companies)|gambling (?:firms|companies)|auction houses|football clubs)\b/.test(lower)) said = [...said, "I can’t pick out that type of firm yet, so this covers every type."];
-    // These firms are often fined by a UK regulator we leave out, so a low number would mislead.
-    if (!p.firm && !p.codes.length && (!p.countries.length || p.countries.some((place) => ["GB", "UK", "Europe"].includes(place)))) said = [...said, ...missingRegulators(p.industries)];
+    const inBritain = !p.countries.length || p.countries.some((place) => ["GB", "UK", "Europe"].includes(place));
+    if (!p.firm) said = [...said, ...PARTIAL.filter(([code, sector]) => p.codes.includes(code) || (!p.codes.length && inBritain && p.industries.includes(sector))).map(([, , note]) => note)];
+    if (!p.firm && !p.codes.length && inBritain && p.industries.includes("Pensions")) said = [...said, "It also fines employers over workplace pensions. Ask for “TPR fines” to see those."];
     // Say which words played no part, unless a note has already mentioned them.
     const unused = runs.flatMap((tokens, run) => tokens.filter((token, at) => token.text !== "and" && ((isUnknown(token) && token.text.length > 2) || (proper.some((span) => span.run === run && at >= span.from && at < span.to))) && !inside(run, at) && !implied?.used.test(token.text)).map((token) => typedAs(token.text)));
     const idle = unused.filter((word) => !said.some((note) => note.toLowerCase().includes(word.toLowerCase())));

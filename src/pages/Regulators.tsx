@@ -170,7 +170,7 @@ export function Regulators() {
               </Link>
               <Link to="/uk-enforcement" className="px-row">
                 <IconTile icon={Landmark} />
-                <span className="px-row__text"><strong>UK enforcement</strong><span>FCA, PRA, PSR, OFSI, ICO, CMA, FRC and TPR in one place.</span></span>
+                <span className="px-row__text"><strong>UK enforcement</strong><span>FCA, PRA, PSR, OFSI, ICO, CMA, FRC, TPR and SRA in one place.</span></span>
                 <ChevronRight size={18} aria-hidden="true" />
               </Link>
             </div>

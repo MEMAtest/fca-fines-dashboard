@@ -270,6 +270,10 @@ function buildRegulatorPhraseHints() {
   add('consumer enforcement', 'CMA');
   add('consumer refund', 'CMA');
   add('consumer refunds', 'CMA');
+  add('solicitors regulation authority', 'SRA');
+  add('solicitors', 'SRA');
+  add('law firm', 'SRA');
+  add('law firms', 'SRA');
   add('financial reporting council', 'FRC');
   add('audit enforcement', 'FRC');
   add('accountancy enforcement', 'FRC');

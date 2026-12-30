@@ -14,7 +14,7 @@ import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 it("limits default questions to the public list", () => {
   expect(PUBLIC_REGULATOR_CODES).toHaveLength(65);
   // Every regulator with its own page, the Bank of England's notices, the ICO and the CMA.
-  expect(askQuery({ ask: "All fines" })?.params[0]).toEqual([...PUBLIC_REGULATOR_CODES, "PRA", "CMA", "ICO"]);
+  expect(askQuery({ ask: "All fines" })?.params[0]).toEqual([...PUBLIC_REGULATOR_CODES, "PRA", "CMA", "ICO", "FRC", "OFSI", "PSR", "TPR", "SRA"]);
   // A court's fine in an ICO prosecution is not an ICO fine, whatever the summary says.
   expect(askQuery({ ask: "ICO fines", askKind: "fines" })?.text).toContain("WHEN regulator IN ('ICO','CMA') THEN breach_categories ? 'MONETARY_PENALTY'");
 });

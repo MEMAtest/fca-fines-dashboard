@@ -48,6 +48,7 @@ const REGULATOR_PALETTES: Record<string, RegulatorPalette> = {
   CMA: { ink: "#7e22ce", surface: "#f3e8ff", ring: "#d8b4fe" },
   FRC: { ink: "#334155", surface: "#e2e8f0", ring: "#cbd5e1" },
   TPR: { ink: "#047857", surface: "#d1fae5", ring: "#6ee7b7" },
+  SRA: { ink: "#9f1239", surface: "#ffe4e6", ring: "#fda4af" },
   BAFIN: { ink: "#991b1b", surface: "#fee2e2", ring: "#fca5a5" },
   AMF: { ink: "#6b21a8", surface: "#f3e8ff", ring: "#d8b4fe" },
   CNMV: { ink: "#a16207", surface: "#fef3c7", ring: "#fcd34d" },

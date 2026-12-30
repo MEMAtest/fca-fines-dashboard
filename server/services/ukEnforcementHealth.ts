@@ -74,8 +74,8 @@ const UK_HEALTH_CONTRACTS: Record<
   },
   PSR: {
     sourceLayer: "uk_enforcement_actions",
-    minimumHealthyRecords: 3,
-    freshnessWindowDays: 180,
+    minimumHealthyRecords: 8,
+    freshnessWindowDays: 400,
     requireRunRecency: true,
   },
   OFSI: {
@@ -102,10 +102,17 @@ const UK_HEALTH_CONTRACTS: Record<
     freshnessWindowDays: 180,
     requireRunRecency: true,
   },
+  // The Pensions Regulator last updated its penalty tables for the end of 2024.
   TPR: {
     sourceLayer: "uk_enforcement_actions",
-    minimumHealthyRecords: 30,
-    freshnessWindowDays: 365,
+    minimumHealthyRecords: 120,
+    freshnessWindowDays: 900,
+    requireRunRecency: true,
+  },
+  SRA: {
+    sourceLayer: "uk_enforcement_actions",
+    minimumHealthyRecords: 200,
+    freshnessWindowDays: 90,
     requireRunRecency: true,
   },
 };

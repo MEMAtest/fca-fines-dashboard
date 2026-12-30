@@ -98,7 +98,8 @@ export function askQuery(query: Record<string, string>, index?: NameIndex, fineI
     rules.push(`(CASE WHEN regulator='FCA' THEN trusted_amount_gbp>0 AND requires_amount_review IS NOT TRUE
  AND rtrim(split_part(split_part(lower(coalesce(source_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
  AND rtrim(split_part(split_part(lower(coalesce(notice_url,'')),'?',1),'#',1),'/') <> ALL(${excluded}::text[])
- WHEN regulator IN ('ICO','CMA') THEN breach_categories ? 'MONETARY_PENALTY'
+ WHEN regulator IN ('ICO','CMA','PSR','TPR','SRA') THEN breach_categories ? 'MONETARY_PENALTY'
+ WHEN regulator IN ('FRC','OFSI') THEN trusted_amount_gbp>0 AND requires_amount_review IS NOT TRUE
  ELSE breach_categories ? 'MONETARY_PENALTY'
  OR (regulator='PRA' AND trusted_amount_gbp>0)
  OR ${FINE_BY_SOURCE_SQL}

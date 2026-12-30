@@ -25,13 +25,22 @@ it("says when a type of firm is not separated, even if a company has the word in
     expect(read.query).not.toContain('"');
   }
 });
-it("names the regulator that is missing where it issues many of the fines", () => {
-  expect(ask("fines on accountants").notes).toContain("doesn’t cover the FRC");
-  for (const question of ["have any charities been fined", "tech companies fined in the UK", "tech companies fined in Australia", "have any estate agents been fined"]) expect(ask(question).notes).toBe("");
-  expect(ask("law firms fined in the UK").notes).toContain("Solicitors Regulation Authority");
-  expect(ask("pension fines").notes).toContain("The Pensions Regulator");
-  for (const question of ["law firms fined in South Africa", "pension firms fined by the FCA", "property fines in Chile", "fines on banks", "insurance fines"]) expect(ask(question).notes).toBe("");
-  expect(ask("has Barclays been fined").notes).toBe("");
+it("says what our records of the smaller UK regulators leave out", () => {
+  for (const question of ["law firms fined in the UK", "SRA fines", "fines by the solicitors regulation authority"]) expect(ask(question).notes, question).toContain("not individual solicitors");
+  for (const question of ["pension fines", "TPR fines", "who has the pensions regulator fined"]) expect(ask(question).notes, question).toContain("names only some of those it fines");
+  expect(ask("pension fines").notes).toContain("“TPR fines”");
+  expect(ask("TPR fines").notes).not.toContain("“TPR fines”");
+  expect(ask("FRC fines").notes).toContain("after any discount");
+  for (const question of ["law firms fined in South Africa", "pension firms fined by the FCA", "fines on accountants", "property fines in Chile", "fines on banks", "insurance fines", "has Barclays been fined", "OFSI fines", "PSR fines"]) expect(ask(question).notes, question).toBe("");
+  for (const question of ["have any charities been fined", "tech companies fined in the UK", "tech companies fined in Australia", "have any estate agents been fined"]) expect(ask(question).notes, question).toBe("");
+});
+it.each([
+  ["fines by the financial reporting council", "FRC"], ["audit watchdog fines", "FRC"], ["has the audit regulator fined KPMG", "FRC"],
+  ["biggest OFSI fine", "OFSI"], ["office of financial sanctions implementation penalties", "OFSI"],
+  ["payment systems regulator fines", "PSR"], ["who has the payments regulator fined", "PSR"],
+  ["fines by the pensions regulator", "TPR"], ["latest SRA fine", "SRA"], ["has the solicitors regulation authority fined anyone this year", "SRA"],
+])("reads %s as %s", (question, code) => {
+  expect(ask(question).query).toContain(code);
 });
 it("covers the ICO, and says where its records start", () => {
   for (const typed of ["ICO fines", "fines by the information commissioner", "biggest fine by the UK data protection regulator", "GDPR fines in the UK", "ICO fines 2020"]) expect(ask(typed).notes, typed).toContain("Our ICO records start in 2022");

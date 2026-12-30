@@ -41,6 +41,11 @@ export const REGULATORS = {
     regulatorFullName: "The Pensions Regulator",
     sourceDomain: "pensions" as UKEnforcementDomain,
   },
+  SRA: {
+    regulator: "SRA",
+    regulatorFullName: "Solicitors Regulation Authority",
+    sourceDomain: "legal" as UKEnforcementDomain,
+  },
 };
 
 export interface PartialUKEnforcementRecord {

@@ -82,6 +82,7 @@ const MORE_OFFICIAL_DOMAINS: Record<string, string[]> = {
   OFSI: ["gov.uk"],
   PRA: ["bankofengland.co.uk"],
   PSR: ["psr.org.uk"],
+  SRA: ["sra.org.uk"],
   TPR: ["thepensionsregulator.gov.uk"],
 };
 

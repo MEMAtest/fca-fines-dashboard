@@ -19,6 +19,7 @@ import {
 import { scrapeCmaEnforcement, unreadCmaItems } from "./lib/cmaCases.js";
 import { scrapeIcoEnforcement } from "./lib/icoCases.js";
 import { scrapePsrEnforcement, scrapeTprEnforcement, unreadCases } from "./lib/reviewedUkCases.js";
+import { scrapeSraEnforcement, unreadSraDecisions } from "./lib/sraFines.js";
 import {
   buildEnforcementContentHash,
   buildEnforcementIdentityKey,
@@ -63,8 +64,12 @@ const SOURCE_RETRY_ATTEMPTS =
 const SOURCE_RETRY_DELAY_MS =
   Number.parseInt(process.env.UK_ENFORCEMENT_SOURCE_RETRY_DELAY_MS || "", 10) || 15_000;
 
+/** The FCA has its own rules for old rows. The SRA takes decisions offline after about three years; ours stay. */
+const KEEPS_OLD_ROWS = new Set(["FCA", "SRA"]);
+
 /** What a reviewed list is missing, for the run record. */
 function toRead(regulator: string) {
+  if (regulator === "SRA") return unreadSraDecisions.length > 0 ? `To read and add to data/sraFines.json: ${unreadSraDecisions.join("; ")}`.slice(0, 1_000) : null;
   const found = regulator === "CMA" ? unreadCmaItems : unreadCases[regulator as keyof typeof unreadCases] ?? [];
   return found.length > 0 ? `To read and add to data/${regulator.toLowerCase()}Cases.json: ${found.join(" ")}`.slice(0, 1_000) : null;
 }
@@ -78,6 +83,7 @@ const UK_ENFORCEMENT_SOURCE_LOADERS: UKEnforcementSourceLoader[] = [
   { regulator: "CMA", load: scrapeCmaEnforcement },
   { regulator: "FRC", load: scrapeFrcEnforcement },
   { regulator: "TPR", load: scrapeTprEnforcement },
+  { regulator: "SRA", load: scrapeSraEnforcement },
 ];
 
 function getCliFlags() {
@@ -146,7 +152,7 @@ export async function upsertUKEnforcementRecords(
   if (replaceRegulators && records.length > 0) {
     const regulators = [
       ...new Set(records.map((record) => record.regulator)),
-    ].filter((regulator) => regulator !== "FCA");
+    ].filter((regulator) => !KEEPS_OLD_ROWS.has(regulator));
     if (regulators.length > 0) {
       // Guarded, reversible: rows missing from this batch move to uk_enforcement_actions_retired
       // (never a blanket DELETE). Rows in the batch are kept and upserted below.
