@@ -159,7 +159,7 @@ const CONTINUES = /^compare (?:it |that |them |this )?(?:with|to|against)\b|^(?:
 
 /** What our records of a UK regulator leave out, so a count is never read as everything it did. */
 const PARTIAL: ReadonlyArray<[code: string, sector: string, note: string]> = [
-  ["SRA", "Legal services", "Our Solicitors Regulation Authority records cover law firms, not individual solicitors, and start in SRA_START."],
+  ["SRA", "Legal services", "Our Solicitors Regulation Authority records cover law firms, not individual solicitors, and start in September 2023."],
   ["TPR", "Pensions", "The Pensions Regulator names only some of those it fines, and our records of its fines start in July 2023."],
   ["FRC", "", "FRC fines are shown after any discount for settling early."],
 ];

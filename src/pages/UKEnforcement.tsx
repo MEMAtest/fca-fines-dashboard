@@ -223,7 +223,7 @@ export function UKEnforcement() {
           <h1>UK Regulatory Actions</h1>
           <p className="uk-enforcement__intro">
             Search financial conduct, prudential, payments, sanctions, data,
-            competition, audit and pensions actions in one place.
+            competition, audit, pensions and law firm actions in one place.
           </p>
           <div className="uk-enforcement__source-rail" aria-label="UK enforcement sources">
             {sourceCodes.map((code) => {

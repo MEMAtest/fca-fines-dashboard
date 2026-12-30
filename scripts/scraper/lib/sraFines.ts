@@ -13,7 +13,11 @@ import { fetchText, normalizeWhitespace } from "./euFineHelpers.js";
 import { recordRunWarning } from "./runWarnings.js";
 import { parseIsoFromDateText, REGULATORS, toRecord } from "./ukEnforcementCommon.js";
 
-export interface SraFine { firm: string; id: string; date: string; amount: number; reason: ReasonKey }
+export interface SraFine {
+  firm: string; id: string; date: string; amount: number; reason: ReasonKey;
+  /** Written by hand where the usual wording would miss the point of the decision. */
+  says?: string;
+}
 type ReasonKey = keyof typeof REASONS;
 
 const SITE = "https://www.sra.org.uk/consumers/solicitor-check";
@@ -22,11 +26,12 @@ export const SRA_FINES = sraFines.fines as SraFine[];
 
 /** Why the firm was fined. The first that fits wins, so the narrow fixed-penalty reasons come before the broad ones. */
 const REASONS = {
+  amlOfficer: { test: /have in place a Money Laundering Compliance Officer/i, says: "for not having an approved money laundering compliance officer in place", topic: "AML" },
   officers: { test: /compliance officer for legal practice/i, says: "for not having approved compliance officers in place", topic: "GOVERNANCE" },
   prices: { test: /Transparency Rules/i, says: "for not publishing the price and service information its website must show", topic: "CONSUMER_PROTECTION" },
   diversity: { test: /diversity data/i, says: "for not sending or publishing the required information on staff diversity", topic: "REPORTING" },
   annualReturn: { test: /submit an annual return/i, says: "for not sending its annual return", topic: "REPORTING" },
-  amlReply: { test: /(?:declaration|information|questionnaire|exercise)[^.]{0,120}money laundering|money laundering[^.]{0,120}(?:declaration|questionnaire|data collection)/i, says: "for not giving the regulator the anti-money laundering information it asked for", topic: "AML" },
+  amlReply: { test: /requested to provide the SRA with data in respect of its anti-money laundering/i, says: "for not giving the regulator the anti-money laundering information it asked for", topic: "AML" },
   laundering: { test: /money laundering/i, says: "for not meeting anti-money laundering rules", topic: "AML" },
   banking: { test: /client account[^.]{0,60}banking facility/i, says: "for letting its client account be used as a banking facility", topic: "CLIENT_MONEY" },
   clientMoney: { test: /Accounts Rules|client money|books of account/i, says: "for breaking the rules on client money", topic: "CLIENT_MONEY" },
@@ -71,8 +76,8 @@ export function sraDecisions(html: string, id: string): SraDecision[] {
   if (!heading.length) throw new Error(`SRA page ${id} has no heading; its layout may have changed`);
   const kind = normalizeWhitespace(heading.find("span").first().text());
   heading.children().remove();
-  // "Hansells (Trading Name)" and "Shaddai & Company Limited - 510855"
-  const firm = normalizeWhitespace(heading.text()).replace(/\s+-\s+\d{5,}$/, "").replace(/\s*\(.*\)$/, (inside) => (/^\s*\((?:UK|[A-Z][a-z]+)\)$/.test(inside) ? inside : "")).trim();
+  // "Hansells (Trading Name)", "Shaddai & Company Limited - 510855" and "Armstrong Teasdale Ltd formally Kerman Ltd"
+  const firm = normalizeWhitespace(heading.text()).replace(/\s+-\s+\d{5,}$/, "").replace(/\s+(?:formerly|formally|trading as|t\/a)\s.*$/i, "").replace(/\s*\((?:[^()]|\([^()]*\))*\)$/, (inside) => (/\(UK\)/.test(inside) ? inside : "")).trim();
   if (!FIRM.test(kind) || (/sole/i.test(kind) && !FIRM_NAME.test(firm))) return [];
   return $(".panel-decision-history").toArray().flatMap((panel) => {
     const text = normalizeWhitespace($(panel).find(".panel-body").text());
@@ -97,13 +102,13 @@ export function sraRecords(fines: readonly SraFine[] = SRA_FINES): UKEnforcement
       dateIssued: fine.date,
       breachType: "Law firm fine",
       breachCategories: [REASONS[fine.reason].topic, "MONETARY_PENALTY"],
-      summary: `The Solicitors Regulation Authority fined ${fine.firm} £${fine.amount.toLocaleString("en-GB")} ${REASONS[fine.reason].says}.`,
+      summary: `The Solicitors Regulation Authority fined ${fine.firm} £${fine.amount.toLocaleString("en-GB")} ${fine.says ?? REASONS[fine.reason].says}.`,
       noticeUrl: `${SITE}/${fine.id}/`,
       sourceUrl: RECENT,
       sourceWindowNote: "Read from the SRA's published decision.",
     }),
-    // One page holds every decision about a firm. Two fines on one day would differ in amount.
-    identityFirm: `${fine.firm} ${fine.date} ${fine.amount}`,
+    // One page holds every decision about a firm, and two fixed fines can fall on one day.
+    identityFirm: `${fine.firm} ${fine.date} ${fine.reason}`,
   }));
 }
 
@@ -114,6 +119,15 @@ export function recentSraPages(html: string) {
   if (items.length === 0) throw new Error("SRA recent decisions list is empty; its layout may have changed");
   return [...new Set(items.filter((item) => /\bfine\b|agreement/i.test($(item).find(".summary").text())).map((item) => $(item).attr("href")!.match(/\/(\d+)\/?$/)?.[1]))]
     .filter((id): id is string => Boolean(id));
+}
+
+/** The SRA sometimes publishes one fine under two numbers for the same firm. It is still one fine. */
+export function withoutRepeats(fines: SraFine[]): SraFine[] {
+  const seen = new Set<string>();
+  return fines.filter((fine) => {
+    const key = [fine.firm.toLowerCase(), fine.date, fine.amount, fine.reason].join("|");
+    return !seen.has(key) && Boolean(seen.add(key));
+  });
 }
 
 /** Decisions the last run could not read with certainty. Kept on the run record so they are not lost quietly. */
@@ -133,5 +147,5 @@ export async function scrapeSraEnforcement() {
   }
   unreadSraDecisions.splice(0, unreadSraDecisions.length, ...unread);
   if (unread.length > 0) recordRunWarning(`SRA: ${unread.length} decision(s) to read and add to data/sraFines.json: ${unread.slice(0, 8).join("; ")}`);
-  return sraRecords([...SRA_FINES, ...fresh]);
+  return sraRecords(withoutRepeats([...SRA_FINES, ...fresh]));
 }

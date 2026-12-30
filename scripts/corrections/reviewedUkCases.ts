@@ -12,9 +12,10 @@ import postgres from "postgres";
 import { assertExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget.js";
 import { refreshAllFinesSerialised } from "../scraper/lib/refreshViews.js";
 import { psrRecords, tprRecords } from "../scraper/lib/reviewedUkCases.js";
+import { sraRecords } from "../scraper/lib/sraFines.js";
 import { buildUKEnforcementRecords, upsertUKEnforcementRecords } from "../scraper/scrapeUkEnforcement.js";
 
-const LISTS = { PSR: psrRecords, TPR: tprRecords };
+const LISTS = { PSR: psrRecords, TPR: tprRecords, SRA: sraRecords };
 const total = (rows: ReadonlyArray<{ amount: number | null }>) => `£${rows.reduce((sum, row) => sum + (row.amount ?? 0), 0).toLocaleString("en-GB")}`;
 
 async function main() {

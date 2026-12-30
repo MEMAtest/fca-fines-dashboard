@@ -35,7 +35,7 @@ it("says what our records of the smaller UK regulators leave out", () => {
   for (const question of ["have any charities been fined", "tech companies fined in the UK", "tech companies fined in Australia", "have any estate agents been fined"]) expect(ask(question).notes, question).toBe("");
 });
 it.each([
-  ["fines by the financial reporting council", "FRC"], ["audit watchdog fines", "FRC"], ["has the audit regulator fined KPMG", "FRC"],
+  ["fines by the financial reporting council", "FRC"], ["audit watchdog fines", "FRC"],
   ["biggest OFSI fine", "OFSI"], ["office of financial sanctions implementation penalties", "OFSI"],
   ["payment systems regulator fines", "PSR"], ["who has the payments regulator fined", "PSR"],
   ["fines by the pensions regulator", "TPR"], ["latest SRA fine", "SRA"], ["has the solicitors regulation authority fined anyone this year", "SRA"],

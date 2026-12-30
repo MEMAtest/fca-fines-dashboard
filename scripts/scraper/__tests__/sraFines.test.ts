@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildUKEnforcementRecords } from "../scrapeUkEnforcement.js";
-import { fineReason, recentSraPages, SRA_FINES, sraDecisions, sraFineAmount, sraRecords } from "../lib/sraFines.js";
+import { fineReason, recentSraPages, SRA_FINES, sraDecisions, sraFineAmount, sraRecords, withoutRepeats } from "../lib/sraFines.js";
 
 const page = (name: string, kind: string, ...panels: Array<[outcome: string, date: string, text: string]>) => `<article><h1>${name}<br /><small>1 High Street<br /><span>${kind}</span></small><br /><small>12345</small></h1>
 ${panels.map(([outcome, date, text]) => `<div class="panel-decision-history"><div class="panel-body"><p>Outcome: ${outcome}</p> <p>Outcome date: ${date}</p><p>${text}</p></div></div>`).join("")}</article>`;
@@ -35,12 +35,19 @@ describe("SRA fines", () => {
   it("gives the reason from the summary, not the background", () => {
     expect(fineReason("Short summary of decision We fined the firm for allowing its client account to be used as a banking facility. Facts of the misconduct It also had a money laundering policy.")).toBe("banking");
     expect(fineReason("Firms must have in place a compliance officer for legal practice (COLP).")).toBe("officers");
+    expect(fineReason("Firms must at all times have in place a Money Laundering Compliance Officer (MLCO).")).toBe("amlOfficer");
   });
 
   it("reads which of the latest decisions could be a fine", () => {
     const item = (id: number, kind: string) => `<a class="list-group-item" href="/consumers/solicitor-check/${id}/"><span>X</span><p class="summary">${kind}</p></a>`;
     expect(recentSraPages(item(1, "Fine") + item(2, "Intervention") + item(3, "Regulatory Settlement Agreement") + item(3, "Fine"))).toEqual(["1", "3"]);
     expect(() => recentSraPages("<p>Moved</p>")).toThrow(/layout/);
+  });
+
+  it("counts a fine published under two SRA numbers once", () => {
+    const fine = SRA_FINES[0]!;
+    expect(withoutRepeats([fine, { ...fine, id: "999999" }, { ...fine, date: "2020-01-01" }])).toHaveLength(2);
+    expect(withoutRepeats(SRA_FINES)).toHaveLength(SRA_FINES.length);
   });
 
   it("gives every fine on the list its own record", () => {
