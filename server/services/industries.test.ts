@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { industryDetail, listIndustries } from "./industries.js";
+import { buildOverviewFilter } from "./overviewFilter.js";
 import { NAME_RULES, CRYPTO_BRANDS, UNCLEAR_NAME } from "./industryRules.js";
 import { READ_INDUSTRIES } from "./readIndustries.js";
 import { industryWithBasisSql, sectorSql } from "./sectorSql.js";
@@ -59,6 +60,16 @@ describe("cases by industry", () => {
   const sql = (...answers: unknown[][]) => ({ unsafe: async () => answers.shift() ?? [] }) as any;
   const group = (industry: string, regulator: string, country_code: string, cases: number, amount = 0) =>
     ({ industry, regulator, country_code, country_name: country_code, cases, priced: amount ? 1 : 0, amount });
+
+  it("counts the same regulators as the list of cases it links to", async () => {
+    const asked: unknown[][] = [];
+    const recorder = { unsafe: async (_text: string, params: unknown[]) => { asked.push(params); return [{ groups: [], basis: [], reasons: [] }]; } };
+    await listIndustries(recorder as never, {});
+    const list = buildOverviewFilter({ sector: "Legal services" }, null).params[0];
+    expect(asked[0][0]).toEqual(list);
+    expect(list).toEqual(expect.arrayContaining(["SRA", "FRC", "CMA", "ICO"]));
+    expect(buildOverviewFilter({}, null).params[0]).not.toContain("SRA");
+  });
 
   it("adds up countries and regulators, and keeps unknown industries out of the table", async () => {
     const data = await listIndustries(sql([{

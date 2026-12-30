@@ -4,8 +4,7 @@ import postgres from "postgres";
 import { displayPartyName } from "../../src/utils/firmName.js";
 import { currentNoticeUrl } from "../../src/utils/sourceLinks.js";
 import { buildServerlessPostgresOptions, resolveConnectionString } from "../../server/db.js";
-import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
-import { buildOverviewFilter, categoryExpression } from "../../server/services/overviewFilter.js";
+import { buildOverviewFilter, categoryExpression, defaultRegulatorCodes } from "../../server/services/overviewFilter.js";
 import { outcomeCondition } from "../../server/services/outcomeIndex.js";
 
 const databaseUrl = resolveConnectionString() || "";
@@ -43,7 +42,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       : "ORDER BY amount DESC";
     const themeParams = prioritizedThemes.length ? [...params, prioritizedThemes] : params;
     // Keep alternatives available when a theme or sector is already selected.
-    const facetCodes = regulator ? regulator.split(",").map(code => code.trim()).filter(Boolean) : PUBLIC_REGULATOR_CODES;
+    const facetCodes = regulator ? regulator.split(",").map(code => code.trim()).filter(Boolean) : defaultRegulatorCodes(sector);
     const facetWhere = "facet_rows.regulator = ANY($1)" + (countries.length > 1 ? " AND facet_rows.country_code = ANY($2::text[])" : country ? " AND facet_rows.country_code = $2" : "");
     // With only a regulator or country chosen, the theme and sector lists are already the full choice.
     const everyFacetInView = ![year, month, breachCategory, sector, q, outcome].some((value) => value?.trim());

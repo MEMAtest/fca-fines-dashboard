@@ -3,7 +3,7 @@ import { SECTOR_GROUPS, UNCLASSIFIED, UNKNOWN_SECTOR } from "./sectorGroups.js";
 export const INDUSTRIES_PATH = "/sectors";
 export const INDUSTRIES_HEADING = "Fines by industry";
 export const INDUSTRIES_TITLE = "Fines by Industry | Which Sectors Get Fined, Where and Why";
-export const INDUSTRIES_INTRO = "See which industries financial regulators act against, in which countries, and what for.";
+export const INDUSTRIES_INTRO = "See which industries regulators act against, in which countries, and what for.";
 export const UNSPECIFIED = "Financial services (unspecified)";
 /** Labels that say we don't know, or that the industry has no group of its own. They never rank as an industry. */
 const NOT_RANKED = [UNSPECIFIED, UNCLASSIFIED, UNKNOWN_SECTOR, "Other industries"];
