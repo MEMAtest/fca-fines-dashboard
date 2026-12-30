@@ -35,6 +35,7 @@ const SAID: Array<[RegExp, DecisionKind]> = [
   // Mexico's register: "NAME: Cancelación del registro. LGOAAC - ..."
   [/: cancelaci[oó]n del registro\./, none("Licence removed")],
   [/: suspensi[oó]n\./, none("Suspended")],
+  [/: inhabilitaci[oó]n\./, none("Barred")],
   [/\bcleare?d?s?\b.{0,60}\b(?:of|for|persons?|accused)\b/, none("Cleared")],
   [/\bundertakings?\b/, none("Undertaking")],
   [/\bproposes? to\b/, { state: "pending", value: "Proposed action" }],

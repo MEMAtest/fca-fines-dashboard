@@ -89,7 +89,11 @@ export interface UafDecision {
   appeal?: "upheld" | "reduced" | "fine lifted" | "annulled" | "closed";
   /** The sanctioning clause (capped), kept so parser changes can re-read without re-downloading. */
   clause?: string;
+  /** What the register's link gives when it is not the decision: a dead page, or an earlier step in the case. */
+  said?: string;
 }
+
+const GONE = "Outcome in the regulator's record: no longer published (the UAF's link to this decision is dead).";
 
 /* ------------------------------------------------------------------ listing */
 
@@ -270,8 +274,8 @@ function loadCache(): Record<string, UafDecision> {
 }
 
 function saveCache(entries: Record<string, UafDecision>) {
-  const sorted = Object.fromEntries(Object.entries(entries).sort(([a], [b]) => a.localeCompare(b)));
-  writeFileSync(CACHE_PATH, `${JSON.stringify({ version: CACHE_VERSION, entries: sorted }).replace(/},"/g, '},\n"')}\n`);
+  const lines = Object.entries(entries).sort(([a], [b]) => a.localeCompare(b)).map(([path, read]) => `${JSON.stringify(path)}:${JSON.stringify(read)}`);
+  writeFileSync(CACHE_PATH, `{"version":${CACHE_VERSION},"entries":{\n${lines.join(",\n")}\n}}\n`);
 }
 
 /* ------------------------------------------------------------------ records */
@@ -303,6 +307,8 @@ export function buildUafSummary(input: UafSummaryInput): string {
     outcome = "The case was closed with no sanction. Outcome in the regulator's record: cleared (the case was closed).";
   } else if (decision?.appeal === "annulled") {
     outcome = "The sanction was lifted on appeal. Outcome in the regulator's record: cleared (on appeal).";
+  } else if (decision?.said) {
+    outcome = decision.said;
   } else if (!decision) {
     outcome = "The sanction type and any fine are not read from the decision PDF, which for resolutions after mid-2015 is a scanned image; see the linked resolution for the penalty.";
   } else if (decision.textChars < 200) {
@@ -444,7 +450,7 @@ export async function loadUafLiveRecords(): Promise<DbReadyRecord[]> {
       } catch (error) {
         if (isNotFound(error)) {
           // Dead link on the regulator's site: remember it so every run does not re-request it.
-          cache[row.pdfPath] = { textChars: 0, kinds: [], amount: null };
+          cache[row.pdfPath] = { textChars: 0, kinds: [], amount: null, said: GONE };
           return;
         }
         failures += 1;

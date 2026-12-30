@@ -39,7 +39,8 @@ export function statedOutcome(summary: string | null | undefined): { state: Fine
   if (/\breferred\b.{0,60}\bdecision notices?\b.{0,20}\bto the upper tribunal\b/i.test(summary)) return { state: "pending", value: "Referred to a tribunal" };
   if (summary.includes("Outcome not final:")) return { state: "pending", value: "Under appeal" };
   if (summary.includes("Fine not stated separately:")) return { state: "unknown", value: "Fine not stated separately" };
-  if (summary.includes("Outcome not stated:")) return { state: "unknown", value: "Outcome not stated" };
+  // Chile's register ("the sanction type is not stated in the register entry") and Mexico's ("NAME: N/A. LMV - ...").
+  if (summary.includes("Outcome not stated:") || summary.includes("the sanction type is not stated") || /: N\/A\. [A-Z]{3,7} - /.test(summary)) return { state: "unknown", value: "Outcome not stated" };
   if (summary.includes("no amount published")) return { state: "undisclosed", value: "Amount not disclosed" };
   if (summary.includes("Outcome not published:")) return { state: "unknown", value: "Outcome not published" };
   // To the end: names such as "Inc." hold full stops, and this sentence comes last.

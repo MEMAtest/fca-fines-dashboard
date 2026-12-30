@@ -41,5 +41,9 @@ describe("decisionKind", () => {
     expect(decisionKind("Public Censure", null)?.value).toBe("Censured");
     expect(decisionKind("LGOAAC - Prevención de Lavado de Dinero", "A, S.A.: Cancelación del registro. LGOAAC")?.value).toBe("Licence removed");
     expect(decisionKind("LMV - Oferta", "B, S.A.: Suspensión. LMV")?.value).toBe("Suspended");
+    expect(decisionKind("LMV - Actuar en contra de sus clientes", "C: Inhabilitación. LMV - Actuar")?.value).toBe("Barred");
+    const label = (summary: string) => describeFineAmount({ amount: 0, summary, monetary_penalty_status: "none" } as FineRecord).value;
+    expect(label("D, S.A. DE C.V.: N/A. LMV - Prevención de lavado de dinero")).toBe("Outcome not stated");
+    expect(label("E was sanctioned (the sanction type is not stated in the register entry) by Chile's CMF.")).toBe("Outcome not stated");
   });
 });
