@@ -62,11 +62,16 @@ async function main() {
           UNION ALL SELECT firm_individual FROM eu_fines WHERE id::text = ${row.id}`;
         const [kept] = row.replacement ? await tx`SELECT 1 FROM eu_fines WHERE id::text = ${row.replacement}` : [true];
         if (!found || !kept) throw new Error(`Expected ${row.id} and the row that replaces it; found=${Boolean(found)} kept=${Boolean(kept)}`);
-        hidden.push(`${row.regulator}: ${row.id}`); // the log is public, so no names
-        if (apply) {
+        // Some notices are stored twice, and hiding the copy on show only brings the other one out.
+        const copies = row.reason === TAKEN_DOWN ? await tx`
+          SELECT copy.id::text AS id FROM eu_fines copy JOIN eu_fines listed ON listed.id::text = ${row.id}
+          WHERE copy.regulator = listed.regulator AND copy.final_notice_url = listed.final_notice_url AND copy.id <> listed.id` : [];
+        for (const id of [row.id, ...copies.map((copy) => String(copy.id))]) {
+          hidden.push(`${row.regulator}: ${id}`); // the log is public, so no names
+          if (!apply) continue;
           await tx`
             INSERT INTO regulatory_case_suppressions (source_row_id, regulator, reason, replacement_source_row_id)
-            VALUES (${row.id}, ${row.regulator}, ${row.reason}, ${row.replacement}) ON CONFLICT (source_row_id) DO NOTHING`;
+            VALUES (${id}, ${row.regulator}, ${row.reason}, ${row.replacement}) ON CONFLICT (source_row_id) DO NOTHING`;
         }
       }
       return { moved, hidden };
