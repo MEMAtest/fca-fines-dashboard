@@ -69,7 +69,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const lines = [
       `RegActions – Daily Summary (last 24h)`,
       ``,
-      `Pageviews: ${summary.totalPageviews}`,
+      `Page views that could be people: ${summary.totalPageviews}`,
+      `Robots and our own testing: ${summary.otherPageviews}`,
       `Top paths:`,
       ...(summary.topPaths.length
         ? summary.topPaths.map((p) => `- ${p.path} (${p.hits})`)
@@ -84,6 +85,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const { html } = dailySummaryEmail({
       subject: 'RegActions – daily summary',
       pageviews: summary.totalPageviews,
+      otherPageviews: summary.otherPageviews,
       topPaths: summary.topPaths,
       latestNotice: summary.latestNotice
         ? { firm: summary.latestNotice.firm, amountText: formatCurrency(summary.latestNotice.amount), date: String(summary.latestNotice.date) }

@@ -269,6 +269,7 @@ export function articleReviewEmail(input: {
 export function dailySummaryEmail(input: {
   subject: string;
   pageviews: number;
+  otherPageviews: number;
   topPaths: Array<{ path: string; hits: number }>;
   latestNotice: { firm: string; amountText: string; date: string } | null;
   now?: Date;
@@ -276,7 +277,7 @@ export function dailySummaryEmail(input: {
   const blocks: Block[] = [
     eyebrow(['Daily summary', 'Last 24 hours']),
     headline('RegActions – Daily Summary'),
-    ...kpiTiles([{ value: input.pageviews, label: 'Pageviews' }]),
+    ...kpiTiles([{ value: input.pageviews, label: 'Could be people' }, { value: input.otherPageviews, label: 'Robots and testing' }]),
     ...(input.topPaths.length
       ? storyList(input.topPaths.map((p) => ({ title: p.path, summary: `${p.hits} ${p.hits === 1 ? 'hit' : 'hits'}` })), { title: 'Top paths' })
       : [sectionHeading('Top paths'), paragraph('None')]),

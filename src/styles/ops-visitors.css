@@ -1,0 +1,24 @@
+.ops-visitors { margin-top: 14px; }
+.ops-visitors__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.ops-visitors__tiles small { font-size: 12px; color: var(--ops-muted); }
+.ops-visitors__detail { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; margin-top: 22px; }
+.ops-visitors h3 { margin: 0 0 12px; font-size: 14px; }
+.ops-visitors__chart { position: relative; display: flex; align-items: stretch; gap: 2px; height: 170px; padding-top: 18px; border-bottom: 1px solid var(--ops-border); }
+.ops-visitors__most { position: absolute; top: 0; left: 0; right: 0; height: 18px; border-bottom: 1px dashed var(--ops-border); font-size: 11px; line-height: 14px; color: var(--ops-muted); }
+.ops-visitors__day { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+.ops-visitors__day i { width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; background: var(--ops-green); }
+.ops-visitors__day:hover i { opacity: .7; }
+.ops-visitors__day b { display: none; position: absolute; bottom: calc(100% - 40px); left: 50%; z-index: 2; transform: translateX(-50%); padding: 8px 10px; border: 1px solid var(--ops-border); border-radius: 8px; background: var(--ra-surface); box-shadow: 0 8px 24px rgba(16, 37, 54, .14); color: var(--ops-ink); font-size: 12px; font-weight: 400; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+.ops-visitors__day:hover b { display: block; }
+.ops-visitors__day:nth-child(-n + 6) b { left: 0; transform: none; }
+.ops-visitors__day:nth-last-child(-n + 5) b { left: auto; right: 0; transform: none; }
+.ops-visitors__dates { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--ops-muted); }
+.ops-visitors__pages { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.ops-visitors__pages li { display: flex; justify-content: space-between; gap: 14px; }
+.ops-visitors__pages span { min-width: 0; overflow-wrap: anywhere; }
+.ops-visitors__note { margin: 20px 0 12px; font-size: 13px; line-height: 1.55; color: var(--ops-muted); }
+.ops-visitors summary { min-height: 32px; font-size: 13px; font-weight: 700; color: var(--ops-green); cursor: pointer; }
+@media (max-width: 720px) {
+  .ops-visitors__detail { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ops-visitors__tiles { grid-template-columns: minmax(0, 1fr); }
+}

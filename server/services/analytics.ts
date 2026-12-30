@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { getSqlClient } from '../db.js';
+import { loadRecentViews } from './visitorSplit.js';
 
 let ensured = false;
 
@@ -31,7 +32,9 @@ export async function recordPageview(path: string, userAgent?: string) {
 }
 
 export interface DailySummary {
+  /** Views that could be people. Robots and our own testing are counted apart. */
   totalPageviews: number;
+  otherPageviews: number;
   topPaths: Array<{ path: string; hits: number }>;
   latestNotice: { firm: string; amount: number; date: string } | null;
 }
@@ -39,23 +42,10 @@ export interface DailySummary {
 export async function getDailySummary(since: Date): Promise<DailySummary> {
   await ensureTable();
   const sql = getSqlClient();
-  const sinceIso = since.toISOString();
-
-  const totalRows = (await sql`
-    SELECT COUNT(*)::int AS total_pageviews
-    FROM fca_pageviews
-    WHERE created_at >= ${sinceIso}
-  `) as any[];
-  const total_pageviews = totalRows[0]?.total_pageviews;
-
-  const topPaths = (await sql`
-    SELECT path, COUNT(*)::int AS hits
-    FROM fca_pageviews
-    WHERE created_at >= ${sinceIso}
-    GROUP BY path
-    ORDER BY hits DESC
-    LIMIT 5
-  `) as any[];
+  const views = await loadRecentViews(sql, since);
+  const people = views.filter((view) => view.kind === 'people');
+  const hits = new Map<string, number>();
+  for (const view of people) hits.set(view.path, (hits.get(view.path) ?? 0) + 1);
 
   const latestRows = (await sql`
     SELECT firm_individual, amount, date_issued
@@ -67,8 +57,9 @@ export async function getDailySummary(since: Date): Promise<DailySummary> {
   const latestNotice = latestRows[0];
 
   return {
-    totalPageviews: total_pageviews || 0,
-    topPaths: topPaths.map((row: any) => ({ path: row.path, hits: row.hits })),
+    totalPageviews: people.length,
+    otherPageviews: views.length - people.length,
+    topPaths: [...hits].map(([path, count]) => ({ path, hits: count })).sort((a, b) => b.hits - a.hits).slice(0, 5),
     latestNotice: latestNotice
       ? {
           firm: latestNotice.firm_individual,
