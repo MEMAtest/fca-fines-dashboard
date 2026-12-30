@@ -3,8 +3,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import badge, { escapeXml, parseBadgeIso2 } from "./[iso2].js";
 
 it.each([
-  ["NG", "6.7", false],
-  ["BY", "5", false],
+  ["NG", "6.4", false],
+  ["BY", "7", false],
   ["IR", "8.5", true],
 ] as const)("publishes one versioned badge for %s", (iso2, score, provisional) => {
   const request = { method: "GET", query: { iso2 } } as unknown as VercelRequest;
@@ -16,7 +16,7 @@ it.each([
   } as unknown as VercelResponse;
   badge(request, response);
   expect(svg).toContain(`(${score}/10)`);
-  expect(svg).toContain("Methodology 4.0.0");
+  expect(svg).toContain("Methodology 4.1.0");
   expect(svg.includes("Provisional rating")).toBe(provisional);
 });
 

@@ -54,8 +54,13 @@ describe("titles and descriptions Google shows", () => {
     }
   });
 
+  it("does not claim a material difference between ratings a tenth apart", () => {
+    const view = buildCompareView(getCountryByIso2("ER")!, getCountryByIso2("IR")!);
+    expect(view.metaDescription).toContain("score about the same for country risk (8.4 and 8.5 out of 10)");
+  });
+
   it("names the heavier legal status when the lower-scoring country carries it", () => {
-    for (const [hi, lo, status] of [["ER", "IR", "FATF black list"], ["DZ", "CU", "comprehensive sanctions"]] as const) {
+    for (const [hi, lo, status] of [["ER", "MM", "FATF black list"], ["DZ", "CU", "comprehensive sanctions"]] as const) {
       const view = buildCompareView(getCountryByIso2(hi)!, getCountryByIso2(lo)!);
       expect(view.metaDescription).toContain("scores higher");
       expect(view.metaDescription).not.toContain("is higher risk");
