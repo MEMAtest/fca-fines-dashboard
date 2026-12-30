@@ -28,6 +28,7 @@ describe("SRA fines", () => {
     expect(sraDecisions(page("Hansells (Old Name)", "Licenced body", fine, ["Intervention", "4 June 2026", "Closed."]), "12345")).toMatchObject([{ firm: "Hansells", date: "2026-06-03", amount: 800 }]);
     expect(sraDecisions(page("Smith, Jane", "Solicitor", fine), "1")).toEqual([]);
     expect(sraDecisions(page("J Smith", "Recognised sole practitioner", fine), "1")).toEqual([]);
+    expect(sraDecisions(page("Jane Smith Solicitor", "Recognised sole practitioner", fine), "1")).toEqual([]);
     expect(sraDecisions(page("Smith Solicitors", "Recognised sole practitioner", fine), "1")).toHaveLength(1);
     expect(sraDecisions(page("Example LLP", "Recognised body", ["Regulatory settlement agreement", "3 June 2026", "The firm is rebuked."]), "1")).toEqual([]);
   });
@@ -36,6 +37,7 @@ describe("SRA fines", () => {
     expect(fineReason("Short summary of decision We fined the firm for allowing its client account to be used as a banking facility. Facts of the misconduct It also had a money laundering policy.")).toBe("banking");
     expect(fineReason("Firms must have in place a compliance officer for legal practice (COLP).")).toBe("officers");
     expect(fineReason("Firms must at all times have in place a Money Laundering Compliance Officer (MLCO).")).toBe("amlOfficer");
+    expect(fineReason("Breaches of the money laundering rules were found. The firm's compliance officer for legal practice has since been replaced.")).toBe("laundering");
   });
 
   it("reads which of the latest decisions could be a fine", () => {
@@ -50,9 +52,17 @@ describe("SRA fines", () => {
     expect(withoutRepeats(SRA_FINES)).toHaveLength(SRA_FINES.length);
   });
 
-  it("gives every fine on the list its own record", () => {
+  it("keeps the full amount when a firm is fined twice on one day", () => {
+    const [record, ...rest] = sraRecords(SRA_FINES.filter((fine) => fine.id === "835550" && fine.date === "2025-05-23"));
+    expect(rest).toEqual([]);
+    expect(record).toMatchObject({ firmIndividual: "BGM Law Ltd", amount: 3000, breachCategories: expect.arrayContaining(["AML", "GOVERNANCE", "MONETARY_PENALTY"]) });
+    expect(record!.summary).toContain("£3,000, in 2 fines on the same day: for not having");
+  });
+
+  it("saves every day a firm was fined as its own record", () => {
     const records = sraRecords();
-    expect(records.length).toBe(SRA_FINES.length);
+    expect(records.length).toBe(new Set(SRA_FINES.map((fine) => `${fine.id} ${fine.date}`)).size);
+    expect(records.reduce((sum, item) => sum + item.amount!, 0)).toBeCloseTo(SRA_FINES.reduce((sum, fine) => sum + fine.amount, 0), 2);
     expect(new Set(buildUKEnforcementRecords(records).map((item) => item.sourceIdentityKey)).size).toBe(records.length);
     for (const item of records) expect(item).toMatchObject({ regulator: "SRA", firmCategory: "Legal services", breachCategories: expect.arrayContaining(["MONETARY_PENALTY"]) });
   });

@@ -27,7 +27,7 @@ export const SRA_FINES = sraFines.fines as SraFine[];
 /** Why the firm was fined. The first that fits wins, so the narrow fixed-penalty reasons come before the broad ones. */
 const REASONS = {
   amlOfficer: { test: /have in place a Money Laundering Compliance Officer/i, says: "for not having an approved money laundering compliance officer in place", topic: "AML" },
-  officers: { test: /compliance officer for legal practice/i, says: "for not having approved compliance officers in place", topic: "GOVERNANCE" },
+  officers: { test: /have in place a compliance officer for legal practice/i, says: "for not having approved compliance officers in place", topic: "GOVERNANCE" },
   prices: { test: /Transparency Rules/i, says: "for not publishing the price and service information its website must show", topic: "CONSUMER_PROTECTION" },
   diversity: { test: /diversity data/i, says: "for not sending or publishing the required information on staff diversity", topic: "REPORTING" },
   annualReturn: { test: /submit an annual return/i, says: "for not sending its annual return", topic: "REPORTING" },
@@ -64,8 +64,8 @@ export function sraFineAmount(text: string) {
 }
 
 const FIRM = /^(?:recognised body|licen[cs]ed body|recognised sole pract\w+)$/i;
-/** A sole practitioner's page can carry only the person's name. */
-const FIRM_NAME = /&|\b(?:solicitors?|law|legal|llp|ltd|limited|co|company|associates|partners|partnership|chambers|conveyancing|advocates|lawyers|notaries)\b/i;
+/** A sole practitioner's page can carry only the person's name, or "Jane Smith Solicitor". That is a person, not a firm. */
+const FIRM_NAME = /&|\b(?:solicitors|law|legal|llp|ltd|limited|co|company|associates|partners|partnership|chambers|conveyancing|advocates|lawyers|notaries)\b/i;
 
 export interface SraDecision { firm: string; id: string; date: string; outcome: string; text: string; amount: number | null }
 
@@ -92,23 +92,32 @@ export function sraDecisions(html: string, id: string): SraDecision[] {
 
 export const toFine = ({ firm, id, date, amount, text }: SraDecision): SraFine => ({ firm, id, date, amount: amount!, reason: fineReason(text) });
 
+const pounds = (fines: readonly SraFine[]) => Math.round(fines.reduce((sum, fine) => sum + fine.amount, 0) * 100) / 100;
+
 export function sraRecords(fines: readonly SraFine[] = SRA_FINES): UKEnforcementSeedRecord[] {
-  return fines.map((fine) => ({
+  // The site shows one record for a page, day and amount, so a firm's fines on one day are one record with their total.
+  const days = new Map<string, [SraFine, ...SraFine[]]>();
+  for (const fine of fines) {
+    const same = days.get(`${fine.id} ${fine.date}`);
+    if (same) same.push(fine);
+    else days.set(`${fine.id} ${fine.date}`, [fine]);
+  }
+  return [...days].map(([key, onTheDay]) => ({ fine: onTheDay[0], key, onTheDay })).map(({ fine, key, onTheDay }) => ({
     ...toRecord({
       ...REGULATORS.SRA,
       firmIndividual: fine.firm,
       firmCategory: "Legal services",
-      amount: fine.amount,
+      amount: pounds(onTheDay),
       dateIssued: fine.date,
       breachType: "Law firm fine",
-      breachCategories: [REASONS[fine.reason].topic, "MONETARY_PENALTY"],
-      summary: `The Solicitors Regulation Authority fined ${fine.firm} £${fine.amount.toLocaleString("en-GB")} ${fine.says ?? REASONS[fine.reason].says}.`,
+      breachCategories: [...new Set(onTheDay.map((each) => REASONS[each.reason].topic)), "MONETARY_PENALTY"],
+      summary: `The Solicitors Regulation Authority fined ${fine.firm} £${pounds(onTheDay).toLocaleString("en-GB")}${onTheDay.length > 1 ? `, in ${onTheDay.length} fines on the same day:` : ""} ${onTheDay.map((each) => each.says ?? REASONS[each.reason].says).join(", and ")}.`,
       noticeUrl: `${SITE}/${fine.id}/`,
       sourceUrl: RECENT,
       sourceWindowNote: "Read from the SRA's published decision.",
     }),
-    // One page holds every decision about a firm, and two fixed fines can fall on one day.
-    identityFirm: `${fine.firm} ${fine.date} ${fine.reason}`,
+    // One page holds every decision about a firm. Its number stays the same when the firm changes its name.
+    identityFirm: key,
   }));
 }
 

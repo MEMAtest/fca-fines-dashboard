@@ -92,14 +92,20 @@ export function tprPenaltyRows(html: string) {
 }
 
 /** People trading in their own name, left out on purpose, and one fine listed again once it was paid. */
-const LEFT_OUT = new Set((tprCases.leftOut as string[]).map((name) => name.toLowerCase()));
+const LEFT_OUT = (tprCases.leftOut as string[]).map((name) => name.toLowerCase());
 
-export function newTprFines(html: string, cases = TPR_CASES) {
-  const rows = tprPenaltyRows(html);
-  if (rows.length === 0) throw new Error("TPR penalty page has no table rows; its layout may have changed");
-  const known = new Set(cases.map((item) => `${(item.listed ?? item.party).toLowerCase()} ${item.amount}`));
-  return [...new Set(rows.filter(({ name, amount }) => !known.has(`${name.toLowerCase()} ${amount}`) && !LEFT_OUT.has(`${name.toLowerCase()} ${amount}`))
-    .map(({ name, amount }) => `${name}, £${amount.toLocaleString("en-GB")}`))];
+export function newTprFines(pages: string[], cases = TPR_CASES) {
+  // The same name and amount again can be a new fine or the old one now paid, so a person decides which.
+  const unmatched = [...cases.map((item) => `${(item.listed ?? item.party).toLowerCase()} ${item.amount}`), ...LEFT_OUT];
+  return pages.flatMap((html) => {
+    const rows = tprPenaltyRows(html);
+    if (rows.length === 0) throw new Error("TPR penalty page has no table rows; its layout may have changed");
+    return rows.filter(({ name, amount }) => {
+      const at = unmatched.indexOf(`${name.toLowerCase()} ${amount}`);
+      if (at >= 0) unmatched.splice(at, 1);
+      return at < 0;
+    });
+  }).map(({ name, amount }) => `${name}, £${amount.toLocaleString("en-GB")}`);
 }
 
 export async function scrapePsrEnforcement() {
@@ -121,6 +127,6 @@ export async function scrapeTprEnforcement(year = new Date().getUTCFullYear()) {
   const pages = await Promise.all(PENALTY_PAGES.map((url) => fetchText(url)));
   // A new year's page does not exist until its first press release.
   const releases = await Promise.all([year, year - 1].map((each) => fetchText(`https://www.thepensionsregulator.gov.uk/en/media-hub/press-releases/${each}-press-releases`).catch(() => "")));
-  report("TPR", [...pages.flatMap((html) => newTprFines(html)), ...releases.flatMap((html) => newTprReleases(html))]);
+  report("TPR", [...newTprFines(pages), ...releases.flatMap((html) => newTprReleases(html))]);
   return tprRecords();
 }

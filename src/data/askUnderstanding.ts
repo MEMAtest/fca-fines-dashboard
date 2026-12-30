@@ -164,6 +164,9 @@ const PARTIAL: ReadonlyArray<[code: string, sector: string, note: string]> = [
   ["FRC", "", "FRC fines are shown after any discount for settling early."],
 ];
 
+/** "The pensions regulator" is the UK's, unless the question names another country: "Irish pensions regulator". */
+const SPECIALIST = /\b(?:audit|accounting|accountancy|pensions?|payments?|payment services|solicitors?|legal|data(?: protection)?|privacy) (?:regulator|watchdog)/;
+
 /** "ICO" is also an initial coin offering. Read it that way beside coin wording, or a regulator or country outside the UK. */
 export function coinOffering(question: string, now: number) {
   if (!/\b(?:icos?|initial coin offerings?)\b/i.test(question)) return question;
@@ -570,6 +573,9 @@ export function understand(input: string, params: URLSearchParams, names: NameIn
     }
   }
   const outside = readFilters();
+  const abroad = [...plan.countries.map((place) => ASK_REGULATORS.find((item) => item.countryCode === place)?.country ?? place), ...outside.flatMap((item) => (item.kind === "outside" && item.what === "country" ? [item.value] : []))];
+  const specialist = question.toLowerCase().match(SPECIALIST)?.[0];
+  if (specialist && !chosen && abroad.length && plan.codes.length && !/\b(?:uk|british|britain)\b/i.test(question) && !plan.countries.some((place) => ["GB", "UK", "Europe"].includes(place))) return { error: `The ${specialist} on our records is the UK’s. We don’t hold records from one in ${abroad.join(" or ")}.` };
   // A place with no regulator on our records still has a risk rating, and may have rules.
   const elsewhere = [...new Set(outside.flatMap((item) => (item.kind === "outside" && item.iso2 ? [item.iso2] : [])))];
   if (elsewhere.length && !chosen && !loose.length && !(prior.firm && !alone && !plan.topics.length)) {

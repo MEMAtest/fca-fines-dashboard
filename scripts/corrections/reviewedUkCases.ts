@@ -16,6 +16,8 @@ import { sraRecords } from "../scraper/lib/sraFines.js";
 import { buildUKEnforcementRecords, upsertUKEnforcementRecords } from "../scraper/scrapeUkEnforcement.js";
 
 const LISTS = { PSR: psrRecords, TPR: tprRecords, SRA: sraRecords };
+/** Only these had headline rows. The nightly run also saves SRA fines that are not on its list, so its rows are never hidden here. */
+const HAD_HEADLINES = ["PSR", "TPR"];
 const total = (rows: ReadonlyArray<{ amount: number | null }>) => `£${rows.reduce((sum, row) => sum + (row.amount ?? 0), 0).toLocaleString("en-GB")}`;
 
 async function main() {
@@ -32,7 +34,7 @@ async function main() {
     const records = buildUKEnforcementRecords(Object.values(LISTS).flatMap((list) => list()));
     const old = await sql<Array<{ id: string; regulator: string; firm: string; amount: number | null }>>`
       SELECT id::text AS id, regulator, firm_individual AS firm, amount_gbp::float8 AS amount FROM uk_enforcement_actions u
-       WHERE regulator = ANY(${Object.keys(LISTS)}) AND NOT (source_identity_key = ANY(${records.map((record) => record.sourceIdentityKey)}))
+       WHERE regulator = ANY(${HAD_HEADLINES}) AND NOT (source_identity_key = ANY(${records.map((record) => record.sourceIdentityKey)}))
          AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = u.id::text)`;
     for (const code of Object.keys(LISTS)) {
       const mine = records.filter((record) => record.regulator === code);

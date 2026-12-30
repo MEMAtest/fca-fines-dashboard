@@ -42,6 +42,15 @@ it.each([
 ])("reads %s as %s", (question, code) => {
   expect(ask(question).query).toContain(code);
 });
+it.each([
+  ["Australian audit regulator fines", "Australia"], ["US accounting watchdog fines", "United States"], ["Irish pensions regulator fines", "Ireland"],
+  ["the Irish payments regulator fines", "Ireland"], ["fines by the data protection regulator in Spain", "Spain"], ["Polish audit regulator fines", "Poland"],
+])("does not answer %s with a UK regulator", (question, place) => {
+  expect(ask(question).error).toContain(`We don’t hold records from one in ${place}`);
+});
+it("still reads the UK's own beside the UK or no place at all", () => {
+  for (const question of ["UK audit regulator fines", "audit regulator fines", "British pensions regulator fines"]) expect(ask(question).error, question).toBeUndefined();
+});
 it("covers the ICO, and says where its records start", () => {
   for (const typed of ["ICO fines", "fines by the information commissioner", "biggest fine by the UK data protection regulator", "GDPR fines in the UK", "ICO fines 2020"]) expect(ask(typed).notes, typed).toContain("Our ICO records start in 2022");
   expect(ask("ICO fines").query).toBe("ICO fines");

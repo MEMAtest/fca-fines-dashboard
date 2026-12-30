@@ -34,13 +34,15 @@ describe("reviewed UK fine lists", () => {
 
   it("reports only fines that are not on the list", () => {
     const known = TPR_CASES.find((item) => item.listed)!;
-    expect(newTprFines(table(row(known.listed!, `£${known.amount}`), row("MR B & MRS N SMITH", "£14,000"), row("New Employer Ltd", "£15,000")))).toEqual(["New Employer Ltd, £15,000"]);
+    expect(newTprFines([table(row(known.listed!, `£${known.amount}`), row("MR B & MRS N SMITH", "£14,000"), row("New Employer Ltd", "£15,000"))])).toEqual(["New Employer Ltd, £15,000"]);
+    // The same name and amount a second time could be a new fine.
+    expect(newTprFines([table(row(known.listed!, `£${known.amount}`)), table(row(known.listed!, `£${known.amount}`))])).toHaveLength(1);
     expect(newPsrFines(`<a href="${PSR_CASES[0].url}">PSR fines a bank</a><a href="/news/new/">PSR fines Another Bank £1m</a>`)).toEqual(["PSR fines Another Bank £1m (https://www.psr.org.uk/news/new/)"]);
     expect(newTprReleases(`<a href="/en/media-hub/press-releases/2027-press-releases/x">Trustee fined £1m</a><a href="${TPR_CASES[TPR_CASES.length - 1].url}">Trustee handed penalties</a>`)).toHaveLength(1);
   });
 
   it("fails loudly when a page no longer holds what it reads", () => {
-    expect(() => newTprFines("<p>Moved</p>")).toThrow(/layout/);
+    expect(() => newTprFines(["<p>Moved</p>"])).toThrow(/layout/);
     expect(() => newPsrFines("<p>Moved</p>")).toThrow(/layout/);
   });
 });
