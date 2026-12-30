@@ -15,11 +15,10 @@ import {
   scrapeFrcEnforcement,
   scrapeOfsiEnforcement,
   scrapePraEnforcement,
-  scrapePsrEnforcement,
-  scrapeTprEnforcement,
 } from "./ukEnforcementScrapers.js";
 import { scrapeCmaEnforcement, unreadCmaItems } from "./lib/cmaCases.js";
 import { scrapeIcoEnforcement } from "./lib/icoCases.js";
+import { scrapePsrEnforcement, scrapeTprEnforcement, unreadCases } from "./lib/reviewedUkCases.js";
 import {
   buildEnforcementContentHash,
   buildEnforcementIdentityKey,
@@ -63,6 +62,12 @@ const SOURCE_RETRY_ATTEMPTS =
   Number.parseInt(process.env.UK_ENFORCEMENT_SOURCE_RETRY_ATTEMPTS || "", 10) || 2;
 const SOURCE_RETRY_DELAY_MS =
   Number.parseInt(process.env.UK_ENFORCEMENT_SOURCE_RETRY_DELAY_MS || "", 10) || 15_000;
+
+/** What a reviewed list is missing, for the run record. */
+function toRead(regulator: string) {
+  const found = regulator === "CMA" ? unreadCmaItems : unreadCases[regulator as keyof typeof unreadCases] ?? [];
+  return found.length > 0 ? `To read and add to data/${regulator.toLowerCase()}Cases.json: ${found.join(" ")}`.slice(0, 1_000) : null;
+}
 
 const UK_ENFORCEMENT_SOURCE_LOADERS: UKEnforcementSourceLoader[] = [
   { regulator: "FCA", load: scrapeFcaEnforcement },
@@ -564,9 +569,7 @@ export async function main() {
           updated: outcome.updated,
           errorMessage: run.regulator === "FCA" && unreadFcaNotices.length > 0
             ? `Read by hand, name or date not clear: ${unreadFcaNotices.join(" ")}`.slice(0, 1_000)
-            : run.regulator === "CMA" && unreadCmaItems.length > 0
-              ? `To read and add to data/cmaCases.json: ${unreadCmaItems.join(" ")}`.slice(0, 1_000)
-              : null,
+            : toRead(run.regulator),
           startedAt: run.startedAt,
         });
         completedRunRegulators.add(run.regulator);

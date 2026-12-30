@@ -63,26 +63,6 @@ export const UK_ENFORCEMENT_SEED_RECORDS: UKEnforcementSeedRecord[] = [
     aliases: ["Bank of London", "Oplyse", "The Bank of London"],
   },
   {
-    regulator: "PSR",
-    regulatorFullName: "Payment Systems Regulator",
-    sourceDomain: "payments",
-    firmIndividual: "Bank of Ireland UK plc",
-    firmCategory: "Payment service provider",
-    amount: 3779300,
-    currency: "GBP",
-    dateIssued: "2026-02-19",
-    breachType: "Confirmation of Payee implementation delay",
-    breachCategories: ["PAYMENTS", "FRAUD_CONTROLS", "CONSUMER_PROTECTION"],
-    summary:
-      "PSR fined Bank of Ireland UK plc GBP 3,779,300 for failing to implement Confirmation of Payee send requirements by the required deadline.",
-    noticeUrl:
-      "https://www.psr.org.uk/news-and-updates/latest-news/news/psr-fines-bank-of-ireland-uk-over-37m-for-failing-to-implement-confirmation-of-payee/",
-    sourceUrl:
-      "https://www.psr.org.uk/information-for-firms/enforcement/enforcement-cases/",
-    sourceWindowNote: "Official PSR case seeded pending case-page loader.",
-    aliases: ["BOIUK", "Bank of Ireland UK"],
-  },
-  {
     regulator: "OFSI",
     regulatorFullName: "Office of Financial Sanctions Implementation",
     sourceDomain: "sanctions",
@@ -158,25 +138,5 @@ export const UK_ENFORCEMENT_SEED_RECORDS: UKEnforcementSeedRecord[] = [
     sourceUrl: "https://www.frc.org.uk/library/enforcement/enforcement-cases/",
     sourceWindowNote: "Official FRC outcome seeded pending sanctions loader.",
     aliases: ["KPMG", "KPMG UK", "Carillion", "Regenersis"],
-  },
-  {
-    regulator: "TPR",
-    regulatorFullName: "The Pensions Regulator",
-    sourceDomain: "pensions",
-    firmIndividual: "NOW: Pensions Ltd and NOW: Pension Trustee Ltd",
-    firmCategory: "Master trust provider and trustee",
-    amount: 100000,
-    currency: "GBP",
-    dateIssued: "2025-07-18",
-    breachType: "Failure to report significant events and breaches of law",
-    breachCategories: ["PENSIONS", "REPORTING", "GOVERNANCE"],
-    summary:
-      "TPR issued penalties totalling GBP 100,000 to NOW: Pensions Ltd and NOW: Pension Trustee Ltd for reporting failures linked to statutory communications.",
-    noticeUrl:
-      "https://www.thepensionsregulator.gov.uk/en/media-hub/press-releases/2025-press-releases/master-trust-and-its-trustee-handed-100k-penalty",
-    sourceUrl:
-      "https://www.thepensionsregulator.gov.uk/document-library/enforcement-activity/regulatory-intervention-reports/now-pensions-regulatory-intervention-report",
-    sourceWindowNote: "Official TPR intervention report seeded pending enforcement-report loader.",
-    aliases: ["NOW Pensions", "NOW: Pensions", "NPL", "NPTL"],
   },
 ];
