@@ -96,6 +96,8 @@ describe("UAF decision text", () => {
     const scanned = buildUafSummary({ row, sector: "Notaries and registrars", decision: undefined, clp: null, unitValue: null, reconsideration: null });
     expect(scanned).toContain("scanned image");
     expect(scanned).toContain("Financial Analysis Unit");
+    const gone = buildUafSummary({ row, sector: "Notaries and registrars", decision: { textChars: 0, kinds: [], amount: null, said: "Outcome in the regulator's record: no longer published (dead link)." }, clp: null, unitValue: null, reconsideration: null });
+    expect(gone).toMatch(/no longer published \(dead link\)\.$/);
     const fined = buildUafSummary({ row, sector: "Notaries and registrars", decision: { textChars: 9000, kinds: ["fine"], amount: { value: 30, unit: "UF" } }, clp: 1_000_000, unitValue: 33_333, reconsideration: null });
     expect(fined).toContain("UF 30");
     expect(fined).toContain("CLP 1,000,000");
