@@ -1,5 +1,5 @@
 /**
- * Two corrections from the 29 December 2026 check of notices that no longer open. Safe to run twice.
+ * Corrections from the 29 and 30 December 2026 checks of notices that no longer open. Safe to run twice.
  *
  *  1. Rows held under an address the regulator has changed get the new one (`movedNotices.ts`).
  *  2. Rows that should not be shown are hidden through regulatory_case_suppressions. Nothing is deleted;
@@ -15,13 +15,24 @@ import { MOVED_NOTICES } from "../scraper/lib/movedNotices.js";
 
 const FCA_REVOKED = "The FCA revoked this ban and withdrew the notice after the conviction was overturned (FCA statement, 16 October 2026: https://www.fca.org.uk/news/statements/libor-euribor-related-bans).";
 
-export const HIDDEN_ROWS = [
+// The owner decided on 30 December 2026 that a person is not named here once the regulator has taken its notice down.
+// Each was checked that day: the notice gives 404 and the regulator's own current list no longer has the person.
+const TAKEN_DOWN = "The regulator has taken down its notice about this person, so the site no longer names them (checked 30 December 2026).";
+const takenDown = (regulator: string, ...ids: string[]) => ids.map((id) => ({ id, regulator, reason: TAKEN_DOWN, replacement: null }));
+
+export const HIDDEN_ROWS: ReadonlyArray<{ id: string; regulator: string; reason: string; replacement: string | null }> = [
   { id: "FCA-2021-11-01-colin-bermingham-f0b07f1b", regulator: "FCA", reason: FCA_REVOKED, replacement: null },
   { id: "FCA-2022-07-28-philippe-moryoussef-9be114dc", regulator: "FCA", reason: FCA_REVOKED, replacement: null },
   { id: "ce16e8db-b4d7-48f4-9ba3-fd2820161e15", regulator: "BDI", reason: "Second copy of Banca d'Italia provvedimento 231 of 28 July 2026, under a file name it has since changed.", replacement: "38c9f4e3-100b-4fd2-a398-b202f76eca4e" },
   { id: "72b6cf0b-1532-4036-997f-50beafd023c2", regulator: "FTDK", reason: "Second copy of the individual in the market manipulation judgment of 28 June 2021.", replacement: "961f5aac-8658-4b28-b1b8-cdca43a5c101" },
   { id: "416e1fbf-c029-427d-9a95-fc179ee0c548", regulator: "FTDK", reason: "Third copy of the individual in the market manipulation judgment of 28 June 2021.", replacement: "961f5aac-8658-4b28-b1b8-cdca43a5c101" },
-] as const;
+  ...takenDown("CSSF", "7b6e7a00-be95-40f8-a105-da7d219a3b00"),
+  ...takenDown("CNBCZ", "66a9ba7d-176b-4a06-80af-28efc9ef5b5c"),
+  ...takenDown("FINMA",
+    "22b8288a-e3f6-4c35-beb0-3e5dc7338286", "8298d8f8-1ae3-4234-bd5f-ea388a6609b4", "f58d4dc2-9981-4238-8bee-639b9b010f9c",
+    "47722649-bc6c-4a32-a027-ec128dd41342", "4f2be5be-6633-4591-8317-7c5bd1b0c04b", "1aeed1e6-30d6-414d-b424-b9b41b788d86",
+    "14572786-8433-4996-a65b-d4e81534f344"),
+];
 
 async function main() {
   const apply = process.argv.includes("--apply");
@@ -51,7 +62,7 @@ async function main() {
           UNION ALL SELECT firm_individual FROM eu_fines WHERE id::text = ${row.id}`;
         const [kept] = row.replacement ? await tx`SELECT 1 FROM eu_fines WHERE id::text = ${row.replacement}` : [true];
         if (!found || !kept) throw new Error(`Expected ${row.id} and the row that replaces it; found=${Boolean(found)} kept=${Boolean(kept)}`);
-        hidden.push(`${row.regulator}: ${found.party}`);
+        hidden.push(`${row.regulator}: ${row.id}`); // the log is public, so no names
         if (apply) {
           await tx`
             INSERT INTO regulatory_case_suppressions (source_row_id, regulator, reason, replacement_source_row_id)
