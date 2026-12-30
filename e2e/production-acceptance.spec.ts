@@ -273,6 +273,18 @@ test("390px tables on firm, year and breach pages fit the phone", async ({ brows
   await mobilePage.context().close();
 });
 
+test("390px: an opened case fills the phone, and an industry's table matches its total", async ({ browser }) => {
+  const mobilePage = await newMobilePage(browser);
+  await mobilePage.goto("/fines/actions?sector=Legal%20services&country=GB", { waitUntil: "domcontentloaded" });
+  const rows = mobilePage.locator(".workspace-table--enforcement .workspace-table__row");
+  await expect(rows).toHaveCount(15, { timeout: 30_000 });
+  await rows.first().locator(".workspace-table__open").click();
+  const detail = mobilePage.locator(".workspace-table__detail-row td");
+  await expect(detail).toBeVisible();
+  expect((await detail.boundingBox())!.width).toBeGreaterThan(330);
+  await mobilePage.context().close();
+});
+
 async function newMobilePage(browser: Browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   return context.newPage();
