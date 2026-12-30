@@ -1,16 +1,14 @@
 import { siteTestCookie } from "./siteLaneTestHelper.js";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import countryHandler from "../api/country-risk/[iso2].js";
 import listHandler from "../api/country-risk/list.js";
 import sourcesHandler from "../api/country-risk/sources/status.js";
 import { allowWebsiteDataRequest } from "./services/developerApiAccess.js";
 
-vi.mock("./db.js", () => ({
-  getSqlClient: () => {
-    throw new Error("test database unavailable");
-  },
-}));
+const unavailable = () => { throw new Error("test database unavailable"); };
+const getSqlClient = vi.hoisted(() => vi.fn());
+vi.mock("./db.js", () => ({ getSqlClient }));
 
 async function invoke(handler: (req: VercelRequest, res: VercelResponse) => unknown, query: Record<string, string> = {}) {
   let code = 200;
@@ -27,6 +25,26 @@ async function invoke(handler: (req: VercelRequest, res: VercelResponse) => unkn
 }
 
 describe("country-risk public API contract", () => {
+  beforeEach(() => { getSqlClient.mockReset().mockImplementation(unavailable); });
+
+  it("only reads completed, successful runs for the resolved version and country", async () => {
+    const history = [{ score_run_id: 12, completed_at: "2026-12-31T12:00:00Z", published_date: "2026-12-30", score: "6.8", band: "high" }];
+    const sql = vi.fn(async (query: string, _params: unknown[]) =>
+      query.includes("FROM country_risk_scores") ? history : []);
+    getSqlClient.mockReturnValue(sql);
+    const response = await invoke(countryHandler, { iso2: "sz", methodology: "4.0.0" });
+    expect(response.code).toBe(200);
+    const call = sql.mock.calls.find(([query]) => query.includes("FROM country_risk_scores"));
+    expect(call?.[1]).toEqual(["SZ", "4.1.0"]);
+    expect(call?.[0]).toContain("sr.input_source_runs->>'publishedDate' AS published_date");
+    expect(call?.[0].replace(/\s+/g, " ")).toContain(
+      "WHERE s.iso2 = $1 AND sr.methodology_version = $2 AND sr.status = 'succeeded' AND sr.completed_at IS NOT NULL ORDER BY sr.completed_at DESC, sr.id DESC LIMIT 12",
+    );
+    expect(response.payload).toMatchObject({ history, methodologyVersion: "4.1.0", result: { iso2: "SZ", score: 6.8 } });
+    expect(response.payload.evidence).not.toHaveProperty("fatfAssessment");
+    expect(response.payload.evidence).not.toHaveProperty("governance");
+  });
+
   it("requires registration for an external request", async () => {
     let code = 200;
     let payload: unknown;
@@ -81,6 +99,7 @@ describe("country-risk public API contract", () => {
     const response = await invoke(countryHandler, { iso2: "GB" });
     expect(response.code).toBe(200);
     expect(response.payload.methodologyVersion).toBe("4.1.0");
+    expect(response.payload.history).toEqual([]);
     expect(response.payload.evidence).not.toHaveProperty("fatfAssessment");
     expect(response.payload.evidence).not.toHaveProperty("governance");
     expect(response.payload.result).toEqual(expect.objectContaining({

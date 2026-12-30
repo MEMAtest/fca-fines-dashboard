@@ -26,8 +26,25 @@ import { useProfileTabs, PROFILE_TABS } from "./countryHub/useProfileTabs.js";
 
 const CountryDialogs = lazy(() => import("./countryHub/CountryDialogs.js"));
 
+type HistoryResponse = {
+  country?: { iso2?: string };
+  methodologyVersion?: string;
+  result?: { iso2?: string; methodologyVersion?: string };
+  history?: Array<{ completed_at?: string | null; published_date?: string | null; score?: string | number | null; arithmetic?: string }>;
+};
+
+function validDay(day: string | null | undefined): day is string {
+  return typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
+}
+
 export function CountryHub() {
   const { slug } = useParams<{ slug: string }>();
+  // Reset profile state before rendering a new country, not after its request finishes.
+  return <CountryProfile key={slug} slug={slug} />;
+}
+
+function CountryProfile({ slug }: { slug: string | undefined }) {
   const country = slug ? getCountryBySlug(slug) : undefined;
   const view = useMemo(
     () => (country ? buildCountryHubView(country) : undefined),
@@ -41,30 +58,34 @@ export function CountryHub() {
     score: number;
     arithmetic?: string;
   }>>([]);
+  const version = view?.riskV3.methodologyVersion;
   useEffect(() => {
-    if (!country) {
-      setPersistedScoreHistory([]);
-      return;
-    }
+    if (!country || !version) return;
     const controller = new AbortController();
     siteFetch("", `/api/site/country-risk/${country.iso2}?methodology=v3`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)))
-      .then((payload: { history?: Array<{ completed_at?: string; score?: string | number; arithmetic?: string }> }) => {
+      .then((payload: HistoryResponse) => {
+        if (controller.signal.aborted || payload.country?.iso2 !== country.iso2 ||
+            payload.result?.iso2 !== country.iso2 || payload.methodologyVersion !== version ||
+            payload.result.methodologyVersion !== version) return;
         const history = (payload.history ?? [])
-          .map((item) => ({
-            date: item.completed_at ?? "",
-            score: Number(item.score),
-            arithmetic: item.arithmetic,
-          }))
-          .filter((item) => item.date && Number.isFinite(item.score))
-          .sort((a, b) => a.date.localeCompare(b.date));
+          .flatMap(({ completed_at: completed, published_date: published, score, arithmetic }) => {
+            if (typeof completed !== "string" || !validDay(completed.split("T")[0]) ||
+                !Number.isFinite(Date.parse(completed)) || score == null ||
+                (typeof score === "string" && !score.trim())) return [];
+            // A snapshot may be recorded after publication. Older runs only have a completion time.
+            const date = validDay(published) && published <= new Date(completed).toISOString().slice(0, 10)
+              ? published : completed;
+            const value = Number(score);
+            return Number.isFinite(value) && value >= 0 && value <= 10
+              ? [{ date, score: value, arithmetic }] : [];
+          })
+          .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
         setPersistedScoreHistory(history);
       })
-      .catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) setPersistedScoreHistory([]);
-      });
+      .catch(() => { /* Keep the current country's same-method snapshot fallback. */ });
     return () => controller.abort();
-  }, [country]);
+  }, [country, version]);
   const { tab, view: part, go, onTabKey, detail, setDetail } = useProfileTabs(country?.iso2);
   const list = useChecklist(country?.iso2 ?? "");
   const PrintReport = usePrintReport();
