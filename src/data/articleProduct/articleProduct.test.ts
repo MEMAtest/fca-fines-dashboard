@@ -72,6 +72,13 @@ describe("the three templates", () => {
     expect(monthly.charts.length).toBe(3);
   });
 
+  it("never counts more cases in a group than the article read", () => {
+    const { charts, sources } = pages.map((page) => page.article.slug === "payment-firm-fines" ? buildArticleModel(page.article) : null).find(Boolean)!;
+    expect(sources).toHaveLength(15);
+    for (const bar of charts[0].bars) expect(bar.value).toBeLessThanOrEqual(sources.length);
+    expect(charts[0].note).toContain("more than one line");
+  });
+
   it("plots the drivers behind each country's score, which add up to the score", () => {
     for (const { slug, countries } of COUNTRY_STUDIES) {
       const model = buildArticleModel(articles.find((article) => article.slug === slug)!);

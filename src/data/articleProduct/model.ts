@@ -13,6 +13,7 @@ import { LARGEST_FCA_FINES_SLUG } from "../topicClusters.js";
 import { getFaqsForArticle, getFaqsForYearlyArticle } from "../faqData.js";
 import { fcaChartData } from "../fcaChartData.js";
 import { REGULATOR_COVERAGE } from "../regulatorCoverage.js";
+import { CASE_COUNTS } from "./caseCounts.js";
 import { heroArtFor, RESEARCH_ART, type ResearchArt } from "../researchArt.js";
 import briefsRaw from "./briefs.json" with { type: "json" };
 import caseStudiesRaw from "./caseStudies.json" with { type: "json" };
@@ -401,7 +402,7 @@ export function buildArticleModel(article: AnyArticle) {
     visual, visualReading: readVisual(visual), visualWords: describeVisual(visual),
     recordDate: analysisSeries.updated,
     countNote: COUNT_NOTES[slug] ?? null,
-    charts: yearly ? yearCharts(article.year) : month && monthData ? monthCharts(month, monthData, slug.startsWith("fca-") ? "FCA" : null) : [],
+    charts: yearly ? yearCharts(article.year) : month && monthData ? monthCharts(month, monthData, slug.startsWith("fca-") ? "FCA" : null) : CASE_COUNTS[slug] ?? [],
     metrics: article.structuredArticle?.metrics.filter((metric) => !/currency/i.test(metric.label)).map((metric) => ({ label: metric.label, value: metric.value, note: metric.note ?? "" })) ?? (year ? [
       { label: "Total fines", value: formatValue(year.totalAmount, "pounds"), note: "" },
       { label: "Number of fines", value: String(year.totalFines), note: "" },

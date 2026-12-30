@@ -7,10 +7,23 @@ import { analysisSeries } from "../../data/analysisSeries.js";
 import { fcaChartData } from "../../data/fcaChartData.js";
 import { Blog } from "../../pages/Blog.js";
 import { articleType, blogArticles, byNewestArticle, detectRegulators, filterArticles, typeOptions, yearlyArticlesMeta, TOPICS } from "../../pages/blogListing.js";
+import { ArticleVisual } from "./ArticleVisual.js";
 import { describeVisual, visualFor } from "./articleSeries.js";
 import { movers } from "./MovingNow.js";
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+describe("labels under yearly columns", () => {
+  it("keeps the year apart from its century, which phones have no room for", () => {
+    const { container } = render(<ArticleVisual article={{ slug: "consumer-protection-conduct-risk", category: "", dateISO: "2026-01-01" }} size="feature" />);
+    const labels = [...container.querySelectorAll(".an-columns--years small")];
+    expect(labels.length).toBeGreaterThan(3);
+    for (const label of labels) {
+      expect(label.textContent).toMatch(/^20\d{2}$/);
+      expect(label.querySelector("span")?.textContent).toBe("20");
+    }
+  });
+});
 
 describe("record series", () => {
   it("agrees with the fine charts inside the articles", () => {

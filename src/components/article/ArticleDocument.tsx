@@ -2,6 +2,7 @@
  * The one layout for every Research article: takeaway, evidence, why it matters, what to consider, explore further.
  * No stylesheet import and no chart library, so the build can print the same page for search engines.
  */
+import { CASE_COUNTS } from "../../data/articleProduct/caseCounts.js";
 import { Fragment, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Check, Clock, FileText, Landmark, Presentation, ShieldCheck, Users } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -233,7 +234,7 @@ export function ArticleDocument({ model, actions, after }: { model: ArticleModel
         {model.metrics.length > 0 && <dl className="ap-metrics">{model.metrics.map((metric) => <div key={metric.label}><dt>{metric.label}{metric.note && <small>{metric.note}</small>}</dt><dd>{metric.value}</dd></div>)}</dl>}
         {study && <CaseEvidence study={study} />}
         {model.countries.length > 0 && <CountryEvidence model={model} />}
-        {!study && !figures && !model.countries.length && visual.form !== "tile" && (
+        {!study && !figures && !model.countries.length && !CASE_COUNTS[model.slug] && visual.form !== "tile" && (
           <Exhibit title={visual.title} chart={<ArticleVisual article={{ slug: model.slug, category: model.pill, dateISO: model.published }} size="feature" />} table={visualTable(visual)}>
             <p className="ap-exhibit__lead">{model.visualReading}</p>
             {visual.partial && <p>The last month shown is still running, so its count will rise.</p>}
