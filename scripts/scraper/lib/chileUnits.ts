@@ -289,18 +289,29 @@ export interface ChileanAmount {
   unit: ChileUnit | "CLP";
 }
 
+/** "UF 1 20 (ciento veinte)" or "1O (diez)": a scan split or misread the figure, and the words beside it settle it. */
+function mendScannedFigures(text: string): string {
+  return text.replace(/\b(\d[\dO]*(?:[ .][\dO]+)*) ?(?=\(([^)]{3,100})\))/gi, (whole, raw: string, spelt: string) => {
+    if (!/[ O]/i.test(raw)) return whole;
+    const joined = parseChileanNumber(raw.replace(/ /g, "").replace(/O/gi, "0"));
+    return joined !== null && joined === parseSpanishNumberWords(spelt) ? `${joined} ` : whole;
+  });
+}
+
 /**
  * Imposed amount in a fragment of Spanish decision text. Statutory maxima
  * ("hasta UF 800") are blanked first. Where the text spells the figure in words
  * "(Mil Quinientas Unidades de Fomento)" it must agree with the digits, else null.
  */
 export function parseChileanAmount(text: string): ChileanAmount | null {
-  const t = text.replace(/\s+/g, " ").replace(/\bhasta\s+(?:una\s+multa\s+(?:total\s+)?de\s+)?(?:UF|U\.F\.|\$)?\s*[\d.,]+/gi, " ");
+  const t = mendScannedFigures(text.replace(/\s+/g, " ")).replace(/\bhasta\s+(?:una\s+multa\s+(?:total\s+)?de\s+)?(?:UF|U\.F\.|\$)?\s*[\d.,]+/gi, " ");
   const clean = (raw: string) => parseChileanNumber(raw.replace(/[.\-]+$/, ""));
   const num = "(\\d[\\d.,]*(?:\\.-)?)";
 
   const prefix = t.match(new RegExp(`\\b(?:UF|U\\.F\\.)\\s*${num}(?:\\s*\\(([^)]{3,100})\\))?`, "i"));
   if (prefix) {
+    // "UF 1 20" with no words to settle it: better no figure than a wrong one.
+    if (/^\s?[\dO]/i.test(t.slice((prefix.index ?? 0) + prefix[0].length)) && !prefix[2]) return null;
     const v = clean(prefix[1]);
     if (v !== null && v > 0) {
       if (prefix[2]) {
@@ -310,12 +321,16 @@ export function parseChileanAmount(text: string): ChileanAmount | null {
       return { value: v, unit: "UF" };
     }
   }
+  // "25 (veinticinco) Unidades de Fomento": words that disagree with the figures mean one was misread.
   const suffix = (pattern: string, unit: ChileUnit): ChileanAmount | null => {
-    const m = t.match(new RegExp(`${num}\\s*(?:${pattern})`, "i"));
+    const m = t.match(new RegExp(`${num}\\s*(?:\\(([^)]{2,60})\\)\\s*)?(?:${pattern})(?:\\s*\\(([^)]{3,100})\\))?`, "i"));
+    if (m && /\d $/.test(t.slice(0, m.index))) return null;
     const v = m ? clean(m[1]) : null;
-    return v !== null && v > 0 ? { value: v, unit } : null;
+    const spelt = m?.[2] ?? m?.[3];
+    const words = spelt ? parseSpanishNumberWords(spelt) : null;
+    return v !== null && v > 0 && (words === null || words === v) ? { value: v, unit } : null;
   };
-  const uf = suffix("UF\\b|U\\.F\\.|Unidades\\s+de\\s+Fomento", "UF");
+  const uf = suffix("UF\\b|U\\.F\\.|Unidad(?:es)?\\s+de\\s+Fomento", "UF");
   if (uf) return uf;
   const utm = suffix("UTM\\b|Unidades\\s+Tributarias\\s+Mensuales", "UTM");
   if (utm) return utm;

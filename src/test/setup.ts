@@ -1,5 +1,9 @@
 import '@testing-library/jest-dom';
+import { configure } from '@testing-library/react';
 import { vi } from 'vitest';
+
+// The default wait is one second, too short when every test file runs at once on a busy machine.
+configure({ asyncUtilTimeout: 5000 });
 
 // Mock ResizeObserver which is used by Recharts
 class ResizeObserverMock {

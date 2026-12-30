@@ -393,6 +393,9 @@ export async function loadMasEntries(limit: number | null) {
   return [...entries.values()];
 }
 
+/** A release about a ban quotes the court's sentence, and the sums involved: none of them is a fine by MAS. */
+export const isBanOnly = (title: string) => /\bprohibition orders?\b|\bbans?\b|\bbanned\b/i.test(title) && !/\bpenalt|\bfine[sd]?\b/i.test(title);
+
 async function enrichMasEntry(entry: MasEntry) {
   let detail;
   try {
@@ -431,7 +434,7 @@ async function enrichMasEntry(entry: MasEntry) {
     countryName: "Singapore",
     firmIndividual,
     firmCategory: "Financial Institution",
-    amount: parseMasAmount(textCorpus),
+    amount: isBanOnly(entry.title) ? null : parseMasAmount(textCorpus),
     legacyAmountIdentity: legacyIdentity(() => parseMasAmount(textCorpus)),
     currency: "SGD",
     dateIssued: detail.dateIssued || entry.dateIssued,

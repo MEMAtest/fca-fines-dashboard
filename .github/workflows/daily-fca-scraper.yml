@@ -175,6 +175,7 @@ jobs:
           - code: UAF
             script: scrape:uaf
             pdf: poppler
+            scans: tesseract-ocr-spa
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -194,7 +195,7 @@ jobs:
         if: ${{ matrix.pdf == 'poppler' }}
         run: |
           sudo apt-get update
-          sudo apt-get install --yes poppler-utils
+          sudo apt-get install --yes poppler-utils ${{ matrix.scans }}
 
       - name: Verify environment configuration
         env:
