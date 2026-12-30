@@ -70,7 +70,8 @@ export function CountryMethodology() {
               <div className="meth__desc">
                 {key === "effectiveness" && "FATF evidence of how effectively the national system prevents money laundering and terrorist financing across the 11 Immediate Outcomes."}
                 {key === "safeguards" && "FATF technical compliance across Recommendations 1–40, excluding recommendations explicitly marked not applicable."}
-                {key === "governance" && "The six inverted World Bank governance dimensions: control of corruption, rule of law, regulatory quality, government effectiveness, political stability, and voice and accountability."}
+                {key === "governance" && "World Bank indicators for corruption control, rule of law, regulatory quality, government effectiveness, and voice and accountability."}
+                {key === "stability" && "The World Bank measure of political stability and absence of violence. We count this once, separately from governance."}
                 {key === "icrg" && "Where no mutual evaluation is available, a FATF listing can stand in for the missing assessment. This is a provisional rating, not an extra penalty."}
               </div>
             </div>
@@ -81,8 +82,19 @@ export function CountryMethodology() {
       <Section title="How the parts are combined">
         <p className="meth__p">
           We round each part to one decimal place before applying the weights, then round the total to one decimal place.
-          Political stability accounts for about 5.83 percentage points of the full score. The other governance indicators
-          share the remaining governance weight. Neither geography nor income adds points.
+          We convert the World Bank figures to risk by subtracting each score from 100 and dividing by ten.
+          We average the available governance indicators (at least four of five) before rounding. Neither geography nor income adds points.
+          A rounded score of 3.0 starts Moderate, 5.0 High and 7.0 Very high.
+        </p>
+        <p className="meth__p">
+          We give each of the eleven effectiveness outcomes equal weight. High, substantial, moderate and low effectiveness
+          correspond to 0, 3.33, 6.67 and 10 risk points. All eleven grades are required. A maximum here does not mean every
+          customer poses the highest risk. These points are our interpretation, not FATF risk scores.
+        </p>
+        <p className="meth__p">
+          For full assessments at least five years old we test whether moving effectiveness risk one point either way,
+          within 0–10, would change the band after minimums. A follow-up on laws alone does not reset the full assessment date.
+          We flag sensitivity without changing the score.
         </p>
         <p className="meth__p">
           Where the evidence is incomplete, we retain the previous calculation as a provisional rating. We redistribute
@@ -124,9 +136,9 @@ export function CountryMethodology() {
           least {EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM.toFixed(1)}. These are our rating rules, not legal thresholds.
         </p>
         <p className="meth__p">
-          We also apply a minimum of 5.0 for broad transfer restrictions or matching restrictions on reserves
-          or specified banks in multiple legal systems. If both reserves and specified banks are restricted across
-          multiple systems, the minimum is 7.0. Only the highest minimum applies. A listing of one person does not
+          For complete ratings, reviewed territorial transfer restrictions can set a minimum of 5.0.
+          Restrictions on managing central bank reserves or on specified banks set a minimum of 7.0 when at least
+          two legal systems restrict the same activity. If each of those two activities meets that test, the minimum is 8.0. Only the highest minimum applies. A listing of one person does not
           raise a whole country’s score. Proposed changes do not count until they take effect.
         </p>
         <p className="meth__p">

@@ -4,17 +4,18 @@
  */
 import type { CountryRiskV3Result } from "./countryRiskV3.js";
 
-export type ScorePart = "effectiveness" | "safeguards" | "fatf-status" | "governance" | "minimum";
+export type ScorePart = "effectiveness" | "safeguards" | "fatf-status" | "governance" | "minimum" | "stability";
 
 /** One value per part, in SCORE_PARTS order. Null means the part does not apply to the country. */
 export type ScoreParts = Array<number | null>;
 
-export const SCORE_PARTS: readonly ScorePart[] = ["effectiveness", "safeguards", "fatf-status", "governance", "minimum"];
+export const SCORE_PARTS: readonly ScorePart[] = ["effectiveness", "safeguards", "fatf-status", "governance", "minimum", "stability"];
 
 const PART_REASONS: Record<ScorePart, string> = {
   effectiveness: "new FATF ratings of how well its controls work",
   safeguards: "new FATF ratings of its laws and rules",
   "fatf-status": "a change in its FATF list status",
+  stability: "new World Bank political stability figures",
   governance: "new World Bank governance figures",
   minimum: "a change in the minimum score that applies to it",
 };
@@ -23,7 +24,7 @@ export function scoreParts(result: CountryRiskV3Result): ScoreParts {
   const { effectiveness, safeguards, icrg, governance } = result.pillars;
   return [
     effectiveness.score, safeguards.score, icrg?.score ?? null, governance.score,
-    result.minimumScore?.applied ? result.minimumScore.value : null,
+    result.minimumScore?.applied ? result.minimumScore.value : null, result.pillars.stability?.score ?? null,
   ];
 }
 

@@ -53,7 +53,7 @@ describe("offline country-risk shadow", () => {
     expect(result).toMatchObject({ score: gb.beneficialOwnership.score, availability: gb.beneficialOwnership.availability, status: "unchanged-known-register", riskUsed: gb.beneficialOwnership.register.risk });
   });
 
-  it("reuses the v4.0 sensitivity and holds all 214 headline inputs constant", () => {
+  it("reuses the v4.1 sensitivity and holds all 214 headline inputs constant", () => {
     const countries = pageCountries().map((country) => ({
       iso2: country.iso2,
       country: country.name,
@@ -62,18 +62,19 @@ describe("offline country-risk shadow", () => {
     const report = buildCountryRiskShadowReport({ asOf, countries });
     expect(report.summary.countries).toBe(214);
     expect(report.summary).toMatchObject({ complete: 191, provisional: 14, governanceProxies: 9, headlineChanges: 0 });
-    expect(report.methodology).toMatchObject({ baseline: "Country Risk v4.0.0", headlineWeightsChanged: false, headlineScoresChanged: false, sensitivitySource: "existing v4.0 sensitivity metadata; not recomputed" });
+    expect(report.methodology).toMatchObject({ baseline: "Country Risk v4.1.0", headlineWeightsChanged: false, headlineScoresChanged: false, sensitivitySource: "existing v4.1 sensitivity metadata; not recomputed" });
     expect(report.rows.every((row) => row.headline === countries.find((item) => item.iso2 === row.iso2)?.result.score)).toBe(true);
     expect(report.rows.every((row) => JSON.stringify(row.headlineWeights) === JSON.stringify({
       effectiveness: countries.find((item) => item.iso2 === row.iso2)?.result.pillars.effectiveness.appliedWeight,
       safeguards: countries.find((item) => item.iso2 === row.iso2)?.result.pillars.safeguards.appliedWeight,
       governance: countries.find((item) => item.iso2 === row.iso2)?.result.pillars.governance.appliedWeight,
+      stability: countries.find((item) => item.iso2 === row.iso2)?.result.pillars.stability.appliedWeight,
     }))).toBe(true);
     expect(report.rows.every((row) => row.sensitivity.nearThreshold === countries.find((item) => item.iso2 === row.iso2)?.result.sensitivity.nearThreshold)).toBe(true);
-    // Before the Belarus minimum, BY was 4.9 and close to the 5.0 boundary.
-    expect(report.summary.nearThreshold).toBe(72);
+    // The 4.7 weighted score for BY is outside the ±0.2 near-threshold interval even before its minimum.
+    expect(report.summary.nearThreshold).toBe(63);
     const launch = countries.map(({ iso2 }) => computeCountryRiskV3(iso2, { asOf: parseAsOfDate("2026-12-29") }));
-    expect(launch.filter((result) => result.sensitivity.nearThreshold)).toHaveLength(71);
+    expect(launch.filter((result) => result.sensitivity.nearThreshold)).toHaveLength(63);
     expect(launch.find((result) => result.iso2 === "BY")?.minimumScore?.applied).toBe(true);
     expect(report.summary.unknownRegister).toBe(126);
     expect(report.summary.boBecameUnavailable).toBe(17);

@@ -8,7 +8,8 @@ describe("CountryRiskV3Panel presentation adapter", () => {
   it("keeps sanctions out of the headline pillars and exposes overlays", () => {
     const result = computeCountryRiskV3("VE", { asOf: new Date("2026-08-20T00:00:00Z") });
     const payload = countryRiskV3PanelPayload(result);
-    expect(payload.pillars.map((pillar) => pillar.key)).toEqual(["effectiveness", "safeguards", "governance"]);
+    expect(payload.pillars.map((pillar) => pillar.key)).toEqual(["effectiveness", "safeguards", "governance", "stability"]);
+    expect(payload.pillars.find((p) => p.key === "stability")).toMatchObject({ score: 6.1, weight: 0.1, contribution: 0.61 });
     expect(payload.overlays?.map((overlay) => overlay.key)).toEqual(["fatf", "sanctions"]);
     expect(payload.beneficialOwnership).toBeTruthy();
     expect(typeof payload.note === "undefined" || typeof payload.note === "string").toBe(true);
@@ -34,6 +35,7 @@ describe("CountryRiskV3Panel presentation adapter", () => {
     // from hiding the number to showing what little it rests on.
     const result = computeCountryRiskV3("LY", { asOf: new Date("2026-08-20T00:00:00Z") });
     const payload = countryRiskV3PanelPayload(result);
+    expect(payload.pillars.some((p) => p.key === "stability")).toBe(false);
     const governance = payload.pillars.find((pillar) => pillar.key === "governance");
     expect(governance).toMatchObject({ score: 7.3, weight: 1, contribution: 7.3 });
 

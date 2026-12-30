@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FatfAssessmentRecord } from "./fatfAssessmentData.js";
+import { pageCountries } from "./countryView.js";
 import {
   beneficialOwnershipRisk,
   computeCountryRiskV3,
@@ -23,7 +24,61 @@ const assessment: FatfAssessmentRecord = {
   ])),
 };
 
-describe("country risk v3", () => {
+describe("country risk v4.1", () => {
+  const asOf = new Date("2026-12-30T00:00:00Z");
+
+  it("counts political stability only once and keeps other governance inputs independent", () => {
+    const rate = (pv: number) => computeCountryRiskV3("GB", {
+      asOf, assessment, governance: { cc: 80, rl: 80, rq: 80, ge: 80, va: 80, pv },
+    });
+    const stable = rate(100);
+    const unstable = rate(0);
+    expect(stable.pillars.governance).toMatchObject({ score: 2, appliedWeight: 0.2, evidenceCount: 5 });
+    expect(unstable.pillars.governance).toEqual(stable.pillars.governance);
+    expect(stable.pillars.stability).toMatchObject({ score: 0, appliedWeight: 0.1, contribution: 0 });
+    expect(unstable.pillars.stability).toMatchObject({ score: 10, appliedWeight: 0.1, contribution: 1 });
+    expect([stable.score, unstable.score]).toEqual([4.7, 5.7]);
+  });
+
+  it("uses full evaluation month for the five-year test, not the date of a technical follow-up", () => {
+    const rate = (month: string) => computeCountryRiskV3("GB", {
+      asOf, assessment: { ...assessment, assessmentDate: month, ratingsDate: "2026-11" },
+      governance: { cc: 80, rl: 80, rq: 80, ge: 80, va: 80, pv: 80 },
+    });
+    const younger = rate("2022-01");
+    const older = rate("2021-12");
+    expect(younger.sensitivity.assessmentAge).toBeUndefined();
+    expect(older.sensitivity.assessmentAge).toEqual({ months: 60, fullAssessment: "2021-12", bandSensitive: true });
+    expect(older.score).toBe(younger.score);
+    expect(older.band).toBe(younger.band);
+  });
+
+  it("reconciles age sensitivity across all 214, respecting minimums and provisional scores", () => {
+    const rows = pageCountries().map(({ iso2, region }) => ({ region, ...computeCountryRiskV3(iso2, { asOf }) }));
+    expect(rows).toHaveLength(214);
+    const aged = rows.filter(r => r.sensitivity.assessmentAge);
+    expect(aged).toHaveLength(103);
+    expect(aged.every(r => r.status === "complete")).toBe(true);
+    expect(aged.filter(r => r.region === "Africa")).toHaveLength(26);
+    const sensitive = aged.filter(r => r.sensitivity.assessmentAge?.bandSensitive);
+    expect(sensitive).toHaveLength(45);
+    expect(sensitive.filter(r => r.region === "Africa").map(r => r.iso2).sort())
+      .toEqual(["EG", "GH", "MA", "ML", "MU", "MW", "ZA", "ZM"]);
+    expect(aged.find(r => r.iso2 === "BY")?.sensitivity.assessmentAge?.bandSensitive).toBe(false);
+    expect(aged.some(r => r.iso2 === "SZ")).toBe(false);
+  });
+
+  it.each([
+    ["AR", 4.95, 5, "high"], ["AZ", 4.95, 5, "high"], ["CO", 4.97, 5, "high"],
+    ["GE", 4.95, 5, "high"], ["ZM", 4.99, 5, "high"], ["LA", 6.96, 7, "very-high"],
+    ["TO", 6.95, 7, "very-high"],
+  ] as const)("rounds %s to the nearest tenth before assigning the band", (iso, raw, score, band) => {
+    const result = computeCountryRiskV3(iso, { asOf });
+    const total = Object.values(result.pillars).reduce((sum, p) => sum + (p.contribution ?? 0), 0);
+    expect(total).toBeCloseTo(raw, 6);
+    expect(result).toMatchObject({ underlyingScore: score, score, band });
+  });
+
   it("uses all eleven FATF effectiveness outcomes", () => {
     expect(fatfEffectivenessRisk(assessment)).toMatchObject({ score: 7, evidenceCount: 11 });
     expect(fatfEffectivenessRisk({ ...assessment, effectiveness: { IO1: "LE" } })).toMatchObject({ score: null, evidenceCount: 1 });
@@ -84,9 +139,10 @@ describe("country risk v3", () => {
     expect(result.pillars.effectiveness.appliedWeight).toBeCloseTo(0.6923, 4);
     expect(result.pillars.safeguards.appliedWeight).toBeCloseTo(0.3077, 4);
     expect(result.pillars.governance.score).toBeNull();
+    expect(result.pillars.stability).toMatchObject({ score: null, contribution: null, appliedWeight: 0 });
   });
 
-  it("does not let sanctions or FATF listing alter the numeric score", () => {
+  it("keeps non-binding sanctions and FATF listing overlays separate from the four weighted inputs", () => {
     const base = computeCountryRiskV3("GB", {
       assessment,
       governance: { cc: 80, rl: 80, rq: 80, ge: 80, pv: 80, va: 80 },
@@ -95,8 +151,9 @@ describe("country risk v3", () => {
       asOf: new Date("2026-01-01T00:00:00Z"),
     });
     const listed = computeCountryRiskV3("VE", { asOf: new Date("2026-08-20T00:00:00Z") });
-    expect(base.score).toBe(5);
-    expect(listed.score).toBe(8.2);
+    expect(base.score).toBe(4.9);
+    expect(listed.score).toBe(7.9);
+    expect(listed.score).toBe(listed.underlyingScore);
     expect(listed.overlays.fatf.treatment).toBe("increased-monitoring");
     expect(listed.overlays.sanctions.highestTier).toBe("sectoral");
     // arithmetic is the readable equation only, built from pillar labels; the

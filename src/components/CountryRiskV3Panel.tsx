@@ -85,7 +85,7 @@ export function countryRiskV3PanelPayload(
       weight: item.appliedWeight,
       contribution: item.contribution,
       explanation: item.explanation,
-      source: key === "governance" ? wgiSource : key === "icrg" ? icrgSource : fatfSource,
+      source: key === "governance" || key === "stability" ? wgiSource : key === "icrg" ? icrgSource : fatfSource,
     };
   };
   const ownership = result.beneficialOwnership;
@@ -112,6 +112,7 @@ export function countryRiskV3PanelPayload(
       pillar("effectiveness", "AML/CFT effectiveness"),
       pillar("safeguards", "Technical compliance"),
       pillar("governance", "Governance and institutions"),
+      ...(result.pillars.stability?.score == null ? [] : [pillar("stability", "Political stability")]),
       ...(result.pillars.icrg.score === null ? [] : [pillar("icrg", "FATF listing status")]),
     ],
     domains: [

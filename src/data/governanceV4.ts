@@ -258,6 +258,7 @@ export function getGovernanceVintage(iso2: string) {
 }
 
 /**
+ * Historical V4.0 calculation for reproducing the archived baseline only.
  * Invert the 0–100 WGI scores. Stability keeps 35/6 percentage points
  * out of 30; share only the other 145/6 among available dimensions.
  * Preserve source precision until rounding once, to the nearest tenth.
@@ -277,4 +278,22 @@ export function v4GovernanceRisk(d: Partial<WgiDimensions> | undefined) {
   const numerator = 35 * n * invert(d.pv) + 145 * values.reduce((sum, value) => sum + invert(value), 0);
   const denominator = 180 * n * scale;
   return { score: Math.floor((numerator + denominator / 2) / denominator) / 10, evidenceCount };
+}
+
+/** V4.1: round each risk input once. Political stability is not also in governance. */
+export function governanceInputs(d: Partial<WgiDimensions> | undefined) {
+  const valid = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 100;
+  const other = [d?.cc, d?.rl, d?.rq, d?.ge, d?.va];
+  const values = other.filter(valid);
+  const evidenceCount = values.length;
+  if (!valid(d?.pv) || evidenceCount < 4 || other.some(x => x !== undefined && !valid(x))) {
+    return { score: null, stability: null, evidenceCount };
+  }
+  // The reviewed file carries at most seven decimal places.
+  const scale = 10_000_000;
+  const risk = (xs: number[]) => {
+    const sum = xs.reduce((s, x) => s + 100 * scale - Math.round(x * scale), 0);
+    return Math.floor((sum + scale * xs.length / 2) / (scale * xs.length)) / 10;
+  };
+  return { score: risk(values), stability: risk([d.pv]), evidenceCount };
 }

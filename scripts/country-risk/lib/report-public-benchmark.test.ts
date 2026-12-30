@@ -22,8 +22,11 @@ describe("public competitor benchmark", () => {
     const markdown = renderPublicBenchmarkMarkdown(report);
     expect(markdown).toContain("Unavailable current scores:");
     expect(markdown).toContain("KYC numeric scores are not public and are not inferred");
-    expect(markdown).toContain("| Myanmar | 7.6 very-high");
+    expect(markdown).toContain("| Myanmar | 7.3 very-high");
+    // The August fixture predates the two-channel financial restrictions review.
     expect(markdown).toContain("| Russia | 7.0 very-high");
+    const release = buildPublicBenchmarkReport(undefined, new Date("2026-12-30T12:00:00Z"));
+    expect(renderPublicBenchmarkMarkdown(release)).toContain("| Russia | 8.0 very-high");
     const russia = report.rows.find((row) => row.iso2 === "RU");
     expect(russia?.note).toContain("Current evidence:");
     expect(russia?.note).toContain("Historical observation note (not current):");

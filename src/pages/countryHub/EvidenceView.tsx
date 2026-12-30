@@ -186,8 +186,8 @@ function Regulators({ m, open }: { m: HubModel; open: OpenDetail }) {
 function Methodology({ m, open }: { m: HubModel; open: OpenDetail }) {
   const { publicExplanation } = m;
   const steps: Array<[string, string]> = [
-    ["We score three parts", "How well money laundering controls work, how closely the rules are followed, and how strong institutions are. Each runs from 0 to 10, where 10 is the highest risk."],
-    ["We weight and add them", "For a full rating, controls count for 45%, rules for 25% and governance for 30%. Where evidence is incomplete, we retain a provisional rating."],
+    ["We score four parts", "How well money laundering controls work, how closely the rules are followed, the strength of institutions and political stability. Each runs from 0 to 10, where 10 is the highest risk."],
+    ["We weight and add them", "For a full rating, controls count for 40%, rules for 30%, governance for 20% and political stability for 10%. Where evidence is incomplete, we retain a provisional rating."],
     ["We check for a minimum", "EU listing or certain financial restrictions can set a minimum. A FATF listing can stand in for missing assessment grades, but is never counted twice."],
   ];
   return (

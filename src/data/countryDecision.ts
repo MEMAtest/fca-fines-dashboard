@@ -119,7 +119,7 @@ export interface DecisionInput {
   breakdown: ScoreBreakdown;
   /** Current methodology pillars used for narrative drivers; v2 breakdown is historical compatibility only. */
   currentPillars?: Array<{
-    key: "effectiveness" | "safeguards" | "governance";
+    key: "effectiveness" | "safeguards" | "governance" | "stability";
     label: string;
     risk: number | null;
     appliedWeight: number;
@@ -146,6 +146,7 @@ const DOMAIN_QUALIFIER: Record<string, string> = {
   accountability: "governance and transparency concerns",
   effectiveness: "AML/CFT effectiveness gaps",
   safeguards: "technical compliance gaps",
+  stability: "political instability",
   governance: "governance and institutional weakness",
 };
 const DOMAIN_NOUN: Record<string, string> = {
@@ -155,6 +156,7 @@ const DOMAIN_NOUN: Record<string, string> = {
   accountability: "voice and accountability",
   effectiveness: "AML/CFT effectiveness",
   safeguards: "technical compliance",
+  stability: "political stability",
   governance: "governance and institutions",
 };
 
@@ -165,8 +167,8 @@ function topDomains(
 ) {
   return (currentGovernanceDomains?.length
     ? currentGovernanceDomains
-    : currentPillars?.map((domain, index) => ({
-      key: ["effectiveness", "safeguards", "governance"][index] ?? `current-${index}`,
+    : currentPillars?.map(domain => ({
+      key: domain.key,
       label: domain.label,
       risk: domain.risk,
     })) ?? breakdown.domains)
@@ -302,7 +304,7 @@ function verdict(input: DecisionInput): { headline: string; paragraph: string } 
             : null;
     return {
       headline: legalHeadline ?? "Not enough information for a country risk score",
-      paragraph: `${input.name} has information for fewer than two of the three parts of the score, so RegActions does not publish a number or risk band. ${fatfPhrase} Missing information is not treated as zero or Low risk.`,
+      paragraph: `${input.name} has information for fewer than two parts of the score, so RegActions does not publish a number or risk band. ${fatfPhrase} Missing information is not treated as zero or Low risk.`,
     };
   }
   const drivers = scoredPillars(input);

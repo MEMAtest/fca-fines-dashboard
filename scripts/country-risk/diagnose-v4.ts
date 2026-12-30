@@ -1,7 +1,7 @@
 /**
  * Offline sensitivity check, not a production score or a six-pillar model.
- * Run: node_modules/.bin/tsx scripts/country-risk/diagnose-v4.ts 2026-12-27
- * Uses bundled data only; the date checks freshness, not historical vintages.
+ * Run: node_modules/.bin/tsx scripts/country-risk/diagnose-v4.ts 2026-12-30
+ * Uses bundled data only; the date checks freshness and minimums, not historical vintages.
  */
 import { getFatfAssessment } from "../../src/data/fatfAssessmentData.js";
 import { incomeForAudit } from "./lib/incomeGroupsFY27.js";
@@ -10,41 +10,39 @@ import { pageCountries } from "../../src/data/countryView.js";
 import { bandFor } from "../../src/data/countryRiskScore.js";
 import { parseAsOfDate } from "../../src/data/countryRiskShadow.js";
 import {
-  computeCountryRiskV3, COUNTRY_RISK_V3_METHODOLOGY_VERSION,
+  computeCountryRiskV3, COUNTRY_RISK_V3_METHODOLOGY_VERSION, COUNTRY_RISK_V3_PILLAR_WEIGHTS,
   type CountryRiskV3Result,
 } from "../../src/data/countryRiskV3.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../../src/data/sanctionsApprovedData.js";
 import { reviewRoute } from "../../src/data/countrySanctionsReview.js";
 
-const weights = { effectiveness: 40, safeguards: 35, governance: 25 } as const;
+// Trial B, in percentage points. Only complete profiles use the four-pillar model.
+const weights = { effectiveness: 40, safeguards: 35, governance: 15, stability: 10 } as const;
 const shift = 5;
 
 export function compareWeights(result: CountryRiskV3Result) {
-  const { effectiveness, safeguards, governance } = result.pillars;
-  const e = effectiveness.score, t = safeguards.score, g = governance.score;
-  if (result.status !== "complete" || e === null || t === null || g === null ||
+  const { effectiveness, safeguards, governance, stability } = result.pillars;
+  const e = effectiveness.score, t = safeguards.score, g = governance.score, p = stability.score;
+  if (result.status !== "complete" || e === null || t === null || g === null || p === null ||
       result.score === null || result.underlyingScore === null) return null;
 
   // Use integer tenths for the one-decimal inputs to avoid unstable half-way rounding.
-  const weighted = (we: number, wt: number, wg: number) =>
-    Math.round((Math.round(e * 10) * we + Math.round(t * 10) * wt + Math.round(g * 10) * wg) / 100) / 10;
+  const inputs = { effectiveness: e, safeguards: t, governance: g, stability: p };
+  const keys = Object.keys(weights) as Array<keyof typeof weights>;
+  const tenths = keys.map(key => Math.round(inputs[key] * 10));
+  const weighted = keys.reduce((sum, key, index) => sum + weights[key] * tenths[index], 0);
+  const rounded = (sum: number) => Math.round(sum / 100) / 10;
   const minimum = result.minimumScore?.value ?? null;
   const applyMinimum = (x: number) => Math.max(minimum ?? 0, x);
-  const { effectiveness: a, safeguards: b, governance: c } = weights;
-  const underlying = weighted(a, b, c);
+  const underlying = rounded(weighted);
   const score = applyMinimum(underlying);
-  // Transfer five percentage points between any two pillars, keeping the third fixed.
-  const scenarios = [score];
-  for (const d of [-shift, shift]) {
-    scenarios.push(
-      applyMinimum(weighted(a + d, b - d, c)),
-      applyMinimum(weighted(a + d, b, c - d)),
-      applyMinimum(weighted(a, b + d, c - d)),
-    );
-  }
-  const low = Math.min(...scenarios), high = Math.max(...scenarios);
+  // Each pillar can donate five points. The extremes of all 12 directed
+  // transfers are between the highest and lowest input before rounding.
+  const spread = shift * (Math.max(...tenths) - Math.min(...tenths));
+  const low = applyMinimum(rounded(weighted - spread));
+  const high = applyMinimum(rounded(weighted + spread));
   return {
-    inputs: { effectiveness: e, safeguards: t, governance: g },
+    inputs,
     minimum, minimumReason: result.minimumScore?.reason ?? null,
     baseline: { underlying: result.underlyingScore, score: result.score, floorApplied: !!result.minimumScore?.applied },
     experiment: { underlying, score, floorApplied: score > underlying },
@@ -97,14 +95,17 @@ export function diagnose(asOf: Date) {
   const groups = ["LIC", "LMC", "UMC", "HIC", "unclassified"];
   return {
     purpose: "Offline weight sensitivity only; not an approved rating or regulatory decision.",
-    baselineVersion: COUNTRY_RISK_V3_METHODOLOGY_VERSION, weights, shiftPercentagePoints: shift,
+    baselineVersion: COUNTRY_RISK_V3_METHODOLOGY_VERSION,
+    baselineWeights: Object.fromEntries(Object.entries(COUNTRY_RISK_V3_PILLAR_WEIGHTS).map(([key, value]) => [key, value * 100])),
+    weights, shiftPercentagePoints: shift,
     freshnessDate: asOf.toISOString().slice(0, 10),
     sanctionsSnapshot: SANCTIONS_APPROVED_SNAPSHOT.version,
     externalValidation: SANCTIONS_APPROVED_SNAPSHOT.externalValidation,
     limitations: [
-      "Only complete three-pillar profiles compared. Existing minimums retained; no missing dimensions imputed.",
+      "Only complete four-pillar profiles compared. Existing minimums retained; no missing dimensions imputed.",
+      "Weights are percentages. Trial B shifts five points from governance to technical compliance. The range transfers five points between any two Trial B pillars.",
       "Changes in bands do not establish fairness or predictive accuracy. Sensitivity ranges are not confidence intervals.",
-      "Bundled evidence only. The date tests source freshness, not historical data or live restrictions.",
+      "Bundled evidence only. The date tests freshness and minimum applicability, not historical data or live restrictions.",
       "Routes cover all profiles. Count distinct broad US, UK and EU programmes by authority, not by instrument. UN measures still require review.",
       "No route determines whether a person is listed or a transaction is permitted. Check parties, ownership, activity and applicable rules separately.",
     ],
@@ -122,7 +123,7 @@ export function diagnose(asOf: Date) {
     },
     verifyInstrumentDates: rows.filter(r => r.review.route === "verify-instrument-dates").map(r => r.iso2),
     regions: Object.fromEntries(regions.map(region => [region, summarize(rows.filter(r => r.region === region))])),
-    examples: rows.filter(r => ["NG", "RU", "SZ"].includes(r.iso2)),
+    examples: rows.filter(r => ["BY", "NG", "RU", "SZ"].includes(r.iso2)),
   };
 }
 

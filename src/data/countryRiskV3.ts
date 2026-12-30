@@ -4,7 +4,7 @@ import { countryRiskMinimumScoreV4, countryRiskMinimumScore, type CountryRiskMin
 import { beneficialOwnershipRegisterRisk, type BoRegisterEvidence } from "./beneficialOwnershipRegisters.js";
 import { getFatfStatus, type FatfStatus } from "./fatfStatus.js";
 import type { WgiDimensions } from "./governanceData.js";
-import { getCurrentGovernanceDimensions, usesV4Governance, v4GovernanceRisk } from "./governanceV4.js";
+import { getCurrentGovernanceDimensions, usesV4Governance, governanceInputs } from "./governanceV4.js";
 import {
   getApprovedSanctions,
   getApprovedSanctionsCoverage,
@@ -26,15 +26,16 @@ import { bandFor, type RiskBand } from "./countryRiskScore.js";
  * labelled as such in the result.
  */
 /** Preserve the v3 response shape. The calculation and its history are versioned separately. */
-export const COUNTRY_RISK_V3_METHODOLOGY_VERSION = "4.0.0" as const;
+export const COUNTRY_RISK_V3_METHODOLOGY_VERSION = "4.1.0" as const;
 export const COUNTRY_RISK_V3_PILLAR_WEIGHTS = {
-  effectiveness: 0.45,
-  safeguards: 0.25,
-  governance: 0.30,
+  effectiveness: 0.40,
+  safeguards: 0.30,
+  governance: 0.20,
+  stability: 0.10,
 } as const;
 // Incomplete input sets keep the last supported formula. Never invent grades.
 const PROVISIONAL_WEIGHTS = {
-  effectiveness: 0.45, safeguards: 0.20, governance: 0.35,
+  effectiveness: 0.45, safeguards: 0.20, governance: 0.35, stability: 0,
 } as const;
 
 /**
@@ -63,6 +64,7 @@ export const COUNTRY_RISK_V3_PILLAR_LABELS = {
   effectiveness: "AML/CFT effectiveness",
   safeguards: "Technical compliance",
   governance: "Governance and institutions",
+  stability: "Political stability",
   icrg: "FATF listing status",
 } as const;
 
@@ -144,11 +146,13 @@ export interface CountryRiskV3Result {
     nearestThreshold: number | null;
     scoreRange: { low: number; high: number } | null;
     maxWeightShift: number;
+    assessmentAge?: { months: number; bandSensitive: boolean; fullAssessment: string };
   };
   pillars: {
     effectiveness: CountryRiskV3Pillar;
     safeguards: CountryRiskV3Pillar;
     governance: CountryRiskV3Pillar;
+    stability: CountryRiskV3Pillar;
     /**
      * Present only where the country has no mutual evaluation and FATF has
      * nonetheless made a public determination about it. Substitutes for the two
@@ -192,7 +196,7 @@ function assessmentValue(record: FatfAssessmentRecord | undefined, key: `IO${num
   const raw = key.startsWith("IO")
     ? record.effectiveness[key as keyof typeof record.effectiveness]
     : record.technicalCompliance[key as keyof typeof record.technicalCompliance];
-  if (!raw) return null;
+  if (!raw || !Object.prototype.hasOwnProperty.call(key.startsWith("IO") ? EFFECTIVENESS_RISK : TECHNICAL_RISK, raw)) return null;
   return key.startsWith("IO")
     ? EFFECTIVENESS_RISK[raw as keyof typeof EFFECTIVENESS_RISK]
     : TECHNICAL_RISK[raw as keyof typeof TECHNICAL_RISK];
@@ -356,6 +360,23 @@ export function icrgFrameworkRisk(
   return { score: null, evidenceCount: 0 };
 }
 
+function assessmentMonths(assessment: FatfAssessmentRecord | undefined, asOf: Date) {
+  // A technical follow-up does not restart the clock on the full evaluation.
+  const full = /^(\d{4})-(0[1-9]|1[0-2])/.exec(assessment?.assessmentDate ?? "");
+  if (!full || !Number.isFinite(asOf.getTime())) return null;
+  const months = (asOf.getUTCFullYear() - Number(full[1])) * 12 + asOf.getUTCMonth() + 1 - Number(full[2]);
+  return months >= 0 ? months : null;
+}
+
+function weightedTenths(values: ReadonlyArray<readonly [string, number | null, number]>, shift = 0) {
+  const numerator = values.reduce((sum, [key, v, w]) => {
+    if (v === null) return sum;
+    const units = Math.round(v * 10) + (key === "effectiveness" ? shift * 10 : 0);
+    return sum + Math.max(0, Math.min(100, units)) * Math.round(w * 100);
+  }, 0);
+  return Math.floor((numerator + 50) / 100) / 10;
+}
+
 function assessmentAgeYears(assessment: FatfAssessmentRecord | undefined, asOf: Date): number | null {
   if (!assessment?.assessmentDate) return null;
   const parsed = /^\d{4}$/.test(assessment.assessmentDate)
@@ -473,7 +494,8 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   const effectiveness = fatfEffectivenessRisk(assessment);
   const safeguards = fatfSafeguardsRisk(assessment);
   const fullInputs = usesV4Governance(code) && effectiveness.score !== null && safeguards.score !== null;
-  const governanceValue = fullInputs ? v4GovernanceRisk(governance) : governanceSafeguardsRisk(governance);
+  const split = fullInputs ? governanceInputs(governance) : null;
+  const governanceValue = split ?? governanceSafeguardsRisk(governance);
   const full = fullInputs && governanceValue.score !== null;
   const weights = full ? COUNTRY_RISK_V3_PILLAR_WEIGHTS : PROVISIONAL_WEIGHTS;
   // Substitutes for the two MER pillars where no mutual evaluation exists, and
@@ -484,13 +506,14 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     ["safeguards", safeguards.score, weights.safeguards],
     ["icrg", icrg.score, weights.effectiveness + weights.safeguards],
     ["governance", governanceValue.score, weights.governance],
+    ["stability", split?.stability ?? null, weights.stability],
   ] as const;
   const available = values.filter(([, score]) => score !== null);
   // "complete" still means a full mutual evaluation plus governance. One pillar
   // now publishes rather than withholding: a governance reading for Somalia or
   // Libya is thin evidence, but it is real evidence, and printing nothing at all
   // was read as having nothing to say about them.
-  const status: CountryRiskPublicationStatus = available.length >= 3
+  const status: CountryRiskPublicationStatus = full
     ? "complete"
     : available.length === 0 ? "insufficient-data" : "provisional";
   const resultKind: CountryRiskResultKind = available.length === 1 && governanceValue.score !== null
@@ -506,7 +529,7 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     ? null
     : full
       // Integer tenths and percentage points: 3.05 always becomes 3.1.
-      ? Math.floor((available.reduce((sum, [, v, w]) => sum + Math.round(v! * 10) * Math.round(w * 100), 0) + 50) / 100) / 10
+      ? weightedTenths(values)
       : round1(available.reduce((sum, [key, value]) => sum + (value as number) * appliedWeight(key), 0));
   // Presence of a programme is positive evidence, so an incomplete catalogue
   // elsewhere must not switch the minimum off.
@@ -517,6 +540,15 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   let band = score === null ? null : bandFor(score);
   if (status === "provisional" && band === "low") band = "moderate";
   const sensitivity = sensitivityWithMinimum(sensitivityFor(underlyingScore, values), minimumScore);
+  const months = assessmentMonths(assessment, asOf);
+  if (full && months !== null && months >= 60) {
+    // Sensitivity only: uncertainty cannot silently increase or decrease the rating.
+    const stressedBand = (shift: number) => bandFor(Math.max(minimumScore?.value ?? 0, weightedTenths(values, shift)));
+    sensitivity.assessmentAge = {
+      months, fullAssessment: assessment!.assessmentDate!.slice(0, 7),
+      bandSensitive: stressedBand(-1) !== stressedBand(1),
+    };
+  }
 
   const fatf = getFatfStatus(code);
   const sanctionsTier = highestTier(sanctions);
@@ -538,6 +570,9 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
       : fatf?.listing === "increased-monitoring" ? "increased-monitoring" : "none",
   };
   const limitingReasons: string[] = [];
+  if (sensitivity.assessmentAge?.bandSensitive) {
+    limitingReasons.push("The full assessment is at least five years old. A one-point change in effectiveness risk could change the band");
+  }
   if (!full) limitingReasons.push("Provisional: we retain the previous calculation because a full assessment or governance evidence is missing.");
   if (effectiveness.score === null) limitingReasons.push("FATF effectiveness ratings are incomplete");
   if (safeguards.score === null) limitingReasons.push("FATF technical safeguard ratings are incomplete");
@@ -565,7 +600,7 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     appliedWeight: appliedWeight(key),
     contribution: scoreValue === null || status === "insufficient-data"
       ? null
-      : round1(scoreValue * appliedWeight(key)),
+      : full ? round4(scoreValue * appliedWeight(key)) : round1(scoreValue * appliedWeight(key)),
     evidenceCount,
     coverageStatus: scoreValue === null ? "unavailable" : "available",
     sourceState,
@@ -586,7 +621,8 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     pillars: {
       effectiveness: buildPillar(effectiveness.score, weights.effectiveness, effectiveness.evidenceCount, assessmentState, "FATF effectiveness across the 11 Immediate Outcomes.", "effectiveness"),
       safeguards: buildPillar(safeguards.score, weights.safeguards, safeguards.evidenceCount, assessmentState, "FATF technical compliance across Recommendations 1-40, excluding explicit not-applicable ratings.", "safeguards"),
-      governance: buildPillar(governanceValue.score, weights.governance, governanceValue.evidenceCount, governanceState, full ? "World Bank governance indicators, with political stability accounting for 5.83 percentage points of the total." : "Mean of available World Bank governance indicators, inverted to measure risk.", "governance"),
+      governance: buildPillar(governanceValue.score, weights.governance, governanceValue.evidenceCount, governanceState, full ? "World Bank governance indicators excluding political stability." : "Mean of available World Bank governance indicators, inverted to measure risk.", "governance"),
+      stability: buildPillar(split?.stability ?? null, weights.stability, full ? 1 : 0, governanceState, "World Bank political stability, scored separately from the other governance indicators.", "stability"),
       icrg: buildPillar(
         icrg.score,
         weights.effectiveness + weights.safeguards,

@@ -58,7 +58,7 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
   // CSV/JSON retain machine fields. The PDF uses the same evidence in plain language.
   const rows = countryRiskEvidenceRows(bundle).filter(row => {
     if(row.section==="overlay" && row.key==="fatf")return false; // already shown in the FATF callout
-    if(row.section==="fatf-action" || row.section==="score" && !["sensitivity","minimum-score"].includes(row.key))return false;
+    if(row.section==="fatf-action" || row.section==="score" && !["sensitivity","minimum-score","full-assessment"].includes(row.key))return false;
     return true;
   }).map(row=>{
     const programme=bundle.v3?.overlays.sanctions;

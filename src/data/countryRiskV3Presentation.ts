@@ -4,6 +4,19 @@ import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
 
 export { COUNTRY_RISK_V3_PILLAR_LABELS };
 
+/** Largest remainders make the whole-number labels sum to 100 without changing any score. */
+export function contributionShares(points: number[]): number[] {
+  const total = points.reduce((sum, point) => sum + point, 0);
+  if (!total) return points.map(() => 0);
+  const raw = points.map(point => 100 * point / total);
+  const shares = raw.map(Math.floor);
+  const remaining = 100 - shares.reduce((sum, share) => sum + share, 0);
+  raw.map((value, index) => ({ index, remainder: value - shares[index] }))
+    .sort((a, b) => b.remainder - a.remainder)
+    .slice(0, remaining).forEach(({ index }) => { shares[index] += 1; });
+  return shares;
+}
+
 export function countryRiskV3BandLabel(band: NonNullable<CountryRiskV3Result["band"]>): string {
   return band === "low" ? "Lower" : band === "moderate" ? "Moderate" : band === "high" ? "High" : "Very high";
 }
@@ -25,7 +38,8 @@ export function countryRiskV3BandLabel(band: NonNullable<CountryRiskV3Result["ba
 export const COUNTRY_RISK_V3_PILLAR_PLAIN: Record<keyof typeof COUNTRY_RISK_V3_PILLAR_LABELS, string> = {
   effectiveness: "How well AML/CFT controls work in practice, as assessed by FATF across its eleven Immediate Outcomes.",
   safeguards: "Whether the laws, powers and supervisory framework meet FATF Recommendations 1-40.",
-  governance: "Strength of public institutions, rule of law and transparency, across the six World Bank governance dimensions.",
+  governance: "Public institutions, rule of law and transparency, using World Bank indicators.",
+  stability: "The World Bank measure of political stability and absence of violence. A lower measure means higher risk.",
   icrg: "FATF's own published listing, used in place of evaluation ratings where a country has never been evaluated.",
 };
 
@@ -42,13 +56,13 @@ export function countryRiskV3ResultKindLabel(kind: CountryRiskV3Result["resultKi
 }
 
 export function countryRiskV3ResultKindExplanation(kind: CountryRiskV3Result["resultKind"]): string {
-  if (kind === "complete") return "All three underlying risk pillars are available and weighted using the published formula.";
+  if (kind === "complete") return "All four risk factors are available and weighted using the published formula.";
   if (kind === "indicative-governance-proxy") return "Only World Bank governance evidence is available. This remains visible for discovery but is excluded from exact global ranking.";
   return "Some underlying evidence is unavailable; the available pillars are reweighted transparently and the result should not be treated as equally certain as a composite score.";
 }
 
 export function countryRiskV3StatusExplanation(status: CountryRiskV3Result["status"]): string {
-  if (status === "complete") return "All three underlying risk pillars are available.";
+  if (status === "complete") return "All four risk factors are available.";
   if (status === "provisional") return "This rating is provisional. We retain the previous calculation where information is missing, rather than treating gaps as low risk.";
   return "No scored evidence is available, so no headline score is published.";
 }
@@ -176,5 +190,5 @@ export function countryRiskV3PublishedPillarKeys(
   result: CountryRiskV3Result,
 ): Array<keyof typeof COUNTRY_RISK_V3_PILLAR_LABELS> {
   return (Object.keys(COUNTRY_RISK_V3_PILLAR_LABELS) as Array<keyof typeof COUNTRY_RISK_V3_PILLAR_LABELS>)
-    .filter((key) => key !== "icrg" || result.pillars.icrg.score !== null);
+    .filter((key) => key === "stability" ? result.pillars.stability?.score != null : key !== "icrg" || result.pillars.icrg.score !== null);
 }

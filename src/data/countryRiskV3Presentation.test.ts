@@ -1,18 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { computeCountryRiskV3 } from "./countryRiskV3.js";
 import {
+  contributionShares,
   buildCountryRiskV3PublicExplanation,
   countryRiskV3OverlayLabel,
   countryRiskV3StatusLabel,
 } from "./countryRiskV3Presentation.js";
 
 describe("country-risk v3 public presentation", () => {
+  it("apportions rounded shares without changing the underlying points", () => {
+    expect(contributionShares([1, 1, 1])).toEqual([34, 33, 33]);
+    expect(contributionShares([0, 0])).toEqual([0, 0]);
+    const parts = buildCountryRiskV3PublicExplanation(computeCountryRiskV3("SZ")).calculation!.rows;
+    expect(contributionShares(parts.map(row => row.contribution)).reduce((a, b) => a + b)).toBe(100);
+  });
+
   it("uses plain-language status and overlay labels", () => {
     const result = computeCountryRiskV3("VE", { asOf: new Date("2026-08-20T00:00:00Z") });
     const explanation = buildCountryRiskV3PublicExplanation(result);
     expect(countryRiskV3StatusLabel(result.status)).toMatch(/information|available|score/);
     expect(countryRiskV3OverlayLabel("screening-and-transaction-review")).toBe("Screen transactions and counterparties");
-    expect(explanation.pillars).toHaveLength(3);
+    expect(explanation.pillars).toHaveLength(4);
+    expect(explanation.calculation?.rows.find(row => row.key === "stability")).toMatchObject({
+      label: "Political stability", weightPct: 10, score: 6.1, contribution: 0.61,
+    });
     expect(explanation.overlayLabels.sanctions).toBeTruthy();
   });
 
@@ -33,7 +44,7 @@ describe("country-risk v3 public presentation", () => {
       "FATF listing status",
     ]);
     // The bug this replaces: the rail printed "icrg 9.5 × 65%".
-    expect(calculation.rows.some((row) => /^(icrg|governance|effectiveness|safeguards)$/.test(row.label))).toBe(false);
+    expect(calculation.rows.some((row) => /^(icrg|governance|stability|effectiveness|safeguards)$/.test(row.label))).toBe(false);
   });
 
   it("omits pillars it holds no evidence for rather than crediting them zero", () => {

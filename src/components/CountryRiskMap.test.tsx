@@ -66,7 +66,7 @@ describe("CountryRiskMap zoom controls", () => {
     await screen.findByRole("button", { name: /zoom in/i });
     await waitFor(() => {
       const titles = [...container.querySelectorAll("title")].map((title) => title.textContent);
-      expect(titles).toContain("Iraq — 5.8/10 (High)");
+      expect(titles).toContain("Iraq — 5.7/10 (High)");
     });
   });
 
