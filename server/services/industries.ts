@@ -1,5 +1,5 @@
 import type { Sql } from "postgres";
-import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
+import { ASK_REGULATOR_CODES } from "../../src/data/askRegulators.js";
 import { INDUSTRIES, REASONS, UNSPECIFIED, type IndustryDetail, type IndustryOverview } from "../../src/data/industries.js";
 import { UNCLASSIFIED, UNKNOWN_SECTOR } from "../../src/data/sectorGroups.js";
 import { currentNoticeUrl } from "../../src/utils/sourceLinks.js";
@@ -13,7 +13,8 @@ interface Scope { country?: string | null; years?: number[] | null }
 
 /** Works out each record's industry once; everything else counts from that. */
 function scoped({ country, years }: Scope) {
-  const params: unknown[] = [PUBLIC_REGULATOR_CODES];
+  // The same regulators as Ask, so the UK’s SRA, CMA, ICO and others count here too.
+  const params: unknown[] = [ASK_REGULATOR_CODES];
   const where = ["regulator = ANY($1)"];
   if (country) where.push(`country_code = $${params.push(country)}`);
   if (years) where.push(`year_issued = ANY($${params.push(years)}::int[])`);
@@ -38,7 +39,7 @@ export async function listIndustries(sql: Sql, scope: Scope): Promise<IndustryOv
       ${json("SELECT industry, regulator, country_code, MAX(country_name) AS country_name, COUNT(*)::int AS cases, COUNT(*) FILTER (WHERE amount > 0)::int AS priced, COALESCE(SUM(amount),0)::float8 AS amount FROM cases GROUP BY 1,2,3")} AS groups,
       ${json("SELECT basis, COUNT(*)::int AS cases FROM cases GROUP BY 1")} AS basis,
       ${json(`SELECT industry, ${REASON} AS label, COUNT(DISTINCT id)::int AS cases FROM cases CROSS JOIN LATERAL jsonb_array_elements_text(categories) category(value) GROUP BY 1,2`)} AS reasons`, params as any[]),
-    sql.unsafe<Row[]>(`SELECT country_code AS code, MAX(country_name) AS name, COUNT(*)::int AS cases FROM ${TABLE} WHERE regulator = ANY($1) GROUP BY 1 ORDER BY 2`, [PUBLIC_REGULATOR_CODES]),
+    sql.unsafe<Row[]>(`SELECT country_code AS code, MAX(country_name) AS name, COUNT(*)::int AS cases FROM ${TABLE} WHERE regulator = ANY($1) GROUP BY 1 ORDER BY 2`, [ASK_REGULATOR_CODES]),
   ]);
   const groups: Row[] = found.groups;
   const total = (names: readonly string[]) => groups.filter((row) => names.includes(row.industry)).reduce((sum, row) => sum + row.cases, 0);
@@ -84,7 +85,7 @@ export async function industryDetail(sql: Sql, industry: string, { country = nul
     reason: topReason(reasons.filter((reason) => reason.country_code === row.code)),
   })));
   const sum = (key: "cases" | "priced" | "amount") => countries.reduce((value, row) => value + row[key], 0);
-  const largest = found.largest.length ? await sql.unsafe<Row[]>(`SELECT id, regulator, regulator_full_name, country_code, country_name, firm_individual, firm_category, amount_original, currency, amount_gbp, amount_eur, date_issued, year_issued, month_issued, breach_type, breach_categories, summary, notice_url, source_url, public_case_id AS canonical_case_id, duplicate_count, amount_quality, requires_amount_review, amount_verification_url, source_link_status, source_checked_at FROM ${TABLE} WHERE regulator = ANY($2) AND id = ANY($1) ORDER BY amount_gbp DESC, id`, [found.largest, PUBLIC_REGULATOR_CODES]) : [];
+  const largest = found.largest.length ? await sql.unsafe<Row[]>(`SELECT id, regulator, regulator_full_name, country_code, country_name, firm_individual, firm_category, amount_original, currency, amount_gbp, amount_eur, date_issued, year_issued, month_issued, breach_type, breach_categories, summary, notice_url, source_url, public_case_id AS canonical_case_id, duplicate_count, amount_quality, requires_amount_review, amount_verification_url, source_link_status, source_checked_at FROM ${TABLE} WHERE regulator = ANY($2) AND id = ANY($1) ORDER BY amount_gbp DESC, id`, [found.largest, ASK_REGULATOR_CODES]) : [];
   return {
     industry, country, years, cases: sum("cases"), priced: sum("priced"), amount: sum("amount"), median: found.median,
     withReason: new Set(reasons.flatMap((row) => row.ids)).size,
