@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { STOCK_HEADINGS, type ArticleBrief } from "../../src/data/articleProduct/types.js";
 import type { EnforcementRecord } from "./articleData.js";
-import { confirmedAmounts, describeContradiction, findAmountContradictions } from "./articleAmountStatus.js";
+import { confirmedAmounts, contentMentionsFirm, describeContradiction, findAmountContradictions } from "./articleAmountStatus.js";
 import type { GeneratedArticle } from "./editorialSchemas.js";
 import { EDITORIAL_MODELS, retryStructured, runStructured } from "./editorialRuntime.js";
 import { getHouseStyleIssues, normaliseToHouseStyle } from "./editorialWorkflow.js";
@@ -23,7 +23,20 @@ export const ArticleBriefSchema = z.object({
   consider: z.array(z.string().min(20)).min(4).max(5),
 });
 
-const BriefCheckSchema = z.object({ problems: z.array(z.string()) });
+/** Asked only for problems, a model also writes down what it found to be right. So it labels each finding, and we keep the faults. */
+const BriefCheckSchema = z.object({
+  findings: z.array(z.object({
+    briefWords: z.string(),
+    articleWords: z.string(),
+    verdict: z.enum(["contradicts_article", "not_in_article", "matches_article", "left_out_of_brief"]),
+  })),
+});
+
+export const briefFaults = ({ findings }: z.infer<typeof BriefCheckSchema>) => findings
+  .filter(({ verdict }) => verdict === "contradicts_article" || verdict === "not_in_article")
+  .map(({ briefWords, articleWords, verdict }) => verdict === "not_in_article"
+    ? `The article does not say "${briefWords}".`
+    : `The brief says "${briefWords}", but the article says "${articleWords}".`);
 
 export const MAX_TAKEAWAY = 300;
 const MAX_HEADING = 70;
@@ -44,11 +57,24 @@ const figuresIn = (text: string) =>
 const linesOf = (brief: ArticleBrief) =>
   [brief.takeaway, ...Object.values(brief.headings), ...Object.values(brief.sections ?? {}), ...brief.points, ...Object.values(brief.why), ...brief.consider];
 
+/** "AML fines 2026" above cases from 2020 to 2026 misleads the reader before the page opens. */
+function searchTitleYearIssue(searchTitle: string, article: GeneratedArticle, records: EnforcementRecord[]): string[] {
+  const stated = (searchTitle.match(/\b20\d{2}\b/g) ?? []).map(Number);
+  const cited = records.filter((record) => contentMentionsFirm(record.firm_individual, article.content));
+  const years = cited.map((record) => Number(String(record.date_issued).slice(0, 4))).filter(Boolean);
+  if (stated.length === 0 || years.length === 0) return [];
+  const [first, last] = [Math.min(...years), Math.max(...years)];
+  if (first >= Math.min(...stated) && last <= Math.max(...stated)) return [];
+  const covered = first === last ? `${first}` : `${first} to ${last}`;
+  return [`The search title says ${[...new Set(stated)].join(" to ")}, but the article's cases are from ${covered}. Leave the year out, or give the whole range.`];
+}
+
 /** What is wrong with a brief, in words the writer can act on. */
 export function getBriefIssues(brief: ArticleBrief & { searchTitle?: string }, article: GeneratedArticle, records: EnforcementRecord[]): string[] {
   const issues: string[] = [];
   const lines = [...linesOf(brief), ...(brief.searchTitle ? [brief.searchTitle] : [])];
   if (brief.searchTitle && brief.searchTitle.length > MAX_SEARCH_TITLE) issues.push(`The search title is ${brief.searchTitle.length} characters; the most is ${MAX_SEARCH_TITLE}.`);
+  if (brief.searchTitle) issues.push(...searchTitleYearIssue(brief.searchTitle, article, records));
   if (brief.takeaway.length > MAX_TAKEAWAY) issues.push(`The takeaway is ${brief.takeaway.length} characters; the most is ${MAX_TAKEAWAY}.`);
   for (const heading of [...Object.values(brief.headings), ...Object.values(brief.sections ?? {})]) {
     if (heading.length > MAX_HEADING) issues.push(`The heading "${heading}" is over ${MAX_HEADING} characters.`);
@@ -92,7 +118,7 @@ Facts come only from the supplied article: no new case, figure, date, cause or t
 takeaway: the one thing to remember, naming one or two cases, at most ${MAX_TAKEAWAY} characters.
 headings: three short, specific headings of at most ${MAX_HEADING} characters each. evidence says what the cases show, why says why it matters, consider says what to check.
 sections: three more headings of at most ${MAX_HEADING} characters, shown above the article's sections called ${Object.values(STOCK_HEADINGS).join(", ")}. Each says what that section found, in plain words, and none repeats another heading.
-searchTitle: the title shown in Google, at most ${MAX_SEARCH_TITLE} characters. Start with the words a compliance officer would type, such as "AML fines", "FCA enforcement" or "market abuse cases", then the regulators, firms or month that set this article apart. Say "fines" only if the article confirms fines. No site name.
+searchTitle: the title shown in Google, at most ${MAX_SEARCH_TITLE} characters. Start with the words a compliance officer would type, such as "AML fines", "FCA enforcement" or "market abuse cases", then the regulators, firms or month that set this article apart. Say "fines" only if the article confirms fines. Give a year only if every case is from that year. No site name.
 points: exactly three facts about named cases that the takeaway does not already give.
 why: one or two sentences each for the compliance team, for management and for the board, on what these cases mean for their work. Each is shown beside its reader's name, so do not open with "For compliance teams" or the like. Do not claim that the law requires something unless the article says so.
 consider: four or five practical checks a firm can carry out, each starting with a verb.
@@ -103,17 +129,16 @@ Keep every line under ${MAX_LINE} characters. Put right everything in correction
 
 /** A second model, from a different maker, reads the brief against the article. */
 async function checkBrief(brief: WrittenBrief, article: GeneratedArticle, records: EnforcementRecord[]) {
-  const { problems } = await retryStructured(() => runStructured({
+  return briefFaults(await retryStructured(() => runStructured({
     model: EDITORIAL_MODELS.regulatoryFinal,
     name: "regactions_brief_check",
     schema: BriefCheckSchema,
     maxTokens: 1_500,
     temperature: 0,
     reasoningEffort: "none",
-    developer: `Compare a short brief with the article it summarises. List a problem only where the brief states a case, party, amount, date, outcome or legal duty that the article does not state, or gets one wrong. Quote the words and say what the article says. General advice under "why" and "consider" is not a problem unless it states such a fact. Return an empty list when there is nothing wrong.`,
+    developer: `Compare a short brief with the article it summarises. Look only at each case, party, amount, date, outcome or legal duty the brief states. For each one, copy the brief's words into briefWords and the article's matching words into articleWords (empty if there are none), then give a verdict: contradicts_article when the two cannot both be true, not_in_article when the article does not state it, matches_article when they agree, left_out_of_brief for something the brief simply omits. The same amount written another way (USD 3.4 billion, USD 3,400,000,000) agrees, and so does a month given without its day. General advice under "why" and "consider" needs no finding unless it states such a fact. You may leave out findings that match.`,
     user: JSON.stringify({ brief, article: { title: article.title, content: article.content }, confirmedAmounts: confirmedAmounts(records) }),
-  }));
-  return problems;
+  })));
 }
 
 export interface BriefResult {
@@ -124,9 +149,9 @@ export interface BriefResult {
 export async function runBriefAgent(
   article: GeneratedArticle,
   records: EnforcementRecord[],
-  { attempts = 4, write = writeBrief, check = checkBrief } = {},
+  { attempts = 4, write = writeBrief, check = checkBrief, corrections = [] as string[] } = {},
 ): Promise<BriefResult> {
-  let issues: string[] = [];
+  let issues: string[] = corrections;
   for (let attempt = 1; ; attempt++) {
     const brief = await write(article, records, issues);
     issues = getBriefIssues(brief, article, records);

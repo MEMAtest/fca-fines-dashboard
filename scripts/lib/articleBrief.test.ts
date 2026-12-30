@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { EnforcementRecord } from "./articleData.js";
-import { getBriefIssues, insertBrief, runBriefAgent } from "./articleBrief.js";
+import { briefFaults, getBriefIssues, insertBrief, runBriefAgent } from "./articleBrief.js";
 
 const article = {
   title: "December enforcement", excerpt: "Fines in December.", keywords: [],
@@ -42,6 +42,32 @@ describe("the brief written for a new article", () => {
     expect(write).toHaveBeenCalledTimes(3);
     expect(write.mock.calls[1]![2].join()).toContain("900,000");
     expect(write.mock.calls[2]![2]).toEqual(["The article does not mention a contract"]);
+  });
+
+  it("keeps only the faults from the checker, not what it found to be right (30 December 2026)", () => {
+    expect(briefFaults({ findings: [
+      { briefWords: "The FCA fined CB Payments Limited GBP 3,503,546 on 23 July 2024", articleWords: "fined GBP 3,503,546 by the FCA on 23 July 2024", verdict: "matches_article" },
+      { briefWords: "", articleWords: "USD 37 million penalty in 2025", verdict: "left_out_of_brief" },
+      { briefWords: "fined in 2022", articleWords: "fined on 23 July 2024", verdict: "contradicts_article" },
+      { briefWords: "a prison sentence", articleWords: "", verdict: "not_in_article" },
+    ] })).toEqual(['The brief says "fined in 2022", but the article says "fined on 23 July 2024".', 'The article does not say "a prison sentence".']);
+  });
+
+  it("refuses a search title with one year above cases from several", () => {
+    const older = [...records, { ...records[0]!, id: "2", firm_individual: "AYO Technology Solutions Limited", currency: "ZAR", amount: 6_000_000, date_issued: "2020-10-19" }] as EnforcementRecord[];
+    const issuesFor = (searchTitle: string) => getBriefIssues({ ...brief, searchTitle }, article, older).join();
+    expect(issuesFor("AML fines and licence withdrawals 2026")).toContain("cases are from 2020 to 2026");
+    expect(issuesFor("AML fines and licence withdrawals, 2020 to 2026")).toBe("");
+    expect(issuesFor("AML fines and licence withdrawals")).toBe("");
+    // A record the article never mentions does not count.
+    const unused = [...records, { ...records[0]!, id: "3", firm_individual: "Never Mentioned Bank", date_issued: "2019-01-01" }] as EnforcementRecord[];
+    expect(getBriefIssues(brief, article, unused)).toEqual([]);
+  });
+
+  it("starts from what the head editor asked for", async () => {
+    const write = vi.fn().mockResolvedValue(brief);
+    await runBriefAgent(article, records, { write, check: async () => [], corrections: ["Name the right year"] });
+    expect(write.mock.calls[0]![2]).toEqual(["Name the right year"]);
   });
 
   it("reports what is still wrong when attempts run out", async () => {
