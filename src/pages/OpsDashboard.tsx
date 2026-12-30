@@ -1,4 +1,5 @@
 import { OpsExportSignups, OpsSiteActivity, type ExportSignups, type SiteAction, type SiteDownload } from "../components/OpsSiteActivity.js";
+import { OpsAskReport, type AskReport } from "../components/OpsAskReport.js";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Activity,
@@ -50,6 +51,7 @@ interface OpsSummary {
   };
   configuration: Record<string, boolean>;
   signups?: ExportSignups | null;
+  ask?: AskReport | null;
 }
 
 interface DeveloperApiOperations {
@@ -227,6 +229,8 @@ export function OpsDashboard() {
     </section>
 
     <OpsSiteActivity days={summary.sections.funnel.days} downloads={summary.sections.funnel.downloads} actions={summary.sections.funnel.actions} />
+
+    <OpsAskReport report={summary.ask} />
 
     <OpsExportSignups signups={summary.signups} />
 

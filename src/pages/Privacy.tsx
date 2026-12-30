@@ -14,7 +14,7 @@ export function Privacy() {
         <div className="about-hero__grid"><div className="about-hero__content">
           <p className="about-eyebrow">Privacy</p>
           <h1>Privacy notice</h1>
-          <p>Last updated 29 December 2026</p>
+          <p>Last updated 30 December 2026</p>
         </div></div>
       </section>
       <section className="about-section">
@@ -28,6 +28,10 @@ export function Privacy() {
         <p>If you set your own rating for a country we keep it with your account: the rating, your reason, any review date, when you set it and what our rating was that day. Earlier ratings stay on the record so you can show why you decided. Please leave customer names out of your reasons.</p>
         <p>We delete your sign-up, export record, saved checklists and own ratings after 24 months without an export, a saved checklist or a new rating. To have them deleted sooner, email <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>.</p>
         <ExportAccountLine check />
+        <h2>Questions you ask</h2>
+        <p>When Ask can’t answer a question, or can only answer part of it, we keep the wording, the date and what Ask replied, so we can improve it. We don’t keep your name, account, network address, browser or the time you asked. We remove email addresses, links, and phone and other long numbers before saving, and delete each question within 90 days. For questions Ask does answer, we only add one to a daily count.</p>
+        <p>A question can itself name a person, so please use public names only. We rely on our legitimate interest in improving the service. You can object, or ask us to delete a question sooner, by emailing <a href="mailto:contact@memaconsultants.com">contact@memaconsultants.com</a>. It helps to give us the wording, because we can’t tell who asked.</p>
+        <p>The site’s search boxes keep the words searched for, the filters used, the time and how many results there were, so we can improve search. We don’t keep who searched.</p>
         <h2>Board Pack downloads</h2>
         <p>When you request a Board Pack, we collect your name, work email address, organisation, selected firm profile, consent choices, request time, IP address and browser information. We use these details to provide the requested PDF, record the request, protect the service from abuse, maintain an audit trail and notify the MEMA board advisory team.</p>
         <p>We only use your email for marketing follow-up when you select the separate optional marketing consent box. You can withdraw that consent at any time by emailing us.</p>

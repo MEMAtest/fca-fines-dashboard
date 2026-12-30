@@ -325,7 +325,7 @@ export function AskRegActions() {
           )}
           <p className="px-note">
             {answered && <>Type a follow-up such as “What about 2024?”{profile ? " or “Wider group”" : " or “Just AML”"}. </>}
-            Use public names only. Questions appear in the page address.
+            Use public names only. Questions appear in the page address. We keep the ones Ask can’t fully answer for 90 days, without who asked. <Link to="/privacy">Privacy</Link>
           </p>
         </div>
       </div>

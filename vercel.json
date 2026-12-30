@@ -221,6 +221,10 @@
       "schedule": "15 */4 * * *"
     },
     {
+      "path": "/api/cron/ask-misses",
+      "schedule": "10 5 * * *"
+    },
+    {
       "path": "/api/cron/ops-health",
       "schedule": "45 */4 * * *"
     }

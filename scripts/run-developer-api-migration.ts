@@ -26,6 +26,7 @@ try {
     "migrations/20261228_export_members.sql",
     "migrations/20261228_member_checklists.sql",
     "migrations/20261229_member_country_ratings.sql",
+    "migrations/20261230_ask_misses.sql",
   ];
   for (const file of migrations) {
     await pool.query(await readFile(resolve(file), "utf8"));

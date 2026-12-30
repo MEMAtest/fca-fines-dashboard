@@ -162,6 +162,22 @@ export function opsAlertFragment(input: {
   ]);
 }
 
+/** Ask's week in totals. The questions themselves are only on the private page. */
+export function askMissesFragment(counts: { answered: number; partly: number; choice: number; not_answered: number }): { html: string; text: string } {
+  const total = counts.answered + counts.partly + counts.choice + counts.not_answered;
+  return renderEmailFragment([
+    eyebrow(['Ask RegActions']),
+    lede(`People asked ${total} question${total === 1 ? '' : 's'} in the last 7 days.`),
+    ...detailsTable([
+      { label: 'Answered', value: String(counts.answered) },
+      { label: 'Partly understood', value: String(counts.partly) },
+      { label: 'Asked to choose a name', value: String(counts.choice) },
+      { label: 'Not answered', value: String(counts.not_answered) },
+    ]),
+    ...buttons([{ label: 'See what Ask missed', href: links.ops() }]),
+  ]);
+}
+
 export function maintenanceReportFragment(input: {
   analyzed: number;
   autoFixed: number;

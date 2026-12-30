@@ -574,8 +574,31 @@ describe("Ask", () => {
     unsafe.mockResolvedValueOnce([{ n: 1 }]).mockResolvedValueOnce([{ answer: { n: 0 } }]).mockResolvedValueOnce([{ answer: { n: 1, priced: 1, total: 5 } }]);
     const answered = response();
     await handler({ method: "GET", query: { ask: '"Monzo Bank Limited" fines 1999', askScope: "company", askKind: "fines" }, headers } as any, answered);
-    expect(unsafe.mock.calls[2][1]).toContainEqual(["monzo bank limited"]);
+    expect(unsafe.mock.calls[3][1]).toContainEqual(["monzo bank limited"]);
     expect(answered.json.mock.calls[0][0].wider).toMatchObject({ n: 1, q: '"Monzo Bank Limited" actions' });
+  });
+  it("keeps a missed question from a visitor, and only then", async () => {
+    const ask = async (agent: string, question: string) => {
+      unsafe.mockReset();
+      unsafe.mockResolvedValue([]);
+      const res = response();
+      await handler({ method: "GET", query: { ask: question, askRead: "" }, headers: { host: "regactions.com", cookie: siteTestCookie(), "user-agent": agent } } as any, res);
+      await new Promise((done) => setTimeout(done, 0));
+      expect(res.status).toHaveBeenCalledWith(200);
+      return unsafe.mock.calls.filter(([text]: string[]) => /INSERT INTO public\.ask_/.test(text)).map(([text]: string[]) => (text.includes("ask_misses") ? "words" : "count"));
+    };
+    expect(await ask("Mozilla/5.0 Safari/604.1", "who has never been fined")).toEqual(["count", "words"]);
+    expect(await ask("Mozilla/5.0 Safari/604.1", "FCA fines last year")).toEqual(["count"]);
+    expect(await ask("Mozilla/5.0 RegActionsMonitor/1.0", "who has never been fined")).toEqual([]);
+  });
+  it("answers even when the question cannot be saved", async () => {
+    unsafe.mockReset();
+    unsafe.mockImplementation(async (text: string) => { if (text.includes("ask_daily_counts")) throw new Error("no such table"); return []; });
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined), res = response();
+    await handler({ method: "GET", query: { ask: "FCA fines last year", askRead: "" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json.mock.calls[0][0].next).toBeTruthy();
+    quiet.mockRestore();
   });
   it("gets ready before the first question without reading any records", async () => {
     unsafe.mockReset();
