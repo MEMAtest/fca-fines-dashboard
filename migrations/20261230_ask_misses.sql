@@ -15,3 +15,12 @@ CREATE TABLE IF NOT EXISTS public.ask_daily_counts (
   questions integer NOT NULL DEFAULT 0,
   PRIMARY KEY (asked_on, outcome)
 );
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'fca_app') THEN
+    GRANT SELECT, INSERT, DELETE ON public.ask_misses TO fca_app;
+    GRANT SELECT, INSERT, UPDATE ON public.ask_daily_counts TO fca_app;
+  END IF;
+END
+$$;
