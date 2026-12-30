@@ -2,6 +2,7 @@ import "dotenv/config";
 import * as cheerio from "cheerio";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer";
+import type { Sql } from "postgres";
 import {
   buildEuFineRecord,
   fetchText,
@@ -214,12 +215,46 @@ export async function loadFinmaLiveRecords() {
   return mapWithConcurrency(entries, 4, enrichFinmaEntry);
 }
 
+async function noticeIsGone(url: string) {
+  const response = await fetch(url, { headers: { "user-agent": FINMA_BROWSER_USER_AGENT }, signal: AbortSignal.timeout(30000) });
+  await response.body?.cancel();
+  return response.status === 404 || response.status === 410;
+}
+
+/**
+ * FINMA publishes a person's ruling for a limited time. Once it has left FINMA's list and its page is gone, the
+ * record is hidden here too (regulatory_case_suppressions; nothing is deleted). Both signs are needed, and a list
+ * too short to be the whole one is ignored.
+ */
+export async function hideRulingsTakenDown(sql: Sql, listedUrls: Array<string | null | undefined>, isGone = noticeIsGone) {
+  const listed = listedUrls.filter((url): url is string => Boolean(url));
+  if (listed.length < 10) return 0;
+  const unlisted = await sql<Array<{ id: string; url: string }>>`
+    SELECT e.id::text AS id, e.final_notice_url AS url FROM eu_fines e
+    WHERE e.regulator = 'FINMA' AND e.final_notice_url IS NOT NULL AND e.final_notice_url <> ALL(${listed})
+      AND NOT EXISTS (SELECT 1 FROM regulatory_case_suppressions s WHERE s.source_row_id = e.id::text)`;
+  let hidden = 0;
+  for (const row of unlisted) {
+    if (!(await isGone(row.url).catch(() => false))) continue;
+    await sql`
+      INSERT INTO regulatory_case_suppressions (source_row_id, regulator, reason)
+      VALUES (${row.id}, 'FINMA', 'FINMA has taken down its ruling, so the site no longer names the person.')
+      ON CONFLICT (source_row_id) DO NOTHING`;
+    hidden += 1;
+  }
+  return hidden;
+}
+
 export async function main() {
   await runScraper({
     name: "🇨🇭 FINMA Final Rulings Scraper",
     region: "Europe",
     liveLoader: loadFinmaLiveRecords,
     testLoader: loadFinmaLiveRecords,
+    afterUpsert: async (sql, records) => {
+      const hidden = await hideRulingsTakenDown(sql, records.map((record) => record.finalNoticeUrl));
+      console.log(`FINMA rulings hidden because FINMA took them down: ${hidden}`);
+    },
     retryOnTransientFailure: true,
     maxRetries: 1,
   });
