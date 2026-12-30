@@ -4903,6 +4903,8 @@
     {"table": "eu_fines", "id": "7f56b1c2-af5d-4e24-b9ba-590269eed5e1", "expectedName": "Unnamed party (SEC)", "newName": "Provectus Biopharmaceuticals, Inc.", "reason": "The release names the company.", "category": "Firm"}
   ],
   "suppressions": [
+    {"sourceRowId": "c4662790-4507-44f2-a8b9-7c54ec54a4f4", "regulator": "FSRA", "replacementSourceRowId": "5d2aeb14-0c49-492a-be39-c76cc99987f5", "reason": "A second stored copy of the same record."},
+    {"sourceRowId": "aa3b5bc9-5ffa-40bb-989c-7f1d5e283fd4", "regulator": "FSRA", "replacementSourceRowId": "8bd01826-ee44-4b0a-a8a9-083e677607ed", "reason": "A second stored copy of the same record."},
     {
       "sourceRowId": "f24a09b1-75c5-4c37-bcd7-d6f99bf6562b",
       "regulator": "FMANZ",
