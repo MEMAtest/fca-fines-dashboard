@@ -17,7 +17,7 @@ import {
   isValidFcaFineCaseId,
   normaliseFcaFineEntityName,
 } from '../../server/services/fcaFineCases.js';
-import { PUBLIC_REGULATOR_CODES } from '../../src/data/regulatorCoverage.js';
+import { defaultRegulatorCodes } from '../../server/services/overviewFilter.js';
 import { CONTROL_DISCOVERY_REGULATOR_CODES } from '../../src/data/controlDiscoveryScope.js';
 import { resolveCountry } from '../../src/data/countries.js';
 import { authoriseDeveloperApiRequest, setDeveloperApiCache } from '../../server/services/developerApiAccess.js';
@@ -149,7 +149,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? [...controlSearchHints.regulatorHints].map((value) => value.toUpperCase())
         : requestedControls.length
           ? [...CONTROL_DISCOVERY_REGULATOR_CODES]
-          : [...PUBLIC_REGULATOR_CODES].map((value) => value.toUpperCase());
+          : [...defaultRegulatorCodes(sector)].map((value) => value.toUpperCase());
     const resolvedRegulatorCodes = requestedControls.length
       ? requestedRegulatorScope.filter((value) => CONTROL_DISCOVERY_REGULATOR_CODES.includes(value))
       : requestedRegulatorScope;
@@ -222,7 +222,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!requestedControls.length) {
         // Ordinary search retains the existing live/public regulator scope.
         conditions.push(`regulator = ANY($${paramIndex++})`);
-        params.push(PUBLIC_REGULATOR_CODES);
+        params.push(defaultRegulatorCodes(sector));
       }
     }
 
