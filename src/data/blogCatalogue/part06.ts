@@ -24,7 +24,7 @@ export const blogCataloguePart06: BlogArticleMeta[] = [
 
 ## Philosophy and Approach  
 
-**FINMA** adopts a **non-monetary enforcement philosophy**, prioritizing corrective measures over financial penalties. Since 2023, all 41 recorded actions were cease-and-desist orders targeting individuals (e.g., Mathieu Parreaux, Virgilio Silvestre Dinis). These orders prohibit specific activities (e.g., unauthorized financial services) but lack transparent fine disclosures. FINMA’s approach emphasizes swift intervention to halt misconduct, as seen in the 2022 case against Walter Hans-Uwe Gebhardt for unauthorized banking activities.  
+**FINMA** adopts a **non-monetary enforcement philosophy**, prioritizing corrective measures over financial penalties. Since 2023, all 41 recorded actions were cease-and-desist orders targeting individuals (e.g., Mathieu Parreaux). These orders prohibit specific activities (e.g., unauthorized financial services) but lack transparent fine disclosures. FINMA’s approach emphasizes swift intervention to halt misconduct, as seen in the 2022 case against Walter Hans-Uwe Gebhardt for unauthorized banking activities.  
 
 **MAS** employs a **monetary penalty system**, with £7.6M in fines levied since 2023. Its enforcement is data-driven, focusing on relationship manager misconduct (e.g., Credit Suisse’s £2.3M penalty) and market abuse (e.g., Gui Boon Sui’s £203K fine). MAS publishes detailed penalty rationales, linking fines to specific breaches like insider trading or unauthorized trading. The average fine (£764K) reflects a structured penalty matrix tied to offense severity.  
 
@@ -73,7 +73,7 @@ export const blogCataloguePart06: BlogArticleMeta[] = [
    - FINMA acts preemptively (e.g., Gebhardt’s 2022 order). MAS penalties follow investigations (e.g., Credit Suisse’s 2023 fine for 2021–2022 breaches).  
 
 5. **Remediation Requirements**  
-   - MAS mandates training (e.g., JPMorgan’s £1.4M case). FINMA’s orders are activity-specific (e.g., Dinis’s prohibition).  
+   - MAS mandates training (e.g., JPMorgan’s £1.4M case). FINMA’s orders are activity-specific.  
 
 ---  
 
