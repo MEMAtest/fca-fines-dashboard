@@ -330,8 +330,11 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       value: `${program.tier}; ${program.measures.join(", ")}`,
       status: program.legalStatus,
       scored: bundle.v3 ? "false" : "true",
-      effectiveAt: program.legalEffectiveFrom ?? program.reviewedAt,
-      retrievedAt: program.reviewedAt,
+      // A review timestamp is neither legal commencement nor source retrieval.
+      effectiveAt: program.legalEffectiveFrom ?? "",
+      retrievedAt: bundle.evidence.sanctions.snapshot.sources.find(
+        source => source.url === program.catalogueUrl,
+      )?.retrievedAt ?? "",
       sourceUrl: program.legalInstrumentUrl,
     });
   }

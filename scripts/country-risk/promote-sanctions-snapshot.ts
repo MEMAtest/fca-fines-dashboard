@@ -28,6 +28,7 @@ function renderSnapshot(snapshot: ReturnType<typeof buildPromotedSanctionsSnapsh
  * Do not hand-edit. Promotion requires complete deterministic evidence and a
  * current, stable four-source assurance report.
  */
+import { resolveCommitteeReferences } from "./unSanctionsReferences.js";
 import type {
   CountrySanctions,
   SanctionsImposer,
@@ -100,7 +101,10 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = ${JSON.stri
 
 export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = ${JSON.stringify(snapshot.coverage, null, 2)};
 
-const BY_ISO2 = new Map(SANCTIONS_APPROVED_STATUS.map((record) => [record.iso2, record]));
+const references = resolveCommitteeReferences(
+  SANCTIONS_APPROVED_SNAPSHOT.version, SANCTIONS_APPROVED_STATUS, SANCTIONS_APPROVED_COVERAGE,
+);
+const BY_ISO2 = new Map(references.countries.map((record) => [record.iso2, record]));
 
 export function getApprovedSanctions(iso2: string): ApprovedCountrySanctions | undefined {
   return BY_ISO2.get(iso2.toUpperCase());
@@ -108,7 +112,7 @@ export function getApprovedSanctions(iso2: string): ApprovedCountrySanctions | u
 
 export function getApprovedSanctionsCoverage(iso2: string): ApprovedSanctionsCoverageCell[] {
   const code = iso2.toUpperCase();
-  return SANCTIONS_APPROVED_COVERAGE.filter((record) => record.iso2 === code);
+  return references.coverage.filter((record) => record.iso2 === code);
 }
 `;
 }
