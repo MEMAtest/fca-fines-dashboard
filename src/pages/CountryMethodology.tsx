@@ -72,7 +72,7 @@ export function CountryMethodology() {
                 {key === "safeguards" && "FATF technical compliance across Recommendations 1–40, excluding recommendations explicitly marked not applicable."}
                 {key === "governance" && "World Bank indicators for corruption control, rule of law, regulatory quality, government effectiveness, and voice and accountability."}
                 {key === "stability" && "The World Bank measure of political stability and absence of violence. We count this once, separately from governance."}
-                {key === "icrg" && "Where no mutual evaluation is available, a FATF listing can stand in for the missing assessment. This is a provisional rating, not an extra penalty."}
+                {key === "icrg" && "Where eligible assessment grades are unavailable, a FATF listing can stand in for the missing grades. This is a provisional rating, not an extra penalty."}
               </div>
             </div>
           ))}

@@ -16,13 +16,14 @@ describe("UN programme evidence", () => {
     const programme = bundle.evidence.sanctions.approvedPrograms.find(p => p.imposer === "UN");
     const original = SANCTIONS_APPROVED_STATUS.find(c => c.iso2 === iso2)!.programs.find(p => p.imposer === "UN");
     expect(programme).toEqual({ ...original, measures: committeeMeasures(iso2), legalInstrumentId: "S/RES/" + resolution,
+      measuresSource: { url: original?.officialGuidanceUrl, retrievedAt: "2026-12-31" },
       legalInstrumentUrl: url, evidenceUrl: url, sourceUrl: url });
     expect(bundle.evidence.sanctions.coverage.find(c => c.imposer === "UN")?.evidenceUrls).toContain(url);
     expect(JSON.stringify(bundle)).not.toContain("2231/background");
     expect(countryRiskEvidenceCsv(bundle)).toContain(url);
     const row = countryRiskEvidenceRows(bundle).find(item => item.sourceUrl === url && item.section === "sanctions-programme");
     expect(row?.effectiveAt).toBe("");
-    expect(row?.retrievedAt).not.toBe(programme?.reviewedAt);
+    expect(row?.retrievedAt).toBe("2026-12-31");
   });
   it("distinguishes targeted measures from unrelated navigation or exemption language", () => {
     expect(committeeMeasures("GW", ["Travel Ban"])).toEqual(["travel-ban"]);
@@ -44,7 +45,8 @@ describe("UN programme evidence", () => {
   it("does not rewrite unrelated citations, historical input or a subsequent snapshot", () => {
     const source = SANCTIONS_APPROVED_STATUS.find(c => c.iso2 === "IR")!;
     expect(buildCountryRiskEvidenceBundle("IR", date)!.evidence.sanctions.approvedPrograms).toEqual(
-      source.programs.map(p => p.imposer === "UN" ? { ...p, measures: committeeMeasures("IR") } : p));
+      source.programs.map(p => p.imposer === "UN" ? { ...p, measures: committeeMeasures("IR"),
+        measuresSource: { url: p.officialGuidanceUrl, retrievedAt: "2026-12-31" } } : p));
     const future = resolveCommitteeReferences("future", SANCTIONS_APPROVED_STATUS, SANCTIONS_APPROVED_COVERAGE);
     expect(future.countries).toBe(SANCTIONS_APPROVED_STATUS);
     expect(future.coverage).toBe(SANCTIONS_APPROVED_COVERAGE);

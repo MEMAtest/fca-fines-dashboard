@@ -200,7 +200,7 @@ export function countryRiskSourcesForMethodology(
     return {
       ...source,
       scored: false,
-      note: "A FATF listing does not add points. Where no mutual evaluation exists, a public FATF determination may stand in for the missing assessment in a provisional rating.",
+      note: "A FATF listing does not add points. Where eligible assessment grades are unavailable, a public FATF determination may stand in for the missing grades in a provisional rating.",
     };
   });
 }

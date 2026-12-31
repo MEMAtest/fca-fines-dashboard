@@ -23,7 +23,7 @@ function Calculation({ m }: { m: HubModel }) {
         <p>
           Higher scores mean greater underlying country risk. Missing information is never treated as
           zero risk. FATF status and sanctions are shown separately, except for the labelled FATF listing status used
-          where no mutual evaluation exists and the minimum scores for EU-listed jurisdictions and specified financial restrictions.
+          where eligible grades are unavailable and the minimum scores for EU-listed jurisdictions and specified financial restrictions.
           {publicExplanation.minimumNote && ` ${publicExplanation.minimumNote}`}
         </p>
         {publicExplanation.calculation ? (

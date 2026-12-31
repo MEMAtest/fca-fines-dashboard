@@ -52,6 +52,7 @@ export interface ApprovedSanctionsProgram extends SanctionsProgram {
   legalInstrumentId: string;
   legalInstrumentUrl: string;
   officialGuidanceUrl: string | null;
+  measuresSource?: { url: string; retrievedAt: string };
   legalEffectiveFrom: string | null;
   legalEffectiveTo: string | null;
   measures: SanctionsMeasureType[];

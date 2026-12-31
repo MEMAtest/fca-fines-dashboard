@@ -83,11 +83,15 @@ export function resolveCommitteeReferences(
     ...country,
     programs: country.programs.map(program => {
       if (program.imposer !== "UN") return program;
-      const measures = committeeMeasures(country.iso2);
-      if (program.legalInstrumentUrl !== navigation) return { ...program, measures };
       const ref = unCommitteeReference(country.iso2, program.officialGuidanceUrl, program.evidenceLocator);
+      const correction = {
+        measures: committeeMeasures(country.iso2),
+        // Retrieval of the committee measures page, not the original list or legal commencement.
+        measuresSource: { url: program.officialGuidanceUrl!, retrievedAt: "2026-12-31" },
+      };
+      if (program.legalInstrumentUrl !== navigation) return { ...program, ...correction };
       replacements.set(country.iso2, ref.url);
-      return { ...program, measures, legalInstrumentId: ref.id, legalInstrumentUrl: ref.url, evidenceUrl: ref.url, sourceUrl: ref.url };
+      return { ...program, ...correction, legalInstrumentId: ref.id, legalInstrumentUrl: ref.url, evidenceUrl: ref.url, sourceUrl: ref.url };
     }),
   }));
   return {

@@ -334,7 +334,7 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       scored: bundle.v3 ? "false" : "true",
       // A review timestamp is neither legal commencement nor source retrieval.
       effectiveAt: program.legalEffectiveFrom ?? "",
-      retrievedAt: bundle.evidence.sanctions.snapshot.sources.find(
+      retrievedAt: program.measuresSource?.retrievedAt ?? bundle.evidence.sanctions.snapshot.sources.find(
         source => source.url === program.catalogueUrl,
       )?.retrievedAt ?? "",
       sourceUrl: program.legalInstrumentUrl,
