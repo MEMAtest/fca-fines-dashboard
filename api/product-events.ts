@@ -1,7 +1,7 @@
-import { createHmac } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { parseProductFunnelEvent } from "../src/utils/productAnalyticsContract.js";
 import { isOwnAutomation, isRobot } from "../server/services/ownAutomation.js";
+import { describeVisit } from "../server/services/visitDetails.js";
 import { recordProductFunnelEvent } from "../server/services/productFunnel.js";
 
 export function isTrustedProductEventRequest(headers: VercelRequest["headers"]) {
@@ -16,25 +16,7 @@ export function isTrustedProductEventRequest(headers: VercelRequest["headers"]) 
   }
 }
 
-const header = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
-
-export { isRobot };
-
-/**
- * Country, and a code that lets us count a person once a day. The code changes
- * every day, is not stored on their device and cannot be turned back into an address.
- */
-export function describeVisit(headers: VercelRequest["headers"], now = new Date()) {
-  const country = header(headers["x-vercel-ip-country"]).toUpperCase();
-  const address = header(headers["x-forwarded-for"]).split(",")[0].trim();
-  const salt = process.env.API_USAGE_HASH_SALT?.trim();
-  return {
-    country: /^[A-Z]{2}$/.test(country) ? country : null,
-    visitorDay: address && salt
-      ? createHmac("sha256", salt).update(`${now.toISOString().slice(0, 10)}|${address}|${header(headers["user-agent"])}`).digest("hex").slice(0, 16)
-      : null,
-  };
-}
+export { describeVisit, isRobot };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");

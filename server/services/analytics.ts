@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
 import { getSqlClient } from '../db.js';
+import type { PageVisit } from './visitDetails.js';
+import { summariseOrigins } from './visitOrigins.js';
 import { loadRecentViews } from './visitorSplit.js';
 
 let ensured = false;
@@ -24,11 +26,12 @@ async function ensureTable() {
   ensured = true;
 }
 
-export async function recordPageview(path: string, userAgent?: string) {
+export async function recordPageview(path: string, userAgent?: string, visit?: PageVisit) {
   await ensureTable();
   const sql = getSqlClient();
   const uaHash = hashText(userAgent);
-  await sql`INSERT INTO fca_pageviews (path, user_agent_hash) VALUES (${path}, ${uaHash})`;
+  await sql`INSERT INTO fca_pageviews (path, user_agent_hash, country_code, city, source_host, campaign, device, visitor_day, team)
+    VALUES (${path}, ${uaHash}, ${visit?.country ?? null}, ${visit?.city ?? null}, ${visit?.source ?? null}, ${visit?.campaign ?? null}, ${visit?.device ?? null}, ${visit?.visitorDay ?? null}, ${visit?.team ?? false})`;
 }
 
 export interface DailySummary {
@@ -36,6 +39,9 @@ export interface DailySummary {
   totalPageviews: number;
   otherPageviews: number;
   topPaths: Array<{ path: string; hits: number }>;
+  /** Visits by country and by how they arrived. One visit is one visitor on one day. */
+  countries: Array<{ code: string; visits: number }>;
+  sources: Array<{ name: string; visits: number }>;
   latestNotice: { firm: string; amount: number; date: string } | null;
 }
 
@@ -46,6 +52,8 @@ export async function getDailySummary(since: Date): Promise<DailySummary> {
   const people = views.filter((view) => view.kind === 'people');
   const hits = new Map<string, number>();
   for (const view of people) hits.set(view.path, (hits.get(view.path) ?? 0) + 1);
+
+  const origins = summariseOrigins(people, new Map());
 
   const latestRows = (await sql`
     SELECT firm_individual, amount, date_issued
@@ -60,6 +68,8 @@ export async function getDailySummary(since: Date): Promise<DailySummary> {
     totalPageviews: people.length,
     otherPageviews: views.length - people.length,
     topPaths: [...hits].map(([path, count]) => ({ path, hits: count })).sort((a, b) => b.hits - a.hits).slice(0, 5),
+    countries: origins.countries.slice(0, 6).map(({ code, visits }) => ({ code, visits })),
+    sources: origins.sources.slice(0, 5).map(({ name, visits }) => ({ name, visits })),
     latestNotice: latestNotice
       ? {
           firm: latestNotice.firm_individual,

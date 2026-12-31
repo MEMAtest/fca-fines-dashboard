@@ -1,4 +1,5 @@
 import { UsersRound } from "lucide-react";
+import type { OriginReport } from "../../server/services/visitOrigins.js";
 import "../styles/ops-visitors.css";
 
 export interface VisitorReport {
@@ -6,6 +7,7 @@ export interface VisitorReport {
   totals: Record<"people" | "robots" | "ours", number>;
   daily: Array<{ day: string; people: number; robots: number; ours: number }>;
   pages: Array<{ path: string; views: number }>;
+  origins?: OriginReport;
 }
 
 const count = (value: number) => value.toLocaleString("en-GB");
@@ -45,7 +47,7 @@ export function OpsVisitors({ report }: { report?: VisitorReport | null }) {
             {report.pages.length ? <ol className="ops-visitors__pages">{report.pages.map((page) => <li key={page.path}><span>{page.path === "/" ? "Home page" : page.path}</span><strong>{count(page.views)}</strong></li>)}</ol> : <div className="ops-empty">No views yet.</div>}
           </div>
         </div>
-        <p className="ops-visitors__note">This is an estimate from how each browser behaves. “Could be people” includes you and the team, and robots that hide well. Tests that give their name are no longer counted at all.</p>
+        <p className="ops-visitors__note">This is an estimate from how each browser behaves. “Could be people” still includes robots that hide well, and you or the team on days nobody opened this page. Tests that give their name are no longer counted at all.</p>
         <details><summary>Every day in numbers</summary><div className="ops-table-wrap"><table>
           <thead><tr><th>Day</th><th>Could be people</th><th>Likely robots</th><th>Our own testing</th></tr></thead>
           <tbody>{[...report.daily].reverse().map((day) => <tr key={day.day}><td>{date(day.day)}</td><td><strong>{count(day.people)}</strong></td><td>{count(day.robots)}</td><td>{count(day.ours)}</td></tr>)}</tbody>

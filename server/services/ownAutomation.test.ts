@@ -44,16 +44,18 @@ describe("our own checks are not visitors", () => {
   it("does not load the shared visit counter in a test browser", () => {
     const page = readFileSync("index.html", "utf8");
     const script = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]).find((text) => text.includes("ownedAnalytics"))!;
-    const loads = (webdriver: boolean) => {
+    const loads = (browser: Record<string, unknown>) => {
       const appendChild = vi.fn();
       new Function("navigator", "window", "document", script)(
-        { webdriver }, { location: { hostname: "regactions.com", pathname: "/" } },
+        browser, { location: { hostname: "regactions.com", pathname: "/" } },
         { createElement: () => ({ dataset: {} }), body: { appendChild } },
       );
       return appendChild.mock.calls.length;
     };
-    expect(loads(false)).toBe(1);
-    expect(loads(true)).toBe(0);
+    expect(loads({ webdriver: false })).toBe(1);
+    expect(loads({ webdriver: true })).toBe(0);
+    expect(loads({ doNotTrack: "1" })).toBe(0);
+    expect(loads({ globalPrivacyControl: true })).toBe(0);
   });
 
   it("answers our own product events without recording them", async () => {

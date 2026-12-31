@@ -80,10 +80,75 @@ describe("splitting page views", () => {
   });
 });
 
+describe("views that hold a visitor code", () => {
+  const NEW = chrome(WINDOWS, 159);
+  const visit = (visitor: string, paths: string[], extra: Partial<PageView> = {}, gap = 40, day = 2, browser = NEW): PageView[] =>
+    paths.map((path, i) => ({ browser, path, at: at(day) + i * gap * 1000, visitor, country: "GB", ...extra }));
+  const kindOf = (views: PageView[], visitor: string) => [...new Set(splitViews([...reader, ...views]).filter((item) => item.visitor === visitor).map((item) => item.kind))];
+
+  it("judges each visitor by what they did, not by others on the same browser", () => {
+    const pages = Array.from({ length: 45 }, (_, i) => `/case-${i}`);
+    const views = [...visit("crawler", pages, {}, 5), ...visit("burst", pages.slice(0, 8), {}, 1), ...visit("reader", ["/", "/fines", "/fines", "/countries"])];
+    expect(kindOf(views, "crawler")).toEqual(["robots"]);
+    expect(kindOf(views, "burst")).toEqual(["robots"]);
+    expect(kindOf(views, "reader")).toEqual(["people"]);
+  });
+
+  it("keeps two people apart when they read at the same moment", () => {
+    const views = ["a", "b", "c", "d", "e", "f"].flatMap((name, i) => visit(name, ["/"], {}).map((item) => ({ ...item, at: item.at + i * 300 })));
+    for (const name of ["a", "f"]) expect(kindOf(views, name)).toEqual(["people"]);
+  });
+
+  it("judges people on a browser it does not know by what each of them did", () => {
+    const strangers = Array.from({ length: 14 }, (_, i) => visit(`p${i}`, ["/fines"], { source: "google.com" }, 40, 2, "samsung").map((item) => ({ ...item, at: at(2, `${String(7 + i).padStart(2, "0")}:00:00`) }))).flat();
+    expect(kindOf(strangers, "p3")).toEqual(["people"]);
+  });
+
+  it("does not call an office that shares one network a burst", () => {
+    expect(kindOf(visit("office", ["/", "/fines", "/countries", "/search", "/blog", "/about"], {}, 1), "office")).toEqual(["people"]);
+  });
+
+  const swarm = Array.from({ length: 30 }, (_, i) => visit(`swarm-${i}`, [`/case-${i}`], { country: "SG" }, 40, 2)).flat();
+  it("finds a robot that changes its address, and leaves real readers from the same country alone", () => {
+    const readers = [...visit("from-google", ["/fines"], { country: "SG", source: "google.com" }), ...visit("reads-on", ["/", "/fines"], { country: "SG" })];
+    expect(kindOf([...swarm, ...readers], "swarm-3")).toEqual(["robots"]);
+    expect(kindOf([...swarm, ...readers], "from-google")).toEqual(["people"]);
+    expect(kindOf([...swarm, ...readers], "reads-on")).toEqual(["people"]);
+    expect(kindOf(swarm.slice(0, 11), "swarm-3")).toEqual(["people"]);
+    expect(splitViews([...reader, ...swarm], new Set(["swarm-3"])).find((item) => item.visitor === "swarm-3")?.kind).toBe("people");
+  });
+
+  it("does not call a daily bookmark, or one link shared with many people, a swarm", () => {
+    const bookmark = Array.from({ length: 25 }, (_, i) => visit(`daily-${i}`, ["/fines"], { country: "IE" }, 40, i + 1)).flat();
+    const shared = Array.from({ length: 30 }, (_, i) => visit(`shared-${i}`, ["/countries/iran"], { country: "GB" }, 40, 2)).flat();
+    expect(kindOf(bookmark, "daily-4")).toEqual(["people"]);
+    expect(kindOf(shared, "shared-4")).toEqual(["people"]);
+  });
+
+  it("does not turn an old busy day into a crawl because few later views come without a code", () => {
+    const busy = Array.from({ length: 25 }, (_, i) => ({ browser: NEW, path: `/case-${i}`, at: at(4) + i * 600_000 }));
+    const later = Array.from({ length: 8 }, (_, d) => [{ browser: NEW, path: "/", at: at(10 + d) }, ...Array.from({ length: 24 }, (_, i) => visit(`v${d}-${i}`, ["/", "/fines"], {}, 40, 10 + d)).flat()]).flat();
+    expect(splitViews([...busy, ...later]).filter((item) => item.at < at(5)).every((item) => item.kind === "people")).toBe(true);
+  });
+
+  it("copes with a very large crowd quickly", () => {
+    const crowd = Array.from({ length: 50_000 }, (_, i) => ({ ...swarm[0], visitor: `c${i}`, at: at(2) + i }));
+    const start = performance.now();
+    splitViews(crowd);
+    expect(performance.now() - start).toBeLessThan(3_000);
+  });
+
+  it("counts whoever opened the operations page as us for that day", () => {
+    const views = [...visit("me", ["/", "/fines"]), ...visit("me", ["/ops"], { team: true }), ...visit("other", ["/"])];
+    expect(kindOf(views, "me")).toEqual(["ours"]);
+    expect(kindOf(views, "other")).toEqual(["people"]);
+  });
+});
+
 describe("the visitor report", () => {
   it("counts every view once and lists only pages that could have been opened by people", () => {
     const views = [...reader, view(chrome(MAC, 159, true), 3, "11:00:00", "/ops-test"), view(chrome(WINDOWS, 120), 3, "11:00:00", "/robot-page")];
-    const report = summarise(views, 3, new Date("2026-12-03T20:00:00Z"));
+    const report = summarise(splitViews(views), 3, new Date("2026-12-03T20:00:00Z"));
     expect(report.totals).toEqual({ people: 3, robots: 1, ours: 1 });
     expect(report.daily).toEqual([
       { day: "2026-12-01", people: 1, robots: 0, ours: 0 },
@@ -95,7 +160,7 @@ describe("the visitor report", () => {
 
   it("judges the last day against the last 30, and returns only the last day", async () => {
     let since = "";
-    const sql = Object.assign(async (_text: string, values: unknown[]) => { since = String(values[0]); return reader.map((row) => ({ ...row, at: String(row.at) })); }, {});
+    const sql = Object.assign(async (text: string, values: unknown[]) => { since = String(values[0]); return text.includes("product_funnel_events") ? [] : reader.map((row) => ({ ...row, at: String(row.at) })); }, {});
     const recent = await loadRecentViews(sql as never, new Date("2026-12-03T00:00:00Z"), new Date("2026-12-03T20:00:00Z"));
     expect(since).toBe("2026-11-04T00:00:00.000Z");
     expect(recent.map((item) => item.at)).toEqual([at(3)]);

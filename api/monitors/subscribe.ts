@@ -5,6 +5,7 @@ import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
 import { getSqlClient } from "../../server/db.js";
 import { monitorVerificationEmail } from "../../server/services/emailTemplates/account.js";
 import { recordProductFunnelEvent } from "../../server/services/productFunnel.js";
+import { describeVisit } from "../../server/services/visitDetails.js";
 import { buildProductFunnelEvent } from "../../src/utils/productAnalyticsContract.js";
 import { resolvePageWatch, watchTopics } from "../../src/data/pageWatch.js";
 
@@ -129,7 +130,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         surface: watch ? `watch_${watch.kind}` : "monitor_modal",
         frequency,
       }, randomUUID());
-      if (funnelEvent) await recordProductFunnelEvent(funnelEvent, sql).catch(() => undefined);
+      if (funnelEvent) await recordProductFunnelEvent(funnelEvent, sql, describeVisit(req.headers)).catch(() => undefined);
       return res.status(200).json({ success: true, message: "Verification email sent" });
     } catch (deliveryError) {
       const message = deliveryError instanceof Error ? deliveryError.message : String(deliveryError);

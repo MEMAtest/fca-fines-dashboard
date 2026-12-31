@@ -1,11 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { setEmailAssetBase, logoUrl, renderEmailDocument, esc, escBreak, kpiTiles, button, eyebrow, headline, detailsTable } from './index.js';
+import { safeHref } from './tokens.js';
 import { personaDigestEmail } from '../personaDigestEmail.js';
 import * as F from '../emailTemplates/fixtures.js';
 
 const doc = () => renderEmailDocument({
   title: 'T', label: 'Regulatory Alert', date: F.FIXTURE_NOW,
   blocks: [eyebrow(['A', 'B']), headline('Hello <b>'), ...detailsTable([{ label: 'k', value: 'v' }]), ...button({ label: 'Go', href: 'https://regactions.com/fines' }), ...kpiTiles([{ value: 1, label: 'x' }])],
+});
+
+describe('links in emails', () => {
+  it('marks links to our own pages, keeping the question and the part after #', () => {
+    expect(safeHref('https://regactions.com')).toBe('https://regactions.com?utm_source=email');
+    expect(safeHref('https://regactions.com/fines')).toBe('https://regactions.com/fines?utm_source=email');
+    expect(safeHref('https://regactions.com/fines?firm=A%20B#results')).toBe('https://regactions.com/fines?firm=A%20B&amp;utm_source=email#results');
+    expect(safeHref('https://regactions.com/search?q=a?b#c#d')).toBe('https://regactions.com/search?q=a?b&amp;utm_source=email#c#d');
+  });
+
+  it('leaves one-use links, files, our images and other sites alone', () => {
+    for (const link of ['https://regactions.com/api/monitors/verify/abc', 'https://regactions.com/unsubscribe?token=abc', 'https://regactions.com/email/logo.png', 'https://regactions.com/guide.pdf', 'https://regactions.com.evil.example/fines', 'https://www.fca.org.uk/news', 'mailto:contact@memaconsultants.com']) {
+      expect(safeHref(link)).toBe(link);
+    }
+  });
 });
 
 describe('email kit', () => {

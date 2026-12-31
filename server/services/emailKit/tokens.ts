@@ -84,7 +84,17 @@ export function escBreak(value: unknown): string {
 export function safeHref(url: unknown): string | null {
   const value = String(url ?? '').trim();
   if (!/^(https?:\/\/|mailto:)/i.test(value)) return null;
-  return esc(value);
+  return esc(markOwnPage(value));
+}
+
+/** Marks links to our own pages, so a visit from an email is counted as one. Files, images and one-use links are left alone. */
+function markOwnPage(value: string): string {
+  const hashAt = value.indexOf('#'), address = hashAt < 0 ? value : value.slice(0, hashAt);
+  const queryAt = address.indexOf('?'), page = queryAt < 0 ? address : address.slice(0, queryAt), query = queryAt < 0 ? '' : address.slice(queryAt + 1);
+  if (page !== siteUrl() && !page.startsWith(`${siteUrl()}/`)) return value;
+  const path = page.slice(siteUrl().length);
+  if (/^\/(api|email)\/|\.[a-z0-9]{2,5}$/i.test(path) || /(^|&)(utm_source|token|code)=/.test(query)) return value;
+  return `${page}?${query ? `${query}&` : ''}utm_source=email${hashAt < 0 ? '' : value.slice(hashAt)}`;
 }
 
 export function formatDate(value: Date | string | number | null | undefined, style: 'long' | 'short' = 'long'): string {

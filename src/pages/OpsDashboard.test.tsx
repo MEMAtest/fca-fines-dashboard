@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OpsDashboard } from "./OpsDashboard.js";
 import { renderToStaticMarkup } from "react-dom/server";
+import { OpsOrigins } from "../components/OpsOrigins.js";
 import { OpsVisitors } from "../components/OpsVisitors.js";
 
 const summary = {
@@ -33,6 +34,24 @@ function readyFetch() {
     ? { ok: true, status: 200, json: async () => apiOperations }
     : { ok: true, status: 200, json: async () => summary });
 }
+
+describe("where people come from", () => {
+  const origins = {
+    since: "2026-12-31", visits: 4, views: 9, used: 1, hidden: 2,
+    countries: [{ code: "GB", visits: 3, views: 8, used: 1, places: [{ name: "London", visits: 2 }, { name: "Elsewhere", visits: 1 }], sources: [{ name: "Google", visits: 3 }], pages: [{ name: "/", visits: 3 }] }, { code: "", visits: 1, views: 1, used: 0, places: [], sources: [], pages: [] }],
+    sources: [{ name: "Google", kind: "Search" as const, visits: 3, used: 1 }], first: [{ name: "/", visits: 3 }], devices: [{ name: "phone", visits: 1 }],
+    longest: [{ day: "2026-12-31", country: "GB", source: "Google", device: "phone", minutes: 0, views: 3, pages: ["/", "/fines"], did: ["downloaded a file"] }],
+  };
+  it("shows countries, towns, sources and journeys", () => {
+    const html = renderToStaticMarkup(<OpsOrigins report={origins} />);
+    for (const text of ["4 visits that could be people, since 31 Dec", "United Kingdom", "Not known", "London", "Google", "Home page \u2192 /fines", "Under a minute", "25%", "2 more page views"]) expect(html).toContain(text);
+    expect(html).toContain("<strong>1</strong><small>Most from United Kingdom");
+  });
+  it("tells nothing yet apart from could not be read", () => {
+    expect(renderToStaticMarkup(<OpsOrigins report={{ ...origins, since: null }} />)).toContain("Nothing yet");
+    expect(renderToStaticMarkup(<OpsOrigins report={null} />)).toContain("could not be read");
+  });
+});
 
 describe("who is looking at the site", () => {
   it("shows people, robots and our own testing apart, with every day in the table", () => {
