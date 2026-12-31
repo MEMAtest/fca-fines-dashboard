@@ -2,9 +2,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { act, render, screen, waitFor, fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { CountryRiskMap } from "./CountryRiskMap.js";
+import { buildCountryIndex } from "../data/countryView.js";
+import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
+import { SMALL_PLACE_COORDS } from "../data/smallPlaceCoords.js";
+import { buildLayer, membersOf } from "../pages/countries/mapLayers.js";
+import { BAND_COLOUR } from "./mapShared.js";
 
 // The map only renders its zoom controls once it has (a) a measured width and
 // (b) the vendored topology. jsdom reports clientWidth === 0, so we force a real
@@ -58,6 +63,134 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("CountryRiskMap coverage", () => {
+  it("draws each of the 214 published ratings exactly once with its actual band and score", async () => {
+    const { container } = renderMap();
+    await screen.findByRole("button", { name: /zoom in/i });
+    const index = buildCountryIndex();
+    const marks = [...container.querySelectorAll<SVGElement>("[data-iso2]")];
+    expect(index).toHaveLength(214);
+    expect(marks.map((mark) => mark.dataset.iso2).sort()).toEqual(index.map(({ country }) => country.iso2).sort());
+    expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(46);
+    for (const { country, score, band } of index) {
+      const mark = marks.find((item) => item.dataset.iso2 === country.iso2)!;
+      expect(mark.tagName).toBe(SMALL_PLACE_COORDS[country.iso2] ? "circle" : "path");
+      expect(mark.getAttribute("fill")).toBe(BAND_COLOUR[band!]);
+      expect(mark.querySelector("title")?.textContent).toContain(`${score!.toFixed(1)}/10 (${countryRiskV3BandLabel(band!)})`);
+    }
+  });
+
+  it("keeps the official list colours and only adds dots for listed places on that layer", async () => {
+    const layer = buildLayer("tax", buildCountryIndex())!;
+    const { container } = renderMap({ layer });
+    await screen.findByRole("button", { name: /zoom in/i });
+    const members = membersOf(layer);
+    expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(members.filter(({ code }) => SMALL_PLACE_COORDS[code]).length);
+    for (const { code, group } of members) {
+      const marks = container.querySelectorAll(`[data-iso2="${code}"]`);
+      expect(marks).toHaveLength(1);
+      expect(marks[0]).toHaveAttribute("fill", group.colour);
+      expect(marks[0].querySelector("title")?.textContent).toContain(`: ${group.label}`);
+    }
+  });
+
+  it("lets points use the same selection, tooltip, filters and keyboard controls as outlines", async () => {
+    const onSelect = vi.fn();
+    const { container } = renderMap({ onSelect, selectedIso2: "JE", dimUnmatched: (code) => !["JE", "SG", "GB"].includes(code) });
+    await screen.findByRole("button", { name: /zoom in/i });
+    const jersey = container.querySelector<SVGElement>('[data-iso2="JE"]')!;
+    const singapore = container.querySelector<SVGElement>('[data-iso2="SG"]')!;
+    expect(container.querySelector('[data-iso2="GG"]')).toHaveClass("cx-map__country--dim");
+    expect(jersey).toHaveAttribute("aria-pressed", "true");
+    expect(jersey).toHaveAttribute("tabindex", "0");
+    expect(container.querySelectorAll('[data-iso2][tabindex="0"]')).toHaveLength(1);
+    fireEvent.pointerEnter(singapore, { pointerType: "mouse" });
+    const entry = buildCountryIndex().find(({ country }) => country.iso2 === "SG")!;
+    expect(screen.getByRole("tooltip")).toHaveTextContent(`Singapore${entry.score!.toFixed(1)}`);
+    fireEvent.click(singapore);
+    expect(onSelect).toHaveBeenCalledWith("SG");
+    act(() => jersey.focus());
+    fireEvent.keyDown(jersey, { key: " " });
+    expect(onSelect).toHaveBeenCalledWith("JE");
+    fireEvent.keyDown(jersey, { key: "ArrowRight" });
+    expect(singapore).toHaveFocus();
+    fireEvent.keyDown(singapore, { key: "ArrowDown" });
+    const uk = container.querySelector('[data-iso2="GB"]')!;
+    expect(uk).toHaveFocus();
+    fireEvent.keyDown(uk, { key: "Enter" });
+    expect(onSelect).toHaveBeenLastCalledWith("GB");
+    expect(onSelect).toHaveBeenCalledTimes(3);
+  });
+
+  it("opens a small jurisdiction's report from the overview map", async () => {
+    function CurrentPath() {
+      return <output>{useLocation().pathname}</output>;
+    }
+    render(<MemoryRouter><CountryRiskMap /><CurrentPath /></MemoryRouter>);
+    fireEvent.keyDown(await screen.findByRole("link", { name: /^Bermuda —/ }), { key: "Enter" });
+    expect(screen.getByText("/countries/bermuda")).toBeInTheDocument();
+  });
+
+  it.each([258, 320, 800])("keeps adjacent dots individually clickable before and after zoom at %ipx", async (width) => {
+    const measure = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+    const { container } = renderMap();
+    measure.mockRestore();
+    const zoomIn = await screen.findByRole("button", { name: /zoom in/i });
+    const controls = screen.getByRole("group", { name: /map zoom controls/i });
+    expect(controls.classList.contains("cx-mapzoom--row")).toBe(width < 480);
+    const dot = container.querySelector('[data-iso2="CK"]')!;
+    fireEvent.pointerEnter(dot, { pointerType: "touch" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerMove(dot, { pointerType: "mouse", clientX: width / 2, clientY: 20 });
+    const { left, width: popupWidth } = screen.getByRole("tooltip").style;
+    expect(parseFloat(left)).toBeGreaterThanOrEqual(0);
+    expect(parseFloat(left) + parseFloat(popupWidth)).toBeLessThanOrEqual(width);
+    const check = () => {
+      const dots = [...container.querySelectorAll("circle[data-iso2]")].map((dot) => ({
+        x: Number(dot.getAttribute("cx")), y: Number(dot.getAttribute("cy")), r: Number(dot.getAttribute("r")),
+      }));
+      expect(dots).toHaveLength(46);
+      for (const [i, a] of dots.entries()) {
+        expect(a.x >= a.r && a.x <= width - a.r && a.y >= a.r && a.y <= width / 2 - a.r).toBe(true);
+        for (const b of dots.slice(0, i)) {
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(a.r + b.r);
+        }
+      }
+      return dots[0].r;
+    };
+    const before = check();
+    fireEvent.click(zoomIn);
+    expect(check()).toBeLessThan(before);
+  });
+
+  it("accepts finger jitter on a tap, rejects a delayed click after panning and accepts the next tap", async () => {
+    const onSelect = vi.fn();
+    const { container } = renderMap({ onSelect });
+    fireEvent.click(await screen.findByRole("button", { name: /zoom in/i }));
+    const point = container.querySelector('[data-iso2="SG"]')!;
+    const group = container.querySelector(".cx-map__svg g")!;
+    const before = group.getAttribute("transform");
+    const gesture = (dx: number) => {
+      const touch = { button: 0, pointerType: "touch", pointerId: 7, clientX: 400, clientY: 200 };
+      fireEvent.pointerDown(point, touch);
+      fireEvent.pointerMove(window, { ...touch, clientX: 400 + dx });
+      fireEvent.pointerUp(window, { ...touch, clientX: 400 + dx });
+    };
+    gesture(5);
+    fireEvent.click(point);
+    expect(group.getAttribute("transform")).toBe(before);
+    expect(onSelect).toHaveBeenCalledWith("SG");
+    gesture(40);
+    expect(group.getAttribute("transform")).not.toBe(before);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.click(point);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    gesture(0);
+    fireEvent.click(point);
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("CountryRiskMap zoom controls", () => {
@@ -197,11 +330,6 @@ describe("CountryRiskMap zoom controls", () => {
       fireEvent.pointerMove(window, { clientX: 140, clientY: 140 });
       fireEvent(window, new Event("pointercancel"));
     });
-    // The suppression flag clears on the next tick.
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
-
     const live = container.querySelector("path.cx-map__country--live")!;
     act(() => {
       fireEvent.click(live);

@@ -27,6 +27,7 @@ import {
   BAND_COLOUR,
   NO_DATA,
   buildFeatureMeta,
+  countryMapMeta,
   type FeatureMeta,
 } from "./mapShared.js";
 import { useRiskTopology } from "./worldShapes.js";
@@ -60,6 +61,36 @@ const PILLAR_ROWS: Array<{ key: keyof RiskDomains; label: string }> = [
 ];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+type Point = [number, number];
+
+/** Separate adjacent islands (e.g. Jersey and Guernsey) just enough to select
+ * each one. Start from the true positions on every zoom so they converge back
+ * to their coordinates as space opens up. A leader marks any displaced point. */
+function spaceDots(points: Point[], gap: number, width: number, height: number) {
+  const placed = points.map(([x, y]): Point => [x, y]);
+  for (let pass = 0; pass < 16; pass++) {
+    let moved = false;
+    for (const [i, a] of placed.entries()) {
+      for (let j = 0; j < i; j++) {
+        const b = placed[j];
+        const dx = a[0] - b[0], dy = a[1] - b[1];
+        const distance = Math.hypot(dx, dy);
+        if (distance >= gap - 0.01) continue;
+        const push = (gap - distance) / 2;
+        const x = distance ? push * dx / distance : push;
+        const y = distance ? push * dy / distance : 0;
+        a[0] = clamp(a[0] + x, gap / 2, width - gap / 2);
+        a[1] = clamp(a[1] + y, gap / 2, height - gap / 2);
+        b[0] = clamp(b[0] - x, gap / 2, width - gap / 2);
+        b[1] = clamp(b[1] - y, gap / 2, height - gap / 2);
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return placed;
+}
 
 /**
  * Clamp a translate so the scaled content never leaves an empty gap: at scale k
@@ -136,20 +167,39 @@ export function CountryRiskMap({
   const meta = useMemo(() => buildFeatureMeta(features), [features]);
 
   const groupOf = useMemo(() => new Map(layer?.groups.flatMap((group) => group.codes.map((code) => [code, group] as const))), [layer]);
-  /** Listed places too small to have a shape are marked with a dot. */
-  const dots = useMemo(() => {
-    if (!layer || !projection) return [];
+  // Include every small jurisdiction for ratings, only list members for overlays.
+  const points = useMemo(() => {
+    if (!projection) return [];
     const drawn = new Set([...meta.values()].map((item) => item.iso2));
-    return [...groupOf].flatMap(([iso2, group]) => {
-      const place = SMALL_PLACE_COORDS[iso2];
-      const at = !drawn.has(iso2) && place ? projection([place.lng, place.lat]) : null;
-      const country = at && resolveCountry(iso2);
-      return at && country ? [{ at, group, fm: { iso2, name: country.name, band: null, score: null } as FeatureMeta }] : [];
+    return Object.entries(SMALL_PLACE_COORDS).flatMap(([iso2, place]) => {
+      if (drawn.has(iso2) || (layer && !groupOf.has(iso2))) return [];
+      const at = projection([place.lng, place.lat]);
+      const fm = countryMapMeta(iso2);
+      return at && fm.iso2 ? [{ at, fm }] : [];
     });
   }, [layer, projection, meta, groupOf]);
 
   const { k, x: tx, y: ty } = transform;
+  const radius = Math.min(7, 4 + (k - 1) * 0.5) / k;
+  const dots = useMemo(() => {
+    const placed = spaceDots(points.map(({ at }) => at), 2 * radius + 2 / k, width, height);
+    return points.map(({ at, fm }, i) => ({ at, fm, point: placed[i] }));
+  }, [points, radius, k, width, height]);
   const zoomed = k > 1.001;
+  const shapes = useMemo(() => features.map((feature) => ({
+    fm: meta.get(feature)!,
+    d: pathGen?.(feature) ?? undefined,
+  })), [features, meta, pathGen]);
+
+  // A single tab stop rather than 214. Arrow keys visit matching jurisdictions
+  // alphabetically, whether their mark is a shape or a point.
+  const [focused, setFocused] = useState<string>();
+  const order = useMemo(() => [...meta.values(), ...points.map(({ fm }) => fm)]
+    .filter((fm) => fm.iso2 && !dimUnmatched?.(fm.iso2))
+    .sort((a, b) => a.name.localeCompare(b.name, "en-GB"))
+    .map((fm) => fm.iso2!), [meta, points, dimUnmatched]);
+  const tabStop = focused && order.includes(focused) ? focused
+    : selectedIso2 && order.includes(selectedIso2) ? selectedIso2 : order[0];
   // Current scale for native (non-React) handlers without re-binding on every zoom.
   const kRef = useRef(k);
   kRef.current = k;
@@ -221,37 +271,41 @@ export function CountryRiskMap({
   // onClick untouched, while a drag pans smoothly even past the SVG edge.
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if (!zoomed || e.button !== 0) return; // no panning at world scale; left button only
+    if (dragRef.current || e.button !== 0) return;
     movedRef.current = false;
+    if (!zoomed) return; // at world scale let the page handle scrolling
+    const threshold = e.pointerType === "touch" ? 8 : 3;
+    const pointerId = e.pointerId;
     dragRef.current = { startX: e.clientX, startY: e.clientY, tx, ty };
 
     const rect = svgRef.current?.getBoundingClientRect();
     const onMove = (ev: PointerEvent) => {
       const d = dragRef.current;
-      if (!d || !rect?.width || !width) return;
-      const dx = ((ev.clientX - d.startX) / rect.width) * width;
-      const dy = ((ev.clientY - d.startY) / rect.height) * height;
-      if (Math.abs(ev.clientX - d.startX) + Math.abs(ev.clientY - d.startY) > 3) {
-        if (!movedRef.current) setDragging(true);
+      if (!d || !rect?.width || !width || ev.pointerId !== pointerId) return;
+      if (!movedRef.current) {
+        // Slight finger movement on a tap must neither pan nor swallow selection.
+        if (Math.hypot(ev.clientX - d.startX, ev.clientY - d.startY) <= threshold) return;
+        setDragging(true);
         movedRef.current = true;
         setHover(null);
       }
+      const dx = ((ev.clientX - d.startX) / rect.width) * width;
+      const dy = ((ev.clientY - d.startY) / rect.height) * height;
       setTransform((prev) =>
         clampTransform({ k: prev.k, x: d.tx + dx, y: d.ty + dy }, width, height),
       );
     };
-    const onUp = () => {
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
       dragRef.current = null;
       setDragging(false);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       panCleanupRef.current = null;
-      // Clear the pan flag on the next tick so the click handler (which fires just
-      // after pointerup) can still see it and suppress a select on a real drag.
-      setTimeout(() => {
-        movedRef.current = false;
-      }, 0);
+      // A touch click can arrive after the next tick. Suppress it until the
+      // next pointerdown, not on a timer; cancelled gestures produce no click.
+      if (ev.type === "pointercancel") movedRef.current = false;
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -266,7 +320,6 @@ export function CountryRiskMap({
   // ---- Country interactions --------------------------------------------------
 
   const handleClick = (fm: FeatureMeta) => {
-    if (movedRef.current) return; // this "click" was actually the end of a pan
     if (!fm.iso2) return;
     if (onSelect) onSelect(fm.iso2);
     else {
@@ -275,11 +328,8 @@ export function CountryRiskMap({
     }
   };
 
-  const onEnterMove = (e: React.MouseEvent, fm: FeatureMeta) => {
-    if (dragRef.current) return; // don't chase the pointer mid-pan
-    // Previously `if (!fm.iso2 || !fm.band) return` — the popup was scored-only,
-    // so the 20 grey shapes had no tooltip AND no <title>, and hovering them
-    // did nothing. They looked like holes in the map rather than countries.
+  const onEnterMove = (e: React.PointerEvent, fm: FeatureMeta) => {
+    if (dragRef.current || e.pointerType === "touch") return;
     if (!fm.iso2) return;
     const rect = wrapRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -288,11 +338,73 @@ export function CountryRiskMap({
     setHover({ x: e.clientX - rect.left, y: e.clientY - rect.top, meta: fm });
   };
 
+  const onKey = (event: React.KeyboardEvent<SVGElement>, fm: FeatureMeta) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!event.repeat) handleClick(fm);
+      return;
+    }
+    if (event.key === "Escape") setHover(null);
+    if (!fm.iso2 || !order.length) return;
+    const i = order.indexOf(fm.iso2);
+    const next = event.key === "ArrowRight" || event.key === "ArrowDown" ? i + 1
+      : event.key === "ArrowLeft" || event.key === "ArrowUp" ? i - 1
+      : event.key === "Home" ? 0 : event.key === "End" ? order.length - 1 : null;
+    if (next === null) return;
+    event.preventDefault();
+    const code = order[(next + order.length) % order.length];
+    svgRef.current?.querySelector<SVGElement>(`[data-iso2="${code}"]`)?.focus({ preventScroll: true });
+  };
+
+  const onFocus = (event: React.FocusEvent<SVGElement>, fm: FeatureMeta) => {
+    setFocused(fm.iso2);
+    if (!event.currentTarget.matches(":focus-visible")) return;
+    const rect = svgRef.current!.getBoundingClientRect();
+    const mark = event.currentTarget.getBoundingClientRect();
+    let x = mark.left + mark.width / 2 - rect.left;
+    let y = mark.top + mark.height / 2 - rect.top;
+    if (zoomed && (x < 0 || x > width || y < 0 || y > height)) {
+      const next = clampTransform({ k, x: tx + width / 2 - x, y: ty + height / 2 - y }, width, height);
+      setTransform(next);
+      x += next.x - tx;
+      y += next.y - ty;
+    }
+    setHover({ x, y, meta: fm });
+  };
+
+  const markProps = (fm: FeatureMeta) => {
+    const { iso2, name, band, score } = fm;
+    const group = iso2 ? groupOf.get(iso2) : undefined;
+    const label = layer && iso2 ? `${name}: ${group?.label ?? layer.rest}`
+      : band ? `${name} — ${score?.toFixed(1)}/10 (${countryRiskV3BandLabel(band)})`
+      : iso2 ? `${name} — not scored (${unscoredStatusLabel(iso2)})`
+      : `${name} — not covered as a separate jurisdiction`;
+    const selected = Boolean(iso2 && iso2 === selectedIso2);
+    return {
+      "data-iso2": iso2,
+      role: iso2 ? (onSelect ? "button" : "link") : undefined,
+      "aria-label": label,
+      "aria-pressed": onSelect && iso2 ? selected : undefined,
+      tabIndex: iso2 ? (iso2 === tabStop ? 0 : -1) : undefined,
+      fill: layer ? group?.colour ?? OFF_LIST : band ? BAND_COLOUR[band] : NO_DATA,
+      stroke: selected ? "#0b1f2a" : "#ffffff",
+      className: `cx-map__country${iso2 ? " cx-map__country--live" : ""}${iso2 && dimUnmatched?.(iso2) ? " cx-map__country--dim" : ""}`,
+      onPointerEnter: (event: React.PointerEvent) => onEnterMove(event, fm),
+      onPointerMove: (event: React.PointerEvent) => onEnterMove(event, fm),
+      onPointerLeave: () => setHover(null),
+      onClick: () => { if (!movedRef.current) handleClick(fm); },
+      onKeyDown: (event: React.KeyboardEvent<SVGElement>) => onKey(event, fm),
+      onFocus: (event: React.FocusEvent<SVGElement>) => onFocus(event, fm),
+      onBlur: () => { setHover(null); setFocused(undefined); },
+    };
+  };
+
   // Scale-aware stroke widths: the whole <g> is scaled by k, so dividing the
   // stroke by k keeps borders visually constant (~0.4px) instead of ballooning
   // into fat white bands at 8x.
   const baseStroke = 0.4 / k;
   const selStroke = 1.4 / k;
+  const popupWidth = Math.min(width, 214);
 
   return (
     <div ref={wrapRef} className={`cx-map${variant === "overlay" ? " cx-map--overlay" : ""}`}>
@@ -306,7 +418,8 @@ export function CountryRiskMap({
             width={width}
             height={height}
             viewBox={`0 0 ${width} ${height}`}
-            role="img"
+            role="group"
+            aria-description="Use arrow keys to move through jurisdictions alphabetically. Press Enter or Space to choose."
             aria-label={layer ? `World map: ${layer.title}` : "World map coloured by RegActions country risk score"}
             style={{
               cursor: zoomed ? (dragging ? "grabbing" : "grab") : "default",
@@ -315,64 +428,44 @@ export function CountryRiskMap({
             onPointerDown={onPointerDown}
           >
             <g transform={`translate(${tx} ${ty}) scale(${k})`}>
-              {features.map((f, i) => {
-                const fm = meta.get(f)!;
-                const d = pathGen(f) ?? undefined;
-                const group = fm.iso2 ? groupOf.get(fm.iso2) : undefined;
-                const live = Boolean(fm.iso2 && (layer || fm.band));
-                const selected = fm.iso2 && fm.iso2 === selectedIso2;
-                const dim = fm.iso2 && dimUnmatched ? dimUnmatched(fm.iso2) : false;
+              {shapes.map(({ fm, d }, i) => {
+                const props = markProps(fm);
                 return (
                   <path
                     key={fm.iso2 ?? `x-${i}`}
-                    data-iso2={fm.iso2 ?? undefined}
+                    {...props}
                     d={d}
-                    fill={layer ? group?.colour ?? OFF_LIST : fm.band ? BAND_COLOUR[fm.band] : NO_DATA}
-                    stroke={selected ? "#0b1f2a" : "#ffffff"}
-                    strokeWidth={selected ? selStroke : baseStroke}
-                    className={`cx-map__country${live ? " cx-map__country--live" : ""}${
-                      dim ? " cx-map__country--dim" : ""
-                    }`}
-                    onMouseEnter={(e) => onEnterMove(e, fm)}
-                    onMouseMove={(e) => onEnterMove(e, fm)}
-                    onMouseLeave={() => setHover(null)}
-                    onClick={() => handleClick(fm)}
+                    strokeWidth={fm.iso2 && fm.iso2 === selectedIso2 ? selStroke : baseStroke}
                   >
-                    {fm.name && (
-                      <title>
-                        {layer && fm.iso2 ? `${fm.name}: ${group?.label ?? layer.rest}` : live
-                          ? `${fm.name} — ${fm.score?.toFixed(1)}/10 (${countryRiskV3BandLabel(fm.band!)})`
-                          : fm.iso2
-                            ? `${fm.name} — not scored (${unscoredStatusLabel(fm.iso2)})`
-                            : `${fm.name} — not covered as a separate jurisdiction`}
-                      </title>
-                    )}
+                    <title>{props["aria-label"]}</title>
                   </path>
                 );
               })}
-              {dots.map(({ at, group, fm }) => (
-                <circle
-                  key={fm.iso2}
-                  data-iso2={fm.iso2}
-                  cx={at[0]}
-                  cy={at[1]}
-                  r={(fm.iso2 === selectedIso2 ? 5.5 : 4) / k}
-                  fill={group.colour}
-                  stroke={fm.iso2 === selectedIso2 ? "#0b1f2a" : "#ffffff"}
-                  strokeWidth={1.2 / k}
-                  className={`cx-map__country cx-map__country--live${dimUnmatched?.(fm.iso2!) ? " cx-map__country--dim" : ""}`}
-                  onMouseEnter={(e) => onEnterMove(e, fm)}
-                  onMouseMove={(e) => onEnterMove(e, fm)}
-                  onMouseLeave={() => setHover(null)}
-                  onClick={() => handleClick(fm)}
-                >
-                  <title>{`${fm.name}: ${group.label}`}</title>
-                </circle>
-              ))}
+              {dots.map(({ at, point, fm }) =>
+                Math.hypot(at[0] - point[0], at[1] - point[1]) > radius && (
+                  <line key={fm.iso2} x1={at[0]} y1={at[1]} x2={point[0]} y2={point[1]}
+                    stroke="#475569" strokeWidth={0.75 / k} pointerEvents="none" aria-hidden="true" />
+                )
+              )}
+              {dots.map(({ point, fm }) => {
+                const props = markProps(fm);
+                return (
+                  <circle
+                    key={fm.iso2}
+                    {...props}
+                    cx={point[0]}
+                    cy={point[1]}
+                    r={radius + (fm.iso2 === selectedIso2 ? 1 / k : 0)}
+                    strokeWidth={1.2 / k}
+                  >
+                    <title>{props["aria-label"]}</title>
+                  </circle>
+                );
+              })}
             </g>
           </svg>
 
-          <div className="cx-mapzoom" role="group" aria-label="Map zoom controls">
+          <div className={width < 480 ? "cx-mapzoom cx-mapzoom--row" : "cx-mapzoom"} role="group" aria-label="Map zoom controls">
             <button
               type="button"
               className="cx-mapzoom__btn"
@@ -408,12 +501,9 @@ export function CountryRiskMap({
         <div
           className="cx-map__pop"
           style={{
-            left: hover.x,
-            top: hover.y,
-            transform:
-              hover.x > width * 0.6
-                ? "translate(-100%, 16px)"
-                : "translate(16px, 16px)",
+            width: popupWidth,
+            left: clamp(hover.x > width * 0.6 ? hover.x - popupWidth - 16 : hover.x + 16, 0, width - popupWidth),
+            top: hover.y + 16,
           }}
           role="tooltip"
         >
