@@ -74,7 +74,7 @@ export function DriversView({ m, view: asked, go, open }: { m: HubModel; view: s
         <div>
           <h3>Supporting indicators <small>highest risk first</small></h3>
           {indicators.length === 0 ? (
-            <p className="cv-note">{pillar.key === "icrg" ? "FATF has never evaluated this country, so its public listing is used instead." : "No ratings are published for this part. That is a gap, not a sign of low risk."}</p>
+            <p className="cv-note">{pillar.key === "icrg" ? "Eligible assessment grades are unavailable for this calculation, so its public listing is used instead." : "No ratings are published for this part. That is a gap, not a sign of low risk."}</p>
           ) : (
             <ul className="cv-indicators">
               {indicators.slice(0, 4).map((item) => (

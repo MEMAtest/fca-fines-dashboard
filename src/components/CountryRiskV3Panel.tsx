@@ -240,7 +240,7 @@ export function CountryRiskV3Panel({ payload, showHeadline = true, showPillars =
           ))}
         </div>
       )}
-      <p className="cx-v3__note"><ShieldCheck size={13} aria-hidden="true" /> Sanctions and FATF listing status are shown as treatment overlays. They do not silently increase or reduce the underlying country-risk score. Where shown, the labelled FATF listing status is the exception for jurisdictions without a mutual evaluation. EU listing or specified financial restrictions can set a minimum. {payload.note}</p>
+      <p className="cx-v3__note"><ShieldCheck size={13} aria-hidden="true" /> Sanctions and FATF listing status are shown as treatment overlays. They do not silently increase or reduce the underlying country-risk score. Where shown, the labelled FATF listing status is the exception for jurisdictions without eligible assessment grades. EU listing or specified financial restrictions can set a minimum. {payload.note}</p>
     </section>
   );
 }

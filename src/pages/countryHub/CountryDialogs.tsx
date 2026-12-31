@@ -84,7 +84,7 @@ function Calculation({ m, close, go }: Shared) {
       {missingInformation.length > 0 && <p className="cv-warn">{missingInformation.join(". ")}.{m.riskV3.status === "provisional" && " Missing information is never treated as zero risk."}</p>}
       <div className="cv-calc__notes">
         <div><h3>What affects the score</h3><p>{rows.map((row) => `${row.label} (${row.weightPct}%)`).join(", ")}. The EU high-risk list and certain financial restrictions can set a minimum. Only the highest minimum applies.</p></div>
-        <div><h3>What does not</h3><p>A single named designation, enforcement activity and the corruption index do not add points. A FATF listing counts only where FATF has never evaluated the country. The rating is not a decision about a customer.</p></div>
+        <div><h3>What does not</h3><p>A single named designation, enforcement activity and the corruption index do not add points. A FATF listing counts only when eligible assessment grades are missing. The rating is not a decision about a customer.</p></div>
       </div>
     </InsightDialog>
   );
@@ -100,7 +100,7 @@ function Assessment({ m, pillar: key, close, open }: Shared & { pillar: string }
   return (
     <InsightDialog className="cv-dialog cv-dialog--wide" title={`${pillar.label}: ${pillar.score === null ? "not available" : `${pillar.score.toFixed(1)} out of 10`}`} lead={COUNTRY_RISK_V3_PILLAR_PLAIN[pillar.key]} onClose={close}
       footer={<Done close={close}><button type="button" className="cv-button" onClick={() => open({ kind: "source", id: source.id })}>About this source <ArrowRight size={16} aria-hidden="true" /></button></Done>}>
-      {groups.length === 0 ? <p className="cv-warn">{pillar.key === "icrg" ? `FATF has never evaluated ${country.name}, so its public listing is used in place of ratings. Status: ${m.statusHeading}.` : `No ratings are published for ${country.name}. That is a gap, not a sign of low risk.`}</p> : (
+      {groups.length === 0 ? <p className="cv-warn">{pillar.key === "icrg" ? `Eligible assessment grades are unavailable for ${country.name}, so its public listing is used in place of ratings. Status: ${m.statusHeading}.` : `No ratings are published for ${country.name}. That is a gap, not a sign of low risk.`}</p> : (
         <div className={ratings.length ? "cv-assess" : undefined}>
           <ul className="cv-indicators">
             {groups.map((item) => <li key={item.label}><span>{item.label}<small>{item.note}</small></span><Meter value={item.risk} /><b>{figure(item.risk)}</b></li>)}

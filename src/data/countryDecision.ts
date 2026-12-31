@@ -110,7 +110,7 @@ export interface DecisionInput {
   /** False when no current v3 evidence is available at all. */
   scoreAvailable: boolean;
   /**
-   * True when the country has no mutual evaluation and FATF's public
+   * True when the country has no eligible assessment grades and FATF's public
    * determination is standing in for the assessment ratings. In that case the
    * listing IS a score input, so it must not also be described as an overlay
    * that never affects the score.
