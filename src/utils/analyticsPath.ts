@@ -21,6 +21,10 @@ export function analyticsUrl(address: string): string {
   return url.toString();
 }
 
+/** The visitor has asked not to be followed, with "Do Not Track" or "Global Privacy Control". */
+export const asksNotToBeFollowed = (browser: { doNotTrack?: string | null; globalPrivacyControl?: boolean }) =>
+  browser.doNotTrack === "1" || browser.globalPrivacyControl === true;
+
 /** How a visit arrived: the name of the site that linked here, never its page, and the label on a link of ours. */
 export function arrivalQuery(referrer: string, here: { hostname: string; search: string }): string {
   const parts = new URLSearchParams();

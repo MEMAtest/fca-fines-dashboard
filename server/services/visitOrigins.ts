@@ -1,4 +1,5 @@
 import type { SqlClient } from "../db.js";
+import { groupBy } from "./groupBy.js";
 import type { PageView } from "./visitorSplit.js";
 
 /** Where the visits that could be people came from, how they arrived and what they did. One visit is one visitor on one day. */
@@ -10,7 +11,7 @@ export interface OriginReport {
   /** The first day any of this was recorded, or null when nothing has been yet. */
   since: string | null;
   visits: number; views: number; used: number;
-  /** Views we hold no details for, because the visitor's browser asks not to be followed. */
+  /** Views we hold no details for, nearly always because the visitor's browser asks not to be followed. */
   hidden: number;
   countries: OriginCountry[]; sources: OriginSource[]; first: Tally[]; devices: Tally[]; longest: LongVisit[];
 }
@@ -43,7 +44,7 @@ const KNOWN_SOURCES: Array<[RegExp, string, SourceKind]> = [
 ];
 
 export function nameSource(host: string | null | undefined, campaign: string | null | undefined): { name: string; kind: SourceKind } {
-  if (campaign && /^e?-?mail|digest|newsletter/.test(campaign)) return { name: "Our emails", kind: "Email" };
+  if (campaign && campaign === "email") return { name: "Our emails", kind: "Email" };
   for (const value of [host, campaign]) {
     const found = value && KNOWN_SOURCES.find(([pattern]) => pattern.test(value));
     if (found) return { name: found[1], kind: found[2] };
@@ -81,31 +82,30 @@ function tally(names: Array<string | null | undefined>, most: number): Tally[] {
   return [...counts].map(([name, visits]) => ({ name, visits })).sort((a, b) => b.visits - a.visits || a.name.localeCompare(b.name)).slice(0, most);
 }
 
-/** A town is named only when two visits came from it, so the report never points at one person's town. */
-function places(cities: Array<string | null | undefined>): Tally[] {
-  const all = tally(cities, Infinity), named = all.filter((place) => place.visits >= 2).slice(0, 6);
+/** A town is named only when two visitors came from it on one day. Codes change daily, so two visits on two days may be one person. */
+function places(visits: Array<{ city?: string | null; day: string }>): Tally[] {
+  const cities = visits.map((visit) => visit.city);
+  const busy = new Set(tally(visits.map((visit) => visit.city && `${visit.day} ${visit.city}`), Infinity).filter((place) => place.visits >= 2).map((place) => place.name.slice(11)));
+  const named = tally(cities, Infinity).filter((place) => busy.has(place.name)).slice(0, 6);
   const rest = cities.length - named.reduce((sum, place) => sum + place.visits, 0);
   return named.length && rest ? [...named, { name: "Elsewhere", visits: rest }] : named;
 }
 
 export function summariseOrigins(people: PageView[], actions: Map<string, string[]>): OriginReport {
   const detailed = people.filter((view) => view.visitor);
-  const since = detailed.length ? Math.min(...detailed.map((view) => view.at)) : null;
-  const byVisitor = new Map<string, PageView[]>();
-  for (const view of [...detailed].sort((a, b) => a.at - b.at)) byVisitor.set(view.visitor!, [...(byVisitor.get(view.visitor!) ?? []), view]);
+  const since = detailed.length ? detailed.reduce((first, view) => Math.min(first, view.at), Infinity) : null;
+  const byVisitor = groupBy([...detailed].sort((a, b) => a.at - b.at), (view) => view.visitor!);
   const visits = [...byVisitor].map(([code, views]) => {
     const arrival = views.find((view) => view.source || view.campaign);
     return {
-      views, did: actions.get(code) ?? [], country: views[0].country ?? null, city: views[0].city, device: views[0].device ?? null,
+      views, day: new Date(views[0].at).toISOString().slice(0, 10), did: actions.get(code) ?? [], country: views[0].country ?? null, city: views[0].city, device: views[0].device ?? null,
       source: nameSource(arrival?.source, arrival?.campaign), pages: [...new Set(views.map((view) => view.path))],
     };
   });
   type Visit = (typeof visits)[number];
-  const grouped = <K extends string>(key: (visit: Visit) => K) => {
-    const groups = new Map<K, Visit[]>();
-    for (const visit of visits) groups.set(key(visit), [...(groups.get(key(visit)) ?? []), visit]);
-    return [...groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
-  };
+  const grouped = (key: (visit: Visit) => string) => [...groupBy(visits, key)].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  /** Each kind of action counts as much as two pages. */
+  const effort = (visit: Visit) => visit.pages.length + visit.did.length * 2;
   const used = (list: Visit[]) => list.filter((visit) => visit.did.length).length;
   return {
     since: since === null ? null : new Date(since).toISOString().slice(0, 10),
@@ -113,7 +113,7 @@ export function summariseOrigins(people: PageView[], actions: Map<string, string
     hidden: since === null ? 0 : people.filter((view) => !view.visitor && view.at >= since).length,
     countries: grouped((visit) => visit.country ?? "").map(([code, list]) => ({
       code, visits: list.length, views: list.reduce((sum, visit) => sum + visit.views.length, 0), used: used(list),
-      places: places(list.map((visit) => visit.city)),
+      places: places(list),
       sources: tally(list.map((visit) => visit.source.name), 5),
       pages: tally(list.flatMap((visit) => visit.pages), 5),
     })),
@@ -121,9 +121,9 @@ export function summariseOrigins(people: PageView[], actions: Map<string, string
     first: tally(visits.map((visit) => visit.pages[0]), 10),
     devices: tally(visits.map((visit) => visit.device), 3),
     longest: visits.filter((visit) => visit.pages.length >= 3 || visit.did.length)
-      .sort((a, b) => b.did.length - a.did.length || b.pages.length - a.pages.length || b.views[0].at - a.views[0].at).slice(0, 12)
+      .sort((a, b) => effort(b) - effort(a) || b.views[0].at - a.views[0].at).slice(0, 12)
       .map((visit) => ({
-        day: new Date(visit.views[0].at).toISOString().slice(0, 10), country: visit.country, source: visit.source.name, device: visit.device,
+        day: visit.day, country: visit.country, source: visit.source.name, device: visit.device,
         minutes: Math.round((visit.views[visit.views.length - 1].at - visit.views[0].at) / 60_000), views: visit.views.length, pages: visit.pages.slice(0, 12), did: visit.did,
       })),
   };

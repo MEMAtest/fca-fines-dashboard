@@ -11,7 +11,7 @@ describe("naming where a visit came from", () => {
     ["google.com", null, "Google", "Search"], ["google.co.uk", null, "Google", "Search"], ["cn.bing.com", null, "Bing", "Search"],
     ["gemini.google.com", null, "Gemini", "AI assistant"], [null, "chatgpt.com", "ChatGPT", "AI assistant"], ["mail.google.com", null, "Gmail", "Email"],
     ["com.google.android.gm", null, "Gmail", "Email"], ["uk.search.yahoo.com", null, "Yahoo", "Search"], ["teams.public.onecdn.static.microsoft", null, "Microsoft Teams", "Work chat"],
-    ["intranet.bank.com", null, "intranet.bank.com", "Another site"], ["google.com", "email", "Our emails", "Email"], [null, "partner", "Link marked \u201cpartner\u201d", "Another site"],
+    ["intranet.bank.com", null, "intranet.bank.com", "Another site"], ["google.com", "email", "Our emails", "Email"], [null, "mailchimp", "Link marked \u201cmailchimp\u201d", "Another site"], [null, "partner", "Link marked \u201cpartner\u201d", "Another site"],
     ["notgoogle.com", null, "notgoogle.com", "Another site"], [null, null, "Typed in, bookmarked or not shared", "Unknown"],
   ])("%s, %s", (host, campaign, name, kind) => expect(nameSource(host, campaign)).toEqual({ name, kind }));
 });
@@ -35,6 +35,11 @@ describe("the report of where people come from", () => {
     expect(report.countries[0].places).toEqual([{ name: "London", visits: 2 }]);
     expect(report.countries[1].places).toEqual([]);
     expect(JSON.stringify(report)).not.toContain("Luanda");
+  });
+
+  it("does not name a town for one person who came on two days", () => {
+    const twice = summariseOrigins([...visit("x", ["/"], { city: "Oban" }), ...visit("y", ["/"], { city: "Oban" }).map((view) => ({ ...view, at: view.at + 86_400_000 }))], new Map());
+    expect(twice.countries[0].places).toEqual([]);
   });
 
   it("keeps the source from the first page and shows the journey in order", () => {

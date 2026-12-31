@@ -28,7 +28,7 @@ describe("what is kept about a visit", () => {
       expect(describePageVisit(headers, { from }).source, String(from)).toBeNull();
     }
     expect(describePageVisit(headers, { from: "fastcheck.int.bank.com" }).source).toBe("fastcheck.int.bank.com");
-    expect(describePageVisit(headers, { campaign: "jo@bank.com" }).campaign).toBeNull();
+    for (const campaign of ["jo@bank.com", "07700900123"]) expect(describePageVisit(headers, { campaign }).campaign).toBeNull();
   });
 
   it("survives a broken town and tells devices apart", () => {
