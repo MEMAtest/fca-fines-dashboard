@@ -499,7 +499,7 @@ export function cmfAmountReviewReason(
   return `Official SII ${party.amount.unit} value for ${row.dateIssued} was unavailable; the original ${party.amount.unit} fine is retained, but its CLP amount is withheld pending review.`;
 }
 
-export async function toDbRecords(rows: CmfListingRow[], cache: Record<string, CmfCacheEntry>): Promise<DbReadyRecord[]> {
+export async function toDbRecords(rows: CmfListingRow[], cache: Record<string, CmfCacheEntry>, unread: ReadonlySet<string> = new Set()): Promise<DbReadyRecord[]> {
   const records: DbReadyRecord[] = [];
   let skippedUnnamed = 0;
   for (const row of dedupeCmfListingRows(rows)) {
@@ -539,6 +539,7 @@ export async function toDbRecords(rows: CmfListingRow[], cache: Record<string, C
           summary: buildCmfSummary(party, row, conversion),
           amountReviewReason: cmfAmountReviewReason(party, row, conversion),
           finalNoticeUrl: row.pdfUrl,
+          noticeUnread: unread.has(cmfRowKey(row)),
           sourceUrl: CMF_CONFIG.searchFormUrl,
           // contentHash is overridden by withStableIdentity: resolution + party, never the amount.
           dedupeKey: `${row.dateIssued}::${row.resolutionNumber}::${party.name.toLowerCase()}`,
@@ -571,7 +572,7 @@ export async function loadCmfLiveRecords(): Promise<DbReadyRecord[]> {
   const todo = rows.filter((row) => rowNeedsPdf(row) && !cache[cmfRowKey(row)]);
   console.log(`   Resolutions needing PDF text: ${todo.length} (cached: ${Object.keys(cache).length})`);
 
-  let failures = 0;
+  const unread = new Set<string>();
   await politeMap(
     todo,
     async (row) => {
@@ -583,7 +584,7 @@ export async function loadCmfLiveRecords(): Promise<DbReadyRecord[]> {
           cache[cmfRowKey(row)] = { textChars: 0, parties: [] };
           return;
         }
-        failures += 1;
+        unread.add(cmfRowKey(row));
         console.warn(`   PDF failed ${row.resolutionNumber} ${row.dateIssued}: ${error instanceof Error ? error.message : error}`);
       }
     },
@@ -596,11 +597,11 @@ export async function loadCmfLiveRecords(): Promise<DbReadyRecord[]> {
   if (todo.length > 0 && process.env.CMF_CACHE_READ_ONLY === "1") {
     console.log("   CMF cache read-only mode: fetched PDF text was not persisted");
   }
-  if (failures > Math.max(5, todo.length * 0.05)) {
-    throw new Error(`CMF: ${failures} of ${todo.length} resolution PDFs failed; refusing to publish partial amounts.`);
+  if (unread.size > Math.max(5, todo.length * 0.05)) {
+    throw new Error(`CMF: ${unread.size} of ${todo.length} resolution PDFs failed; refusing to publish partial amounts.`);
   }
 
-  const records = await toDbRecords(rows, cache);
+  const records = await toDbRecords(rows, cache, unread);
   console.log(`📊 CMF prepared ${records.length} sanction records`);
   return records;
 }
