@@ -628,7 +628,7 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
         weights.effectiveness + weights.safeguards,
         icrg.evidenceCount,
         fatfListState,
-        "FATF public determination, used in place of mutual-evaluation ratings where the country has never been assessed.",
+        "FATF public listing used because eligible assessment grades are unavailable for this calculation.",
         "icrg",
       ),
     },

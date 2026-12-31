@@ -1,4 +1,5 @@
 import type { ApprovedCountrySanctions, ApprovedSanctionsCoverageCell } from "./sanctionsApprovedData.js";
+import type { SanctionsMeasureType } from "./sanctionsEvidence.js";
 
 // Programme identifiers, not a claim that a founding resolution contains every
 // current measure. Verify against main.un.org/securitycouncil/en/sanctions/{id}.
@@ -18,6 +19,44 @@ const committees: Record<string, [number, number]> = {
   SS: [2206, 2015],
   YE: [2140, 2014],
 };
+
+// Selected categories from the committees' measures tables. Do not classify
+// based on page-wide keywords (including exemptions and designation criteria).
+const targeted: SanctionsMeasureType[] = ["asset-freeze", "travel-ban"];
+const embargo: SanctionsMeasureType[] = [...targeted, "arms-embargo"];
+const reviewed: Record<string, SanctionsMeasureType[]> = {
+  AF: embargo, CD: embargo, CF: embargo, GW: ["travel-ban"], HT: embargo,
+  IQ: ["arms-embargo", "asset-freeze"],
+  IR: [...embargo, "financial-restriction", "services-restriction"],
+  KP: [...embargo, "financial-restriction", "commodity-restriction", "transport-restriction",
+    "services-restriction", "import-restriction", "export-restriction"],
+  LB: targeted, LY: [...embargo, "commodity-restriction"], SD: embargo,
+  SO: [...embargo, "commodity-restriction"], SS: embargo, YE: embargo,
+};
+
+export function committeeMeasures(iso2: string, headings?: string[]) {
+  const measures = reviewed[iso2];
+  if (!measures) throw new Error("UN measures require review: " + iso2);
+  if (headings) {
+    const primary = {
+      "travel-ban": /travel ban/i, "asset-freeze": /assets? freeze/i,
+      "arms-embargo": /arms (and related materiel )?embargo/i,
+      "financial-restriction": /^financial measures/i,
+      "commodity-restriction": /^(coal|charcoal ban|measures in relation to attempts to illicitly export petroleum)/i,
+      "services-restriction": /bunkering services/i,
+      "transport-restriction": /interdiction and transportation/i,
+      "import-restriction": /seafood ban/i, "export-restriction": /luxury goods ban/i,
+    };
+    for (const [key, pattern] of Object.entries(primary)) {
+      const expected = measures.includes(key as SanctionsMeasureType);
+      const observed = headings.some(text => pattern.test(text));
+      if (expected !== observed) {
+        throw new Error("UN measure requires review: " + iso2 + " " + key);
+      }
+    }
+  }
+  return [...measures];
+}
 
 export function unCommitteeReference(iso2: string, page: string | null, title: string) {
   const expected = committees[iso2];
@@ -43,10 +82,12 @@ export function resolveCommitteeReferences(
   const corrected = countries.map(country => ({
     ...country,
     programs: country.programs.map(program => {
-      if (program.imposer !== "UN" || program.legalInstrumentUrl !== navigation) return program;
+      if (program.imposer !== "UN") return program;
+      const measures = committeeMeasures(country.iso2);
+      if (program.legalInstrumentUrl !== navigation) return { ...program, measures };
       const ref = unCommitteeReference(country.iso2, program.officialGuidanceUrl, program.evidenceLocator);
       replacements.set(country.iso2, ref.url);
-      return { ...program, legalInstrumentId: ref.id, legalInstrumentUrl: ref.url, evidenceUrl: ref.url, sourceUrl: ref.url };
+      return { ...program, measures, legalInstrumentId: ref.id, legalInstrumentUrl: ref.url, evidenceUrl: ref.url, sourceUrl: ref.url };
     }),
   }));
   return {
