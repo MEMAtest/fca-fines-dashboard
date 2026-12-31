@@ -18,6 +18,7 @@ export const RELATED_ARTICLES: Record<string, string[]> = {
   "fca-fines-insurance-sector": ["fca-fines-banks-complete-list", "fca-aml-fines-anti-money-laundering", "20-biggest-fca-fines-of-all-time"],
   "global-aml-enforcement-comparison-2026": ["fca-aml-fines-anti-money-laundering", "payments-firms-fca-aml-enforcement", "fincen-fines-enforcement-guide"],
   "payments-firms-fca-aml-enforcement": ["global-aml-enforcement-comparison-2026", "fca-aml-fines-anti-money-laundering", "fca-fines-database-how-to-search"],
+  "payment-firm-fines": ["monzo-fca-fine-financial-crime-controls-case-study", "board-guide-aml-controls", "fincen-fines-enforcement-guide"],
   "fca-fines-enforcement-guide": ["fca-fines-database-how-to-search", "fca-fines-2025-complete-list", "fca-aml-fines-anti-money-laundering"],
   "monzo-fca-fine-financial-crime-controls-case-study": ["fca-aml-fines-anti-money-laundering", "board-guide-aml-controls", "fca-fines-july-2025"],
   "fatf-grey-list-exits-october-2026-country-risk": ["state-of-global-aml-enforcement-h1-2026", "aml-kyc-enforcement-trends", "sanctions-compliance-enforcement"],

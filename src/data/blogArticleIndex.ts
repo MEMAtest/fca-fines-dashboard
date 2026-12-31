@@ -18,6 +18,15 @@ export interface BlogArticleCard {
 /** Published articles, newest first. */
 export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
+    "slug": "payment-firm-fines",
+    "title": "Payment firm fines: what went wrong in 15 cases",
+    "excerpt": "Some payment firms were fined millions for not reporting suspicious activity. Others lost permission over a missing registration. We read 15 official notices.",
+    "category": "Enforcement Analysis",
+    "date": "31 December 2026",
+    "dateISO": "2026-12-31",
+    "readTime": "7 min read"
+  },
+  {
     "slug": "global-aml-law-vs-practice-gap-2026",
     "title": "Strong AML Laws, Weak Practice: What FATF's Scores Show for 200 Countries",
     "excerpt": "Most countries have the anti-money laundering laws FATF asks for. Far fewer get good marks for making them work. We compared both scores for 200 countries, and checked how old each one is.",
@@ -668,4 +677,4 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
 ];
 
 /** Total published articles, for "all N insights" style counts. */
-export const BLOG_ARTICLE_COUNT = 72;
+export const BLOG_ARTICLE_COUNT = 73;

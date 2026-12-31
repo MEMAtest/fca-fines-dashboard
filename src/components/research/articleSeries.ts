@@ -124,6 +124,7 @@ const BY_SLUG: Record<string, () => VisualSpec> = {
   "wealth-managers-consumer-duty-enforcement": () => thisYear("area", `FCA actions on customers and conduct, ${NOW}`, data.fcaCustomerMonths),
   "fca-fines-insurance-sector": () => pounds("FCA fines on insurers in pounds by year", data.fcaFines.insurance),
   "payments-firms-fca-aml-enforcement": () => perYear("area", "Anti-money laundering actions by year, all regulators", subject("AML")),
+  "payment-firm-fines": () => perYear("columns", "Anti-money laundering actions by year, all regulators", subject("AML")),
   "fca-vs-sec-enforcement-differences": () => compare("FCA", "SEC"),
   "bafin-vs-fca-uk-german-firms": () => compare("FCA", "BaFin"),
   "dora-enforcement-18-months": () => perYear("columns", "Cyber and resilience actions by year", subject("CYBER")),

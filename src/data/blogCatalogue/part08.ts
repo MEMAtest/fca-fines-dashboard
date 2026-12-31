@@ -1,4 +1,4 @@
-// Blog catalogue segment 08: the first country risk analysis and the first enforcement case study.
+// Blog catalogue segment 08: the first country risk analysis, the first enforcement case study and payment firm fines.
 // NO React/JSX imports here.
 
 import type { BlogArticleMeta } from "../blogArticleTypes.js";
@@ -179,5 +179,102 @@ It does not say that every one of the high-risk customers was involved in crime.
     dateISO: "2026-12-28",
     articleType: "forensic",
     keywords: ["Monzo fine", "Monzo FCA Final Notice", "FCA fines 2025", "financial crime controls", "customer due diligence", "customer risk assessment", "transaction monitoring", "high-risk customer restriction"],
+  },
+  {
+    id: "payment-firm-fines",
+    slug: "payment-firm-fines",
+    title: "Payment firm fines: what went wrong in 15 cases",
+    seoTitle: "Payment Firm Fines: What Went Wrong in 15 Cases",
+    excerpt: "Some payment firms were fined millions for not reporting suspicious activity. Others lost permission over a missing registration. We read 15 official notices.",
+    content: `Payment firms get into trouble in two very different ways. Some are fined millions for failing to report suspicious activity. Others lose permission to operate over basic failings, such as a missing registration or returns that were never sent. We read the official notices in 15 cases from four regulators, dated from October 2020 to February 2026.
+
+The regulators are the US Treasury's Financial Crimes Enforcement Network (FinCEN), the UK's Financial Conduct Authority (FCA), Sweden's Finansinspektionen and Luxembourg's CSSF.
+
+## Five US fines, one shared failure
+
+FinCEN calls firms that move money "money services businesses". The term can cover crypto exchanges and cash carriers as well as remittance firms. In all five US cases here, the firm did not send FinCEN the suspicious activity reports the law requires.
+
+- **Binance, USD 3.4 billion.** FinCEN found hundreds of thousands of potentially suspicious transactions, and not one report.
+- **Helix, USD 60 million.** Larry Dean Harmon ran this bitcoin mixing service, which hid where coins came from. FinCEN counted at least 245,817 suspicious transactions and no reports.
+- **Brink's Global Services USA, USD 37 million.** Its own staff had noted that some cash shipments looked suspicious. FinCEN found it filed no reports in the period examined.
+- **Bittrex, USD 29,280,829.20.** It relied on two employees with minimal anti-money laundering training to check transactions by hand, even later in 2017, when there were 23,800 a day on average. It started in February 2014 and filed no reports until May 2017.
+- **Paxful, USD 3.5 million.** It filed nothing until November 2019, and told employees not to file.
+
+Binance, Helix, Brink's and Paxful were also not registered with FinCEN when they should have been. Paxful had registered, then let it lapse for 974 days while it carried on trading.
+
+## The headline is not always what is owed
+
+Four of the five US penalties were settled together with other US authorities, and FinCEN took those payments off its own figure.
+
+| USD million | Penalty | Credited | Due to Treasury |
+|---|---|---|---|
+| Binance | 3,400 | 2,470 | 780 |
+| Brink's | 37 | 20 | 17 |
+| Bittrex | 29.3 | 24.3 | 5 |
+| Paxful | 3.5 | 1.75 | 1.75 |
+
+For Binance, a further USD 150 million is suspended. It falls due if the firm breaks its commitments to FinCEN.
+
+## A limit that was agreed, then not built properly
+
+The FCA fined CB Payments Limited, part of the Coinbase group, £3,503,546 in July 2024. After an FCA visit found weak financial crime controls, the firm had accepted a formal limit: it must not take on new high-risk customers. It then took on or served 13,416 of them.
+
+The cause was ordinary. The engineers were not given complete instructions, testing was inadequate, some products and sign-up routes were missed, and early monitoring was weak. Repeated breaches went unnoticed for almost two years. The fine would have been £5,003,646 without a 30% discount for settling early.
+
+## Five UK firms lost permission without a fine
+
+These notices are short, and the reasons are basic.
+
+| Firm | Main reasons the FCA gave |
+|---|---|
+| Stallion Money Limited | HMRC registration cancelled in 2020 and not renewed, no payment services since November 2020, returns and fees missed |
+| Omdoom General Trading Limited | Not on HMRC's register, no annual return for any year from 2020 to 2024 |
+| A sole trader running a money transfer business | HMRC registration cancelled in 2023, FCA not told, annual return missed |
+| iCorp Global Limited | FCA not told of a new director, that director's later arrest, or a change of address, and returns missed |
+| Biilz UK Ltd | No adequate safeguarding of customers' funds, and no electronic money issued since it registered in 2020 |
+
+Three of the five were missing from the anti-money laundering register kept by HMRC, the UK tax authority. The notices explain that a firm whose only payment service is money transfer must be on that register to keep its FCA permission. Four had missed returns.
+
+Omdoom told the FCA it had stopped trading and meant to cancel. It never sent the application. The FCA cancelled the registration because the firm was not on HMRC's register and had not sent its returns, and that decision is now public.
+
+Biilz is the one safeguarding case in this group. It offered the FCA a safeguarding account, but the account was not in the firm's own name.
+
+## Two Swedish licences withdrawn
+
+Finansinspektionen withdrew Intergiro's e-money authorisation in June 2025. Its risk assessment did not ask how its own products could be used for money laundering, and it failed to report a large number of suspicious transactions. The regulator said a warning and a fine would not be enough.
+
+Get betal lost its authorisation in January 2026. Finansinspektionen found that the firm had given inaccurate information when it applied, and that this directly affected the decision to approve it.
+
+## A small fine can still be a useful checklist
+
+The CSSF fined Dock Financial EUR 40,000 in July 2024 and Unzer Luxembourg EUR 145,000 in August 2022. Both followed on-site inspections of anti-money laundering controls. The CSSF said Unzer had since taken steps to fix the problems.
+
+The Dock Financial notice sets out what was missing. A substantial part of its customers was not checked daily against sanctions lists. Suspicions in 11 customer files were reported late. The compliance team was too small for the number of customers, and its monitoring plan had no checks on key tasks outsourced to other companies in the group.
+
+## Questions for a payment firm
+
+- When did we last file a suspicious activity report, and does that fit the number of customers we have?
+- Which registrations do we depend on, when does each expire, and who renews them?
+- Have we told the regulator about every change of director, address or business?
+- If we agreed a limit with a regulator, does it apply to every product and every way of signing up?
+- Is the safeguarding account in our own name, and can we prove it today?
+
+## Key Takeaways
+
+- Reporting is the common thread in the US penalties. All five firms failed to report suspicious activity as required.
+- Keep a calendar of registrations and returns. Three UK firms were not on HMRC's register and four had missed returns.
+- Tell the regulator about changes yourself. iCorp Global and the sole trader both lost their registration partly because they did not.
+- Test an agreed limit as you would a new product. CB Payments missed some of the ways customers could join.
+- If the business has stopped, apply to cancel. Waiting can end with the FCA cancelling it in a public notice.
+
+## About the Data
+
+We chose these 15 cases because we could read each regulator's own notice or announcement in full. They are examples, not a complete list of payment firm penalties, so the counts describe this group only. Amounts are in the currency of each decision. Bittrex was penalised in October 2022, Helix in October 2020, Binance in November 2023, Brink's in January 2025 and Paxful in December 2025. The five UK cancellations are dated from December 2024 to February 2026.`,
+    category: "Enforcement Analysis",
+    readTime: "5 min read",
+    date: "31 December 2026",
+    dateISO: "2026-12-31",
+    articleType: "thematic",
+    keywords: ["payment firm fines", "payment institution", "e-money fines", "FinCEN penalties", "FCA cancellation", "suspicious activity reports", "safeguarding", "HMRC registration"],
   },
 ];
