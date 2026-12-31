@@ -91,9 +91,9 @@ const pagesIn = (day: PageView[]) => new Set(day.map((view) => view.path));
 const crawls = (day: PageView[]) => day.length >= 20 && pagesIn(day).size / day.length >= 0.85;
 
 /** Days on which a common browser, shared by many people, was used to crawl: many pages at once, and far more than it ever has. */
-function crawlDays(days: Map<string, PageView[]>): Set<string> {
-  const usual = middle([...days.values()].map((day) => day.length));
-  return new Set([...days].filter(([, day]) => days.size >= 5 && day.length >= usual * 5 && crawls(day)).map(([name]) => name));
+function crawlDays(days: Map<string, PageView[]>, all: Map<string, PageView[]>): Set<string> {
+  const usual = middle([...all.values()].map((day) => day.length));
+  return new Set([...days].filter(([, day]) => all.size >= 5 && day.length >= usual * 5 && crawls(day)).map(([name]) => name));
 }
 
 /** Days on which a rare browser behaved like a program. So few people have one that its views can be judged together. */
@@ -137,10 +137,10 @@ function kindOfName(name: string, browser: KnownBrowser | undefined, newest: num
   return browser?.scripted || (browser?.version && browser.version <= newest - VERSIONS_BEHIND) ? "robots" : null;
 }
 
-/** For views without a visitor code: whether one browser type is a robot, or the days on which it was. */
-function judgeType(days: Map<string, PageView[]>, browser: KnownBrowser | undefined): { always: boolean; robotDays: Set<string> } {
+/** For views without a visitor code: whether one browser type is a robot, or the days on which it was. What is usual comes from every view. */
+function judgeType(days: Map<string, PageView[]>, every: Map<string, PageView[]>, browser: KnownBrowser | undefined): { always: boolean; robotDays: Set<string> } {
   // Few readers here use Linux, so it is judged like a rare browser.
-  if (browser && browser.system !== "Linux") return { always: false, robotDays: crawlDays(days) };
+  if (browser && browser.system !== "Linux") return { always: false, robotDays: crawlDays(days, every) };
   const robotDays = programDays(days);
   const all = [...days.values()].flat(), caught = all.filter((view) => robotDays.has(dayOf(view.at))).length;
   return { always: (robotDays.size >= 3 && caught * 2 >= all.length) || (all.length >= 20 && days.size >= 3 && pagesIn(all).size === 1), robotDays };
@@ -156,7 +156,7 @@ export function splitViews(views: PageView[], active: ReadonlySet<string> = new 
     // A visitor with a code is judged by what they did, never by what others on the same browser did.
     for (const visit of groupBy(seen.filter((view) => view.visitor), (view) => view.visitor!).values()) mark(visit, isProgram(visit) ? "robots" : "people");
     const days = groupBy(seen.filter((view) => !view.visitor), (view) => dayOf(view.at));
-    const { always, robotDays } = judgeType(days, known.get(name));
+    const { always, robotDays } = judgeType(days, groupBy(seen, (view) => dayOf(view.at)), known.get(name));
     for (const [day, dayViews] of days) {
       if (always || robotDays.has(day)) mark(dayViews, "robots");
       else for (const sitting of sittings(dayViews)) mark(sitting, tooFast(sitting) ? "robots" : "people");

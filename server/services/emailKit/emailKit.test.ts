@@ -14,6 +14,7 @@ describe('links in emails', () => {
     expect(safeHref('https://regactions.com')).toBe('https://regactions.com?utm_source=email');
     expect(safeHref('https://regactions.com/fines')).toBe('https://regactions.com/fines?utm_source=email');
     expect(safeHref('https://regactions.com/fines?firm=A%20B#results')).toBe('https://regactions.com/fines?firm=A%20B&amp;utm_source=email#results');
+    expect(safeHref('https://regactions.com/search?q=a?b#c#d')).toBe('https://regactions.com/search?q=a?b&amp;utm_source=email#c#d');
   });
 
   it('leaves one-use links, files, our images and other sites alone', () => {

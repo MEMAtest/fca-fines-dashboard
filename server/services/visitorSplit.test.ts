@@ -125,6 +125,12 @@ describe("views that hold a visitor code", () => {
     expect(kindOf(shared, "shared-4")).toEqual(["people"]);
   });
 
+  it("does not turn an old busy day into a crawl because few later views come without a code", () => {
+    const busy = Array.from({ length: 25 }, (_, i) => ({ browser: NEW, path: `/case-${i}`, at: at(4) + i * 600_000 }));
+    const later = Array.from({ length: 8 }, (_, d) => [{ browser: NEW, path: "/", at: at(10 + d) }, ...Array.from({ length: 24 }, (_, i) => visit(`v${d}-${i}`, ["/", "/fines"], {}, 40, 10 + d)).flat()]).flat();
+    expect(splitViews([...busy, ...later]).filter((item) => item.at < at(5)).every((item) => item.kind === "people")).toBe(true);
+  });
+
   it("copes with a very large crowd quickly", () => {
     const crowd = Array.from({ length: 50_000 }, (_, i) => ({ ...swarm[0], visitor: `c${i}`, at: at(2) + i }));
     const start = performance.now();
