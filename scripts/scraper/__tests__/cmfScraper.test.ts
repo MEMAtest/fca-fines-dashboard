@@ -209,6 +209,13 @@ describe("CMF record identity", () => {
     expect(withAmount[0].contentHash).toBe(withoutAmount[0].contentHash);
   });
 
+  it("marks a decision that would not open, so the stored case is left alone", async () => {
+    const base = rows.find((r) => r.title.includes("SEGURITAS"))!;
+    const [unread] = await toDbRecords([base], {}, new Set([`${base.dateIssued}|${base.resolutionNumber}`]));
+    const [opened] = await toDbRecords([base], {});
+    expect([unread.noticeUnread, opened.noticeUnread]).toEqual([true, false]);
+  });
+
   it("keeps distinct resolutions with the same party, date and amount apart", async () => {
     const base = rows.find((r) => r.title.includes("SEGURITAS"))!;
     const [a, b] = await Promise.all([toDbRecords([base], {}), toDbRecords([{ ...base, resolutionNumber: "999" }], {})]);

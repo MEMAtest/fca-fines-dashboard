@@ -56,7 +56,7 @@ export interface RunnerOptions {
   /** Optional bounded, read-only connectivity preflight before creating a run row. */
   databaseReadiness?: DatabaseReadinessOptions;
   qualityContract?: ScraperQualityContractOverride;
-  /** Keep an earlier evidence-backed amount/summary when this run deliberately skips enrichment. */
+  /** On unless false: a run that finds no fine keeps the stored fine and summary. */
   preserveExistingEnrichmentWhenIncomingAmountNull?: boolean;
   /** Update the row already stored for a notice when the record's own hash is new. */
   matchStoredByNotice?: boolean;
@@ -384,7 +384,7 @@ async function runScraperAttempt(
     }
 
     if (copies.length > 0) {
-      const aligned = await alignStoredCopies(sql, copies, options.preserveExistingEnrichmentWhenIncomingAmountNull === true);
+      const aligned = await alignStoredCopies(sql, copies, options.preserveExistingEnrichmentWhenIncomingAmountNull !== false);
       console.log(`🧾 ${copies.length} older copies checked, ${aligned} brought into line`);
     }
 

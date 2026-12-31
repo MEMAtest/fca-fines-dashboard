@@ -139,6 +139,8 @@ export interface ParsedEnforcementRecord {
   breachCategories: string[];
   /** The notice itself was read, so its subject replaces a stored one. */
   subjectFromNotice?: boolean;
+  /** The notice could not be opened this time, so a case already stored for it is left as it is. */
+  noticeUnread?: boolean;
   summary: string;
   finalNoticeUrl: string | null;
   sourceUrl: string;
@@ -169,6 +171,8 @@ export interface DbReadyRecord {
   breachCategories: string[];
   /** The notice itself was read, so its subject replaces a stored one. */
   subjectFromNotice?: boolean;
+  /** The notice could not be opened this time, so a case already stored for it is left as it is. */
+  noticeUnread?: boolean;
   summary: string;
   finalNoticeUrl: string | null;
   sourceUrl: string;
@@ -742,6 +746,7 @@ export function buildEuFineRecord(record: ParsedEnforcementRecord): DbReadyRecor
     breachType: record.breachType,
     breachCategories: record.breachCategories.length > 0 ? record.breachCategories : ['OTHER'],
     subjectFromNotice: record.subjectFromNotice,
+    noticeUnread: record.noticeUnread,
     summary: record.summary,
     // After the hash, so a moved notice keeps its stored row.
     finalNoticeUrl: currentNoticeAddress(record.finalNoticeUrl),
@@ -773,7 +778,17 @@ export async function isAmountProtected(sql: Sql, record: DbReadyRecord): Promis
   return true;
 }
 
+async function isStoredAlready(sql: Sql, record: DbReadyRecord) {
+  const rows = await sql`SELECT 1 FROM eu_fines e WHERE e.regulator = ${record.regulator}
+    AND (e.content_hash = ${record.contentHash} OR e.final_notice_url = ${record.finalNoticeUrl}) LIMIT 1`;
+  return rows.length > 0;
+}
+
 export interface UpsertEuFinesOptions {
+  /**
+   * On unless set to false: a run that finds no fine keeps the stored one, with the text it was read from. An unread
+   * page or notice is not a case without a fine. A fine that is wrong is taken off through the corrections file.
+   */
   preserveExistingEnrichmentWhenIncomingAmountNull?: boolean;
 }
 
@@ -792,8 +807,10 @@ export async function upsertEuFines(
   await fillSubjects(sql, 'eu_fines', records, (r) => r.contentHash,
     (r) => ({ regulator: r.regulator, firm: r.firmIndividual, breachType: r.breachType, summary: r.summary, raw: r.rawPayload }));
   const namedByHand = loadVerifiedNameIds('eu_fines');
+  const keepFine = options.preserveExistingEnrichmentWhenIncomingAmountNull !== false;
   const outcomes = await mapWithConcurrency(records, 8, async (record) => {
     try {
+      if (record.noticeUnread && await isStoredAlready(sql, record)) return "updated";
       const protectedRow = await isAmountProtected(sql, record);
       const result = await sql`
         INSERT INTO eu_fines (
@@ -833,7 +850,7 @@ export async function upsertEuFines(
                                THEN EXCLUDED.firm_category ELSE eu_fines.firm_category END,
           amount = CASE
             WHEN ${protectedRow} THEN eu_fines.amount
-            WHEN ${options.preserveExistingEnrichmentWhenIncomingAmountNull === true}
+            WHEN ${keepFine}
               AND EXCLUDED.amount IS NULL
               AND eu_fines.amount IS NOT NULL
             THEN eu_fines.amount
@@ -842,7 +859,7 @@ export async function upsertEuFines(
           currency = CASE WHEN ${protectedRow} THEN eu_fines.currency ELSE EXCLUDED.currency END,
           amount_eur = CASE
             WHEN ${protectedRow} THEN eu_fines.amount_eur
-            WHEN ${options.preserveExistingEnrichmentWhenIncomingAmountNull === true}
+            WHEN ${keepFine}
               AND EXCLUDED.amount IS NULL
               AND eu_fines.amount IS NOT NULL
             THEN eu_fines.amount_eur
@@ -850,14 +867,14 @@ export async function upsertEuFines(
           END,
           amount_gbp = CASE
             WHEN ${protectedRow} THEN eu_fines.amount_gbp
-            WHEN ${options.preserveExistingEnrichmentWhenIncomingAmountNull === true}
+            WHEN ${keepFine}
               AND EXCLUDED.amount IS NULL
               AND eu_fines.amount IS NOT NULL
             THEN eu_fines.amount_gbp
             ELSE EXCLUDED.amount_gbp
           END,
           summary = CASE
-            WHEN ${options.preserveExistingEnrichmentWhenIncomingAmountNull === true}
+            WHEN ${keepFine}
               AND EXCLUDED.amount IS NULL
               AND eu_fines.amount IS NOT NULL
             THEN eu_fines.summary
@@ -872,7 +889,7 @@ export async function upsertEuFines(
           final_notice_url = EXCLUDED.final_notice_url,
           source_url = EXCLUDED.source_url,
           raw_payload = CASE
-            WHEN ${options.preserveExistingEnrichmentWhenIncomingAmountNull === true}
+            WHEN ${keepFine}
               AND EXCLUDED.amount IS NULL
               AND eu_fines.amount IS NOT NULL
             THEN eu_fines.raw_payload
