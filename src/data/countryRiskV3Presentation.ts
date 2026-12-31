@@ -40,7 +40,7 @@ export const COUNTRY_RISK_V3_PILLAR_PLAIN: Record<keyof typeof COUNTRY_RISK_V3_P
   safeguards: "Whether the laws, powers and supervisory framework meet FATF Recommendations 1-40.",
   governance: "Public institutions, rule of law and transparency, using World Bank indicators.",
   stability: "The World Bank measure of political stability and absence of violence. A lower measure means higher risk.",
-  icrg: "FATF's own published listing, used in place of evaluation ratings where a country has never been evaluated.",
+  icrg: "FATF public listing used because eligible assessment grades are unavailable for this calculation.",
 };
 
 export function countryRiskV3StatusLabel(status: CountryRiskV3Result["status"]): string {

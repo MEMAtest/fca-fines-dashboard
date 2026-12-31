@@ -327,11 +327,16 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
     rows.push({
       section: "sanctions-programme",
       key: `${program.imposer}:${program.program}`,
-      value: `${program.tier}; ${program.measures.join(", ")}`,
+      value: program.imposer === "UN"
+        ? `${program.tier}; selected committee measures: ${program.measures.join(", ")}; check operative dates and exceptions with the committee`
+        : `${program.tier}; ${program.measures.join(", ")}`,
       status: program.legalStatus,
       scored: bundle.v3 ? "false" : "true",
-      effectiveAt: program.legalEffectiveFrom ?? program.reviewedAt,
-      retrievedAt: program.reviewedAt,
+      // A review timestamp is neither legal commencement nor source retrieval.
+      effectiveAt: program.legalEffectiveFrom ?? "",
+      retrievedAt: program.measuresSource?.retrievedAt ?? bundle.evidence.sanctions.snapshot.sources.find(
+        source => source.url === program.catalogueUrl,
+      )?.retrievedAt ?? "",
       sourceUrl: program.legalInstrumentUrl,
     });
   }

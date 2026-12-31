@@ -7,6 +7,7 @@ import { EU_SANCTIONS_REGIMES, EU_SANCTIONS_REGIME_SNAPSHOT } from "../../src/da
 import { SANCTIONS_REGIME_CANDIDATES } from "../../src/data/sanctionsRegimeCandidates.js";
 import type { SanctionsMeasureType } from "../../src/data/sanctionsEvidence.js";
 import { shouldUseBrowserFallback } from "./lib/sanctionsEvidenceTransport.js";
+import { committeeMeasures, unCommitteeReference } from "../../src/data/unSanctionsReferences.js";
 
 const OUTPUT_PATH = process.env.COUNTRY_RISK_SANCTIONS_LEGAL_EVIDENCE_JSON
   ?? "/tmp/country-risk-sanctions-legal-evidence.json";
@@ -191,8 +192,14 @@ async function prepare(candidate: (typeof SANCTIONS_REGIME_CANDIDATES)[number]) 
     const priority = legalLinkPriority(candidate.imposer, absolute, label);
     return priority < 9 ? [{ id: label, title: label, number: label, url: absolute, type: "official legal source", priority }] : [];
   }).sort((a, b) => a.priority - b.priority || a.url.localeCompare(b.url));
-  const uniqueLegalLinks = [...new Map(legalLinks.map((link) => [link.url, link])).values()];
-  const inferredMeasures = measureTypes(bodyText);
+  // UN navigation includes other countries' regimes, even on a single committee page.
+  const uniqueLegalLinks = candidate.imposer === "UN"
+    ? [{ ...unCommitteeReference(candidate.iso2, finalUrl, pageTitle), priority: 1 }]
+    : [...new Map(legalLinks.map((link) => [link.url, link])).values()];
+  const inferredMeasures = candidate.imposer === "UN"
+    ? committeeMeasures(candidate.iso2, $("table tr").toArray().map(row =>
+      $(row).children("th, td").first().text().replace(/\s+/g, " ").trim()))
+    : measureTypes(bodyText);
   const designationOnly = inferredMeasures.length > 0
     && inferredMeasures.every((type) => type === "asset-freeze" || type === "travel-ban");
   const preferred = uniqueLegalLinks[0] ?? {

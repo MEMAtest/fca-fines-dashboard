@@ -45,7 +45,7 @@ describe("full country coverage", () => {
     }
   });
 
-  it("only substitutes the FATF determination where no evaluation exists", () => {
+  it("only substitutes the FATF determination where eligible grades are missing", () => {
     // The substitution must never touch an assessed country, or the listing
     // would be counted twice: once in the ratings and again on top.
     let substituted = 0;
@@ -68,9 +68,13 @@ describe("full country coverage", () => {
   });
 
   it("states in the report why the score is thin", () => {
-    expect(computeCountryRiskV3("IR").limitingReasons).toContain(
-      "No FATF mutual evaluation exists for this jurisdiction; FATF's public determination is used in place of assessment ratings",
-    );
+    for (const iso2 of ["IR", "KP", "SS", "SY", "YE"]) {
+      const result = computeCountryRiskV3(iso2);
+      expect(result.limitingReasons).toContain(
+        "Eligible assessment grades are unavailable for this calculation. The FATF public listing is used instead.",
+      );
+      expect(JSON.stringify(result)).not.toMatch(/never (?:been )?(?:evaluated|assessed)|no FATF mutual evaluation exists/i);
+    }
     expect(computeCountryRiskV3("SO").limitingReasons).toContain(
       "Only one line of evidence is available, so the score is indicative rather than a composite",
     );

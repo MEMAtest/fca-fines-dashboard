@@ -21,7 +21,7 @@ import { bandFor, type RiskBand } from "./countryRiskScore.js";
  * restrictions. Sanctions and FATF list status are overlays: they affect the
  * recommended treatment, but never add points to the country score. The two
  * explicit exceptions are a FATF public ICRG determination for a jurisdiction
- * with no mutual evaluation, where it substitutes for the two missing FATF
+ * without eligible assessment grades, where it substitutes for the two missing FATF
  * pillars, and the minimum scores in countryRiskMinimumScore.ts. Both are
  * labelled as such in the result.
  */
@@ -154,7 +154,7 @@ export interface CountryRiskV3Result {
     governance: CountryRiskV3Pillar;
     stability: CountryRiskV3Pillar;
     /**
-     * Present only where the country has no mutual evaluation and FATF has
+     * Present only where there are no eligible assessment grades and FATF has
      * nonetheless made a public determination about it. Substitutes for the two
      * MER pillars and carries their combined weight.
      */
@@ -321,7 +321,7 @@ export function governanceSafeguardsRisk(dimensions: Partial<WgiDimensions> | un
 
 /**
  * FATF's public statements as AML/CFT framework evidence, used ONLY where the
- * country has no mutual evaluation at all.
+ * country has no eligible assessment grades in this calculation.
  *
  * The v3 model treats FATF listing as an overlay — a legal treatment that never
  * moves the score — and for an assessed country that is right: the MER ratings
@@ -498,7 +498,7 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   const governanceValue = split ?? governanceSafeguardsRisk(governance);
   const full = fullInputs && governanceValue.score !== null;
   const weights = full ? COUNTRY_RISK_V3_PILLAR_WEIGHTS : PROVISIONAL_WEIGHTS;
-  // Substitutes for the two MER pillars where no mutual evaluation exists, and
+  // Substitutes for the two MER pillars where eligible grades are missing, and
   // carries their combined 65%. Null whenever an MER is present.
   const icrg = icrgFrameworkRisk(getFatfStatus(code), Boolean(assessment));
   const values = [
@@ -579,7 +579,7 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   if (governanceValue.score === null) limitingReasons.push("World Bank governance data is incomplete");
   if (icrg.score !== null) {
     limitingReasons.push(
-      "No FATF mutual evaluation exists for this jurisdiction; FATF's public determination is used in place of assessment ratings",
+      "Eligible assessment grades are unavailable for this calculation. The FATF public listing is used instead.",
     );
   }
   if (available.length === 1) {
@@ -628,7 +628,7 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
         weights.effectiveness + weights.safeguards,
         icrg.evidenceCount,
         fatfListState,
-        "FATF public determination, used in place of mutual-evaluation ratings where the country has never been assessed.",
+        "FATF public listing used because eligible assessment grades are unavailable for this calculation.",
         "icrg",
       ),
     },

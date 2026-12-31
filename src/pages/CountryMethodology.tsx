@@ -65,14 +65,14 @@ export function CountryMethodology() {
           {(Object.keys(COUNTRY_RISK_V3_PILLAR_LABELS) as Array<keyof typeof COUNTRY_RISK_V3_PILLAR_LABELS>).map((key) => (
             <div className="meth__row" key={key}>
               <div className="meth__name">{key === "icrg"
-                ? "If FATF has never evaluated the country"
+                ? "When eligible assessment grades are missing"
                 : `${COUNTRY_RISK_V3_PILLAR_LABELS[key]} · ${percent(COUNTRY_RISK_V3_PILLAR_WEIGHTS[key])}`}</div>
               <div className="meth__desc">
                 {key === "effectiveness" && "FATF evidence of how effectively the national system prevents money laundering and terrorist financing across the 11 Immediate Outcomes."}
                 {key === "safeguards" && "FATF technical compliance across Recommendations 1–40, excluding recommendations explicitly marked not applicable."}
                 {key === "governance" && "World Bank indicators for corruption control, rule of law, regulatory quality, government effectiveness, and voice and accountability."}
                 {key === "stability" && "The World Bank measure of political stability and absence of violence. We count this once, separately from governance."}
-                {key === "icrg" && "Where no mutual evaluation is available, a FATF listing can stand in for the missing assessment. This is a provisional rating, not an extra penalty."}
+                {key === "icrg" && "Where eligible assessment grades are unavailable, a FATF listing can stand in for the missing grades. This is a provisional rating, not an extra penalty."}
               </div>
             </div>
           ))}
@@ -121,7 +121,7 @@ export function CountryMethodology() {
       <Section title="Regulatory overlays">
         <div className="meth__rows">
           <div className="meth__row"><strong>Sanctions</strong><span>UN, UK, EU and US country-level programmes are shown as legal overlays that trigger screening and transaction review. They do not add points to the underlying score, but broad sanctions can raise a minimum (see below).</span></div>
-          <div className="meth__row"><strong>FATF listing</strong><span>Increased monitoring and call-for-action status are shown with the official required treatment. They do not add points where a mutual evaluation exists. For jurisdictions without a mutual evaluation, the FATF public determination is used as a clearly labelled substitute for the two FATF pillars.</span></div>
+          <div className="meth__row"><strong>FATF listing</strong><span>Increased monitoring and call-for-action status are shown with the official required treatment. They do not add points where eligible assessment grades are available. For jurisdictions without eligible assessment grades, the FATF public determination is used as a clearly labelled substitute for the two FATF pillars.</span></div>
           <div className="meth__row"><strong>Context</strong><span>CPI, enforcement volume, tax-list status, FIU membership and register availability help users interpret the result but are not silently double-counted.</span></div>
         </div>
       </Section>

@@ -133,7 +133,9 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
                 </Link>}
               </View> :
               <View key={`${row.key}-${index}`} style={styles.row} wrap={false}>
-                <Text style={styles.key}>{row.key}</Text>
+                {row.section === "sanctions-programme" && row.sourceUrl.startsWith("https://")
+                  ? <Link src={row.sourceUrl} style={styles.key}>{row.key}</Link>
+                  : <Text style={styles.key}>{row.key}</Text>}
                 <Text style={styles.value}>{row.value || "Not available"}</Text>
                 <Text style={styles.status}>{row.status}</Text>
                 <Text style={styles.date}>{shortDate(row.effectiveAt)}</Text>
