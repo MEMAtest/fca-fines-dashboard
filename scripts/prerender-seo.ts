@@ -103,6 +103,7 @@ import { buildSanctionsStatement } from "../src/data/countrySanctionsStatement.j
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../src/data/sanctionsApprovedData.js";
 import { countryRulesHtml } from "./lib/countryRulesHtml.js";
 import { officialListsHtml } from "./lib/officialListsHtml.js";
+import { coveredPageMetas } from "./prerender/coveredPlacePages.js";
 import { getEgmontMember } from "../src/data/egmontMembership.js";
 import { getFatfAssessmentLink } from "../src/data/fatfAssessmentLinks.js";
 import { getBoRegister, boRegisterSignal } from "../src/data/boRegisters.js";
@@ -2290,7 +2291,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   }
 
   pages.push(...await industryPages(escapeHtml, BASE_URL));
-  pages.push(customerCheckPage(escapeHtml, BASE_URL), watchlistPage(escapeHtml, BASE_URL), ...scoreUpdatePages(escapeHtml, BASE_URL), ...countryRulesPages(escapeHtml, BASE_URL));
+  pages.push(customerCheckPage(escapeHtml, BASE_URL), watchlistPage(escapeHtml, BASE_URL), ...scoreUpdatePages(escapeHtml, BASE_URL), ...countryRulesPages(escapeHtml, BASE_URL), ...coveredPageMetas(escapeHtml, BASE_URL));
 
   pages.push({
     path: "/terms",

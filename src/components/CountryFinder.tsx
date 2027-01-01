@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import type { CountryIndexEntry } from "../data/countryView.js";
 import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
 import { countrySlug } from "../data/countries.js";
+import { coveredLabel, coveredPath, matchCoveredPlaces, NO_POPULATION_ANSWER, type CoveredPlace } from "../data/coveredPlaces.js";
 import { CountryFlag } from "./CountryFlag.js";
 import "../styles/risk.css";
 import "../styles/country-finder.css";
@@ -45,6 +46,26 @@ export function findCountryMatches(
     .map(({ entry }) => entry);
 }
 
+type Match = { entry: CountryIndexEntry; place?: undefined } | { place: CoveredPlace; entry?: undefined };
+
+const matchKey = (match: Match) => match.entry?.country.iso2 ?? match.place!.slug;
+
+/** Rated countries and places with no rating of their own, the closest names first. */
+function findMatches(entries: CountryIndexEntry[], query: string, limit = 8): Match[] {
+  const places = matchCoveredPlaces(query);
+  const rated = findCountryMatches(entries, query, limit);
+  // A place named exactly comes before countries that only contain the words.
+  const exact = places.filter((item) => item.rank === 0).map((item) => ({ place: item.place }));
+  const rest = places.filter((item) => item.rank > 0).map((item) => ({ place: item.place }));
+  const countries = rated.map((entry) => ({ entry }));
+  const ratedExact = findCountryMatches(entries, query, 1).filter((entry) => {
+    const country = entry.country;
+    return [country.name, country.iso2, country.iso3, ...(country.aliases ?? [])].map(normalise).includes(normalise(query));
+  });
+  const ordered: Match[] = ratedExact.length ? [...countries, ...exact, ...rest] : [...exact, ...countries, ...rest];
+  return ordered.slice(0, limit);
+}
+
 export function CountryFinder({
   entries,
   onChoose,
@@ -63,11 +84,19 @@ export function CountryFinder({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const matches = useMemo(() => findCountryMatches(entries, query), [entries, query]);
+  const matches = useMemo(() => findMatches(entries, query), [entries, query]);
   const listboxId = `${id}-results`;
 
-  const choose = (entry: CountryIndexEntry) => {
+  const choose = ({ entry, place }: Match) => {
+    // Nobody lives there, so the line in the list is the whole answer.
+    if (place?.kind === "no-population") return;
     setOpen(false);
+    // A place with no rating is never handed to onChoose, which expects one.
+    if (place) {
+      setQuery(place.name);
+      navigate(coveredPath(place));
+      return;
+    }
     if (onChoose) {
       setQuery("");
       onChoose(entry);
@@ -103,7 +132,7 @@ export function CountryFinder({
           aria-autocomplete="list"
           aria-expanded={open && Boolean(query.trim())}
           aria-controls={listboxId}
-          aria-activedescendant={open && activeMatch ? `${id}-${activeMatch.country.iso2}` : undefined}
+          aria-activedescendant={open && activeMatch ? `${id}-${matchKey(activeMatch)}` : undefined}
           onFocus={() => query.trim() && setOpen(true)}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -143,34 +172,38 @@ export function CountryFinder({
 
       {open && query.trim() ? (
         <ul id={listboxId} className="cx-country-finder__results" role="listbox">
-          {matches.length ? matches.map((entry, index) => (
-            <li
-              id={`${id}-${entry.country.iso2}`}
-              key={entry.country.iso2}
-              role="option"
-              aria-selected={index === activeIndex}
-              className={index === activeIndex ? "cx-country-finder__option--active" : undefined}
-            >
-              <button
-                type="button"
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => choose(entry)}
+          {matches.length ? matches.map((match, index) => {
+            const { entry, place } = match;
+            return (
+              <li
+                id={`${id}-${matchKey(match)}`}
+                key={matchKey(match)}
+                role="option"
+                aria-selected={index === activeIndex}
+                aria-disabled={place?.kind === "no-population" || undefined}
+                className={index === activeIndex ? "cx-country-finder__option--active" : undefined}
               >
-                <CountryFlag iso2={entry.country.iso2} />
-                <span className="cx-country-finder__identity">
-                  <strong>{entry.country.name}</strong>
-                  <small>{entry.country.iso3} · {entry.country.region}</small>
-                </span>
-                {entry.score !== null && entry.band ? (
-                  <span className={`risk-pill risk-pill--sm risk-pill--${entry.band}`}>
-                    {entry.score.toFixed(1)} · {countryRiskV3BandLabel(entry.band)}
+                <button
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => choose(match)}
+                >
+                  {entry ? <CountryFlag iso2={entry.country.iso2} /> : place.kind !== "outside-control" && place.iso2 ? <CountryFlag iso2={place.iso2} /> : <span />}
+                  <span className="cx-country-finder__identity">
+                    <strong>{entry ? entry.country.name : place.name}</strong>
+                    <small>{entry ? `${entry.country.iso3} · ${entry.country.region}` : place.kind === "no-population" ? NO_POPULATION_ANSWER : coveredLabel(place)}</small>
                   </span>
-                ) : (
-                  <span className="cx-country-finder__unrated">No score</span>
-                )}
-              </button>
-            </li>
-          )) : (
+                  {!entry ? <span /> : entry.score !== null && entry.band ? (
+                    <span className={`risk-pill risk-pill--sm risk-pill--${entry.band}`}>
+                      {entry.score.toFixed(1)} · {countryRiskV3BandLabel(entry.band)}
+                    </span>
+                  ) : (
+                    <span className="cx-country-finder__unrated">No score</span>
+                  )}
+                </button>
+              </li>
+            );
+          }) : (
             <li className="cx-country-finder__empty">No country matches “{query.trim()}”.</li>
           )}
         </ul>

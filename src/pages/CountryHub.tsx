@@ -23,6 +23,8 @@ import { usePrintReport } from "./countryHub/usePrintReport.js";
 import { countrySeo } from "../data/pageSeo.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { useProfileTabs, PROFILE_TABS } from "./countryHub/useProfileTabs.js";
+import { CoveredPlacePage } from "./countryHub/CoveredPlacePage.js";
+import { getCoveredPage } from "../data/coveredPlaces.js";
 
 const CountryDialogs = lazy(() => import("./countryHub/CountryDialogs.js"));
 
@@ -40,6 +42,8 @@ function validDay(day: string | null | undefined): day is string {
 
 export function CountryHub() {
   const { slug } = useParams<{ slug: string }>();
+  const covered = slug ? getCoveredPage(slug) : undefined;
+  if (covered) return <CoveredPlacePage key={slug} place={covered} />;
   // Reset profile state before rendering a new country, not after its request finishes.
   return <CountryProfile key={slug} slug={slug} />;
 }
