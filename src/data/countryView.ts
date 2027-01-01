@@ -8,7 +8,7 @@
  */
 
 import { countryRiskV3PillarLabel } from "./countryRiskV3Presentation.js";
-import { isArmsEmbargoOnly } from "./countrySanctionsStatement.js";
+import { isArmsEmbargoOnly, isOldClaimsClause, isOldClaimsOnly } from "./countrySanctionsStatement.js";
 import { snapshotSeries } from "./scoreMovers.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
 import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
@@ -129,6 +129,8 @@ export interface SanctionsImposerRow {
   /** Programme name where active. */
   program?: string;
   sourceUrl?: string;
+  /** True when this imposer's only measure bars settling old claims: a duty, but not sanctions on the country. */
+  oldClaimsOnly?: boolean;
 }
 
 /** One WGI institutional sub-score (higher = better). */
@@ -275,19 +277,26 @@ export function buildAttribution(
     lastPlenary: string;
   },
 ): CountryAttribution {
-  const tier = highestTier(view.sanctions);
+  const inForce = (programs: CountrySanctions["programs"] = []) => programs.filter((programme) => !isOldClaimsClause(programme));
+  const tier = highestTier(view.sanctions && { ...view.sanctions, programs: inForce(view.sanctions.programs) });
   const imposers: SanctionsImposerRow[] = ATTR_IMPOSERS.map(({ imposer, label }) => {
     // pick the highest-tier programme for this imposer, if any
-    const progs = view.sanctions?.programs.filter((p) => p.imposer === imposer) ?? [];
+    const all = view.sanctions?.programs.filter((p) => p.imposer === imposer) ?? [];
+    // An old claims rule is named for what it is, and only when nothing else is in force.
+    const oldClaimsOnly = all.length > 0 && inForce(all).length === 0;
+    const progs = oldClaimsOnly ? all : inForce(all);
     const top = progs.length
       ? progs.reduce((a, b) => (TIER_RANK[b.tier] > TIER_RANK[a.tier] ? b : a))
       : undefined;
     return {
       imposer: label as SanctionsImposer, // display label (US for OFAC)
       active: !!top,
-      tierLabel: top ? sanctionsTierLabel(top.tier) : undefined,
+      tierLabel: oldClaimsOnly ? "Old claims rule"
+        : top?.tier === "sectoral" && isArmsEmbargoOnly({ programs: progs }) ? "Arms embargo"
+          : top ? sanctionsTierLabel(top.tier) : undefined,
       program: top?.program,
       sourceUrl: top?.sourceUrl,
+      ...(oldClaimsOnly ? { oldClaimsOnly } : {}),
     };
   });
 
@@ -416,6 +425,8 @@ export function buildSectorExposureCurrent(
     ? review("Trade & export controls", "Sanctions overlay coverage incomplete; verify before clearing trade")
     : sanctions.highestTier === "comprehensive"
       ? high("Trade & export controls", "Comprehensive sanctions overlay restricts most cross-border trade")
+      : isOldClaimsOnly(sanctions)
+        ? low("Trade & export controls", "The only country measure bars settling certain old claims; trade is not restricted")
       : sanctions.highestTier === "sectoral"
         ? high("Trade & export controls", isArmsEmbargoOnly(sanctions)
           ? "An arms embargo restricts arms and related trade"
@@ -498,14 +509,18 @@ export function countrySanctionsPresentation(
 ): {
   sanctionsCoverageComplete: boolean;
   sanctions: CountrySanctions | undefined;
+  /** The strictest measure in force. An old claims rule is not counted, so the list, map and comparisons do not call it sanctions. */
   sanctionsTier: SanctionsTier | undefined;
+  /** As catalogued, old claims rules included. Only the treatment logic reads this; it handles those rules itself. */
+  recordedTier: SanctionsTier | undefined;
 } {
   const sanctionsCoverageComplete = riskResult.sanctionsCoverageComplete;
   const sanctions = sanctionsCoverageComplete ? getApprovedSanctions(iso2) : undefined;
   return {
     sanctionsCoverageComplete,
     sanctions,
-    sanctionsTier: highestTier(sanctions),
+    sanctionsTier: highestTier(sanctions && { ...sanctions, programs: sanctions.programs.filter((programme) => !isOldClaimsClause(programme)) }),
+    recordedTier: highestTier(sanctions),
   };
 }
 
@@ -526,7 +541,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean, asOf =
   const riskV2 = computeCountryRiskV2(country.iso2, { asOf });
   const riskV3 = computeCountryRiskCurrent(country.iso2, { asOf });
   const verify = checkInstruments && reviewRoute(riskV3.overlays.sanctions, asOf, country.iso2).route.startsWith("verify-");
-  const { sanctionsCoverageComplete, sanctions, sanctionsTier } = countrySanctionsPresentation(
+  const { sanctionsCoverageComplete, sanctions, sanctionsTier, recordedTier } = countrySanctionsPresentation(
     country.iso2, verify ? { sanctionsCoverageComplete: false } : riskV3,
   );
 
@@ -552,7 +567,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean, asOf =
   const cpi = getCpi(country.iso2);
   const enforcementAssessed = !!enforcement;
   const hasComprehensiveSanctions = computeHasComprehensiveSanctions(sanctions);
-  const hasTargetedSanctions = !!sanctionsTier && !hasComprehensiveSanctions;
+  const hasTargetedSanctions = !!recordedTier && !hasComprehensiveSanctions;
 
   const decision = buildDecision({
     name: country.name,
@@ -583,7 +598,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean, asOf =
       { key: "accountability", label: "Voice and accountability", risk: governanceRisk(country.iso2, "va") },
     ],
     sanctions,
-    sanctionsTier,
+    sanctionsTier: recordedTier,
     sanctionsCoverageComplete,
     pendingProgrammeChecks: verify ? pendingProgrammeChecks(getApprovedSanctions(country.iso2)) : undefined,
     enforcementAssessed,

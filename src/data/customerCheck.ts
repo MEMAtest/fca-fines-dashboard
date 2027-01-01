@@ -255,7 +255,7 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date(),
 
   const reasons: string[] = [];
   if (level === "low") {
-    reasons.push("Every country that counts towards the level has a lower score.");
+    reasons.push("Every country that counts towards the level is in the Lower risk band.");
   } else if (level) {
     const shown = drivers.slice(0, MAX_NAMED).map((link) => `${the(link.country.name)}, ${link.where} (${link.score!.toFixed(1)} out of 10)`);
     if (drivers.length > MAX_NAMED) shown.push(`${drivers.length - MAX_NAMED} more, listed under the countries checked`);

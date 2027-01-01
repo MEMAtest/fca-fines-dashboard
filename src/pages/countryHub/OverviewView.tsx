@@ -27,6 +27,7 @@ const ROWS = [
 export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenDetail }) {
   const { country, view, rank, publicExplanation, publishedScore, publishedBand, globalAverage, decision, sanctionsStatement, watchpointsAll, riskV3, listNames, bandNote } = m;
   const missing = unscoredStatusLabel(country.iso2);
+  const estimatedFrom = riskV3.pillars.governance.estimatedFrom;
   const brief = countryBrief(view);
   const restricted = sanctionsStatement.state !== "none" || sanctionsStatement.regional || brief.verify;
   const recent = recentChangesForCountry(country.iso2, 1)[0];
@@ -61,7 +62,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <button type="button" className="ol-open" onClick={() => go("evidence", "lists")}>{listNames.join(", ") || "On none of the six we check"}</button>
         </Fact>
         <Fact icon={Scale} label="Country sanctions" tone={restricted ? "alert" : undefined}>
-          {brief.renewal ? "EU measures renewed · check scope" : sanctionsStatement.state === "none" && !sanctionsStatement.regional && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
+          {brief.renewal ? "EU measures renewed · check scope" : sanctionsStatement.state === "none" && !sanctionsStatement.regional && !sanctionsStatement.oldClaimsOnly && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
         </Fact>
         <Fact icon={ShieldCheck} label="Recommended treatment">{decision.treatmentHeadline}</Fact>
         <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
@@ -180,7 +181,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <Layers size={28} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <h2>Evidence sources</h2>
-            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({getGovernanceVintage(country.iso2)}) and UN, UK, EU and US sanctions.</p>
+            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({estimatedFrom ? `${getGovernanceVintage(estimatedFrom.iso2)}, ${estimatedFrom.name} figures as an estimate` : getGovernanceVintage(country.iso2)}) and UN, UK, EU and US sanctions.</p>
             <button type="button" className="cv-link" onClick={() => go("evidence")}>View evidence sources <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
         </section>

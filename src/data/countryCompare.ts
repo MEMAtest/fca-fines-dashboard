@@ -16,6 +16,7 @@
 import { titleYear } from "./scoreMovers.js";
 import { firstToFit } from "../utils/searchListing.js";
 import rankedComparePairs from "./rankedComparePairs.json" with { type: "json" };
+import keptComparePairs from "./keptComparePairs.json" with { type: "json" };
 import {
   COUNTRIES,
   countrySlug,
@@ -30,7 +31,8 @@ import { type RiskBand as ScoreBand } from "./countryRiskScore.js";
 import { countryRiskV3BandLabel } from "./countryRiskV3Presentation.js";
 import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
 import { isEuTaxListed } from "./euTaxList.js";
-import { getEgmontMember } from "./egmontMembership.js";
+import { getEgmontCover, getEgmontMember } from "./egmontMembership.js";
+import { isArmsEmbargoOnly, isOldClaimsOnly } from "./countrySanctionsStatement.js";
 import { getFatfAssessmentLink } from "./fatfAssessmentLinks.js";
 import { getBoRegister, boRegisterSignal } from "./boRegisters.js";
 import { pageCountries, regionalPeers } from "./countryView.js";
@@ -223,6 +225,8 @@ export function sanctionsSignalFor(view: CountryView): string {
     return "Classification review pending";
   }
   if (view.hasComprehensiveSanctions) return "Comprehensive country programme";
+  if (isOldClaimsOnly(view.sanctions)) return "Old claims rule only";
+  if (isArmsEmbargoOnly(view.sanctions)) return "Arms embargo";
   if (view.sanctionsTier) {
     const t = view.sanctionsTier;
     return `${t.charAt(0).toUpperCase()}${t.slice(1)} exposure`;
@@ -344,13 +348,17 @@ export function buildCompareView(a: Country, b: Country): CompareView {
   });
 
   // 7. Egmont FIU membership — a member reads lower-risk (stronger AML plumbing).
-  const egA = !!getEgmontMember(a.iso2);
-  const egB = !!getEgmontMember(b.iso2);
+  // A territory covered by its state's member unit is not a gap.
+  const egmontCell = (iso2: string) => {
+    const cover = getEgmontMember(iso2) ? undefined : getEgmontCover(iso2);
+    return { member: Boolean(getEgmontMember(iso2) ?? cover), text: getEgmontMember(iso2) ? "Yes" : cover ? `Covered by ${cover.fiu}` : "No" };
+  };
+  const [egA, egB] = [egmontCell(a.iso2), egmontCell(b.iso2)];
   rows.push({
     label: "Egmont FIU member",
-    a: egA ? "Yes" : "No",
-    b: egB ? "Yes" : "No",
-    higherRisk: egA === egB ? "equal" : egA ? "b" : "a",
+    a: egA.text,
+    b: egB.text,
+    higherRisk: egA.member === egB.member ? "equal" : egA.member ? "b" : "a",
   });
 
   // 8. FATF mutual-evaluation year (facts only, no scoring — never sets higherRisk).
@@ -555,7 +563,10 @@ export function compareComparators(anchorIso2: string, limit = COMPARATORS_PER_A
   return compareComparatorDetails(anchorIso2, limit).map((item) => item.country);
 }
 
-export type ComparatorReason = "same-subregion" | "same-region";
+export type ComparatorReason = "same-subregion" | "linked-state" | "same-region";
+
+/** The order comparators are offered in. */
+const TIER: Record<ComparatorReason, number> = { "same-subregion": 0, "linked-state": 1, "same-region": 2 };
 
 export interface ComparatorSelection {
   country: Country;
@@ -568,10 +579,25 @@ export interface ComparatorSelection {
 }
 
 /**
+ * The state that links two places: two territories of one state, a territory
+ * and its state, or a state and its territory. Null when nothing links them.
+ */
+function linkingState(anchor: Country, other: Country): Country | null {
+  const code = anchor.parent && (other.parent === anchor.parent || other.iso2 === anchor.parent)
+    ? anchor.parent
+    : other.parent === anchor.iso2
+      ? anchor.iso2
+      : null;
+  return code ? COUNTRIES.find((country) => country.iso2 === code) ?? null : null;
+}
+
+/**
  * Select comparable countries using the active score only. Complete scores in
- * the same UN/M49-style subregion are preferred, nearest score first; when
- * fewer than `limit` exist, complete scores in the same macro-region fill the
- * slate. Countries with provisional/withheld scores are never silently ranked.
+ * the same UN/M49-style subregion are preferred, nearest score first. Next come
+ * places linked through one state (Jersey with Bermuda and the United Kingdom),
+ * because a territory is most often weighed against its siblings wherever they
+ * sit on the map. Complete scores in the same macro-region fill what is left.
+ * Countries with provisional/withheld scores are never silently ranked.
  */
 export function compareComparatorDetails(
   anchorIso2: string,
@@ -597,19 +623,22 @@ export function compareComparatorDetails(
       const complete = risk.score !== null && risk.status === "complete";
       const sameSubregion = country.subregion === anchor.subregion && country.region === anchor.region;
       const sameRegion = country.region === anchor.region;
+      const state = linkingState(anchor, country);
       const reason: ComparatorReason | null = sameSubregion
         ? "same-subregion"
-        : sameRegion
-          ? "same-region"
-          : null;
+        : state
+          ? "linked-state"
+          : sameRegion
+            ? "same-region"
+            : null;
       const distance =
         complete && anchorScore !== null ? Math.abs(risk.score! - anchorScore) : Number.POSITIVE_INFINITY;
-      return { country, risk, complete, reason, distance };
+      return { country, risk, complete, reason, distance, state };
     })
     .filter((candidate) => candidate.complete && candidate.reason !== null)
     .sort((left, right) => {
-      const leftTier = left.reason === "same-subregion" ? 0 : 1;
-      const rightTier = right.reason === "same-subregion" ? 0 : 1;
+      const leftTier = TIER[left.reason!];
+      const rightTier = TIER[right.reason!];
       if (leftTier !== rightTier) return leftTier - rightTier;
       if (left.distance !== right.distance) return left.distance - right.distance;
       return left.country.iso2.localeCompare(right.country.iso2);
@@ -620,7 +649,9 @@ export function compareComparatorDetails(
     reasonLabel:
       candidate.reason === "same-subregion"
         ? `Same subregion: ${anchor.subregion}`
-        : `Same macro-region: ${anchor.region}`,
+        : candidate.reason === "linked-state"
+          ? `${candidate.state!.name} and its territories`
+          : `Same macro-region: ${anchor.region}`,
     score: candidate.risk.score,
     status: candidate.risk.status,
     confidence: candidate.risk.confidence,
@@ -679,6 +710,12 @@ export function emittedComparePairs(): { a: Country; b: Country; slug: string }[
   }
   // Pages Google already shows (most seen first) stay built, even when a score moves and nothing links to them.
   for (const slug of rankedComparePairs) {
+    const pair = parseComparePair(slug);
+    if (pair) add(pair.a, pair.b);
+  }
+  // Pages built before territories moved to their geographic regions on 1 January 2027
+  // stay built, so an address that worked then still has a document behind it.
+  for (const slug of keptComparePairs) {
     const pair = parseComparePair(slug);
     if (pair) add(pair.a, pair.b);
   }

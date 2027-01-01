@@ -52,10 +52,24 @@ function isArmsEmbargo(programme: ApprovedProgramme): boolean {
     || Boolean(programme.measures?.length && programme.measures.every((measure) => measure === "arms-embargo"));
 }
 
+/**
+ * A rule that only stops old claims being paid: contracts that UN sanctions of the
+ * early 1990s had blocked. The catalogue files it as "sectoral", but it restricts no
+ * business today, so it is never what puts a country under sanctions.
+ */
+export const isOldClaimsClause = (programme: Pick<SanctionsProgram, "program">): boolean =>
+  /satisfying of certain claims/i.test(programme.program);
+
+/** True when the only country measures on record are old claims rules. */
+export function isOldClaimsOnly(sanctions?: Pick<CountrySanctions, "programs">): boolean {
+  const programs = sanctions?.programs ?? [];
+  return programs.length > 0 && programs.every(isOldClaimsClause);
+}
+
 /** True when every sector-wide programme is an arms embargo. Named-party lists may sit beside it. */
 export function isArmsEmbargoOnly(sanctions?: Pick<CountrySanctions, "programs">): boolean {
   const programs = sanctions?.programs ?? [];
-  const sectoral = programs.filter((p) => p.tier === "sectoral");
+  const sectoral = programs.filter((p) => p.tier === "sectoral" && !isOldClaimsClause(p));
   return sectoral.length > 0 && sectoral.every(isArmsEmbargo) && !programs.some((p) => p.tier === "comprehensive");
 }
 
@@ -83,6 +97,8 @@ export interface SanctionsStatement {
   regional?: boolean;
   /** True when the strictest measure is an arms embargo, not sector-wide sanctions. */
   armsEmbargoOnly?: boolean;
+  /** True when the only measure on record bars settling old claims. The state is then "none". */
+  oldClaimsOnly?: boolean;
   /** Who imposes it, e.g. "US, UK and EU"; empty when none. */
   imposers: string;
 }
@@ -110,8 +126,23 @@ export function buildSanctionsStatement(input: SanctionsStatementInput): Sanctio
     };
   }
 
-  const programs = sanctions?.programs ?? [];
+  const recorded = sanctions?.programs ?? [];
+  // An old claims rule never sets the tier. Other programmes beside it are read as usual.
+  const programs = recorded.filter((programme) => !isOldClaimsClause(programme));
   const part = REGIONAL_LIMITS[iso2];
+  if (recorded.length > 0 && programs.length === 0 && !part) {
+    const by = joinList(IMPOSER_ORDER.filter((imposer) => recorded.some((p) => p.imposer === imposer)).map((imposer) => IMPOSER_LABEL[imposer]));
+    const rule = `One ${by} rule still bars settling certain old claims`;
+    return {
+      ...base,
+      state: "none",
+      oldClaimsOnly: true,
+      headline: `${name} is not under UN, UK, EU or US country sanctions. ${rule}; it does not restrict ordinary business.`,
+      predicate: `not under UN, UK, EU or US country sanctions (${rule.charAt(0).toLowerCase()}${rule.slice(1)}, which does not restrict ordinary business)`,
+      short: "Old claims rule only",
+      imposers: by,
+    };
+  }
   if (programs.length === 0 && part) {
     return {
       ...base,
@@ -143,7 +174,7 @@ export function buildSanctionsStatement(input: SanctionsStatementInput): Sanctio
     imposers: IMPOSER_ORDER.filter((i) => tierOf(i) === tier).map((i) => IMPOSER_LABEL[i]),
   })).filter((g) => g.imposers.length > 0);
 
-  const armsOnly = isArmsEmbargoOnly(sanctions);
+  const armsOnly = isArmsEmbargoOnly({ programs });
   const phrase = joinList(groups.map((g) => armsOnly && g.tier === "sectoral"
     ? `${g.imposers.length > 1 ? "arms embargoes" : "an arms embargo"} from the ${joinList(g.imposers)}`
     : `${g.tier} sanctions from the ${joinList(g.imposers)}`));

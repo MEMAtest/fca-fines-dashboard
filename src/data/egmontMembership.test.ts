@@ -5,6 +5,8 @@ import {
   EGMONT_REVIEWED,
   EGMONT_SOURCE_URL,
   egmontMemberIso2,
+  egmontStatusLine,
+  getEgmontCover,
   getEgmontMember,
   isEgmontMember,
 } from "./egmontMembership.js";
@@ -14,6 +16,24 @@ describe("Egmont Group FIU membership", () => {
     // The Egmont Group publishes 182 member FIUs; allow a small band for churn.
     expect(EGMONT_MEMBERS.length).toBeGreaterThan(160);
     expect(EGMONT_MEMBERS.length).toBeLessThan(200);
+  });
+
+  it("matches the official directory read on 1 January 2027", () => {
+    expect(EGMONT_MEMBERS).toHaveLength(186);
+    // Admitted on 8 July 2026, and Nauru on 31 July 2025.
+    for (const code of ["CD", "MG", "RW", "SZ", "NR"]) expect(isEgmontMember(code), code).toBe(true);
+    // Not in the directory.
+    for (const code of ["PK", "KI", "FM", "TV", "PW", "TO"]) expect(isEgmontMember(code), code).toBe(false);
+  });
+
+  it("shows US territories as covered by FinCEN, not as a gap", () => {
+    for (const code of ["PR", "GU", "VI", "AS"]) {
+      expect(getEgmontCover(code)).toEqual({ state: "US", fiu: "FinCEN" });
+      expect(egmontStatusLine(code)).toBe("Covered by FinCEN, the unit for the United States (Egmont Group member)");
+    }
+    expect(getEgmontCover("JE")).toBeUndefined();
+    expect(egmontStatusLine("KI")).toBe("Not an Egmont Group member");
+    expect(egmontStatusLine("RU", ", ")).toBe("Egmont Group member (Rosfinmonitoring), suspended since Oct 2023");
   });
 
   it("resolves every member ISO2 against countries.ts", () => {

@@ -112,6 +112,8 @@ export function countryBrief(view: CountryView, asOf = new Date()) {
     ? "We could not confirm which restrictions still apply. Check the latest official rules before proceeding."
     : sanctions.regional
     ? sanctions.headline + " Find out which region the business is in, and screen people and companies."
+    : sanctions.oldClaimsOnly
+    ? sanctions.headline + " Screen people and companies separately."
     : sanctions.state === "none"
     ? "We found no country sanctions programme in the UN, UK, EU or US sources checked. Screen people and companies separately."
     : sanctions.state === "incomplete"

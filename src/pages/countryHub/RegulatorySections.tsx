@@ -2,12 +2,13 @@ import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { AuthorityMark } from "../../components/AuthorityMark.js";
 import { roleLabel } from "../../data/regulatorySignal.js";
+import { egmontStatusLine } from "../../data/egmontMembership.js";
 import { formatDate } from "../../data/countryView.js";
 import { authoritySiteStatus } from "./shared.js";
 import type { HubModel } from "./model.js";
 
 export function Frameworks({ m }: { m: HubModel }) {
-  const { view, regulatory, fatfNetworkLabel, meLink, egmont, frameworkSignals, statusHeading } = m;
+  const { view, regulatory, fatfNetworkLabel, meLink, frameworkSignals, statusHeading } = m;
   return (
     <section className="cp-section">
       <h2>Regulators and legal framework</h2>
@@ -48,9 +49,7 @@ export function Frameworks({ m }: { m: HubModel }) {
             ) : <p className="cp-note">Regulator profiles not yet available on RegActions.</p>}
             <p>
               <b>Financial intelligence unit:</b>{" "}
-              {egmont
-                ? `Egmont Group member${egmont.fiu ? ` (${egmont.fiu})` : ""}${egmont.suspended ? " · suspended since Oct 2023" : ""}`
-                : "Not an Egmont Group member"}
+              {egmontStatusLine(view.country.iso2)}
             </p>
           </div>
           <div>

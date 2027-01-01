@@ -24,7 +24,7 @@ const FatfList = lazy(() => import("./countries/FatfList.js").then((module) => (
 const OffshoreCentres = lazy(() => import("./countryHub/OffshoreCentres.js").then((module) => ({ default: module.OffshoreCentres })));
 const opening = <div className="co-opening"><Waiting>Opening…</Waiting></div>;
 
-/** The default /countries page: one header, five views of the same 214 ratings and the reader's own list. */
+/** The default /countries page: one header, five views of the same ratings and the reader's own list. */
 function GlobalIndex() {
   const [params, setParams] = useSearchParams();
   const index = useMemo(() => buildCountryIndex(), []);

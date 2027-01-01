@@ -669,7 +669,7 @@ export function CountryRiskMap({
               ? `${countryRiskV3BandLabel(hover.meta.band)} risk`
               : unscoredStatusLabel(hover.meta.iso2)}
           </span>
-          <ul className="cx-map__pop-bars">
+          {!hover.meta.domains ? <span className="cx-map__pop-none">No World Bank governance figures</span> : <ul className="cx-map__pop-bars">
             {PILLAR_ROWS.map(({ key, label }) => {
               const v = hover.meta.domains?.[key];
               return (
@@ -687,7 +687,7 @@ export function CountryRiskMap({
                 </li>
               );
             })}
-          </ul></>}
+          </ul>}</>}
           <span className="cx-map__pop-cta">
             {onSelect ? "Click to select →" : "Open report →"}
           </span>

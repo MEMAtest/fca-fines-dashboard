@@ -137,7 +137,7 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     path: "/api/regulatory-signal/list",
     title: "Regulatory ecosystem list",
     summary:
-      "Evidence-first ecosystem summaries by jurisdiction. Micronesia, Kiribati, Tuvalu and Puerto Rico have no research record yet. The transparency index is null in this research-only release; authority publication states and RegActions coverage remain separate from Country Risk v3.",
+      "Evidence-first ecosystem summaries by jurisdiction. The transparency index is null in this research-only release; authority publication states and RegActions coverage remain separate from Country Risk v3.",
     example: `curl https://regactions.com/api/regulatory-signal/list \\\n  ${REGISTERED_API_HEADER}`,
     fields: [
       { name: "region (query)", type: "string", description: "Optional, any case: Africa, Americas, Asia Pacific, Europe or Middle East. Deprecated: the old value Offshore / IFC still returns the places that used to be in it." },

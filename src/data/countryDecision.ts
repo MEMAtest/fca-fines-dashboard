@@ -593,7 +593,7 @@ function businessImpact(input: DecisionContext): BusinessImpactRow[] {
           : narrowSectoral
             ? narrowDriver
           : tier === "sectoral"
-            ? `${sanctionsLine} Sectoral measures restrict defined goods and services.`
+            ? `${sanctionsLine} ${statementFor(input).armsEmbargoOnly ? "The embargo covers arms and related goods and services." : "Sectoral measures restrict defined goods and services."}`
             : countermeasures
               ? "FATF countermeasures apply, which reach trade finance and correspondent routing."
               : tier
@@ -664,7 +664,7 @@ function considerations(input: DecisionInput): ConsiderationRow[] {
     ? statementFor(input).headline
     : comprehensive
       ? `${statementFor(input).headline} The ${prohibitedBy(input)} programme reaches most dealings, not only named parties.`
-      : tier
+      : tier && !statementFor(input).oldClaimsOnly
         ? `${statementFor(input).headline} Exposure depends on the parties and sectors involved.`
         : statementFor(input).headline;
 
@@ -682,7 +682,8 @@ function considerations(input: DecisionInput): ConsiderationRow[] {
       : `${worstGovernance.label} is the weakest measure at ${(worstGovernance.risk as number).toFixed(1)}/10 risk, which is comparatively strong; public records are more likely to be reliable.`
     : "World Bank governance evidence is unavailable for this jurisdiction, so institutional quality cannot be assessed.";
 
-  const boReviewNote = getBoRegisterReview(input.iso2)?.note;
+  const boReview = getBoRegisterReview(input.iso2);
+  const boReviewNote = boReview?.note;
   const boWhy = boRegister
     ? `A beneficial-ownership register exists and is ${boRegisterLabel(boRegister.status).toLowerCase()}${boRegister.since ? `, live since ${boRegister.since}` : ""}.${boReviewNote ? ` ${boReviewNote}` : ""}`
     : "No beneficial-ownership register is recorded for this jurisdiction, so ownership cannot be checked against an official source.";
@@ -718,7 +719,9 @@ function considerations(input: DecisionInput): ConsiderationRow[] {
       key: "beneficial-ownership",
       factor: "Beneficial ownership transparency",
       why: boWhy,
-      mitigants: boRegister
+      mitigants: boRegister && boReview?.coversDomesticCompanies === false
+        ? ["Verify ownership from at least two independent sources.", "Use the register only for a foreign company registered to do business here."]
+        : boRegister
         ? ["Check the register and reconcile it against what the customer declares.", "Escalate any unexplained difference."]
         : ["Verify ownership from at least two independent sources.", "Escalate unresolved opacity to Compliance."],
     },

@@ -2,17 +2,12 @@
  * Risk details for the country maps (world choropleth on /countries, regional map on
  * each report). It carries all country evidence; for outlines alone use worldShapes.ts.
  */
-import {
-  computeCountryRiskScore,
-  governanceRisk,
-  type RiskBand,
-  type RiskDomains,
-} from "../data/countryRiskScore.js";
+import type { RiskBand, RiskDomains } from "../data/countryRiskScore.js";
 import { computeCountryRiskCurrent } from "../data/countryRiskMethodology.js";
 import { getCountryByIso2 } from "../data/countries.js";
 import { coveredPlaceByMapName, type CoveredPlace } from "../data/coveredPlaces.js";
 import { iso2ForFeature } from "../data/atlasResolve.js";
-import { getCurrentGovernanceDimensions } from "../data/governanceV4.js";
+import { governanceHeadlineFigures } from "../data/countryRiskGovernancePresentation.js";
 import { BAND_COLOUR } from "./risk/riskBands.js";
 
 export { BAND_COLOUR };
@@ -31,23 +26,15 @@ export interface FeatureMeta {
 }
 
 /**
- * Fills any gap in the tooltip's three bars from the World Bank figures the
- * country page uses. A figure already shown is kept. Estimates are not borrowed,
- * so a place the World Bank does not cover still reads "n/a".
+ * The tooltip's three bars are the World Bank figures the country page shows,
+ * so the two cannot disagree. Estimates are not borrowed: a place the World Bank
+ * does not cover has no bars.
  */
-function withCurrentFigures(iso2: string, shown: RiskDomains | undefined): RiskDomains | undefined {
-  const now = getCurrentGovernanceDimensions(iso2);
-  if (!now) return shown;
-  const mean = (values: Array<number | undefined>) => {
-    const known = values.filter((value): value is number => value !== undefined);
-    return known.length ? governanceRisk(known.reduce((sum, value) => sum + value, 0) / known.length) : null;
-  };
-  return {
-    corruption: shown?.corruption ?? mean([now.cc]),
-    ruleOfLaw: shown?.ruleOfLaw ?? mean([now.rl, now.rq, now.ge]),
-    politicalStability: shown?.politicalStability ?? mean([now.pv]),
-    accountability: shown?.accountability ?? mean([now.va]),
-  };
+function tooltipFigures(iso2: string): RiskDomains | undefined {
+  const figures = governanceHeadlineFigures(iso2);
+  if (!figures) return undefined;
+  const { corruption, ruleOfLaw, politicalStability, accountability } = figures;
+  return { corruption, ruleOfLaw, politicalStability, accountability };
 }
 
 /** Points and polygons must use the same published result and tooltip context. */
@@ -64,14 +51,12 @@ export function countryMapMeta(iso2: string | undefined, atlasName = ""): Featur
     return { ...meta, under: { name: parent.name, score, band } };
   }
   const { score, band } = computeCountryRiskCurrent(country.iso2);
-  const context = computeCountryRiskScore(country.iso2);
   return {
     iso2: country.iso2,
     name: country.name,
     score,
     band,
-    // Only the three WGI mini-bars use the legacy domains.
-    domains: withCurrentFigures(country.iso2, context.hasGovernance ? context.domains : undefined),
+    domains: tooltipFigures(country.iso2),
   };
 }
 

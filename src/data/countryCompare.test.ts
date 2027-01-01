@@ -1,3 +1,4 @@
+import keptComparePairs from "./keptComparePairs.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { getCountryByIso2, getCountryBySlug } from "./countries.js";
 import {
@@ -178,9 +179,27 @@ describe("curated comparator selection", () => {
     const details = compareComparatorDetails("VE", 5);
     expect(details.length).toBeGreaterThan(0);
     expect(details.every((item) => item.status === "complete")).toBe(true);
-    expect(details.every((item) => item.reason === "same-subregion" || item.reason === "same-region")).toBe(true);
+    expect(details.every((item) => ["same-subregion", "linked-state", "same-region"].includes(item.reason))).toBe(true);
     expect(details.every((item) => item.reasonLabel.length > 0)).toBe(true);
     expect(new Set(details.map((item) => item.methodologyVersion)).size).toBe(1);
+  });
+
+  it("offers a territory its state and sibling territories before its wider region", () => {
+    const jersey = compareComparatorDetails("JE", 5);
+    const linked = jersey.filter((item) => item.reason === "linked-state");
+    expect(linked.map((item) => item.country.iso2)).toEqual(expect.arrayContaining(["GB", "BM", "KY"]));
+    expect(linked.every((item) => item.reasonLabel === "United Kingdom and its territories")).toBe(true);
+    expect(jersey.findIndex((item) => item.reason === "same-region")).toBeGreaterThan(jersey.findIndex((item) => item.reason === "linked-state"));
+    expect(compareComparatorDetails("PR", 5)[0]).toMatchObject({ reason: "linked-state", reasonLabel: "United States and its territories" });
+    expect(compareComparatorDetails("AW", 5).map((item) => item.country.iso2)).toContain("NL");
+    // A sovereign state is still compared with its neighbours first.
+    expect(compareComparatorDetails("BS", 5).every((item) => item.reason === "same-subregion")).toBe(true);
+  });
+
+  it("keeps every comparison page that was built before territories changed region", () => {
+    const emitted = new Set(emittedComparePairs().map((pair) => pair.slug));
+    expect(keptComparePairs.length).toBeGreaterThan(50);
+    for (const slug of keptComparePairs) expect(emitted.has(slug), slug).toBe(true);
   });
 
   it("includes country-page comparison targets in the prerender set", () => {

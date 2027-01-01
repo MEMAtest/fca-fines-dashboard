@@ -40,3 +40,31 @@ export function buildCountryRiskGovernanceEvidenceRows(iso2: string): CountryRis
     }];
   });
 }
+
+export interface GovernanceHeadlineFigures {
+  corruption: number | null;
+  ruleOfLaw: number | null;
+  politicalStability: number | null;
+  accountability: number | null;
+  /** Rule of law, regulatory quality and government effectiveness together. */
+  governmentAndRuleOfLaw: number | null;
+}
+
+/**
+ * A few of the rows above for small displays (the map tooltip, the framework
+ * signals), so those can never disagree with the figures on the country page.
+ * Null where the World Bank publishes nothing for the place.
+ */
+export function governanceHeadlineFigures(iso2: string): GovernanceHeadlineFigures | null {
+  const rows = buildCountryRiskGovernanceEvidenceRows(iso2);
+  if (!rows.length) return null;
+  const risk = (key: keyof WgiDimensions) => rows.find((row) => row.key === key)?.risk ?? null;
+  const three = [risk("rl"), risk("rq"), risk("ge")].filter((value): value is number => value !== null);
+  return {
+    corruption: risk("cc"),
+    ruleOfLaw: risk("rl"),
+    politicalStability: risk("pv"),
+    accountability: risk("va"),
+    governmentAndRuleOfLaw: three.length ? Math.round((three.reduce((sum, value) => sum + value, 0) / three.length) * 10) / 10 : null,
+  };
+}

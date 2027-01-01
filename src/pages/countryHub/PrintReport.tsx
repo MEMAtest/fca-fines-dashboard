@@ -4,6 +4,7 @@ import { recentChangesForCountry } from "../../data/countryChanges.js";
 import { EXPOSURE_HEADING, exposureSummary } from "../../data/countryExposureSummary.js";
 import { COUNTRY_SCORE_MEASURES } from "../../data/countryRiskV3Presentation.js";
 import { countryBrief } from "../../data/countryBrief.js";
+import { egmontCoverState, getEgmontCover } from "../../data/egmontMembership.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import { countryRules, FIRM_HOMES, homeOf, RULES_CHECKED_AT, RULES_SCOPE, rulesSummary } from "../../data/countryRules.js";
@@ -57,6 +58,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
   const { country, view, publicExplanation, publishedScore, publishedBand, rank, globalAverage, listNames, officialLists, sanctionsStatement, decision, bandNote, regulatory, egmont } = m;
   const brief = countryBrief(view);
   const exposure = exposureSummary(country.iso2);
+  const cover = getEgmontCover(country.iso2);
   const missing = unscoredStatusLabel(country.iso2);
   const changes = recentChangesForCountry(country.iso2, 6);
   const started = ACTIVITIES.map((item) => item.id).filter((id) => {
@@ -161,7 +163,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
       </Part>
 
       <Part title="Regulators">
-        <p>{m.fatfNetworkLabel}. {egmont ? `Its financial intelligence unit${egmont.fiu ? ` (${egmont.fiu})` : ""} is in the Egmont Group${egmont.suspended ? ", suspended since October 2023" : ""}.` : "It has no financial intelligence unit in the Egmont Group."}
+        <p>{m.fatfNetworkLabel}. {egmont ? `Its financial intelligence unit${egmont.fiu ? ` (${egmont.fiu})` : ""} is in the Egmont Group${egmont.suspended ? ", suspended since October 2023" : ""}.` : cover ? `Its reports go to ${cover.fiu}, the unit for ${egmontCoverState(cover.state)}, which is in the Egmont Group.` : "It has no financial intelligence unit in the Egmont Group."}
           {regulatory.regulators.length > 0 && ` We track ${regulatory.regulators.map((item) => `${item.fullName} (${item.code})`).join(", ")}.`}</p>
       </Part>
 

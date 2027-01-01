@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { getCountryByIso2 } from "./countries.js";
-import { buildCountryView } from "./countryView.js";
+import { buildCountryIndex, buildCountryView } from "./countryView.js";
 import { buildCountryFaqs } from "./countryFaq.js";
 import { buildSanctionsStatement, sanctionsCheckedDate, SCREENING_LINE } from "./countrySanctionsStatement.js";
 import {
@@ -116,5 +116,38 @@ describe("arms embargo wording", () => {
 
   it("keeps the label where wider sectoral measures apply", () => {
     expect(stmt("VE").short).toBe("Sectoral sanctions in force");
+  });
+});
+
+describe("old claims rules", () => {
+  it("does not call a rule on old claims sanctions on the country", () => {
+    for (const code of ["RS", "ME"]) {
+      const statement = stmt(code);
+      expect(statement.state, code).toBe("none");
+      expect(statement.oldClaimsOnly, code).toBe(true);
+      expect(statement.short, code).toBe("Old claims rule only");
+      expect(statement.headline, code).toContain("is not under UN, UK, EU or US country sanctions. One EU rule still bars settling certain old claims");
+      expect(statement.headline, code).not.toMatch(/sectoral/i);
+    }
+  });
+
+  it("shows no sanctions tier for them on the list and map, and a low trade row", () => {
+    const view = buildCountryView(getCountryByIso2("RS")!);
+    expect(view.sanctionsTier).toBeUndefined();
+    expect(view.sectorExposure.find((row) => row.sector === "Trade & export controls")).toMatchObject({ level: "Low" });
+    expect(view.attribution.sanctions.imposers.find((row) => row.imposer === "EU")).toMatchObject({ active: true, tierLabel: "Old claims rule" });
+    expect(buildCountryIndex().find((entry) => entry.country.iso2 === "ME")?.sanctionsTier).toBeUndefined();
+  });
+
+  it("leaves the recommended treatment as it was", () => {
+    // The treatment logic already read these rules as narrow. The wording caught up; the advice did not move.
+    expect(buildCountryView(getCountryByIso2("RS")!).decision.treatmentHeadline).toBe("Standard + Enhanced Checks");
+    expect(buildCountryView(getCountryByIso2("ME")!).decision.treatmentHeadline).toBe("Standard + Enhanced Checks");
+  });
+
+  it("changes nothing where a claims rule sits beside real measures", () => {
+    expect(stmt("HT").headline).toBe("Haiti is under sectoral sanctions from the EU and targeted sanctions from the UK and UN.");
+    expect(stmt("LY").state).toBe("sectoral");
+    expect(buildCountryView(getCountryByIso2("LY")!).sanctionsTier).toBe("sectoral");
   });
 });
