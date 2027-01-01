@@ -51,8 +51,8 @@ The FCA lists two more people on its 2026 page, Aaron Chalmers and Jason Agbodza
 | Censured firm | Month | Fine it would have faced | Why there was no fine |
 | ------------- | ----- | ------------------------ | --------------------- |
 | Carillion plc | February | £37,910,000 | In liquidation |
-| Sapia Partners | April | £7,412,000 | Agreed to pay clients £19,637,950 |
-| CACEIS UK | June | £23,091,900 | Agreed to pay clients £31,714,068 |
+| Sapia Partners | April | £7,412,000 | Agreed to pay clients £19.6m |
+| CACEIS UK | June | £23,091,900 | Agreed to pay clients £31.7m |
 | Equity for Growth | July | £386,467 | In liquidation |
 
 The last three amounts are after a 30% settlement discount. Together the four fines would have come to £68.8 million, more than three times what the FCA did impose. Sapia and CACEIS UK agreed to pay £51.4 million between them to clients of WealthTek, a wealth manager that collapsed.

@@ -122,13 +122,13 @@ export const fcaChartData = {
     },
     {
      "category": "Mis Selling",
-     "amount": 1902200,
-     "count": 2
+     "amount": 2787200,
+     "count": 4
     },
     {
      "category": "Fraud",
-     "amount": 1843577,
-     "count": 4
+     "amount": 958577,
+     "count": 2
     },
     {
      "category": "Governance",
@@ -260,8 +260,8 @@ export const fcaChartData = {
     },
     {
      "category": "Market Abuse",
-     "amount": 128335000,
-     "count": 3
+     "amount": 136430600,
+     "count": 5
     },
     {
      "category": "Not classified",
@@ -279,11 +279,6 @@ export const fcaChartData = {
      "count": 4
     },
     {
-     "category": "Fraud",
-     "amount": 24301600,
-     "count": 6
-    },
-    {
      "category": "Investment",
      "amount": 18643000,
      "count": 1
@@ -292,6 +287,11 @@ export const fcaChartData = {
      "category": "Lending",
      "amount": 18610200,
      "count": 2
+    },
+    {
+     "category": "Mis Selling",
+     "amount": 12377800,
+     "count": 1
     },
     {
      "category": "Insurance",
@@ -309,6 +309,11 @@ export const fcaChartData = {
      "count": 1
     },
     {
+     "category": "Financial Promotions",
+     "amount": 3827100,
+     "count": 2
+    },
+    {
      "category": "Conflicts",
      "amount": 1598000,
      "count": 1
@@ -317,6 +322,11 @@ export const fcaChartData = {
      "category": "Client Money",
      "amount": 24500,
      "count": 2
+    },
+    {
+     "category": "Fraud",
+     "amount": 1100,
+     "count": 1
     }
    ],
    "topFirms": [
@@ -1055,8 +1065,8 @@ export const fcaChartData = {
     },
     {
      "category": "Conduct",
-     "amount": 56535400,
-     "count": 3
+     "amount": 56605400,
+     "count": 4
     },
     {
      "category": "Principles",
@@ -1082,11 +1092,6 @@ export const fcaChartData = {
      "category": "Market Abuse",
      "amount": 486500,
      "count": 3
-    },
-    {
-     "category": "Fraud",
-     "amount": 70000,
-     "count": 1
     }
    ],
    "topFirms": [
@@ -1198,8 +1203,8 @@ export const fcaChartData = {
    "breachData": [
     {
      "category": "Conduct",
-     "amount": 92877600,
-     "count": 3
+     "amount": 92968600,
+     "count": 4
     },
     {
      "category": "Investment",
@@ -1234,11 +1239,6 @@ export const fcaChartData = {
     {
      "category": "Market Abuse",
      "amount": 100000,
-     "count": 1
-    },
-    {
-     "category": "Fraud",
-     "amount": 91000,
      "count": 1
     }
    ],
@@ -1508,7 +1508,7 @@ export const fcaChartData = {
      "count": 5
     },
     {
-     "category": "Fraud",
+     "category": "Disclosure",
      "amount": 10002300,
      "count": 1
     },
@@ -1567,7 +1567,7 @@ export const fcaChartData = {
      "firm": "Metro Bank Plc",
      "amount": 10002300,
      "year": 2022,
-     "breach": "Fraud"
+     "breach": "Disclosure"
     }
    ]
   },
@@ -1656,7 +1656,7 @@ export const fcaChartData = {
      "count": 1
     },
     {
-     "category": "Fraud",
+     "category": "Systems & Controls",
      "amount": 11164400,
      "count": 1
     },
@@ -1682,7 +1682,7 @@ export const fcaChartData = {
      "firm": "Equifax Limited",
      "amount": 11164400,
      "year": 2023,
-     "breach": "Fraud"
+     "breach": "Systems & Controls"
     },
     {
      "firm": "Guaranty Trust Bank (UK) Limited (GT Bank)",
