@@ -4,6 +4,67 @@
   position: relative;
   width: 100%;
 }
+.cx-locate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  container-type: inline-size;
+}
+.cx-locate button, .cx-locate select {
+  flex: 1 0 auto;
+  min-height: 40px;
+  padding: 4px 9px;
+  border-radius: 9px;
+  border: 1px solid #cadad6;
+  background: #fff;
+  color: #174940;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cx-locate select {
+  flex: 1.5 1 137px;
+  min-width: 132px;
+  max-width: 100%;
+  color: #122d39;
+}
+.cx-locate button:hover { background: #e1f1ea; }
+.cx-locate button[aria-pressed=true] { color: white; background: #0d6955; border-color: #0d6955; }
+.cx-locate :focus-visible { outline: 2px solid #0d6955; outline-offset: 2px; }
+@container (max-width: 650px) {
+  .cx-locate select { flex-basis: 100%; min-height: 44px; font-size: 1rem; }
+  .cx-locate button { flex: 1 0 30%; min-height: 44px; padding-inline: 3px; }
+}
+@container (max-width: 239px) {
+  .cx-locate button { flex-basis: 45%; }
+}
+.cx-map__pin {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(172px, 100%);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #0b2936;
+  color: white;
+  font-size: .8125rem;
+  font-weight: 650;
+  text-align: center;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 5px #0b29363d;
+}
+.cx-map__note {
+  color: #475569;
+  text-align: center;
+  margin-top: 4px;
+  font-size: .75rem;
+  line-height: 1.4;
+}
 .cx-map__svg {
   display: block;
   width: 100%;

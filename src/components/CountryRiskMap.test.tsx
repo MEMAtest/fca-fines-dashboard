@@ -66,6 +66,23 @@ afterEach(() => {
 });
 
 describe("CountryRiskMap coverage", () => {
+  it("finds islands and mainland countries without leaving the map, respecting filters", async () => {
+    const onSelect = vi.fn();
+    const { container, rerender } = renderMap({ selectedIso2: "SG", onSelect });
+    const finder = await screen.findByRole("combobox", { name: "Find on map" });
+    expect(finder.querySelectorAll("option:not(:disabled)")).toHaveLength(214);
+    expect(container.querySelector(".cx-map__pin")?.textContent).toContain("Singapore · ");
+    expect(screen.getByText("Lower 0–2.9")).toBeInTheDocument();
+    fireEvent.change(finder, { target: { value: "MU" } });
+    expect(onSelect).toHaveBeenCalledWith("MU");
+    fireEvent.click(screen.getByRole("button", { name: "Show Germany on map" }));
+    expect(onSelect).toHaveBeenLastCalledWith("DE");
+    rerender(<MemoryRouter><CountryRiskMap selectedIso2="DE" onSelect={onSelect} dimUnmatched={(iso) => iso !== "DE"} /></MemoryRouter>);
+    expect(finder.querySelectorAll("option:not(:disabled)")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Show Singapore on map" })).toBeNull();
+    expect(container.querySelector(".cx-map__pin")?.textContent).toContain("Germany · ");
+  });
+
   it("draws each of the 214 published ratings exactly once with its actual band and score", async () => {
     const { container } = renderMap();
     await screen.findByRole("button", { name: /zoom in/i });
@@ -86,6 +103,8 @@ describe("CountryRiskMap coverage", () => {
     const layer = buildLayer("tax", buildCountryIndex())!;
     const { container } = renderMap({ layer });
     await screen.findByRole("button", { name: /zoom in/i });
+    expect(screen.queryByRole("combobox", { name: "Find on map" })).toBeNull();
+    expect(container.querySelector(".cx-map__pin, .cx-map__note")).toBeNull();
     const members = membersOf(layer);
     expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(members.filter(({ code }) => SMALL_PLACE_COORDS[code]).length);
     for (const { code, group } of members) {

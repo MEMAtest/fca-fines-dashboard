@@ -21,7 +21,8 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import { CountryFlag } from "./CountryFlag.js";
 import "../styles/country-map.css";
 import { resolveCountry, countrySlug } from "../data/countries.js";
-import { type RiskBand, type RiskDomains } from "../data/countryRiskScore.js";
+import { type RiskDomains } from "../data/countryRiskScore.js";
+import { BANDS_ASCENDING, RISK_BANDS } from "./risk/riskBands.js";
 import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
 import {
   BAND_COLOUR,
@@ -53,6 +54,7 @@ const IDENTITY: Transform = { k: 1, x: 0, y: 0 };
 const MIN_SCALE = 1;
 const MAX_SCALE = 8;
 const ZOOM_STEP = 1.6; // multiplicative step for the +/- buttons
+const QUICK_FIND = ["SG", "DE", "US", "CA", "MU", "EG"];
 
 const PILLAR_ROWS: Array<{ key: keyof RiskDomains; label: string }> = [
   { key: "corruption", label: "Corruption" },
@@ -194,10 +196,10 @@ export function CountryRiskMap({
   // A single tab stop rather than 214. Arrow keys visit matching jurisdictions
   // alphabetically, whether their mark is a shape or a point.
   const [focused, setFocused] = useState<string>();
-  const order = useMemo(() => [...meta.values(), ...points.map(({ fm }) => fm)]
+  const choices = useMemo(() => [...meta.values(), ...points.map(({ fm }) => fm)]
     .filter((fm) => fm.iso2 && !dimUnmatched?.(fm.iso2))
-    .sort((a, b) => a.name.localeCompare(b.name, "en-GB"))
-    .map((fm) => fm.iso2!), [meta, points, dimUnmatched]);
+    .sort((a, b) => a.name.localeCompare(b.name, "en-GB")), [meta, points, dimUnmatched]);
+  const order = useMemo(() => choices.map((fm) => fm.iso2!), [choices]);
   const tabStop = focused && order.includes(focused) ? focused
     : selectedIso2 && order.includes(selectedIso2) ? selectedIso2 : order[0];
   // Current scale for native (non-React) handlers without re-binding on every zoom.
@@ -237,6 +239,44 @@ export function CountryRiskMap({
     setTransform(IDENTITY);
     setHover(null);
   }, []);
+
+  // Follow the *placed* dot, or the main land mass, not distant territories.
+  const pin = useMemo(() => {
+    if (!pathGen || layer || !selectedIso2 || !order.includes(selectedIso2)) return null;
+    const dot = dots.find(({ fm }) => fm.iso2 === selectedIso2);
+    if (dot) return { fm: dot.fm, point: dot.point };
+    const feature = features.find((f) => meta.get(f)?.iso2 === selectedIso2);
+    if (!feature) return null;
+    const geometry = feature.geometry;
+    const main = geometry.type === "MultiPolygon"
+      ? geometry.coordinates.map((coordinates: number[][][]) => ({ type: "Polygon" as const, coordinates }))
+        .sort((a: GeoJSON.Polygon, b: GeoJSON.Polygon) => pathGen.area(b) - pathGen.area(a))[0]
+      : geometry;
+    return { fm: meta.get(feature)!, point: pathGen.centroid(main) };
+  }, [pathGen, layer, selectedIso2, order, dots, features, meta]);
+  const px = pin ? pin.point[0] * k + tx : -1;
+  const py = pin ? pin.point[1] * k + ty : -1;
+  const inFrame = px >= 0 && px <= width && py >= 0 && py <= height;
+  const above = py > height / 2;
+  const narrow = width < 480;
+  const labelX = clamp(px, 86, width - 86);
+  const previousSelection = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!pin) {
+      previousSelection.current = undefined;
+    } else if (pin.fm.iso2 !== previousSelection.current) {
+      previousSelection.current = pin.fm.iso2;
+      setHover(null);
+      if (!inFrame) reset();
+    }
+  }, [pin, inFrame, reset]);
+
+  function locate(code: string) {
+    if (!code) return;
+    reset();
+    if (onSelect) onSelect(code);
+    else navigate(`/countries?tab=map&country=${code}`);
+  }
 
   // Cursor-anchored wheel zoom. Attached natively (not via React's onWheel) so we
   // can call preventDefault on a passive-by-default wheel event, and ONLY while the
@@ -407,6 +447,23 @@ export function CountryRiskMap({
   const popupWidth = Math.min(width, 214);
 
   return (
+    <>
+    {!loading && !layer && variant === "inline" && (
+      <div className="cx-locate" role="group" aria-label="Find a jurisdiction on the map">
+        <select aria-label="Find on map" value="" disabled={!order.length} onChange={(e) => locate(e.target.value)}>
+          <option value="" disabled>{order.length ? "Find on map" : "No matches"}</option>
+          {choices.map(({ iso2, name }) => <option key={iso2} value={iso2}>{name}</option>)}
+        </select>
+        {QUICK_FIND.map((code) => {
+          const name = choices.find((item) => item.iso2 === code)?.name;
+          if (!name) return null;
+          return <button key={code} type="button" aria-label={`Show ${name} on map`}
+            aria-pressed={selectedIso2 === code} onClick={() => locate(code)}>
+            {code === "US" ? "US" : name}
+          </button>;
+        })}
+      </div>
+    )}
     <div ref={wrapRef} className={`cx-map${variant === "overlay" ? " cx-map--overlay" : ""}`}>
       {loading ? (
         <div className="cx-map__ph" style={{ height: height || 320 }} />
@@ -463,7 +520,21 @@ export function CountryRiskMap({
                 );
               })}
             </g>
+            {pin && inFrame && <g transform={`translate(${px} ${py})`} pointerEvents="none" aria-hidden="true" fill="none">
+              {!narrow && <line x1="0" y1={above ? -10 : 10} x2={labelX - px} y2={above ? -22 : 22} stroke="#0b2936" strokeWidth="2" />}
+              <circle r="10" stroke="white" strokeWidth="4" />
+              <circle r="10" stroke="#0b2936" strokeWidth="2" />
+            </g>}
           </svg>
+          {pin && inFrame && (narrow || !hover) && <span className="cx-map__pin" aria-hidden="true" style={narrow ? {
+            display: "block", position: "static", margin: "6px auto", maxWidth: "100%",
+          } : {
+            left: labelX,
+            top: py + (above ? -21 : 21),
+            transform: above ? "translate(-50%, -100%)" : "translateX(-50%)",
+          }}>
+            {pin.fm.name} · {pin.fm.score?.toFixed(1) ?? "Not scored"}
+          </span>}
 
           <div className={width < 480 ? "cx-mapzoom cx-mapzoom--row" : "cx-mapzoom"} role="group" aria-label="Map zoom controls">
             <button
@@ -564,10 +635,10 @@ export function CountryRiskMap({
               {layer.rest}
             </span>
           </>
-        ) : (["low", "moderate", "high", "very-high"] as RiskBand[]).map((b) => (
+        ) : BANDS_ASCENDING.map((b) => (
           <span key={b} className="cx-map__legend-item">
             <span className="cx-map__legend-swatch" style={{ background: BAND_COLOUR[b] }} />
-            {countryRiskV3BandLabel(b)}
+            {countryRiskV3BandLabel(b)} {RISK_BANDS[b].range.replace(" to ", "–")}
           </span>
         ))}
         {!layer && <span className="cx-map__legend-item">
@@ -575,7 +646,9 @@ export function CountryRiskMap({
           Not scored
         </span>}
       </div>
+      {!layer && <div className="cx-map__note">With limited evidence, a score below {RISK_BANDS.low.max} can still be Moderate.</div>}
     </div>
+    </>
   );
 }
 
