@@ -39,7 +39,7 @@ describe("where people come from", () => {
   const origins = {
     since: "2026-12-31", visits: 4, views: 9, used: 1, hidden: 2,
     countries: [{ code: "GB", visits: 3, views: 8, used: 1, places: [{ name: "London", visits: 2 }, { name: "Elsewhere", visits: 1 }], sources: [{ name: "Google", visits: 3 }], pages: [{ name: "/", visits: 3 }] }, { code: "", visits: 1, views: 1, used: 0, places: [], sources: [], pages: [] }],
-    sources: [{ name: "Google", kind: "Search" as const, visits: 3, used: 1 }], first: [{ name: "/", visits: 3 }], devices: [{ name: "phone", visits: 1 }],
+    sources: [{ name: "Google", kind: "Search" as const, visits: 3, used: 1 }], first: [{ name: "/", visits: 3 }], networks: [], devices: [{ name: "phone", visits: 1 }],
   };
   it("shows countries, towns and sources", () => {
     const html = renderToStaticMarkup(<OpsOrigins report={origins} />);

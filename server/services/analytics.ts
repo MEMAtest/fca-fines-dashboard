@@ -30,8 +30,8 @@ export async function recordPageview(path: string, userAgent?: string, visit?: P
   await ensureTable();
   const sql = getSqlClient();
   const uaHash = hashText(userAgent);
-  await sql`INSERT INTO fca_pageviews (path, user_agent_hash, country_code, city, source_host, campaign, device, visitor_day, team)
-    VALUES (${path}, ${uaHash}, ${visit?.country ?? null}, ${visit?.city ?? null}, ${visit?.source ?? null}, ${visit?.campaign ?? null}, ${visit?.device ?? null}, ${visit?.visitorDay ?? null}, ${visit?.team ?? false})`;
+  await sql`INSERT INTO fca_pageviews (path, user_agent_hash, country_code, city, source_host, campaign, device, visitor_day, team, network, network_kind)
+    VALUES (${path}, ${uaHash}, ${visit?.country ?? null}, ${visit?.city ?? null}, ${visit?.source ?? null}, ${visit?.campaign ?? null}, ${visit?.device ?? null}, ${visit?.visitorDay ?? null}, ${visit?.team ?? false}, ${visit?.network?.name ?? null}, ${visit?.network?.kind ?? null})`;
 }
 
 export interface DailySummary {

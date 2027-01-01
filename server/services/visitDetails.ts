@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import type { NetworkOwner } from "./networkKinds.js";
 
 /** What we keep about a visit. Never the network address, and nothing is put on the visitor's device. */
 type Headers = Record<string, string | string[] | undefined>;
@@ -28,6 +29,8 @@ export type Device = "computer" | "phone" | "tablet";
 export interface PageVisit {
   country: string | null; visitorDay: string | null; city: string | null;
   source: string | null; campaign: string | null; device: Device | null; team?: boolean;
+  /** Whose network it was, when that is a firm or a data centre. See visitNetwork.ts. */
+  network?: NetworkOwner | null;
 }
 
 function cityOf(value: string): string | null {

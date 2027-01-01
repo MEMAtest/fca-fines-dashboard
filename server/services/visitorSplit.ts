@@ -14,7 +14,9 @@ export type ViewKind = "people" | "robots" | "ours";
 export interface PageView {
   browser: string; path: string; at: number;
   visitor?: string | null; country?: string | null; city?: string | null; source?: string | null; campaign?: string | null; device?: string | null;
-  /** Opened by someone signed in to the operations page. */
+  /** Whose network it was, when that is a firm or a data centre. */
+  network?: string | null; networkKind?: string | null;
+  /** Opened by someone signed in to the operations page or RUNway. */
   team?: boolean;
 }
 export interface VisitorDay { day: string; people: number; robots: number; ours: number }
@@ -163,7 +165,7 @@ export function splitViews(views: PageView[], active: ReadonlySet<string> = new 
       else for (const sitting of sittings(dayViews)) mark(sitting, tooFast(sitting) ? "robots" : "people");
     }
   }
-  return withoutSwarms(withTeam(out), active);
+  return withoutSwarms(withoutDataCentres(withTeam(out), active), active);
 }
 
 type Judged = PageView & { kind: ViewKind };
@@ -172,6 +174,10 @@ function withTeam(views: Judged[]): Judged[] {
   const team = new Set(views.filter((view) => view.team && view.visitor).map((view) => view.visitor));
   return views.map((view) => (view.team || team.has(view.visitor ?? "") ? { ...view, kind: "ours" } : view));
 }
+
+/** People do not browse from a data centre. Somebody who pressed something stays: a few firms send their staff out through one. */
+const withoutDataCentres = (views: Judged[], active: ReadonlySet<string>): Judged[] =>
+  views.map((view) => (view.kind === "people" && view.networkKind === "hosting" && !active.has(view.visitor ?? "") ? { ...view, kind: "robots" } : view));
 
 /**
  * A swarm: on one day, one country sends a dozen or more visitors who nearly all open a single page, say nothing about
@@ -198,12 +204,14 @@ const DAY = 24 * 60 * MINUTE;
 /** The first moment of the period: midnight, `days` days ago with today counted. */
 const startOf = (days: number, now: Date) => Date.parse(dayOf(now.getTime())) - (days - 1) * DAY;
 
-async function loadViews(sql: SqlClient, since: number): Promise<PageView[]> {
+const loadViews = (sql: SqlClient, since: number) => loadViewsBetween(sql, new Date(since), new Date("9999-01-01"));
+
+export async function loadViewsBetween(sql: SqlClient, from: Date, to: Date): Promise<PageView[]> {
   const rows = await sql(
     `SELECT left(user_agent_hash, 10) AS browser, path, (extract(epoch FROM created_at) * 1000)::float8 AS at,
-            visitor_day AS visitor, country_code AS country, city, source_host AS source, campaign, device, team
-     FROM public.fca_pageviews WHERE created_at >= $1::timestamptz ORDER BY created_at`,
-    [new Date(since).toISOString()],
+            visitor_day AS visitor, country_code AS country, city, source_host AS source, campaign, device, team, network, network_kind AS "networkKind"
+     FROM public.fca_pageviews WHERE created_at >= $1::timestamptz AND created_at < $2::timestamptz ORDER BY created_at`,
+    [from.toISOString(), to.toISOString()],
   );
   return rows.map((row) => ({ ...row, browser: String(row.browser ?? ""), path: String(row.path), at: Number(row.at) }));
 }

@@ -17,6 +17,8 @@ export interface VisitStory {
   /** Null when how they arrived was not being recorded yet. */
   source: string | null;
   device: string | null;
+  /** The firm or company whose own network it was. */
+  network: string | null;
   /** Time between first and last thing in each sitting. Time spent reading the last page is not known. */
   minutes: number; sittings: number; pages: number;
   steps: StoryStep[];
@@ -134,7 +136,7 @@ export function tellStories(people: PageView[], seen: ReadonlySet<string>, event
     return {
       at: moments[0].at, country: first?.country ?? done[0]?.country ?? null,
       town: first?.city && towns.has(townKey(first)) ? first.city : null,
-      source: checked ? nameSource(arrival?.source, arrival?.campaign).name : null, device: first?.device ?? null,
+      source: checked ? nameSource(arrival?.source, arrival?.campaign).name : null, device: first?.device ?? null, network: first?.network ?? null,
       minutes, sittings, pages: new Set(steps.map((step) => step.page)).size,
       steps: steps.slice(0, MOST_STEPS).map((step) => ({ ...step, did: inShort(step.did) })), more: Math.max(0, steps.length - MOST_STEPS),
       used: done.some(isUse), checked,
