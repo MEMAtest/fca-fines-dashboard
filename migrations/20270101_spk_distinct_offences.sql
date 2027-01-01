@@ -39,6 +39,21 @@ BEGIN
   SELECT count(*) INTO before_count FROM public.all_regulatory_fines_canonical;
   EXECUTE 'CREATE MATERIALIZED VIEW public.spk_candidate_20270101 AS ' || candidate;
   SELECT count(*) INTO after_count FROM public.spk_candidate_20270101;
+  FOR ix IN SELECT indexname, indexdef FROM pg_indexes WHERE schemaname='public'
+     AND tablename='all_regulatory_fines_canonical' ORDER BY indexname LOOP
+    rebuilt := rebuilt+1;
+    EXECUTE replace(replace(ix.indexdef,' ON public.all_regulatory_fines_canonical ',
+        ' ON public.spk_candidate_20270101 '),'INDEX ' || ix.indexname || ' ','INDEX spk_20270101_' || rebuilt || ' ');
+  END LOOP;
+  IF rebuilt <> 13 THEN RAISE EXCEPTION 'Index set changed'; END IF;
+  GRANT SELECT ON public.spk_candidate_20270101 TO monitor_readonly;
+  EXECUTE format('COMMENT ON MATERIALIZED VIEW public.spk_candidate_20270101 IS %L',original_comment);
+  ANALYZE public.spk_candidate_20270101;
+  -- Without statistics and indexes, an anti-match against a fresh projection
+  -- can repeatedly scan every row. Compare the two complete sets with one join.
+  RAISE NOTICE 'Indexes ready';
+  SET LOCAL enable_nestloop = off;
+  SET LOCAL work_mem = '32MB';
   IF after_count <> before_count + 2
     OR (SELECT count(DISTINCT id) FROM public.spk_candidate_20270101) <> after_count
     OR (SELECT count(DISTINCT canonical_case_id) FROM public.spk_candidate_20270101) <> after_count
@@ -52,16 +67,8 @@ BEGIN
         OR (o.duplicate_count IS DISTINCT FROM n.duplicate_count AND
           NOT (o.regulator='SPK' AND o.duplicate_count=2 AND n.duplicate_count=1))
     ) THEN RAISE EXCEPTION 'Candidate differs beyond the two expected SPK entries'; END IF;
-  FOR ix IN SELECT indexname, indexdef FROM pg_indexes WHERE schemaname='public'
-     AND tablename='all_regulatory_fines_canonical' ORDER BY indexname LOOP
-    rebuilt := rebuilt+1;
-    EXECUTE replace(replace(ix.indexdef,' ON public.all_regulatory_fines_canonical ',
-        ' ON public.spk_candidate_20270101 '),'INDEX ' || ix.indexname || ' ','INDEX spk_20270101_' || rebuilt || ' ');
-  END LOOP;
-  IF rebuilt <> 13 THEN RAISE EXCEPTION 'Index set changed'; END IF;
-  GRANT SELECT ON public.spk_candidate_20270101 TO monitor_readonly;
-  EXECUTE format('COMMENT ON MATERIALIZED VIEW public.spk_candidate_20270101 IS %L',original_comment);
-  ANALYZE public.spk_candidate_20270101;
+  SET LOCAL enable_nestloop = on;
+  RAISE NOTICE 'Verified projection';
   IF (SELECT relacl FROM pg_class WHERE oid=target) IS DISTINCT FROM
      (SELECT relacl FROM pg_class WHERE oid='public.spk_candidate_20270101'::regclass)
     THEN RAISE EXCEPTION 'Projection permissions differ'; END IF;
