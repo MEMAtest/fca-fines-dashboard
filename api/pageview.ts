@@ -44,6 +44,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     // RUNway sends this when one of us opens the visitor report, so our own visits that day are not counted as a visitor's.
     const team = req.query?.team === '1';
+    // Anybody could put this address in a page of their own, to have its readers left out of our figures.
+    if (team && !/^https:\/\/(www\.)?memaconsultants\.com(\/|$)/.test(String(req.headers.referer ?? ''))) return res.status(204).end();
     const path = team ? '/ops' : sanitizePath(req.query?.path as string);
     const userAgent = req.headers['user-agent'] || '';
     const network = team ? null : await findNetwork(getSqlClient(), req.headers);

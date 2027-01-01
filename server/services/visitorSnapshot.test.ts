@@ -11,7 +11,7 @@ function database(views: ReturnType<typeof row>[], saved: unknown = undefined) {
   const written: VisitorSnapshot[] = [], months: string[] = [];
   const sql = vi.fn(async (text: string, values: string[] = []) => {
     if (text.includes("FROM public.fca_pageviews")) {
-      if (values[1] !== "9999-01-01T00:00:00.000Z") months.push(values[0].slice(0, 7));
+      if (values[1] !== "9999-01-01T00:00:00.000Z") months.push(new Date(Date.parse(values[1]) - 1).toISOString().slice(0, 7));
       return views.filter((view) => view.at >= Date.parse(values[0]) && view.at < Date.parse(values[1]));
     }
     if (text.startsWith("SELECT report")) return saved ? [saved] : [];
@@ -50,6 +50,18 @@ describe("the visitor report RUNway reads", () => {
     await saveVisitorSnapshot(changed.sql, NOW);
     expect(same.months).not.toContain("2026-11");
     expect(changed.months).toContain("2026-11");
+  });
+});
+
+describe("a month that has only just begun", () => {
+  it("still knows an old browser from the weeks before it", async () => {
+    const chrome = (version: number, system: string) => shortHash(`Mozilla/5.0 (${system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`);
+    const mac = "Macintosh; Intel Mac OS X 10_15_7", windows = "Windows NT 10.0; Win64; x64";
+    const december = [10, 11, 12].flatMap((day) => [mac, windows].map((system) => ({ ...row(`2026-12-${day}T10:00:00Z`, "/"), browser: chrome(150, system) })));
+    const { sql } = database([...december, { ...row("2027-01-01T09:00:00Z", "/"), browser: chrome(120, mac) }, { ...row("2027-01-01T10:00:00Z", "/"), browser: chrome(150, mac) }]);
+    const months = await loadMonths(sql, new Date("2027-01-01T12:00:00Z"));
+    expect(months[12]).toMatchObject({ month: "2027-01", people: 1, robots: 1 });
+    expect(months[11]).toMatchObject({ month: "2026-12", people: 6, robots: 0 });
   });
 });
 

@@ -22,3 +22,12 @@ CREATE TABLE IF NOT EXISTS public.visitor_reports (
   made_at timestamptz NOT NULL DEFAULT now(),
   report jsonb NOT NULL
 );
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'fca_app') THEN
+    GRANT SELECT ON public.visit_networks TO fca_app;
+    GRANT SELECT, INSERT, UPDATE ON public.visitor_reports TO fca_app;
+  END IF;
+END
+$$;
