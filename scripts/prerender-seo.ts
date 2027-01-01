@@ -94,6 +94,7 @@ import {
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
 import { countrySeo, fatfListSeo } from "../src/data/pageSeo.js";
 import { fcaFinesPage } from "../src/data/fcaFinesPage.js";
+import { fcaReviewFor, fcaYearReview, latestFcaMonthReview, type FcaReview } from "../src/data/fcaReviews.js";
 import { fcaFirmSeo, fcaSeo, firmSeo, regulatorSeo } from "../src/data/regulatorSeo.js";
 import rankedComparePairs from "../src/data/rankedComparePairs.json" with { type: "json" };
 import { firstToFit, listingDescription, listingTitle } from "../src/utils/searchListing.js";
@@ -374,7 +375,7 @@ function renderFcaFineCaseBody(
   const firmHubSlug = normaliseFcaFineFirmSlug(record.firm);
   const firmHubLink = `<li><a href="/fca-fines/firms/${escapeHtml(firmHubSlug)}">See all FCA fines for ${escapeHtml(record.firm)}</a></li>`;
 
-  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><p><a href="/regulators/fca">FCA fines</a> / <a href="/years/${record.year}">${record.year}</a> / ${escapeHtml(record.firm)}</p><h1 class="seo-doc__title">${escapeHtml(record.firm)} FCA fine</h1><div class="seo-doc__body"><p>RegActions records a disclosed FCA monetary penalty of <strong>${escapeHtml(amount)}</strong> dated <strong>${escapeHtml(date)}</strong> for ${escapeHtml(record.firm)}.</p><h2>Case facts</h2><table><tbody><tr><th>Firm or individual</th><td>${escapeHtml(record.firm)}</td></tr><tr><th>Regulator</th><td>Financial Conduct Authority (FCA)</td></tr><tr><th>Date</th><td>${escapeHtml(date)}</td></tr><tr><th>Penalty</th><td>${escapeHtml(amount)}</td></tr><tr><th>RegActions breach classification</th><td>${escapeHtml(breach)}</td></tr><tr><th>Public case ID</th><td>${escapeHtml(record.caseId)}</td></tr></tbody></table><h2>Case summary</h2><p>${escapeHtml(summary)}</p><h2>Official evidence</h2><p>${source}</p>${note}<h2>Continue your research</h2><ul>${firmHubLink}<li><a href="/regulators/fca">Search the complete FCA fines database</a></li><li><a href="/fines/actions?regulator=FCA&amp;year=${record.year}">View FCA actions from ${record.year}</a></li><li><a href="/years/${record.year}">Compare enforcement actions in ${record.year}</a></li>${topicLink}<li><a href="/methodology/enforcement">Read the enforcement data methodology</a></li></ul><h2>Scope</h2><p>This page describes one source-linked monetary record. RegActions excludes non-monetary outcomes and amounts awaiting review from FCA fine totals. The FCA publication remains the authoritative source.</p></div></article></div></div>`;
+  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><p><a href="/regulators/fca">FCA fines</a> / <a href="/years/${record.year}">${record.year}</a> / ${escapeHtml(record.firm)}</p><h1 class="seo-doc__title">${escapeHtml(record.firm)} FCA fine</h1><div class="seo-doc__body"><p>RegActions records a disclosed FCA monetary penalty of <strong>${escapeHtml(amount)}</strong> dated <strong>${escapeHtml(date)}</strong> for ${escapeHtml(record.firm)}.</p><h2>Case facts</h2><table><tbody><tr><th>Firm or individual</th><td>${escapeHtml(record.firm)}</td></tr><tr><th>Regulator</th><td>Financial Conduct Authority (FCA)</td></tr><tr><th>Date</th><td>${escapeHtml(date)}</td></tr><tr><th>Penalty</th><td>${escapeHtml(amount)}</td></tr><tr><th>RegActions breach classification</th><td>${escapeHtml(breach)}</td></tr><tr><th>Public case ID</th><td>${escapeHtml(record.caseId)}</td></tr></tbody></table><h2>Case summary</h2><p>${escapeHtml(summary)}</p><h2>Official evidence</h2><p>${source}</p>${note}<h2>Continue your research</h2><ul>${reviewItem(fcaReviewFor(record.dateIssued))}${firmHubLink}<li><a href="/regulators/fca">Search the complete FCA fines database</a></li><li><a href="/fines/actions?regulator=FCA&amp;year=${record.year}">View FCA actions from ${record.year}</a></li><li><a href="/years/${record.year}">Compare enforcement actions in ${record.year}</a></li>${topicLink}<li><a href="/methodology/enforcement">Read the enforcement data methodology</a></li></ul><h2>Scope</h2><p>This page describes one source-linked monetary record. RegActions excludes non-monetary outcomes and amounts awaiting review from FCA fine totals. The FCA publication remains the authoritative source.</p></div></article></div></div>`;
 }
 
 export function buildFcaFineCasePageMeta(
@@ -738,11 +739,27 @@ function renderRegulatorHubBody(
   // Splice the extra crawlable content in just before the closing wrappers so it
   // sits inside .blog-article-content alongside the coverage snapshot.
   const closing = "</div></article></div></div>";
-  const injected = `${yearReportHtml}${fcaYearBrowseHtml}${countryLink}${finesTable}${faqHtml}`;
+  const latest = latestFcaMonthReview();
+  const latestReviews = code === "FCA" && latest
+    ? `<section><h2>Latest FCA fines reviews</h2><ul>${reviewItem(latest)}${reviewItem(fcaYearReview(Number(latest.href.slice(-4))))}</ul></section>`
+    : "";
+  const injected = `${latestReviews}${yearReportHtml}${fcaYearBrowseHtml}${countryLink}${finesTable}${faqHtml}`;
   if (!injected) return base;
   return base.endsWith(closing)
     ? `${base.slice(0, -closing.length)}${injected}${closing}`
     : `${base}${injected}`;
+}
+
+const reviewItem = (review: FcaReview | null) =>
+  review ? `<li><a href="${review.href}">${escapeHtml(review.title)}</a></li>` : "";
+
+/** Our articles on these fines, set just inside the end of a page's body. */
+function withReviews(body: string, ...reviews: Array<FcaReview | null>): string {
+  const items = [...new Map(reviews.filter((review) => review !== null).map((review) => [review.href, review])).values()].map(reviewItem).join("");
+  const closing = "</div></article></div></div>";
+  return items && body.endsWith(closing)
+    ? `${body.slice(0, -closing.length)}<h2>Read our reviews</h2><ul>${items}</ul>${closing}`
+    : body;
 }
 
 /**
@@ -2630,6 +2647,10 @@ async function buildPageMetas(): Promise<PageMeta[]> {
     );
   }
   const fcaYearReport = fcaYearReportsByYear.get(2026) ?? null;
+  const yearTotals = (year: number) => {
+    const report = fcaYearReportsByYear.get(year);
+    return report ? { count: report.fineCount, amount: report.totalAmount } : null;
+  };
 
   // All-time largest FCA fines + the most-fined firm, for the leaderboard
   // (Deliverable 2). Independent best-effort fetch so a failure here does not
@@ -3043,8 +3064,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       : null;
     // The FCA page is the site's most-shown page in Google: lead with the answer.
     const { title, description } = code === "FCA"
-      ? fcaSeo(currentYear, fcaYearReport && fcaYearReport.year === currentYear
-        ? { count: fcaYearReport.fineCount, amount: fcaYearReport.totalAmount } : null)
+      ? fcaSeo(currentYear, yearTotals(currentYear), fcaYearReportsByYear.has(currentYear) ? yearTotals(currentYear - 1) : null)
       : regulatorSeo(code, coverage);
     const keywords = `${code} fines, ${coverage.fullName}, regulatory enforcement, financial penalties, ${coverage.country}, compliance data, ${code} enforcement`;
     // Same pure inputs feed both the visible FAQ block (inside
@@ -3663,8 +3683,10 @@ async function buildPageMetas(): Promise<PageMeta[]> {
 
     years.slice(0, 25).forEach((y: any) => {
       const indexable = y.fineCount >= MIN_ENTITY_ACTIONS_FOR_INDEX;
-      const title = `FCA Fines ${y.year} | ${y.fineCount} fines totalling ${gbp.format(y.totalAmount)}`;
-      const description = `Every FCA fine issued in ${y.year}: ${y.fineCount} fines totalling ${gbp.format(y.totalAmount)}. See who was fined, how much and why, with links to the notices.`;
+      // Count what the FCA itself issued; its own total leaves court fines out.
+      const issued = yearTotals(y.year) ?? { count: y.fineCount, amount: y.totalAmount };
+      const title = `FCA Fines ${y.year} | ${issued.count} fines totalling ${gbp.format(issued.amount)}`;
+      const description = `Every FCA fine issued in ${y.year}: ${issued.count} fines totalling ${gbp.format(issued.amount)}. See who was fined, how much and why, with links to the notices.`;
       pages.push({
         path: `/years/${y.year}`,
         title,
@@ -3673,16 +3695,16 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         ogType: "website",
         noindex: !indexable,
         includeInSitemap: indexable,
-        bodyContent: renderHubBody(
+        bodyContent: withReviews(renderHubBody(
           title,
           description,
           [
             { label: "Year", value: String(y.year) },
-            { label: "Tracked actions", value: String(y.fineCount) },
-            { label: "Total amount", value: gbp.format(y.totalAmount) },
+            { label: "FCA fines", value: String(issued.count) },
+            { label: "Total amount", value: gbp.format(issued.amount) },
           ],
           `/years/${y.year}`,
-        ),
+        ), fcaYearReview(Number(y.year)), latestFcaMonthReview(Number(y.year))),
       });
     });
 
@@ -3700,7 +3722,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         dateModified: f.latestDate ?? undefined,
         noindex: !indexable,
         includeInSitemap: indexable,
-        bodyContent: renderHubBody(
+        bodyContent: withReviews(renderHubBody(
           title,
           description,
           [
@@ -3709,7 +3731,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
             { label: "Total amount", value: gbp.format(f.totalAmount) },
           ],
           `/firms/${f.slug}`,
-        ),
+        ), fcaReviewFor(f.latestDate)),
       });
     });
   } catch (error) {

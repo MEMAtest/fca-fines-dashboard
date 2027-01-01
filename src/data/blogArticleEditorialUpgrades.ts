@@ -296,58 +296,6 @@ export const blogArticleEditorialUpgrades: Record<
         "For board packs that turn large enforcement cases into control evidence and remediation decisions, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
-  "fca-fines-january-2026": {
-    title: "FCA Fines January 2026: Individual Accountability Guide",
-    seoTitle: "FCA Fines January 2026 | Individual Accountability",
-    excerpt:
-      "January 2026 FCA fines guide covering individual accountability, market abuse, insider dealing, Carillion-related findings, board evidence and senior manager read-across.",
-    readTime: "9 min read",
-    content: buildGuide({
-      heading: "FCA Fines January 2026: Individual Accountability Guide",
-      opening:
-        "January 2026 FCA fines created a concentrated individual-accountability signal, with the public fines table showing named individual penalties for market abuse, insider dealing, unlawful disclosure and integrity-related findings.",
-      matter: [
-        "The FCA 2026 fines page lists January actions against Richard Adam, Zafar Khan, Darren Anthony Reynolds, Dipesh Kerai and Bhavesh Hirani. The combined January penalties are just over GBP2.5 million, but the board-level signal is not the aggregate amount. The signal is that individual conduct, knowing concern, market disclosure and integrity findings can sit at the centre of an enforcement month.",
-        "The FCA enforcement page explains that the regulator uses criminal, civil and regulatory powers, including financial penalties, prohibitions, public censure and prosecution. It also states that warning notices, decision notices and final notices perform different roles, with final notices issued when the FCA takes action. That process context matters when boards read monthly fine tables.",
-      ],
-      regulatorRead: [
-        "January should be read beside the FCA market abuse, SMCR and financial-crime frameworks. A public fine against an individual can indicate weaknesses in issuer disclosure, information barriers, personal account dealing, suspicious transaction reporting, management oversight or fitness and propriety evidence.",
-        "The FCA hub is the starting point for UK read-across, but firms should also compare the same themes with SEC, FINRA, SFC and AMF enforcement. Market abuse and individual accountability are cross-border themes, and similar fact patterns can generate action in several markets.",
-      ],
-      enforcementSignals: [
-        "The first signal is named individual conduct. Boards should ask whether similar roles in the firm have clear responsibilities, training, escalation routes and evidence of challenge.",
-        "The second signal is market disclosure. Carillion-related findings show why issuer controls, audit committee escalation, announcement drafting, financial reporting controls and board challenge matter before a market update is released.",
-        "The third signal is insider dealing and unlawful disclosure. Watch lists, restricted lists, wall-crossing logs, deal-team access and personal dealing controls should be reviewed after each individual market abuse action.",
-      ],
-      boardUse: [
-        "A January 2026 board pack should not simply list five names and amounts. It should separate the actions by conduct theme, control owner, affected business model and relevance to the firm's current risk profile.",
-        "Senior managers should use the month as a reasonable-steps prompt. The pack should show whether the firm's individual-accountability map, market abuse surveillance, issuer disclosure controls and personal-dealing attestations would produce evidence quickly if challenged by the FCA.",
-      ],
-      searchQuery: "q=market%20abuse&regulator=FCA",
-      hubLinks: [
-        "[FCA](/regulators/fca)",
-        "[SEC](/regulators/sec)",
-        "[FINRA](/regulators/finra)",
-        "[SFC](/regulators/sfc)",
-      ],
-      sources: [
-        {
-          label: "FCA 2026 fines",
-          url: "https://www.fca.org.uk/news/news-stories/2026-fines",
-        },
-        {
-          label: "FCA enforcement powers and notices",
-          url: "https://www.fca.org.uk/about/how-we-regulate/enforcement",
-        },
-        {
-          label: "FCA Senior Managers and Certification Regime",
-          url: "https://www.fca.org.uk/firms/senior-managers-certification-regime",
-        },
-      ],
-      memaLink:
-        "Where January individual-accountability themes expose governance mapping or reasonable-steps evidence gaps, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
-    }),
-  },
   "fca-final-notices-explained": {
     title: "FCA Final Notices Explained: Enforcement Decision Guide",
     seoTitle: "FCA Final Notices Explained | Enforcement Decision Guide",

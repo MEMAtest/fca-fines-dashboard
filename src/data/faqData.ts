@@ -207,7 +207,22 @@ export const faqItems: FAQItem[] = [
     relatedArticle: 'fca-fines-december-2026',
   },
 
+  {
+    question: 'How many fines did the FCA impose in December 2026?',
+    answer: 'One. The FCA fined Equifax Limited £781,000 on 17 December 2026. It also cancelled the permission of 10 firms that month, and eight of those were over unpaid fees alone. The year ended on 20 fines worth £20,613,006.',
+    category: 'By Year',
+    slug: 'fca-fines-december-2026-count',
+    relatedArticle: 'fca-fines-december-2026',
+  },
+
   // ── Specific Cases ─────────────────────────────────────────────────────────
+  {
+    question: 'Why was Equifax fined by the FCA in 2026?',
+    answer: 'The FCA fined Equifax £781,000 in December 2026 for failing to act with due skill, care and diligence. It gave an unregulated overseas firm direct access to UK credit records by mistake, and did not check first with the authorised firm it thought was its customer. The overseas firm ran 61,386 searches in 11 weeks. The fine would have been £1,115,740 without the discount for settling early.',
+    category: 'Specific Cases',
+    slug: 'why-equifax-fined-2026',
+    relatedArticle: 'fca-fines-december-2026',
+  },
   {
     question: 'Why was Nationwide fined 44 million pounds?',
     answer: 'The FCA fined Nationwide Building Society £44,078,500 in December 2025 for inadequate financial crime systems and controls between October 2016 and July 2021. The fine would have been £62,969,297, but Nationwide settled early and received a 30% discount. The FCA said the society knew about weaknesses in its controls and did not fix them quickly enough.',
@@ -525,6 +540,7 @@ const ARTICLE_FAQ_MAP: Record<string, string[]> = {
   'fca-enforcement-trends-2013-2025': ['how-many-fca-fines-2025', 'total-fca-fines-since-2013', 'global-enforcement-trends'],
   'fca-final-notices-explained': ['what-is-fca-final-notice', 'what-happens-when-fca-fines-company'],
   'senior-managers-regime-fca-fines': ['smcr-and-fca-fines', 'can-fca-fine-individuals'],
+  'fca-fines-december-2026': ['why-equifax-fined-2026', 'fca-fines-december-2026-count', 'biggest-fca-fines-2026'],
   'fca-fines-january-2026': ['biggest-fca-fines-2026', 'how-many-fca-fines-2025'],
   'fca-enforcement-outlook-february-2026': ['biggest-fca-fines-2026', 'how-fca-calculates-fines'],
   'fca-fines-february-2026': ['biggest-fca-fines-2026', 'total-fca-fines-since-2013'],

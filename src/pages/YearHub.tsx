@@ -2,12 +2,14 @@ import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchFines, fetchYears } from "../api.js";
+import { fetchFines } from "../api.js";
 import { useSEO } from "../hooks/useSEO.js";
-import type { FineRecord, YearSummary } from "../types.js";
+import type { FineRecord } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { EvidenceTrigger } from "../components/EvidenceTrigger.js";
 import { getFcaFineCasePath } from "../utils/fcaFineCasePath.js";
+import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
+import { fcaYearReview, latestFcaMonthReview } from "../data/fcaReviews.js";
 
 const currency = new Intl.NumberFormat("en-GB", {
   style: "currency",
@@ -23,7 +25,6 @@ export function YearHub() {
   const { year: yearParam } = useParams<{ year: string }>();
   const year = Number(yearParam);
 
-  const [summary, setSummary] = useState<YearSummary | null>(null);
   const [records, setRecords] = useState<FineRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,12 +50,8 @@ export function YearHub() {
       setLoading(true);
       setError(null);
       try {
-        const [yearsRes, finesRes] = await Promise.all([
-          fetchYears(),
-          fetchFines(year),
-        ]);
+        const finesRes = await fetchFines(year);
         if (!mounted) return;
-        setSummary(yearsRes.data.find((y) => y.year === year) || null);
         setRecords(finesRes.data);
       } catch (e) {
         console.error(e);
@@ -70,7 +67,12 @@ export function YearHub() {
   }, [year]);
 
   const totals = useMemo(
-    () => ({ count: records.length, amount: sumAmount(records) }),
+    // The FCA leaves fines set by a court out of its own total, and so do our articles.
+    () => {
+      const court = records.filter(isFcaCourtOutcome);
+      const issued = records.filter((record) => !isFcaCourtOutcome(record));
+      return { count: issued.length, amount: sumAmount(issued), court: court.length, courtAmount: sumAmount(court) };
+    },
     [records],
   );
   const topPenalties = useMemo(
@@ -94,12 +96,8 @@ export function YearHub() {
       .slice(0, 10);
   }, [records]);
 
-  const annualReviewSlug = useMemo(() => {
-    if (!Number.isFinite(year)) return null;
-    if (year >= 2013 && year <= 2026)
-      return `/blog/fca-fines-${year}-annual-review`;
-    return null;
-  }, [year]);
+  const yearReview = fcaYearReview(year);
+  const monthReview = Number.isFinite(year) ? latestFcaMonthReview(year) : null;
 
   if (!Number.isFinite(year)) {
     return (
@@ -134,9 +132,14 @@ export function YearHub() {
             <Link to="/years" className="btn btn-ghost">
               All Years
             </Link>
-            {annualReviewSlug && (
-              <Link to={annualReviewSlug} className="btn btn-ghost">
+            {yearReview && (
+              <Link to={yearReview.href} className="btn btn-ghost">
                 Read Annual Review
+              </Link>
+            )}
+            {monthReview && (
+              <Link to={monthReview.href} className="btn btn-ghost">
+                {monthReview.title.split(":")[0]}
               </Link>
             )}
             {year === 2026 && (
@@ -156,16 +159,17 @@ export function YearHub() {
             <div className="hub-card" style={{ marginBottom: "1rem" }}>
               <div className="hub-card__meta">
                 <span className="hub-chip">
-                  {plural(summary?.fineCount ?? totals.count, "fine")}
+                  {plural(totals.count, "fine")}
                 </span>
                 <span className="hub-chip hub-chip--neutral">
-                  {currency.format(summary?.totalAmount ?? totals.amount)}
+                  {currency.format(totals.amount)}
                 </span>
               </div>
               <h3>At A Glance</h3>
               <p>
                 Largest penalties and top entities for {year}. Click into the
                 dashboard to compare with other years.
+                {totals.court > 0 && ` The tables also show ${plural(totals.court, "fine")} set by a court, worth ${currency.format(totals.courtAmount)}, which the FCA does not count as its own.`}
               </p>
             </div>
 

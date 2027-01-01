@@ -23,6 +23,7 @@ import type {
 } from "../types.js";
 import { buildEvidenceCase } from "../utils/evidenceCase.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
+import { fcaReviewFor } from "../data/fcaReviews.js";
 import "../styles/fca-fine-case.css";
 
 const currency = new Intl.NumberFormat("en-GB", {
@@ -293,6 +294,7 @@ export function FcaFineCase() {
 
   const sourceCopy = sourceStatusCopy(record.sourceStatus ?? "missing");
   const qualityReasons = qualityReasonCopy(record.quality.reasons);
+  const review = fcaReviewFor(record.dateIssued);
   const routeDiffersFromCanonical = canonicalPath !== `/fca-fines/${routeYear}/${routeFirmSlug}/${caseId}`;
 
   return (
@@ -417,6 +419,7 @@ export function FcaFineCase() {
 
             <section className="fca-case-pathways">
               <h2>Continue your research</h2>
+              {review ? <Link to={review.href}><span>{review.title}</span><small>Our article, with the cases explained</small></Link> : null}
               <Link to="/regulators/fca"><span>FCA overview</span><small>Coverage, trends and methodology</small></Link>
               <Link to={`/years/${record.year}`}><span>FCA actions in {record.year}</span><small>Annual totals and largest cases</small></Link>
               <Link to={`/firms/${record.firmSlug}`}><span>{record.firm}</span><small>All matched firm records</small></Link>

@@ -166,7 +166,7 @@ export const topicClusters: TopicCluster[] = [
         role: "One fine and a censure",
       },
       {
-        title: "FCA Fines January 2026: Individual Accountability Guide",
+        title: "FCA Fines January 2026: Reynolds, Carillion and Insider Dealing",
         slug: "fca-fines-january-2026",
         role: "Individual-accountability baseline",
       },
@@ -371,7 +371,7 @@ export const topicClusters: TopicCluster[] = [
         role: "Recent market disclosure case study",
       },
       {
-        title: "FCA Fines January 2026: Individual Accountability Guide",
+        title: "FCA Fines January 2026: Reynolds, Carillion and Insider Dealing",
         slug: "fca-fines-january-2026",
         role: "Individual market-abuse signal",
       },

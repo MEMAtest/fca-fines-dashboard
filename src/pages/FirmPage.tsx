@@ -1,4 +1,5 @@
 import { firmSeo } from "../data/regulatorSeo.js";
+import { fcaReviewFor } from "../data/fcaReviews.js";
 import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
@@ -33,6 +34,8 @@ export function FirmPage() {
   const [firm, setFirm] = useState<FirmDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const review = fcaReviewFor(firm?.latestDate);
 
   const dashboardUrl = useMemo(() => {
     if (!firm) return "/dashboard?year=0";
@@ -136,6 +139,11 @@ export function FirmPage() {
             <Link to="/firms" className="btn btn-ghost">
               All Firms
             </Link>
+            {review && (
+              <Link to={review.href} className="btn btn-ghost">
+                {review.title.split(":")[0]}
+              </Link>
+            )}
           </div>
         </header>
 
