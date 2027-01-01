@@ -55,8 +55,13 @@ describe("titles and descriptions Google shows", () => {
   });
 
   it("does not claim a material difference between ratings a tenth apart", () => {
-    const view = buildCompareView(getCountryByIso2("ER")!, getCountryByIso2("IR")!);
-    expect(view.metaDescription).toContain("score about the same for country risk (8.4 and 8.5 out of 10)");
+    for (const [a, b, scores] of [["DE", "US", "3.3 and 3.4"], ["IR", "KP", "8.5 and 8.6"]]) {
+      const view = buildCompareView(getCountryByIso2(a)!, getCountryByIso2(b)!);
+      expect(view.metaDescription).toContain(`score about the same for country risk (${scores} out of 10)`);
+      expect(view.verdict).toContain("similar scores");
+    }
+    expect(buildCompareView(getCountryByIso2("ER")!, getCountryByIso2("IR")!).metaDescription)
+      .toContain("Iran is higher risk: 8.5 out of 10, against 8.3");
   });
 
   it("names the heavier legal status when the lower-scoring country carries it", () => {

@@ -406,10 +406,10 @@ export function buildVerdict(a: CompareSide, b: CompareSide): string {
 
   // Both scored → compare the headline composite.
   if (a.score !== null && b.score !== null) {
-    if (Math.abs(a.score - b.score) < 0.1) {
-      return `${a.country.name} and ${b.country.name} currently carry a similar assessed risk (${a.score.toFixed(1)} vs ${b.score.toFixed(1)} on the RegActions 0-10 scale), so differentiate on the specific drivers below.`;
-    }
     const [hi, lo] = a.score > b.score ? [a, b] : [b, a];
+    if (similarScores(a.score, b.score)) {
+      return `${a.country.name} and ${b.country.name} have similar scores (${a.score.toFixed(1)} vs ${b.score.toFixed(1)} out of 10). Check each country's restrictions and recommended checks separately.${legalStatusCaveat(hi, lo)}`;
+    }
     const driver = topDriver(hi.view, lo.view);
     return `${hi.country.name} currently carries the higher assessed risk (${hi.score!.toFixed(1)} vs ${lo.score!.toFixed(1)} on the RegActions 0-10 scale)${driver ? `, driven by ${driver}` : ""}.${legalStatusCaveat(hi, lo)}`;
   }
@@ -482,12 +482,17 @@ function legalStatusCaveat(hi: CompareSide, lo: CompareSide): string {
   return facts.length ? ` But ${lo.country.name} is ${facts.join(" and ")}, which the score does not count.` : "";
 }
 
+// Compare integer tenths: 3.4 minus 3.3 and 8.6 minus 8.5 must behave alike.
+function similarScores(a: number, b: number): boolean {
+  return Math.abs(Math.round(a * 10) - Math.round(b * 10)) <= 1;
+}
+
 function compareMetaDescription(a: CompareSide, b: CompareSide): string {
   const table = "Compare FATF status, sanctions, corruption and governance side by side, with sources.";
   if (a.score === null || b.score === null) return `${a.country.name} vs ${b.country.name}. ${table}`;
   const [hi, lo] = a.score >= b.score ? [a, b] : [b, a];
-  if (hi.score! - lo.score! < 0.1) return `${a.country.name} and ${b.country.name} score about the same for country risk (${a.score.toFixed(1)} and ${b.score.toFixed(1)} out of 10). ${table}`;
   const caveat = legalStatusCaveat(hi, lo);
+  if (similarScores(a.score, b.score)) return `${a.country.name} and ${b.country.name} score about the same for country risk (${a.score.toFixed(1)} and ${b.score.toFixed(1)} out of 10).${caveat || " " + table}`;
   const scores = `${hi.score!.toFixed(1)} out of 10, against ${lo.score!.toFixed(1)} for ${lo.country.name}.`;
   return caveat ? `${hi.country.name} scores higher: ${scores}${caveat}` : `${hi.country.name} is higher risk: ${scores} ${table}`;
 }
