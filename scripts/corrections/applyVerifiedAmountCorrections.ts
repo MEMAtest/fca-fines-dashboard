@@ -43,7 +43,7 @@ const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrectio
   /** The subject of a case its regulator no longer lists, so no collection will correct it. */
   subjectCorrections?: Array<{ id: string; regulator: string; expected: string[]; categories: string[]; reason: string }>;
   /** Separately fined respondents named on the same notice as an existing row (the original row is kept). */
-  additionalRespondents?: Array<{ originalId: string; regulator?: string; currency?: string; noticeUrl?: string; documentUrl?: string; documentSha256?: string; parts: Array<{ firm: string; category: string; amount: number; quote: string }> }>;
+  additionalRespondents?: Array<{ originalId: string; regulator?: string; currency?: string; noticeUrl?: string; documentUrl?: string; documentSha256?: string; parts: Array<{ firm: string; category: string; amount: number; quote: string; breachType?: string; breachCategories?: string[]; summary?: string }> }>;
 };
 
 if (newSince) {
@@ -237,12 +237,14 @@ async function main() {
           if (gbp == null || eur == null) throw new Error("Missing respondent conversion");
           const res = await sql.unsafe(
             `INSERT INTO eu_fines (content_hash, regulator, regulator_full_name, country_code, country_name, firm_individual, firm_category, amount, currency, amount_eur, amount_gbp, date_issued, year_issued, month_issued, breach_type, breach_categories, summary, final_notice_url, source_url, raw_payload)
-             SELECT encode(sha256(convert_to($2, 'utf8')), 'hex'), o.regulator, o.regulator_full_name, o.country_code, o.country_name, $3::text, $4::text, $5::numeric, o.currency, $8::numeric, $6::numeric, o.date_issued, o.year_issued, o.month_issued, o.breach_type, o.breach_categories,
-                    o.regulator || ' fine of ' || o.currency || ' ' || $5::numeric::text || ' on ' || $3::text || ' (separately fined on the same notice).', o.final_notice_url, o.source_url,
+             SELECT encode(sha256(convert_to($2, 'utf8')), 'hex'), o.regulator, o.regulator_full_name, o.country_code, o.country_name, $3::text, $4::text, $5::numeric, o.currency, $8::numeric, $6::numeric, o.date_issued, o.year_issued, o.month_issued,
+                    COALESCE($11::text, o.breach_type), COALESCE($12::jsonb, o.breach_categories),
+                    COALESCE($13::text, o.regulator || ' fine of ' || o.currency || ' ' || $5::numeric::text || ' on ' || $3::text || ' (separately fined on the same notice).'), o.final_notice_url, o.source_url,
                     jsonb_build_object('additionalRespondentOf', o.id::text, 'quote', $7::text, 'documentUrl', $9::text, 'documentSha256', $10::text, 'verifiedAt', now())
                FROM eu_fines o WHERE o.id::text = $1
              ON CONFLICT (content_hash) DO NOTHING`,
-            [ar.originalId, hash, part.firm, part.category, part.amount, gbp, part.quote, eur, ar.documentUrl ?? null, ar.documentSha256 ?? null],
+            [ar.originalId, hash, part.firm, part.category, part.amount, gbp, part.quote, eur, ar.documentUrl ?? null, ar.documentSha256 ?? null,
+             part.breachType ?? null, part.breachCategories ? JSON.stringify(part.breachCategories) : null, part.summary ?? null],
           );
           if (res.count !== 1) { failures.push(`${part.firm}: additional respondent insert matched ${res.count} rows`); continue; }
         }
