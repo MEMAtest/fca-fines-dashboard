@@ -84,8 +84,7 @@ async function worker() {
 }
 await Promise.all([worker(), worker(), worker()]);
 
-// Even a partial capture must leave a useful audit. Do not run the semantic
-// comparison on an incomplete set or turn an unavailable source into removals.
+// Keep the failure visible even if a partial diagnostic comparison is possible.
 if (process.env.EVIDENCE_CAPTURE_REPORT) {
   const missing = Object.keys(failures);
   const report = { captured, failures, complete: !missing.length && Object.keys(captured).length === Object.keys(origins).length };
