@@ -1962,11 +1962,6 @@ export const fcaChartData = {
      "count": 1
     },
     {
-     "category": "Not classified",
-     "amount": 1317775,
-     "count": 3
-    },
-    {
      "category": "Reporting",
      "amount": 1186500,
      "count": 2
@@ -1977,6 +1972,11 @@ export const fcaChartData = {
      "count": 2
     },
     {
+     "category": "Not classified",
+     "amount": 1049500,
+     "count": 1
+    },
+    {
      "category": "Mis Selling",
      "amount": 1032999,
      "count": 2
@@ -1985,6 +1985,11 @@ export const fcaChartData = {
      "category": "Market Abuse",
      "amount": 791124,
      "count": 5
+    },
+    {
+     "category": "Disclosure",
+     "amount": 268275,
+     "count": 2
     }
    ],
    "topFirms": [
@@ -2029,7 +2034,7 @@ export const fcaChartData = {
     "firm": "John Wood Group PLC",
     "amount": 12993700,
     "year": 2026,
-    "breach": "Fraud"
+    "breach": "Disclosure"
    },
    "monthlyData": [
     {
@@ -2095,7 +2100,7 @@ export const fcaChartData = {
    ],
    "breachData": [
     {
-     "category": "Fraud",
+     "category": "Disclosure",
      "amount": 12993700,
      "count": 1
     },
@@ -2145,7 +2150,7 @@ export const fcaChartData = {
      "firm": "John Wood Group PLC",
      "amount": 12993700,
      "year": 2026,
-     "breach": "Fraud"
+     "breach": "Disclosure"
     },
     {
      "firm": "Darren Anthony Reynolds",

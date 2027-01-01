@@ -4,6 +4,8 @@
  *  1. Rows held under an address the regulator has changed get the new one (`movedNotices.ts`).
  *  2. Rows that should not be shown are hidden through regulatory_case_suppressions. Nothing is deleted;
  *     removing the suppression brings the row back.
+ *  3. Older FCA fines tagged Fraud only because their summary says "misleading" or "false" lose that tag. The daily
+ *     FCA job reads recent years only, so the January 2027 rule change did not reach them.
  *
  *   npx tsx scripts/corrections/correctRecords202612.ts [--apply]      (through the "Corrected records" workflow)
  */
@@ -12,6 +14,7 @@ import postgres from "postgres";
 import { requireExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget.js";
 import { refreshAllFinesSerialised } from "../scraper/lib/refreshViews.js";
 import { MOVED_NOTICES } from "../scraper/lib/movedNotices.js";
+import { breachCategoriesFor, detectPrimaryBreach } from "../scraper/scrapeFcaFines.js";
 
 const FCA_REVOKED = "The FCA revoked this ban and withdrew the notice after the conviction was overturned (FCA statement, 16 October 2026: https://www.fca.org.uk/news/statements/libor-euribor-related-bans).";
 
@@ -33,6 +36,14 @@ export const HIDDEN_ROWS: ReadonlyArray<{ id: string; regulator: string; reason:
     "47722649-bc6c-4a32-a027-ec128dd41342", "4f2be5be-6633-4591-8317-7c5bd1b0c04b", "1aeed1e6-30d6-414d-b424-b9b41b788d86",
     "14572786-8433-4996-a65b-d4e81534f344"),
 ];
+
+/** The new labels for an FCA fine, or null when its Fraud tag stands (or came from somewhere other than the summary). */
+export function withoutWrongFraudTag(row: { summary: string | null; url: string | null; categories: string[] }) {
+  const summary = row.summary ?? "";
+  const rules = breachCategoriesFor(summary, row.url);
+  if (!row.categories.includes("FRAUD") || rules.includes("FRAUD") || !/mislead|false/i.test(summary)) return null;
+  return { breachType: detectPrimaryBreach(summary), categories: [...new Set([...rules, ...row.categories.filter((tag) => tag !== "FRAUD")])] };
+}
 
 async function main() {
   const apply = process.argv.includes("--apply");
@@ -74,7 +85,17 @@ async function main() {
             VALUES (${id}, ${row.regulator}, ${row.reason}, ${row.replacement}) ON CONFLICT (source_row_id) DO NOTHING`;
         }
       }
-      return { moved, hidden };
+      const retagged: string[] = [];
+      const tagged = await tx`
+        SELECT id::text AS id, firm_individual AS party, summary, final_notice_url AS url, breach_categories AS categories
+        FROM fca_fines WHERE jsonb_typeof(breach_categories) = 'array' AND breach_categories ? 'FRAUD' ORDER BY date_issued`;
+      for (const row of tagged) {
+        const next = withoutWrongFraudTag(row as unknown as { summary: string | null; url: string | null; categories: string[] });
+        if (!next) continue;
+        retagged.push(`${row.id}: ${next.categories.join(", ")}`); // the log is public, so no names
+        if (apply) await tx`UPDATE fca_fines SET breach_type = ${next.breachType}, breach_categories = ${tx.json(next.categories)}, updated_at = now() WHERE id::text = ${row.id}`;
+      }
+      return { moved, hidden, retagged };
     });
     if (apply) await refreshAllFinesSerialised(sql);
     console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", ...report }, null, 1));

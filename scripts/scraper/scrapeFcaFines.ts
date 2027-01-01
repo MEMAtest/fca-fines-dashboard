@@ -317,7 +317,7 @@ const BREACH_KEYWORDS: { pattern: RegExp; label: string }[] = [
   { pattern: /capital|liquidity|prudential|solvency|financial resource/i, label: 'PRUDENTIAL' },
 ];
 
-function detectPrimaryBreach(text: string): string | null {
+export function detectPrimaryBreach(text: string): string | null {
   const entry = BREACH_KEYWORDS.find((item) => item.pattern.test(text));
   return entry ? entry.label : null;
 }

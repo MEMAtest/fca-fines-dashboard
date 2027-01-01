@@ -6,6 +6,7 @@ import {
   parseCurrency,
   parseFcaFineTable,
 } from "../scrapeFcaFines.js";
+import { withoutWrongFraudTag } from "../../corrections/correctRecords202612.js";
 
 const table = `
   <table><thead><tr><th>Firm</th><th>Date</th><th>Fine</th><th>Reason</th></tr></thead>
@@ -89,5 +90,12 @@ describe("the Fraud label", () => {
       "For altering certain client files to attempt to mislead the FSA as to the controls.",
       "For dishonest conduct.",
     ]) expect(tags(summary)).toContain("FRAUD");
+  });
+
+  it("comes off older records that only had it for the word misleading", () => {
+    const metro = { summary: "breaches of Listing Rules 1.3.3R related to misleading information not to be published", url: null, categories: ["FRAUD"] };
+    expect(withoutWrongFraudTag(metro)).toMatchObject({ breachType: "DISCLOSURE", categories: ["DISCLOSURE"] });
+    expect(withoutWrongFraudTag({ ...metro, summary: "For deliberately misleading vulnerable customers." })).toBeNull();
+    expect(withoutWrongFraudTag({ ...metro, summary: "For falsifying documents." })).toBeNull();
   });
 });
