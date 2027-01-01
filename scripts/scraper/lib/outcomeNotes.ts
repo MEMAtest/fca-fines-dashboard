@@ -54,6 +54,14 @@ export async function restoreRecorded(sql: Sql<any>): Promise<{ outcomes: number
         [names.map((n) => n.id), names.map((n) => n.expectedName!), names.map((n) => n.newName!)],
       );
       done.names += written.count;
+      // Pages show the headline, not the name, while the type still says nobody is named.
+      const named = names.filter((entry) => !/^unnamed/i.test(entry.newName!));
+      await sql.unsafe(
+        `UPDATE ${table} t SET firm_category = c.category, updated_at = now()
+           FROM unnest($1::text[], $2::text[], $3::text[]) AS c(id, name, category)
+          WHERE t.id::text = c.id AND t.firm_individual = c.name AND t.firm_category = 'Unnamed party'`,
+        [named.map((n) => n.id), named.map((n) => n.newName!), named.map((n) => n.category ?? "Firm or Individual")],
+      );
     }
   }
   if (done.outcomes + done.names > 0) console.log(`📝 Put back ${done.outcomes} recorded outcome(s) and ${done.names} corrected name(s)`);
