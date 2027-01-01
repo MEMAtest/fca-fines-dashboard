@@ -517,7 +517,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean, asOf =
   const enforcement = getCountryEnforcementSummary(country.iso2);
   const riskV2 = computeCountryRiskV2(country.iso2, { asOf });
   const riskV3 = computeCountryRiskCurrent(country.iso2, { asOf });
-  const verify = checkInstruments && reviewRoute(riskV3.overlays.sanctions, asOf).route.startsWith("verify-");
+  const verify = checkInstruments && reviewRoute(riskV3.overlays.sanctions, asOf, country.iso2).route.startsWith("verify-");
   const { sanctionsCoverageComplete, sanctions, sanctionsTier } = countrySanctionsPresentation(
     country.iso2, verify ? { sanctionsCoverageComplete: false } : riskV3,
   );

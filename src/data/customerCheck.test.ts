@@ -46,7 +46,8 @@ describe("customer check", () => {
       const restriction = ["GN", "NE"].includes(country) ? "not-confirmed" : "partial-sanctions";
       expect(result.humanReview, country).toBe("required");
       expect(result.legalRestrictions[0], country).toMatchObject({ restriction });
-      expect(result.legalRestrictions[0].summary).toContain("not finished checking");
+      expect(result.legalRestrictions[0].summary).toMatch(/EU decision 2026\/\d+ extended the measures until .*2027/);
+      expect(result.legalRestrictions[0].summary).toContain("Check current measures and screen named parties before proceeding");
       expect(result.legalRestrictions[0].summary).not.toContain("is under sanctions");
       expect(result.checks.join(" ")).toMatch(/screen everyone involved/i);
       expect(result.checks.join(" ")).toContain("Carry out enhanced due diligence");

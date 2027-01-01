@@ -1,16 +1,11 @@
 import { reviewRoute } from "./countrySanctionsReview.js";
+import { decisionFor, renewalText } from "./euSanctionsRenewal.js";
 import { formatDate, type CountryView } from "./countryView.js";
 import { getCurrentFatfAssessment } from "./fatfAssessmentV4.js";
 import { getFatfAssessmentLink } from "./fatfAssessmentLinks.js";
 import { FATF_SOURCE_URL, FATF_CHANGE_LOG } from "./fatfStatus.js";
 import { EU_HIGH_RISK_LIST, EU_HIGH_RISK_SOURCE_URL, EU_HIGH_RISK_PENDING } from "./euHighRiskList.js";
 import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
-
-// Reference the amending decisions when the snapshot's recorded end date has
-// passed. A renewal is not confirmation of every measure or named designation.
-const euReviewDecisions: Readonly<Record<string, string>> = {
-  BI: "2197", CD: "2731", GN: "2317", NE: "2277", SD: "2261",
-};
 
 // The order selects a practical onboarding example, not a ranking of threats.
 // A historical rating describes a country's controls, not the customer.
@@ -38,8 +33,8 @@ export function countryBrief(view: CountryView, asOf = new Date()) {
   const change = FATF_CHANGE_LOG.find(c => c.iso2 === iso2 && c.date <= lastPlenary);
   const eu = EU_HIGH_RISK_LIST[iso2];
   const overlay = view.riskV3.overlays.sanctions;
-  const { route } = reviewRoute(overlay, asOf);
-  const verify = route === "verify-instrument-dates" || route === "verify-coverage";
+  const { route, renewal } = reviewRoute(overlay, asOf, iso2);
+  const verify = route.startsWith("verify-");
   const sanctions = buildSanctionsStatement({
     iso2, name, sanctions: { iso2, programs: overlay.programs.filter(p => p.legalStatus === "active" && p.relationship === "direct-country-exposure") },
     coverageComplete: !verify,
@@ -106,12 +101,13 @@ export function countryBrief(view: CountryView, asOf = new Date()) {
   if (iso2 === "RU") {
     sources.push({ label: "UK restrictions", url: "https://www.gov.uk/government/publications/russia-sanctions-guidance" });
   }
-  const euDecision = route === "verify-instrument-dates" && euReviewDecisions[iso2];
+  const euDecision = renewal ?? (route === "verify-instrument-dates" && overlay.programs
+    .map(p => decisionFor(iso2, p)).find(d => d && d.effectiveFrom <= asOf.toISOString().slice(0, 10)));
   if (euDecision) {
-    sources.push({ label: "EU sanctions decision", url: "https://eur-lex.europa.eu/eli/dec/2026/" + euDecision + "/oj/eng" });
+    sources.push({ label: "EU sanctions decision", url: euDecision.sourceUrl });
   }
-  const restriction = euDecision
-    ? "EU decision 2026/" + euDecision + " amended these restrictions. Check the current measures and named parties before proceeding."
+  const restriction = renewal ? renewalText(renewal) : euDecision
+    ? "EU decision " + euDecision.decision + " amended these restrictions. Check the current dates, measures and named parties before proceeding."
     : route === "verify-instrument-dates"
     ? "We could not confirm which restrictions still apply. Check the latest official rules before proceeding."
     : sanctions.regional
@@ -121,5 +117,5 @@ export function countryBrief(view: CountryView, asOf = new Date()) {
     : sanctions.state === "incomplete"
       ? "Country sanctions coverage is incomplete. Do not assume there are no restrictions."
       : sanctions.predicate.replace(/^under (.)/, (_, letter: string) => letter.toUpperCase()) + ".";
-  return { context, checks, restriction, sources, action, broad, verify, route };
+  return { context, checks, restriction, sources, action, broad, verify, route, renewal };
 }

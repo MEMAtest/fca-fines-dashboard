@@ -4,6 +4,7 @@ import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { computeCountryRiskCurrent } from "./countryRiskMethodology.js";
 import { bandLabel } from "./countryRiskScore.js";
 import { countryRecommendedChecks } from "./countryRecommendedChecks.js";
+import { renewalText } from "./euSanctionsRenewal.js";
 import { countryRiskSourcesForMethodology } from "./countryRiskSources.js";
 import { getApprovedSanctions, SANCTIONS_APPROVED_SNAPSHOT } from "./sanctionsApprovedData.js";
 
@@ -67,6 +68,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
   const fatfState = sources.find((source) => source.id === "fatf-lists")?.state;
   const sanctions = result.overlays.sanctions;
   const sanctionsSnapshot = SANCTIONS_APPROVED_SNAPSHOT;
+  const recommendedChecks = countryRecommendedChecks(country, asOf);
   const programmes = (getApprovedSanctions(country.iso2)?.programs ?? []).map((programme) => ({
     name: programme.program,
     imposer: programme.imposer,
@@ -82,7 +84,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
   return {
     country: { name: country.name, iso2: country.iso2, slug: countrySlug(country) },
     asOf: asOf.toISOString(),
-    recommendedChecks: countryRecommendedChecks(country, asOf),
+    recommendedChecks,
     baseline: {
       version: result.methodologyVersion,
       rating: result.score !== null && result.band
@@ -113,7 +115,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
       label: CATALOGUE_LABELS[id] ?? id, url, retrievedAt, sha256: rawSha256,
     })),
     sources,
-    needsExternalCheck: catalogueOnly || sources.some((source) => source.state !== "current")
+    needsExternalCheck: Boolean(recommendedChecks.euRenewal) || catalogueOnly || sources.some((source) => source.state !== "current")
       || result.status !== "complete" || !sanctions.coverageComplete,
     changes: recentChangesForCountry(country.iso2, 3).filter((entry) => entry.date <= asOf.toISOString().slice(0, 10)),
     references: DECISION_REFERENCES,
@@ -198,6 +200,7 @@ const stamp = (value: string | null) => value ?? "Not recorded";
 
 // A single presentation contract for the on-screen frozen record and PDF.
 export function countryDecisionPackSections(evidence: CountryDecisionPackEvidence, record?: CountryDecisionPack): CountryDecisionPackSection[] {
+  const renewal = evidence.recommendedChecks?.euRenewal;
   const decision = record?.decision;
   const baseline = evidence.baseline;
   return [
@@ -226,6 +229,11 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
       { label: "Geographic sanctions treatment", text: evidence.sanctionsTreatment },
       { label: "Sanctions review status", text: evidence.sanctionsReview },
       { label: "Sanctions snapshot", text: stamp(evidence.sanctionsVersion) },
+      ...(renewal ? [{
+        label: "EU renewal · separate from the rating",
+        text: `${renewalText(renewal)} Decision ${renewal.provision}. Renewal effective ${renewal.effectiveFrom}. This supersedes only the corresponding EU snapshot date.`,
+        url: renewal.sourceUrl,
+      }] : []),
     ] },
     { title: "Source dates and limitations", rows: evidence.sources.map((source) => ({
       label: source.name,
@@ -240,7 +248,9 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
     })) },
     ...(evidence.programmes.length ? [{ title: "Retained legal instrument references", rows: evidence.programmes.map((programme) => ({
       label: `${programme.imposer}: ${programme.name}`,
-      text: `${programme.instrumentId}. Snapshot status: ${programme.legalStatus}. Recorded dates: ${stamp(programme.effectiveFrom)} to ${stamp(programme.effectiveTo)}. Confirm the current text and applicability.`,
+      text: `${programme.instrumentId}. Snapshot status: ${programme.legalStatus}. ${renewal && programme.imposer === "EU" && programme.effectiveTo === renewal.recordedTo
+        ? "Historical reference only. See the EU renewal for the decision’s current term."
+        : "Recorded dates: " + stamp(programme.effectiveFrom) + " to " + stamp(programme.effectiveTo) + "."} Confirm the current text and applicability.`,
       url: programme.url,
     })) }] : []),
     { title: "What changed in the tracked evidence", rows: evidence.changes.length

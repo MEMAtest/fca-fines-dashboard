@@ -76,10 +76,11 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
         <RiskScale score={publishedScore} band={publishedBand} missing={missing} />
         <dl>
           <div><dt>Official lists</dt><dd>{listNames.join(", ") || "On none of the six we check"}</dd></div>
-          <div><dt>Country sanctions</dt><dd>{brief.verify ? "Check before relying on this" : sanctionsStatement.headline}</dd></div>
+          <div><dt>Country sanctions</dt><dd>{brief.renewal ? "EU measures renewed · check scope" : brief.verify ? "Check before relying on this" : sanctionsStatement.headline}</dd></div>
           <div><dt>Recommended treatment</dt><dd>{decision.treatmentHeadline}</dd></div>
           <div><dt>Evidence</dt><dd>{publicExplanation.statusLabel}</dd></div>
         </dl>
+        {brief.renewal && <p className="pr-note">{brief.restriction}</p>}
         {notes.length > 0 && <p className="pr-note">{[...new Set(notes)].join(" ")}</p>}
       </section>
 
@@ -160,6 +161,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
       </Part>
 
       <Part title="Sources">
+        {brief.renewal && <p className="pr-small">EU decision {brief.renewal.decision} · Effective {formatDate(brief.renewal.effectiveFrom)} · <a href={brief.renewal.sourceUrl}>{brief.renewal.sourceUrl}</a></p>}
         <table className="pr-sources">
           <thead><tr><th>Source</th><th>What it says</th><th>Used for</th><th>Dates</th></tr></thead>
           <tbody>{sourceLibrary(m).map((item) => (
