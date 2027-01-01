@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  breachCategoriesFor,
   parseCurrency,
   parseFcaFineTable,
 } from "../scrapeFcaFines.js";
@@ -66,5 +67,27 @@ describe("FCA database writes", () => {
     expect(source.indexOf("runId = await insertPrimaryFcaRun(runSql)")).toBeLessThan(
       source.indexOf("for (const year of yearsToScrape)"),
     );
+  });
+});
+
+describe("the Fraud label", () => {
+  const tags = (summary: string) => breachCategoriesFor(summary, null);
+
+  it("is not given for careless or unclear information", () => {
+    const results = tags("The Final Notice refers to breaches of the Listing Rules and Listing Principle 1 relating to the publication of misleading information.");
+    expect(results).not.toContain("FRAUD");
+    expect(results[0]).toBe("DISCLOSURE");
+    expect(tags("breaches of Listing Rules 1.3.3R related to misleading information not to be published in the financial services sector.")[0]).toBe("DISCLOSURE");
+    expect(tags("For failing to ensure that communications with customers were clear fair and not misleading.")).not.toContain("FRAUD");
+    expect(tags("Breaches of the rules in relation to misleading consumers to claims in the claims management sector.")[0]).toBe("CONDUCT");
+  });
+
+  it("stays where the notice says somebody meant it", () => {
+    for (const summary of [
+      "For deliberately misleading vulnerable customers for personal gain.",
+      "For deliberately providing false and misleading information in his own mortgage applications.",
+      "For altering certain client files to attempt to mislead the FSA as to the controls.",
+      "For dishonest conduct.",
+    ]) expect(tags(summary)).toContain("FRAUD");
   });
 });
