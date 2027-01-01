@@ -31,9 +31,24 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
+type ApprovedProgramme = SanctionsProgram & { measures?: readonly string[]; legalInstrumentId?: string };
+
+/**
+ * Programmes whose official text we read on 1 January 2027: every sector-wide ban is on
+ * arms, military help or equipment for internal repression. The data's wider measure
+ * names (export, finance, services) are those same bans. Pinned to the version read,
+ * so an amended instrument goes back to "sectoral sanctions" until somebody reads it.
+ */
+const READ_AS_ARMS_EMBARGO: ReadonlySet<string> = new Set([
+  "13.09.2024 consolidated basic legal act - (EC) No 1412/2006", // Lebanon, EU
+  "19.02.2026 consolidated basic legal act - (EC) No 314/2004", // Zimbabwe, EU
+  "Zimbabwe (Sanctions) (EU Exit) Regulations 2019", // UK
+]);
+
 /** The approved data lists each programme's measures; the UK's China embargo is filed with its ancillary trade controls. */
-function isArmsEmbargo(programme: SanctionsProgram & { measures?: readonly string[] }): boolean {
-  return /arms embargo on/i.test(programme.program)
+function isArmsEmbargo(programme: ApprovedProgramme): boolean {
+  return READ_AS_ARMS_EMBARGO.has(programme.legalInstrumentId ?? "")
+    || /arms embargo on/i.test(programme.program)
     || Boolean(programme.measures?.length && programme.measures.every((measure) => measure === "arms-embargo"));
 }
 
