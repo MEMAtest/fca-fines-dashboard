@@ -10,7 +10,7 @@ import { RiskPill } from "../../components/risk/RiskPill.js";
 import { BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
 import { CHANGE_KIND_LABELS, recentChangesForCountry } from "../../data/countryChanges.js";
 import { countrySlug } from "../../data/countries.js";
-import { contributionShares, COUNTRY_RISK_V3_PILLAR_PLAIN } from "../../data/countryRiskV3Presentation.js";
+import { contributionShares, COUNTRY_RISK_V3_PILLAR_PLAIN, isEstimatedRating } from "../../data/countryRiskV3Presentation.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import { AttrCard } from "./cards.js";
@@ -76,7 +76,9 @@ function Calculation({ m, close, go }: Shared) {
             <a href={m.riskV3.minimumScore?.sourceUrl} target="_blank" rel="noopener noreferrer">Official source</a></p>}
         </>
       ) : <p className="cv-warn">No headline score is published for {country.name}, so there is no calculation to show.</p>}
-      {m.riskV3.status === "provisional" && <p className="cv-warn">Provisional rating. The calculation uses the previous weights for the evidence available.</p>}
+      {m.riskV3.status === "provisional" && <p className="cv-warn">{isEstimatedRating(m.riskV3)
+        ? "Provisional rating. The four parts carry their usual weights, but governance and political stability are estimated."
+        : "Provisional rating. The calculation uses the previous weights for the evidence available."}</p>}
       {m.riskV3.sensitivity.assessmentAge && <p className="cv-note">Full assessment: {m.riskV3.sensitivity.assessmentAge.fullAssessment}. A later review of laws does not by itself update the effectiveness grades.</p>}
       {country.iso2 === "SL" && <p className="cv-note">The sixth regional follow-up updated two technical grades (R19 and R34) to largely compliant. This affects the rules score, not the assessment of how controls work.</p>}
       {m.riskV3.sensitivity.nearThreshold && <p className="cv-note">Close to a rating boundary. Check the underlying evidence before changing customer checks.</p>}

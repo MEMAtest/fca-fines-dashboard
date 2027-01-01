@@ -178,7 +178,8 @@ export function buildCountryRiskV3PublicExplanation(result: CountryRiskV3Result)
       fatf: result.overlays.fatf.treatment.replaceAll("-", " "),
     },
     beneficialOwnershipNote: result.beneficialOwnership.note,
-    missingInformation: result.limitingReasons,
+    // Pages add their own full stop when they join these.
+    missingInformation: result.limitingReasons.map((reason) => reason.replace(/\.$/, "")),
     calculation: buildCountryRiskV3Calculation(result, keys),
     minimumNote: minimumScoreSentence(result),
   };
