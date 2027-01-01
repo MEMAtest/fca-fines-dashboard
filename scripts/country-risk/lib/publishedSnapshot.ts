@@ -6,8 +6,8 @@ import { computeCountryRiskCurrent, CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } f
 import type { CountryRiskV3Result } from "../../../src/data/countryRiskV3.js";
 import { scoreParts } from "../../../src/data/scoreCauses.js";
 
-const version = "4.2.0";
-const countryCount = 214;
+const version = "4.3.0";
+const countryCount = 218;
 const validScore = (score: unknown): score is number =>
   typeof score === "number" && score >= 0 && score <= 10 && Number.isInteger(score * 10);
 
@@ -18,19 +18,23 @@ function checkPublication(row: CountryRiskV3Result) {
   const assessed = effectiveness.score !== null && safeguards.score !== null;
   const unassessed = effectiveness.score === null && safeguards.score === null;
   const governed = governance.score !== null;
-  // Provisional: assessment alone, governance plus a FATF listing, or governance alone.
-  const complete = assessed && governed && stability.score !== null && icrg.score === null;
+  // Provisional: assessment alone, governance plus a FATF listing, governance alone,
+  // or assessment with governance and stability both estimated.
+  const estimatedPillars = [governance, stability].filter(p => p.coverageStatus === "estimated").length;
+  const estimated = estimatedPillars === 2 && assessed && governed && stability.score !== null && icrg.score === null;
+  assert(estimatedPillars === 0 || estimated, `${iso2}: unsupported estimate`);
+  const complete = !estimated && assessed && governed && stability.score !== null && icrg.score === null;
   const partial = stability.score === null && (
     (assessed && !governed && icrg.score === null) || (unassessed && governed)
   );
-  assert(complete || partial, `${iso2}: unsupported pillar combination`);
+  assert(complete || estimated || partial, `${iso2}: unsupported pillar combination`);
   assert.equal(status, complete ? "complete" : "provisional", `${iso2}: publication status mismatch`);
   const proxy = unassessed && icrg.score === null;
   assert.equal(resultKind, proxy ? "indicative-governance-proxy" : status, `${iso2}: result kind mismatch`);
   // Independently check the published thresholds; provisional profiles are never Lower.
-  const expected = score >= 7 ? "very-high" : score >= 5 ? "high" : partial || score > 3.7 ? "moderate" : "low";
+  const expected = score >= 7 ? "very-high" : score >= 5 ? "high" : !complete || score > 3.7 ? "moderate" : "low";
   assert.equal(row.band, expected, `${iso2}: band mismatch`);
-  if (complete) {
+  if (complete || estimated) {
     const units = [effectiveness, safeguards, governance, stability].map(p => Math.round(p.score! * 10));
     const rounded = Math.floor((7 * units[0] + 6 * units[1] + 5 * units[2] + 2 * units[3] + 10) / 20) / 10;
     assert.equal(row.underlyingScore, rounded, `${iso2}: weighted calculation mismatch`);
@@ -58,7 +62,7 @@ export function publishedSnapshot(): { date: string; version: string; rows: Coun
 
   const codes = pageCountries().map(country => country.iso2).sort();
   assert(codes.length === countryCount && new Set(codes).size === countryCount &&
-    codes.every(iso => /^[A-Z]{2}$/.test(iso)), "Expected 214 unique country codes");
+    codes.every(iso => /^[A-Z]{2}$/.test(iso)), "Expected 218 unique country codes");
   const scores: Record<string, number | undefined> = snapshot.scores;
   const bands: Record<string, string | undefined> = snapshot.bands ?? {};
   assert.deepEqual(Object.keys(bands).sort(), codes, "Published band country set mismatch");

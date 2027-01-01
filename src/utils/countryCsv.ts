@@ -26,7 +26,7 @@ export const COUNTRY_CSV_COLUMNS = [
 ] as const;
 
 export const COUNTRY_CSV_SOURCE =
-  "RegActions country risk v4.2 (FATF, World Bank WGI, UN/UK/EU/US sanctions; TI CPI context only)";
+  "RegActions country risk v4.3 (FATF, World Bank WGI, UN/UK/EU/US sanctions; TI CPI context only)";
 
 /** Re-exported: the guard lives in csvFile.ts so every export shares one implementation. */
 export const escapeCsvValue = csvCell;

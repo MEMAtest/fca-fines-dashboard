@@ -28,6 +28,13 @@ export const SCORE_RULE_CHANGE = {
   ],
 } as const;
 
+/** Shown to readers: the method page, prerendered copy and the changes feed. */
+export const COUNTRY_METHOD_WHAT_CHANGED = {
+  version: "4.3.0",
+  date: "2027-01-02",
+  summary: "Method 4.3.0 took effect on 2 January 2027 and added three rules. A territory the World Bank does not cover now takes an estimate for governance and political stability: the weakest figure among its parent country and that country's territories. The FATF lists now set minimum ratings: 5.0 for increased monitoring and 8.0 for a call for action. A FATF listing can raise a rating but never lower it. We also moved 18 jurisdictions to the World Bank's 2025 figures and added Micronesia, Kiribati, Tuvalu and Puerto Rico.",
+} as const;
+
 export function scoreRuleChangeFor(iso2: string): { date: string; before: number; after: number } | null {
   const moved = SCORE_RULE_CHANGE.moved.find((item) => item.iso2 === iso2);
   return moved ? { date: SCORE_RULE_CHANGE.date, before: moved.before, after: moved.after } : null;
@@ -59,14 +66,14 @@ export const COUNTRY_RISK_METHODOLOGIES: Record<CountryRiskMethodology, CountryR
     key: "v3",
     version: COUNTRY_RISK_V3_METHODOLOGY_VERSION,
     current: true,
-    label: "Country risk v4.2",
+    label: "Country risk v4.3",
   },
 };
 
 /** Resolve an explicit API/history selector; no unknown version silently falls back. */
 export function resolveCountryRiskMethodology(value: string | null | undefined): CountryRiskMethodology {
   // Legacy v3/v4 wire selectors are aliases, not requests for a historical run.
-  if (!value || ["current", "latest", "v3", "v4", "4.0.0", "v4.1", "4.1.0", "v4.2", COUNTRY_RISK_V3_METHODOLOGY_VERSION].includes(value)) return "v3";
+  if (!value || ["current", "latest", "v3", "v4", "4.0.0", "v4.1", "4.1.0", "v4.2", "4.2.0", "v4.3", "4.3.0", COUNTRY_RISK_V3_METHODOLOGY_VERSION].includes(value)) return "v3";
   // v3.0.0 was the pre-release label used while the same v3 formula was being
   // finalised. Keep it as an explicit compatibility alias so saved links and
   // API clients do not fail after a v3 minor release (3.1.0 likewise). It is

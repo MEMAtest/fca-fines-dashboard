@@ -465,7 +465,8 @@ function topDriver(hi: CountryView, lo: CountryView): string | undefined {
     .sort((left, right) => Math.abs(right.gap) - Math.abs(left.gap));
   const strongest = candidates[0];
   if (!strongest || strongest.gap <= 0) return undefined;
-  return `higher ${labels[strongest.key]} risk (${strongest.hiScore.toFixed(1)} vs ${strongest.loScore.toFixed(1)})`;
+  const estimated = [hi, lo].some((view) => view.riskV3.pillars[strongest.key].coverageStatus === "estimated");
+  return `higher ${labels[strongest.key]} risk${estimated ? " (partly estimated)" : ""} (${strongest.hiScore.toFixed(1)} vs ${strongest.loScore.toFixed(1)})`;
 }
 
 /**

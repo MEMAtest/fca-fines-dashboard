@@ -15,6 +15,9 @@ import {
 import type { CountrySanctions, SanctionsTier } from "./sanctionsStatus.js";
 import { countryRiskSourceStatus, fatfAssessmentStateFor, type CountryRiskSourceState } from "./countryRiskSources.js";
 import type { RiskBand } from "./countryRiskScore.js";
+import { estimateGovernance, estimatedExplanation, type GovernanceFamilyMember } from "./estimatedGovernance.js";
+import { getCountryByIso2 } from "./countries.js";
+import { nameInSentence } from "./nameInSentence.js";
 
 /**
  * Country Risk v4 deliberately separates intrinsic country risk from legal
@@ -22,11 +25,13 @@ import type { RiskBand } from "./countryRiskScore.js";
  * recommended treatment, but never add points to the country score. The two
  * explicit exceptions are a FATF public ICRG determination for a jurisdiction
  * without eligible assessment grades, where it substitutes for the two missing FATF
- * pillars, and the minimum scores in countryRiskMinimumScore.ts. Both are
- * labelled as such in the result.
+ * pillars, and the minimum scores in countryRiskMinimumScore.ts. A listing
+ * can raise a rating but never lower it. A dependent territory with no World
+ * Bank figures takes its governance from estimatedGovernance.ts. All of these
+ * are labelled as such in the result.
  */
 /** Preserve the v3 response shape. The calculation and its history are versioned separately. */
-export const COUNTRY_RISK_V3_METHODOLOGY_VERSION = "4.2.0" as const;
+export const COUNTRY_RISK_V3_METHODOLOGY_VERSION = "4.3.0" as const;
 export const COUNTRY_RISK_V3_PILLAR_WEIGHTS = {
   effectiveness: 0.35,
   safeguards: 0.30,
@@ -72,7 +77,7 @@ export type CountryRiskPublicationStatus = "complete" | "provisional" | "insuffi
 /** A plain-language publication class. `status` remains for API compatibility. */
 export type CountryRiskResultKind = "complete" | "provisional" | "indicative-governance-proxy";
 export type CountryRiskConfidence = "high" | "medium" | "low";
-export type CountryRiskCoverageStatus = "available" | "unavailable";
+export type CountryRiskCoverageStatus = "available" | "unavailable" | "estimated";
 
 export interface CountryRiskV3Pillar {
   score: number | null;
@@ -83,6 +88,8 @@ export interface CountryRiskV3Pillar {
   coverageStatus: CountryRiskCoverageStatus;
   sourceState: CountryRiskSourceState;
   explanation: string;
+  /** Whose World Bank figure an estimated pillar borrows. */
+  estimatedFrom?: { iso2: string; name: string };
 }
 
 export type BeneficialOwnershipAvailability =
@@ -179,6 +186,10 @@ export interface CountryRiskV3Inputs {
   sourceStates?: Partial<Record<"fatfLists" | "aml" | "governance" | "sanctions", CountryRiskSourceState>>;
   /** Override the EU high-risk listing (tests and what-if checks). */
   euHighRiskListed?: boolean;
+  /** Override the FATF listing; null means not listed (tests and what-if checks). */
+  fatfStatus?: FatfStatus | null;
+  /** Override the parent-and-territories figures an estimate draws on (tests). */
+  governanceFamily?: readonly GovernanceFamilyMember[];
   asOf?: Date;
 }
 
@@ -405,13 +416,14 @@ export function currentBandFor(score: number, provisional = false): RiskBand {
 function sensitivityFor(
   score: number | null,
   available: ReadonlyArray<readonly [string, number | null, number]>,
+  provisional: boolean,
 ): CountryRiskV3Result["sensitivity"] {
   if (score === null || available.length === 0) {
     return { nearThreshold: false, nearestThreshold: null, scoreRange: null, maxWeightShift: 0 };
   }
   const baseline = available.filter(([, value]) => value !== null) as Array<[string, number, number]>;
   // Partial results cannot cross into Lower even under a change in weights.
-  const thresholds: readonly number[] = baseline.length === 4 ? BAND_THRESHOLDS : BAND_THRESHOLDS.slice(1);
+  const thresholds: readonly number[] = baseline.length === 4 && !provisional ? BAND_THRESHOLDS : BAND_THRESHOLDS.slice(1);
   const nearestThreshold = thresholds.reduce<number | null>((nearest, threshold) =>
     nearest === null || Math.abs(score - threshold) < Math.abs(score - nearest) ? threshold : nearest, null);
   // A one-pillar result is intentionally published as an indicative proxy.
@@ -506,16 +518,27 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   const split = fullInputs ? governanceInputs(governance) : null;
   const governanceValue = split ?? governanceSafeguardsRisk(governance);
   const full = fullInputs && governanceValue.score !== null;
-  const weights = full ? COUNTRY_RISK_V3_PILLAR_WEIGHTS : PROVISIONAL_WEIGHTS;
+  const estimate = effectiveness.score !== null && safeguards.score !== null
+    ? estimateGovernance(code, governance, supplied.governanceFamily)
+    : null;
+  // An estimate is weighted like a full rating but is still published as provisional.
+  const fourPart = full || estimate !== null;
+  const governanceScore = estimate?.governance.score ?? governanceValue.score;
+  const stabilityScore = estimate?.stability.score ?? split?.stability ?? null;
+  const weights = fourPart ? COUNTRY_RISK_V3_PILLAR_WEIGHTS : PROVISIONAL_WEIGHTS;
   // Substitutes for the two MER pillars where eligible grades are missing, and
   // carries their combined 65%. Null whenever an MER is present.
-  const icrg = icrgFrameworkRisk(getFatfStatus(code), Boolean(assessment));
+  const fatf = supplied.fatfStatus !== undefined ? supplied.fatfStatus ?? undefined : getFatfStatus(code);
+  const standIn = icrgFrameworkRisk(fatf, Boolean(assessment));
+  // A listing can raise a rating but never reduce it.
+  const standInLowers = standIn.score !== null && governanceScore !== null && standIn.score < governanceScore;
+  const icrg = standInLowers ? { ...standIn, score: null } : standIn;
   const values = [
     ["effectiveness", effectiveness.score, weights.effectiveness],
     ["safeguards", safeguards.score, weights.safeguards],
     ["icrg", icrg.score, weights.effectiveness + weights.safeguards],
-    ["governance", governanceValue.score, weights.governance],
-    ["stability", split?.stability ?? null, weights.stability],
+    ["governance", governanceScore, weights.governance],
+    ["stability", stabilityScore, weights.stability],
   ] as const;
   const available = values.filter(([, score]) => score !== null);
   // "complete" still means a full mutual evaluation plus governance. One pillar
@@ -525,7 +548,7 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   const status: CountryRiskPublicationStatus = full
     ? "complete"
     : available.length === 0 ? "insufficient-data" : "provisional";
-  const resultKind: CountryRiskResultKind = available.length === 1 && governanceValue.score !== null
+  const resultKind: CountryRiskResultKind = available.length === 1 && governanceScore !== null
     ? "indicative-governance-proxy"
     : status === "complete" ? "complete" : "provisional";
   const availableWeight = available.reduce((sum, [, , weight]) => sum + weight, 0);
@@ -536,18 +559,19 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   };
   const underlyingScore = status === "insufficient-data"
     ? null
-    : full
+    : fourPart
       // Integer tenths and percentage points: 3.05 always becomes 3.1.
       ? weightedTenths(values)
       : round1(available.reduce((sum, [key, value]) => sum + (value as number) * appliedWeight(key), 0));
   // Presence of a programme is positive evidence, so an incomplete catalogue
   // elsewhere must not switch the minimum off.
-  const minimumScore = full
-    ? countryRiskMinimumScoreV4(code, underlyingScore, sanctions?.programs ?? [], supplied.euHighRiskListed, asOf)
-    : countryRiskMinimumScore(code, underlyingScore, sanctions?.programs ?? [], supplied.euHighRiskListed);
+  const listing = fatf?.listing ?? null;
+  const minimumScore = fourPart
+    ? countryRiskMinimumScoreV4(code, underlyingScore, sanctions?.programs ?? [], supplied.euHighRiskListed, asOf, listing)
+    : countryRiskMinimumScore(code, underlyingScore, sanctions?.programs ?? [], supplied.euHighRiskListed, listing);
   const score = minimumScore?.applied ? minimumScore.value : underlyingScore;
   const band = score === null ? null : currentBandFor(score, !full);
-  const sensitivity = sensitivityWithMinimum(sensitivityFor(underlyingScore, values), minimumScore);
+  const sensitivity = sensitivityWithMinimum(sensitivityFor(underlyingScore, values, !full), minimumScore);
   const months = assessmentMonths(assessment, asOf);
   if (full && months !== null && months >= 60) {
     // Sensitivity only: uncertainty cannot silently increase or decrease the rating.
@@ -558,7 +582,6 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     };
   }
 
-  const fatf = getFatfStatus(code);
   const sanctionsTier = highestTier(sanctions);
   const sanctionsOverlay: CountryRiskSanctionsOverlay = {
     coverageComplete: sanctionsCoverageComplete,
@@ -581,10 +604,15 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
   if (sensitivity.assessmentAge?.bandSensitive) {
     limitingReasons.push("The full assessment is at least five years old. A one-point change in effectiveness risk could change the band");
   }
-  if (!full) limitingReasons.push("Provisional: we retain the previous calculation because a full assessment or governance evidence is missing.");
+  if (estimate) {
+    limitingReasons.push(`Provisional: governance and political stability are estimated because the World Bank publishes no figures for ${nameInSentence(getCountryByIso2(code)!.name)}.`);
+  } else if (!full) limitingReasons.push("Provisional: we retain the previous calculation because a full assessment or governance evidence is missing.");
   if (effectiveness.score === null) limitingReasons.push("FATF effectiveness ratings are incomplete");
   if (safeguards.score === null) limitingReasons.push("FATF technical safeguard ratings are incomplete");
-  if (governanceValue.score === null) limitingReasons.push("World Bank governance data is incomplete");
+  if (governanceScore === null) limitingReasons.push("World Bank governance data is incomplete");
+  if (standInLowers) {
+    limitingReasons.push("The FATF listing would lower this figure, so it is not used. A listing can raise a rating but never reduce it.");
+  }
   if (icrg.score !== null) {
     limitingReasons.push(
       "Eligible assessment grades are unavailable for this calculation. The FATF public listing is used instead.",
@@ -608,11 +636,23 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     appliedWeight: appliedWeight(key),
     contribution: scoreValue === null || status === "insufficient-data"
       ? null
-      : full ? round4(scoreValue * appliedWeight(key)) : round1(scoreValue * appliedWeight(key)),
+      : fourPart ? round4(scoreValue * appliedWeight(key)) : round1(scoreValue * appliedWeight(key)),
     evidenceCount,
     coverageStatus: scoreValue === null ? "unavailable" : "available",
     sourceState,
     explanation,
+  });
+  const estimatedPillar = (pillar: "governance" | "stability"): CountryRiskV3Pillar => ({
+    ...buildPillar(
+      estimate![pillar].score,
+      weights[pillar],
+      0,
+      supplied.sourceStates?.governance ?? countryRiskSourceStatus("world-bank-wgi", asOf, estimate![pillar].from.iso2).state,
+      estimatedExplanation(code, estimate!, pillar),
+      pillar,
+    ),
+    coverageStatus: "estimated",
+    estimatedFrom: estimate![pillar].from,
   });
   return {
     methodologyVersion: COUNTRY_RISK_V3_METHODOLOGY_VERSION,
@@ -629,14 +669,16 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     pillars: {
       effectiveness: buildPillar(effectiveness.score, weights.effectiveness, effectiveness.evidenceCount, assessmentState, "FATF effectiveness across the 11 Immediate Outcomes.", "effectiveness"),
       safeguards: buildPillar(safeguards.score, weights.safeguards, safeguards.evidenceCount, assessmentState, "FATF technical compliance across Recommendations 1-40, excluding explicit not-applicable ratings.", "safeguards"),
-      governance: buildPillar(governanceValue.score, weights.governance, governanceValue.evidenceCount, governanceState, full ? "World Bank governance indicators excluding political stability." : "Mean of available World Bank governance indicators, inverted to measure risk.", "governance"),
-      stability: buildPillar(split?.stability ?? null, weights.stability, full ? 1 : 0, governanceState, "World Bank political stability, scored separately from the other governance indicators.", "stability"),
+      governance: estimate ? estimatedPillar("governance") : buildPillar(governanceValue.score, weights.governance, governanceValue.evidenceCount, governanceState, full ? "World Bank governance indicators excluding political stability." : "Mean of available World Bank governance indicators, inverted to measure risk.", "governance"),
+      stability: estimate ? estimatedPillar("stability") : buildPillar(split?.stability ?? null, weights.stability, full ? 1 : 0, governanceState, "World Bank political stability, scored separately from the other governance indicators.", "stability"),
       icrg: buildPillar(
         icrg.score,
         weights.effectiveness + weights.safeguards,
         icrg.evidenceCount,
         fatfListState,
-        "FATF public listing used because eligible assessment grades are unavailable for this calculation.",
+        standInLowers
+          ? "The FATF listing would lower this figure, so it is not used."
+          : "FATF public listing used because eligible assessment grades are unavailable for this calculation.",
         "icrg",
       ),
     },
@@ -651,6 +693,6 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     // here.
     arithmetic: score === null
       ? "Score withheld: no scored evidence is available for this jurisdiction."
-      : `${available.map(([key, value]) => `${COUNTRY_RISK_V3_PILLAR_LABELS[key]} ${value} × ${round1(appliedWeight(key) * 100)}%`).join(" + ")} = ${underlyingScore}${minimumScore?.applied ? `; raised to the ${minimumScore.value.toFixed(1)} minimum (${minimumScore.reason})` : ""}`,
+      : `${available.map(([key, value]) => `${COUNTRY_RISK_V3_PILLAR_LABELS[key]} ${value} × ${round1(appliedWeight(key) * 100)}%`).join(" + ")} = ${underlyingScore}${minimumScore?.applied ? `; raised to the ${minimumScore.value.toFixed(1)} minimum (${minimumScore.reason})` : ""}${estimate ? ". Governance and political stability are estimated." : ""}`,
   };
 }

@@ -407,6 +407,19 @@ function buildSafeguardsReason(m: HubModel, pillar: PillarEntry): PillarReason {
   };
 }
 
+/** No indicators of its own: say what the figure is and where it came from. */
+function buildEstimatedReason(m: HubModel, pillar: PillarEntry, key: "governance" | "stability"): PillarReason {
+  const from = m.riskV3.pillars[key].estimatedFrom;
+  return {
+    summary: pillar.explanation,
+    meaning:
+      "This is an estimate, not a measurement. Check local courts, public registries and current events yourself before relying on it.",
+    items: [],
+    meta: weightMeta(pillar, `Estimated from ${from?.name ?? "the parent country"}`),
+    actionLabel: "View how this was estimated",
+  };
+}
+
 function buildGovernanceReason(m: HubModel, pillar: PillarEntry): PillarReason {
   const vintage = getGovernanceVintage(m.country.iso2);
   const indicators = indicatorsFor(m.country.iso2, "governance").sort(
@@ -555,6 +568,9 @@ function buildIcrgReason(m: HubModel, pillar: PillarEntry): PillarReason {
 
 /** Build a concise, plain-English explanation for any rating bar in OverviewView. */
 export function buildPillarReason(m: HubModel, pillar: PillarEntry): PillarReason {
+  if ((pillar.key === "governance" || pillar.key === "stability") && m.riskV3.pillars[pillar.key].coverageStatus === "estimated") {
+    return buildEstimatedReason(m, pillar, pillar.key);
+  }
   if (pillar.key === "effectiveness") return buildEffectivenessReason(m, pillar);
   if (pillar.key === "safeguards") return buildSafeguardsReason(m, pillar);
   if (pillar.key === "governance") return buildGovernanceReason(m, pillar);

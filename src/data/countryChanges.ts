@@ -44,6 +44,7 @@ import {
   CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
   isScoreRuleChange,
   SCORE_RULE_CHANGE,
+  COUNTRY_METHOD_WHAT_CHANGED,
 } from "./countryRiskMethodology.js";
 import scoreSnapshotsRaw from "./scoreSnapshots.json" with { type: "json" };
 import { amendment } from "./countryEvidence.js";
@@ -342,6 +343,19 @@ function scoreRuleEvents(): ChangeEvent[] {
   });
 }
 
+/** A change of method is one site-wide entry, never a string of country moves. */
+function methodEvents(): ChangeEvent[] {
+  return [{
+    date: COUNTRY_METHOD_WHAT_CHANGED.date,
+    scope: "global",
+    kind: "score",
+    title: "We changed how we rate country risk (method 4.3.0)",
+    detail: COUNTRY_METHOD_WHAT_CHANGED.summary,
+    href: "/countries/methodology",
+    methodologyVersion: COUNTRY_METHOD_WHAT_CHANGED.version,
+  }];
+}
+
 // ── Coarse review-date events (FIU / BO register) ────────────────────────────
 
 /**
@@ -401,6 +415,7 @@ export function buildCountryChanges(): ChangeEvent[] {
     ...euTaxListEvents(),
     ...scoreDeltaEvents(),
     ...scoreRuleEvents(),
+    ...methodEvents(),
     // Coarse dataset-"reviewed" events are deliberately excluded: they assert
     // no per-country movement, yet would headline the feed, the sitemap
     // lastmod and the weekly digest every time a review date is bumped.
