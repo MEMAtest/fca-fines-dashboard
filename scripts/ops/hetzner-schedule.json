@@ -11,8 +11,8 @@
     { "code": "FSRA",  "script": "scrape:fsra",            "cron": "30 4 * * *", "timeoutMin": 20, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },
     { "code": "FISE",  "script": "scrape:fise",            "cron": "40 4 * * *", "timeoutMin": 20, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },
     { "code": "SFC",   "script": "scrape:sfc",             "cron": "50 4 * * *", "timeoutMin": 35, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },
-    { "code": "CIRO",  "script": "scrape:ciro",            "cron": "20 5 * * *", "timeoutMin": 40, "reason": "Cloudflare challenge, needs FlareSolverr" },
-    { "code": "FMANZ", "script": "scrape:fmanz",           "cron": "40 5 * * *", "timeoutMin": 30, "reason": "Cloudflare challenge, needs FlareSolverr" },
+    { "code": "CIRO",  "script": "scrape:ciro",            "cron": "20 5 * * *", "timeoutMin": 40, "reason": "Official HTML only. Refusals are logged as failed runs." },
+    { "code": "FMANZ", "script": "scrape:fmanz",           "cron": "40 5 * * *", "timeoutMin": 30, "reason": "Official HTML only. Refusals are logged as failed runs." },
     { "code": "MFSA",  "script": "scrape:mfsa",            "cron": "20 7 * * *", "timeoutMin": 40, "reason": "Cloudflare challenge; on GitHub it only returned the 2024-06 archive" }
   ]
 }

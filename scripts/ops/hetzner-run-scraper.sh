@@ -8,8 +8,8 @@
 # Why a wrapper instead of bare `npm run` in crontab:
 #   * one flock per scraper, so a slow run is never doubled up by the next tick;
 #   * a hard timeout, so a hung browser cannot hold the lock forever;
-#   * FLARESOLVERR_URL defaults to the local container, so FMANZ / FINRA /
-#     AUSTRAC / CIRO / FCA clear their Cloudflare challenge;
+#   * FLARESOLVERR_URL defaults to the local container, so FINRA /
+#     AUSTRAC / FCA clear their Cloudflare challenge;
 #   * a log per scraper with a non-zero exit code on failure, so cron mail and
 #     `check:live-freshness` both see the failure instead of silence.
 # Always exits with the scraper's status. Never touches other scrapers.
