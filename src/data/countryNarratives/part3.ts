@@ -28,7 +28,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "The CPI reading places Comoros in the bottom decile globally on transparency."
     ],
     "analysis": "Comoros' profile reflects a weak governance picture with no FATF or sanctions overlay. Corruption at a severe level (35% weight) is the most severe domain, and rule of law and institutions (40% weight) is the largest contributor. Voice and accountability indicates constrained institutional oversight. Political stability is the relative governance strength, though it remains elevated in absolute terms. The CPI reading with Chad, signals extremely low transparency and significant embedded corruption risk.",
-    "outlook": "Comoros presents structural governance risks that are unlikely to resolve quickly. The CPI reading alongside high WGI corruption and rule-of-law readings indicate persistent institutional weaknesses. Firms should apply enhanced due diligence commensurate with the elevated risk and monitor whether any FATF assessment of the country is initiated given the underlying risk indicators.",
+    "outlook": "Comoros presents structural governance risks that are unlikely to resolve quickly. The CPI reading alongside high WGI corruption and rule-of-law readings indicate persistent institutional weaknesses. Firms should check ownership and source of funds with care and monitor whether any FATF assessment of the country is initiated given the underlying risk indicators.",
     "keyWatchpoints": [
       "Corruption (WGI) at a severe level, the most critical governance domain and a significant financial crime risk factor.",
       "Rule of law and institutions at an elevated level, the most heavily weighted domain and primary governance driver.",
@@ -62,7 +62,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "The CPI reading is among the worst globally, consistent with near-total absence of institutional accountability."
     ],
     "analysis": "North Korea's profile combines catastrophic governance with FATF blacklisting and a comprehensive sanctions regime. Governance is driven by corruption (severe), rule of law (severe), and voice and accountability (severe). The FATF black-list status is subject to a call for action and countermeasures as reviewed on 30 October 2026. Comprehensive OFAC sanctions apply, supplemented by UN, EU, and UK sectoral programmes. The CPI reading independently confirms the near-total absence of governance. No enforcement data is available from domestic regulators.",
-    "outlook": "North Korea's risk profile is the most acute available in this model and is not expected to improve. FATF countermeasures remain in force, and the multilateral sanctions architecture is comprehensive. Firms must apply the strictest prohibitions and should treat any exposure as a severe red flag requiring immediate escalation. The FATF plenary in February 2027 should be monitored for any listing review, though no change is anticipated.",
+    "outlook": "North Korea's position is extremely serious and is not expected to improve. FATF countermeasures remain in force, and the multilateral sanctions architecture is comprehensive. Firms must apply the strictest prohibitions and should treat any exposure as a severe red flag requiring immediate escalation. The FATF plenary in February 2027 should be monitored for any listing review, though no change is anticipated.",
     "keyWatchpoints": [
       "FATF black-list status and active call for countermeasures require firms to apply enhanced countermeasures in line with FATF Recommendation 19.",
       "Comprehensive OFAC sanctions prohibit virtually all US-nexus transactions; EU, UK, and UN sectoral programmes extend restrictions across financial services, arms, and trade.",
@@ -163,8 +163,8 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "Rule of law and institutions risk (elevated) reflects sustained institutional fragility and limited judicial independence.",
       "Political stability risk (elevated) captures ongoing structural instability and prolonged state dysfunction."
     ],
-    "analysis": "Lebanon combines a severely weak governance profile with current FATF grey listing. All four governance domains are elevated: corruption (severe) is the most pronounced weakness, followed by rule of law (elevated), voice and accountability (elevated), and political stability (elevated). No sanctions apply. The CPI reading confirms Lebanon as a high-corruption environment. The combination of grey-list status, institutional collapse, and very weak corruption controls makes Lebanon one of the higher-risk jurisdictions in the Middle East region.",
-    "outlook": "Lebanon's outlook is contingent on political stabilisation, meaningful banking-sector reform, and demonstrated AML/CFT progress sufficient to address FATF concerns. The February 2027 plenary will be a key milestone. Without substantial institutional recovery, the elevated risk is unlikely to ease in the near term. Firms should apply enhanced due diligence to all Lebanon-connected relationships.",
+    "analysis": "Lebanon combines a severely weak governance profile with current FATF grey listing. All four governance domains are elevated: corruption (severe) is the most pronounced weakness, followed by rule of law (elevated), voice and accountability (elevated), and political stability (elevated). Some sanctions measures apply; the sanctions section on this page shows what they cover. The CPI reading confirms Lebanon as a high-corruption environment. The combination of grey-list status, institutional collapse, and very weak corruption controls calls for close attention to any Lebanese exposure.",
+    "outlook": "Lebanon's outlook is contingent on political stabilisation, meaningful banking-sector reform, and demonstrated AML/CFT progress sufficient to address FATF concerns. The February 2027 plenary will be a key milestone. Without substantial institutional recovery, these concerns are unlikely to ease in the near term. Firms should look closely at ownership and source of funds in all Lebanon-connected relationships.",
     "keyWatchpoints": [
       "FATF plenary outcomes (next: February 2027) and any update to grey-list status.",
       "Banking sector solvency, capital controls, and financial system stabilisation.",
@@ -177,7 +177,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     "whyItMatters": [
       "A solid governance base, with political stability the strongest domain, anchors the profile.",
       "Corruption is the weakest governance domain; rule of law is moderate and accountability is moderate.",
-      "The CPI reading (rank 39) is comparatively strong and corroborates a relatively clean public-sector picture.",
+      "The CPI reading is comparatively strong and corroborates a relatively clean public-sector picture.",
       "Saint Lucia operates a citizenship-by-investment programme, a structural feature relevant to identity and due diligence vulnerabilities."
     ],
     "analysis": "Saint Lucia is an Eastern Caribbean state assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF). Its risk picture is governance-derived, with no FATF or sanctions overlay. The governance base is solid: political stability is strong, accountability is moderate, rule of law is moderate, and corruption is the weakest domain. The CPI reading corroborates a relatively clean public-sector picture, and Saint Lucia sits in the upper third of the World Bank governance indicators. The most material structural feature is its citizenship-by-investment programme, which raises identity-verification risk for financial institutions with Saint Lucian counterparties. Saint Lucia completed its CFATF fourth-round mutual evaluation and has since progressed through enhanced follow-up, with technical compliance re-ratings recorded in successive follow-up reports.",
@@ -248,7 +248,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "Governance weaknesses are above-average but not acute across the four World Bank domains.",
       "Lesotho is not on the FATF grey or black list and faces no sanctions, so the profile rests on governance alone."
     ],
-    "analysis": "Lesotho's profile is entirely governance-driven. Corruption and rule of law and institutions are the main governance concerns, while political stability and voice and accountability are relative strengths. Lesotho sits almost exactly at the global median on the World Bank governance indicators. Lesotho is not on the FATF grey or black list and has no sanctions exposure. The CPI reading and rank of 98 of 179 provide contextual support for a moderate-to-elevated corruption environment. No enforcement actions are recorded.",
+    "analysis": "Lesotho's profile is entirely governance-driven. Corruption and rule of law and institutions are the main governance concerns, while political stability and voice and accountability are relative strengths. Lesotho sits almost exactly at the global median on the World Bank governance indicators. Lesotho is not on the FATF grey or black list and has no sanctions exposure. The CPI reading provides contextual support for a moderate-to-elevated corruption environment. No enforcement actions are recorded.",
     "outlook": "Lesotho's risk profile is stable rather than acute. The absence of FATF listing and sanctions keeps the risk relatively contained. Improvements in anti-corruption enforcement and judicial capacity could ease the picture over time. Firms should monitor governance reform progress and any future FATF mutual evaluation outcomes.",
     "keyWatchpoints": [
       "Monitor FATF mutual evaluation results and any subsequent grey-list consideration for Lesotho.",
@@ -275,7 +275,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     ]
   },
   "LU": {
-    "summary": "Luxembourg is a very low-risk, highly rated jurisdiction with the strongest CPI score, robust rule-of-law institutions and active financial sector supervision through CSSF.",
+    "summary": "Luxembourg has a strong CPI score, robust rule-of-law institutions and active financial sector supervision through CSSF.",
     "whyItMatters": [
       "Governance is outstanding across all four World Bank domains, among the strongest.",
       "The CPI reading places Luxembourg among the five least corrupt countries globally, the highest CPI result.",
@@ -292,7 +292,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     ]
   },
   "LV": {
-    "summary": "Latvia presents moderate risk with corruption and rule-of-law scores above Western European norms, though its governance has improved materially in recent years and no FATF listing or sanctions apply.",
+    "summary": "Latvia's corruption and rule-of-law readings are weaker than Western European norms, though its governance has improved materially in recent years and no FATF listing or sanctions apply.",
     "whyItMatters": [
       "Governance reflects meaningful progress relative to earlier periods of heightened AML concern.",
       "Corruption domain is moderate, the heaviest risk contributor, though this is notably lower than Southern or Eastern European peers with comparable readings.",
@@ -300,7 +300,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "Latvia is not on the FATF grey or black list and carries no sanctions exposure."
     ],
     "analysis": "Latvia's profile reflects moderate governance conditions. Corruption and rule of law and institutions are the two dominant contributors and both sit in the lower-moderate range. Political stability (strong) and voice and accountability (strong) are considerably stronger and help contain the overall picture. No FATF listing or sanctions apply. Latvia sits in the upper tier of the World Bank governance indicators.",
-    "outlook": "Latvia has undertaken significant AML and governance reform since a period of heightened international scrutiny that concluded with removal from elevated-risk categorisations. The current moderate score reflects continued, if incomplete, institutional strengthening. EU membership and ECB supervisory oversight provide durable structural anchors. Firms should apply standard moderate-risk due diligence while remaining attentive to legacy vulnerabilities in the financial sector, particularly around non-resident business flows.",
+    "outlook": "Latvia has undertaken significant AML and governance reform since a period of heightened international scrutiny that concluded with removal from elevated-risk categorisations. The current moderate score reflects continued, if incomplete, institutional strengthening. EU membership and ECB supervisory oversight provide durable structural anchors. Firms should follow the checks shown on this page while remaining attentive to legacy vulnerabilities in the financial sector, particularly around non-resident business flows.",
     "keyWatchpoints": [
       "Monitor ongoing AML reform implementation and supervisory capacity developments in the Latvian financial sector.",
       "Assess exposure to non-resident or cross-border business lines that have historically attracted higher financial-crime risk.",
@@ -309,14 +309,14 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     ]
   },
   "LY": {
-    "summary": "Libya reflects severe weaknesses across all governance domains and one of the lowest CPI scores globally; it is not FATF-listed and carries no sanctions.",
+    "summary": "Libya reflects severe weaknesses across all governance domains and one of the lowest CPI scores globally; it is not FATF-listed, but sanctions measures do apply.",
     "whyItMatters": [
       "Corruption risk is severe, the highest domain reading, indicating near-total breakdown of integrity controls.",
       "Rule of law and institutions is severe and political stability is elevated, reflecting a fragile state environment.",
       "The CPI reading places Libya among the most corruption-affected countries in the world.",
       "Libya sits in the bottom quarter of the World Bank governance indicators, confirming pervasive institutional weakness."
     ],
-    "analysis": "Libya's profile is entirely governance-driven, with no FATF listing or sanctions overlay. Despite the absence of formal listings, the governance picture is severe across all domains. Corruption is the main governance concern; rule of law and institutions and political stability reinforce a picture of institutional fragility. Voice and accountability offers no significant relief. Libya is not on the FATF grey or black list and faces no sanctions exposure at this time. The CPI reading,. No enforcement actions are tracked.",
+    "analysis": "Libya's profile is entirely governance-driven, with no FATF listing. Some sanctions measures apply; the sanctions section on this page shows what they cover. Despite the absence of formal listings, the governance picture is severe across all domains. Corruption is the main governance concern; rule of law and institutions and political stability reinforce a picture of institutional fragility. Voice and accountability offers no significant relief. Libya is not on the FATF grey or black list but sanctions measures do apply. The CPI reading,. No enforcement actions are tracked.",
     "outlook": "Libya's risk profile reflects prolonged state fragility and the near-absence of functioning AML infrastructure. Without significant stabilisation of governance and security conditions, the risk score is unlikely to improve materially. Firms should treat the absence of a FATF listing as providing limited assurance given the severity of underlying governance deficiencies. The February 2027 plenary may bring Libya's AML framework under closer scrutiny.",
     "keyWatchpoints": [
       "Monitor FATF mutual evaluation progress and any grey-list consideration given the severe governance environment.",
@@ -333,7 +333,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "The CPI reading places Morocco in the lower half of global corruption perceptions.",
       "Governance weaknesses drive the profile, with no escalation from FATF or sanctions."
     ],
-    "analysis": "Morocco's profile is entirely governance-driven. Corruption is the dominant risk factor, with voice and accountability adding further weight. Rule of law and institutions and political stability are comparatively stronger domains. Morocco is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading and rank of 98 of 179 place Morocco near the global median of the World Bank governance indicators. No enforcement actions are tracked in the dataset.",
+    "analysis": "Morocco's profile is entirely governance-driven. Corruption is the dominant risk factor, with voice and accountability adding further weight. Rule of law and institutions and political stability are comparatively stronger domains. Morocco is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading places Morocco near the global median of the World Bank governance indicators. No enforcement actions are tracked in the dataset.",
     "outlook": "Morocco's risk is structurally rooted in corruption and accountability constraints. The absence of FATF listing and sanctions exposure is a positive factor. Continued anti-corruption reform and improvements in voice and accountability indicators could ease the picture over time. Firms with Moroccan counterparties should apply proportionate enhanced due diligence, focused particularly on corruption risk.",
     "keyWatchpoints": [
       "Monitor FATF assessment outputs and February 2027 plenary outcomes for any change in Morocco's listing status.",
@@ -348,7 +348,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
           "Monaco was removed from the FATF list of jurisdictions under increased monitoring at the October 2026 plenary, after completing its action plan and passing the on-site visit.",
           "The underlying governance picture is strong: corruption is strong, rule of law and institutions is strong, and political stability strong.",
           "No CPI data is available for Monaco, so the corruption picture relies on WGI domain scores alone.",
-          "Monaco is still on the EU high-risk list, which sets a minimum country risk score of 5.0. In December 2026 the European Commission adopted its removal, which is not yet in force.",
+          "Monaco is still on the EU high-risk list, which sets a minimum for its country risk score. In December 2026 the European Commission adopted its removal, which is not yet in force.",
           "There are no sanctions in place and no tracked enforcement actions."
       ],
       "analysis": "Monaco's profile rests on an otherwise strong governance picture, itself among the strongest in the dataset, now that it has been removed from FATF increased monitoring (October 2026 plenary). The governance domains are uniformly strong: political stability is strong (the joint lowest risk), rule of law and institutions is strong, and voice and accountability is strong. Corruption is the weakest governance domain but still reflects a well-functioning public sector. No sanctions apply, and no enforcement actions are tracked.",
@@ -402,7 +402,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "The CPI reading confirms severe corruption perceptions across the public and private sectors.",
       "Governance weaknesses are material across the four World Bank domains, with no FATF or sanctions escalation."
     ],
-    "analysis": "Madagascar's profile is governance-driven, with corruption and rule of law and institutions as the primary risk factors. Voice and accountability and political stability are comparatively lower-risk domains. Madagascar is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading and rank of 139 of 179 are consistent with material corruption risk, and Madagascar sits below the global median on the World Bank governance indicators. No enforcement actions are recorded in the dataset.",
+    "analysis": "Madagascar's profile is governance-driven, with corruption and rule of law and institutions as the primary risk factors. Voice and accountability and political stability are comparatively lower-risk domains. Madagascar is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading is consistent with material corruption risk, and Madagascar sits below the global median on the World Bank governance indicators. No enforcement actions are recorded in the dataset.",
     "outlook": "Madagascar's risk is structurally rooted in corruption and institutional weakness rather than immediate regulatory action. The absence of FATF listing does not diminish the underlying risk exposure for firms with Madagascar-connected counterparties. Sustained anti-corruption reform and improvements in AML supervisory capacity would be required to shift the risk band downward.",
     "keyWatchpoints": [
       "Monitor FATF assessment outputs and February 2027 plenary outcomes for any change in listing status.",
@@ -446,14 +446,14 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     ]
   },
   "ML": {
-    "summary": "Mali combines severe political instability, elevated corruption and weak institutions; it is not FATF-listed and carries no sanctions exposure.",
+    "summary": "Mali combines severe political instability, elevated corruption and weak institutions; it is not FATF-listed, but targeted sanctions apply to some named people.",
     "whyItMatters": [
       "Political stability is severe, the highest domain reading for Mali, reflecting an acute security and governance environment.",
       "Corruption risk is elevated, indicating systemic integrity weaknesses that constrain effective AML supervision.",
       "Rule of law and institutions is elevated, reflecting severely limited judicial and regulatory capacity.",
       "The CPI reading corroborates deep corruption perceptions across the economy."
     ],
-    "analysis": "Mali's profile is entirely governance-driven. Political instability is the most acute domain risk, directly undermining the operational capacity of AML and compliance institutions. Corruption and rule of law and institutions reinforce a picture of structural governance failure. Voice and accountability offers no meaningful offset. Mali is not on the FATF grey or black list and faces no sanctions exposure. Mali sits in the bottom third of the World Bank governance indicators, and the CPI reading aligns with that standing. No enforcement actions are recorded.",
+    "analysis": "Mali's profile is entirely governance-driven. Political instability is the most acute domain risk, directly undermining the operational capacity of AML and compliance institutions. Corruption and rule of law and institutions reinforce a picture of structural governance failure. Voice and accountability offers no meaningful offset. Mali is not on the FATF grey or black list but targeted sanctions apply to some named people. Mali sits in the bottom third of the World Bank governance indicators, and the CPI reading aligns with that standing. No enforcement actions are recorded.",
     "outlook": "Mali's elevated political instability is the defining forward-looking concern. Security conditions directly affect the ability of financial institutions and regulators to implement and enforce AML controls. Without political stabilisation and sustained governance reform, risk is unlikely to decline. The February 2027 FATF plenary may examine Mali's AML framework in light of its deteriorating institutional environment.",
     "keyWatchpoints": [
       "Monitor political and security developments closely, as instability directly undermines financial-crime controls.",
@@ -463,15 +463,15 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     ]
   },
   "MM": {
-    "summary": "Myanmar combines severely weak governance across all domains with FATF black-list status and sanctions from OFAC, the EU and the UK.",
+    "summary": "Myanmar combines severely weak governance across all domains with FATF black-list status and sanctions from the US, the EU and the UK.",
     "whyItMatters": [
       "Myanmar is on the FATF black list (call for action, last reviewed October 2026), the most severe FATF treatment, on top of an already severely weak governance profile.",
-      "Targeted sanctions are in force from OFAC (Burma Sanctions Regulations), the EU (Myanmar restrictive measures) and the UK (Myanmar (Sanctions) Regulations).",
+      "Sanctions are in force from OFAC (Burma Sanctions Regulations), the EU (Myanmar restrictive measures) and the UK (Myanmar (Sanctions) Regulations).",
       "All four governance domains carry risk ratings in the severe range, with voice and accountability the weakest and corruption.",
       "The CPI reading reflects near-total governance breakdown."
     ],
-    "analysis": "Myanmar's profile combines a severely weak governance picture with FATF blacklisting and targeted sanctions. No governance domain carries a a risk rating in the low-to-moderate range. Voice and accountability (severe) and corruption (severe) are the weakest, while political stability (severe) and rule of law and institutions (severe) are only marginally less severe. The CPI reading places Myanmar among the most corruption-affected countries globally. Myanmar sits in the lowest third of the World Bank governance indicators.",
-    "outlook": "The outlook for Myanmar is exceptionally adverse in the near term. FATF black-list status requires enhanced due diligence by obliged entities globally, and the existence of multiple targeted sanctions regimes means that financial institutions must apply comprehensive screening. Exit from the black list would require substantial, demonstrated AML/CFT reforms at a time when institutional capacity is severely compromised. At the October 2026 plenary FATF kept Myanmar on the black list and renewed its call on the country to address scam operations.",
+    "analysis": "Myanmar's profile combines a severely weak governance picture with FATF blacklisting and sanctions. No governance domain carries a risk rating in the low-to-moderate range. Voice and accountability (severe) and corruption (severe) are the weakest, while political stability (severe) and rule of law and institutions (severe) are only marginally less severe. The CPI reading places Myanmar among the most corruption-affected countries globally. Myanmar sits in the lowest third of the World Bank governance indicators.",
+    "outlook": "The outlook for Myanmar is exceptionally adverse in the near term. FATF black-list status requires enhanced due diligence by obliged entities globally, and the existence of several sanctions regimes means that financial institutions must apply comprehensive screening. Exit from the black list would require substantial, demonstrated AML/CFT reforms at a time when institutional capacity is severely compromised. At the October 2026 plenary FATF kept Myanmar on the black list and renewed its call on the country to address scam operations.",
     "keyWatchpoints": [
       "FATF plenary decisions (next: February 2027) and any change in black-list status, including FATF's renewed call on scam operations.",
       "Updates to OFAC, EU and UK sanctions programmes, including any designations or expansions.",
@@ -521,8 +521,8 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "The CPI reading places Mauritania in the lower third of global corruption perceptions.",
       "No FATF listing or sanctions apply, so risk is entirely governance-driven."
     ],
-    "analysis": "Mauritania's profile is entirely governance-driven. Corruption and rule of law and institutions are the main governance concerns. Voice and accountability and political stability contribute less to the overall risk picture. Mauritania is not on the FATF grey or black list and faces no sanctions exposure. The CPI reading and rank of 129 of 179 indicate a below-median global position, and Mauritania sits below the median on the World Bank governance indicators. No enforcement actions are tracked in the dataset.",
-    "outlook": "Mauritania's risk profile is stable but elevated, driven primarily by structural corruption and institutional weakness. The absence of FATF and sanctions escalators limits the immediate regulatory exposure for firms, but the underlying governance environment warrants ongoing caution. Improvements in AML supervisory effectiveness would be necessary to achieve a meaningful improvement in the risk picture.",
+    "analysis": "Mauritania's profile is entirely governance-driven. Corruption and rule of law and institutions are the main governance concerns. Voice and accountability and political stability contribute less to the overall risk picture. Mauritania is not on the FATF grey or black list and faces no sanctions exposure. The CPI reading indicates a below-median global position, and Mauritania sits below the median on the World Bank governance indicators. No enforcement actions are tracked in the dataset.",
+    "outlook": "Mauritania's position is stable, shaped primarily by structural corruption and institutional weakness. The absence of FATF and sanctions escalators limits the immediate regulatory exposure for firms, but the underlying governance environment warrants ongoing caution. Improvements in AML supervisory effectiveness would be necessary to achieve a meaningful improvement in the risk picture.",
     "keyWatchpoints": [
       "Monitor FATF mutual evaluation activity and the February 2027 plenary for any change in Mauritania's listing status.",
       "Track CPI movements and any reforms to anti-corruption institutions.",
@@ -536,9 +536,9 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "World Bank WGI governance domain values are not available for Montserrat, so no governance percentile exists and the rating uses estimated figures.",
       "Montserrat is a British Overseas Territory assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF).",
       "Montserrat completed its CFATF fourth-round mutual evaluation following an on-site visit in April 2024, adopted at the CFATF December 2024 plenary.",
-      "No FATF grey or black listing applies and no sanctions are in place, so no regulatory escalators bear on its risk profile."
+      "It is not on the FATF grey or black list and has no country sanctions programme."
     ],
-    "analysis": "Montserrat is a small British Overseas Territory in the Eastern Caribbean and a member of the Caribbean Financial Action Task Force (CFATF). World Bank WGI governance domain data are not published for Montserrat, so its rating uses an estimate for governance and political stability; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The most significant recent development is its CFATF fourth-round mutual evaluation: the on-site visit took place in April 2024, the report was adopted at the CFATF plenary in December 2024, and the territory's government reported a favourable outcome across the technical compliance and effectiveness assessments. No FATF or sanctions escalators apply. In the absence of quantified governance data, firms should treat Montserrat's risk as evidence-limited and rely on the CFATF evaluation and third-party assessments.",
+    "analysis": "Montserrat is a small British Overseas Territory in the Eastern Caribbean and a member of the Caribbean Financial Action Task Force (CFATF). World Bank WGI governance domain data are not published for Montserrat, so its rating uses an estimate for governance and political stability; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The most significant recent development is its CFATF fourth-round mutual evaluation: the on-site visit took place in April 2024, the report was adopted at the CFATF plenary in December 2024, and the territory's government reported a favourable outcome across the technical compliance and effectiveness assessments. It is not on the FATF grey or black list and has no country sanctions programme. In the absence of quantified governance data, firms should treat Montserrat's risk as evidence-limited and rely on the CFATF evaluation and third-party assessments.",
     "outlook": "Montserrat's forward risk picture rests on its completed CFATF fourth-round mutual evaluation and the associated follow-up process, given the limited governance evidence base. The effectiveness of AML/CFT supervision for its small financial and corporate-services sector, and beneficial ownership transparency, are the primary monitoring considerations. Published World Bank figures would replace the estimate.",
     "keyWatchpoints": [
       "Publication of Montserrat's full CFATF fourth-round mutual evaluation report and any subsequent follow-up reporting.",
@@ -572,7 +572,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "The CPI reading is the highest, reflecting comparatively clean public institutions.",
       "Mauritius is not on the FATF grey or black list and carries no sanctions exposure, so the profile rests on governance alone."
     ],
-    "analysis": "Political stability and rule of law and institutions are the strongest governance domains. Corruption is the highest domain risk but remains below the midpoint. Mauritius is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading and rank of 56 of 179 confirm that Mauritius sits firmly in the better-governed tier globally on the World Bank governance indicators. No enforcement actions are recorded.",
+    "analysis": "Political stability and rule of law and institutions are the strongest governance domains. Corruption is the highest domain risk but remains below the midpoint. Mauritius is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading confirms that Mauritius sits firmly in the better-governed tier globally on the World Bank governance indicators. No enforcement actions are recorded.",
     "outlook": "Sustaining CPI performance and institutional quality will be key to preserving its standing. Firms can apply standard risk-based due diligence proportionate to the specific product and customer profile, rather than blanket enhanced measures.",
     "keyWatchpoints": [
       "Monitor any change in FATF listing status at the February 2027 plenary, noting that Mauritius was previously removed from the grey list.",
@@ -606,8 +606,8 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "The CPI reading places Malawi in the lower half of global corruption perceptions.",
       "Governance weaknesses drive the profile, and no FATF or sanctions overlay applies."
     ],
-    "analysis": "Malawi's profile is entirely governance-driven. Corruption is the dominant risk factor, with rule of law and institutions adding further weight. Political stability and voice and accountability are relative strengths. Malawi is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading and rank of 106 of 179, together with a slightly below-median standing on the World Bank governance indicators, reflect a near-median global position. No enforcement actions are tracked in the dataset.",
-    "outlook": "Malawi's risk profile is elevated primarily by corruption and institutional capacity constraints. The relatively benign political stability score and absence of FATF or sanctions exposure provide some offset. Reforms targeting anti-corruption institutions and judicial effectiveness could, over time, ease Malawi's risk picture. Firms should monitor developments in Malawi's AML supervisory framework following the February 2027 plenary cycle.",
+    "analysis": "Malawi's profile is entirely governance-driven. Corruption is the dominant risk factor, with rule of law and institutions adding further weight. Political stability and voice and accountability are relative strengths. Malawi is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading, together with a slightly below-median standing on the World Bank governance indicators, reflects a near-median global position. No enforcement actions are tracked in the dataset.",
+    "outlook": "Malawi's position is shaped primarily by corruption and institutional capacity constraints. The relatively benign political stability score and absence of FATF or sanctions exposure provide some offset. Reforms targeting anti-corruption institutions and judicial effectiveness could, over time, ease Malawi's risk picture. Firms should monitor developments in Malawi's AML supervisory framework following the February 2027 plenary cycle.",
     "keyWatchpoints": [
       "Track FATF mutual evaluation outcomes and the February 2027 plenary for any change in listing status.",
       "Monitor anti-corruption institutional reforms and their effect on AML supervisory effectiveness.",
@@ -658,7 +658,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "The CPI reading places Mozambique among the more severely corruption-affected countries globally.",
       "Rule of law and institutions is elevated, confirming limited judicial and regulatory effectiveness."
     ],
-    "analysis": "Mozambique's profile is entirely governance-driven. Corruption is the main governance concern, followed by rule of law and institutions and political stability. Voice and accountability provides no material offset. Mozambique is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading and rank of 145 of 179 confirm a position in the lower third of the World Bank governance indicators. No enforcement actions are recorded in the dataset.",
+    "analysis": "Mozambique's profile is entirely governance-driven. Corruption is the main governance concern, followed by rule of law and institutions and political stability. Voice and accountability provides no material offset. Mozambique is not on the FATF grey or black list and carries no sanctions exposure. The CPI reading confirms a position in the lower third of the World Bank governance indicators. No enforcement actions are recorded in the dataset.",
     "outlook": "Mozambique's combination of high corruption, institutional weakness and political instability creates a challenging environment for effective AML controls. Without significant governance reform, the risk score is unlikely to improve. The absence of FATF listing provides limited assurance given the severity of the underlying governance deficiencies. Firms should monitor both governance developments and the February 2027 plenary for any change in AML oversight status.",
     "keyWatchpoints": [
       "Monitor FATF assessment activity and February 2027 plenary outcomes for any grey-list consideration.",
@@ -668,7 +668,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     ]
   },
   "NA": {
-    "summary": "Namibia presents moderate financial-crime risk, supported by relatively strong governance and a middling CPI reading, with no current FATF listing and no sanctions in force.",
+    "summary": "Namibia's profile is supported by relatively strong governance and a middling CPI reading, with no current FATF listing and no sanctions in force.",
     "whyItMatters": [
       "Governance is broadly functional, relatively strong for the African region.",
       "Political stability is the strongest governance domain (strong), indicating a low threat of instability-driven illicit flows.",
@@ -685,24 +685,24 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     ]
   },
   "NE": {
-    "summary": "Niger presents high financial-crime risk, with uniformly weak governance across all domains, a weak CPI reading, and elevated political instability, though it is not FATF-listed or sanctioned.",
+    "summary": "Niger has uniformly weak governance across all domains, a weak CPI reading, and elevated political instability, and it is not FATF-listed, although targeted sanctions apply.",
     "whyItMatters": [
       "Governance is uniformly weak across all four World Bank domains.",
       "Political stability is a significant concern (elevated), consistent with recurring unconstitutional changes of government.",
       "Corruption (elevated) is the weakest governance domain, posing direct exposure for financial institutions handling Niger-sourced transactions.",
       "Rule of law (elevated) and voice and accountability (elevated) compound the risk, indicating limited institutional checks."
     ],
-    "analysis": "Niger's profile reflects uniform weakness across all four governance domains. Corruption is the most acute concern and is consistent with a CPI reading, which places Niger well below the global median. Rule of law and political stability (elevated) further elevate inherent risk. Niger is not on the FATF grey or black list and carries no sanctions. Enforcement data are not available in the current dataset.",
-    "outlook": "Financial institutions should apply enhanced due diligence to transactions involving Niger. The February 2027 FATF plenary will be a key moment to monitor whether Niger is placed under heightened FATF scrutiny.",
+    "analysis": "Niger's profile reflects uniform weakness across all four governance domains. Corruption is the most acute concern and is consistent with a CPI reading, which places Niger well below the global median. Rule of law and political stability (elevated) further elevate inherent risk. Niger is not on the FATF grey or black list but targeted sanctions apply to some named people. Enforcement data are not available in the current dataset.",
+    "outlook": "Financial institutions should check the parties and purpose of transactions involving Niger with care. The February 2027 FATF plenary will be a key moment to monitor whether Niger is placed under heightened FATF scrutiny.",
     "keyWatchpoints": [
       "Watch for any FATF listing decision at or after the February 2027 plenary.",
       "Monitor the political environment for changes that could further weaken AML/CFT supervision.",
-      "Apply enhanced due diligence to cross-border transactions, particularly those involving state-linked counterparties.",
+      "Check cross-border transactions with care, particularly those involving state-linked counterparties.",
       "Track CPI and WGI trend data for early signals of governance deterioration or improvement."
     ]
   },
   "NG": {
-    "summary": "Nigeria presents high financial-crime risk, driven by very weak corruption and rule-of-law scores, a very weak CPI reading, and persistent political instability, though it is not currently FATF-listed or sanctioned.",
+    "summary": "Nigeria's profile is shaped by very weak corruption and rule-of-law scores, a very weak CPI reading, and persistent political instability, though it is not currently FATF-listed or sanctioned.",
     "whyItMatters": [
       "Governance is weak across the four World Bank domains, with corruption and rule of law the most acute.",
       "Corruption (severe) is the weakest governance domain and the main source of elevated inherent risk.",
@@ -719,15 +719,15 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
     ]
   },
   "NI": {
-    "summary": "Nicaragua has corruption and voice and accountability as its most severe governance weaknesses, a very weak CPI reading indicating acute transparency failure, and no FATF listing or sanctions currently in effect.",
+    "summary": "Nicaragua has corruption and voice and accountability as its most severe governance weaknesses, a very weak CPI reading indicating acute transparency failure, and no FATF listing. Targeted sanctions apply to named people and groups.",
     "whyItMatters": [
       "Corruption risk is the highest governance domain reading and the main governance concern.",
       "Voice and accountability risk reflects severe constraints on democratic freedoms and independent oversight.",
       "The CPI reading is among the lowest in the Americas, indicating acute institutional failure.",
       "Rule of law and institutions risk confirms significant weaknesses in judicial integrity and enforcement capacity."
     ],
-    "analysis": "Nicaragua's governance profile is driven entirely by a severe governance picture, with no FATF or sanctions overlay. Corruption (severe) and voice and accountability (severe) are the most acute weaknesses, consistent with a very weak CPI reading. Rule of law and institutions (elevated) is also severely compromised. Political stability (moderate) is the comparatively least acute domain. Nicaragua sits in the lower third of the World Bank governance indicators. The combination of pervasive corruption, restricted accountability, and weak rule of law creates significant financial-crime exposure.",
-    "outlook": "Nicaragua's risk outlook is unfavourable. Structural political constraints limit the prospect of meaningful governance reform in the near term, and the CPI trajectory indicates persistent deterioration rather than improvement. Should targeted or sectoral sanctions be introduced against Nicaragua or its leadership, the risk profile would rise significantly. FATF grey-listing would similarly raise scrutiny materially. Firms should apply robust enhanced due diligence for any Nicaraguan nexus and monitor both the February 2027 FATF plenary and international sanctions developments closely.",
+    "analysis": "Nicaragua's governance profile is driven entirely by a severe governance picture, with no FATF listing. Targeted sanctions apply to named people or groups, so screen names against the lists. Corruption (severe) and voice and accountability (severe) are the most acute weaknesses, consistent with a very weak CPI reading. Rule of law and institutions (elevated) is also severely compromised. Political stability (moderate) is the comparatively least acute domain. Nicaragua sits in the lower third of the World Bank governance indicators. The combination of pervasive corruption, restricted accountability, and weak rule of law creates significant financial-crime exposure.",
+    "outlook": "Nicaragua's risk outlook is unfavourable. Structural political constraints limit the prospect of meaningful governance reform in the near term, and the CPI trajectory indicates persistent deterioration rather than improvement. Should targeted or sectoral sanctions be introduced against Nicaragua or its leadership, the risk profile would rise significantly. FATF grey-listing would similarly raise scrutiny materially. Firms should check any Nicaraguan link with care and monitor both the February 2027 FATF plenary and international sanctions developments closely.",
     "keyWatchpoints": [
       "Sanctions risk: any introduction of targeted or sectoral measures against Nicaragua or associated individuals would materially raise its risk profile.",
       "FATF plenary in February 2027 for any indications of grey-list interest given the governance profile.",
@@ -829,7 +829,7 @@ export const NARRATIVES_PART_3: Record<string, CountryNarrative> = {
       "New Zealand is not on the FATF grey or black list and carries no sanctions exposure."
     ],
     "analysis": "New Zealand's profile is determined entirely by a robust governance picture. Corruption (strong) is the strongest domain, followed by political stability (strong), voice and accountability (strong) and rule of law and institutions (strong). No FATF or sanctions overlay applies. The CPI reading places New Zealand amongst the world's most transparent and well-governed countries. It sits in the upper decile of the World Bank governance indicators and consistently outperforms regional and global peers.",
-    "outlook": "New Zealand's risk profile is stable and among the most favourable globally. The sustained enforcement record of the Financial Markets Authority indicates that supervisory standards are actively maintained. No foreseeable structural changes are expected to alter the country's governance position materially. Firms should monitor any emerging AML/CFT legislative developments, although the baseline risk remains very low.",
+    "outlook": "New Zealand's risk profile is stable. The sustained enforcement record of the Financial Markets Authority indicates that supervisory standards are actively maintained. No foreseeable structural changes are expected to alter the country's governance position materially. Firms should monitor any emerging AML/CFT legislative developments, although no major change is signalled.",
     "keyWatchpoints": [
       "Any changes to AML/CFT legislation or supervisory scope by the Financial Markets Authority.",
       "Enforcement trends and whether the pace of regulatory actions increases or decreases.",
