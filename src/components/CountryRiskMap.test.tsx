@@ -70,7 +70,7 @@ describe("CountryRiskMap coverage", () => {
     const onSelect = vi.fn();
     const { container, rerender } = renderMap({ selectedIso2: "SG", onSelect });
     const finder = await screen.findByRole("combobox", { name: "Find on map" });
-    expect(finder.querySelectorAll(":scope > option:not(:disabled)")).toHaveLength(214);
+    expect(finder.querySelectorAll(":scope > option:not(:disabled)")).toHaveLength(218);
     expect(container.querySelector(".cx-map__pin")?.textContent).toContain("Singapore · ");
     expect(screen.getByText("Lower 0–3.7")).toBeInTheDocument();
     expect(screen.getByText("Moderate 3.8–4.9")).toBeInTheDocument();
@@ -85,14 +85,14 @@ describe("CountryRiskMap coverage", () => {
     expect(container.querySelector(".cx-map__pin")?.textContent).toContain("Germany · ");
   });
 
-  it("draws each of the 214 published ratings exactly once with its actual band and score", async () => {
+  it("draws each of the 218 published ratings exactly once with its actual band and score", async () => {
     const { container } = renderMap();
     await screen.findByRole("button", { name: /zoom in/i });
     const index = buildCountryIndex();
     const marks = [...container.querySelectorAll<SVGElement>("[data-iso2]")];
-    expect(index).toHaveLength(214);
+    expect(index).toHaveLength(218);
     expect(marks.map((mark) => mark.dataset.iso2).sort()).toEqual(index.map(({ country }) => country.iso2).sort());
-    expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(46);
+    expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(49);
     const provisional = index.filter(entry => entry.status === "provisional" && entry.score !== null && entry.score <= 3.7);
     expect(provisional.map(entry => entry.country.iso2).sort()).toEqual(["AS", "GG", "GU", "VI"]);
     expect(index.some(entry => entry.status === "complete" && entry.score === 3.7)).toBe(true);
@@ -179,7 +179,7 @@ describe("CountryRiskMap coverage", () => {
       const dots = [...container.querySelectorAll("circle[data-iso2]")].map((dot) => ({
         x: Number(dot.getAttribute("cx")), y: Number(dot.getAttribute("cy")), r: Number(dot.getAttribute("r")),
       }));
-      expect(dots).toHaveLength(46);
+      expect(dots).toHaveLength(49);
       for (const [i, a] of dots.entries()) {
         expect(a.x >= a.r && a.x <= width - a.r && a.y >= a.r && a.y <= width / 2 - a.r).toBe(true);
         for (const b of dots.slice(0, i)) {

@@ -14,9 +14,6 @@ const ISO_3166 = (
   "UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW"
 ).split(" ");
 
-/** Rated from method 4.3.0. Delete once the four are in countries.ts. */
-const COMING_IN_4_3 = ["FM", "KI", "TV", "PR"];
-
 describe("places covered under another rating", () => {
   it("collides with no rated jurisdiction, by slug or code, and with itself", () => {
     const slugs = new Set(COUNTRIES.map(countrySlug));
@@ -41,7 +38,7 @@ describe("places covered under another rating", () => {
     expect(ISO_3166).toHaveLength(249);
     expect(new Set(ISO_3166).size).toBe(249);
     const here = new Set(COVERED_PLACES.map((place) => place.iso2));
-    const missing = ISO_3166.filter((code) => !getCountryByIso2(code) && !here.has(code) && !COMING_IN_4_3.includes(code));
+    const missing = ISO_3166.filter((code) => !getCountryByIso2(code) && !here.has(code));
     expect(missing).toEqual([]);
   });
 
