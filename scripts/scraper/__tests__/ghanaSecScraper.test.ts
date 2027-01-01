@@ -13,6 +13,7 @@ import {
   parseGhanaSecDate,
   parseGhanaSecHtml,
   parseGhanaSecNewsletterPdfUrl,
+  parseGhanaSecNewsletterIndex,
   parseGhanaSecPenaltyText,
   parseGhanaSecWordPressPage,
   parseLatestGhanaSecNewsletterUrl,
@@ -248,4 +249,33 @@ describe("Ghana SEC scraper", () => {
       currency: "GHS",
     });
   });
+});
+
+it("recognises Ghana SEC's changed uploads and rejects a partial reported quarter", () => {
+  const q2 = "https://sec.gov.gh/wp-content/uploads/SEC-Quarterly-Newsletters/Second-Quarter_2026.pdf";
+  const q3 = "https://sec.gov.gh/wp-content/uploads/2026/12/Third-Quarter-2026.pdf";
+  const links = [q2, q3, q2, q3.replace("sec.gov.gh", "example.com")];
+  expect(parseGhanaSecNewsletterIndex(links.map(url => `<a href="${url}">PDF</a>`).join(""))).toEqual([q3, q2]);
+  expect(quarterEndDateFromNewsletterUrl(q2)).toBe("2026-06-30");
+  expect(quarterEndDateFromNewsletterUrl(q3)).toBe("2026-09-30");
+  for (const url of [q2, q3]) {
+    expect(() => parseGhanaSecPenaltyText("COMPANY  INFRINGEMENT  PENALTY (GH¢)\nExample Late submission 900\n2. COMPLAINTS", "", url)).toThrow(/Incomplete/);
+  }
+});
+
+it("reads continuation pages and wrapped names and stops before complaints", () => {
+  const header = "COMPANY    INFRINGEMENT        PENALTY (GH¢)";
+  const page = [
+    header, "First Company Late submission of returns    1,200", "Services LTD",
+    "ISSUE 33, Q4 2026   13", "SEC NEWS, 2026", "TABLE 1 CONTINUED", header,
+    "Second Company Ltd Failure to notify  9000.00", "                     within the period.",
+    "14 ISSUE 33, Q4 2026", "TABLE 2: COMPLAINTS", "Example Late claim 22",
+  ];
+  const read = (lines: string[]) => parseGhanaSecPenaltyText(lines.join("\n"), "", "Fourth-Quarter-2026.pdf");
+  expect(read(page).map(r => [r.company, r.amount, r.infringement])).toEqual([
+    ["First Company Services LTD", 1200, "Late submission of returns"],
+    ["Second Company Ltd", 9000, "Failure to notify within the period."],
+  ]);
+  expect(() => read(page.slice(0, 8))).toThrow(/Incomplete/);
+  expect(() => read([header, "Unknown Company Malformed finding 1,200", "2. COMPLAINTS"])).toThrow(/Unrecognised/);
 });

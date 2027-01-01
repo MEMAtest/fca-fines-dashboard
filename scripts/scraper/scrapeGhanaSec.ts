@@ -215,7 +215,7 @@ export function parseGhanaSecNewsletterPdfUrl(html: string, pageUrl: string) {
 }
 
 export function quarterEndDateFromNewsletterUrl(url: string) {
-  const match = url.match(/(First|Second|Third|Fourth)-Quarter-(\d{4})/i);
+  const match = url.match(/(First|Second|Third|Fourth)-Quarter[-_](\d{4})/i);
   if (!match) return null;
   const quarterEnd: Record<string, string> = {
     first: "03-31",
@@ -233,6 +233,50 @@ export function parseGhanaSecPenaltyText(
 ): GhanaSecPenaltyRow[] {
   const dateIssued = quarterEndDateFromNewsletterUrl(pdfUrl);
   if (!dateIssued) return [];
+
+  // Keep earlier content hashes stable. The two later 2026 tables use
+  // different widths on successive pages, sometimes with one space between
+  // the name and the infringement. Reconcile both pages before accepting.
+  if (dateIssued >= "2026-06-30") {
+    const rows: GhanaSecPenaltyRow[] = [];
+    let inTable = false;
+    let complete = false;
+    for (const line of text.split(/\r?\n/)) {
+      if (/COMPANY\s+INFRINGEMENT\s+PENALTY\s*\(GH/i.test(line)) {
+        inTable = true;
+        continue;
+      }
+      if (rows.length && /^\s*(?:TABLE\s+2:|2\.)\s*COMPLAINTS/i.test(line)) {
+        complete = true;
+        break;
+      }
+      if (!inTable) continue;
+      if (/ISSUE\s+\d+,?\s+Q[1-4]\s+20\d\d|SEC NEWS,? 20\d\d/i.test(line)) {
+        inTable = false;
+        continue;
+      }
+      if (!line.trim()) continue;
+      const match = normalizeWhitespace(line).match(/^(.+?) ((?:Late |Non[- ]|Failure to |Breach of |Co-mingling |Use of |Penalty for ).+?) (\d+(?:,\d{3})*(?:\.\d{2})?)$/i);
+      if (match) {
+        rows.push({ company: match[1].replace(/\.{2,}$/, "."), infringement: match[2],
+          amount: Number(match[3].replace(/,/g, "")), dateIssued, newsletterUrl, pdfUrl });
+        continue;
+      }
+      const row = rows.at(-1);
+      if (!row || /\s+\d[\d,]*(?:\.\d{2})?$/.test(line.trim())) throw Error("Unrecognised Ghana SEC penalty row");
+      if (/^\s{20,}/.test(line)) row.infringement = normalizeWhitespace(row.infringement + " " + line);
+      else if (/^(?:Ltd\.?|Services LTD|Plan Plc)$/i.test(line.trim())) row.company += " " + line.trim();
+      else throw Error("Unrecognised Ghana SEC company continuation");
+    }
+    const total = rows.reduce((sum, row) => sum + row.amount, 0);
+    const distinct = new Set(rows.map(r => JSON.stringify([r.company, r.infringement, r.amount])));
+    if (!complete || !rows.length || distinct.size !== rows.length ||
+        (dateIssued === "2026-06-30" && (rows.length !== 17 || total !== 366600)) ||
+        (dateIssued === "2026-09-30" && (rows.length !== 56 || total !== 1531500))) {
+      throw Error("Incomplete Ghana SEC penalty table or changed totals for " + dateIssued);
+    }
+    return rows;
+  }
 
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   let sectionStart = -1;
@@ -345,8 +389,10 @@ export function buildGhanaSecPenaltyRecord(row: GhanaSecPenaltyRow): DbReadyReco
     currency: "GHS",
     dateIssued: row.dateIssued,
     breachType: row.infringement,
-    breachCategories: ["MONETARY_SANCTION", "REPORTING"],
-    summary: `${row.company} received a GH¢${row.amount.toLocaleString("en-GB")} penalty for ${row.infringement.toLowerCase()}.`,
+    breachCategories: ["MONETARY_SANCTION", row.dateIssued < "2026-06-30" ? "REPORTING" :
+      /licence|unlicensed/i.test(row.infringement) ? "LICENSING" :
+      /returns|notification/i.test(row.infringement) ? "REPORTING" : "CONDUCT"],
+    summary: `${row.dateIssued >= "2026-06-30" ? "Ghana SEC reports the penalty for the quarter ending " + row.dateIssued + ". " : ""}${row.company} received a GH¢${row.amount.toLocaleString("en-GB")} penalty for ${row.infringement.toLowerCase()}.`,
     finalNoticeUrl: row.pdfUrl,
     sourceUrl: row.newsletterUrl,
     dedupeKey: `${row.pdfUrl}::${row.company}::${row.infringement}::${row.amount}`,
@@ -356,7 +402,7 @@ export function buildGhanaSecPenaltyRecord(row: GhanaSecPenaltyRow): DbReadyReco
 
 const GHANA_SEC_NEWSLETTER_INDEX_URL = "https://sec.gov.gh/sec-quarterly-newsletter/";
 const GHANA_SEC_NEWSLETTER_QUARTERS = Number.parseInt(
-  process.env.GHANA_SEC_NEWSLETTER_QUARTERS || "1",
+  process.env.GHANA_SEC_NEWSLETTER_QUARTERS || "2",
   10,
 );
 
@@ -373,10 +419,13 @@ export function parseGhanaSecNewsletterIndex(html: string, pageUrl = GHANA_SEC_N
   const found = new Map<string, number>();
   $("a[href]").each((_, link) => {
     const href = normalizeWhitespace($(link).attr("href") || "");
-    const match = href.match(/SEC-Quarterly-Newsletters\/(First|Second|Third|Fourth)-Quarter-(\d{4})\.pdf/i);
+    if (!/\.pdf$/i.test(href)) return;
+    const url = makeAbsoluteUrl(pageUrl, href);
+    if (!url.startsWith("https://sec.gov.gh/wp-content/uploads/")) return;
+    const match = url.match(/\/(?:SEC-Quarterly-Newsletters|20\d{2}\/\d{2})\/(First|Second|Third|Fourth)-Quarter[-_](\d{4})\.pdf$/i);
     if (!match) return;
     found.set(
-      makeAbsoluteUrl(pageUrl, href),
+      url,
       Number(match[2]) * 10 + quarterOrder[match[1].toLowerCase()],
     );
   });
@@ -399,25 +448,21 @@ async function loadGhanaSecPenaltyRecords(): Promise<DbReadyRecord[]> {
     // Legacy route: latest newsletter post under /category/sec-news/.
     const newsHtml = await fetchGhanaSecText(GHANA_SEC_NEWS_URL);
     const legacyUrl = parseLatestGhanaSecNewsletterUrl(newsHtml);
-    if (!legacyUrl) return records;
+    if (!legacyUrl) throw Error("No Ghana SEC newsletter found");
     const pathParts = new URL(legacyUrl).pathname.split("/").filter(Boolean);
     const slug = pathParts[pathParts.length - 1] || "";
     const newsletterHtml = slug ? await fetchGhanaSecPageHtml(legacyUrl, slug) : await fetchGhanaSecText(legacyUrl);
     const pdfUrl = parseGhanaSecNewsletterPdfUrl(newsletterHtml, legacyUrl);
-    if (!pdfUrl) return records;
+    if (!pdfUrl) throw Error("Ghana SEC newsletter PDF missing");
     newsletterUrl = legacyUrl;
     pdfUrls = [pdfUrl];
   }
 
   for (const pdfUrl of pdfUrls) {
-    try {
-      const penaltyText = await extractPdfLayoutTextFromUrl(pdfUrl);
-      records.push(
-        ...parseGhanaSecPenaltyText(penaltyText, newsletterUrl, pdfUrl).map(buildGhanaSecPenaltyRecord),
-      );
-    } catch (error) {
-      console.warn(`⚠️ Skipping Ghana SEC newsletter ${pdfUrl}: ${error instanceof Error ? error.message : String(error)}`);
-    }
+    const penaltyText = await extractPdfLayoutTextFromUrl(pdfUrl);
+    const rows = parseGhanaSecPenaltyText(penaltyText, newsletterUrl, pdfUrl);
+    if (!rows.length) throw Error("No Ghana SEC penalties extracted from " + pdfUrl);
+    records.push(...rows.map(buildGhanaSecPenaltyRecord));
   }
   return records;
 }
