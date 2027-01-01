@@ -1,6 +1,6 @@
 import { isThemeCategory } from "../../../src/utils/labelConversion.js";
 import { decodeHtmlEntities } from "./entityName.js";
-import { ENGLISH, GERMAN, KOREAN, OCC_SUBJECTS, PORTUGUESE, SPANISH, TURKISH, type SubjectRule } from "./enforcementSubjectRules.js";
+import { ENGLISH, GERMAN, KOREAN, MALAYSIAN, OCC_SUBJECTS, PORTUGUESE, SPANISH, TURKISH, type SubjectRule } from "./enforcementSubjectRules.js";
 
 /** These registers name the party and the order, never the subject. */
 export const REGISTERS_WITHOUT_SUBJECT: readonly string[] = ["BCB", "BMA", "CMF", "CNBCZ", "CNMV", "FDIC", "FRB", "OSC"];
@@ -66,6 +66,10 @@ export function enforcementSubject(input: SubjectInput): string | null {
     case "FINRA":
       // Most summaries are only the letterhead, which names the rule book, not the breach.
       return /^\s*(financial industry regulatory authority|nasd)/i.test(summary) ? null : firstSubject(ENGLISH, without(summary, firm));
+    case "SC": {
+      const text = without(summary + " | " + breachType, firm);
+      return firstSubject(ENGLISH, text) ?? firstSubject(MALAYSIAN, text);
+    }
     case "CMA":
       return firstSubject(ENGLISH, without(summary, firm));
     default: {

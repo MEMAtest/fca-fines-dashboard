@@ -34,6 +34,14 @@ export const ENGLISH: readonly SubjectRule[] = [
   ["CONDUCT", /without (the )?(customer|client)s?.? (knowledge|authori|consent)|unauthori[sz]ed (trad|transaction)|exercised discretion|cheat|qualification exam|conflict|refus(ed|al) to (provide|appear)|8210|failed to (appear|provide)|signature/],
 ];
 
+/** Malaysia's own phrases, tried after the English rules find nothing. Each of the 55 cases they cover was read in January 2027. */
+export const MALAYSIAN: readonly SubjectRule[] = [
+  ["REPORTING", /\bdelay\b.{0,80}\bsubmi(t|ssion)|\bsubmission of .{0,60}(reports?|returns?)\b/],
+  ["UNREGISTERED_ACTIVITY", /without (registering with|being registered)|without holding .{0,60}licen[cs]e|section 212\(5\)/],
+  ["DISCLOSURE", /take-over offer/],
+  ["CONDUCT", /central depositor(y|ies)|written authori[sz]ation|due skill, care and diligence|rules of bursa malaysia/],
+];
+
 export const PORTUGUESE: readonly SubjectRule[] = [
   ["AML", /lavagem de dinheiro|pld\/?ft|9\.613/],
   ["INSIDER_TRADING", /informa[çc](ão|ões) privilegiada|informa[çc](ão|ões) relevantes? (ainda )?n[ãa]o divulgad|155,? ?(§|par)/],
