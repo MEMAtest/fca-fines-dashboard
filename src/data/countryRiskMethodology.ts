@@ -32,7 +32,7 @@ export const SCORE_RULE_CHANGE = {
 export const COUNTRY_METHOD_WHAT_CHANGED = {
   version: "4.3.0",
   date: "2027-01-01",
-  summary: "Method 4.3.0 took effect on 1 January 2027 and added three rules. A territory the World Bank does not cover now takes an estimate for governance and political stability: the weakest figure among its parent country and that country's territories. The FATF lists now set minimum ratings: 5.0 for increased monitoring and 8.0 for a call for action. A FATF listing can raise a rating but never lower it. We also moved 18 jurisdictions to the World Bank's 2025 figures and added Micronesia, Kiribati, Tuvalu and Puerto Rico.",
+  summary: "Method 4.3.0 took effect on 1 January 2027 and added three rules. A territory the World Bank does not cover now takes an estimate for governance and political stability: the weakest figure among its parent country and that country's territories. The FATF lists now set minimum ratings: 5.0 for increased monitoring and 8.0 for a call for action. A FATF listing can raise a rating but never lower it. We also moved 14 jurisdictions from the World Bank's 2024 figures to its 2025 figures, and added Micronesia, Kiribati, Tuvalu and Puerto Rico.",
 } as const;
 
 export function scoreRuleChangeFor(iso2: string): { date: string; before: number; after: number } | null {
