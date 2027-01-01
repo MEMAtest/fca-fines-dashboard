@@ -221,6 +221,10 @@
       "schedule": "15 */4 * * *"
     },
     {
+      "path": "/api/cron/visitor-report",
+      "schedule": "*/15 * * * *"
+    },
+    {
       "path": "/api/cron/ask-misses",
       "schedule": "10 5 * * *"
     },

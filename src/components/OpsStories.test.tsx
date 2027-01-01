@@ -5,7 +5,7 @@ import { OpsStories } from "./OpsStories.js";
 
 const at = Date.parse("2026-12-31T07:55:00Z");
 const story = (extra: Partial<VisitStory> = {}): VisitStory => ({
-  at, country: "GR", town: null, source: "Google", device: "phone", minutes: 9, sittings: 2, pages: 2, more: 0, used: true, checked: true,
+  at, country: "GR", town: null, source: "Google", device: "phone", network: null, minutes: 9, sittings: 2, pages: 2, more: 0, used: true, checked: true,
   steps: [{ at, page: "/regulators/jfsc/compare", did: [] }, { at: at + 3_600_000, page: "/fines", did: ["Downloaded a file (CSV)"], back: true }], ...extra,
 });
 const short = story({ at: at - 1, country: "GB", town: "London", device: "computer", source: "Typed in, bookmarked or not shared", used: false, sittings: 1, minutes: 0, pages: 1, steps: [{ at, page: "/", did: [] }] });

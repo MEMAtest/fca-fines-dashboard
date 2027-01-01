@@ -1,6 +1,6 @@
 /** What a page is called, in words, from its address. Used where we describe a visit to ourselves. */
 const PAGES: Record<string, string> = {
-  "/": "Home page", "/fines": "Fines", "/fines/actions": "All enforcement cases", "/fines/analytics": "Fines charts", "/fines/compare": "Compare regulators",
+  "/": "Home page", "/dashboard": "Dashboard (now Fines)", "/404": "Page not found", "/fines": "Fines", "/fines/actions": "All enforcement cases", "/fines/analytics": "Fines charts", "/fines/compare": "Compare regulators",
   "/search": "Search and Ask", "/blog": "Research", "/countries": "Countries", "/countries/changes": "Country changes", "/countries/methodology": "How countries are scored",
   "/countries/fatf-grey-list": "FATF grey list", "/methodology/enforcement": "How enforcement is counted", "/regulators": "Regulators", "/uk-enforcement": "UK enforcement",
   "/topics": "Topics", "/breaches": "Breaches", "/years": "Years", "/sectors": "Sectors", "/firms": "Firms", "/board-pack": "Board Pack", "/board-pack/shared/:token": "A shared Board Pack",

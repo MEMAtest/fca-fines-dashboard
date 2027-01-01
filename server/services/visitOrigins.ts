@@ -14,7 +14,10 @@ export interface OriginReport {
   /** Views we hold no details for, nearly always because the visitor's browser asks not to be followed. */
   hidden: number;
   countries: OriginCountry[]; sources: OriginSource[]; first: Tally[]; devices: Tally[];
+  /** Firms, public bodies and companies whose own network a visit came from. Most visits come from an ordinary connection and are not here. */
+  networks: OriginNetwork[];
 }
+export interface OriginNetwork { name: string; kind: "firm" | "company"; visits: number; used: number }
 
 export type SourceKind = "Search" | "AI assistant" | "Email" | "Work chat" | "Social" | "Another site" | "Unknown";
 const UNKNOWN = "Typed in, bookmarked or not shared";
@@ -86,7 +89,7 @@ export function summariseOrigins(people: PageView[], users: ReadonlySet<string>)
   const visits = [...byVisitor].map(([code, views]) => {
     const arrival = views.find((view) => view.source || view.campaign);
     return {
-      views, at: views[0].at, used: users.has(code), country: views[0].country ?? null, city: views[0].city, device: views[0].device ?? null,
+      views, at: views[0].at, used: users.has(code), country: views[0].country ?? null, city: views[0].city, device: views[0].device ?? null, network: views[0].network ?? null, networkKind: views[0].networkKind,
       source: nameSource(arrival?.source, arrival?.campaign), pages: [...new Set(views.map((view) => view.path))],
     };
   });
@@ -107,11 +110,12 @@ export function summariseOrigins(people: PageView[], users: ReadonlySet<string>)
     sources: grouped((visit) => visit.source.name).slice(0, 20).map(([name, list]) => ({ name, kind: list[0].source.kind, visits: list.length, used: used(list) })),
     first: tally(visits.map((visit) => visit.pages[0]), 10),
     devices: tally(visits.map((visit) => visit.device), 3),
+    networks: grouped((visit) => visit.network ?? "").filter(([name]) => name).slice(0, 40).map(([name, list]) => ({ name, kind: list[0].networkKind === "firm" ? "firm" as const : "company" as const, visits: list.length, used: used(list) })),
   };
 }
 
-/** The visitor code and town are cleared after 13 months. The view itself, with its country and source, stays. */
+/** The visitor code, town and network name are cleared after 13 months. The view itself, with its country and source, stays. */
 export async function clearOldVisitDetails(sql: SqlClient): Promise<void> {
-  await sql("UPDATE public.fca_pageviews SET visitor_day = NULL, city = NULL WHERE created_at < now() - interval '13 months' AND (visitor_day IS NOT NULL OR city IS NOT NULL)");
+  await sql("UPDATE public.fca_pageviews SET visitor_day = NULL, city = NULL, network = NULL WHERE created_at < now() - interval '13 months' AND (visitor_day IS NOT NULL OR city IS NOT NULL OR network IS NOT NULL)");
   await sql("UPDATE public.product_funnel_events SET visitor_day = NULL WHERE created_at < now() - interval '13 months' AND visitor_day IS NOT NULL");
 }
