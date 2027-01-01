@@ -8,6 +8,7 @@ import {
   type RiskDomains,
 } from "../data/countryRiskScore.js";
 import { computeCountryRiskCurrent } from "../data/countryRiskMethodology.js";
+import { getCountryByIso2 } from "../data/countries.js";
 import { iso2ForFeature } from "../data/atlasResolve.js";
 import { BAND_COLOUR } from "./risk/riskBands.js";
 
@@ -22,27 +23,28 @@ export interface FeatureMeta {
   name: string;
 }
 
+/** Points and polygons must use the same published result and tooltip context. */
+export function countryMapMeta(iso2: string | undefined, atlasName = ""): FeatureMeta {
+  const country = iso2 && getCountryByIso2(iso2);
+  // An atlas alias (e.g. Western Sahara) need not have its own report.
+  if (!country) return { name: atlasName, band: null, score: null };
+  const { score, band } = computeCountryRiskCurrent(country.iso2);
+  const context = computeCountryRiskScore(country.iso2);
+  return {
+    iso2: country.iso2,
+    name: country.name,
+    score,
+    band,
+    // Only the three WGI mini-bars use the legacy domains.
+    domains: context.hasGovernance ? context.domains : undefined,
+  };
+}
+
 /** Precompute iso2 + score/band/domains for each topology feature. */
 export function buildFeatureMeta(features: any[]): Map<any, FeatureMeta> {
   const m = new Map<any, FeatureMeta>();
   for (const f of features) {
-    const iso2 = iso2ForFeature(f);
-    const name = f?.properties?.name ?? "";
-    if (!iso2) {
-      m.set(f, { band: null, score: null, name });
-      continue;
-    }
-    const legacyDomains = computeCountryRiskScore(iso2);
-    const result = computeCountryRiskCurrent(iso2);
-    m.set(f, {
-      iso2,
-      band: result.band,
-      score: result.score,
-      // The tooltip's three mini-bars are WGI context; the colour and headline
-      // score are always the published v2 result.
-      domains: legacyDomains.hasGovernance ? legacyDomains.domains : undefined,
-      name,
-    });
+    m.set(f, countryMapMeta(iso2ForFeature(f), f?.properties?.name));
   }
   return m;
 }
