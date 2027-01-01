@@ -41,7 +41,7 @@ describe("country checks after the V4.2 change of method", () => {
     expect(Object.fromEntries(COUNTRY_TREATMENT_RELEASES.map((r) => [r.code, r.to]))).toEqual(released);
     const index = buildCountryIndex();
     for (const release of COUNTRY_TREATMENT_RELEASES) {
-      expect(release.reviewed).toBe("2027-01-02");
+      expect(release.reviewed).toBe("2027-01-01");
       expect(release.reason).toBeTruthy();
       const band = index.find((e) => e.country.iso2 === release.code)!.band;
       expect(countryTreatmentPolicy(release.code, band), release.code)

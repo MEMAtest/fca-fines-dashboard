@@ -5,8 +5,8 @@ import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
 export { COUNTRY_RISK_V3_PILLAR_LABELS };
 
 // Shared by the live methodology, country profiles, crawlable pages and workbook.
-export const COUNTRY_METHOD_DATE = "2027-01-02";
-export const COUNTRY_METHOD_LABEL = `Methodology ${COUNTRY_RISK_V3_METHODOLOGY_VERSION} · 2 January 2027`;
+export const COUNTRY_METHOD_DATE = "2027-01-01";
+export const COUNTRY_METHOD_LABEL = `Methodology ${COUNTRY_RISK_V3_METHODOLOGY_VERSION} · 1 January 2027`;
 export const COUNTRY_BAND_RULE = "For a full rating, we use the rounded score: Lower 0–3.7, Moderate 3.8–4.9, High 5.0–6.9 and Very high 7.0–10. A provisional score of 3.7 or less stays Moderate because some information is missing.";
 export const COUNTRY_CHECKS_RULE = "We show one country rating. For customer checks, we keep the stricter of the previous and current minimum checks, then apply any extra checks for listings, sanctions and other restrictions. A lower score alone never reduces checks.";
 export const COUNTRY_WEIGHT_PCT = (key: keyof typeof COUNTRY_RISK_V3_PILLAR_WEIGHTS) =>

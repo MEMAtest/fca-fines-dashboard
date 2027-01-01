@@ -125,7 +125,7 @@ export function CountryMethodology() {
           without any change in the country. We compare scores only within the same method.
         </p>
         <p className="meth__p">
-          On 2 January 2027 we released six territories from an older minimum set of checks: Sint Maarten, Curaçao,
+          On 1 January 2027 we released six territories from an older minimum set of checks: Sint Maarten, Curaçao,
           Turks and Caicos Islands, Gibraltar, Isle of Man and Montserrat. That minimum came from a calculation with
           no governance figures.
         </p>

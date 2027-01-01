@@ -438,7 +438,7 @@ export const faqItems: FAQItem[] = [
 
   // ── Country research papers ──────────────────────────────────────────────
   {
-    question: 'What changed in the RegActions country risk rating on 2 January 2027?',
+    question: 'What changed in the RegActions country risk rating on 1 January 2027?',
     answer: 'Method 4.3.0 added three rules. Territories the World Bank does not cover now take an estimate for governance and political stability, based on the weakest figure among the parent country and its territories. The FATF lists set minimum ratings of 5.0 for increased monitoring and 8.0 for a call for action. A FATF listing can raise a rating but never lower it. We also moved 18 jurisdictions to World Bank 2025 figures and added Micronesia, Kiribati, Tuvalu and Puerto Rico. A changed rating does not mean the country itself changed.',
     category: 'Financial Crime',
     slug: 'country-risk-method-4-3',

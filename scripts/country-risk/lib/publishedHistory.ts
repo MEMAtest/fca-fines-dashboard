@@ -14,7 +14,7 @@ const definition = {
   provisionalWeights: { effectiveness: 0.45, safeguards: 0.20, governance: 0.35 },
   bands: { moderate: 3.8, high: 5, "very-high": 7 },
   rounding: "Nearest tenth, half up, before minimums. Provisional ratings cannot be Lower.",
-  treatment: "Controls policy 1.1.0: recommendations retain at least the checks from publication 4.1.0 (30 December 2026), except six territories released on 2 January 2027; legal and customer-specific checks apply separately.",
+  treatment: "Controls policy 1.1.0: recommendations retain at least the checks from publication 4.1.0 (30 December 2026), except six territories released on 1 January 2027; legal and customer-specific checks apply separately.",
   minimum: "Highest applicable reviewed minimum after rounding. Restrictions are not additive. FATF increased monitoring sets 5.0 and call for action 8.0.",
   estimated: "A dependent territory with an assessment and no World Bank figures takes the weakest governance and stability figures among its parent and the parent's territories, with full-rating weights. Marked estimated and provisional.",
   listing: "A FATF listing standing in for missing assessment grades is not used where it would lower the result.",

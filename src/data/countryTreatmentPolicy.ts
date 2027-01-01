@@ -37,7 +37,7 @@ export const COUNTRY_TREATMENT_RELEASES: ReadonlyArray<{
   { code: "GI", from: "high", to: "moderate" },
   { code: "IM", from: "high", to: "moderate" },
   { code: "MS", from: "high", to: "moderate" },
-].map((release) => ({ ...release, from: release.from as RiskBand, to: release.to as RiskBand, reviewed: "2027-01-02", reason: NO_GOVERNANCE_FAULT }));
+].map((release) => ({ ...release, from: release.from as RiskBand, to: release.to as RiskBand, reviewed: "2027-01-01", reason: NO_GOVERNANCE_FAULT }));
 
 const rank: Record<RiskBand, number> = { low: 0, moderate: 1, high: 2, "very-high": 3 };
 const minimumByCountry = new Map<string, RiskBand>();
