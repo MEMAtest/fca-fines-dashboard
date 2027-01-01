@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { bandRiskLabel } from "../../components/risk/riskBands.js";
 import { recentChangesForCountry } from "../../data/countryChanges.js";
+import { EXPOSURE_HEADING, exposureSummary } from "../../data/countryExposureSummary.js";
+import { COUNTRY_SCORE_MEASURES } from "../../data/countryRiskV3Presentation.js";
 import { countryBrief } from "../../data/countryBrief.js";
 import { formatDate } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
@@ -54,6 +56,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
   const rules = home && countryRules(home, m.ruleFacts);
   const { country, view, publicExplanation, publishedScore, publishedBand, rank, globalAverage, listNames, officialLists, sanctionsStatement, decision, bandNote, regulatory, egmont } = m;
   const brief = countryBrief(view);
+  const exposure = exposureSummary(country.iso2);
   const missing = unscoredStatusLabel(country.iso2);
   const changes = recentChangesForCountry(country.iso2, 6);
   const started = ACTIVITIES.map((item) => item.id).filter((id) => {
@@ -79,7 +82,9 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
           <div><dt>Country sanctions</dt><dd>{brief.renewal ? "EU measures renewed · check scope" : brief.verify ? "Check before relying on this" : sanctionsStatement.headline}</dd></div>
           <div><dt>Recommended treatment</dt><dd>{decision.treatmentHeadline}</dd></div>
           <div><dt>Evidence</dt><dd>{publicExplanation.statusLabel}</dd></div>
+          <div className="pr-exposure"><dt>{EXPOSURE_HEADING}</dt><dd>Crime exposure: {exposure.crime}. Conflict: {exposure.conflict}.</dd></div>
         </dl>
+        <p className="pr-note pr-small">{COUNTRY_SCORE_MEASURES}</p>
         {brief.renewal && <p className="pr-note">{brief.restriction}</p>}
         {notes.length > 0 && <p className="pr-note">{[...new Set(notes)].join(" ")}</p>}
       </section>

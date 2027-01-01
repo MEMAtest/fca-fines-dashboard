@@ -105,7 +105,7 @@ export interface CustomerCheckResult {
 export const CUSTOMER_CHECK_LIMITS =
   "This result covers countries only. It does not screen people or companies against sanctions lists, and it is not a decision to accept or refuse a customer.";
 
-export const LEVEL_LABELS: Record<CheckLevel, string> = { low: "Low risk", moderate: "Moderate risk", high: "High risk", "very-high": "Very high risk" };
+export const LEVEL_LABELS: Record<CheckLevel, string> = { low: "Lower risk", moderate: "Moderate risk", high: "High risk", "very-high": "Very high risk" };
 export const NEXT_STEPS: Record<HumanReview, string> = {
   required: "A person should review this customer before you go ahead.",
   recommended: "A person should look at this customer.",
@@ -116,7 +116,7 @@ export const NEXT_STEPS: Record<HumanReview, string> = {
 export class CustomerCheckInputError extends Error {}
 
 const ORDER: CheckLevel[] = ["low", "moderate", "high", "very-high"];
-const WORDS: Record<CheckLevel, string> = { low: "low", moderate: "moderate", high: "high", "very-high": "very high" };
+const WORDS: Record<CheckLevel, string> = { low: "lower", moderate: "moderate", high: "high", "very-high": "very high" };
 const IMPOSERS: Record<string, string> = { OFAC: "US", UK: "UK", EU: "EU", UN: "UN" };
 const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -255,7 +255,7 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date(),
 
   const reasons: string[] = [];
   if (level === "low") {
-    reasons.push("Every country that counts towards the level has a low score.");
+    reasons.push("Every country that counts towards the level has a lower score.");
   } else if (level) {
     const shown = drivers.slice(0, MAX_NAMED).map((link) => `${the(link.country.name)}, ${link.where} (${link.score!.toFixed(1)} out of 10)`);
     if (drivers.length > MAX_NAMED) shown.push(`${drivers.length - MAX_NAMED} more, listed under the countries checked`);

@@ -5,6 +5,7 @@ import { ExternalLink, GitCompareArrows } from "lucide-react";
 import { DownloadButton } from "./countries/DownloadButton.js";
 import { CountryFinder } from "../components/CountryFinder.js";
 import { COUNTRY_LICENCE_LINE } from "../data/termsOfUse.js";
+import { COUNTRY_SCORE_AND_EXPOSURE } from "../data/countryRiskV3Presentation.js";
 import { FATF_SOURCE_URL } from "../data/fatfStatus.js";
 import { buildCountryIndex, type CountryIndexEntry } from "../data/countryView.js";
 import "../styles/premium.css";
@@ -90,7 +91,7 @@ function GlobalIndex() {
           <p>
             Compare financial-crime and country risk across {counts.total} jurisdictions, with full information for{" "}
             {counts.complete} and some missing for {counts.partial}
-            {counts.unscored ? `; ${counts.unscored} do not have enough for a score` : ""}.
+            {counts.unscored ? `; ${counts.unscored} do not have enough for a score` : ""}. {COUNTRY_SCORE_AND_EXPOSURE}
           </p>
         </div>
         <div className="co-head__actions">

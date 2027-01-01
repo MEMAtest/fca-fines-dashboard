@@ -4,7 +4,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { useSEO } from "../hooks/useSEO.js";
 import { COUNTRY_METHOD_WHAT_CHANGED } from "../data/countryRiskMethodology.js";
 import { COUNTRY_RISK_V3_METHODOLOGY_VERSION } from "../data/countryRiskV3.js";
-import { COUNTRY_BAND_RULE, COUNTRY_CHECKS_RULE, COUNTRY_METHOD_LABEL, COUNTRY_RISK_V3_PILLAR_LABELS, COUNTRY_WEIGHT_PCT } from "../data/countryRiskV3Presentation.js";
+import { COUNTRY_BAND_RULE, COUNTRY_CHECKS_RULE, COUNTRY_METHOD_LABEL, COUNTRY_SCORE_AND_EXPOSURE, COUNTRY_RISK_V3_PILLAR_LABELS, COUNTRY_WEIGHT_PCT } from "../data/countryRiskV3Presentation.js";
 import { CONFLICT_LIMITS, CONFLICT_RULE, UCDP_CITATION, UCDP_SOURCE_URL } from "../data/conflictExposure.js";
 import { CRIME_EXPOSURE_LIMITS, CRIME_EXPOSURE_RULE, FBI_SOURCE_URL, FBI_YEAR, WCI_SOURCE_URL } from "../data/crimeExposure.js";
 import { EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM, EU_HIGH_RISK_MINIMUM } from "../data/countryRiskMinimumScore.js";
@@ -53,6 +53,7 @@ export function CountryMethodology() {
           risk. Legal restrictions such as sanctions are shown separately because they answer a
           transaction question, not the same question as intrinsic country risk.
         </p>
+        <p>{COUNTRY_SCORE_AND_EXPOSURE}</p>
         <p className="meth__version">{COUNTRY_METHOD_LABEL}</p>
       </header>
 

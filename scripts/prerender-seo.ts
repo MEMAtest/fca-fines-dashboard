@@ -131,9 +131,10 @@ import {
 import { COUNTRY_RISK_V3_METHODOLOGY_VERSION } from "../src/data/countryRiskV3.js";
 import { countryRiskV3PillarLabel,
   buildCountryRiskV3PublicExplanation, countryRiskV3BandLabel, COUNTRY_BAND_RULE,
-  COUNTRY_CHECKS_RULE, COUNTRY_METHOD_DATE, COUNTRY_METHOD_LABEL, COUNTRY_WEIGHT_PCT,
+  COUNTRY_CHECKS_RULE, COUNTRY_SCORE_AND_EXPOSURE, COUNTRY_SCORE_MEASURES, COUNTRY_METHOD_DATE, COUNTRY_METHOD_LABEL, COUNTRY_WEIGHT_PCT,
 } from "../src/data/countryRiskV3Presentation.js";
 import { freshnessDates } from "../src/data/countryRiskSurface.js";
+import { EXPOSURE_HEADING, exposureSummary } from "../src/data/countryExposureSummary.js";
 import { renderConflict, renderCrimeExposure, renderMinimumAndCrimeMethodology } from "./lib/prerenderCrimeAndMinimum.js";
 import { buildCountryRiskContext } from "../src/data/countryRiskContext.js";
 import {
@@ -1266,6 +1267,8 @@ function renderCountryFatfBody(
     .map((pillar) => `<li>${escapeHtml(`${pillar.label}: ${pillar.score === null ? "information unavailable" : `${pillar.score.toFixed(1)}/10`} — ${Math.round(pillar.appliedWeight * 100)}% of this score`)}</li>`)
     .join("");
   const missingLis = publicExplanation.missingInformation.map((message) => `<li>${escapeHtml(message)}</li>`).join("");
+  const exposure = exposureSummary(country.iso2);
+  const measuresHtml = `<p>${escapeHtml(COUNTRY_SCORE_MEASURES)}</p><p>${escapeHtml(`${EXPOSURE_HEADING}. Crime exposure: ${exposure.crime}. Conflict: ${exposure.conflict}.`)}</p>`;
   const scoreHtml = scoreAvailable
     ? `<h2>Country Risk Score: ${escapeHtml(
         `${riskV3.score!.toFixed(1)}/10 (${countryRiskV3BandLabel(riskV3.band!)})`,
@@ -1521,7 +1524,7 @@ function renderCountryFatfBody(
   const faqHtml = renderCountryFaqBlock([...buildCountryFaqs(view), ...financeFaqItems]);
   return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">${escapeHtml(
     title,
-  )}</h1><div class="seo-doc__body"><h2>What matters for onboarding</h2><p>${escapeHtml(brief.context)}</p><p><strong>What to check. </strong>${escapeHtml(brief.checks)}</p><p>${brief.verify ? "Verify sanctions" : "Sanctions"}: ${escapeHtml(brief.restriction)}</p><p>${brief.sources.map(s => `<a href="${escapeHtml(s.url)}">${escapeHtml(s.label)}</a>`).join(" · ")}</p><details><summary>View risk rating</summary>${scoreHtml}</details><details><summary>Full analysis and evidence</summary>${introHtml}${treatmentHtml}${glanceHtml}${decisionHtml}<h2>FATF status: ${escapeHtml(
+  )}</h1><div class="seo-doc__body"><h2>What matters for onboarding</h2><p>${escapeHtml(brief.context)}</p><p><strong>What to check. </strong>${escapeHtml(brief.checks)}</p><p>${brief.verify ? "Verify sanctions" : "Sanctions"}: ${escapeHtml(brief.restriction)}</p><p>${brief.sources.map(s => `<a href="${escapeHtml(s.url)}">${escapeHtml(s.label)}</a>`).join(" · ")}</p><details><summary>View risk rating</summary>${scoreHtml}${measuresHtml}</details><details><summary>Full analysis and evidence</summary>${introHtml}${treatmentHtml}${glanceHtml}${decisionHtml}<h2>FATF status: ${escapeHtml(
     statusHeading,
   )}</h2><p>${escapeHtml(
     statusDetail,
@@ -1706,7 +1709,7 @@ function renderGlobalIndexBody(): string {
   return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Global Country Risk Ratings</h1><div class="seo-doc__body"><p>${escapeHtml(
     `Compare financial-crime and country risk across ${index.length} jurisdictions. Full information is available for ${complete}; ${provisional} have some information missing; ${proxyCount} are indicative governance proxies and are discoverable but excluded from exact ranking; ${insufficient} do not have enough information for a score. Missing information is never treated as zero risk. Enforcement activity and CPI are shown for context but do not change the score.`,
   )}</p><p>${escapeHtml(
-    `${COUNTRY_METHOD_LABEL}. ${COUNTRY_BAND_RULE} ${COUNTRY_CHECKS_RULE}`,
+    `${COUNTRY_METHOD_LABEL}. ${COUNTRY_SCORE_AND_EXPOSURE} ${COUNTRY_BAND_RULE} ${COUNTRY_CHECKS_RULE}`,
   )}</p><p>${escapeHtml(
     `Very high: ${counts["very-high"]} · High: ${counts.high} · Moderate: ${counts.moderate} · Lower: ${counts.low} · Insufficient data: ${insufficient}.`,
   )} <a href="/countries/fatf-grey-list">See the FATF grey list &amp; black list</a>.</p><table><thead><tr><th>#</th><th>Country</th><th>Risk score</th><th>Risk</th><th>Region</th><th>FATF</th><th>International sanctions</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></article></div></div>`;
@@ -1716,6 +1719,7 @@ function renderGlobalIndexBody(): string {
 function renderMethodologyBody(): string {
   return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Country Risk Score</h1><div class="seo-doc__body"><p>${escapeHtml(COUNTRY_METHOD_LABEL)}</p>
     <p>The score estimates underlying country risk on a 0–10 scale. A higher number means higher risk.</p>
+    <p>${escapeHtml(COUNTRY_SCORE_AND_EXPOSURE)}</p>
     <h2>What the score considers</h2>
     <ul><li>AML/CFT effectiveness (${COUNTRY_WEIGHT_PCT("effectiveness")}): FATF evidence across the 11 Immediate Outcomes.</li><li>Technical compliance (${COUNTRY_WEIGHT_PCT("safeguards")}): FATF Recommendations 1-40, excluding explicit not-applicable ratings.</li><li>Governance and institutions (${COUNTRY_WEIGHT_PCT("governance")}): inverted World Bank indicators excluding political stability.</li><li>Political stability (${COUNTRY_WEIGHT_PCT("stability")}): a separate World Bank measure.</li></ul>
     <p>We round each part to one decimal place, apply the weights and round the total to one decimal place. ${escapeHtml(COUNTRY_BAND_RULE)}</p>

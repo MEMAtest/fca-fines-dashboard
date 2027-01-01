@@ -6,6 +6,7 @@ import { COUNTRY_RISK_V3_PILLAR_PLAIN } from "../../data/countryRiskV3Presentati
 import { scoreRuleChangeFor } from "../../data/countryRiskMethodology.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import type { OpenDetail } from "./details.js";
+import { assessedNote } from "./pillarReasons.js";
 import { indicatorsFor } from "./indicators.js";
 import { figure, Level, Meter, SubTabs, TabPanel, type TabItem } from "./kit.js";
 import type { HubModel } from "./model.js";
@@ -29,6 +30,7 @@ export function DriversView({ m, view: asked, go, open }: { m: HubModel; view: s
   const strongest = [...pillars].sort((a, b) => (b.contribution ?? -1) - (a.contribution ?? -1))[0];
   const pillar = pillars.find((item) => item.key === chosen) ?? strongest;
   const Icon = PILLAR_ICON[pillar.key];
+  const assessed = assessedNote(country.iso2, pillar);
   const indicators = indicatorsFor(country.iso2, pillar.key).sort((a, b) => (b.risk ?? -1) - (a.risk ?? -1));
   const weights = pillars.filter((item) => item.score !== null).map((item) => `${item.label} (${Math.round(item.appliedWeight * 100)}%)`).join(", ");
   return (
@@ -65,7 +67,7 @@ export function DriversView({ m, view: asked, go, open }: { m: HubModel; view: s
           <TabPanel id="cv-pillar" value={pillar.key} className="cv-part__about">
             <Icon size={54} strokeWidth={1.1} aria-hidden="true" />
             <div>
-              <h3>{pillar.label}: {pillar.score === null ? "not available" : `${pillar.score.toFixed(1)} out of 10`}</h3>
+              <h3>{pillar.label}: {pillar.score === null ? "not available" : `${pillar.score.toFixed(1)} out of 10`}{assessed && <small className="cv-assessed">{assessed}</small>}</h3>
               <p>{COUNTRY_RISK_V3_PILLAR_PLAIN[pillar.key]}{pillar.score === null ? " The other parts carry its weight." : ""}</p>
               <button type="button" className="cv-link" onClick={() => open({ kind: "assessment", pillar: pillar.key })}>View the underlying assessment <ArrowRight size={16} aria-hidden="true" /></button>
             </div>

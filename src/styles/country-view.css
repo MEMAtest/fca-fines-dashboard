@@ -51,6 +51,7 @@
 .cv-score__figure > div { display: grid; justify-items: start; gap: 6px; }
 .cv-score__figure > div > span:last-child { color: var(--ra-text-secondary); font-size: .8125rem; }
 .cv-page .cv-score > .cv-warn { grid-column: 1 / -1; margin-bottom: 8px; padding: 5px 12px; }
+.cv-page .cv-score > .cv-measures { grid-column: 1 / -1; padding: 0 0 6px; color: var(--ra-text-secondary); font-size: .8125rem; line-height: 1.35; }
 .cv-sketch { display: block; width: 100%; height: 108px; object-fit: contain; }
 .cv-scale { padding-top: 30px; }
 .cv-scale__track { position: relative; display: flex; gap: 2px; }
@@ -78,6 +79,12 @@
 .cv-fact--score { --fact-icon: 0px; }
 .cv-fact--score dd { display: flex; align-items: center; gap: 8px; color: var(--ra-text-secondary); font-weight: 400; }
 .cv-fact--score dd b { color: var(--cv-forest); font-size: 2rem; line-height: 1; }
+
+/* Exposure sits with the facts but is not one of them: a single quiet line. */
+.cv-exposure { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; padding: 0 22px; font-size: .8125rem; color: var(--ra-text-secondary); }
+.cv-page .cv-exposure .cv-link { min-height: 30px; font-size: .86rem; }
+.cv-page .cv-assessed, .cv-dialog .cv-assessed { display: inline-block; margin-left: 8px; color: var(--ra-text-secondary); font: 400 .78rem/1.3 var(--ra-font-sans); white-space: nowrap; }
+.cv-page .cv-pillar-label .cv-assessed { display: block; margin-left: 0; }
 
 /* Overview */
 .cv-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; padding-bottom: 12px; border-bottom: 1px solid var(--cv-line); }
@@ -398,6 +405,9 @@
   .cv-page .cv-place .cv-link { min-height: 32px; }
   .cv-fact--score dd { min-height: 40px; }
   .cv-indicators li { padding: 6px 0; line-height: 1.3; }
+  .cv-exposure { gap: 0 20px; padding: 0 14px; }
+  .cv-exposure > span { flex: 1 1 100%; }
+  .cv-page .cv-exposure .cv-link { min-height: 44px; }
   .cv-evidence { min-height: 0; }
   /* These have their own tabs just above. */
   .cv-library:has(.cv-filter) > aside { display: none; }
