@@ -94,7 +94,7 @@ describe("CountryRiskMap coverage", () => {
     expect(marks.map((mark) => mark.dataset.iso2).sort()).toEqual(index.map(({ country }) => country.iso2).sort());
     expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(49);
     const provisional = index.filter(entry => entry.status === "provisional" && entry.score !== null && entry.score <= 3.7);
-    expect(provisional.map(entry => entry.country.iso2).sort()).toEqual(["AS", "GG", "GU", "VI"]);
+    expect(provisional.map(entry => entry.country.iso2).sort()).toEqual(["AS", "FM", "GG", "GU", "KI", "TV", "VI"]);
     expect(index.some(entry => entry.status === "complete" && entry.score === 3.7)).toBe(true);
     for (const { country, status } of index.filter(entry => entry.score !== null && entry.score <= 3.7)) {
       const mark = marks.find((item) => item.dataset.iso2 === country.iso2)!;
