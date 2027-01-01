@@ -15,22 +15,22 @@ const detail = `<div class="registry-item-page__heading-wrap--date-published">22
   <h1 class="registry-item-page__heading-wrap--title-item">BNZ</h1>
   <div class="registry-item-page__body-wrap-main--elemental"><p>BNZ official summary.</p></div>`;
 
-describe("FMANZ session lifetime", () => {
-  it.each(["success", "failure"])("closes once after the last detail on %s", async outcome => {
+describe("FMANZ official register", () => {
+  it("stops at a challenge before starting another client", async () => {
+    await expect(loadFmanzLiveRecords(async () => "<title>Just a moment...</title>")).rejects.toThrow(/challenge/);
+    expect(createFlareSolverrClient).not.toHaveBeenCalled();
+  });
+  it.each(["success", "failure"])("waits for the final official detail on %s", async outcome => {
     const events: string[] = [];
-    vi.mocked(createFlareSolverrClient).mockResolvedValueOnce({
-      async get(url) {
-        if (url === FMANZ_LIST_URL) { events.push("list"); return listing; }
-        await Promise.resolve();
-        events.push("detail");
-        if (outcome === "failure") throw new Error("HTTP 500");
-        return detail;
-      },
-      async destroy() { events.push("destroy"); },
+    const records = loadFmanzLiveRecords(async url => {
+      if (url === FMANZ_LIST_URL) { events.push("list"); return listing; }
+      await Promise.resolve();
+      events.push("detail");
+      if (outcome === "failure") throw new Error("HTTP 500");
+      return detail;
     });
-    const records = loadFmanzLiveRecords(async () => "<title>Just a moment...</title>");
     if (outcome === "failure") await expect(records).rejects.toThrow("HTTP 500");
     else await expect(records).resolves.toMatchObject([{ firmIndividual: "BNZ" }]);
-    expect(events).toEqual(["list", "detail", "destroy"]);
+    expect(events).toEqual(["list", "detail"]);
   });
 });

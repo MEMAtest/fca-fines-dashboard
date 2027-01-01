@@ -440,8 +440,11 @@ export function buildScraperRunIssues(
     const blockedSource = /^\[blocked\]/i.test(latest.errorMessage ?? "");
     const answeredRecently = ordered.some((run) => run.status === "success"
       && new Date(latest.startedAt).getTime() - new Date(run.startedAt).getTime() <= 14 * 86_400_000);
+    // A recent case is not proof the collector is still reaching the source.
+    // Even for a healthy archive, escalate after a full window without a successful run.
+    const overdue = isConsecutiveFailure && !answeredRecently;
     const severity =
-      isConsecutiveFailure && !liveDataIsHealthy && !(blockedSource && answeredRecently) ? "action_required" : "watch";
+      overdue || (isConsecutiveFailure && !liveDataIsHealthy && !blockedSource) ? "action_required" : "watch";
 
     issues.push({
       regulator,
@@ -452,7 +455,9 @@ export function buildScraperRunIssues(
       consecutiveErrors,
       runUrl: latest.runUrl,
       message: blockedSource
-        ? `${regulator} source is blocked (watch item, not a success): ${(latest.errorMessage ?? "").replace(/^\[blocked\]\s*/i, "").slice(0, 160)}`
+        ? `${regulator} source is blocked (${severity === "action_required" ? "action required" : "watch item"}): ${(latest.errorMessage ?? "").replace(/^\[blocked\]\s*/i, "").slice(0, 160)}`
+        : overdue
+        ? `${regulator} has failed its two most recent scraper runs with no success recorded in the last 14 days.`
         : isConsecutiveFailure && !liveDataIsHealthy
         ? `${regulator} has failed its two most recent scraper runs.`
         : isConsecutiveFailure

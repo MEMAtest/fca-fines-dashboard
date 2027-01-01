@@ -1,7 +1,5 @@
 import "dotenv/config";
 import * as cheerio from "cheerio";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
   buildEuFineRecord,
@@ -11,11 +9,8 @@ import {
   parseMonthNameDate,
   parseScaledAmount,
 } from "./lib/euFineHelpers.js";
-import {
-  createFlareSolverrClient,
-  flareSolverrEnabled,
-  type FlareSolverrClient,
-} from "./lib/flaresolverr.js";
+import { officialHtml } from "./lib/officialHtml.js";
+import { SourceBlockedError } from "./lib/sourceFetchGuard.js";
 import {
   fmanzBodySha256,
   fmanzNormalizedBodySha256,
@@ -30,7 +25,6 @@ const FMANZ_BASE_URL = "https://www.fma.govt.nz";
 // legacy `/0/` route can return a partial/stale slice; requesting the bounded
 // full archive prevents the latest-date regression seen in scheduled runs.
 export const FMANZ_LIST_URL = "https://www.fma.govt.nz/about-us/enforcement/cases/0/299/";
-const execFileAsync = promisify(execFile);
 
 export interface FmanzListEntry {
   title: string;
@@ -370,73 +364,14 @@ async function enrichFmanzEntry(
 
 export async function loadFmanzLiveRecords(requestHtml: FmanzHtmlLoader = requestFmanzHtml) {
   const flags = getCliFlags();
-  const flareSolverr = { current: null as FlareSolverrClient | null };
-
-  const loadOfficialHtml: FmanzHtmlLoader = async (url) => {
-    try {
-      const directHtml = await requestHtml(url);
-      if (!isFmanzChallengeHtml(directHtml)) {
-        return directHtml;
-      }
-    } catch (error) {
-      if (!flareSolverrEnabled()) {
-        throw error;
-      }
-    }
-
-    if (!flareSolverrEnabled()) {
-      throw new Error(
-        `FMANZ official source returned a Cloudflare challenge for ${url}; FLARESOLVERR_URL is not configured`,
-      );
-    }
-
-    flareSolverr.current ??= await createFlareSolverrClient({
-      maxTimeoutMs: 120_000,
-      responseURLValidator: isSameFmanzResponseUrl,
-    });
-    const solvedHtml = await flareSolverr.current.get(url);
-    if (isFmanzChallengeHtml(solvedHtml)) {
-      throw new Error(`FlareSolverr did not clear the FMANZ challenge for ${url}`);
-    }
-    return solvedHtml;
-  };
-
-  try {
-    const entries = await loadFmanzEntries(
-      flags.limit && flags.limit > 0 ? flags.limit : null,
-      loadOfficialHtml,
-    );
-    // FlareSolverr's persistent session is a single browser context. Concurrent
-    // request.get calls can navigate that context over one another and pair one
-    // case URL with another case's HTML. Keep both the direct probe and any
-    // challenge fallback for each detail page in a deterministic sequence.
-    // Keep this await inside try. Returning a pending promise tears down the
-    // session in finally while the detail pages are still being read.
-    return await enrichFmanzEntriesSequentially(entries, loadOfficialHtml);
-  } finally {
-    await flareSolverr.current?.destroy();
-  }
+  const entries = await loadFmanzEntries(flags.limit && flags.limit > 0 ? flags.limit : null, requestHtml);
+  return enrichFmanzEntriesSequentially(entries, requestHtml);
 }
 
 async function requestFmanzHtml(url: string) {
-  const { stdout } = await execFileAsync(
-    "curl",
-    [
-      "-sSL",
-      "--retry",
-      "3",
-      "--retry-all-errors",
-      "--connect-timeout",
-      "30",
-      "--max-time",
-      "120",
-      url,
-    ],
-    {
-    maxBuffer: 10 * 1024 * 1024,
-    },
-  );
-  return stdout;
+  const html = await officialHtml(url);
+  if (isFmanzChallengeHtml(html)) throw new SourceBlockedError("Cloudflare challenge", new URL(url).host);
+  return html;
 }
 
 export async function main() {
