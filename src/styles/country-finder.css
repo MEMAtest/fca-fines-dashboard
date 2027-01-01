@@ -7,7 +7,10 @@
 .cx-country-finder__control input::placeholder { color: var(--ra-text-secondary); }
 .cx-country-finder__clear { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ra-text-secondary); cursor: pointer; }
 .cx-country-finder__clear:hover { background: #eef3f1; color: var(--ra-ink); }
-.cx-country-finder__results { position: absolute; top: calc(100% + 4px); left: 0; right: 0; min-width: min(360px, 100%); max-height: 360px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; border: 1px solid #c3d2cd; border-radius: 12px; background: var(--ra-surface); box-shadow: 0 16px 30px rgba(11, 31, 42, .16); }
+.cx-country-finder__results { position: absolute; top: calc(100% + 4px); left: 0; right: auto; min-width: 100%; width: max(100%, min(390px, calc(100vw - 32px))); max-height: 360px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; border: 1px solid #c3d2cd; border-radius: 12px; background: var(--ra-surface); box-shadow: 0 16px 30px rgba(11, 31, 42, .16); }
+@media (max-width: 640px) {
+  .cx-country-finder__results { right: 0; width: auto; }
+}
 .cx-country-finder__results li > button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 48px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ra-ink); font: inherit; text-align: left; cursor: pointer; }
 .cx-country-finder__results li > button:hover, .cx-country-finder__option--active > button { background: #edf8f4; }
 .cx-country-finder__identity { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; line-height: 1.3; }

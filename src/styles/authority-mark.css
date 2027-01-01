@@ -17,6 +17,28 @@
    authority rows aligned whichever branch drew the mark. */
 .authority-mark__logo {
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
+}
+
+.authority-mark__official {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  overflow: hidden;
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+.authority-mark__official--boxed {
+  background: #ffffff;
+  border: 1px solid #d9ddd0;
+}
+
+.authority-mark__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }

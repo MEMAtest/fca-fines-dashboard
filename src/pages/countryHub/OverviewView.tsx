@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { ArrowRight, Binoculars, BookOpen, Info, Layers, Landmark, Newspaper, Repeat, Scale, Search, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Binoculars, BookOpen, ChevronRight, Info, Layers, Landmark, Newspaper, Repeat, Scale, Search, ShieldCheck, Users } from "lucide-react";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { recentChangesForCountry } from "../../data/countryChanges.js";
 import { countryBrief } from "../../data/countryBrief.js";
@@ -9,6 +9,7 @@ import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import type { OpenDetail } from "./details.js";
 import { Fact, figure, Level, Meter, RiskScale } from "./kit.js";
 import type { HubModel } from "./model.js";
+import { buildPillarReason } from "./pillarReasons.js";
 import { ordinal } from "./shared.js";
 import type { Go } from "./useProfileTabs.js";
 
@@ -70,13 +71,53 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           </div>
           <p className="cv-lead">{decision.verdictHeadline}.</p>
           <ul className="cv-pillars">
-            {publicExplanation.pillars.map((pillar) => (
-              <li key={pillar.key}>
-                <span>{pillar.label}</span>
-                <span className="cv-num">{pillar.score === null ? "Not available" : <><b>{figure(pillar.score)}</b> / 10</>}</span>
-                <Meter value={pillar.score} />
-              </li>
-            ))}
+            {publicExplanation.pillars.map((pillar) => {
+              const reason = buildPillarReason(m, pillar);
+              return (
+                <li key={pillar.key} className="cv-pillar-item">
+                  <details className="cv-pillar-details" data-pillar={pillar.key}>
+                    <summary className="cv-pillar-summary">
+                      <span className="cv-pillar-label">
+                        <ChevronRight className="cv-pillar-chevron" size={16} strokeWidth={2} aria-hidden="true" />
+                        <span>{pillar.label}</span>
+                      </span>
+                      <span className="cv-num">{pillar.score === null ? "Not available" : <><b>{figure(pillar.score)}</b> / 10</>}</span>
+                      <Meter value={pillar.score} />
+                    </summary>
+                    <div className="cv-pillar-panel">
+                      <p className="cv-pillar-panel__summary">{reason.summary}</p>
+                      <p className="cv-pillar-panel__meaning">
+                        <strong>What this means: </strong>
+                        {reason.meaning}
+                      </p>
+                      {reason.items.length > 0 && (
+                        <>
+                          {reason.itemsHeading && <p className="cv-pillar-panel__heading">{reason.itemsHeading}</p>}
+                          <ul className="cv-pillar-panel__list">
+                            {reason.items.map((item) => (
+                              <li key={item.label}>
+                                <div>
+                                  <span className="cv-pillar-panel__item-label">{item.label}</span>
+                                  {item.note && <small>{item.note}</small>}
+                                </div>
+                                <span className="cv-pillar-panel__val" data-tone={item.tone}>{item.value}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                      {reason.extraNote && <p className="cv-pillar-panel__note">{reason.extraNote}</p>}
+                      <div className="cv-pillar-panel__foot">
+                        <span>{reason.meta}</span>
+                        <button type="button" className="cv-link" onClick={() => open({ kind: "assessment", pillar: pillar.key })}>
+                          {reason.actionLabel} <ArrowRight size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </details>
+                </li>
+              );
+            })}
           </ul>
         </section>
         <section aria-labelledby="cv-firm">

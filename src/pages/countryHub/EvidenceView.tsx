@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, ExternalLink, FileText, Landmark, Layers, ListChecks, MapPin, Scale, Search, ShieldCheck, Users, ChartColumn, Gavel, Settings2 } from "lucide-react";
+import { AuthorityMark } from "../../components/AuthorityMark.js";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { getConflictExposure } from "../../data/conflictExposure.js";
 import { getCrimeExposure } from "../../data/crimeExposure.js";
@@ -125,8 +126,13 @@ function Library({ m, open, show }: { m: HubModel; open: OpenDetail; show: (view
         <h3>Regulators and context</h3>
         <ul className="cv-context">
           {authorities.slice(0, 2).map((item) => (
-            <li key={item.name}><span><strong>{item.name}</strong><small>{(item.mandate.length ? item.mandate : item.roles).slice(0, 2).map(roleLabel).join(" · ") || "Role not classified"}</small></span>
-              {item.website && <a href={item.website} target="_blank" rel="noopener noreferrer">Official site <ExternalLink size={13} aria-hidden="true" /></a>}</li>
+            <li key={item.name}>
+              <div className="cv-authority-head">
+                <AuthorityMark authority={item} />
+                <span><strong>{item.name}</strong><small>{(item.mandate.length ? item.mandate : item.roles).slice(0, 2).map(roleLabel).join(" · ") || "Role not classified"}</small></span>
+              </div>
+              {item.website && <a href={item.website} target="_blank" rel="noopener noreferrer">Official site <ExternalLink size={13} aria-hidden="true" /></a>}
+            </li>
           ))}
           <li><button type="button" className="cv-link" onClick={() => show("regulators")}>{authorities.length > 2 ? `All ${authorities.length} regulators` : "Regulator detail"} <ArrowRight size={15} aria-hidden="true" /></button></li>
           <li><button type="button" className="cv-context__row" onClick={() => open({ kind: "crime" })}><strong>Crime exposure</strong><span className="cv-state">{crime.level === "not-rated" ? "No comparable rating" : crime.label}</span><ArrowRight size={16} aria-hidden="true" /></button></li>
@@ -162,9 +168,14 @@ function Regulators({ m, open }: { m: HubModel; open: OpenDetail }) {
           <ul className="cv-authorities">
             {authorities.slice(page * PEOPLE, page * PEOPLE + PEOPLE).map((item) => (
               <li key={`${item.name}-${item.website ?? ""}`}>
-                <strong>{item.name}</strong>
-                <small>{(item.mandate.length ? item.mandate : item.roles).map(roleLabel).join(" · ") || "Role not classified"}</small>
-                {item.website && <a href={item.website} target="_blank" rel="noopener noreferrer">Official site <ExternalLink size={13} aria-hidden="true" /></a>}
+                <div className="cv-authority-head">
+                  <AuthorityMark authority={item} />
+                  <div>
+                    <strong>{item.name}</strong>
+                    <small>{(item.mandate.length ? item.mandate : item.roles).map(roleLabel).join(" · ") || "Role not classified"}</small>
+                    {item.website && <a href={item.website} target="_blank" rel="noopener noreferrer">Official site <ExternalLink size={13} aria-hidden="true" /></a>}
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
