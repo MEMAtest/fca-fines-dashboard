@@ -17,7 +17,7 @@ import { alignSecRecordsToStored, type StoredSecIdentity } from './lib/secReleas
 import { getSqlClient } from '../../server/db.js';
 import { resolveConnectionString } from '../lib/dbTarget.js';
 import { runScraper } from './lib/runScraper.js';
-import { isMarketManipulation } from './lib/secManipulation.js';
+import { isBribery, isFraud, isInsiderTrading, isMarketManipulation } from './lib/secSubjects.js';
 import { envInt, isBackfillRun, isoDateDaysAgo } from './lib/incrementalWindow.js';
 
 const SEC_PRESS_RELEASES_URL = 'https://www.sec.gov/newsroom/press-releases';
@@ -349,13 +349,13 @@ export function categorizeSecRelease(title: string, bodyText: string, subtitle?:
   if (haystack.includes('disclosure')) {
     categories.push('DISCLOSURE');
   }
-  if (haystack.includes('insider')) {
+  if (isInsiderTrading(title, subtitle, bodyText)) {
     categories.push('INSIDER_TRADING');
   }
   if (haystack.includes('crypto')) {
     categories.push('CRYPTO');
   }
-  if (haystack.includes('ponzi') || haystack.includes('fraud')) {
+  if (isFraud(title, subtitle, bodyText)) {
     categories.push('FRAUD');
   }
   if (haystack.includes('unregistered')) {
@@ -364,7 +364,7 @@ export function categorizeSecRelease(title: string, bodyText: string, subtitle?:
   if (isMarketManipulation(title, subtitle, bodyText)) {
     categories.push('MARKET_MANIPULATION');
   }
-  if (haystack.includes('brib') || haystack.includes('fcp')) {
+  if (isBribery(title, subtitle, bodyText)) {
     categories.push('BRIBERY');
   }
   if (haystack.includes('adviser') || haystack.includes('advisor')) {
