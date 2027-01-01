@@ -146,7 +146,7 @@ describe("review findings", () => {
   });
 
   it("only links topic pages and the analysis page to published articles", () => {
-    const published = new Set(blogArticleIndex.map((article) => article.slug));
+    const published = new Set([...blogArticleIndex, ...yearlyArticleData].map((article) => article.slug));
     const linked = topicClusters.flatMap((cluster) => [
       ...cluster.primaryArticles.map((article) => article.slug),
       ...[...cluster.supportingLinks, ...cluster.nextActions].flatMap((link) => link.href.match(/^\/blog\/([a-z0-9-]+)/)?.[1] ?? []),

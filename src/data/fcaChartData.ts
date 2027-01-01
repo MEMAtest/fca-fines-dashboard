@@ -1415,9 +1415,9 @@ export const fcaChartData = {
   },
   "2022": {
    "year": 2022,
-   "totalFines": 25,
-   "totalAmount": 215351438,
-   "avgFine": 8614058,
+   "totalFines": 26,
+   "totalAmount": 215834156,
+   "avgFine": 8301314,
    "largestFine": {
     "firm": "Santander UK Plc",
     "amount": 107793300,
@@ -1447,8 +1447,8 @@ export const fcaChartData = {
     },
     {
      "month": "May",
-     "amount": 1003647,
-     "count": 5
+     "amount": 1486365,
+     "count": 6
     },
     {
      "month": "Jun",
@@ -1525,6 +1525,11 @@ export const fcaChartData = {
     {
      "category": "Conduct",
      "amount": 811900,
+     "count": 1
+    },
+    {
+     "category": "Pensions",
+     "amount": 482718,
      "count": 1
     },
     {
@@ -1701,9 +1706,9 @@ export const fcaChartData = {
   },
   "2024": {
    "year": 2024,
-   "totalFines": 27,
-   "totalAmount": 176045385,
-   "avgFine": 6520199,
+   "totalFines": 28,
+   "totalAmount": 176078085,
+   "avgFine": 6288503,
    "largestFine": {
     "firm": "Barclays plc",
     "amount": 30000000,
@@ -1758,8 +1763,8 @@ export const fcaChartData = {
     },
     {
      "month": "Oct",
-     "amount": 16658100,
-     "count": 3
+     "amount": 16690800,
+     "count": 4
     },
     {
      "month": "Nov",
@@ -1805,8 +1810,8 @@ export const fcaChartData = {
     },
     {
      "category": "Pensions",
-     "amount": 4132255,
-     "count": 4
+     "amount": 4164955,
+     "count": 5
     },
     {
      "category": "Payments",
@@ -1864,9 +1869,9 @@ export const fcaChartData = {
   },
   "2025": {
    "year": 2025,
-   "totalFines": 23,
-   "totalAmount": 124222419,
-   "avgFine": 5400975,
+   "totalFines": 21,
+   "totalAmount": 124221367,
+   "avgFine": 5915303,
    "largestFine": {
     "firm": "Nationwide Building Society",
     "amount": 44078500,
@@ -1916,13 +1921,13 @@ export const fcaChartData = {
     },
     {
      "month": "Sep",
-     "amount": 130,
-     "count": 1
+     "amount": 0,
+     "count": 0
     },
     {
      "month": "Oct",
-     "amount": 101203,
-     "count": 2
+     "amount": 100281,
+     "count": 1
     },
     {
      "month": "Nov",
@@ -1980,16 +1985,6 @@ export const fcaChartData = {
      "category": "Market Abuse",
      "amount": 791124,
      "count": 5
-    },
-    {
-     "category": "Financial Promotions",
-     "amount": 922,
-     "count": 1
-    },
-    {
-     "category": "Record Keeping",
-     "amount": 130,
-     "count": 1
     }
    ],
    "topFirms": [
@@ -2022,6 +2017,159 @@ export const fcaChartData = {
      "amount": 3093600,
      "year": 2025,
      "breach": "Systems & Controls"
+    }
+   ]
+  },
+  "2026": {
+   "year": 2026,
+   "totalFines": 20,
+   "totalAmount": 20613006,
+   "avgFine": 1030650,
+   "largestFine": {
+    "firm": "John Wood Group PLC",
+    "amount": 12993700,
+    "year": 2026,
+    "breach": "Fraud"
+   },
+   "monthlyData": [
+    {
+     "month": "Jan",
+     "amount": 2518323,
+     "count": 5
+    },
+    {
+     "month": "Feb",
+     "amount": 237700,
+     "count": 1
+    },
+    {
+     "month": "Mar",
+     "amount": 13331700,
+     "count": 2
+    },
+    {
+     "month": "Apr",
+     "amount": 0,
+     "count": 0
+    },
+    {
+     "month": "May",
+     "amount": 755000,
+     "count": 1
+    },
+    {
+     "month": "Jun",
+     "amount": 0,
+     "count": 0
+    },
+    {
+     "month": "Jul",
+     "amount": 0,
+     "count": 0
+    },
+    {
+     "month": "Aug",
+     "amount": 1113400,
+     "count": 5
+    },
+    {
+     "month": "Sep",
+     "amount": 1875883,
+     "count": 5
+    },
+    {
+     "month": "Oct",
+     "amount": 0,
+     "count": 0
+    },
+    {
+     "month": "Nov",
+     "amount": 0,
+     "count": 0
+    },
+    {
+     "month": "Dec",
+     "amount": 781000,
+     "count": 1
+    }
+   ],
+   "breachData": [
+    {
+     "category": "Fraud",
+     "amount": 12993700,
+     "count": 1
+    },
+    {
+     "category": "Investment",
+     "amount": 2609174,
+     "count": 3
+    },
+    {
+     "category": "Principles",
+     "amount": 2037892,
+     "count": 1
+    },
+    {
+     "category": "Not classified",
+     "amount": 899433,
+     "count": 4
+    },
+    {
+     "category": "Lending",
+     "amount": 781000,
+     "count": 1
+    },
+    {
+     "category": "Market Abuse",
+     "amount": 718131,
+     "count": 5
+    },
+    {
+     "category": "Systems & Controls",
+     "amount": 338000,
+     "count": 1
+    },
+    {
+     "category": "AML",
+     "amount": 122000,
+     "count": 1
+    },
+    {
+     "category": "Pensions",
+     "amount": 113676,
+     "count": 3
+    }
+   ],
+   "topFirms": [
+    {
+     "firm": "John Wood Group PLC",
+     "amount": 12993700,
+     "year": 2026,
+     "breach": "Fraud"
+    },
+    {
+     "firm": "Darren Anthony Reynolds",
+     "amount": 2037892,
+     "year": 2026,
+     "breach": "Principles"
+    },
+    {
+     "firm": "Robin Crispin William Odey",
+     "amount": 1529374,
+     "year": 2026,
+     "breach": "Investment"
+    },
+    {
+     "firm": "Equifax Limited",
+     "amount": 781000,
+     "year": 2026,
+     "breach": "Lending"
+    },
+    {
+     "firm": "Frank Breuer",
+     "amount": 755000,
+     "year": 2026,
+     "breach": "Investment"
     }
    ]
   }
@@ -2275,6 +2423,11 @@ export const fcaChartData = {
    "year": "2025",
    "amount": 106436163,
    "count": 5
+  },
+  {
+   "year": "2026",
+   "amount": 122000,
+   "count": 1
   }
  ],
  "banks": [
@@ -2439,7 +2592,7 @@ export const fcaChartData = {
   },
   {
    "year": "2022",
-   "individuals": 9,
+   "individuals": 10,
    "firms": 16
   },
   {
@@ -2449,13 +2602,18 @@ export const fcaChartData = {
   },
   {
    "year": "2024",
-   "individuals": 14,
+   "individuals": 15,
    "firms": 13
   },
   {
    "year": "2025",
-   "individuals": 14,
+   "individuals": 12,
    "firms": 9
+  },
+  {
+   "year": "2026",
+   "individuals": 17,
+   "firms": 3
   }
  ],
  "insuranceLargest": [
@@ -2583,6 +2741,11 @@ export const fcaChartData = {
   },
   {
    "year": "2025",
+   "amount": 0,
+   "count": 0
+  },
+  {
+   "year": "2026",
    "amount": 0,
    "count": 0
   }

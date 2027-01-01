@@ -189,7 +189,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
       expect(body.trim().length).toBeGreaterThan(1000);
       expect(h1Count(body)).toBe(1);
       expect(body).toContain('What regulators did, why it matters');
-      expect(body).toContain('/blog/fca-fines-november-2026');
+      expect(body).toContain('/blog/fca-fines-december-2026');
       expect(body).not.toContain('/blog/biggest-fine-h1-2026-forensic');
       expect(body).not.toContain('DekaBank Deutsche Girozentrale');
       expect(body).toContain('/regulators');
@@ -341,7 +341,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
   });
 
   test.describe('Research articles are complete before any script runs', () => {
-    for (const slug of ['fca-fines-november-2026', 'fatf-grey-list-exits-october-2026-country-risk', 'monzo-fca-fine-financial-crime-controls-case-study', 'bafin-fines-enforcement-guide', 'fca-fines-2025-annual-review']) {
+    for (const slug of ['fca-fines-december-2026', 'fca-fines-2026-annual-review', 'fca-fines-november-2026', 'fatf-grey-list-exits-october-2026-country-risk', 'monzo-fca-fine-financial-crime-controls-case-study', 'bafin-fines-enforcement-guide', 'fca-fines-2025-annual-review']) {
       test(`${slug} has its text, figures, links and questions in the HTML`, () => {
         const html = readFileSync(join(DIST, 'blog', slug, 'index.html'), 'utf-8');
         const body = rootHtml(html);
@@ -358,6 +358,7 @@ test.describe('Pre-rendered HTML SEO Meta Tags', () => {
 
   test.describe('Yearly review articles have unique meta', () => {
     const yearlyArticles = [
+      { slug: 'fca-fines-2026-annual-review', year: 2026 },
       { slug: 'fca-fines-2025-annual-review', year: 2025 },
       { slug: 'fca-fines-2021-annual-review', year: 2021 },
       { slug: 'fca-fines-2013-annual-review', year: 2013 },
@@ -564,8 +565,8 @@ test.describe('Sitemap Validation', () => {
     }
   });
 
-  test('should contain all 13 yearly review URLs (2013-2025)', () => {
-    for (let year = 2013; year <= 2025; year++) {
+  test('should contain all 14 yearly review URLs (2013-2026)', () => {
+    for (let year = 2013; year <= 2026; year++) {
       expect(sitemap).toContain(`<loc>${BASE_URL}/blog/fca-fines-${year}-annual-review</loc>`);
     }
   });

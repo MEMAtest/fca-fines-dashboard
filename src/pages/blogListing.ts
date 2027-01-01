@@ -162,7 +162,7 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
     links: [
       {
         label: "All FCA fines in 2026",
-        description: "See this year's fines and reviews together.",
+        description: "See the year's fines and reviews together.",
         to: "/topics/fca-fines-2026",
       },
       {
@@ -171,9 +171,9 @@ export const TOPIC_PATHWAYS: TopicPathway[] = [
         to: "/regulators/fca",
       },
       {
-        label: "FCA fines November 2026",
+        label: "FCA fines December 2026",
         description: "Read the latest monthly FCA fines analysis.",
-        to: "/blog/fca-fines-november-2026",
+        to: "/blog/fca-fines-december-2026",
       },
     ],
   },

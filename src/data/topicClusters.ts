@@ -106,9 +106,19 @@ export const topicClusters: TopicCluster[] = [
     ],
     primaryArticles: [
       {
+        title: "FCA Fines 2026: The Full List and What Changed",
+        slug: "fca-fines-2026-annual-review",
+        role: "The whole year in one place",
+      },
+      {
+        title: "FCA Fines December 2026: Equifax £781,000 and 10 Cancellations",
+        slug: "fca-fines-december-2026",
+        role: "Latest monthly tracker",
+      },
+      {
         title: "FCA Fines November 2026: Two Court Fines and 11 Cancellations",
         slug: "fca-fines-november-2026",
-        role: "Latest monthly tracker",
+        role: "Court fines and cancellations",
       },
       {
         title: "FCA Fines October 2026: No New Fines, Two Bans and Three Cancellations",
@@ -146,14 +156,14 @@ export const topicClusters: TopicCluster[] = [
         role: "Supervisory-action signal",
       },
       {
-        title: "FCA Fines March 2026: Market Disclosure and Controls",
+        title: "FCA Fines March 2026: Wood Group £13m and Dinosaur £338,000",
         slug: "fca-fines-march-2026",
-        role: "Firm-level controls",
+        role: "The largest fine of the year",
       },
       {
-        title: "FCA Fines February 2026: Monthly Enforcement Analysis",
+        title: "FCA Fines February 2026: Carillion's Former Chief Executive",
         slug: "fca-fines-february-2026",
-        role: "Monthly enforcement analysis",
+        role: "One fine and a censure",
       },
       {
         title: "FCA Fines January 2026: Individual Accountability Guide",
@@ -356,7 +366,7 @@ export const topicClusters: TopicCluster[] = [
     ],
     primaryArticles: [
       {
-        title: "FCA Fines March 2026: Market Disclosure and Controls",
+        title: "FCA Fines March 2026: Wood Group £13m and Dinosaur £338,000",
         slug: "fca-fines-march-2026",
         role: "Recent market disclosure case study",
       },

@@ -160,8 +160,8 @@ test.describe('Build & Pre-rendering', () => {
       }
     });
 
-    test('should have pre-rendered all 13 yearly articles', () => {
-      const years = [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+    test('should have pre-rendered all 14 yearly articles', () => {
+      const years = [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 
       for (const year of years) {
         const articlePath = join(DIST_DIR, 'blog', `fca-fines-${year}-annual-review`, 'index.html');

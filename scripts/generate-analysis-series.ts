@@ -35,13 +35,18 @@ const shiftMonth = (month: string, by: number) => {
   const [year, value] = month.split("-").map(Number);
   return new Date(Date.UTC(year, value - 1 + by, 1)).toISOString().slice(0, 7);
 };
+/** The year the charts show. A new year has nothing to draw at first, so the old one stays until the end of March. */
+export const shownYear = (today: string) => Number(shiftMonth(today.slice(0, 7), -3).slice(0, 4));
+/** Articles about a past year keep its months, so these are saved for every year from here on. */
+const FIRST_MONTHLY_YEAR = 2025;
 const monthsFrom = (first: string, length: number) => Array.from({ length }, (_, index) => shiftMonth(first, index));
 
 export function buildAnalysisSeries({ today, regulators, subjects, fines }: SeriesInput) {
   const thisMonth = today.slice(0, 7);
-  const thisYear = Number(today.slice(0, 4));
+  const calendarYear = Number(today.slice(0, 4));
+  const thisYear = shownYear(today);
   const years = Array.from({ length: thisYear - FIRST_YEAR + 1 }, (_, index) => FIRST_YEAR + index);
-  const lastYear = thisYear - 1;
+  const monthlyYears = Array.from({ length: calendarYear - FIRST_MONTHLY_YEAR + 1 }, (_, index) => FIRST_MONTHLY_YEAR + index);
 
   const tally = (rows: MonthCount[], value: (row: MonthCount) => number = (row) => row.count) => {
     const map = new Map<string, number>();
@@ -55,7 +60,7 @@ export function buildAnalysisSeries({ today, regulators, subjects, fines }: Seri
 
   const monthsOf = (read: (month: string) => number, year: number) => monthsFrom(`${year}-01`, 12).map(read);
   const yearsOf = (read: (month: string) => number) => years.map((year) => monthsOf(read, year).reduce((a, b) => a + b, 0));
-  const both = (read: (month: string) => number) => ({ [lastYear]: monthsOf(read, lastYear), [thisYear]: monthsOf(read, thisYear) });
+  const byYear = (read: (month: string) => number) => Object.fromEntries(monthlyYears.map((year) => [year, monthsOf(read, year)])) as Record<string, number[]>;
 
   // The last six full months against the six before them.
   const movementMonths = monthsFrom(shiftMonth(thisMonth, -12), 12);
@@ -65,11 +70,11 @@ export function buildAnalysisSeries({ today, regulators, subjects, fines }: Seri
     return { code, recent: total(months.slice(6)), prior: total(months.slice(0, 6)), months };
   });
 
-  const topByMonth = monthsFrom(`${thisYear}-01`, 12).map((month) => PUBLIC_REGULATOR_CODES
+  const topByMonth = Object.fromEntries(monthlyYears.map((year) => [year, monthsFrom(`${year}-01`, 12).map((month) => PUBLIC_REGULATOR_CODES
     .map((code) => [code, byRegulator(code, month)] as const)
     .filter(([, count]) => count > 0)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 5));
+    .slice(0, 5))])) as Record<string, Array<Array<readonly [string, number]>>>;
 
   const totals = PUBLIC_REGULATOR_CODES
     .map((code) => [code, yearsOf((month) => byRegulator(code, month)).slice(-1)[0]] as const)
@@ -88,14 +93,14 @@ export function buildAnalysisSeries({ today, regulators, subjects, fines }: Seri
       prior: [movementMonths[0], movementMonths[5]],
       subjects: movement,
     },
-    fcaMonths: both((month) => byRegulator("FCA", month)),
-    allMonths: both((month) => allByMonth("all", month)),
+    fcaMonths: byYear((month) => byRegulator("FCA", month)),
+    allMonths: byYear((month) => allByMonth("all", month)),
     regulatorYears: Object.fromEntries(BLOG_REGULATOR_CODES.map((code) => [code, yearsOf((month) => byRegulator(code, month))])),
     regulatorMonths: Object.fromEntries(BLOG_REGULATOR_CODES.map((code) => [code, monthsOf((month) => byRegulator(code, month), thisYear)])),
     subjectYears: Object.fromEntries([...SUBJECT_CODES, "CYBER", "CUSTOMERS"].map((code) => [code, yearsOf((month) => bySubject(code, month))])),
     fcaCustomerYears: yearsOf((month) => byFcaSubject("CUSTOMERS", month)),
     fcaCustomerMonths: monthsOf((month) => byFcaSubject("CUSTOMERS", month), thisYear),
-    amlMonths: monthsOf((month) => bySubject("AML", month), thisYear),
+    amlMonths: byYear((month) => bySubject("AML", month)),
     topByMonth,
     busiest: totals,
     fcaFines: {

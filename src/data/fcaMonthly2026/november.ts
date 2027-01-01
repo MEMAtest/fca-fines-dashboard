@@ -82,7 +82,7 @@ Niavaran is the notice to read twice. The firm's own returns to the FCA reported
 | November | 0 | 0 |
 | January to November | 19 | 19,832,006 |
 
-November was the fifth month of 2026 without an FCA fine, after April, June, July and October. The gap ended on 17 December, when the FCA fined Equifax Limited £781,000. That takes the total on the FCA's page to £20,613,006, and it belongs in the December tracker.
+November was the fifth month of 2026 without an FCA fine, after April, June, July and October. The gap ended on 17 December, when the FCA fined Equifax Limited £781,000. That takes the total on the FCA's page to £20,613,006, and it is covered in [FCA Fines December 2026](/blog/fca-fines-december-2026).
 
 ## What This Means for Compliance Teams
 
@@ -104,7 +104,7 @@ For boards, ask who holds each senior management function today, and who would c
 
 ## What Comes Next
 
-The December tracker will cover the Equifax fine and the December cancellations. Read [FCA Fines October 2026](/blog/fca-fines-october-2026) for the month before, or the [FCA fines 2026 topic hub](/topics/fca-fines-2026) for the full year. To hear about new cases, use the email option on the [FCA fines page](/regulators/fca).
+[FCA Fines December 2026](/blog/fca-fines-december-2026) covers the Equifax fine and the December cancellations. Read [FCA Fines October 2026](/blog/fca-fines-october-2026) for the month before, or the [FCA fines 2026 topic hub](/topics/fca-fines-2026) for the full year. To hear about new cases, use the email option on the [FCA fines page](/regulators/fca).
 
 ## About the Data
 

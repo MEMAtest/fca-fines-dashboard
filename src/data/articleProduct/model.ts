@@ -348,10 +348,11 @@ function structuredSections(article: BlogArticleMeta): TextSection[] {
 
 const yearlySections = (article: YearlyArticleMeta): TextSection[] => [
   { part: "evidence", heading: null, text: article.executiveSummary },
+  ...(article.extraSections ?? []).map((section) => ({ part: "evidence" as const, ...section })),
   { part: "evidence", heading: `Main themes of ${article.year}`, text: article.keyEnforcementThemes.map((theme) => `- ${theme}`).join("\n") },
   { part: "why", heading: "The regulatory background", text: article.regulatoryContext },
   { part: "why", heading: "Our reading of the year", text: article.professionalInsight },
-  { part: "why", heading: "What followed", text: article.lookingAhead },
+  { part: "why", heading: article.lookingAheadHeading ?? "What followed", text: article.lookingAhead },
 ];
 
 /** Known faults in a regulator's record that a reader needs beside its counts. Remove a note once the record is fixed. */

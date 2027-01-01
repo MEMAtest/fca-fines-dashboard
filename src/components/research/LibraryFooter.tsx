@@ -13,7 +13,7 @@ export function YearlyReviews() {
   return (
     <section className="rj-section yearly-analysis-section" aria-labelledby="yearly-heading">
       <div className="rj-section__head">
-        <h2 id="yearly-heading">FCA fines by year, 2013 to 2025</h2>
+        <h2 id="yearly-heading">FCA fines by year, 2013 to {yearlyArticlesMeta[0].year}</h2>
         <p>One review for each year. The small charts show the number of fines month by month.</p>
       </div>
       <div className="rj-years">

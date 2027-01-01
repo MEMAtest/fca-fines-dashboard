@@ -24,6 +24,7 @@ export interface VisualSpec {
 
 export const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** The year that general charts show. It stays on the old year until the new one has three months to draw. */
 const NOW = data.thisYear;
 const TILE: VisualSpec = { form: "tile", title: "", labels: [], series: [], highlight: [], unit: "actions" };
 
@@ -44,20 +45,19 @@ function perYear(form: VisualForm, title: string, values: number[]): VisualSpec 
   return spec(form, title, yearLabels.slice(first), values.slice(first));
 }
 
-/** Months of this year, up to the month we have reached. */
-function thisYear(form: VisualForm, title: string, values: number[], highlight: number[] = []): VisualSpec {
+/** Months of one year: all twelve once it is over, or up to the month we have reached. */
+function monthsOf(year: number, form: VisualForm, title: string, values: number[] = [], highlight: number[] = []): VisualSpec {
+  if (year < Number(data.updated.slice(0, 4))) return spec(form, title, MONTH_SHORT, values, "actions", highlight);
   const length = Number(data.updated.slice(5, 7));
   const visual = spec(form, title, MONTH_SHORT.slice(0, length), values.slice(0, length), "actions", highlight);
   const day = Number(data.updated.slice(8, 10));
-  const lastDay = new Date(Date.UTC(NOW, length, 0)).getUTCDate();
+  const lastDay = new Date(Date.UTC(year, length, 0)).getUTCDate();
   return day < lastDay && visual.form !== "tile" ? { ...visual, partial: `${MONTH_SHORT[length - 1]} so far` } : visual;
 }
 
 function fcaMonths(year: number, highlight: number[] = [], form: VisualForm = "columns"): VisualSpec {
-  const values = (data.fcaMonths as Record<string, number[]>)[String(year)];
-  if (!values) return TILE;
-  if (year === NOW) return thisYear(form, `FCA actions by month, ${year}`, values, highlight);
-  return spec(form, `FCA actions by month, ${year}`, MONTH_SHORT, values, "actions", highlight);
+  const values = data.fcaMonths[String(year)];
+  return values ? monthsOf(year, form, `FCA actions by month, ${year}`, values, highlight) : TILE;
 }
 
 function fineMonths(year: number): VisualSpec {
@@ -66,14 +66,15 @@ function fineMonths(year: number): VisualSpec {
   return spec("columns", `Number of FCA fines by month, ${year}`, MONTH_SHORT, data.fcaFines.monthCounts[index], "fines");
 }
 
-/** The five busiest regulators in one month of this year. */
-function busiestIn(month: number): VisualSpec {
-  const rows = data.topByMonth[month] ?? [];
-  return spec("ranked", `Most active regulators, ${MONTH_SHORT[month]} ${NOW}`, rows.map(([code]) => code), rows.map(([, count]) => count));
+/** The five busiest regulators in one month. */
+function busiestIn(year: number, month: number): VisualSpec {
+  const rows = data.topByMonth[String(year)]?.[month] ?? [];
+  return spec("ranked", `Most active regulators, ${MONTH_SHORT[month]} ${year}`, rows.map(([code]) => code), rows.map(([, count]) => count));
 }
 
-function acrossRegulators(month: number, form: VisualForm): VisualSpec {
-  return thisYear(form, `Actions across all regulators, ${NOW}`, (data.allMonths as Record<string, number[]>)[String(NOW)], [month]);
+function acrossRegulators(year: number, month: number, form: VisualForm): VisualSpec {
+  const values = data.allMonths[String(year)];
+  return values ? monthsOf(year, form, `Actions across all regulators, ${year}`, values, [month]) : TILE;
 }
 
 function compare(a: string, b: string): VisualSpec {
@@ -91,7 +92,7 @@ function guide(code: string, form: VisualForm): VisualSpec {
   if (!values) return TILE;
   // With only a year or two on record, the months say more.
   if (values.filter((value) => value > 0).length < 3) {
-    return thisYear("columns", `${code} actions by month, ${NOW}`, (data.regulatorMonths as Record<string, number[]>)[code]);
+    return monthsOf(NOW, "columns", `${code} actions by month, ${NOW}`, (data.regulatorMonths as Record<string, number[]>)[code]);
   }
   return perYear(form, `${code} actions by year`, values);
 }
@@ -112,7 +113,10 @@ const BY_SLUG: Record<string, () => VisualSpec> = {
   "fca-fines-database-how-to-search": () => spec("columns", "Number of FCA fines by year", fineYears, data.fcaFines.counts, "fines"),
   "fca-aml-fines-anti-money-laundering": () => pounds("FCA anti-money laundering fines in pounds by year", data.fcaFines.aml),
   "fca-fines-banks-complete-list": () => spec("ranked", "Banking groups with the most FCA fines, in pounds", data.fcaFines.banks.map(([bank]) => bank), data.fcaFines.banks.map(([, amount]) => amount), "pounds"),
-  "fca-enforcement-trends-2013-2025": () => pounds("FCA fines in pounds by year", data.fcaFines.amounts, "area"),
+  "fca-enforcement-trends-2013-2025": () => {
+    const end = data.fcaFines.years.indexOf(2025) + 1;
+    return spec("area", "FCA fines in pounds by year", fineYears.slice(0, end), data.fcaFines.amounts.slice(0, end), "pounds");
+  },
   "fca-final-notices-explained": () => spec("area", "Number of FCA fines by year", fineYears, data.fcaFines.counts, "fines"),
   "senior-managers-regime-fca-fines": () => spec("columns", "FCA fines on individuals by year", fineYears, data.fcaFines.people, "fines"),
   "fca-enforcement-outlook-february-2026": () => fcaMonths(2025, [], "area"),
@@ -121,7 +125,7 @@ const BY_SLUG: Record<string, () => VisualSpec> = {
     { name: "Firms", values: data.fcaFines.firms },
   ], "fines"),
   "consumer-duty-three-years-enforcement": () => perYear("columns", "FCA actions on customers and conduct, by year", data.fcaCustomerYears),
-  "wealth-managers-consumer-duty-enforcement": () => thisYear("area", `FCA actions on customers and conduct, ${NOW}`, data.fcaCustomerMonths),
+  "wealth-managers-consumer-duty-enforcement": () => monthsOf(NOW, "area", `FCA actions on customers and conduct, ${NOW}`, data.fcaCustomerMonths),
   "fca-fines-insurance-sector": () => pounds("FCA fines on insurers in pounds by year", data.fcaFines.insurance),
   "payments-firms-fca-aml-enforcement": () => perYear("area", "Anti-money laundering actions by year, all regulators", subject("AML")),
   "payment-firm-fines": () => perYear("columns", "Anti-money laundering actions by year, all regulators", subject("AML")),
@@ -129,12 +133,12 @@ const BY_SLUG: Record<string, () => VisualSpec> = {
   "bafin-vs-fca-uk-german-firms": () => compare("FCA", "BaFin"),
   "dora-enforcement-18-months": () => perYear("columns", "Cyber and resilience actions by year", subject("CYBER")),
   "cyber-operational-resilience-enforcement": () => perYear("area", "Cyber and resilience actions by year", subject("CYBER")),
-  "sanctions-enforcement-ofsi-ofac-eu": () => thisYear("columns", `OFAC actions by month, ${NOW}`, data.regulatorMonths.OFAC ?? []),
-  "sanctions-compliance-enforcement": () => thisYear("area", `OFAC actions by month, ${NOW}`, data.regulatorMonths.OFAC ?? []),
+  "sanctions-enforcement-ofsi-ofac-eu": () => monthsOf(NOW, "columns", `OFAC actions by month, ${NOW}`, data.regulatorMonths.OFAC ?? []),
+  "sanctions-compliance-enforcement": () => monthsOf(NOW, "area", `OFAC actions by month, ${NOW}`, data.regulatorMonths.OFAC ?? []),
   "crypto-firms-global-enforcement-mica-fca-mas": () => perYear("columns", "Crypto actions by year, all regulators", subject("CRYPTO")),
   "market-abuse-insider-dealing-analysis": () => perYear("area", "Market abuse actions by year, all regulators", subject("MARKET_ABUSE")),
   "consumer-protection-conduct-risk": () => perYear("columns", "Conduct actions by year, all regulators", subject("CONDUCT")),
-  "aml-kyc-enforcement-trends": () => thisYear("area", `Anti-money laundering actions by month, ${NOW}`, data.amlMonths),
+  "aml-kyc-enforcement-trends": () => monthsOf(NOW, "area", `Anti-money laundering actions by month, ${NOW}`, data.amlMonths[String(NOW)]),
   "board-guide-aml-controls": () => {
     const aml = data.movement.subjects.find((item) => item.code === "AML");
     if (!aml) return TILE;
@@ -143,8 +147,8 @@ const BY_SLUG: Record<string, () => VisualSpec> = {
     const labels = aml.months.map((_, index) => monthLabel(new Date(Date.UTC(year, month - 1 + index, 1)).toISOString().slice(0, 7)));
     return spec("columns", "Anti-money laundering actions, last 12 full months", labels, aml.months);
   },
-  "state-of-global-aml-enforcement-h1-2026": () => thisYear("columns", "Anti-money laundering actions by month, 2026", data.amlMonths, [0, 1, 2, 3, 4, 5]),
-  "state-of-global-enforcement-q3-2026": () => thisYear("columns", "Actions across all regulators, 2026", (data.allMonths as Record<string, number[]>)["2026"] ?? [], [6, 7, 8]),
+  "state-of-global-aml-enforcement-h1-2026": () => monthsOf(2026, "columns", "Anti-money laundering actions by month, 2026", data.amlMonths["2026"], [0, 1, 2, 3, 4, 5]),
+  "state-of-global-enforcement-q3-2026": () => monthsOf(2026, "columns", "Actions across all regulators, 2026", data.allMonths["2026"], [6, 7, 8]),
 };
 
 const GUIDE_CODES = Object.keys(data.regulatorYears);
@@ -173,14 +177,15 @@ export function visualFor(article: ArticleRef): VisualSpec {
     const year = Number(covered.slice(0, 4));
     const month = Number(covered.slice(5)) - 1;
     if (slug.startsWith("fca-fines")) return fcaMonths(year, [month]);
-    return year === NOW ? acrossRegulators(month, "columns") : TILE;
+    return acrossRegulators(year, month, "columns");
   }
 
   const weekly = slug.match(/^enforcement-(weekly|spotlight)-(\d{4})-w(\d+)$/);
-  if (weekly && Number(weekly[2]) === NOW) {
-    const month = monthOfWeek(NOW, Number(weekly[3]));
+  if (weekly) {
+    const year = Number(weekly[2]);
+    const month = monthOfWeek(year, Number(weekly[3]));
     // The spotlight and the weekly note of the same month should not look alike.
-    return weekly[1] === "weekly" ? busiestIn(month) : acrossRegulators(month, "area");
+    return weekly[1] === "weekly" ? busiestIn(year, month) : acrossRegulators(year, month, "area");
   }
 
   const code = guideCode(slug);
