@@ -43,7 +43,7 @@ const data = JSON.parse(readFileSync(join(here, "data", "verifiedAmountCorrectio
   /** The subject of a case its regulator no longer lists, so no collection will correct it. */
   subjectCorrections?: Array<{ id: string; regulator: string; expected: string[]; categories: string[]; reason: string }>;
   /** Separately fined respondents named on the same notice as an existing row (the original row is kept). */
-  additionalRespondents?: Array<{ originalId: string; parts: Array<{ firm: string; category: string; amount: number; quote: string }> }>;
+  additionalRespondents?: Array<{ originalId: string; regulator?: string; currency?: string; noticeUrl?: string; documentUrl?: string; documentSha256?: string; parts: Array<{ firm: string; category: string; amount: number; quote: string }> }>;
 };
 
 if (newSince) {
@@ -60,6 +60,16 @@ async function main() {
   let changed = 0;
   const failures: string[] = [];
   try {
+    // Confirm the notice and its currency before changing the first party. A single
+    // URL override would incorrectly replace all respondents with one figure.
+    for (const group of data.additionalRespondents ?? []) {
+      if (!group.noticeUrl) continue;
+      const original = await sql`SELECT 1 FROM eu_fines WHERE id::text = ${group.originalId}
+        AND regulator = ${group.regulator!} AND currency = ${group.currency!} AND final_notice_url = ${group.noticeUrl}
+        AND NOT EXISTS (SELECT 1 FROM regulatory_amount_overrides WHERE regulator = ${group.regulator!}
+          AND evidence_url = normalise_regulatory_evidence_url(${group.noticeUrl}))`;
+      if (original.length !== 1) throw new Error("Respondent notice or override changed");
+    }
     for (const c of data.corrections) {
       const amountCol = c.table === "eu_fines" ? "amount" : "amount_original";
       const rows = await sql.unsafe(`SELECT id::text, ${amountCol}::float AS amount, currency FROM ${c.table} WHERE id::text = $1`, [c.id]);
@@ -139,7 +149,7 @@ async function main() {
     }
     // One row per party for AMF decisions that fined several. Reversible: undo = delete the rows with
     // raw_payload.splitFrom and the original's suppression.
-    const split = await applyAmfSplits(sql, splitData.splits, apply);
+    const split = await applyAmfSplits(sql, newSince ? [] : splitData.splits, apply);
     changed += split.changed;
     failures.push(...split.failures);
     // Release open amount reviews whose figure is now verified (or corrected above) from official text.
@@ -201,7 +211,7 @@ async function main() {
        WHERE o.regulator = 'SEBI' AND o.quality_status = 'not_disclosed' AND o.amount_original IS NULL AND starts_with(o.reason, 'No single explicit monetary sanction') AND f.amount > 0
        GROUP BY 1 HAVING count(DISTINCT f.amount) = 1 AND count(DISTINCT f.currency) = 1`;
     console.log(JSON.stringify({ sebiPenaltiesRead: read.length, amounts: read.map((row) => row.amount).sort((a, b) => b - a) }));
-    for (const row of read) {
+    for (const row of newSince ? [] : read) {
       if (apply) {
         const res = await sql`UPDATE public.regulatory_amount_overrides SET amount_original = ${row.amount}, currency = ${row.currency}, amount_gbp = ${row.gbp}, amount_eur = ${row.eur},
             quality_status = 'derived_explicit', reason = 'Read from the final directions of the official order, where its figures and words agree or a stated total adds up.', verified_at = now(), updated_at = now()
@@ -212,7 +222,9 @@ async function main() {
     }
     // Further respondents fined on the same notice as an existing row. Reversible: rows carry raw_payload.additionalRespondentOf.
     for (const ar of data.additionalRespondents ?? []) {
-      const orig = await sql.unsafe(`SELECT 1 FROM eu_fines WHERE id::text = $1`, [ar.originalId]);
+      const currency = ar.currency ?? "EUR";
+      const regulator = ar.regulator ?? "DNB";
+      const orig = await sql.unsafe(`SELECT 1 FROM eu_fines WHERE id::text = $1 AND regulator = $2 AND currency = $3`, [ar.originalId, regulator, currency]);
       if (!orig.length) { failures.push(`${ar.originalId}: additional-respondent source row missing`); continue; }
       for (const part of ar.parts) {
         const hash = `respondent|${ar.originalId}|${part.firm}`;
@@ -220,15 +232,17 @@ async function main() {
         console.log(JSON.stringify({ additionalRespondent: part.firm, amount: part.amount, of: ar.originalId, exists: there.length > 0 }));
         if (there.length) continue;
         if (apply) {
-          const gbp = convertToGbp(part.amount, "EUR");
+          const gbp = convertToGbp(part.amount, currency);
+          const eur = convertToEur(part.amount, currency);
+          if (gbp == null || eur == null) throw new Error("Missing respondent conversion");
           const res = await sql.unsafe(
             `INSERT INTO eu_fines (content_hash, regulator, regulator_full_name, country_code, country_name, firm_individual, firm_category, amount, currency, amount_eur, amount_gbp, date_issued, year_issued, month_issued, breach_type, breach_categories, summary, final_notice_url, source_url, raw_payload)
-             SELECT encode(sha256(convert_to($2, 'utf8')), 'hex'), o.regulator, o.regulator_full_name, o.country_code, o.country_name, $3::text, $4::text, $5::numeric, 'EUR', $5::numeric, $6::numeric, o.date_issued, o.year_issued, o.month_issued, o.breach_type, o.breach_categories,
-                    'DNB fine of EUR ' || $5::numeric::text || ' on ' || $3::text || ' (separately fined on the same DNB notice).', o.final_notice_url, o.source_url,
-                    jsonb_build_object('additionalRespondentOf', o.id::text, 'quote', $7::text, 'verifiedAt', now())
+             SELECT encode(sha256(convert_to($2, 'utf8')), 'hex'), o.regulator, o.regulator_full_name, o.country_code, o.country_name, $3::text, $4::text, $5::numeric, o.currency, $8::numeric, $6::numeric, o.date_issued, o.year_issued, o.month_issued, o.breach_type, o.breach_categories,
+                    o.regulator || ' fine of ' || o.currency || ' ' || $5::numeric::text || ' on ' || $3::text || ' (separately fined on the same notice).', o.final_notice_url, o.source_url,
+                    jsonb_build_object('additionalRespondentOf', o.id::text, 'quote', $7::text, 'documentUrl', $9::text, 'documentSha256', $10::text, 'verifiedAt', now())
                FROM eu_fines o WHERE o.id::text = $1
              ON CONFLICT (content_hash) DO NOTHING`,
-            [ar.originalId, hash, part.firm, part.category, part.amount, gbp, part.quote],
+            [ar.originalId, hash, part.firm, part.category, part.amount, gbp, part.quote, eur, ar.documentUrl ?? null, ar.documentSha256 ?? null],
           );
           if (res.count !== 1) { failures.push(`${part.firm}: additional respondent insert matched ${res.count} rows`); continue; }
         }
@@ -253,7 +267,7 @@ async function main() {
     const osp = await sql.unsafe(`SELECT count(*)::int AS n FROM eu_fines WHERE regulator = 'DNB' AND summary ~* 'order subject to penalty' AND summary ~* ' fined (?:.{0,20} )?by DNB for '`);
     const ospCount = (osp[0] as unknown as { n: number }).n;
     console.log(JSON.stringify({ dnbOrderSubjectToPenaltySummaries: ospCount }));
-    if (apply && ospCount > 0) {
+    if (apply && !newSince && ospCount > 0) {
       const res = await sql.unsafe(`UPDATE eu_fines SET summary = regexp_replace(summary, '^(.*?) fined (?:.{0,20} )?by DNB for ', '\\1: DNB imposed an order subject to penalty (a periodic penalty payment, not a fine). '), updated_at = now() WHERE regulator = 'DNB' AND summary ~* 'order subject to penalty' AND summary ~* ' fined (?:.{0,20} )?by DNB for '`);
       if (res.count !== ospCount) failures.push(`DNB summary rewrite touched ${res.count} rows, expected ${ospCount}`);
       else changed += res.count;
@@ -285,7 +299,7 @@ async function main() {
       }
       changed++;
     }
-    const ids = data.suppressions.map((x) => x.sourceRowId).concat(splitData.splits.map((x) => x.originalId));
+    const ids = data.suppressions.map((x) => x.sourceRowId).concat(newSince ? [] : splitData.splits.map((x) => x.originalId));
     const gone = await sql.unsafe(`SELECT id, regulator, firm_individual, date_issued::text AS date_issued, amount_gbp::float AS amount_gbp FROM public.all_regulatory_fines_canonical WHERE id = ANY($1::text[]) ORDER BY regulator, date_issued DESC`, [ids]);
     console.log(`WILL DISAPPEAR FROM CANONICAL (new suppressions, after the view migration): ${gone.length}`);
     for (const g of gone) console.log(JSON.stringify(g));

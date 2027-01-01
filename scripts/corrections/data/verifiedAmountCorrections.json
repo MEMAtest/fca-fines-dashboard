@@ -1,5 +1,6 @@
 {
   "corrections": [
+    {"table": "eu_fines", "id": "6bc7c949-e4a1-4409-8e09-284d0411fe3b", "expectedAmount": null, "newAmount": 100000, "currency": "INR", "evidenceUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/ORDER_1798725529.pdf", "quote": "Page 27, paragraph 16, noticee 2 (partner in Garuda Finance), section 15EB, INR 1,00,000."},
     {"table": "eu_fines", "id": "ce15c1c7-7ab5-48ca-aad6-cf8e689f9f04", "expectedAmount": 2300000, "newAmount": null, "currency": "SEK", "evidenceUrl": "https://www.fi.se/contentassets/73496a3482dd43e2b783134abb5a52ee/my-change-22-23-eng.pdf", "quote": "Finansinspektionen is issuing an injunction to My Change Scandinavia AB (My Change) to cease its currency exchange operations."},
     {
       "table": "eu_fines",
@@ -11534,6 +11535,34 @@
     {"regulator": "AMF", "evidenceUrl": "https://www.amf-france.org/en/news-publications/news-releases/amf-news-releases/amf-enforcement-committee-fines-financial-investment-advisor-two-asset-management-companies-and", "amount": 1000000, "currency": "EUR", "qualityStatus": "verified_override", "reason": "Decision SAN-2024-10 fines Smart Treso Conseil EUR 1,000,000; the other parties have their own fines."}
   ],
   "additionalRespondents": [
+    {
+      "originalId": "6bc7c949-e4a1-4409-8e09-284d0411fe3b",
+      "regulator": "SEBI",
+      "currency": "INR",
+      "noticeUrl": "https://www.sebi.gov.in/enforcement/orders/dec-2026/final-order-in-the-matter-of-inspection-of-mr-sumit-kumar-waghmare_106596.html",
+      "documentUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/ORDER_1798725529.pdf",
+      "documentSha256": "0cd7f14b47b62c893a85c512cc5f482e4dbedb121b835e479e18c519098f4d1b",
+      "parts": [
+        {
+          "firm": "F3 Financials (Proprietor Sumit Kumar Waghmare)",
+          "category": "Firm",
+          "amount": 100000,
+          "quote": "Page 27, paragraph 16, noticee 1, INR 1,00,000."
+        },
+        {
+          "firm": "Mr. Prateek Gupta (Partner, Garuda Finance)",
+          "category": "Individual",
+          "amount": 100000,
+          "quote": "Page 27, paragraph 16, noticee 3, INR 1,00,000."
+        },
+        {
+          "firm": "Garuda Finance",
+          "category": "Firm",
+          "amount": 100000,
+          "quote": "Page 27, paragraph 16, noticee 4, INR 1,00,000."
+        }
+      ]
+    },
     {
       "originalId": "13035b73-05dc-42fc-a537-57f6c7416f10",
       "parts": [
