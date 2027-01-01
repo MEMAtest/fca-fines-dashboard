@@ -183,7 +183,7 @@ export function categorizeFssRow(row: FssRow): string[] {
   if (/short-selling|market manipulation|insider|unfair trading|공매도|시세조종|불공정거래/.test(corpus)) {
     categories.push("MARKET_ABUSE");
   }
-  if (/money laundering|aml|자금세탁/.test(corpus)) {
+  if (/money laundering|\baml|자금세탁/.test(corpus)) {
     categories.push("AML");
   }
   if (/internal control|governance|compliance|내부통제|지배구조|준법/.test(corpus)) {

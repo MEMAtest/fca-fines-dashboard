@@ -285,7 +285,7 @@ function classifyBreachType(title: string, html: string): string {
 
   if (text.includes('advertising') || text.includes('reclame')) return 'ADVERTISING_BREACH';
   if (/\b(?:aml|wwft)\b|money laundering|witwas/.test(text)) return 'AML_CTF';
-  if (text.includes('exam') || text.includes('fraud')) return 'FRAUD';
+  if (/\bfraud/.test(text)) return 'FRAUD';
   if (text.includes('conduct') || text.includes('gedrag')) return 'CONDUCT';
   if (text.includes('disclosure') || text.includes('reporting')) return 'DISCLOSURE';
   if (text.includes('governance') || text.includes('bestuur')) return 'GOVERNANCE';

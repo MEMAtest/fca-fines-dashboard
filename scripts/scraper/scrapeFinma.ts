@@ -62,7 +62,7 @@ function categorizeFinmaRecord(text: string) {
   if (/insider|market abuse|market manipulation|ad hoc|disclosure/.test(normalized)) {
     categories.push("MARKET_ABUSE");
   }
-  if (/money laundering|aml|anti-money laundering/.test(normalized)) {
+  if (/money laundering|\baml|anti-money laundering/.test(normalized)) {
     categories.push("AML");
   }
   if (/governance|organisational|organizational|risk management|internal control/.test(normalized)) {

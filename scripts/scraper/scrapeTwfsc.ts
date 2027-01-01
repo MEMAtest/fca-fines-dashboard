@@ -15,6 +15,7 @@
  * Run: npx tsx scripts/scraper/scrapeTwfsc.ts --dry-run
  */
 
+import { MARKET_ABUSE_WORDS } from "./lib/accusingLabels.js";
 import "dotenv/config";
 import * as cheerio from "cheerio";
 import { fileURLToPath } from "node:url";
@@ -250,7 +251,7 @@ export function categorizeTwfscTitle(title: string): string[] {
   if (/accountant|auditor|certified public|financial statement|disclosure|report/.test(normalized)) {
     categories.push("DISCLOSURE");
   }
-  if (/manipulat|insider|market/.test(normalized)) {
+  if (MARKET_ABUSE_WORDS.test(normalized)) {
     categories.push("MARKET_ABUSE");
   }
   if (/securities|futures|investment trust|portfolio|business/.test(normalized)) {

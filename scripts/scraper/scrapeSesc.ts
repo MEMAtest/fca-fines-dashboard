@@ -426,7 +426,9 @@ function categorizeSescRecord(title: string, summary: string, category: SescCate
   const corpus = `${title} ${summary}`.toLowerCase();
   const categories = ["SUPERVISORY_SANCTION"];
 
-  if (category === "MARKET_MISCONDUCT") categories.push("MARKET_MANIPULATION");
+  // The regulator files insider dealing and other misconduct under the same heading as manipulation.
+  if (corpus.includes("manipulat")) categories.push("MARKET_MANIPULATION");
+  else if (category === "MARKET_MISCONDUCT" && !corpus.includes("insider trading")) categories.push("MARKET_ABUSE");
   if (corpus.includes("insider trading")) categories.push("INSIDER_TRADING");
   if (corpus.includes("false statement") || corpus.includes("false disclosure")) {
     categories.push("DISCLOSURE");

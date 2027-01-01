@@ -289,7 +289,7 @@ function categorizeCbnRecord(title: string, actionType: string) {
   if (actionType === "license_revocation") {
     categories.push("MARKETS_SUPERVISION");
   }
-  if (/aml|anti-money laundering/.test(corpus)) {
+  if (/\baml|anti-money laundering/.test(corpus)) {
     categories.push("AML");
   }
   if (/capital|adequacy|undercapitalized/.test(corpus)) {

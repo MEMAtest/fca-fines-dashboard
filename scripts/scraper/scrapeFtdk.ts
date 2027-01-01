@@ -1,3 +1,4 @@
+import { AML_WORDS } from "./lib/accusingLabels.js";
 import "dotenv/config";
 import * as cheerio from "cheerio";
 import { request as httpsRequest } from "node:https";
@@ -340,7 +341,7 @@ function categorizeFtdkRecord(text: string) {
 
   if (
     normalized.includes("hvidvask")
-    || normalized.includes("aml")
+    || AML_WORDS.test(normalized)
     || normalized.includes("anti-money laundering")
   ) {
     categories.push("AML");

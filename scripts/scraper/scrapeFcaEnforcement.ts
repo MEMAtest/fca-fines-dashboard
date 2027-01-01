@@ -319,12 +319,12 @@ export function extractFcaSubjectFromNoticeUrl(url: string) {
 function detectBreachType(text: string) {
   const lower = text.toLowerCase();
   if (lower.includes("client money")) return "Client money and safeguarding";
-  if (lower.includes("money laundering") || lower.includes("aml")) return "Financial crime and AML";
+  if (lower.includes("money laundering") || /\baml/.test(lower)) return "Financial crime and AML";
   if (lower.includes("market abuse") || lower.includes("insider")) return "Market abuse";
   if (lower.includes("financial promotion")) return "Financial promotions";
   if (lower.includes("pension")) return "Pensions advice and transfers";
   if (lower.includes("consumer")) return "Consumer protection";
-  if (lower.includes("prohibit") || lower.includes("ban")) return "Individual prohibition";
+  if (lower.includes("prohibit") || /\bban(?:s|ned|ning)?\b/.test(lower)) return "Individual prohibition";
   if (lower.includes("censure")) return "Public censure";
   if (lower.includes("restriction") || lower.includes("requirement")) return "Supervisory restriction";
   return "FCA enforcement action";
@@ -335,14 +335,15 @@ function detectBreachCategories(text: string) {
   const categories = new Set<string>();
 
   if (lower.includes("client money") || lower.includes("safeguard")) categories.add("CLIENT_MONEY");
-  if (lower.includes("money laundering") || lower.includes("aml") || lower.includes("financial crime")) categories.add("AML");
+  if (lower.includes("money laundering") || /\baml/.test(lower) || lower.includes("financial crime")) categories.add("AML");
   if (lower.includes("market abuse") || lower.includes("insider")) categories.add("MARKET_ABUSE");
   if (lower.includes("financial promotion")) categories.add("FINANCIAL_PROMOTIONS");
   if (lower.includes("pension")) categories.add("PENSIONS");
   if (lower.includes("consumer")) categories.add("CONSUMER_PROTECTION");
   if (lower.includes("governance") || lower.includes("systems") || lower.includes("controls")) categories.add("SYSTEMS_CONTROLS");
   if (lower.includes("fraud") || lower.includes("dishonest")) categories.add("FRAUD");
-  if (lower.includes("prohibit") || lower.includes("ban")) categories.add("INDIVIDUAL_ACCOUNTABILITY");
+  // "ban" alone was found inside "bank", so every bank was filed under individual accountability.
+  if (/prohibit|\bban(?:s|ned|ning)?\b|\b(?:mr|mrs|ms|miss|dr) |\bindividuals\b|former (?:\w+ )?(?:director|ceo|chief|employee)/.test(lower)) categories.add("INDIVIDUAL_ACCOUNTABILITY");
   if (lower.includes("censure")) categories.add("PUBLIC_CENSURE");
 
   return categories.size > 0 ? [...categories] : ["OTHER"];

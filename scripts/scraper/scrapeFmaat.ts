@@ -165,7 +165,7 @@ function categorizeFmaatRecord(text: string) {
   const normalized = text.toLowerCase();
   const categories: string[] = [];
 
-  if (/money laundering|aml|terrorist financing|hvidvask/i.test(normalized)) {
+  if (/money laundering|\baml|terrorist financing|hvidvask/i.test(normalized)) {
     categories.push("AML");
   }
   if (/disclosure|publication|directors[’'] dealings|notification/i.test(normalized)) {

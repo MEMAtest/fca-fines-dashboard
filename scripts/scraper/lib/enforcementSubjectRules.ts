@@ -1,3 +1,5 @@
+import { TURKISH_LAUNDERING } from "./accusingLabels.js";
+
 /**
  * Words that show what an enforcement case was about, in the language each
  * regulator publishes in. The first rule that matches wins, so narrow subjects
@@ -35,7 +37,8 @@ export const ENGLISH: readonly SubjectRule[] = [
 export const PORTUGUESE: readonly SubjectRule[] = [
   ["AML", /lavagem de dinheiro|pld\/?ft|9\.613/],
   ["INSIDER_TRADING", /informa[çc](ão|ões) privilegiada|informa[çc](ão|ões) relevantes? (ainda )?n[ãa]o divulgad|155,? ?(§|par)/],
-  ["MARKET_MANIPULATION", /manipula[çc]|condi[çc][õo]es artificiais|pr[áa]ticas? n[ãa]o equ?itativas?/],
+  ["MARKET_MANIPULATION", /manipula[çc]|condi[çc][õo]es artificiais/],
+  ["MARKET_ABUSE", /pr[áa]ticas? n[ãa]o equ?itativas?/],
   ["FRAUD", /fraud|desvio de (recursos|valores)|embara[çc]o n?ada/],
   ["UNREGISTERED_ACTIVITY", /sem (a )?(pr[ée]via |devid[oa] )?(autoriza[çc][ãa]o|registro)|irregular de (valores|distribui)|exerc[íi]cio irregular/],
   ["ACCOUNTING", /auditor|demonstra[çc][õo]es (financeiras|cont[áa]beis)|cont[áa]bei?s|contabilidade|auditoria/],
@@ -100,8 +103,10 @@ export const KOREAN: readonly SubjectRule[] = [
 
 export const TURKISH: readonly SubjectRule[] = [
   ["INSIDER_TRADING", /bilgi suistimali|içsel bilgi/],
-  ["MARKET_MANIPULATION", /piyasa dolandırıcılığı|manip[üu]lasyon|piyasa bozucu|104\.1/],
-  ["AML", /aklama/],
+  ["MARKET_MANIPULATION", /piyasa dolandırıcılığı|manip[üu]lasyon/],
+  // Article 104 "market-disrupting actions" are market abuse that is not a crime. Manipulation is the crime, Article 107.
+  ["MARKET_ABUSE", /piyasa bozucu|104\.1/],
+  ["AML", TURKISH_LAUNDERING],
   ["UNREGISTERED_ACTIVITY", /izinsiz|yetkisiz/],
   ["CLIENT_MONEY", /müşteri (varlık|nakit)/],
   ["DISCLOSURE", /özel durum|kamuya|yayımla|yayınla|açıklan?ma|duyuru|15\.1|izahname|yatırımcı ilişkileri/],

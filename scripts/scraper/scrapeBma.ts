@@ -154,7 +154,7 @@ function categorizeBmaRecord(title: string, description: string) {
   const corpus = `${title} ${description}`.toLowerCase();
   const categories: string[] = [];
 
-  if (/aml|anti-money laundering|atf|terrorist financing/.test(corpus)) {
+  if (/\baml|anti-money laundering|atf|terrorist financing/.test(corpus)) {
     categories.push("AML");
   }
   if (/disclosure|reporting|financial statement/.test(corpus)) {

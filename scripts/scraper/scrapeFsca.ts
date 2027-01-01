@@ -144,7 +144,7 @@ function categorizeFscaAction(text: string): string[] {
   const corpus = text.toLowerCase();
   const categories: string[] = [];
   if (/debar|fit and proper|section 153/.test(corpus)) categories.push("LICENSING");
-  if (/fica|money laundering|terrorist financing|aml|cft/.test(corpus)) categories.push("AML");
+  if (/fica|money laundering|terrorist financing|\baml|\bcft/.test(corpus)) categories.push("AML");
   if (/market abuse|insider|manipulat|disclosure|listing/.test(corpus)) categories.push("MARKET_CONDUCT");
   if (/penalty|fine|administrative/.test(corpus)) categories.push("MONETARY_SANCTION");
   return categories.length ? [...new Set(categories)] : ["SUPERVISORY_SANCTION"];

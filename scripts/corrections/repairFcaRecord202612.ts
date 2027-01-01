@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { requireExpectedDbTarget, resolveConnectionString } from '../lib/dbTarget.js';
 import { refreshAllFinesSerialised } from '../scraper/lib/refreshViews.js';
 import { suppressFcaDuplicateNotices } from '../scraper/lib/fcaDuplicateNotices.js';
-import { breachCategoriesFor } from '../scraper/scrapeFcaFines.js';
+import { breachCategoriesFor } from '../scraper/lib/fcaBreachKeywords.js';
 
 /** Checked by hand against the FCA notices; `keep` is the exact firm name in `fca_fines`. */
 export const REVIEWED_DUPLICATES = [
