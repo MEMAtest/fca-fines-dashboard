@@ -10,7 +10,7 @@ import type { OpenDetail } from "./details.js";
 import { Fact, figure, Level, Meter, RiskScale } from "./kit.js";
 import type { HubModel } from "./model.js";
 import { buildPillarReason } from "./pillarReasons.js";
-import { ordinal } from "./shared.js";
+import { rankLabel } from "./shared.js";
 import type { Go } from "./useProfileTabs.js";
 
 const CountrySketch = lazy(() => import("./CountrySketch.js"));
@@ -42,7 +42,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <p>{publishedScore === null ? <b className="cv-none">Not scored</b> : <><b>{publishedScore.toFixed(1)}</b> / 10</>}</p>
           <div>
             <RiskPill band={publishedBand} missing={missing} size="lg" />
-            <span>{rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} highest of ${rank.total}`} · average {globalAverage.toFixed(1)}</span>
+            <span>{rankLabel(rank.rank, rank.total)} · average {globalAverage.toFixed(1)}</span>
           </div>
         </div>
         <RiskScale score={publishedScore} band={publishedBand} missing={missing} />

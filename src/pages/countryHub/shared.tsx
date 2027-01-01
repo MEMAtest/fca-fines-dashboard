@@ -25,6 +25,16 @@ export function ordinal(n: number): string {
   return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
 }
 
+/** A country's place in the world ranking (1 = highest risk), counted from the nearer end. */
+export function rankLabel(rank: number | null, total: number): string {
+  if (rank === null) return "Not ranked";
+  if (rank === 1) return `Highest risk of ${total} ranked`;
+  if (rank === total) return `Lowest risk of ${total} ranked`;
+  return rank <= total / 2
+    ? `${ordinal(rank)} highest risk of ${total} ranked`
+    : `${ordinal(total - rank + 1)} lowest risk of ${total} ranked`;
+}
+
 export function controlTiles(band: RiskBand | null, headline: string): { name: string; blurb: string; priority: string }[] {
   const elevated = band === null || band === "very-high" || band === "high";
   return [
