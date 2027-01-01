@@ -338,6 +338,13 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
     });
   }
 
+  const renewal = bundle.recommendedChecks?.euRenewal;
+  if (renewal) rows.push({
+    section: "sanctions-renewal", key: renewal.decision,
+    value: `${renewal.provision}; ${renewal.scope}; applies until ${renewal.appliesUntil}; check measures and named parties`,
+    status: "verified term only", scored: "false", effectiveAt: renewal.effectiveFrom,
+    retrievedAt: renewal.checkedOn, sourceUrl: renewal.sourceUrl,
+  });
   for (const program of bundle.evidence.sanctions.approvedPrograms) {
     rows.push({
       section: "sanctions-programme",

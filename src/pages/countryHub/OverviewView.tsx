@@ -56,7 +56,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <button type="button" className="ol-open" onClick={() => go("evidence", "lists")}>{listNames.join(", ") || "On none of the six we check"}</button>
         </Fact>
         <Fact icon={Scale} label="Country sanctions" tone={restricted ? "alert" : undefined}>
-          {sanctionsStatement.state === "none" && !sanctionsStatement.regional && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
+          {brief.renewal ? "EU measures renewed · check scope" : sanctionsStatement.state === "none" && !sanctionsStatement.regional && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
         </Fact>
         <Fact icon={ShieldCheck} label="Recommended treatment">{decision.treatmentHeadline}</Fact>
         <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>

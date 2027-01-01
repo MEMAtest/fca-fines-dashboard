@@ -14,6 +14,7 @@ import { inSentence as the } from "../utils/countryName.js";
 import type { EnhancedScope } from "./countryDecision.js";
 import { countryTreatmentPolicy } from "./countryTreatmentPolicy.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
+import { renewalText } from "./euSanctionsRenewal.js";
 import { buildCountryHubView } from "./countryView.js";
 import { computeCountryRiskV3, COUNTRY_RISK_V3_METHODOLOGY_VERSION, type CountryRiskV3Result } from "./countryRiskV3.js";
 import { countrySlug, getCountryByIso2, type Country } from "./countries.js";
@@ -180,7 +181,8 @@ export function measureOf({ tier, program, measures }: ApprovedSanctionsProgram)
 function restrictionFor(country: string, result: CountryRiskV3Result, asOf: Date): { restriction: Restriction; by: string[]; summary: string } {
   const { programs } = result.overlays.sanctions;
   // The same test as the country page: evidence that is unfinished or out of date is never "no sanctions".
-  const complete = !reviewRoute(result.overlays.sanctions, asOf).route.startsWith("verify-");
+  const { route, renewal } = reviewRoute(result.overlays.sanctions, asOf, result.iso2);
+  const complete = !route.startsWith("verify-");
   const strongest = Object.keys(IMPOSERS).flatMap((key) => {
     const measures = programs.filter((item) => item.imposer === key).map(measureOf).sort((a, b) => SEVERITY.indexOf(a) - SEVERITY.indexOf(b));
     return measures.length ? [{ by: IMPOSERS[key], measure: measures[0] }] : [];
@@ -189,6 +191,7 @@ function restrictionFor(country: string, result: CountryRiskV3Result, asOf: Date
   const top = kinds[0];
   if (!complete && top !== "broad-sanctions" && top !== "partial-sanctions") {
     const action = top && top !== "old-claims" ? ` ${ACTIONS[top]}` : "";
+    if (renewal) return { restriction: "not-confirmed", by: strongest.map(item => item.by), summary: renewalText(renewal) + action };
     return { restriction: "not-confirmed", by: strongest.map((item) => item.by), summary: `We have not finished checking sanctions on ${country}. Check the official lists before relying on this result.${action}` };
   }
   if (!top && REGIONAL_LIMITS[result.iso2]) {
@@ -197,6 +200,7 @@ function restrictionFor(country: string, result: CountryRiskV3Result, asOf: Date
   if (!top) return { restriction: "none", by: [], summary: "" };
   const phrases = kinds.map((kind) => PHRASES[kind](list(strongest.filter((item) => item.measure === kind).map((item) => item.by))));
   const lead = complete ? `${capital(country)} is under`
+    : renewal ? `${renewalText(renewal)} Check the scope of these recorded measures:`
     : `We have not finished checking sanctions on ${country}. Confirm the dates and scope of these recorded measures before proceeding:`;
   return { restriction: top, by: strongest.map((item) => item.by), summary: `${lead} ${phrases.join(", plus ")}. ${ACTIONS[top]}` };
 }

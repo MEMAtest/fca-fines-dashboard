@@ -4,6 +4,7 @@ import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { computeCountryRiskCurrent } from "./countryRiskMethodology.js";
 import { bandLabel } from "./countryRiskScore.js";
 import { countryRecommendedChecks } from "./countryRecommendedChecks.js";
+import { renewalText } from "./euSanctionsRenewal.js";
 import { countryRiskSourcesForMethodology } from "./countryRiskSources.js";
 import { getApprovedSanctions, SANCTIONS_APPROVED_SNAPSHOT } from "./sanctionsApprovedData.js";
 
@@ -198,6 +199,7 @@ const stamp = (value: string | null) => value ?? "Not recorded";
 
 // A single presentation contract for the on-screen frozen record and PDF.
 export function countryDecisionPackSections(evidence: CountryDecisionPackEvidence, record?: CountryDecisionPack): CountryDecisionPackSection[] {
+  const renewal = evidence.recommendedChecks?.euRenewal;
   const decision = record?.decision;
   const baseline = evidence.baseline;
   return [
@@ -226,6 +228,11 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
       { label: "Geographic sanctions treatment", text: evidence.sanctionsTreatment },
       { label: "Sanctions review status", text: evidence.sanctionsReview },
       { label: "Sanctions snapshot", text: stamp(evidence.sanctionsVersion) },
+      ...(renewal ? [{
+        label: "EU renewal · separate from the rating",
+        text: `${renewalText(renewal)} Decision ${renewal.provision}. Renewal effective ${renewal.effectiveFrom}. This supersedes only the corresponding EU snapshot date.`,
+        url: renewal.sourceUrl,
+      }] : []),
     ] },
     { title: "Source dates and limitations", rows: evidence.sources.map((source) => ({
       label: source.name,
@@ -240,7 +247,9 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
     })) },
     ...(evidence.programmes.length ? [{ title: "Retained legal instrument references", rows: evidence.programmes.map((programme) => ({
       label: `${programme.imposer}: ${programme.name}`,
-      text: `${programme.instrumentId}. Snapshot status: ${programme.legalStatus}. Recorded dates: ${stamp(programme.effectiveFrom)} to ${stamp(programme.effectiveTo)}. Confirm the current text and applicability.`,
+      text: `${programme.instrumentId}. Snapshot status: ${programme.legalStatus}. ${renewal && programme.imposer === "EU" && programme.effectiveTo === renewal.recordedTo
+        ? "Historical reference only. See the EU renewal for the decision’s current term."
+        : "Recorded dates: " + stamp(programme.effectiveFrom) + " to " + stamp(programme.effectiveTo) + "."} Confirm the current text and applicability.`,
       url: programme.url,
     })) }] : []),
     { title: "What changed in the tracked evidence", rows: evidence.changes.length

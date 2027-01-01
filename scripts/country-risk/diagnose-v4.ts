@@ -84,7 +84,7 @@ export function diagnose(asOf: Date) {
       iso2, name, region, basis: result.resultKind, comparison: compareWeights(result),
       income: incomeForAudit(iso3),
       vintage: reviewAge(getFatfAssessment(iso2)?.assessmentDate, asOf),
-      review: reviewRoute(result.overlays.sanctions, asOf),
+      review: reviewRoute(result.overlays.sanctions, asOf, result.iso2),
     };
   });
   const regions = [...new Set(rows.map(r => r.region))];
@@ -122,6 +122,7 @@ export function diagnose(asOf: Date) {
       unmapped: rows.filter(row => row.income === "unclassified").map(row => row.iso2),
     },
     verifyInstrumentDates: rows.filter(r => r.review.route === "verify-instrument-dates").map(r => r.iso2),
+    verifyMeasures: rows.filter(r => r.review.route === "verify-measures").map(r => r.iso2),
     regions: Object.fromEntries(regions.map(region => [region, summarize(rows.filter(r => r.region === region))])),
     examples: rows.filter(r => ["BY", "NG", "RU", "SZ"].includes(r.iso2)),
   };

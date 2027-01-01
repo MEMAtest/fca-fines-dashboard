@@ -7,6 +7,7 @@ import { EU_SANCTIONS_REGIMES, EU_SANCTIONS_REGIME_SNAPSHOT } from "../../src/da
 import { SANCTIONS_REGIME_CANDIDATES } from "../../src/data/sanctionsRegimeCandidates.js";
 import type { SanctionsMeasureType } from "../../src/data/sanctionsEvidence.js";
 import { shouldUseBrowserFallback } from "./lib/sanctionsEvidenceTransport.js";
+import { euInventoryExpiry } from "./lib/euSanctionsCalendar.js";
 import { committeeMeasures, unCommitteeReference } from "../../src/data/unSanctionsReferences.js";
 
 const OUTPUT_PATH = process.env.COUNTRY_RISK_SANCTIONS_LEGAL_EVIDENCE_JSON
@@ -115,8 +116,7 @@ async function prepare(candidate: (typeof SANCTIONS_REGIME_CANDIDATES)[number]) 
     ? EU_SANCTIONS_REGIMES.find((record) => record.apiUrl === candidate.measureEvidenceUrl)
     : undefined;
   if (eu) {
-    const expirationReviewRequired = Boolean(eu.expiration &&
-      new Date(eu.expiration).getTime() <= new Date(EU_SANCTIONS_REGIME_SNAPSHOT.retrievedAt).getTime());
+    const { legalEffectiveTo, expirationReviewRequired } = euInventoryExpiry(eu.expiration, EU_SANCTIONS_REGIME_SNAPSHOT.retrievedAt);
     return {
       key: key(candidate),
       iso2: candidate.iso2,
@@ -132,7 +132,7 @@ async function prepare(candidate: (typeof SANCTIONS_REGIME_CANDIDATES)[number]) 
       legalEffectiveFrom: eu.primaryLegalAct?.number.match(/^(\d{2})\.(\d{2})\.(\d{4})/)
         ? eu.primaryLegalAct.number.replace(/^(\d{2})\.(\d{2})\.(\d{4}).*$/, "$3-$2-$1")
         : null,
-      legalEffectiveTo: eu.expiration?.slice(0, 10) ?? null,
+      legalEffectiveTo,
       sourceLastUpdated: eu.lastAmendedAt,
       evidenceLocator: `EU Sanctions Map regime ${eu.sourceId}; legal act ${eu.primaryLegalAct?.number ?? "not supplied"}; measure IDs ${eu.measures.map((measure) => measure.id).join(", ")}`,
       measures: eu.measureTypes,
@@ -142,7 +142,7 @@ async function prepare(candidate: (typeof SANCTIONS_REGIME_CANDIDATES)[number]) 
       warnings: [
         ...(eu.primaryLegalAct ? [] : ["No legal act is supplied by the official API; reviewer must add primary evidence."]),
         ...(expirationReviewRequired
-          ? ["The recorded expiry has passed but the regime remains in the current official EU inventory; retain active status and reconcile the lagging expiry against the Council renewal record."]
+          ? ["The EU inventory expiry date has been reached. Check the applicable Council instruments before concluding that any measure was renewed or ended."]
           : []),
       ],
     };
