@@ -215,6 +215,14 @@ export const faqItems: FAQItem[] = [
     relatedArticle: 'fca-fines-december-2026',
   },
 
+  {
+    question: 'What were the biggest regulatory fines in December 2026?',
+    answer: 'South Korea fined KB Kookmin Bank 173.6 billion won (about £99 million), the largest of seven banks fined over products linked to a Hong Kong index. An Australian court ordered Entain to pay A$185 million (about £94 million). South Africa fined Steinhoff\'s former finance chief R290.6 million. The FCA\'s only fine was £781,000, on Equifax.',
+    category: 'By Year',
+    slug: 'biggest-regulatory-fines-december-2026',
+    relatedArticle: 'regulatory-roundup-december-2026',
+  },
+
   // ── Specific Cases ─────────────────────────────────────────────────────────
   {
     question: 'Why was Equifax fined by the FCA in 2026?',
@@ -222,6 +230,13 @@ export const faqItems: FAQItem[] = [
     category: 'Specific Cases',
     slug: 'why-equifax-fined-2026',
     relatedArticle: 'fca-fines-december-2026',
+  },
+  {
+    question: 'Why was Entain fined A$185 million?',
+    answer: 'The Federal Court of Australia ordered Entain Group to pay A$185 million on 10 December 2026, in a case brought by AUSTRAC. Entain admitted that its anti-money laundering programme fell short from December 2018 to December 2024. Press reports say 17 high-risk customers were not properly monitored.',
+    category: 'Specific Cases',
+    slug: 'why-entain-fined-2026',
+    relatedArticle: 'regulatory-roundup-december-2026',
   },
   {
     question: 'Why was Nationwide fined 44 million pounds?',
@@ -540,6 +555,7 @@ const ARTICLE_FAQ_MAP: Record<string, string[]> = {
   'fca-enforcement-trends-2013-2025': ['how-many-fca-fines-2025', 'total-fca-fines-since-2013', 'global-enforcement-trends'],
   'fca-final-notices-explained': ['what-is-fca-final-notice', 'what-happens-when-fca-fines-company'],
   'senior-managers-regime-fca-fines': ['smcr-and-fca-fines', 'can-fca-fine-individuals'],
+  'regulatory-roundup-december-2026': ['biggest-regulatory-fines-december-2026', 'why-entain-fined-2026'],
   'fca-fines-december-2026': ['why-equifax-fined-2026', 'fca-fines-december-2026-count', 'biggest-fca-fines-2026'],
   'fca-fines-january-2026': ['biggest-fca-fines-2026', 'how-many-fca-fines-2025'],
   'fca-enforcement-outlook-february-2026': ['biggest-fca-fines-2026', 'how-fca-calculates-fines'],

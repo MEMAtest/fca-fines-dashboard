@@ -94,7 +94,7 @@ import {
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
 import { countrySeo, fatfListSeo } from "../src/data/pageSeo.js";
 import { fcaFinesPage } from "../src/data/fcaFinesPage.js";
-import { fcaReviewFor, fcaYearReview, latestFcaMonthReview, type FcaReview } from "../src/data/fcaReviews.js";
+import { fcaReviewFor, fcaYearReview, latestFcaMonthReview, worldReviewFor, type FcaReview } from "../src/data/fcaReviews.js";
 import { fcaFirmSeo, fcaSeo, firmSeo, regulatorSeo } from "../src/data/regulatorSeo.js";
 import rankedComparePairs from "../src/data/rankedComparePairs.json" with { type: "json" };
 import { firstToFit, listingDescription, listingTitle } from "../src/utils/searchListing.js";
@@ -742,7 +742,7 @@ function renderRegulatorHubBody(
   const latest = latestFcaMonthReview();
   const latestReviews = code === "FCA" && latest
     ? `<section><h2>Latest FCA fines reviews</h2><ul>${reviewItem(latest)}${reviewItem(fcaYearReview(Number(latest.href.slice(-4))))}</ul></section>`
-    : "";
+    : worldReviewFor(code) ? `<section><h2>Latest review</h2><ul>${reviewItem(worldReviewFor(code))}</ul></section>` : "";
   const injected = `${latestReviews}${yearReportHtml}${fcaYearBrowseHtml}${countryLink}${finesTable}${faqHtml}`;
   if (!injected) return base;
   return base.endsWith(closing)

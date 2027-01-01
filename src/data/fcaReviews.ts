@@ -25,6 +25,15 @@ export function fcaReviewFor(dateIssued: string | null | undefined): FcaReview |
   return year ? monthReview(Number(year), Number(month)) ?? fcaYearReview(Number(year)) : null;
 }
 
+/** Our newest review of other regulators' fines, for the page of each regulator it covers. Update both lines each month. */
+const WORLD_REVIEW = "regulatory-roundup-december-2026";
+const IN_WORLD_REVIEW = new Set(["FSS", "AUSTRAC", "FSCA", "SEC", "AMF", "ACPR", "FISE", "FINFSA", "CBI", "CVM", "AFM", "FSMA", "SFC"]);
+
+export function worldReviewFor(code: string): FcaReview | null {
+  const found = IN_WORLD_REVIEW.has(code) ? BLOG_ARTICLE_INDEX.find((article) => article.slug === WORLD_REVIEW) : undefined;
+  return found ? { href: `/blog/${found.slug}`, title: found.title } : null;
+}
+
 /** The newest month we have written up, in this year or the given one. */
 export function latestFcaMonthReview(year?: number): FcaReview | null {
   for (let y = year ?? YEARS.last + 1; y >= (year ?? YEARS.last); y -= 1) {

@@ -4,6 +4,7 @@
 import { regulatorBlogs } from "./regulatorBlogs.js";
 import { blogArticleEditorialUpgrades } from "./blogArticleEditorialUpgrades.js";
 import { fcaMonthly2026Articles } from "./fcaMonthly2026/index.js";
+import { globalMonthly2026Articles } from "./globalMonthly2026.js";
 import { dataStudyArticles } from "./blogDataStudies.js";
 import { paperArticles } from "./blogDataPapers.js";
 import { blogCataloguePart01 } from "./blogCatalogue/part01.js";
@@ -147,6 +148,7 @@ const baseBlogArticles: BlogArticleMeta[] = [
   ...blogCataloguePart01,
   ...blogCataloguePart02,
   ...fcaMonthly2026Articles,
+  ...globalMonthly2026Articles,
   ...blogCataloguePart03,
   ...blogCataloguePart04,
   ...blogCataloguePart05,

@@ -13,6 +13,7 @@ export const RELATED_ARTICLES: Record<string, string[]> = {
   "fca-enforcement-trends-2013-2025": FCA_BASICS,
   "fca-final-notices-explained": ["monzo-fca-fine-financial-crime-controls-case-study", "fca-fines-database-how-to-search", "senior-managers-regime-fca-fines"],
   "senior-managers-regime-fca-fines": ["fca-fines-individuals-personal-accountability", "fca-final-notices-explained", "20-biggest-fca-fines-of-all-time"],
+  "regulatory-roundup-december-2026": ["fca-fines-december-2026", "fca-fines-2026-annual-review", "regulatory-roundup-october-2026"],
   "fca-enforcement-outlook-february-2026": ["fca-fines-february-2026", "fca-fines-january-2026", "fca-enforcement-trends-2013-2025"],
   "fca-fines-individuals-personal-accountability": ["senior-managers-regime-fca-fines", "fca-final-notices-explained", "20-biggest-fca-fines-of-all-time"],
   "fca-fines-insurance-sector": ["fca-fines-banks-complete-list", "fca-aml-fines-anti-money-laundering", "20-biggest-fca-fines-of-all-time"],
