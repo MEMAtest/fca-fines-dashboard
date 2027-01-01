@@ -3,13 +3,42 @@ on:
   schedule:
     - cron: "22 7 * * *"
   workflow_dispatch:
+    inputs:
+      dfat_section:
+        description: "Fresh public DFAT section from dispatch-australia.mjs. Leave empty for a direct read."
+        type: string
+        required: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: country-evidence-read-only
   cancel-in-progress: false
 jobs:
+  # The workstation runs the full workflow before this UTC fallback.
+  # Skip a second collection only after a completed, successful run today.
+  delivery:
+    runs-on: ubuntu-24.04
+    outputs:
+      completed: ${{ steps.check.outputs.completed }}
+    steps:
+      - if: github.event_name == 'workflow_dispatch'
+        run: echo "A fresh comparison of all sources is required"
+      - id: check
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow country-evidence-watch.yml \
+            --branch main --event workflow_dispatch --created "$(date -u +%F)" --limit 1 \
+            --json conclusion,url --jq '.[0] | select(.conclusion=="success") | .url' || true)
+          if [[ "$previous" == https://github.com/"$GITHUB_REPOSITORY"/actions/runs/* ]]; then
+            echo "Already checked all sources today in $previous" >> "$GITHUB_STEP_SUMMARY"
+            echo "completed=yes" >> "$GITHUB_OUTPUT"
+          fi
   verify:
+    needs: delivery
+    if: needs.delivery.outputs.completed != 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -28,6 +57,7 @@ jobs:
       - name: Capture into a fresh directory and fail on incomplete collection
         id: capture
         env:
+          DFAT_SECTION: ${{ inputs.dfat_section }}
           EVIDENCE_CAPTURE_REPORT: ${{ runner.temp }}/capture-report.json
         run: node --import tsx/esm scripts/country-risk/capture-evidence.ts "$RUNNER_TEMP/country-${{ github.run_attempt }}"
       - name: Compare available evidence even if DFAT timed out

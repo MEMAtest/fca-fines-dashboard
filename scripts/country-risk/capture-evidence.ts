@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { readDfatSection } from "./dfatSection.js";
 import { origins, type Origin } from "./evidenceOrigins.js";
 
 const dir = process.argv[2];
@@ -9,7 +10,7 @@ await mkdir(dir, { recursive: true, mode: 0o700 });
 const selected = process.argv.slice(3);
 const queue = (Object.keys(origins) as Origin[]).filter((id) => !selected.length || selected.includes(id));
 if (selected.some((id) => !queue.includes(id as Origin))) throw Error("Unknown source");
-const captured: Record<string, {hash:string; at:string; size:number}> = {};
+const captured: Record<string, {hash:string; at:string; size:number; pageHash?:string; transport?:string}> = {};
 const failures: Record<string, string> = {};
 async function worker() {
   for (let id = queue.shift(); id; id = queue.shift()) {
@@ -21,7 +22,9 @@ async function worker() {
       // Retry a transient DFAT connection failure only. Never bypass an HTTP
       // refusal, certificate error or a challenge, or reuse yesterday's data.
       const request = () => fetch(url, { signal, redirect: "manual" });
-      let res = await request().catch(async (error) => {
+      const supplied = id === "au" && process.env.DFAT_SECTION
+        ? readDfatSection(process.env.DFAT_SECTION) : undefined;
+      let res = supplied ? new Response(new Uint8Array(supplied.body)) : await request().catch(async (error) => {
         const code = error?.cause?.code;
         if (id !== "au" || (!signal.aborted &&
             !["ECONNRESET","ETIMEDOUT","EAI_AGAIN","UND_ERR_CONNECT_TIMEOUT","UND_ERR_SOCKET"].includes(code)))
@@ -69,11 +72,12 @@ async function worker() {
       } catch (e) {
         if ((e as NodeJS.ErrnoException).code !== "EEXIST" || !(await readFile(path)).equals(body)) throw e;
       }
-      const meta = { id, url, hash, size, at: new Date().toISOString() };
+      const provenance = supplied ? { transport: "DFAT main section via authenticated dispatch", pageHash: supplied.pageHash } : {};
+      const meta = { id, url, hash, size, at: supplied?.at ?? new Date().toISOString(), ...provenance };
       await writeFile(resolve(dir, id + "-" + meta.at.replaceAll(":", "-") + ".json"), JSON.stringify(meta), {
         flag: "wx",
       });
-      captured[id] = {hash, size, at: meta.at};
+      captured[id] = {hash, size, at: meta.at, ...provenance};
       console.log(id, size, hash.slice(0, 10));
     } catch (e) {
       failures[id] = [(e as Error).message, (e as {cause?:{code?:string}}).cause?.code].filter(Boolean).join(" ");
