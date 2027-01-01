@@ -49,6 +49,7 @@ import {
 import { type CountryRegulator } from "./countryEnforcement.js";
 import {
   buildDecision,
+  pendingProgrammeChecks,
   hasComprehensiveSanctions as computeHasComprehensiveSanctions,
   type CountryDecision,
 } from "./countryDecision.js";
@@ -362,7 +363,7 @@ export function buildSectorExposure(input: {
  */
 export function buildSectorExposureCurrent(
   risk: CountryRiskCurrentResult,
-  context: { cpi?: number } = {},
+  context: { cpi?: number; verifySanctions?: boolean } = {},
 ): SectorRow[] {
   const sanctions = risk.overlays.sanctions;
   const fatf = risk.overlays.fatf.listing === "call-for-action"
@@ -405,7 +406,7 @@ export function buildSectorExposureCurrent(
           ? elevated("Banking & payments", `Governance pillar risk is ${governance.toFixed(1)}/10`)
           : low("Banking & payments", "No FATF overlay and governance pillar within normal range");
 
-  const trade = !sanctions.coverageComplete
+  const trade = !sanctions.coverageComplete || (context.verifySanctions && !sanctions.highestTier)
     ? review("Trade & export controls", "Sanctions overlay coverage incomplete; verify before clearing trade")
     : sanctions.highestTier === "comprehensive"
       ? high("Trade & export controls", "Comprehensive sanctions overlay restricts most cross-border trade")
@@ -416,6 +417,9 @@ export function buildSectorExposureCurrent(
           : fatf === "black"
             ? high("Trade & export controls", "FATF call-for-action overlay raises diversion risk")
             : low("Trade & export controls", "Not under country sanctions or a FATF call for action");
+  if (context.verifySanctions && sanctions.highestTier) {
+    trade.rationale = "Verify sanctions dates and screen parties, goods and end users before clearing trade";
+  }
 
   const crypto = fatf === "black"
     ? high("Crypto & virtual assets", "FATF call-for-action overlay requires enhanced VASP treatment")
@@ -445,7 +449,9 @@ export function buildSectorExposureCurrent(
           : low("Real estate & luxury assets", "Beneficial-ownership and governance signals are within normal range");
 
   const procurement = sanctions.highestTier === "comprehensive"
-    ? high("State-linked & procurement", "Comprehensive sanctions overlay restricts state-linked dealings")
+    ? high("State-linked & procurement", context.verifySanctions
+      ? "Check the current sanctions position before any state-linked dealing"
+      : "Comprehensive sanctions overlay restricts state-linked dealings")
     : governance === null && effectiveness === null
     ? review("State-linked & procurement", "Current risk pillars unavailable; no low-exposure conclusion")
     : governance !== null && governance >= 7
@@ -501,17 +507,17 @@ export function buildCountryView(country: Country): CountryView {
 
 // Preserve the approved scoring snapshot. The reader-facing report also checks
 // whether the dated legal evidence supports a current sanctions statement.
-export function buildCountryHubView(country: Country): CountryView {
-  return assembleCountryView(country, true);
+export function buildCountryHubView(country: Country, asOf = new Date()): CountryView {
+  return assembleCountryView(country, true, asOf);
 }
 
-function assembleCountryView(country: Country, checkInstruments: boolean): CountryView {
+function assembleCountryView(country: Country, checkInstruments: boolean, asOf = new Date()): CountryView {
   const fatf = getFatfStatus(country.iso2);
   const history = FATF_RECENT_CHANGES.filter((c) => c.iso2 === country.iso2);
   const enforcement = getCountryEnforcementSummary(country.iso2);
-  const riskV2 = computeCountryRiskV2(country.iso2);
-  const riskV3 = computeCountryRiskCurrent(country.iso2);
-  const verify = checkInstruments && reviewRoute(riskV3.overlays.sanctions, new Date()).route.startsWith("verify-");
+  const riskV2 = computeCountryRiskV2(country.iso2, { asOf });
+  const riskV3 = computeCountryRiskCurrent(country.iso2, { asOf });
+  const verify = checkInstruments && reviewRoute(riskV3.overlays.sanctions, asOf).route.startsWith("verify-");
   const { sanctionsCoverageComplete, sanctions, sanctionsTier } = countrySanctionsPresentation(
     country.iso2, verify ? { sanctionsCoverageComplete: false } : riskV3,
   );
@@ -532,7 +538,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean): Count
       )} plenary.`;
 
   const riskScore = computeCountryRiskScore(country.iso2);
-  const publicSurface = buildCountryRiskPublicSurface(country.iso2);
+  const publicSurface = buildCountryRiskPublicSurface(country.iso2, asOf);
   const scoreStatus = riskV3.status;
   const breakdown = scoreBreakdown(country.iso2);
   const cpi = getCpi(country.iso2);
@@ -547,6 +553,9 @@ function assembleCountryView(country: Country, checkInstruments: boolean): Count
       score: riskV3.score,
       band: riskV3.band,
       status: riskV3.status,
+      sensitiveAssessment: riskV3.sensitivity.assessmentAge?.bandSensitive
+        ? riskV3.sensitivity.assessmentAge.fullAssessment
+        : undefined,
       underlyingScore: riskV3.underlyingScore,
       minimumNote: minimumScoreSentence(riskV3),
     },
@@ -568,6 +577,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean): Count
     sanctions,
     sanctionsTier,
     sanctionsCoverageComplete,
+    pendingProgrammeChecks: verify ? pendingProgrammeChecks(getApprovedSanctions(country.iso2)) : undefined,
     enforcementAssessed,
     regulatorCodes: enforcement?.regulators.map((r) => r.code),
     cpi,
@@ -622,7 +632,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean): Count
     lastPlenary: FATF_LAST_PLENARY,
     nextPlenary: FATF_NEXT_PLENARY,
     regulatory,
-    sectorExposure: buildSectorExposureCurrent(riskV3, { cpi: cpi?.score }),
+    sectorExposure: buildSectorExposureCurrent(riskV3, { cpi: cpi?.score, verifySanctions: verify }),
   };
 }
 

@@ -58,6 +58,11 @@ describe("escapeCsvValue", () => {
 describe("buildCountryCsv", () => {
   const bodyLines = (csv: string) => csv.split("\n").slice(1, -1);
 
+  it("does not give indicative figures a rank or count them towards the next rank", () => {
+    const csv = buildCountryCsv([entry(), entry({ resultKind: "indicative-governance-proxy" }), entry()]);
+    expect(bodyLines(csv).map(row => row.split(",")[0])).toEqual(["1", "", "2"]);
+  });
+
   it("emits the header row as shown in the table and a source/as-of footer", () => {
     const lines = buildCountryCsv([], { asOf: "2026-11-06" }).split("\n");
     expect(lines[0]).toBe(COUNTRY_CSV_COLUMNS.join(","));

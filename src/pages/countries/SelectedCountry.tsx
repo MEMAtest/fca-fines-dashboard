@@ -7,7 +7,7 @@ import { RecordsByRegulator } from "../../components/RecordsByRegulator.js";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { getRegulatorsForCountry } from "../../data/countryRegulatorMapping.js";
 import { useRegulatorFigures } from "../../hooks/useRegulatorFigures.js";
-import { buildCountryView, type CountryIndexEntry } from "../../data/countryView.js";
+import { buildCountryHubView, type CountryIndexEntry } from "../../data/countryView.js";
 import { publicCountryRiskStatusLabel } from "../../data/countryRiskPresentation.js";
 import { officialListNames } from "../../data/officialLists.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
@@ -21,7 +21,7 @@ export function SelectedCountry({ entry, compared, onCompare }: {
 }) {
   const { country } = entry;
   const lists = useMemo(() => officialListNames(country.iso2), [country]);
-  const decision = useMemo(() => buildCountryView(country).decision, [country]);
+  const { decision, sanctionsCoverageComplete } = useMemo(() => buildCountryHubView(country), [country]);
   return (
     <aside className="co-selected" aria-label={`Selected country: ${country.name}`}>
       <div className="co-selected__head">
@@ -39,6 +39,8 @@ export function SelectedCountry({ entry, compared, onCompare }: {
       </div>
       <p className="co-selected__treatment">{decision.treatment}</p>
       <ul className="co-selected__facts">
+        {decision.treatmentNote && <li>{decision.treatmentNote}</li>}
+        {!sanctionsCoverageComplete && <li className="co-selected__warn">Sanctions check incomplete. Confirm the effective dates in the official sources.</li>}
         <li>{lists.length ? `Official lists: ${lists.join(", ")}` : "On none of the six official lists we check"}. <Link to={`${countryPath(country)}?tab=evidence&view=lists`}>See each list</Link></li>
         {entry.status !== "complete" && <li className="co-selected__warn">{publicCountryRiskStatusLabel(entry.status)}. Do not read this as low risk.</li>}
       </ul>

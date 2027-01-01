@@ -158,7 +158,7 @@ export function useChecklist(iso2: string) {
 export type Checklist = ReturnType<typeof useChecklist>;
 
 /** The checklist as plain text, ready to paste into a customer file. */
-export function checklistText(input: { country: string; activity: Activity; rating: string; level: string; sanctions: string; date: string; checks: Check[]; work: ActivityWork }): string {
+export function checklistText(input: { country: string; activity: Activity; rating: string; level: string; sanctions: string; date: string; checks: Check[]; work: ActivityWork; treatmentNote?: string | null }): string {
   const { activity, checks, work } = input;
   const answers = withDefaults(activity, work.answers);
   const given = activity.questions.flatMap((question) => {
@@ -168,6 +168,7 @@ export function checklistText(input: { country: string; activity: Activity; rati
   return [
     `${activity.title}: ${input.country}`,
     `${input.rating}. Level: ${input.level}. ${input.date}.`,
+    ...(input.treatmentNote ? [input.treatmentNote] : []),
     input.sanctions,
     `${given.join(". ")}.`,
     "",

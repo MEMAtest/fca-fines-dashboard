@@ -4,20 +4,11 @@ import { fileURLToPath } from "node:url";
 import { CIRO_SNAPSHOT_RECORDS } from "./data/ciroSnapshot.js";
 import {
   buildEuFineRecord,
-  fetchText,
   makeAbsoluteUrl,
   normalizeWhitespace,
 } from "./lib/euFineHelpers.js";
 import { assessEntityName, unnamedParty, UNNAMED_PARTY_CATEGORY } from "./lib/entityName.js";
-import {
-  createBrowserHtmlClient,
-  type BrowserHtmlClient,
-} from "./lib/browserChallengeFetch.js";
-import {
-  createFlareSolverrClient,
-  flareSolverrEnabled,
-  type FlareSolverrClient,
-} from "./lib/flaresolverr.js";
+import { officialHtml } from "./lib/officialHtml.js";
 import { runScraper } from "./lib/runScraper.js";
 
 const CIRO_PUBLICATIONS_URL =
@@ -253,108 +244,17 @@ export function buildCiroListingRecord(row: CiroListingRow) {
 }
 
 export async function loadCiroLiveRecords() {
-  let browserClient: BrowserHtmlClient | null = null;
-  let flareClient: FlareSolverrClient | null = null;
-
-  const safeErrorDetail = (error: unknown) => {
-    const message = error instanceof Error ? error.message : String(error);
-    // Do not carry credentials from a solver endpoint into job logs.
-    return message
-      .replace(/https?:\/\/[^\s/@]+@/g, "https://[redacted]@")
-      .replace(/([?&](?:token|key|password|secret)=)[^&\s]+/gi, "$1[redacted]");
-  };
-
-  const loadWithBrowser = async (url: string, solverDetail?: string) => {
-    if (browserClient === null) {
-      browserClient = await createBrowserHtmlClient();
-    }
-    try {
-      return await browserClient.get(url, {
-        readySelector: ".views-row",
-        timeoutMs: 60_000,
-      });
-    } catch (browserError) {
-      const solverContext = solverDetail
-        ? ` FlareSolverr detail: ${solverDetail}.`
-        : "";
-      throw new Error(
-        "CIRO's official site is serving a Cloudflare managed challenge that "
-        + "the available challenge clients could not clear. Configure or repair "
-        + "FLARESOLVERR_URL on the scraper runner, then rerun the official CIRO loader."
-        + solverContext
-        + ` Browser detail: ${safeErrorDetail(browserError)}`,
-      );
-    }
-  };
-
-  const loadWithFlareSolverrThenBrowser = async (url: string) => {
-    try {
-      if (flareClient === null) {
-        flareClient = await createFlareSolverrClient();
-      }
-      return await flareClient.get(url);
-    } catch (solverError) {
-      const solverDetail = safeErrorDetail(solverError);
-      console.warn(
-        `CIRO FlareSolverr request failed; falling back to Puppeteer: ${solverDetail}`,
-      );
-      if (flareClient !== null) {
-        await (flareClient as FlareSolverrClient).destroy().catch(() => undefined);
-        flareClient = null;
-      }
-      return loadWithBrowser(url, solverDetail);
-    }
-  };
-
-  const loadPage = async (url: string) => {
-    if (flareClient) {
-      return loadWithFlareSolverrThenBrowser(url);
-    }
-    if (browserClient) {
-      return loadWithBrowser(url);
-    }
-
-    try {
-      return await fetchText(url);
-    } catch (error) {
-      console.warn(
-        `CIRO direct request failed; switching to browser challenge handling: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-      );
-      if (flareSolverrEnabled()) {
-        return loadWithFlareSolverrThenBrowser(url);
-      }
-      return loadWithBrowser(url);
-    }
-  };
-
-  try {
-    const firstPageHtml = await loadPage(CIRO_PUBLICATIONS_URL);
-    const pageCount = extractCiroPageCount(firstPageHtml);
-    const rows = [...parseCiroListingHtml(firstPageHtml)];
-
-    for (let pageIndex = 1; pageIndex < pageCount; pageIndex += 1) {
-      const pageHtml = await loadPage(
-        `${CIRO_PUBLICATIONS_URL}&page=${pageIndex}`,
-      );
-      rows.push(...parseCiroListingHtml(pageHtml));
-    }
-
-    const uniqueRows = Array.from(
-      new Map(rows.map((row) => [row.detailUrl, row])).values(),
-    );
-    return mergeCiroRecords(uniqueRows.map((row) => buildCiroListingRecord(row)));
-  } finally {
-    // The clients are assigned inside `loadPage`, so TypeScript's closure
-    // analysis cannot see the mutation at this point.
-    if (flareClient !== null) {
-      await (flareClient as FlareSolverrClient).destroy();
-    }
-    if (browserClient !== null) {
-      await (browserClient as BrowserHtmlClient).close();
-    }
+  const seen = new Map<string, CiroListingRow>();
+  let pages = 1;
+  for (let index = 0; index < pages; index++) {
+    const url = index ? `${CIRO_PUBLICATIONS_URL}&page=${index}` : CIRO_PUBLICATIONS_URL;
+    const html = await officialHtml(url);
+    if (index === 0) pages = extractCiroPageCount(html);
+    const before = seen.size;
+    for (const row of parseCiroListingHtml(html)) seen.set(row.detailUrl, row);
+    if (seen.size === before) throw new Error(`CIRO empty or repeated listing page ${index + 1}`);
   }
+  return mergeCiroRecords([...seen.values()].map(row => buildCiroListingRecord(row)));
 }
 
 export async function main() {

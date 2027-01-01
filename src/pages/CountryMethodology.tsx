@@ -2,11 +2,8 @@ import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { useSEO } from "../hooks/useSEO.js";
-import {
-  COUNTRY_RISK_V3_METHODOLOGY_VERSION,
-  COUNTRY_RISK_V3_PILLAR_WEIGHTS,
-} from "../data/countryRiskV3.js";
-import { COUNTRY_RISK_V3_PILLAR_LABELS } from "../data/countryRiskV3Presentation.js";
+import { COUNTRY_RISK_V3_METHODOLOGY_VERSION } from "../data/countryRiskV3.js";
+import { COUNTRY_BAND_RULE, COUNTRY_CHECKS_RULE, COUNTRY_METHOD_LABEL, COUNTRY_RISK_V3_PILLAR_LABELS, COUNTRY_WEIGHT_PCT } from "../data/countryRiskV3Presentation.js";
 import { CONFLICT_LIMITS, CONFLICT_RULE, UCDP_CITATION, UCDP_SOURCE_URL } from "../data/conflictExposure.js";
 import { CRIME_EXPOSURE_LIMITS, CRIME_EXPOSURE_RULE, FBI_SOURCE_URL, FBI_YEAR, WCI_SOURCE_URL } from "../data/crimeExposure.js";
 import { EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM, EU_HIGH_RISK_MINIMUM } from "../data/countryRiskMinimumScore.js";
@@ -15,7 +12,6 @@ import { countryRiskSourcesForMethodology } from "../data/countryRiskSources.js"
 import "../styles/premium.css";
 import "../styles/methodology.css";
 
-const percent = (value: number) => `${Math.round(value * 100)}%`;
 const CURRENT_COUNTRY_RISK_SOURCES = countryRiskSourcesForMethodology("v3");
 
 /** A closed section with its question on the lid. A link to its #id opens it. */
@@ -30,7 +26,7 @@ function Section({ title, id, children }: { title: string; id?: string; children
 
 export function CountryMethodology() {
   useSEO({
-    title: "Country Risk Score v4 Methodology | RegActions",
+    title: `Country Risk Score v${COUNTRY_RISK_V3_METHODOLOGY_VERSION} Methodology | RegActions`,
     description:
       "How RegActions calculates country risk from FATF evaluations and World Bank governance data, when a minimum score applies, and how crime exposure is rated separately.",
     keywords: "country risk methodology, AML country risk, FATF effectiveness, beneficial ownership, sanctions overlay",
@@ -56,7 +52,7 @@ export function CountryMethodology() {
           risk. Legal restrictions such as sanctions are shown separately because they answer a
           transaction question, not the same question as intrinsic country risk.
         </p>
-        <p className="meth__version">Current methodology · {COUNTRY_RISK_V3_METHODOLOGY_VERSION}</p>
+        <p className="meth__version">{COUNTRY_METHOD_LABEL}</p>
       </header>
 
       <section className="meth__summary">
@@ -66,7 +62,7 @@ export function CountryMethodology() {
             <div className="meth__row" key={key}>
               <div className="meth__name">{key === "icrg"
                 ? "When eligible assessment grades are missing"
-                : `${COUNTRY_RISK_V3_PILLAR_LABELS[key]} · ${percent(COUNTRY_RISK_V3_PILLAR_WEIGHTS[key])}`}</div>
+                : `${COUNTRY_RISK_V3_PILLAR_LABELS[key]} · ${COUNTRY_WEIGHT_PCT(key)}`}</div>
               <div className="meth__desc">
                 {key === "effectiveness" && "FATF evidence of how effectively the national system prevents money laundering and terrorist financing across the 11 Immediate Outcomes."}
                 {key === "safeguards" && "FATF technical compliance across Recommendations 1–40, excluding recommendations explicitly marked not applicable."}
@@ -84,8 +80,8 @@ export function CountryMethodology() {
           We round each part to one decimal place before applying the weights, then round the total to one decimal place.
           We convert the World Bank figures to risk by subtracting each score from 100 and dividing by ten.
           We average the available governance indicators (at least four of five) before rounding. Neither geography nor income adds points.
-          A rounded score of 3.0 starts Moderate, 5.0 High and 7.0 Very high.
         </p>
+        <p className="meth__p">{COUNTRY_BAND_RULE}</p>
         <p className="meth__p">
           We give each of the eleven effectiveness outcomes equal weight. High, substantial, moderate and low effectiveness
           correspond to 0, 3.33, 6.67 and 10 risk points. All eleven grades are required. A maximum here does not mean every
@@ -104,8 +100,15 @@ export function CountryMethodology() {
         </p>
         <p className="meth__p">
           A rating close to a band boundary can change if the assumptions change. Where meaningful we vary each
-          weight by 20% in either direction. We never reduce the result below an applicable minimum. A lower band
-          alone is not a reason to relax customer checks.
+          weight by 20% in either direction. We never reduce the result below an applicable minimum.
+        </p>
+      </Section>
+
+      <Section title="How country risk affects customer checks">
+        <p className="meth__p">{COUNTRY_CHECKS_RULE}</p>
+        <p className="meth__p">
+          The method changed on 1 January 2027. Changes in the weights and the Lower range can change a rating
+          without any change in the country. We compare scores only within the same method.
         </p>
       </Section>
 

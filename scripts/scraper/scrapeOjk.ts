@@ -2,6 +2,8 @@ import "dotenv/config";
 import { fileURLToPath } from "node:url";
 import { buildEuFineRecord, normalizeWhitespace } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
+import { officialHtml } from "./lib/officialHtml.js";
+import { SourceBlockedError } from "./lib/sourceFetchGuard.js";
 import { recordRunWarning } from "./lib/runWarnings.js";
 
 /**
@@ -19,7 +21,7 @@ import { recordRunWarning } from "./lib/runWarnings.js";
  */
 export const OJK_ORIGIN = "https://www.ojk.go.id";
 export const OJK_LISTING_URL = `${OJK_ORIGIN}/en/berita-dan-kegiatan/pengumuman/Default.aspx`;
-const USER_AGENT = "RegActions-research";
+
 const MAX_LISTING_PAGES = 150;
 const REQUEST_DELAY_MS = 400;
 
@@ -343,39 +345,20 @@ export function buildOjkRecords(input: { title: string; date: string; url: strin
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 async function ojkFetch(url: string, form?: URLSearchParams) {
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      const response = await fetch(url, {
-        method: form ? "POST" : "GET",
-        headers: {
-          "User-Agent": USER_AGENT,
-          ...(form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
-        },
-        body: form?.toString(),
-        signal: AbortSignal.timeout(60_000),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const body = await response.text();
-      if (/Incapsula|_Incapsula_Resource|Just a moment|requested URL was rejected/i.test(body.slice(0, 4_000))) {
-        throw new Error("OJK served a bot challenge instead of the page");
-      }
-      return body;
-    } catch (error) {
-      lastError = error;
-      await sleep(1_500 * (attempt + 1));
-    }
+  const body = await officialHtml(url, form);
+  if (/Incapsula|_Incapsula_Resource|Just a moment|requested URL was rejected/i.test(body.slice(0, 4000))) {
+    throw new SourceBlockedError("OJK bot challenge", new URL(url).host);
   }
-  throw new Error(`OJK request failed for ${url}: ${(lastError as Error)?.message ?? lastError}`);
+  return body;
 }
 
 export async function loadOjkListing() {
   let html = await ojkFetch(OJK_LISTING_URL);
   const items = [...parseOjkListing(html)];
-  const seenPages = new Set<string>();
+  const seenPages = new Set([items.map(item => item.href).join("|")]);
   for (let page = 1; page < MAX_LISTING_PAGES; page += 1) {
     const target = nextOjkPagerTarget(html);
-    if (!target) break;
+    if (!target) return items;
     const form = parseOjkHiddenFields(html);
     form.set("__EVENTTARGET", target);
     form.set("__EVENTARGUMENT", "");
@@ -383,10 +366,11 @@ export async function loadOjkListing() {
     html = await ojkFetch(OJK_LISTING_URL, form);
     const pageItems = parseOjkListing(html);
     const signature = pageItems.map((item) => item.href).join("|");
-    if (pageItems.length === 0 || seenPages.has(signature)) break;
+    if (pageItems.length === 0 || seenPages.has(signature)) throw new Error(`OJK empty or repeated listing page ${page + 1}`);
     seenPages.add(signature);
     items.push(...pageItems);
   }
+  if (nextOjkPagerTarget(html)) throw new Error("OJK listing exceeded the page limit");
   return items;
 }
 
@@ -402,18 +386,10 @@ export async function loadOjkLiveRecords() {
   for (const item of sanctionItems) {
     const url = new URL(item.href, OJK_ORIGIN).toString();
     await sleep(REQUEST_DELAY_MS);
-    let html: string;
-    try {
-      html = await ojkFetch(url);
-    } catch (error) {
-      recordRunWarning(`OJK notice could not be fetched (${item.title}): ${(error as Error).message}`);
-      continue;
-    }
+    if (new URL(url).origin !== OJK_ORIGIN) throw new Error("Unexpected OJK notice origin");
+    const html = await ojkFetch(url);
     const text = extractOjkNoticeText(html);
-    if (!text) {
-      recordRunWarning(`OJK notice has no readable body (${item.title})`);
-      continue;
-    }
+    if (!text) throw new Error(`OJK notice has no readable body: ${url}`);
     try {
       const built = buildOjkRecords({ title: item.title, date: item.date, url, reference: extractOjkReference(html), text });
       if (built.length > 0) finedNotices += 1;

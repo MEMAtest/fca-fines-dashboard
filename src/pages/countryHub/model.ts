@@ -5,6 +5,8 @@ import { ruleFacts as factsFor } from "../../data/ruleFacts.js";
 import { isEuTaxListed } from "../../data/euTaxList.js";
 import { isEuHighRiskListed } from "../../data/euHighRiskList.js";
 import { bandRiskLabel } from "../../components/risk/riskBands.js";
+import { countryTreatmentPolicy } from "../../data/countryTreatmentPolicy.js";
+import { currentBandFor } from "../../data/countryRiskV3.js";
 import type { Position } from "./treatmentPlan.js";
 import { getEgmontMember } from "../../data/egmontMembership.js";
 import { getFatfAssessmentLink } from "../../data/fatfAssessmentLinks.js";
@@ -66,7 +68,8 @@ export function buildHubModel(
     ? persistedScoreHistory
     : trendSource === "weekly-snapshots" ? snapshotHistory
     : persistedScoreHistory.length ? persistedScoreHistory : scoreHistory;
-  const tiles = controlTiles(publishedBand, decision.treatmentHeadline);
+  const { controlBand } = countryTreatmentPolicy(country.iso2, publishedBand);
+  const tiles = controlTiles(controlBand, decision.treatmentHeadline);
   // Country-specific monitoring items from the grounded narrative (unique per country).
   const watchpointsAll = getNarrative(country.iso2)?.keyWatchpoints ?? [];
   const regulatorySignal = getRegulatorySignalCountry(country.iso2);
@@ -171,17 +174,18 @@ export function buildHubModel(
     sanctions: sanctionsStatement.regional ? "sectoral" : sanctionsStatement.state,
     sanctionsLine: sanctionsStatement.headline,
     enhanced: decision.enhancedScope,
+    retainTriggerReview: decision.retainTriggerReview,
     callForAction: view.fatf?.listing === "call-for-action",
     enhancedReason: riskLists ? `${country.name} is ${onLists}.`
       : decision.enhancedScope === "every" && sanctionsStatement.state !== "none" ? sanctionsStatement.headline
-        : publishedBand ? `${country.name} is rated ${bandRiskLabel(publishedBand).toLowerCase()}.` : `No score is published for ${country.name}.`,
+        : decision.treatmentNote ?? (publishedBand ? `${country.name} is rated ${bandRiskLabel(publishedBand).toLowerCase()}.` : `No score is published for ${country.name}.`),
     register: boReg?.status === "live-public" && boRegisterAccess.fullEconomy ? "public"
       : boRegisterAccess.tier === "none-identified" || !boRegisterAccess.fullEconomy ? "none"
         : boRegisterAccess.tier === "cdd-accessible" ? "firms" : "closed",
   };
   // Missing evidence never earns the lower label, which otherwise looks like a mistake beside the figure.
-  const bandNote = publishedScore !== null && publishedScore < 3 && publishedBand !== "low"
-    ? `The figure falls in the lower range, but we label it ${bandRiskLabel(publishedBand!).toLowerCase()} because some information is missing.`
+  const bandNote = publishedScore !== null && currentBandFor(publishedScore) === "low" && publishedBand === "moderate"
+    ? `The figure falls in the lower range, but we label it ${bandRiskLabel(publishedBand).toLowerCase()} because some information is missing.`
     : null;
   const frameworkSignals: { label: string; value: string }[] = [
     { label: "FATF listing", value: statusHeading },

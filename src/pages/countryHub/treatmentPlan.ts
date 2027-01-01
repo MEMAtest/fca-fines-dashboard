@@ -15,6 +15,8 @@ export interface Position {
   sanctionsLine: string;
   /** How far enhanced checks reach, and why. */
   enhanced: "every" | "triggers" | "standard";
+  /** Preserve trigger review as an additional check, not a way to waive enhanced checks. */
+  retainTriggerReview?: boolean;
   enhancedReason: string;
   /** On the FATF call for action list, where UK rules set out what enhanced checks must include. */
   callForAction?: boolean;
@@ -172,6 +174,8 @@ const ENHANCED: Record<ActivityId, string[]> = {
   monitoring: ["Confirm that senior approval still stands", "Review activity more often than for other customers", "Refresh the evidence of where the money and wealth come from"],
 };
 
+const REVIEW_TRIGGERS = "Look for a trigger: state ownership, political exposure, hidden owners, sensitive goods";
+
 function enhancedCheck(id: ActivityId, at: Position): Check[] {
   if (at.enhanced === "standard") return [];
   if (at.callForAction) {
@@ -182,10 +186,19 @@ function enhancedCheck(id: ActivityId, at: Position): Check[] {
       ["Approval record", "Source of funds evidence", "Source of wealth evidence"], "UK rules require all of these when the customer, or a party to the transaction, is established there.")];
   }
   if (at.enhanced === "every") {
-    return [check("enhanced", "Apply enhanced checks", "review", at.enhancedReason, ENHANCED[id], ["Approval record", "Source of funds evidence"], "Do not go ahead on standard checks alone.")];
+    const enhanced = check("enhanced", "Apply enhanced checks", "review", at.enhancedReason, ENHANCED[id], ["Approval record", "Source of funds evidence"], "Do not go ahead on standard checks alone.");
+    if (!at.retainTriggerReview) return [enhanced];
+    // A new key keeps a saved decision about triggers from marking this review done.
+    const review = check("trigger-review", "Review risk triggers and record the decision", "review",
+      "Keep the risk assessment alongside the enhanced checks for every relationship.",
+      [REVIEW_TRIGGERS, "Get evidence of funds and wealth for the customer and its owners",
+        "Get senior approval and monitor more closely", "Record what you decided and why in the risk assessment"],
+      ["Risk assessment", "Approval record", "Source of funds evidence", "Source of wealth evidence"],
+      "Apply enhanced checks even if you find no trigger. Investigate any trigger you cannot rule out.");
+    return [enhanced, review];
   }
   return [check("enhanced", "Decide if enhanced checks are needed", "review", at.enhancedReason,
-    ["Look for a trigger: state ownership, political exposure, hidden owners, sensitive goods", "If one applies, get senior approval, evidence of funds and wealth, and monitor more closely", "Record what you decided and why"],
+    [REVIEW_TRIGGERS, "If one applies, get senior approval, evidence of funds and wealth, and monitor more closely", "Record what you decided and why"],
     ["Risk assessment", "Approval record"], "Look further if you cannot rule a trigger out.")];
 }
 

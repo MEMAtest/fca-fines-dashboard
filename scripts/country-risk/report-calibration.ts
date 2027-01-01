@@ -37,8 +37,8 @@ export async function buildCalibrationReport(baselPath?: string, asOf = new Date
     provisionalCompositeRanked: countryResults.filter(({ result }) => result.score !== null && result.band !== null && result.resultKind === "provisional").length,
     indicativeProxyUnranked: countryResults.filter(({ result }) => result.resultKind === "indicative-governance-proxy").length,
   };
-  const thresholds = [3, 5, 7];
-  const nearThreshold = (distance: number) => countryResults.filter(({ result }) => result.score !== null && !result.minimumScore?.applied && thresholds.some((threshold) => {
+  const thresholds = (status: string) => status === "complete" ? [3.8, 5, 7] : [5, 7];
+  const nearThreshold = (distance: number) => countryResults.filter(({ result }) => result.score !== null && !result.minimumScore?.applied && thresholds(result.status).some((threshold) => {
     // Published scores use one decimal place. Compare in published precision so
     // binary floating-point artefacts do not exclude values such as 7.2 from a
     // 0.2 boundary window.
@@ -74,7 +74,7 @@ export async function buildCalibrationReport(baselPath?: string, asOf = new Date
         meanSpan: sensitivity.length ? Math.round((sensitivity.reduce((sum, item) => sum + (item.scoreRange!.high - item.scoreRange!.low), 0) / sensitivity.length) * 10) / 10 : null,
         maxSpan: sensitivity.length ? Math.round(Math.max(...sensitivity.map((item) => item.scoreRange!.high - item.scoreRange!.low)) * 10) / 10 : null,
         maxWeightShift: sensitivity.length ? Math.max(...sensitivity.map((item) => item.maxWeightShift)) : null,
-        bandCrossingCount: countryResults.filter(({ result }) => result.resultKind !== "indicative-governance-proxy" && result.sensitivity.scoreRange !== null && thresholds.some((threshold) => result.sensitivity.scoreRange!.low < threshold && result.sensitivity.scoreRange!.high >= threshold)).length,
+        bandCrossingCount: countryResults.filter(({ result }) => result.resultKind !== "indicative-governance-proxy" && result.sensitivity.scoreRange !== null && thresholds(result.status).some((threshold) => result.sensitivity.scoreRange!.low < threshold && result.sensitivity.scoreRange!.high >= threshold)).length,
         onePillarRangeNotApplicable: countryResults.filter(({ result }) => result.resultKind === "indicative-governance-proxy").length,
       },
     },

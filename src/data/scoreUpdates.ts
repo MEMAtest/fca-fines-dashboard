@@ -7,13 +7,19 @@ import scoreSnapshotsRaw from "./scoreSnapshots.json" with { type: "json" };
 import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { buildCountryChanges, type ChangeEvent } from "./countryChanges.js";
 import { bandFor, type RiskBand } from "./countryRiskScore.js";
+import { currentBandFor } from "./countryRiskV3.js";
 import { isScoreRuleChange, SCORE_RULE_CHANGE } from "./countryRiskMethodology.js";
 import { comparableSnapshots, type MoverSnapshot } from "./scoreMovers.js";
 import { movedPartsSentence, type ScorePart } from "./scoreCauses.js";
 
 export const SCORE_UPDATES_PATH = "/countries/score-updates";
 
-type Snapshot = MoverSnapshot & { causes?: Record<string, ScorePart[]> };
+type Snapshot = MoverSnapshot & { causes?: Record<string, ScorePart[]>; bands?: Record<string, RiskBand> };
+
+function recordedBand(snapshot: Snapshot, iso2: string, score: number) {
+  // Preserve the actual band, including provisional exceptions. Older releases used a different cutoff.
+  return snapshot.bands?.[iso2] ?? (snapshot.methodologyVersion === "4.2.0" ? currentBandFor(score) : bandFor(score));
+}
 
 export interface ScoreMove {
   iso2: string;
@@ -97,7 +103,7 @@ function seriesUpdates(comparable: Snapshot[], events: ChangeEvent[]): ScoreUpda
       const ourChange = isScoreRuleChange(iso2, base.methodologyVersion, latest.methodologyVersion);
       return [{
         iso2, name: country.name, href: `/countries/${countrySlug(country)}`, before, after,
-        delta: Math.round((after - before) * 10) / 10, bandBefore: bandFor(before), bandAfter: bandFor(after), ourChange,
+        delta: Math.round((after - before) * 10) / 10, bandBefore: recordedBand(base, iso2, before), bandAfter: recordedBand(latest, iso2, after), ourChange,
         reason: moveReason(iso2, window.flatMap((snapshot) => snapshot.causes?.[iso2] ?? []), during, ourChange),
       }];
     }).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.name.localeCompare(b.name));

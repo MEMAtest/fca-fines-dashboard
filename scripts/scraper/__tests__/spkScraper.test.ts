@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildSpkRecord,
   buildSpkRecords,
+  newSpkDecisions,
   categorizeSpkRecord,
   parseSpkDate,
   type SpkFineRecord,
@@ -60,5 +61,27 @@ describe("SPK scraper", () => {
     const records = buildSpkRecords(sample);
     const dates = records.map((record) => record.dateIssued);
     expect([...dates].sort((a, b) => b.localeCompare(a))).toEqual(dates);
+  });
+});
+
+describe("SPK publication identity", () => {
+  const prior = sample[0];
+  const moved = { ...prior, id: prior.id + 50 };
+  it("ignores shifting numeric IDs and keeps already recorded names", () => {
+    expect(buildSpkRecord(moved)?.contentHash).toBe(buildSpkRecord(prior)?.contentHash);
+    expect(newSpkDecisions(buildSpkRecords([{ ...moved, unvan: "Gİ...EL..." }]), [prior])).toEqual([]);
+  });
+  it("keeps equal fines against one firm for different conduct, then replays without additions", () => {
+    const second = { ...moved, aciklama: "Another breach" };
+    const penalties = buildSpkRecords([prior, second]);
+    expect(newSpkDecisions(penalties, [])).toHaveLength(2);
+    expect(newSpkDecisions(penalties, [second, prior])).toHaveLength(0);
+    expect(penalties[0].sourceUrl).toBe("https://idariyaptirimlar.spk.gov.tr/IdariParaCezalari");
+  });
+  it("holds incomplete, repeated and changed entries", () => {
+    expect(() => buildSpkRecord({ ...prior, kurulKararNo: null })).toThrow(/decision number/);
+    expect(() => buildSpkRecord({ ...prior, tutar: null })).toThrow(/amount/);
+    expect(() => newSpkDecisions(buildSpkRecords([prior, moved]), [])).toThrow(/duplicate/);
+    expect(() => newSpkDecisions(buildSpkRecords([{ ...moved, tutar: 1 }]), [prior])).toThrow(/changed/);
   });
 });

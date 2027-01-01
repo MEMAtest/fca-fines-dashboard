@@ -19,14 +19,14 @@ vi.mock("./countryHub/EvidenceView.js", () => ({ EvidenceView: () => null }));
 const path = (slug: string) => `/countries/${slug}?tab=drivers&view=trend`;
 const fallback = /one score on record so far/;
 
-function response(iso2: string, methodologyVersion = "4.1.0") {
+function response(iso2: string, methodologyVersion = "4.2.0") {
   return Response.json({
     country: { iso2 }, result: { iso2, methodologyVersion }, methodologyVersion,
     history: [
-      { completed_at: "2027-01-02T00:00:00Z", published_date: "2026-12-31", score: "7.2" },
-      { completed_at: "2026-12-30T00:00:00Z", published_date: "2026-02-30", score: 7.1 },
-      { completed_at: "2026-12-29T00:00:00Z", score: 7 },
-      { completed_at: "2026-12-29T00:00:00Z", score: null },
+      { completed_at: "2027-01-04T00:00:00Z", published_date: "2027-01-03", score: "7.2" },
+      { completed_at: "2027-01-02T00:00:00Z", published_date: "2026-02-30", score: 7.1 },
+      { completed_at: "2027-01-01T00:00:00Z", score: 7 },
+      { completed_at: "2027-01-01T00:00:00Z", score: null },
       { completed_at: "invalid", published_date: "2026-12-25", score: 9 },
       { completed_at: "2026-02-30T00:00:00Z", published_date: "2026-02-20", score: 8 },
       { completed_at: null, published_date: "2026-12-25", score: 4 },
@@ -39,14 +39,14 @@ it("keeps only the current profile's same-method history, including during navig
   vi.mocked(siteFetch)
     .mockResolvedValueOnce(response("BY"))
     .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
-    .mockResolvedValueOnce(response("BY", "4.0.0"))
+    .mockResolvedValueOnce(response("BY", "4.1.0"))
     .mockResolvedValueOnce(response("NG"));
   const router = createMemoryRouter([{ path: "/countries/:slug", element: <CountryHub /> }], {
     initialEntries: [path("belarus")],
   });
   render(<RouterProvider router={router} />);
-  expect(await screen.findByText(/7\.0 then, 7\.2 on 31 Dec 2026\. 3 readings/)).toBeInTheDocument();
-  expect(screen.getByText(/Up 0\.2 since 29 Dec 2026/)).toBeInTheDocument();
+  expect(await screen.findByText(/7\.0 then, 7\.2 on 3 Jan 2027\. 3 readings/)).toBeInTheDocument();
+  expect(screen.getByText(/Up 0\.2 since 1 Jan 2027/)).toBeInTheDocument();
   await act(() => router.navigate(path("eswatini")));
   expect(screen.getByText(fallback)).toBeInTheDocument();
   await act(() => router.navigate(path("belarus")));

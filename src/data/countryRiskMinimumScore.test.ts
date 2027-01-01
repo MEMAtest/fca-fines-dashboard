@@ -25,10 +25,10 @@ describe("minimum country scores", () => {
       .map((result) => ({ iso2: result.iso2, before: result.underlyingScore, after: result.score }))
       .sort((a, b) => b.iso2.localeCompare(a.iso2));
     expect(moved).toEqual([
-      { iso2: "TT", before: 4.9, after: 5 },
-      { iso2: "RU", before: 4.4, after: 8 },
-      { iso2: "MC", before: 4.4, after: 5 },
-      { iso2: "CU", before: 4.2, after: 5 },
+      { iso2: "TT", before: 4.8, after: 5 },
+      { iso2: "RU", before: 4.5, after: 8 },
+      { iso2: "MC", before: 4.1, after: 5 },
+      { iso2: "CU", before: 4.3, after: 5 },
       { iso2: "BY", before: 4.7, after: 7 },
     ]);
     expect(computeCountryRiskV3("RU", { asOf }).band).toBe("very-high");
@@ -58,7 +58,7 @@ describe("minimum country scores", () => {
         score, status: "provisional", minimumScore: { value: 7, applied: false },
       });
     }
-    expect(computeCountryRiskV3("VE", { asOf })).toMatchObject({ score: 7.9, minimumScore: { value: 7, applied: false } });
+    expect(computeCountryRiskV3("VE", { asOf })).toMatchObject({ score: 7.8, minimumScore: { value: 7, applied: false } });
   });
 
   it("counts each authority once per financial restriction, irrespective of the EU AML list", () => {
@@ -98,11 +98,11 @@ describe("minimum country scores", () => {
 
   it("explains itself and keeps the sums honest", () => {
     const russia = computeCountryRiskV3("RU", { asOf });
-    expect(minimumScoreSentence(russia)).toBe("Raised from 4.4 to our 8.0 minimum because it is subject to restrictions on central bank reserves and specific banks in multiple jurisdictions.");
-    expect(russia.arithmetic).toMatch(/= 4\.4; raised to the 8\.0 minimum/);
+    expect(minimumScoreSentence(russia)).toBe("Raised from 4.5 to our 8.0 minimum because it is subject to restrictions on central bank reserves and specific banks in multiple jurisdictions.");
+    expect(russia.arithmetic).toMatch(/= 4\.5; raised to the 8\.0 minimum/);
     expect(russia.sensitivity).toMatchObject({ nearThreshold: false, scoreRange: null });
     const calculation = buildCountryRiskV3PublicExplanation(russia).calculation!;
-    expect(calculation.total).toBe(4.4);
+    expect(calculation.total).toBe(4.5);
     expect(calculation.minimum?.value).toBe(8);
     expect(buildCountryRiskV3PublicExplanation(computeCountryRiskV3("GB")).calculation!.minimum).toBeNull();
   });
@@ -125,12 +125,12 @@ describe("minimum country scores", () => {
     const previousMovers = computeMovers(1, prior, [], 10, "4.0.0");
     expect(previousMovers.status === "ready" && previousMovers.risers.map(mover => mover.iso2)).toEqual(["FR"]);
     const rebase = [...prior,
-      { date: "2027-01-06", scores: { RU: 8, FR: 3 }, methodologyVersion: "4.1.0" },
+      { date: "2027-01-06", scores: { RU: 8, FR: 3 }, methodologyVersion: "4.2.0" },
     ];
     expect(scoreDeltaEvents(rebase)).toEqual([]);
     expect(computeMovers(1, rebase, []).status).toBe("insufficient");
     const current = [...rebase,
-      { date: "2027-01-13", scores: { RU: 8, FR: 3.6 }, methodologyVersion: "4.1.0" },
+      { date: "2027-01-13", scores: { RU: 8, FR: 3.6 }, methodologyVersion: "4.2.0" },
     ];
     expect(scoreDeltaEvents(current).map(event => event.iso2)).toEqual(["FR"]);
     const movers = computeMovers(1, current, []);

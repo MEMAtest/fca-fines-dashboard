@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getCountryByIso2 } from "../../src/data/countries.js";
+import { countryRecommendedChecks } from "../../src/data/countryRecommendedChecks.js";
 import { fatfReratingFor, fatfSupplementFor } from "../../src/data/fatfAssessmentSupplement.js";
 import { getFatfAssessment, FATF_ASSESSMENT_EFFECTIVE_AT, FATF_ASSESSMENT_RETRIEVED_AT, FATF_ASSESSMENT_SHA256, FATF_ASSESSMENT_SOURCE } from "../../src/data/fatfAssessmentData.js";
 import { getCurrentFatfAssessment } from "../../src/data/fatfAssessmentV4.js";
@@ -64,6 +65,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({
       country,
       result,
+      recommendedChecks: countryRecommendedChecks(country, asOf),
       history,
       methodologyVersion: CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION,
       sources,

@@ -245,7 +245,7 @@ describe("scraperAssuranceAgent", () => {
     expect(issues[0]?.consecutiveErrors).toBe(2);
   });
 
-  it("downgrades consecutive scraper failures when live data is healthy", () => {
+  it("keeps a short interruption on watch when there was a recent successful fetch", () => {
     const issues = buildScraperRunIssues(
       [
         {
@@ -264,6 +264,7 @@ describe("scraperAssuranceAgent", () => {
           runUrl: "https://example.com/run/1",
           recordsPrepared: 0,
         },
+        { regulator: "FCA", status: "success", startedAt: "2026-05-13T06:00:00Z", errorMessage: null, runUrl: null, recordsPrepared: 10 },
       ],
       [healthResult("FCA", "ok")],
     );
@@ -271,6 +272,16 @@ describe("scraperAssuranceAgent", () => {
     expect(issues).toHaveLength(1);
     expect(issues[0].severity).toBe("watch");
     expect(issues[0].message).toContain("live data remains");
+  });
+
+  it("escalates prolonged refusals even when an old collection includes a recent case", () => {
+    const runs = [14, 13].map(day => ({
+      regulator: "FCA", status: "error", startedAt: `2026-05-${day}T05:00:00Z`,
+      errorMessage: "[blocked] HTTP 403", runUrl: null, recordsPrepared: 0,
+    }));
+    const [issue] = buildScraperRunIssues(runs, [healthResult("FCA", "ok")]);
+    expect(issue.severity).toBe("action_required");
+    expect(issue.message).toContain("action required");
   });
 
   it("redacts sensitive-looking values before AI payload construction", () => {

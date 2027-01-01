@@ -1756,7 +1756,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     years: "2016-2026",
     count: 2226,
     dataQuality: "Live open-data feed",
-    note: "Ingested live from the official SPK open-data JSON web service (2,252 administrative monetary penalties scraped, 2016-2026; every record carries a TRY amount; deduplicated to the canonical evidence set for publication). Turkish source text is preserved verbatim.",
+    note: "Administrative monetary penalties from the SPK register. Amounts are in Turkish lira. The case descriptions retain the original Turkish wording.",
     earliestYear: 2016,
     latestYear: 2026,
     nativeCurrency: "TRY",
@@ -1767,9 +1767,9 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     officialSources: [
       {
         label: "SPK administrative monetary penalties (open data)",
-        url: "https://ws.spk.gov.tr/help",
+        url: "https://idariyaptirimlar.spk.gov.tr/IdariParaCezalari",
         description:
-          "Official SPK open-data web service documenting the administrative monetary penalty endpoints scraped by the live loader.",
+          "The board’s public register lists decision dates, numbers, penalties and the rules involved.",
       },
     ],
   },

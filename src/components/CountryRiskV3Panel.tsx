@@ -1,5 +1,5 @@
 import { ShieldCheck } from "lucide-react";
-import { countryRiskV3ConfidenceLabel, countryRiskV3OverlayLabel, countryRiskV3StatusLabel } from "../data/countryRiskV3Presentation.js";
+import { countryRiskV3BandLabel, countryRiskV3ConfidenceLabel, countryRiskV3OverlayLabel, countryRiskV3StatusLabel } from "../data/countryRiskV3Presentation.js";
 import { minimumScoreSentence } from "../data/countryRiskMinimumScore.js";
 import {
   CountryRiskEvidencePopover,
@@ -36,7 +36,7 @@ export interface CountryRiskV3Overlay {
 export interface CountryRiskV3Payload {
   methodologyVersion: string;
   score: number | null;
-  band?: string | null;
+  band?: CountryRiskV3Result["band"];
   status: string;
   confidence: string;
   arithmetic?: string;
@@ -167,7 +167,7 @@ export function CountryRiskV3Panel({ payload, showHeadline = true, showPillars =
       {(showHeadline || showPillars) && <div className="cx-v3__summary">
         {showHeadline && <div className="cx-v3__result">
           <strong>{number(payload.score)}{payload.score === null ? "" : " / 10"}</strong>
-          <span>{payload.band ? `${payload.band} underlying risk` : "Headline score withheld"}</span>
+          <span>{payload.band ? `${countryRiskV3BandLabel(payload.band)} risk` : "Headline score withheld"}</span>
         </div>}
         {showPillars && <div className="cx-v3__pillars">
           {payload.pillars.map((pillar) => {

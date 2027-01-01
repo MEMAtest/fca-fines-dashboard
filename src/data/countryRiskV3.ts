@@ -14,7 +14,7 @@ import {
 } from "./sanctionsApprovedData.js";
 import type { CountrySanctions, SanctionsTier } from "./sanctionsStatus.js";
 import { countryRiskSourceStatus, fatfAssessmentStateFor, type CountryRiskSourceState } from "./countryRiskSources.js";
-import { bandFor, type RiskBand } from "./countryRiskScore.js";
+import type { RiskBand } from "./countryRiskScore.js";
 
 /**
  * Country Risk v4 deliberately separates intrinsic country risk from legal
@@ -26,11 +26,11 @@ import { bandFor, type RiskBand } from "./countryRiskScore.js";
  * labelled as such in the result.
  */
 /** Preserve the v3 response shape. The calculation and its history are versioned separately. */
-export const COUNTRY_RISK_V3_METHODOLOGY_VERSION = "4.1.0" as const;
+export const COUNTRY_RISK_V3_METHODOLOGY_VERSION = "4.2.0" as const;
 export const COUNTRY_RISK_V3_PILLAR_WEIGHTS = {
-  effectiveness: 0.40,
+  effectiveness: 0.35,
   safeguards: 0.30,
-  governance: 0.20,
+  governance: 0.25,
   stability: 0.10,
 } as const;
 // Incomplete input sets keep the last supported formula. Never invent grades.
@@ -393,7 +393,14 @@ function confidenceFor(states: CountryRiskSourceState[], status: CountryRiskPubl
   return "high";
 }
 
-const BAND_THRESHOLDS = [3, 5, 7] as const;
+const BAND_THRESHOLDS = [3.8, 5, 7] as const;
+
+/** Applies to the published one-decimal score only, not to previous releases or due diligence. */
+export function currentBandFor(score: number, provisional = false): RiskBand {
+  const [moderate, high, veryHigh] = BAND_THRESHOLDS;
+  return score >= veryHigh ? "very-high" : score >= high ? "high" :
+    provisional || score >= moderate ? "moderate" : "low";
+}
 
 function sensitivityFor(
   score: number | null,
@@ -403,7 +410,9 @@ function sensitivityFor(
     return { nearThreshold: false, nearestThreshold: null, scoreRange: null, maxWeightShift: 0 };
   }
   const baseline = available.filter(([, value]) => value !== null) as Array<[string, number, number]>;
-  const nearestThreshold = BAND_THRESHOLDS.reduce<number | null>((nearest, threshold) =>
+  // Partial results cannot cross into Lower even under a change in weights.
+  const thresholds: readonly number[] = baseline.length === 4 ? BAND_THRESHOLDS : BAND_THRESHOLDS.slice(1);
+  const nearestThreshold = thresholds.reduce<number | null>((nearest, threshold) =>
     nearest === null || Math.abs(score - threshold) < Math.abs(score - nearest) ? threshold : nearest, null);
   // A one-pillar result is intentionally published as an indicative proxy.
   // There is no meaningful weight perturbation to perform when only one input
@@ -411,7 +420,7 @@ function sensitivityFor(
   // were a robustness interval.
   if (baseline.length < 2) {
     return {
-      nearThreshold: BAND_THRESHOLDS.some((threshold) => Math.abs(Math.round(score * 10) - threshold * 10) <= 2),
+      nearThreshold: thresholds.some((threshold) => Math.abs(Math.round(score * 10) - threshold * 10) <= 2),
       nearestThreshold,
       scoreRange: null,
       maxWeightShift: 0,
@@ -431,7 +440,7 @@ function sensitivityFor(
   const low = Math.min(...candidateScores);
   const high = Math.max(...candidateScores);
   return {
-    nearThreshold: BAND_THRESHOLDS.some((threshold) => Math.abs(Math.round(score * 10) - threshold * 10) <= 2),
+    nearThreshold: thresholds.some((threshold) => Math.abs(Math.round(score * 10) - threshold * 10) <= 2),
     nearestThreshold,
     scoreRange: { low, high },
     maxWeightShift: round1(high - low),
@@ -537,13 +546,12 @@ export function computeCountryRiskV3(iso2: string, supplied: CountryRiskV3Inputs
     ? countryRiskMinimumScoreV4(code, underlyingScore, sanctions?.programs ?? [], supplied.euHighRiskListed, asOf)
     : countryRiskMinimumScore(code, underlyingScore, sanctions?.programs ?? [], supplied.euHighRiskListed);
   const score = minimumScore?.applied ? minimumScore.value : underlyingScore;
-  let band = score === null ? null : bandFor(score);
-  if (status === "provisional" && band === "low") band = "moderate";
+  const band = score === null ? null : currentBandFor(score, !full);
   const sensitivity = sensitivityWithMinimum(sensitivityFor(underlyingScore, values), minimumScore);
   const months = assessmentMonths(assessment, asOf);
   if (full && months !== null && months >= 60) {
     // Sensitivity only: uncertainty cannot silently increase or decrease the rating.
-    const stressedBand = (shift: number) => bandFor(Math.max(minimumScore?.value ?? 0, weightedTenths(values, shift)));
+    const stressedBand = (shift: number) => currentBandFor(Math.max(minimumScore?.value ?? 0, weightedTenths(values, shift)));
     sensitivity.assessmentAge = {
       months, fullAssessment: assessment!.assessmentDate!.slice(0, 7),
       bandSensitive: stressedBand(-1) !== stressedBand(1),

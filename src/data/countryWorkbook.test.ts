@@ -15,9 +15,32 @@ const table = (book: XLSX.WorkBook, sheet: string) => XLSX.utils.sheet_to_json<R
 
 describe("the country risk Excel file", () => {
   it("explains a low score that is not rated lower risk, and only missing information causes it", async () => {
-    const odd = buildCountryIndex().filter((entry) => entry.score !== null && entry.score < 3 && entry.band !== "low");
+    const odd = buildCountryIndex().filter((entry) => entry.score !== null && entry.score <= 3.7 && entry.band !== "low");
+    expect(odd.map(entry => entry.country.iso2).sort()).toEqual(["AS", "GG", "GU", "VI"]);
     expect(odd.every((entry) => entry.status === "provisional")).toBe(true);
     expect(JSON.stringify(table(await open({ today: TODAY, names, own: [] }), "About this file"))).toContain("some of its information is missing");
+  });
+
+  it("shows one public rating and the retained checks, even if only the scope changed", async () => {
+    const book = await open({ today: "2027-01-01", names, own: [] });
+    const about = JSON.stringify(table(book, "About this file"));
+    expect(about).toContain("4.2.0");
+    expect(about).toContain("0 to 3.7");
+    expect(about).toContain("3.8 to 4.9");
+    const rows = table(book, "Countries today");
+    for (const code of ["GA", "TG", "LA", "LR", "TO"]) {
+      expect(rows.find(row => row.Code === code)).toMatchObject({
+        Rating: "High",
+        "Enhanced checks (EU list applies)": "Every relationship",
+        "Enhanced checks (EU list does not apply)": "Every relationship",
+        "Checks retained": expect.stringContaining("Keep the existing checks"),
+      });
+    }
+    expect(rows.find(row => row.Code === "CY")).toMatchObject({
+      Rating: "Lower",
+      "Enhanced checks (EU list applies)": "Where risk triggers apply",
+      "Checks retained": expect.stringContaining("Keep the existing checks"),
+    });
   });
 
   it("opens, and holds the same scores as the site", async () => {

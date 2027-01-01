@@ -122,13 +122,14 @@ import {
 } from "../src/data/countryCompare.js";
 import { getNarrative } from "../src/data/countryNarratives.js";
 import {
-  bandLabel,
-} from "../src/data/countryRiskScore.js";
-import {
   buildCountryRiskPublicExplanation,
   COUNTRY_RISK_PILLAR_LABELS,
 } from "../src/data/countryRiskPresentation.js";
-import { buildCountryRiskV3PublicExplanation, countryRiskV3BandLabel } from "../src/data/countryRiskV3Presentation.js";
+import { COUNTRY_RISK_V3_METHODOLOGY_VERSION } from "../src/data/countryRiskV3.js";
+import {
+  buildCountryRiskV3PublicExplanation, countryRiskV3BandLabel, COUNTRY_BAND_RULE,
+  COUNTRY_CHECKS_RULE, COUNTRY_METHOD_DATE, COUNTRY_METHOD_LABEL, COUNTRY_WEIGHT_PCT,
+} from "../src/data/countryRiskV3Presentation.js";
 import { freshnessDates } from "../src/data/countryRiskSurface.js";
 import { renderConflict, renderCrimeExposure, renderMinimumAndCrimeMethodology } from "./lib/prerenderCrimeAndMinimum.js";
 import { buildCountryRiskContext } from "../src/data/countryRiskContext.js";
@@ -263,7 +264,7 @@ function latestDate(...values: string[]): string {
 // "2026-07" review doesn't lose to an earlier full date), which can land in
 // the future mid-month — and Google ignores future lastmod/dateModified.
 const COUNTRY_PAGE_DATE = clampISODate(
-  latestDate(FATF_LAST_PLENARY, SANCTIONS_REVIEWED, GOVERNANCE_VINTAGE, CPI_YEAR),
+  latestDate(FATF_LAST_PLENARY, SANCTIONS_REVIEWED, GOVERNANCE_VINTAGE, CPI_YEAR, COUNTRY_METHOD_DATE),
   todayISO(),
 );
 
@@ -1266,7 +1267,7 @@ function renderCountryFatfBody(
     ? `<h2>Country Risk Score: ${escapeHtml(
         `${riskV3.score!.toFixed(1)}/10 (${countryRiskV3BandLabel(riskV3.band!)})`,
       )}</h2><p>${escapeHtml(
-        `Higher score means higher country risk (global average ${globalAverage.toFixed(1)}). ${publicExplanation.statusLabel}. ${publicExplanation.resultKindLabel}. ${publicExplanation.confidenceLabel}. Enforcement activity and CPI are context only; FATF listing and sanctions are shown separately, except the labelled FATF listing status used where eligible grades are unavailable and the minimum score for countries on the EU high-risk list.`,
+        `A higher score means higher country risk (global average ${globalAverage.toFixed(1)}). Method ${riskV3.methodologyVersion}. ${publicExplanation.statusLabel}. ${publicExplanation.resultKindLabel}. ${publicExplanation.confidenceLabel}. Enforcement activity and CPI are context only. A FATF listing can stand in for missing assessment grades. EU listing or certain financial restrictions can set a minimum score.`,
       )}</p><p>${escapeHtml(publicExplanation.statusExplanation)} ${escapeHtml(publicExplanation.resultKindExplanation)}${publicExplanation.sensitivityLabel ? ` ${escapeHtml(publicExplanation.sensitivityLabel)}.` : ""}</p><h3>How this score was calculated</h3><ul>${pillarLis}${missingLis}</ul>${publicExplanation.minimumNote ? `<p>${escapeHtml(publicExplanation.minimumNote)}</p>` : ""}<p>Sanctions treatment: ${escapeHtml(publicExplanation.overlayLabels.sanctions)}. FATF treatment: ${escapeHtml(publicExplanation.overlayLabels.fatf)}.</p><details><summary>Show the exact calculation</summary><p>${escapeHtml(riskV3.arithmetic)}</p></details>`
     : `<h2>Country Risk Score: not published</h2><p>${escapeHtml(
         publicExplanation.statusExplanation,
@@ -1293,7 +1294,7 @@ function renderCountryFatfBody(
       ? `Enforcement: ${enforcement!.regulatorCount} live regulator feed${enforcement!.regulatorCount === 1 ? "" : "s"}; current totals are loaded from the live evidence API`
       : "Enforcement data: not yet assessed (no RegActions coverage)",
   )}</li></ul>`;
-  const treatmentHtml = `<h2>Recommended treatment</h2><p>${escapeHtml(decision.treatment)}</p>`;
+  const treatmentHtml = `<h2>Recommended treatment</h2><p>${escapeHtml(decision.treatment)}</p>${decision.treatmentNote ? `<p>${escapeHtml(decision.treatmentNote)}</p>` : ""}`;
   const decisionHtml = `<h2>Principal risk drivers</h2><ul>${decision.riskDrivers
     .map((d) => `<li>${escapeHtml(d)}</li>`)
     .join("")}</ul><h2>Mitigating factors</h2><ul>${decision.mitigatingFactors
@@ -1467,7 +1468,7 @@ function renderCountryFatfBody(
     )}</ul><p>Derived from sanctions tier, FATF listing, World Bank WGI governance and CPI; no per-sector dataset is asserted.</p>`;
   const signal = getRegulatorySignalCountry(country.iso2);
   const regulatorySignalHtml = signal
-    ? `<h2>Regulatory ecosystem and enforcement visibility</h2><p>This evidence map is separate from Country Risk v4. It describes official mandates, publication access and RegActions coverage; it does not judge regulatory strength or add points to country risk.</p><p><strong>Transparency Index:</strong> not scored · <strong>Evidence disposition:</strong> ${escapeHtml(signal.authorityEvidenceState)} · <strong>Mapped official authorities:</strong> ${signal.officialDirectoryAuthorities}.</p>${signal.authorityEvidenceNote ? `<p>${escapeHtml(signal.authorityEvidenceNote)}${signal.externalAuthorityEvidenceUrl ? ` <a href="${escapeHtml(signal.externalAuthorityEvidenceUrl)}" rel="noopener">External evidence</a>` : ""}</p>` : ""}${regulatoryLadderHtml(signal)}<p><a href="/developers#access">Register for regulatory ecosystem evidence exports</a></p>`
+    ? `<h2>Regulatory ecosystem and enforcement visibility</h2><p>This evidence map is separate from Country Risk v${COUNTRY_RISK_V3_METHODOLOGY_VERSION}. It describes official mandates, publication access and RegActions coverage; it does not judge regulatory strength or add points to country risk.</p><p><strong>Transparency Index:</strong> not scored · <strong>Evidence disposition:</strong> ${escapeHtml(signal.authorityEvidenceState)} · <strong>Mapped official authorities:</strong> ${signal.officialDirectoryAuthorities}.</p>${signal.authorityEvidenceNote ? `<p>${escapeHtml(signal.authorityEvidenceNote)}${signal.externalAuthorityEvidenceUrl ? ` <a href="${escapeHtml(signal.externalAuthorityEvidenceUrl)}" rel="noopener">External evidence</a>` : ""}</p>` : ""}${regulatoryLadderHtml(signal)}<p><a href="/developers#access">Register for regulatory ecosystem evidence exports</a></p>`
     : "";
   const peersHtml =
     regionalPeers.length > 0
@@ -1683,7 +1684,6 @@ function renderGlobalIndexBody(): string {
   const complete = index.filter((entry) => entry.status === "complete").length;
   const provisional = index.filter((entry) => entry.status === "provisional").length;
   const insufficient = index.filter((entry) => entry.status === "insufficient-data").length;
-  const bandName = { "very-high": "Very high", high: "High", moderate: "Moderate", low: "Low" };
   const ranked = index.filter((entry) => entry.score !== null && entry.resultKind !== "indicative-governance-proxy");
   const rankMap = new Map(ranked.map((entry, i) => [entry.country.iso2, i + 1]));
   const proxyCount = index.filter((entry) => entry.resultKind === "indicative-governance-proxy").length;
@@ -1692,7 +1692,7 @@ function renderGlobalIndexBody(): string {
       (e) =>
         `<tr><td>${e.score === null || e.resultKind === "indicative-governance-proxy" ? "—" : rankMap.get(e.country.iso2)}</td><td><a href="/countries/${countrySlug(e.country)}">${escapeHtml(
           e.country.name,
-        )}</a></td><td>${e.score === null ? "Withheld" : e.score.toFixed(1)}</td><td>${e.band ? escapeHtml(bandName[e.band]) : "Insufficient data"}</td><td>${escapeHtml(
+        )}</a></td><td>${e.score === null ? "Withheld" : e.score.toFixed(1)}</td><td>${e.band ? escapeHtml(countryRiskV3BandLabel(e.band)) : "Insufficient data"}</td><td>${escapeHtml(
           e.country.region,
         )}</td><td>${e.fatf ? escapeHtml(fatfLabel(e.fatf.listing)) : "—"}</td><td>${
           SANCTIONS_APPROVED_SNAPSHOT.coverageComplete
@@ -1704,13 +1704,26 @@ function renderGlobalIndexBody(): string {
   return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Global Country Risk Ratings</h1><div class="seo-doc__body"><p>${escapeHtml(
     `Compare financial-crime and country risk across ${index.length} jurisdictions. Full information is available for ${complete}; ${provisional} have some information missing; ${proxyCount} are indicative governance proxies and are discoverable but excluded from exact ranking; ${insufficient} do not have enough information for a score. Missing information is never treated as zero risk. Enforcement activity and CPI are shown for context but do not change the score.`,
   )}</p><p>${escapeHtml(
-    `Very high: ${counts["very-high"]} · High: ${counts.high} · Moderate: ${counts.moderate} · Low: ${counts.low} · Insufficient data: ${insufficient}.`,
+    `${COUNTRY_METHOD_LABEL}. ${COUNTRY_BAND_RULE} ${COUNTRY_CHECKS_RULE}`,
+  )}</p><p>${escapeHtml(
+    `Very high: ${counts["very-high"]} · High: ${counts.high} · Moderate: ${counts.moderate} · Lower: ${counts.low} · Insufficient data: ${insufficient}.`,
   )} <a href="/countries/fatf-grey-list">See the FATF grey list &amp; black list</a>.</p><table><thead><tr><th>#</th><th>Country</th><th>Risk score</th><th>Risk</th><th>Region</th><th>FATF</th><th>International sanctions</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></article></div></div>`;
 }
 
 /** Crawlable methodology page — mirrors CountryMethodology.tsx. */
 function renderMethodologyBody(): string {
-  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Country Risk Score</h1><div class="seo-doc__body"><p>The current RegActions v4 score estimates underlying jurisdiction risk on a 0-10 scale. Higher means greater risk. Sanctions and FATF listings are legal and regulatory overlays, not extra points in the underlying score.</p><h2>What the score considers</h2><ul><li>AML/CFT effectiveness (40%): FATF evidence across the 11 Immediate Outcomes.</li><li>Technical compliance (30%): FATF Recommendations 1-40, excluding explicit not-applicable ratings.</li><li>Governance and institutions (20%): inverted World Bank indicators excluding political stability.</li><li>Political stability (10%): a separate World Bank measure.</li></ul><h2>Beneficial ownership</h2><p>Beneficial ownership is a visible breakout using FATF IO5 (60%), Recommendation 24 on companies (20%), and Recommendation 25 on trusts and arrangements (20%). When both sources are available, the FATF assessment counts for 80% and register access for 20%. A public register alone does not prove current, accurate and promptly available ownership information.</p><h2>Regulatory overlays</h2><p>UN, UK, EU and US sanctions trigger screening and transaction review. FATF increased monitoring or call-for-action status is shown with its required treatment. Neither overlay changes the underlying numeric score where eligible assessment grades are available; a FATF public determination is an explicit substitute only where eligible grades are unavailable.</p>${renderMinimumAndCrimeMethodology()}<h2>Missing information</h2><p>For incomplete evidence we retain the previous calculation as a provisional rating. Governance-only results are indicative proxies, remain discoverable, and are excluded from exact global ranking. Each score includes confidence and a bounded weight-sensitivity range. Missing information is never treated as zero risk.</p><h2>Historical v2</h2><p>The previous sanctions-weighted model remains available at <a href="/countries/methodology/v2">the v2 methodology page</a> and through explicit API requests using <code>?methodology=v2</code>.</p></div></article></div></div>`;
+  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Country Risk Score</h1><div class="seo-doc__body"><p>${escapeHtml(COUNTRY_METHOD_LABEL)}</p>
+    <p>The score estimates underlying country risk on a 0–10 scale. A higher number means higher risk.</p>
+    <h2>What the score considers</h2>
+    <ul><li>AML/CFT effectiveness (${COUNTRY_WEIGHT_PCT("effectiveness")}): FATF evidence across the 11 Immediate Outcomes.</li><li>Technical compliance (${COUNTRY_WEIGHT_PCT("safeguards")}): FATF Recommendations 1-40, excluding explicit not-applicable ratings.</li><li>Governance and institutions (${COUNTRY_WEIGHT_PCT("governance")}): inverted World Bank indicators excluding political stability.</li><li>Political stability (${COUNTRY_WEIGHT_PCT("stability")}): a separate World Bank measure.</li></ul>
+    <p>We round each part to one decimal place, apply the weights and round the total to one decimal place. ${escapeHtml(COUNTRY_BAND_RULE)}</p>
+    <h2>How country risk affects customer checks</h2><p>${escapeHtml(COUNTRY_CHECKS_RULE)}</p>
+    <p>The method changed on 1 January 2027. We compare scores only within the same method.</p>
+    <h2>Beneficial ownership</h2><p>Beneficial ownership is a visible breakout using FATF IO5 (60%), Recommendation 24 on companies (20%), and Recommendation 25 on trusts and arrangements (20%). When both sources are available, the FATF assessment counts for 80% and register access for 20%. A public register alone does not prove current, accurate and promptly available ownership information.</p>
+    <h2>Regulatory overlays</h2><p>UN, UK, EU and US sanctions trigger screening and transaction review. FATF increased monitoring or call-for-action status is shown with its required treatment. Neither overlay changes the underlying numeric score where eligible assessment grades are available; a FATF public determination is an explicit substitute only where eligible grades are unavailable.</p>
+    ${renderMinimumAndCrimeMethodology()}
+    <h2>Missing information</h2><p>For incomplete evidence we retain the previous calculation as a provisional rating. A FATF listing can substitute for both missing assessment parts at 65% alongside 35% governance. Governance-only results are indicative proxies, remain discoverable, and are excluded from exact global ranking. Each score includes confidence and a bounded weight-sensitivity range. Missing information is never treated as zero risk.</p>
+    <h2>Historical v2</h2><p>The previous sanctions-weighted model remains available at <a href="/countries/methodology/v2">the v2 methodology page</a> and through explicit API requests using <code>?methodology=v2</code>.</p></div></article></div></div>`;
 }
 
 function renderMethodologyV2Body(): string {
@@ -1729,7 +1742,7 @@ function renderRegulatoryTransparencyBody(): string {
       : `<p>No authority entry was resolved in the directory snapshot. This is not evidence that no regulator exists.</p>`;
     return `<article><h3>${escapeHtml(signal.name)} (${signal.iso2})</h3><p><strong>Transparency Index:</strong> not scored</p><p>${escapeHtml(signal.authorityEvidenceState)} · ${signal.officialDirectoryAuthorities} mapped official authorities. ${enforcementCount > 0 ? `${enforcementCount} authority evidence records are enforcement-visible.` : "Enforcement visibility remains unknown or limited to identity/activity evidence."} A blocked source is not described as no enforcement.</p>${authorityItems}<p><a href="${escapeHtml(countryHref)}">View full country evidence</a></p></article>`;
   }).join("");
-  return `<main class="content-page"><h1>Regulatory ecosystem and enforcement visibility</h1><p>RegActions maps official authorities, mandate families, publication access states and RegActions feed coverage across 213 jurisdictions. This evidence layer is separate from Country Risk v4 and does not judge regulatory strength.</p><p><strong>Transparency Index:</strong> not scored.</p><p>If we haven’t found published decisions, that doesn’t mean the regulator took no action.</p><h2>Browse jurisdiction evidence</h2>${countries}<p><a href="/developers#access">Register for the read-only regulatory signal API</a> · <a href="/countries">Browse country profiles</a></p><h2>Official directory sources</h2><ul><li><a href="https://www.bis.org/regauth.htm" rel="noopener">BIS regulatory authorities</a></li><li><a href="https://www.iosco.org/v2/about/?subsection=membership&amp;memid=1" rel="noopener">IOSCO members</a></li><li><a href="https://www.iais.org/about-the-iais/iais-members/" rel="noopener">IAIS members</a></li><li><a href="https://www.iopsweb.org/en/membership/iops-members-and-observers.html" rel="noopener">IOPS members and observers</a></li><li><a href="https://egmontgroup.org/members-by-region/" rel="noopener">Egmont Group FIUs</a></li></ul></main>`;
+  return `<main class="content-page"><h1>Regulatory ecosystem and enforcement visibility</h1><p>RegActions maps official authorities, mandate families, publication access states and RegActions feed coverage across 213 jurisdictions. This evidence layer is separate from Country Risk v${COUNTRY_RISK_V3_METHODOLOGY_VERSION} and does not judge regulatory strength.</p><p><strong>Transparency Index:</strong> not scored.</p><p>If we haven’t found published decisions, that doesn’t mean the regulator took no action.</p><h2>Browse jurisdiction evidence</h2>${countries}<p><a href="/developers#access">Register for the read-only regulatory signal API</a> · <a href="/countries">Browse country profiles</a></p><h2>Official directory sources</h2><ul><li><a href="https://www.bis.org/regauth.htm" rel="noopener">BIS regulatory authorities</a></li><li><a href="https://www.iosco.org/v2/about/?subsection=membership&amp;memid=1" rel="noopener">IOSCO members</a></li><li><a href="https://www.iais.org/about-the-iais/iais-members/" rel="noopener">IAIS members</a></li><li><a href="https://www.iopsweb.org/en/membership/iops-members-and-observers.html" rel="noopener">IOPS members and observers</a></li><li><a href="https://egmontgroup.org/members-by-region/" rel="noopener">Egmont Group FIUs</a></li></ul></main>`;
 }
 
 /**
@@ -3186,7 +3199,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       name: `Global Country Risk Ratings ${fatfYear}`,
-      description: `${globalIndexRated} methodology v4 scores across ${globalIndexCount} covered jurisdictions; ${globalIndexProvisional} are explicitly provisional and ${globalIndexInsufficient} are withheld rather than treated as zero risk.`,
+      description: `${globalIndexRated} methodology v${COUNTRY_RISK_V3_METHODOLOGY_VERSION} scores across ${globalIndexCount} covered jurisdictions; ${globalIndexProvisional} are explicitly provisional and ${globalIndexInsufficient} are withheld rather than treated as zero risk.`,
       url: `${BASE_URL}/countries`,
       isPartOf: { "@type": "WebSite", name: SITE_NAME, url: "https://regactions.com" },
     },
@@ -3195,7 +3208,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         "@context": "https://schema.org",
         "@type": "Dataset",
         name: "RegActions Country AML Risk Ratings",
-        description: `Country-level AML/financial-crime risk ratings for ${globalIndexCount} jurisdictions under methodology v4. The headline score combines FATF AML/CFT effectiveness, FATF technical compliance, and six inverted World Bank governance dimensions. Beneficial ownership is a visible breakout; FATF listings and sanctions are regulatory treatment overlays, not extra score inputs. ${globalIndexComplete} are complete, ${globalIndexProvisional} provisional and ${globalIndexInsufficient} insufficient-data. Transparency International CPI is context only.`,
+        description: `Country-level AML/financial-crime risk ratings for ${globalIndexCount} jurisdictions under methodology v${COUNTRY_RISK_V3_METHODOLOGY_VERSION}. A full rating combines FATF effectiveness and technical compliance with World Bank governance and political stability. A FATF listing can stand in for missing assessment grades. EU listing or certain financial restrictions can set a minimum. ${globalIndexComplete} are complete, ${globalIndexProvisional} provisional and ${globalIndexInsufficient} insufficient-data. Transparency International CPI is context only.`,
         url: `${BASE_URL}/countries`,
         keywords: [
           "country risk ratings",
@@ -3210,6 +3223,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
           { "@type": "PropertyValue", name: "FATF AML/CFT effectiveness pillar" },
           { "@type": "PropertyValue", name: "FATF technical compliance pillar" },
           { "@type": "PropertyValue", name: "World Bank governance and institutions pillar" },
+          { "@type": "PropertyValue", name: "World Bank political stability pillar" },
           { "@type": "PropertyValue", name: "Beneficial-ownership breakout" },
           { "@type": "PropertyValue", name: "FATF listing treatment overlay" },
           { "@type": "PropertyValue", name: "Sanctions treatment overlay" },
@@ -3293,20 +3307,21 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   });
   pages.push({
     path: "/countries/methodology",
-    title: "Country Risk Score Methodology | RegActions",
+    title: `Country Risk Score v${COUNTRY_RISK_V3_METHODOLOGY_VERSION} Methodology | RegActions`,
     description:
-      "RegActions Country Risk Score v4 methodology: FATF effectiveness, legal safeguards, World Bank governance, beneficial ownership and regulatory overlays.",
+      `RegActions Country Risk Score v${COUNTRY_RISK_V3_METHODOLOGY_VERSION}: FATF effectiveness, technical compliance, World Bank governance, political stability and minimum scores.`,
     keywords:
       "country risk score methodology, AML country risk methodology, FATF effectiveness, beneficial ownership, sanctions overlay, how country risk is calculated",
     ogType: "article",
     bodyContent: renderMethodologyBody(),
+    dateModified: COUNTRY_PAGE_DATE,
     breadcrumbLabel: "Methodology",
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "Article",
       headline: "How the RegActions Country Risk Score is calculated",
       description:
-        "Current methodology v4 for the deterministic RegActions Country Risk Score.",
+        `Method ${COUNTRY_RISK_V3_METHODOLOGY_VERSION} for the RegActions Country Risk Score, including how customer checks are set separately.`,
       url: `${BASE_URL}/countries/methodology`,
       author: { "@type": "Organization", name: SITE_NAME, url: "https://regactions.com" },
       publisher: { "@type": "Organization", name: SITE_NAME },
@@ -3396,11 +3411,11 @@ async function buildPageMetas(): Promise<PageMeta[]> {
       : sanctionsClassificationPublished
         ? `${country.name} sanctions, is ${country.name} sanctioned, ${country.name} OFAC, ${country.name} embargo, ${country.name} country risk`
         : `${country.name} enforcement, ${country.name} financial regulators, ${country.name} fines, ${country.name} AML risk, ${country.name} country risk`;
-    const datasetDesc = `${country.name} country-risk profile under methodology v4: ${
+    const datasetDesc = `${country.name} country-risk profile under methodology v${view.riskV3.methodologyVersion}: ${
       status ? `FATF ${listLabel} status` : "FATF listing status"
     }, ${
       sanctionsClassificationPublished ? metaSanctions.headline.replace(/\.$/, "") : "sanctions evidence incomplete"
-    }. The headline score combines AML/CFT effectiveness, technical compliance, and governance and institutions; beneficial ownership is a breakout and FATF/sanctions are not score inputs. Regulatory ecosystem and enforcement visibility are separate evidence signals.`;
+    }. A full rating combines AML/CFT effectiveness, technical compliance, governance and political stability. A FATF listing can stand in for missing grades. EU listing or certain financial restrictions can set a minimum. Regulatory ecosystem and enforcement visibility are separate evidence signals.`;
     pages.push({
       path,
       title,
@@ -3436,6 +3451,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
             { "@type": "PropertyValue", name: "FATF AML/CFT effectiveness pillar" },
             { "@type": "PropertyValue", name: "FATF technical compliance pillar" },
             { "@type": "PropertyValue", name: "Governance and institutions pillar" },
+            { "@type": "PropertyValue", name: "Political stability pillar" },
             { "@type": "PropertyValue", name: "Beneficial-ownership breakout" },
             { "@type": "PropertyValue", name: "FATF listing treatment overlay" },
             { "@type": "PropertyValue", name: "Sanctions treatment overlay" },
@@ -4303,6 +4319,8 @@ export {
   generateSitemapUrlset,
   renderPage,
   renderCountryFatfBody,
+  renderGlobalIndexBody,
+  renderMethodologyBody,
   renderRegulatoryTransparencyBody,
   sitemapLastmod,
   sitemapSectionForPath,

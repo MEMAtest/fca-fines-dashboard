@@ -72,7 +72,9 @@ describe("CountryRiskMap coverage", () => {
     const finder = await screen.findByRole("combobox", { name: "Find on map" });
     expect(finder.querySelectorAll("option:not(:disabled)")).toHaveLength(214);
     expect(container.querySelector(".cx-map__pin")?.textContent).toContain("Singapore · ");
-    expect(screen.getByText("Lower 0–2.9")).toBeInTheDocument();
+    expect(screen.getByText("Lower 0–3.7")).toBeInTheDocument();
+    expect(screen.getByText("Moderate 3.8–4.9")).toBeInTheDocument();
+    expect(screen.getByText(/Provisional scores of 3.7 or less stay Moderate/)).toBeInTheDocument();
     fireEvent.change(finder, { target: { value: "MU" } });
     expect(onSelect).toHaveBeenCalledWith("MU");
     fireEvent.click(screen.getByRole("button", { name: "Show Germany on map" }));
@@ -91,6 +93,13 @@ describe("CountryRiskMap coverage", () => {
     expect(index).toHaveLength(214);
     expect(marks.map((mark) => mark.dataset.iso2).sort()).toEqual(index.map(({ country }) => country.iso2).sort());
     expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(46);
+    const provisional = index.filter(entry => entry.status === "provisional" && entry.score !== null && entry.score <= 3.7);
+    expect(provisional.map(entry => entry.country.iso2).sort()).toEqual(["AS", "GG", "GU", "VI"]);
+    expect(index.some(entry => entry.status === "complete" && entry.score === 3.7)).toBe(true);
+    for (const { country, status } of index.filter(entry => entry.score !== null && entry.score <= 3.7)) {
+      const mark = marks.find((item) => item.dataset.iso2 === country.iso2)!;
+      expect(mark.getAttribute("fill")).toBe(status === "complete" ? BAND_COLOUR.low : BAND_COLOUR.moderate);
+    }
     for (const { country, score, band } of index) {
       const mark = marks.find((item) => item.dataset.iso2 === country.iso2)!;
       expect(mark.tagName).toBe(SMALL_PLACE_COORDS[country.iso2] ? "circle" : "path");

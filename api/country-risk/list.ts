@@ -3,6 +3,7 @@ import { pageCountries } from "../../src/data/countryView.js";
 import { computeCountryRiskV2, COUNTRY_RISK_METHODOLOGY_VERSION } from "../../src/data/countryRiskV2.js";
 import { computeCountryRiskV3 } from "../../src/data/countryRiskV3.js";
 import { resolveCountryRiskMethodology, CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "../../src/data/countryRiskMethodology.js";
+import { countryRecommendedChecks } from "../../src/data/countryRecommendedChecks.js";
 import { computeCountryRiskScore } from "../../src/data/countryRiskScore.js";
 import { governanceSourceFor } from "../../src/data/governanceV4.js";
 import { countryRiskSourcesForMethodology } from "../../src/data/countryRiskSources.js";
@@ -35,6 +36,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return {
           country,
           result,
+          recommendedChecks: countryRecommendedChecks(country, asOf),
           surface,
           governanceSource: result.pillars.governance.score === null ? null : governanceSourceFor(country.iso2),
           previous: null,

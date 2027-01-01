@@ -18,7 +18,7 @@ describe("country watchlist", () => {
     expect(where).toMatchObject({ pathname: "/watchlist", hash: "#gb-pa" });
     expect(screen.getByRole("status")).toHaveTextContent("Added 2 countries.");
     expect(screen.getByText(/Atlantis/)).toBeVisible();
-    expect(screen.getByRole("row", { name: /Panama \d\.\d (Low|Moderate|High|Very high)/ })).toBeVisible();
+    expect(screen.getByRole("row", { name: /Panama \d\.\d (Lower|Moderate|High|Very high)/ })).toBeVisible();
   });
   it("reads an uploaded file without sending it anywhere", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");

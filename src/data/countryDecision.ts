@@ -21,6 +21,7 @@ import { CPI_YEAR, type CpiEntry } from "./cpiData.js";
 import type { FatfStatus } from "./fatfStatus.js";
 import { isEuHighRiskListed } from "./euHighRiskList.js";
 import { isEuTaxListed } from "./euTaxList.js";
+import { COUNTRY_TREATMENT_POLICY_VERSION, countryTreatmentPolicy, type CountryTreatmentPolicy } from "./countryTreatmentPolicy.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function fmt(iso: string): string {
@@ -67,10 +68,15 @@ export interface CountryDecision {
   verdictHeadline: string;
   verdictParagraph: string;
   treatment: string;
+  treatmentPolicyVersion: typeof COUNTRY_TREATMENT_POLICY_VERSION;
+  /** Why the existing checks remain in place despite a change in the rating. */
+  treatmentNote: string | null;
   /** Short label for the treatment card. Same rules as `treatment`. */
   treatmentHeadline: string;
   /** Whether enhanced checks apply to every relationship, only where a trigger is present, or not by default. */
   enhancedScope: EnhancedScope;
+  /** A pending programme can widen checks without taking away the trigger review. */
+  retainTriggerReview: boolean;
   /** The same, for a firm that the EU high-risk list does not bind. */
   enhancedScopeOutsideEu: EnhancedScope;
   /**
@@ -102,6 +108,8 @@ export interface DecisionInput {
     score: number | null;
     band: RiskBand | null;
     status: CountryRiskPublicationStatus;
+    /** Month of the older full assessment if the sensitivity test crosses a band. */
+    sensitiveAssessment?: string;
     /** Pillar total before any minimum; contributions add up to this, not to a raised score. */
     underlyingScore?: number | null;
     /** "Raised from 4.6 to our 7.0 minimum because …", or null. */
@@ -130,12 +138,28 @@ export interface DecisionInput {
   sanctions?: CountrySanctions;
   sanctionsTier?: SanctionsTier;
   sanctionsCoverageComplete: boolean;
+  /** Checks only. A programme awaiting verification is not a current legal finding. */
+  pendingProgrammeChecks?: "screen" | "enhanced" | "permission";
   enforcementAssessed: boolean;
   /** Codes of the regulators RegActions tracks here (names the enforcement checklist item). */
   regulatorCodes?: string[];
   cpi?: CpiEntry;
   fatf?: FatfStatus;
   lastPlenary: string;
+}
+
+type DecisionContext = DecisionInput & { policy: CountryTreatmentPolicy };
+
+function withTreatmentPolicy(input: DecisionInput): DecisionContext {
+  const { score, band } = input.riskResult;
+  const scoreAvailable = input.scoreAvailable && score !== null && band !== null;
+  const policy = countryTreatmentPolicy(input.iso2, scoreAvailable ? band : null);
+  return { ...input, scoreAvailable, policy };
+}
+
+function treatmentNote({ policy, riskResult }: DecisionContext): string | null {
+  if (!policy.note || !riskResult.sensitiveAssessment) return policy.note;
+  return `${policy.note} The full assessment dates from ${fmt(riskResult.sensitiveAssessment)}. A one-point change in effectiveness risk could change the rating band.`;
 }
 
 /** key → a short qualifier phrase for the verdict headline/paragraph. */
@@ -194,27 +218,41 @@ const NARROW_MEASURE = /arms embargo on|satisfying of certain claims/i;
  * also files arms embargoes (Hong Kong) and claims clauses (Serbia, Montenegro)
  * under the sectoral tier; those alone do not set the level of due diligence.
  */
-function hasBroadSectoralSanctions(input: DecisionInput): boolean {
-  return input.sanctionsCoverageComplete && !!input.sanctions?.programs.some(
+function hasBroadSectoralSanctions(sanctions?: CountrySanctions): boolean {
+  return !!sanctions?.programs.some(
     (programme) => programme.tier === "sectoral" && !NARROW_MEASURE.test(programme.program),
   );
+}
+
+/** Carry forward only the checks, not the statement that a measure is in force. */
+export function pendingProgrammeChecks(sanctions?: CountrySanctions): DecisionInput["pendingProgrammeChecks"] {
+  if (hasComprehensiveSanctions(sanctions)) return "permission";
+  if (hasBroadSectoralSanctions(sanctions)) return "enhanced";
+  return sanctions?.programs.length ? "screen" : undefined;
+}
+
+function requiresEnhancedProgrammeChecks(input: DecisionInput): boolean {
+  return (input.sanctionsCoverageComplete && hasBroadSectoralSanctions(input.sanctions))
+    || input.pendingProgrammeChecks === "enhanced" || input.pendingProgrammeChecks === "permission";
 }
 
 /**
  * The short label above the treatment sentence.
  *
- * This used to be derived from the risk band alone, which put "Standard +
- * Enhanced Checks" above a card stating that every activity is restricted:
- * Cuba sits in the moderate band and is under a comprehensive embargo. A legal
- * instrument outranks the band here exactly as it does in `treatmentFor`.
+ * A legal instrument outranks the policy minimum here exactly as it does
+ * in `treatmentFor`, including when an embargo restricts every activity.
  */
 export function treatmentHeadline(input: DecisionInput): string {
+  return headlineFor(withTreatmentPolicy(input));
+}
+
+function headlineFor(input: DecisionContext): string {
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   if (input.fatf?.requiredAction === "countermeasures" || comprehensive) return "Enhanced DD + Restrictions";
   if (input.fatf?.requiredAction === "enhanced-due-diligence") return "Enhanced Due Diligence";
   if (!input.scoreAvailable) return input.fatf ? "Enhanced Due Diligence" : "More Information Needed";
-  const band = input.riskResult.band;
-  if (hasBroadSectoralSanctions(input) || isEuHighRiskListed(input.iso2) || band === "very-high" || band === "high") return "Enhanced Due Diligence";
+  const band = input.policy.controlBand;
+  if (requiresEnhancedProgrammeChecks(input) || isEuHighRiskListed(input.iso2) || band === "very-high" || band === "high") return "Enhanced Due Diligence";
   if (band === "moderate" || input.fatf) return "Standard + Enhanced Checks";
   return "Standard Due Diligence";
 }
@@ -227,30 +265,32 @@ export function treatmentHeadline(input: DecisionInput): string {
  * list (Money Laundering Regulations 2017, reg 33(1)(b) and (3), as amended by SI 2026/621, reg 19).
  * The EU high-risk list does require them, but of EU firms.
  */
-function enhancedScope(input: DecisionInput, euListed = isEuHighRiskListed(input.iso2)): EnhancedScope {
-  const band = input.riskResult.band;
-  const sanctioned = input.sanctionsCoverageComplete && Boolean(input.sanctionsTier);
+function enhancedScope(input: DecisionContext, euListed = isEuHighRiskListed(input.iso2)): EnhancedScope {
+  const band = input.policy.controlBand;
+  const needsScreening = (input.sanctionsCoverageComplete && Boolean(input.sanctionsTier)) || Boolean(input.pendingProgrammeChecks);
   if (
-    input.fatf?.listing === "call-for-action" || !input.scoreAvailable || euListed || hasBroadSectoralSanctions(input)
+    input.fatf?.listing === "call-for-action" || !input.scoreAvailable || euListed || requiresEnhancedProgrammeChecks(input)
     || (input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions))
-    || band === "very-high" || (band === "high" && sanctioned)
+    || band === "very-high" || (band === "high" && needsScreening)
   ) return "every";
   return band === "low" && !input.fatf ? "standard" : "triggers";
 }
 
-function treatmentFor(input: DecisionInput): string {
+function treatmentFor(input: DecisionContext): string {
   const notes = [
+    input.pendingProgrammeChecks && "Check the current sanctions position before proceeding. Keep screening all parties while the programme is under review.",
+    input.pendingProgrammeChecks && input.policy.controlBand === "high" && "Document the reason for accepting the relationship.",
     isEuHighRiskListed(input.iso2) && "EU firms must apply enhanced checks to business relationships and transactions that involve it, because it is on the EU high-risk list.",
     input.fatf?.listing === "increased-monitoring" && "FATF does not call for enhanced checks because of a grey listing alone, but it should count in your risk assessment.",
   ].filter(Boolean);
   return [baseTreatment(input), ...notes].join(" ");
 }
 
-function baseTreatment(input: DecisionInput): string {
+function baseTreatment(input: DecisionContext): string {
   const countermeasures = input.fatf?.requiredAction === "countermeasures";
   const enhancedDueDiligence = input.fatf?.requiredAction === "enhanced-due-diligence";
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
-  const band = input.riskResult.band;
+  const band = input.policy.controlBand;
   if (countermeasures || comprehensive)
     return "Enhanced due diligence, with restriction or prohibition of higher-risk activity.";
   if (enhancedDueDiligence)
@@ -281,7 +321,7 @@ function baseTreatment(input: DecisionInput): string {
   return `Standard due diligence is appropriate for most relationships, with enhanced review where ownership, sector exposure or transaction patterns raise the risk.${screening}`;
 }
 
-function verdict(input: DecisionInput): { headline: string; paragraph: string } {
+function verdict(input: DecisionContext): { headline: string; paragraph: string } {
   if (!input.scoreAvailable || input.riskResult.score === null || input.riskResult.band === null) {
     const fatfPhrase = input.fatf
       ? `It remains subject to the FATF ${input.fatf.listing === "call-for-action" ? "call-for-action" : "increased-monitoring"} flag, which must be handled independently.`
@@ -330,7 +370,7 @@ function verdict(input: DecisionInput): { headline: string; paragraph: string } 
     : "not currently FATF grey- or black-listed";
   const sancClause = `${input.name} is ${statementFor(input).predicate}`;
   const scrutiny =
-    input.riskResult.band === "low"
+    input.policy.controlBand === "low"
       ? ""
       : " Firms should apply additional scrutiny where exposure involves state-linked entities, restricted sectors, sensitive technology, dual-use goods or politically exposed counterparties.";
   const statusClause = input.riskResult.status === "provisional"
@@ -370,7 +410,7 @@ function treatmentOverlays(input: DecisionInput): string[] {
   return out;
 }
 
-function mitigatingFactors(input: DecisionInput): string[] {
+function mitigatingFactors(input: DecisionContext): string[] {
   const out: string[] = [];
   if (!input.fatf) out.push("Not currently on the FATF grey or black list.");
   if (input.sanctionsCoverageComplete && !hasComprehensiveSanctions(input.sanctions))
@@ -381,17 +421,17 @@ function mitigatingFactors(input: DecisionInput): string[] {
   out.push(
     !input.scoreAvailable
       ? "No low-risk conclusion is drawn until the evidence gap is resolved."
-      : input.riskResult.band === "low"
+      : input.policy.controlBand === "low"
       ? "Overall governance and institutional quality are relatively strong."
       : "Risk is concentrated in specific counterparties, sectors and transactions rather than applying uniformly.",
   );
   return out;
 }
 
-/** The band's own level, used where nothing more specific bears on an activity. */
-function baselineLevel(input: DecisionInput): ImpactLevel {
+/** The treatment minimum, used where nothing more specific bears on an activity. */
+function baselineLevel(input: DecisionContext): ImpactLevel {
   if (!input.scoreAvailable) return "Review";
-  const band = input.riskResult.band;
+  const band = input.policy.controlBand;
   if (band === "very-high" || band === "high") return "Enhanced";
   if (band === "moderate") return "Elevated";
   return "Standard";
@@ -405,10 +445,11 @@ function baselineLevel(input: DecisionInput): ImpactLevel {
  * argues against it. Where the level comes from the band, the band is the
  * reason and the row has to say so.
  */
-function bandClause(input: DecisionInput): string {
+function bandClause(input: DecisionContext): string {
   if (!input.scoreAvailable || input.riskResult.band === null) {
     return "no country-risk score is published, so the activity stays under review";
   }
+  if (input.policy.retained) return "the existing checks still apply despite the revised rating";
   return `the ${bandLabel(input.riskResult.band).toLowerCase()} country-risk band applies`;
 }
 
@@ -453,13 +494,13 @@ function statementFor(input: DecisionInput) {
  * sanctions evidence is incomplete we say so rather than reading silence as
  * permission.
  */
-function businessImpact(input: DecisionInput): BusinessImpactRow[] {
+function businessImpact(input: DecisionContext): BusinessImpactRow[] {
   const base = baselineLevel(input);
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   const tier = input.sanctionsCoverageComplete ? input.sanctionsTier : undefined;
   // The statement says who imposes what. Listing every regime beside the strictest tier once told UK firms that Iran was under a comprehensive UK programme.
   const sanctionsLine = statementFor(input).headline;
-  const broadSectoral = hasBroadSectoralSanctions(input);
+  const broadSectoral = input.sanctionsCoverageComplete && hasBroadSectoralSanctions(input.sanctions);
   // Only an arms embargo or a claims clause, with or without named-party lists.
   const narrowSectoral = tier === "sectoral" && !broadSectoral;
   const namedParties = !!input.sanctions?.programs.some((programme) => programme.tier === "targeted");
@@ -725,6 +766,10 @@ const DOMAIN_DILIGENCE: Record<string, string> = {
  * distinct item). Low-risk countries get proportionate standard-DD items instead.
  */
 export function treatmentChecklist(input: DecisionInput): string[] {
+  return checklistFor(withTreatmentPolicy(input));
+}
+
+function checklistFor(input: DecisionContext): string[] {
   const out: string[] = [];
   const comprehensive = input.sanctionsCoverageComplete && hasComprehensiveSanctions(input.sanctions);
   const countermeasures = input.fatf?.requiredAction === "countermeasures";
@@ -740,7 +785,9 @@ export function treatmentChecklist(input: DecisionInput): string[] {
     out.push(
       "Confirm prohibition or licensing position before any dealing (comprehensive programme)",
     );
-  } else if (input.sanctionsCoverageComplete && input.sanctionsTier) {
+  } else if (input.pendingProgrammeChecks === "permission") {
+    out.push("Check prohibitions, licences and exemptions before any dealing and screen every party");
+  } else if (input.pendingProgrammeChecks || (input.sanctionsCoverageComplete && input.sanctionsTier)) {
     out.push(
       "Screen parties, owners and cargo against applicable OFAC, UK, EU and UN lists",
     );
@@ -778,7 +825,7 @@ export function treatmentChecklist(input: DecisionInput): string[] {
   }
 
   // 5. Proportionate standard-DD items for lower-risk / thin profiles.
-  const isLow = input.scoreAvailable && input.riskResult.band === "low";
+  const isLow = input.scoreAvailable && input.policy.controlBand === "low";
   const standardItems = isLow
     ? [
         "Apply proportionate standard due diligence to new counterparties",
@@ -831,17 +878,24 @@ function whatChanged(input: DecisionInput): WhatChangedItem[] {
   ];
 }
 
-export function buildDecision(input: DecisionInput): CountryDecision {
+export function buildDecision(data: DecisionInput): CountryDecision {
+  const input = withTreatmentPolicy(data);
   const v = verdict(input);
   const drivers = scoreDrivers(input);
+  const scope = enhancedScope(input);
+  const retainTriggerReview = Boolean(input.pendingProgrammeChecks) && scope === "every"
+    && enhancedScope({ ...input, pendingProgrammeChecks: undefined }) === "triggers";
   return {
     verdictHeadline: v.headline,
     verdictParagraph: v.paragraph,
     treatment: treatmentFor(input),
-    treatmentHeadline: treatmentHeadline(input),
-    enhancedScope: enhancedScope(input),
+    treatmentPolicyVersion: COUNTRY_TREATMENT_POLICY_VERSION,
+    treatmentNote: treatmentNote(input),
+    treatmentHeadline: headlineFor(input),
+    enhancedScope: scope,
+    retainTriggerReview,
     enhancedScopeOutsideEu: enhancedScope(input, false),
-    treatmentChecklist: treatmentChecklist(input),
+    treatmentChecklist: checklistFor(input),
     scoreDrivers: drivers,
     treatmentOverlays: treatmentOverlays(input),
     riskDrivers: drivers,

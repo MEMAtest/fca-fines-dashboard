@@ -26,7 +26,7 @@ export const COUNTRY_CSV_COLUMNS = [
 ] as const;
 
 export const COUNTRY_CSV_SOURCE =
-  "RegActions country risk v3 (FATF, World Bank WGI, UN/UK/EU/US sanctions; TI CPI context only)";
+  "RegActions country risk v4.2 (FATF, World Bank WGI, UN/UK/EU/US sanctions; TI CPI context only)";
 
 /** Re-exported: the guard lives in csvFile.ts so every export shares one implementation. */
 export const escapeCsvValue = csvCell;
@@ -39,9 +39,11 @@ export interface CountryCsvOptions {
 
 export function buildCountryCsv(rows: CountryIndexEntry[], options: CountryCsvOptions = {}): string {
   const header = COUNTRY_CSV_COLUMNS.map(csvCell).join(",");
-  const lines = rows.map((e, index) =>
+  let ranked = 0;
+  const lines = rows.map((e) =>
     [
-      options.rankOf?.get(e.country.iso2) ?? index + 1,
+      e.score === null || e.resultKind === "indicative-governance-proxy" ? "" :
+        options.rankOf ? options.rankOf.get(e.country.iso2) ?? "" : ++ranked,
       e.country.name,
       // Blank rather than 0 for unscored countries: 0 would read as "no risk".
       e.score === null ? "" : e.score.toFixed(1),

@@ -120,8 +120,15 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
           </Link>
         </View>
         {Object.entries(grouped).map(([section, sectionRows]) => (
+          section === "recommended-checks" ?
+          <View key={section} style={styles.section} wrap={false}>
+            <Text style={styles.heading}>RECOMMENDED CHECKS</Text>
+            <Text style={{ marginBottom: 5 }}>{sectionRows[0].value}</Text>
+            {sectionRows.slice(1).map((row, i) => (
+              <Text key={i} style={{ marginBottom: 2 }}>{i + 1}. {row.value}</Text>
+            ))}
+          </View> :
           <View key={section} style={styles.section} break={section==="country-publication" && sectionRows.length>=6}>
-            {!section.startsWith("country-") && <Text style={styles.heading} minPresenceAhead={54}>{section === "freshness" ? "SOURCE DATES" : section.replaceAll("-", " ").toUpperCase()}</Text>}
             {sectionRows.map((row, index) => (
               section === "country-publication" || section === "country-context" ?
               <View key={row.key} wrap={false} style={{paddingVertical:3}}>
@@ -132,13 +139,16 @@ export function CountryRiskEvidencePdf({ bundle }: { bundle: CountryRiskEvidence
                   Open source{row.effectiveAt ? " · " + row.effectiveAt : ""}
                 </Link>}
               </View> :
-              <View key={`${row.key}-${index}`} style={styles.row} wrap={false}>
-                {row.section === "sanctions-programme" && row.sourceUrl.startsWith("https://")
-                  ? <Link src={row.sourceUrl} style={styles.key}>{row.key}</Link>
-                  : <Text style={styles.key}>{row.key}</Text>}
-                <Text style={styles.value}>{row.value || "Not available"}</Text>
-                <Text style={styles.status}>{row.status}</Text>
-                <Text style={styles.date}>{shortDate(row.effectiveAt)}</Text>
+              <View key={`${row.key}-${index}`} wrap={false}>
+                {index === 0 && <Text style={styles.heading}>{section === "freshness" ? "SOURCE DATES" : section.replaceAll("-", " ").toUpperCase()}</Text>}
+                <View style={styles.row}>
+                  {row.section === "sanctions-programme" && row.sourceUrl.startsWith("https://")
+                    ? <Link src={row.sourceUrl} style={styles.key}>{row.key}</Link>
+                    : <Text style={styles.key}>{row.key}</Text>}
+                  <Text style={styles.value}>{row.value || "Not available"}</Text>
+                  <Text style={styles.status}>{row.status}</Text>
+                  <Text style={styles.date}>{shortDate(row.effectiveAt)}</Text>
+                </View>
               </View>
             ))}
           </View>
