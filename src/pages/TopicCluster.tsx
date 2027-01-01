@@ -28,6 +28,7 @@ import {
 import { injectStructuredData, useSEO } from "../hooks/useSEO.js";
 import { useUnifiedData } from "../hooks/useUnifiedData.js";
 import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
+import { fcaFinesPage } from "../data/fcaFinesPage.js";
 import { hasFineAmount } from "../utils/regulatorFigures.js";
 import type { FineRecord } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
@@ -60,11 +61,12 @@ function monetaryFines(records: FineRecord[]) {
 }
 
 function FcaFinesYearReport({ year }: { year: number }) {
-  const officialUrl = `https://www.fca.org.uk/news/news-stories/${year}-fines`;
   const current = useUnifiedData({ regulator: "FCA", country: "All", year, currency: "GBP" });
   const previous = useUnifiedData({ regulator: "FCA", country: "All", year: year - 1, currency: "GBP" });
   const { openEvidence } = useEvidenceModal();
   const fines = useMemo(() => monetaryFines(current.fines), [current.fines]);
+  const official = fcaFinesPage(year, fines.length > 0);
+  const officialUrl = official.url;
   const [monthKey, setMonthKey] = useState("");
   const [chart, setChart] = useState<"count" | "amount">("count");
   const [expanded, setExpanded] = useState(false);
@@ -144,7 +146,7 @@ function FcaFinesYearReport({ year }: { year: number }) {
         <div className="fca-report-answer__links">
           <a href="#fca-monthly-heading">Monthly charts</a>
           <a href="#fca-fines-list-heading">List of fines</a>
-          <a href={officialUrl} target="_blank" rel="noreferrer">FCA {year} fines page <ExternalLink size={14} /></a>
+          <a href={officialUrl} target="_blank" rel="noreferrer">FCA {official.year} fines page <ExternalLink size={14} /></a>
           <Link to="/regulators/fca">Complete FCA fines database</Link>
         </div>
       </section>

@@ -36,6 +36,7 @@ import {
 } from "../data/regulatorCoverage.js";
 import { getCountryByIso2, countrySlug } from "../data/countries.js";
 import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
+import { fcaFinesPage } from "../data/fcaFinesPage.js";
 import { fcaSeo, regulatorSeo } from "../data/regulatorSeo.js";
 import { publicRegulatorScope } from "../data/publicRegulatorScope.js";
 import { useDebounce } from "../hooks/useDebounce.js";
@@ -239,23 +240,26 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
     return { latest, previous, change };
   }, [yearly]);
 
-  const currentYearFines = useMemo(() => primary.fines
-    .filter((record) => record.year_issued === CURRENT_YEAR && hasFineAmount(record) && !isFcaCourtOutcome(record))
-    .sort((left, right) => right.date_issued.localeCompare(left.date_issued)), [primary.fines]);
-  const currentYearTotal = useMemo(
-    () => currentYearFines.reduce((total, record) => total + record.amount, 0),
-    [currentYearFines],
-  );
+  const fcaYears = useMemo(() => [CURRENT_YEAR, CURRENT_YEAR - 1].map((issued) => {
+    const fines = primary.fines.filter((record) => record.year_issued === issued && hasFineAmount(record) && !isFcaCourtOutcome(record));
+    return { year: issued, count: fines.length, amount: fines.reduce((total, record) => total + record.amount, 0) };
+  }), [primary.fines]);
+  const [thisYear, lastYear] = fcaYears as [typeof fcaYears[number], typeof fcaYears[number]];
   const isFcaOverview = code === "FCA" && view === "overview";
   // Only quote a year total if the newest-first page includes the whole
   // year. A full page that ends in this year can be a partial result.
   const completeFcaYear = !(primary.total > primary.fines.length) ||
     primary.fines.some(record => record.year_issued < CURRENT_YEAR);
+  const completeLastYear = !(primary.total > primary.fines.length) || primary.fines.some(record => record.year_issued < lastYear.year);
+  // January starts empty, so the answer and its links stay useful with last year's.
+  const answered = thisYear.count > 0 || !completeLastYear || !lastYear.count ? thisYear : lastYear;
+  const officialPage = fcaFinesPage(CURRENT_YEAR, thisYear.count > 0);
+  const finesSentence = ({ count, amount }: typeof thisYear) => `${count.toLocaleString("en-GB")} FCA-issued ${count === 1 ? "fine" : "fines"} totalling £${amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}`;
   const showFcaAnswer = isFcaOverview && completeFcaYear && selectedYears.length === 0 && theme === "All" && sector === "All" && !query && !debouncedQuery && !primary.loading && !primary.error;
 
   useSEO({
     ...(isFcaOverview
-      ? fcaSeo(CURRENT_YEAR, !showFcaAnswer ? null : { count: currentYearFines.length, amount: currentYearTotal })
+      ? fcaSeo(CURRENT_YEAR, !showFcaAnswer ? null : thisYear)
       : view === "overview" && coverage
         ? regulatorSeo(code, coverage)
         : {
@@ -403,13 +407,14 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
             <div className="regulator-workspace__answer-copy">
               <h2 id="fca-fines-current-year">FCA fines in {CURRENT_YEAR}</h2>
               <p>
-                {currentYearFines.length ? <strong>{currentYearFines.length.toLocaleString("en-GB")} FCA-issued {currentYearFines.length === 1 ? "fine" : "fines"} totalling £{currentYearTotal.toLocaleString("en-GB", { maximumFractionDigits: 2 })}.</strong> : "No FCA-issued fines with a published amount recorded yet."}
+                {thisYear.count ? <strong>{finesSentence(thisYear)}.</strong> : "No FCA-issued fines with a published amount yet."}
+                {answered === lastYear && <> In {lastYear.year}: <strong>{finesSentence(lastYear)}.</strong></>}
                 {" "}Excludes court fines.
               </p>
             </div>
             <div className="regulator-workspace__answer-links">
-              <Link to={`/topics/fca-fines-${CURRENT_YEAR}`} aria-label={`View the ${CURRENT_YEAR} monthly report and charts`}>Monthly report <ArrowRight size={13} /></Link>
-              <a href={`https://www.fca.org.uk/news/news-stories/${CURRENT_YEAR}-fines`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("official_source_opened", { surface: "regulator_workspace", regulator: code, source_status: "official_unverified" })}>FCA official fines page <ExternalLink size={13} /></a>
+              <Link to={`/topics/fca-fines-${answered.year}`} aria-label={`View the ${answered.year} monthly report and charts`}>{answered.year} monthly report <ArrowRight size={13} /></Link>
+              <a href={officialPage.url} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("official_source_opened", { surface: "regulator_workspace", regulator: code, source_status: "official_unverified" })}>FCA official {officialPage.year} fines page <ExternalLink size={13} /></a>
             </div>
           </section>
         )}

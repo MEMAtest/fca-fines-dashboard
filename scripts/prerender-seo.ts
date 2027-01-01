@@ -93,6 +93,7 @@ import {
 } from "../src/data/countryView.js";
 import { sanctionsTierLabel, SANCTIONS_REVIEWED } from "../src/data/sanctionsStatus.js";
 import { countrySeo, fatfListSeo } from "../src/data/pageSeo.js";
+import { fcaFinesPage } from "../src/data/fcaFinesPage.js";
 import { fcaFirmSeo, fcaSeo, firmSeo, regulatorSeo } from "../src/data/regulatorSeo.js";
 import rankedComparePairs from "../src/data/rankedComparePairs.json" with { type: "json" };
 import { firstToFit, listingDescription, listingTitle } from "../src/utils/searchListing.js";
@@ -767,7 +768,8 @@ function renderFcaYearReport(
   lastUpdatedDate?: string | null,
 ): string {
   const year = report?.year ?? 2026;
-  const officialUrl = `https://www.fca.org.uk/news/news-stories/${year}-fines`;
+  const official = fcaFinesPage(year, !report || report.fineCount > 0);
+  const officialUrl = official.url;
   // Prominent, crawlable running-totals sentence near the top of the hub —
   // deliberately terse (one sentence) so it reads well as a standalone
   // snippet/PAA answer, distinct from the fuller `summary` paragraph below.
@@ -800,7 +802,7 @@ function renderFcaYearReport(
   const finesTable = fineRows
     ? `<h3>FCA fines issued in ${year}</h3><table><thead><tr><th>Firm or individual</th><th>Date</th><th>Amount</th><th>Breach</th><th>Evidence</th></tr></thead><tbody>${fineRows}</tbody></table>`
     : "";
-  return `<section class="fca-year-report"><h2>How many fines did the FCA issue in ${year}?</h2>${headlineTotals}${lastUpdatedStamp}${summary}<p>Court fines, bans, cancellations and amounts still being checked are not included.</p><p><a href="${officialUrl}" rel="noopener">Check the FCA's official ${year} fines page</a> · <a href="/regulators/fca">Explore the FCA fines database</a> · <a href="/topics/fca-fines-${year}">Read the FCA fines ${year} monthly report</a> · <a href="/fines/actions?regulator=FCA&amp;year=${year}">View all ${year} FCA enforcement actions</a></p>${monthlyTable}${finesTable}</section>`;
+  return `<section class="fca-year-report"><h2>How many fines did the FCA issue in ${year}?</h2>${headlineTotals}${lastUpdatedStamp}${summary}<p>Court fines, bans, cancellations and amounts still being checked are not included.</p><p><a href="${officialUrl}" rel="noopener">Check the FCA's official ${official.year} fines page</a> · <a href="/regulators/fca">Explore the FCA fines database</a> · <a href="/topics/fca-fines-${year}">Read the FCA fines ${year} monthly report</a> · <a href="/fines/actions?regulator=FCA&amp;year=${year}">View all ${year} FCA enforcement actions</a></p>${monthlyTable}${finesTable}</section>`;
 }
 
 /**
@@ -2743,7 +2745,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
           temporalCoverage: String(year),
           spatialCoverage: { "@type": "Place", name: "United Kingdom" },
           creator: { "@type": "Organization", name: SITE_NAME, url: BASE_URL },
-          isBasedOn: `https://www.fca.org.uk/news/news-stories/${year}-fines`,
+          isBasedOn: fcaFinesPage(year, report.fineCount > 0).url,
           dateModified: report.latestDate ?? undefined,
           size: report.fineCount,
         },
