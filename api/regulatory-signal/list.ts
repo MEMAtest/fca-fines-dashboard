@@ -4,6 +4,7 @@ import {
   REGULATORY_SIGNAL_METHODOLOGY_VERSION,
 } from "../../src/data/regulatorySignalExport.js";
 import { listRegulatorySignalCountries, REGULATORY_SIGNAL_COUNTRY_COUNT, REGULATORY_SIGNAL_GENERATED_AT } from "../../src/data/regulatorySignal.js";
+import { FORMER_OFFSHORE_IFC, isFormerOffshoreRegion } from "../../src/data/countries.js";
 import { PUBLIC_REGULATOR_CODES } from "../../src/data/regulatorCoverage.js";
 import { authoriseDeveloperApiRequest, setDeveloperApiCache } from "../../server/services/developerApiAccess.js";
 
@@ -15,7 +16,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const region = typeof req.query.region === "string" ? req.query.region.trim().toLowerCase() : "";
   const rows = listRegulatorySignalCountries()
-    .filter((country) => !region || country.region.toLowerCase() === region)
+    .filter((country) => !region || (isFormerOffshoreRegion(region)
+      ? FORMER_OFFSHORE_IFC.includes(country.iso2)
+      : country.region.toLowerCase() === region))
     .map((country) => {
       const evidence = buildRegulatorySignalEvidence(country.iso2)!;
       return {

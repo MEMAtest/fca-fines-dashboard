@@ -6,7 +6,7 @@ import { CountryFlag } from "../../components/CountryFlag.js";
 import type { CountryIndexEntry } from "../../data/countryView.js";
 import { mostOnOneList } from "../../data/sanctionedNames.js";
 import { useSanctionedNames } from "../../hooks/useSanctionedNames.js";
-import { countryPath, CountryRiskMap, FILTER_KEYS, matchesFilters, readFilters } from "./data.js";
+import { countryPath, CountryRiskMap, FILTER_KEYS, matchesFilters, readFilters, upgradeFilterParams } from "./data.js";
 import { JurisdictionFilters } from "./JurisdictionFilters.js";
 import { buildLayer, LAYERS, membersOf, readLayer, type MapLayer } from "./mapLayers.js";
 import { CompareTray, type Selection } from "./RatingsTab.js";
@@ -32,7 +32,7 @@ export function MapTab({ index, regions, sanctionsReady, onSelect, ...selection 
   const layer = useMemo(() => (chosen === "names" && names.state !== "ready" ? null : buildLayer(chosen, index, names.lists)), [chosen, index, names]);
 
   const set = (changes: Record<string, string>) => setParams((current) => {
-    const next = new URLSearchParams(current);
+    const next = upgradeFilterParams(new URLSearchParams(current));
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);

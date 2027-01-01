@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { countrySlug, type Country } from "../../data/countries.js";
+import { countrySlug, isFormerOffshoreRegion, isTerritory, type Country } from "../../data/countries.js";
 import type { RiskBand } from "../../data/countryRiskScore.js";
 import type { CountryIndexEntry } from "../../data/countryView.js";
 
@@ -51,17 +51,23 @@ export function countCountries(index: CountryIndexEntry[]): CountryCounts {
 /** The choices on the Ratings and Map tabs. Kept in the address so a view can be shared. */
 export interface Filters {
   region: string;
+  /** "1" lists dependent territories only. */
+  territories: string;
   band: string;
   coverage: string;
   fatf: string;
   sanctions: string;
 }
 
-export const FILTER_KEYS = ["region", "band", "coverage", "fatf", "sanctions"] as const;
+export const FILTER_KEYS = ["region", "territories", "band", "coverage", "fatf", "sanctions"] as const;
 
 export function readFilters(params: URLSearchParams): Filters {
+  const region = params.get("region") ?? "";
+  // Old links asked for "Offshore / IFC", which is no longer a region.
+  const old = isFormerOffshoreRegion(region);
   return {
-    region: params.get("region") ?? "",
+    region: old ? "" : region,
+    territories: old || params.get("territories") === "1" ? "1" : "",
     band: params.get("band") ?? "",
     coverage: params.get("coverage") ?? "",
     fatf: params.get("fatf") ?? "",
@@ -69,8 +75,18 @@ export function readFilters(params: URLSearchParams): Filters {
   };
 }
 
+/** Rewrites an old region link in place, before a filter on it is changed. */
+export function upgradeFilterParams(params: URLSearchParams): URLSearchParams {
+  if (isFormerOffshoreRegion(params.get("region") ?? "")) {
+    params.delete("region");
+    params.set("territories", "1");
+  }
+  return params;
+}
+
 export function matchesFilters(entry: CountryIndexEntry, filters: Filters, sanctionsReady: boolean): boolean {
   if (filters.region && entry.country.region !== filters.region) return false;
+  if (filters.territories && !isTerritory(entry.country)) return false;
   if (filters.band && entry.band !== filters.band) return false;
   if (filters.coverage && entry.status !== filters.coverage) return false;
   if (filters.fatf) {

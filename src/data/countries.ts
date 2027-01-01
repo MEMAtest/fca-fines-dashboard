@@ -17,8 +17,7 @@ export type CountryRegion =
   | "Americas"
   | "Asia Pacific"
   | "Europe"
-  | "Middle East"
-  | "Offshore / IFC";
+  | "Middle East";
 
 export interface Country {
   iso2: string; // ISO 3166-1 alpha-2 (primary key everywhere)
@@ -32,6 +31,17 @@ export interface Country {
   /** extra names/spellings seen in source feeds, for resolveCountry(). */
   aliases?: string[];
 }
+
+/** The places once grouped as a sixth "Offshore / IFC" region. Old links and API calls still ask for them. */
+export const FORMER_OFFSHORE_IFC: readonly string[] = [
+  "JE", "GG", "IM", "GI", "KY", "BM", "VG", "TC", "AI", "MS", "VI", "PR", "AS", "GU", "AW", "CW", "SX", "BS", "BB", "AG",
+];
+
+/** True when a request names that old region, in any case. */
+export const isFormerOffshoreRegion = (value: string): boolean => value.replace(/\s+/g, "").toLowerCase() === "offshore/ifc";
+
+/** A dependent territory: not a UN member, with a parent state. */
+export const isTerritory = (country: Pick<Country, "unMember" | "parent">): boolean => !country.unMember && Boolean(country.parent);
 
 /** Flag emoji from an ISO alpha-2 code (regional indicator symbols). */
 export function flagEmoji(iso2: string): string {
@@ -273,27 +283,27 @@ export const COUNTRIES: Country[] = [
   c("AE", "ARE", "United Arab Emirates", "Middle East", "Gulf", { aliases: ["UAE"] }),
   c("YE", "YEM", "Yemen", "Middle East", "Western Asia", { aliases: ["Yemen, Rep."] }),
 
-  // ── Offshore / IFC (crown dependencies, overseas territories, IFCs) ────────
-  c("JE", "JEY", "Jersey", "Offshore / IFC", "Crown Dependency", { unMember: false, parent: "GB" }),
-  c("GG", "GGY", "Guernsey", "Offshore / IFC", "Crown Dependency", { unMember: false, parent: "GB", aliases: ["Bailiwick of Guernsey"] }),
-  c("IM", "IMN", "Isle of Man", "Offshore / IFC", "Crown Dependency", { unMember: false, parent: "GB" }),
-  c("GI", "GIB", "Gibraltar", "Offshore / IFC", "British Overseas Territory", { unMember: false, parent: "GB" }),
-  c("KY", "CYM", "Cayman Islands", "Offshore / IFC", "British Overseas Territory", { unMember: false, parent: "GB" }),
-  c("BM", "BMU", "Bermuda", "Offshore / IFC", "British Overseas Territory", { unMember: false, parent: "GB" }),
-  c("VG", "VGB", "British Virgin Islands", "Offshore / IFC", "British Overseas Territory", { unMember: false, parent: "GB", aliases: ["Virgin Islands, British", "Virgin Islands (UK)", "Virgin Islands UK"] }),
-  c("TC", "TCA", "Turks and Caicos Islands", "Offshore / IFC", "British Overseas Territory", { unMember: false, parent: "GB" }),
-  c("AI", "AIA", "Anguilla", "Offshore / IFC", "British Overseas Territory", { unMember: false, parent: "GB" }),
-  c("MS", "MSR", "Montserrat", "Offshore / IFC", "British Overseas Territory", { unMember: false, parent: "GB" }),
-  c("VI", "VIR", "US Virgin Islands", "Offshore / IFC", "US Caribbean Territory", { unMember: false, parent: "US", aliases: ["Virgin Islands, U.S.", "Virgin Islands (US)", "United States Virgin Islands", "US Virgin Islands"] }),
-  c("PR", "PRI", "Puerto Rico", "Offshore / IFC", "US Caribbean Territory", { unMember: false, parent: "US" }),
-  c("AS", "ASM", "American Samoa", "Offshore / IFC", "US Pacific Territory", { unMember: false, parent: "US" }),
-  c("GU", "GUM", "Guam", "Offshore / IFC", "US Pacific Territory", { unMember: false, parent: "US" }),
-  c("AW", "ABW", "Aruba", "Offshore / IFC", "Dutch Caribbean", { unMember: false, parent: "NL" }),
-  c("CW", "CUW", "Curaçao", "Offshore / IFC", "Dutch Caribbean", { unMember: false, parent: "NL", aliases: ["Curacao"] }),
-  c("SX", "SXM", "Sint Maarten", "Offshore / IFC", "Dutch Caribbean", { unMember: false, parent: "NL" }),
-  c("BS", "BHS", "Bahamas", "Offshore / IFC", "Caribbean", { aliases: ["Bahamas, The"] }),
-  c("BB", "BRB", "Barbados", "Offshore / IFC", "Caribbean"),
-  c("AG", "ATG", "Antigua and Barbuda", "Offshore / IFC", "Caribbean"),
+  // ── Dependent territories and financial centres, each in its geographic region ──
+  c("JE", "JEY", "Jersey", "Europe", "Crown Dependency", { unMember: false, parent: "GB" }),
+  c("GG", "GGY", "Guernsey", "Europe", "Crown Dependency", { unMember: false, parent: "GB", aliases: ["Bailiwick of Guernsey"] }),
+  c("IM", "IMN", "Isle of Man", "Europe", "Crown Dependency", { unMember: false, parent: "GB" }),
+  c("GI", "GIB", "Gibraltar", "Europe", "British Overseas Territory", { unMember: false, parent: "GB" }),
+  c("KY", "CYM", "Cayman Islands", "Americas", "British Overseas Territory", { unMember: false, parent: "GB" }),
+  c("BM", "BMU", "Bermuda", "Americas", "British Overseas Territory", { unMember: false, parent: "GB" }),
+  c("VG", "VGB", "British Virgin Islands", "Americas", "British Overseas Territory", { unMember: false, parent: "GB", aliases: ["Virgin Islands, British", "Virgin Islands (UK)", "Virgin Islands UK"] }),
+  c("TC", "TCA", "Turks and Caicos Islands", "Americas", "British Overseas Territory", { unMember: false, parent: "GB" }),
+  c("AI", "AIA", "Anguilla", "Americas", "British Overseas Territory", { unMember: false, parent: "GB" }),
+  c("MS", "MSR", "Montserrat", "Americas", "British Overseas Territory", { unMember: false, parent: "GB" }),
+  c("VI", "VIR", "US Virgin Islands", "Americas", "US Caribbean Territory", { unMember: false, parent: "US", aliases: ["Virgin Islands, U.S.", "Virgin Islands (US)", "United States Virgin Islands", "US Virgin Islands"] }),
+  c("PR", "PRI", "Puerto Rico", "Americas", "US Caribbean Territory", { unMember: false, parent: "US" }),
+  c("AS", "ASM", "American Samoa", "Asia Pacific", "US Pacific Territory", { unMember: false, parent: "US" }),
+  c("GU", "GUM", "Guam", "Asia Pacific", "US Pacific Territory", { unMember: false, parent: "US" }),
+  c("AW", "ABW", "Aruba", "Americas", "Dutch Caribbean", { unMember: false, parent: "NL" }),
+  c("CW", "CUW", "Curaçao", "Americas", "Dutch Caribbean", { unMember: false, parent: "NL", aliases: ["Curacao"] }),
+  c("SX", "SXM", "Sint Maarten", "Americas", "Dutch Caribbean", { unMember: false, parent: "NL" }),
+  c("BS", "BHS", "Bahamas", "Americas", "Caribbean", { aliases: ["Bahamas, The"] }),
+  c("BB", "BRB", "Barbados", "Americas", "Caribbean"),
+  c("AG", "ATG", "Antigua and Barbuda", "Americas", "Caribbean"),
 ];
 
 // ── Accessors ────────────────────────────────────────────────────────────────

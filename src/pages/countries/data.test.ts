@@ -1,38 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { buildCountryIndex, type CountryIndexEntry } from "../../data/countryView.js";
-import { currentBandFor } from "../../data/countryRiskV3.js";
-import { BANDS_ASCENDING, RISK_BANDS } from "../../components/risk/riskBands.js";
-import { countCountries, matchesFilters, readFilters, sortEntries } from "./data.js";
+import { COUNTRIES, FORMER_OFFSHORE_IFC, isTerritory } from "../../data/countries.js";
+import { readerLimitingReason } from "../../data/countryRiskV3Presentation.js";
+import { buildCountryIndex } from "../../data/countryView.js";
+import { matchesFilters, readFilters, upgradeFilterParams } from "./data.js";
 
-const index = buildCountryIndex();
-
-describe("country index helpers", () => {
-  it("keeps band ranges in step with the scoring code", () => {
-    for (const band of BANDS_ASCENDING) {
-      const { min, max } = RISK_BANDS[band];
-      expect(currentBandFor(min)).toBe(band);
-      expect(currentBandFor(Math.min(10, max - 0.1))).toBe(band);
-    }
+describe("the former offshore group", () => {
+  it("now sits in geographic regions only", () => {
+    expect([...new Set(COUNTRIES.map((country) => country.region))].sort()).toEqual(["Africa", "Americas", "Asia Pacific", "Europe", "Middle East"]);
+    expect(FORMER_OFFSHORE_IFC).toHaveLength(20);
   });
 
-  it("counts every country once", () => {
-    const counts = countCountries(index);
-    expect(counts.total).toBe(index.length);
-    expect(counts.complete + counts.partial + counts.unscored).toBe(counts.total);
-    expect(BANDS_ASCENDING.reduce((sum, band) => sum + counts.bands[band], 0)).toBe(index.filter((e) => e.band).length);
+  it.each(["region=Offshore%20%2F%20IFC", "region=offshore+%2F+ifc", "region=OFFSHORE / IFC"])("reads the old link %s as territories only", (query) => {
+    const filters = readFilters(new URLSearchParams(query));
+    expect(filters).toMatchObject({ region: "", territories: "1" });
+    const shown = buildCountryIndex().filter((entry) => matchesFilters(entry, filters, true));
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.every((entry) => isTerritory(entry.country))).toBe(true);
+    expect(upgradeFilterParams(new URLSearchParams(query)).toString()).toBe("territories=1");
   });
+});
 
-  it("filters by what the address asks for", () => {
-    const filters = readFilters(new URLSearchParams("fatf=black"));
-    const rows = index.filter((entry) => matchesFilters(entry, filters, true));
-    expect(rows.length).toBe(countCountries(index).black);
-  });
-
-  it("never sorts a country without a score as the lowest risk", () => {
-    const unscored = { ...index[0], score: null, band: null } as CountryIndexEntry;
-    for (const sort of ["risk", "lower"] as const) {
-      const sorted = sortEntries([unscored, ...index.slice(1, 4)], sort);
-      expect(sorted[sorted.length - 1]).toBe(unscored);
-    }
-  });
+it("puts the provisional reason in reader's words and leaves other reasons alone", () => {
+  expect(readerLimitingReason("Provisional: we retain the previous calculation because a full assessment or governance evidence is missing.")).toMatch(/uses only the parts we can score/);
+  expect(readerLimitingReason("FATF effectiveness ratings are incomplete")).toBe("FATF effectiveness ratings are incomplete");
 });

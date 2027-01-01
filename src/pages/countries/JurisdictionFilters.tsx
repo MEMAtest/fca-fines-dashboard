@@ -15,6 +15,10 @@ export function JurisdictionFilters({ filters, regions, sanctionsReady, onChange
         <option value="">All</option>
         {regions.map((region) => <option key={region}>{region}</option>)}
       </SelectField>
+      <label className="px-select co-territories">
+        <input type="checkbox" checked={filters.territories === "1"} onChange={(event) => onChange("territories", event.target.checked ? "1" : "")} />
+        <span>Dependent territories only</span>
+      </label>
       <SelectField icon={Layers} label="Band" value={filters.band} onChange={(value) => onChange("band", value)}>
         <option value="">All</option>
         {BANDS_ASCENDING.map((band) => <option key={band} value={band}>{RISK_BANDS[band].label}</option>)}
