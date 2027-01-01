@@ -125,6 +125,13 @@ describe("views that hold a visitor code", () => {
     expect(splitViews([...reader, ...large], new Set(["large-4"])).find((item) => item.visitor === "large-4")?.kind).toBe("people");
   });
 
+  it("does not let a few active readers shield a swarm", () => {
+    const small = Array.from({ length: 14 }, (_, i) => visit(`few-${i}`, [`/case-${i}`], { country: "SG" }, 40, 2)).flat();
+    const marked = splitViews([...reader, ...small], new Set(["few-1", "few-2"]));
+    expect(marked.find((item) => item.visitor === "few-5")?.kind).toBe("robots");
+    expect(marked.find((item) => item.visitor === "few-1")?.kind).toBe("people");
+  });
+
   it("does not call readers of a few shared links a swarm, or a crowd mostly on one page", () => {
     const links = Array.from({ length: 60 }, (_, i) => visit(`link-${i}`, [`/blog/${i % 5}`], { country: "GB" }, 40, 2)).flat();
     const popular = Array.from({ length: 60 }, (_, i) => visit(`pop-${i}`, [i % 3 ? "/blog/news" : `/case-${i}`], { country: "GB" }, 40, 2)).flat();

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { SqlClient } from "../db.js";
 import { groupBy } from "./groupBy.js";
-import { actionsOf, summariseOrigins, type OriginReport } from "./visitOrigins.js";
+import { isUse, summariseOrigins, type OriginReport } from "./visitOrigins.js";
 import { loadVisitEvents, tellStories, type StoryReport } from "./visitStories.js";
 
 /**
@@ -180,8 +180,8 @@ function withTeam(views: Judged[]): Judged[] {
  * Readers sent the same link all open the same few.
  */
 function withoutSwarms(views: Judged[], active: ReadonlySet<string>): Judged[] {
-  const visits = [...groupBy(views.filter((view) => view.kind === "people" && view.visitor && view.country), (view) => view.visitor!).values()];
-  const quiet = (visit: Judged[]) => visit.length === 1 && !visit[0].source && !visit[0].campaign && !active.has(visit[0].visitor!);
+  const visits = [...groupBy(views.filter((view) => view.kind === "people" && view.visitor && view.country && !active.has(view.visitor)), (view) => view.visitor!).values()];
+  const quiet = (visit: Judged[]) => visit.length === 1 && !visit[0].source && !visit[0].campaign;
   const swarm = new Set<string>();
   for (const group of groupBy(visits, (visit) => `${visit[0].country} ${dayOf(visit[0].at)}`).values()) {
     const alone = group.filter(quiet);
@@ -215,7 +215,7 @@ export async function loadVisitorReport(sql: SqlClient, days: number, now = new 
   const [views, events] = await Promise.all([loadViews(sql, since), loadVisitEvents(sql, new Date(since))]);
   const split = splitViews(views, pressed(events)), people = split.filter((view) => view.kind === "people");
   const seen = new Set(views.flatMap((view) => view.visitor ?? []));
-  return { ...summarise(split, days, now), origins: summariseOrigins(people, actionsOf(events)), stories: tellStories(people, seen, events) };
+  return { ...summarise(split, days, now), origins: summariseOrigins(people, pressed(events.filter(isUse))), stories: tellStories(people, seen, events) };
 }
 
 /** Views since a moment, judged against the last 30 days because one day alone shows too little of a robot's habits. */

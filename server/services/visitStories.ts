@@ -1,6 +1,6 @@
 import type { SqlClient } from "../db.js";
 import { groupBy } from "./groupBy.js";
-import { nameSource, sharedTowns, townKey } from "./visitOrigins.js";
+import { isUse, nameSource, sharedTowns, townKey } from "./visitOrigins.js";
 import type { PageView } from "./visitorSplit.js";
 
 /** Something a visitor did, as recorded: a press, a download, a filter. Shares the visitor's daily code with their page views. */
@@ -34,8 +34,8 @@ const MOST = { longer: 200, short: 100 };
 /** Presses that only tidy the screen say nothing about what somebody wanted. */
 const TIDYING = /^(close|cancel|open menu|show fewer)\b/i;
 
-/** Sent when a page opens, so they repeat the page view. */
-const OPENINGS = ["fines_workspace_opened", "regulator_workspace_opened"];
+/** Sent by the page itself as it opens, so they repeat the page view and do not show that anybody pressed anything. */
+const OPENINGS = ["fines_workspace_opened", "regulator_workspace_opened", "comparison_mode_entered"];
 
 export async function loadVisitEvents(sql: SqlClient, since: Date): Promise<VisitEvent[]> {
   const rows = await sql(
@@ -50,8 +50,8 @@ export async function loadVisitEvents(sql: SqlClient, since: Date): Promise<Visi
 }
 
 const PHRASES: Record<string, string> = {
-  evidence_opened: "Opened the evidence on a case", evidence_drawer_opened: "Opened the details of a case", official_source_opened: "Opened the official source",
-  evidence_basket_added: "Saved a case to a list", comparison_mode_entered: "Started a comparison", comparison_selection_changed: "Changed what to compare",
+  evidence_opened: "Opened the evidence on a case", evidence_drawer_opened: "Opened a list of cases", official_source_opened: "Opened the official source",
+  evidence_basket_added: "Saved a case to a list", comparison_selection_changed: "Changed what to compare",
   comparison_data_opened: "Opened the figures behind a comparison", comparison_link_copied: "Copied a link to a comparison",
   regulator_comparator_changed: "Changed what to compare", regulator_year_changed: "Changed the year", board_pack_started: "Started a Board Pack",
   board_pack_downloaded: "Downloaded a Board Pack", board_pack_advisory_opened: "Opened the offer of advice", board_pack_advisory_requested: "Asked for advice",
@@ -74,8 +74,6 @@ export function describeEvent(event: VisitEvent): string | null {
   }
   return PHRASES[event.event] ?? null;
 }
-
-const USED_KINDS = new Set(["file_downloaded", "evidence_export_completed", "board_pack_downloaded", "monitor_submitted", "evidence_opened", "evidence_drawer_opened", "official_source_opened"]);
 
 type Moment = { at: number; page: string | null; did: string | null; opened: boolean };
 
@@ -139,7 +137,7 @@ export function tellStories(people: PageView[], seen: ReadonlySet<string>, event
       source: checked ? nameSource(arrival?.source, arrival?.campaign).name : null, device: first?.device ?? null,
       minutes, sittings, pages: new Set(steps.map((step) => step.page)).size,
       steps: steps.slice(0, MOST_STEPS).map((step) => ({ ...step, did: inShort(step.did) })), more: Math.max(0, steps.length - MOST_STEPS),
-      used: done.some((event) => USED_KINDS.has(event.event)), checked,
+      used: done.some(isUse), checked,
     };
   }).sort((a, b) => b.at - a.at);
   const longer = stories.filter((story) => !isShort(story)), short = stories.filter(isShort);

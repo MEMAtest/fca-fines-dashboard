@@ -53,7 +53,7 @@ function Visit({ visit }: { visit: VisitStory }) {
             <time dateTime={new Date(step.at).toISOString()}>{time(step.at)}</time>
             <div>
               {step.back ? <small>Came back</small> : null}
-              {step.page.startsWith("/") && !step.page.includes(":") ? <a href={step.page} target="_blank" rel="noreferrer">{nameOf(step)}</a> : <b>{nameOf(step)}</b>}
+              {/^\/(?!\/)[^:]*$/.test(step.page) ? <a href={step.page} target="_blank" rel="noreferrer">{nameOf(step)}</a> : <b>{nameOf(step)}</b>}
               {step.did.length ? <ul>{step.did.map((did, j) => <li key={j}>{did}</li>)}</ul> : null}
             </div>
           </li>
@@ -80,7 +80,7 @@ export function OpsStories({ report }: { report?: StoryReport | null }) {
             <label>Show<select value={show} onChange={(event) => { setShow(event.target.value as Show); setMost(FEW); }}>
               <option value="longer">Did more than open one page</option>
               <option value="used">Opened evidence or took a file</option>
-              <option value="all">Every visit, one page or more</option>
+              <option value="all">One-page visits too</option>
             </select></label>
             <label>Country<select value={country} onChange={(event) => { setCountry(event.target.value); setMost(FEW); }}>
               <option value="">All countries</option>
@@ -92,9 +92,9 @@ export function OpsStories({ report }: { report?: StoryReport | null }) {
           {found.length ? null : <p className="ops-stories__none">No visits match.</p>}
           {found.length > most ? <button type="button" className="ops-stories__more" onClick={() => setMost(most + FEW)}>Show {Math.min(FEW, found.length - most)} more</button> : null}
           <p className="ops-stories__note">
-            Times are UK time. Time spent on the last page is not known, so a visit is a little longer than it says. A town is named only when somebody else came from it that day. What people type is never kept.
+            Times are UK time. Time spent on the last page is not known, so a visit is a little longer than it says. A town is named only when somebody else came from it that day. What people type is not kept in these visits.
             {unchecked ? " Visits marked \u201cNot checked\u201d have presses but no page views to match them with, as all visits before 31 December do. They could be our own testing or a robot." : ""}
-            {report?.left ? ` ${many(report.left, "older visit")} left out to keep the page quick.` : ""}
+            {report?.left ? ` ${many(report.left, "older visit")} left out to keep the page quick: it holds the newest 200 that did more than open one page, and the newest 100 that did not. The panel above counts them all.` : ""}
           </p>
         </> : <div className="ops-empty"><Footprints />{report ? "Nothing yet. It fills up as people visit." : "The visits could not be read."}</div>}
       </article>

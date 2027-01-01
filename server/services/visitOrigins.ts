@@ -53,22 +53,9 @@ export function nameSource(host: string | null | undefined, campaign: string | n
   return campaign ? { name: `Link marked \u201c${campaign}\u201d`, kind: "Another site" } : { name: UNKNOWN, kind: "Unknown" };
 }
 
-/** Events that show someone used the site, and how to say so. Moving around the site is not on the list. */
-const USED: Record<string, string> = {
-  file_downloaded: "downloaded a file",
-  evidence_export_completed: "downloaded a file",
-  board_pack_downloaded: "downloaded a board pack",
-  monitor_submitted: "asked for alerts",
-  evidence_opened: "opened the evidence",
-  evidence_drawer_opened: "opened the evidence",
-  official_source_opened: "opened an official source",
-};
-
-/** What each visitor code did that counts as using the site. */
-export function actionsOf(events: VisitEvent[]): Map<string, string[]> {
-  return new Map([...groupBy(events.filter((event) => USED[event.event]), (event) => event.visitor)]
-    .map(([visitor, list]) => [visitor, [...new Set(list.map((event) => USED[event.event]))]]));
-}
+const USES = new Set(["file_downloaded", "evidence_export_completed", "board_pack_downloaded", "evidence_opened", "evidence_drawer_opened", "official_source_opened"]);
+/** Opened evidence or took a file. Printing is left out: the browser tells us when the print window opens, not whether anything was printed. */
+export const isUse = (event: Pick<VisitEvent, "event" | "format">) => USES.has(event.event) && event.format !== "print";
 
 function tally(names: Array<string | null | undefined>, most: number): Tally[] {
   const counts = new Map<string, number>();
@@ -92,21 +79,21 @@ function places(visits: Placed[], shared: Set<string>): Tally[] {
   return named.length && rest ? [...named, { name: "Elsewhere", visits: rest }] : named;
 }
 
-export function summariseOrigins(people: PageView[], actions: Map<string, string[]>): OriginReport {
+export function summariseOrigins(people: PageView[], users: ReadonlySet<string>): OriginReport {
   const detailed = people.filter((view) => view.visitor);
   const since = detailed.length ? detailed.reduce((first, view) => Math.min(first, view.at), Infinity) : null;
   const byVisitor = groupBy([...detailed].sort((a, b) => a.at - b.at), (view) => view.visitor!);
   const visits = [...byVisitor].map(([code, views]) => {
     const arrival = views.find((view) => view.source || view.campaign);
     return {
-      views, at: views[0].at, did: actions.get(code) ?? [], country: views[0].country ?? null, city: views[0].city, device: views[0].device ?? null,
+      views, at: views[0].at, used: users.has(code), country: views[0].country ?? null, city: views[0].city, device: views[0].device ?? null,
       source: nameSource(arrival?.source, arrival?.campaign), pages: [...new Set(views.map((view) => view.path))],
     };
   });
   type Visit = (typeof visits)[number];
   const grouped = (key: (visit: Visit) => string) => [...groupBy(visits, key)].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const shared = sharedTowns(visits);
-  const used = (list: Visit[]) => list.filter((visit) => visit.did.length).length;
+  const used = (list: Visit[]) => list.filter((visit) => visit.used).length;
   return {
     since: since === null ? null : new Date(since).toISOString().slice(0, 10),
     visits: visits.length, views: detailed.length, used: used(visits),

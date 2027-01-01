@@ -31,6 +31,12 @@ describe("what each visitor did", () => {
     expect(screen.getByText("1 visit")).toBeTruthy();
   });
 
+  it("never links away from this site", () => {
+    const odd = ["//evil.example", "/board-pack/shared/:token", ""].map((page, i) => ({ at: at + i, page, did: [] }));
+    const { container } = render(<OpsStories report={{ visits: [story({ steps: odd })], left: 0 }} />);
+    expect(container.querySelectorAll("a")).toHaveLength(0);
+  });
+
   it("shows more on request and marks visits that could not be checked", () => {
     render(<OpsStories report={{ visits: Array.from({ length: 20 }, (_, i) => story({ at: at - i, checked: false, source: null })), left: 0 }} />);
     expect(screen.getAllByText("Not checked")).toHaveLength(15);

@@ -25,7 +25,12 @@ function typedOnThisPage(): string[] {
 /** The words in a button, with a space between its parts: a card's name, country and count would otherwise run together. */
 function spacedText(element: Element): string {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), parts: string[] = [];
-  while (walker.nextNode()) parts.push(walker.currentNode.textContent ?? "");
+  while (walker.nextNode()) {
+    const words = walker.currentNode.textContent ?? "";
+    // Text side by side in one element is one phrase, such as a number and its percent sign.
+    if (parts.length && walker.currentNode.previousSibling?.nodeType === Node.TEXT_NODE) parts[parts.length - 1] += words;
+    else parts.push(words);
+  }
   return parts.join(" ");
 }
 

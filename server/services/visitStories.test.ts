@@ -71,5 +71,5 @@ it("reads events that carry a code, and not the ones that repeat a page view", a
   const sql = (async (text: string, values: unknown[]) => { asked = { text, values }; return [{ visitor: "a", event: "site_action", at: String(START) }]; }) as never;
   expect(await loadVisitEvents(sql, new Date(START))).toEqual([{ visitor: "a", event: "site_action", at: START }]);
   expect(asked!.text).toContain("visitor_day IS NOT NULL");
-  expect(asked!.values[1]).toEqual(["fines_workspace_opened", "regulator_workspace_opened"]);
+  expect(asked!.values[1]).toEqual(["fines_workspace_opened", "regulator_workspace_opened", "comparison_mode_entered"]);
 });
