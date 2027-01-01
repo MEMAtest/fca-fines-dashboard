@@ -15,6 +15,8 @@ import {
 } from "./lib/euFineHelpers.js";
 import { runScraper } from "./lib/runScraper.js";
 
+import { isReviewedMasNotice, supplementMasFeed } from "./data/masReviewed.js";
+
 const SGPC_BASE_URL = "https://www.sgpc.gov.sg";
 const MAS_LIST_API_URL = `${SGPC_BASE_URL}/api/ApiMainListing/SubmitData`;
 const MAS_DETAIL_API_URL = `${SGPC_BASE_URL}/api/ApiMainListing/Detail`;
@@ -453,8 +455,11 @@ async function enrichMasEntry(entry: MasEntry) {
 export async function loadMasLiveRecords() {
   const flags = getCliFlags();
   const entries = await loadMasEntries(flags.limit && flags.limit > 0 ? flags.limit : null);
-  const records = await mapWithConcurrency(entries, 2, enrichMasEntry);
-  return records.filter((record) => record !== null);
+  // Avoid attributing a grouped announcement to one person if later syndicated.
+  const pending = entries.filter(entry => !isReviewedMasNotice(entry));
+  const records = await mapWithConcurrency(pending, 2, enrichMasEntry);
+  const live = records.filter((record) => record !== null);
+  return flags.limit ? live : supplementMasFeed(live);
 }
 
 export async function main() {

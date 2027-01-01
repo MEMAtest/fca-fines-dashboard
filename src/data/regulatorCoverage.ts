@@ -1335,7 +1335,7 @@ const REGULATOR_COVERAGE_SEED: Record<string, RegulatorCoverageSeed> = {
     count: 21,
     dataQuality: "Tested live loader",
     note:
-      "Official MAS enforcement releases distributed via the Singapore Government Press Centre, with attached notice PDFs used where available. Count reflects discrete enforcement notices after excluding MAS quarterly roundup posts.",
+      "The Singapore Government Press Centre distributes some MAS decisions. We supplement this feed with selected notices from the MAS enforcement archive. One notice can cover several parties. Coverage is partial.",
     earliestYear: 2023,
     latestYear: 2026,
     nativeCurrency: "SGD",
