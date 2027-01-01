@@ -560,6 +560,80 @@ describe("unified search theme filtering", () => {
     expect(hasIdentifiedFineWording({ summary: "Proceedings allege sanctions screening failures; the firm faces a potential fine of £10 million but was fined £1 million for a separate offence." })).toBe(true);
     expect(hasIdentifiedFineWording({ summary: "The court ordered the firm to pay a fine; it could have faced a higher fine." })).toBe(true);
   });
+
+  it("resolves natural-language year and fine queries like 'fines in 2023' instead of literal substring matching", async () => {
+    unsafe.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "1842" }]);
+    const req = { method: "GET", query: { q: "fines in 2023", sortBy: "relevance" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any;
+    const res = response();
+
+    await handler(req, res);
+
+    const [recordsSql, params] = unsafe.mock.calls[0];
+    expect(recordsSql).toContain("year_issued = $2");
+    expect(recordsSql).toContain("court fine");
+    expect(recordsSql).not.toContain("ILIKE $");
+    expect(params).toContain(2023);
+    expect(params).not.toContain("%fines in 2023%");
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json.mock.calls[0][0].filters).toMatchObject({
+      year: [2023],
+      outcome: "Fines only",
+    });
+    expect(res.json.mock.calls[0][0].resolvedScope).toMatchObject({
+      year: 2023,
+      yearSource: "query_hint",
+      finesOnly: true,
+    });
+  });
+
+  it("resolves country, regulator, theme, and firm queries paired with a year hint", async () => {
+    // UK fines in 2023
+    unsafe.mockReset().mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "42" }]);
+    let res = response();
+    await handler({ method: "GET", query: { q: "UK fines in 2023" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any, res);
+    let [recordsSql, params] = unsafe.mock.calls[0];
+    expect(recordsSql).toContain("country_code = ANY");
+    expect(recordsSql).toContain("year_issued =");
+    expect(recordsSql).toContain("court fine");
+    expect(params).toContainEqual(["GB"]);
+    expect(params).toContain(2023);
+    expect(res.json.mock.calls[0][0].resolvedScope).toMatchObject({
+      countryCodes: ["GB"],
+      countrySource: "query_hint",
+      year: 2023,
+      yearSource: "query_hint",
+      finesOnly: true,
+    });
+
+    // AML fines in 2023
+    unsafe.mockReset().mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "18" }]);
+    res = response();
+    await handler({ method: "GET", query: { q: "AML fines in 2023" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any, res);
+    [recordsSql, params] = unsafe.mock.calls[0];
+    expect(recordsSql).toContain("year_issued =");
+    expect(recordsSql).toContain("court fine");
+    expect(recordsSql).toContain("COALESCE(summary, '') ILIKE ANY");
+    expect(params).toContain(2023);
+    expect(params).toContainEqual(expect.arrayContaining(["%aml%", "%anti%money%laundering%"]));
+
+    // Barclays fines in 2023 -> firm lookup + year + finesOnly
+    unsafe.mockReset().mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "2" }]);
+    res = response();
+    await handler({ method: "GET", query: { q: "Barclays fines in 2023" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any, res);
+    [recordsSql, params] = unsafe.mock.calls[0];
+    expect(recordsSql).toContain("year_issued =");
+    expect(recordsSql).toContain("court fine");
+    expect(recordsSql).toContain("firm_individual ~* ANY");
+    expect(params).toContain(2023);
+
+    // Company names starting with a year ("2020 Financial Ltd") are NOT stripped as a year filter
+    unsafe.mockReset().mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: "0" }]);
+    res = response();
+    await handler({ method: "GET", query: { q: "2020 Financial Ltd" }, headers: { host: "regactions.com", cookie: siteTestCookie() } } as any, res);
+    [recordsSql, params] = unsafe.mock.calls[0];
+    expect(recordsSql).not.toContain("year_issued =");
+    expect(params).toContain("%2020 Financial Ltd%");
+  });
 });
 
 describe("Ask", () => {

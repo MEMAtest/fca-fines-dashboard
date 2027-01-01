@@ -31,6 +31,7 @@ import { classifyEnforcementOutcome } from '../../src/data/enforcementOutcomes.j
 import { enforcementFinesOnlyPredicate } from '../../server/services/enforcementOutcomeSql.js';
 import { outcomeCondition } from '../../server/services/outcomeIndex.js';
 import { expandSearchTerms, prepareEnforcementSearch } from '../../server/services/enforcementSearch.js';
+import { extractNaturalSearchFacets, extractYearFromQuery } from '../../server/services/naturalSearchQuery.js';
 import { expandFirmAliasTerms } from '../../server/services/firmAliases.js';
 import { displayPartyName } from '../../src/utils/firmName.js';
 import { currentApprovedControlEvidenceIdentityPredicate } from '../../server/services/controlEvidenceSql.js';
@@ -115,18 +116,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Choose amount column based on currency preference
     const trustedAmountColumn = currency === 'EUR' ? 'trusted_amount_eur' : 'trusted_amount_gbp';
 
-    const naturalControlQuery = q?.trim() ? resolveControlQuery(q.trim()) : null;
+    // Extract an unambiguous 4-digit year phrase before control/natural parsing
+    // so both "fines for cash failures in 2023" and "fines in 2023" resolve
+    // year_issued = 2023 instead of searching literal "%in 2023%" case text.
+    const extractedYearFromQ = q?.trim() ? extractYearFromQuery(q.trim()) : { year: null, remaining: '' };
+    const queryWithoutYear = extractedYearFromQ.remaining;
+    const naturalControlQuery = queryWithoutYear ? resolveControlQuery(queryWithoutYear) : null;
     const validControlCodes = new Set(CONTROL_DEFINITIONS.map((item) => item.code));
     const explicitControlCodes = control ? control.split(',').map((value) => value.trim()).filter(Boolean) : [];
     if (explicitControlCodes.some((value) => !validControlCodes.has(value))) {
       return res.status(400).json({ error: 'Invalid control filter' });
     }
+    const hasControlIntentContext = naturalControlQuery !== null || explicitControlCodes.length > 0;
+    const naturalFacets = !hasControlIntentContext && q?.trim()
+      ? extractNaturalSearchFacets(q.trim())
+      : null;
     // The UI turns natural control intent into explicit URL filters when a
     // user changes a checkbox. Keep running the same location/regulator
     // preparer on that residual text so e.g. `q=uk&countryScope=worldwide`
     // doesn't become a literal firm-name search after that transition.
     const controlIntentQuery = naturalControlQuery?.residualQuery
-      ?? (explicitControlCodes.length && q?.trim() ? q.trim() : null);
+      ?? (explicitControlCodes.length && queryWithoutYear ? queryWithoutYear : null);
     const controlSearchHints = controlIntentQuery ? prepareEnforcementSearch(controlIntentQuery) : null;
     const requestedControls = [
       ...explicitControlCodes,
@@ -134,14 +144,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     ].map((value) => value.trim()).filter((value, index, values) =>
       validControlCodes.has(value) && values.indexOf(value) === index,
     );
-    const hasControlIntentContext = naturalControlQuery !== null || explicitControlCodes.length > 0;
     const residualQuery = hasControlIntentContext
       ? (controlSearchHints && (controlSearchHints.countryHints.length || controlSearchHints.regulatorHints.length)
         ? controlSearchHints.firmIntentQuery
         : controlIntentQuery ?? '')
-      : q?.trim() ?? '';
+      : naturalFacets?.applied
+        ? naturalFacets.residualQuery
+        : q?.trim() ?? '';
     const effectiveOutcome = outcome || undefined;
-    const finesOnlyRequested = naturalControlQuery?.finesOnly || finesOnly === '1' || finesOnly === 'true';
+    const finesOnlyRequested = Boolean(
+      naturalControlQuery?.finesOnly ||
+      naturalFacets?.finesOnly ||
+      finesOnly === '1' ||
+      finesOnly === 'true',
+    );
+    const inferredYear = !year
+      ? (hasControlIntentContext ? extractedYearFromQ.year : (naturalFacets?.applied ? naturalFacets.yearHint : null))
+      : null;
+    const effectiveYearParam = year || (inferredYear ? String(inferredYear) : undefined);
+    const inferredCountryHints = hasControlIntentContext
+      ? (controlSearchHints?.countryHints ?? [])
+      : (naturalFacets?.applied ? naturalFacets.countryHints : []);
+    const inferredRegulatorHints = hasControlIntentContext
+      ? (controlSearchHints?.regulatorHints ?? [])
+      : (naturalFacets?.applied ? naturalFacets.regulatorHints : []);
     const worldwideCountryScope = countryScope === 'worldwide';
     const countryList = !worldwideCountryScope && country ? country.split(",").map(c => resolveCountry(c.trim())?.iso2 ?? c.trim().toUpperCase()).filter(Boolean) : [];
     const explicitCountryCode = countryList.join(",") || null;
@@ -150,28 +176,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const explicitRegulatorCodes = regulator?.split(',').map((value) => value.trim()).filter(Boolean) ?? [];
     const resolvedCountryCodes = explicitCountryCode
       ? countryList
-      : !worldwideCountryScope && controlSearchHints?.countryHints.length
-        ? [...controlSearchHints.countryHints]
+      : !worldwideCountryScope && inferredCountryHints.length
+        ? [...inferredCountryHints]
         : null;
     const requestedRegulatorScope = explicitRegulatorCodes.length
       ? explicitRegulatorCodes.map((value) => value.toUpperCase())
-      : controlSearchHints?.regulatorHints.length
-        ? [...controlSearchHints.regulatorHints].map((value) => value.toUpperCase())
+      : inferredRegulatorHints.length
+        ? [...inferredRegulatorHints].map((value) => value.toUpperCase())
         : requestedControls.length
           ? [...CONTROL_DISCOVERY_REGULATOR_CODES]
           : [...defaultRegulatorCodes(sector)].map((value) => value.toUpperCase());
     const resolvedRegulatorCodes = requestedControls.length
       ? requestedRegulatorScope.filter((value) => CONTROL_DISCOVERY_REGULATOR_CODES.includes(value))
       : requestedRegulatorScope;
+    const resolvedYearList = effectiveYearParam
+      ? effectiveYearParam.split(',').map((value) => Number(value.trim())).filter((value) => Number.isInteger(value))
+      : [];
     const resolvedScope = {
       countryCodes: resolvedCountryCodes,
       countrySource: explicitCountryCode ? 'explicit_filter' as const : resolvedCountryCodes ? 'query_hint' as const : 'all' as const,
       regulatorCodes: [...new Set(resolvedRegulatorCodes)],
       regulatorSource: explicitRegulatorCodes.length
         ? 'explicit_filter' as const
-        : controlSearchHints?.regulatorHints.length
+        : inferredRegulatorHints.length
           ? 'query_hint' as const
           : 'live_default' as const,
+      ...(resolvedYearList.length === 1
+        ? { year: resolvedYearList[0], yearSource: year ? 'explicit_filter' as const : 'query_hint' as const }
+        : {}),
+      ...(finesOnlyRequested ? { finesOnly: true } : {}),
       coverage: 'observed_matches' as const,
     };
 
@@ -249,18 +282,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } else if (country) {
       conditions.push(`country_code = $${paramIndex++}`);
       params.push(explicitCountryCode);
-    } else if (!worldwideCountryScope && controlSearchHints?.countryHints.length) {
+    } else if (!worldwideCountryScope && inferredCountryHints.length) {
       conditions.push(`country_code = ANY($${paramIndex++}::text[])`);
-      params.push(controlSearchHints.countryHints);
+      params.push(inferredCountryHints);
     }
 
-    if (!regulator && controlSearchHints?.regulatorHints.length) {
+    if (!regulator && inferredRegulatorHints.length) {
       conditions.push(`regulator = ANY($${paramIndex++}::text[])`);
-      params.push(controlSearchHints.regulatorHints);
+      params.push(inferredRegulatorHints);
     }
 
-    if (year) {
-      const yearList = year
+    if (effectiveYearParam) {
+      const yearList = effectiveYearParam
         .split(',')
         .map((value) => Number(value.trim()))
         .filter((value) => Number.isInteger(value));
@@ -326,6 +359,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (predicate) conditions.push(predicate);
     }
     if (finesOnlyRequested) conditions.push(enforcementFinesOnlyPredicate());
+    if (naturalFacets?.applied && naturalFacets.themePatterns?.length) {
+      const themePlaceholder = `$${paramIndex++}`;
+      params.push(naturalFacets.themePatterns);
+      conditions.push(`(
+        COALESCE(summary, '') ILIKE ANY(${themePlaceholder}::text[])
+        OR COALESCE(breach_type, '') ILIKE ANY(${themePlaceholder}::text[])
+        OR COALESCE(breach_categories::text, '') ILIKE ANY(${themePlaceholder}::text[])
+      )`);
+    }
 
     // Control discovery is grounded in either fingerprint-current indexed
     // stored-summary classifications or approved official passages whose
@@ -750,8 +792,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         outcome: effectiveOutcome || (finesOnlyRequested ? 'Fines only' : null),
         regulator: regulator || null,
         country: explicitCountryCode || null,
-        year: year
-          ? year.split(',').map(Number).filter(Number.isInteger)
+        year: effectiveYearParam
+          ? effectiveYearParam.split(',').map(Number).filter(Number.isInteger)
           : null,
         month: month ? parseInt(month) : null,
         minAmount: minAmount ? parseFloat(minAmount) : null,

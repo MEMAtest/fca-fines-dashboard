@@ -239,6 +239,21 @@ test.describe("Country Hub, Regulator Logos, and Core Workspace Live E2E", () =>
     expect(countryStat!.selWidth).toBeGreaterThanOrEqual(80);
     expect(Math.abs(countryStat!.boxTop - yearStat!.boxTop)).toBeLessThanOrEqual(4);
 
+    // Sort by select uses custom appearance: none chevron matching filter row
+    const sortAppearance = await page
+      .locator(".explorer-toolbar select")
+      .evaluate((el) => getComputedStyle(el).appearance);
+    expect(sortAppearance).toBe("none");
+
+    // Natural-language query "fines in 2023" returns real 2023 monetary fines (never 0 results)
+    await page.goto("/search?q=fines%20in%202023", { waitUntil: "networkidle" });
+    await expect(page.getByText("No actions match these filters")).toHaveCount(0);
+    await expect(page.locator(".explorer-summary__count strong")).not.toContainText(/^0 results$/);
+    await expect(page.locator(".explorer-summary__count")).toContainText("2023 (from search)");
+    await expect(page.locator(".explorer-summary__count")).toContainText("Fines only");
+    await expect(page.locator('.explorer-filters__row .px-select', { hasText: "Year" }).locator("select")).toHaveValue("2023");
+    await expect(page.locator(".explorer-row").first()).toBeVisible();
+
     expect(pageErrors).toEqual([]);
   });
 

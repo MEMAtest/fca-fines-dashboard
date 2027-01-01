@@ -52,7 +52,10 @@ export function describeResolvedScope(scope: NonNullable<Awaited<ReturnType<type
       ? scope.regulatorCodes.join(", ") || "no regulators"
       : `${scope.regulatorCodes.length} selected regulators`;
   const countrySource = scope.countrySource === "query_hint" ? " (from search)" : "";
-  return `${countries}${countrySource} · ${regulators}`;
+  const parts = [`${countries}${countrySource}`, regulators];
+  if (scope.yearSource === "query_hint" && scope.year) parts.push(`${scope.year} (from search)`);
+  if (scope.finesOnly) parts.push("Fines only");
+  return parts.join(" · ");
 }
 
 /** Every filter the Explorer offers lives in the URL. This reads them and loads the matching cases. */

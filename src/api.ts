@@ -264,6 +264,9 @@ export interface UnifiedSearchResponse {
     countrySource: "explicit_filter" | "query_hint" | "all";
     regulatorCodes: string[];
     regulatorSource: "explicit_filter" | "query_hint" | "live_default";
+    year?: number | null;
+    yearSource?: "explicit_filter" | "query_hint" | "all";
+    finesOnly?: boolean;
     /** Matching is limited to available source/index coverage; never an exhaustiveness claim. */
     coverage: "observed_matches";
   };
