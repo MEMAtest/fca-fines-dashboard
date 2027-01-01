@@ -1,3 +1,4 @@
+import { reconcileDecemberNotices } from "./data/decemberNotices.js";
 import "dotenv/config";
 import { fileURLToPath } from "node:url";
 import { buildEuFineRecord, normalizeWhitespace } from "./lib/euFineHelpers.js";
@@ -400,7 +401,7 @@ export async function loadOjkLiveRecords() {
     }
   }
   console.log(`📊 Prepared ${records.length} OJK monetary sanctions from ${finedNotices} announcements`);
-  return records;
+  return reconcileDecemberNotices(records);
 }
 
 export async function main() {
