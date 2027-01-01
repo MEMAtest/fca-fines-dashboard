@@ -4,6 +4,7 @@
  */
 import {
   computeCountryRiskScore,
+  governanceRisk,
   type RiskBand,
   type RiskDomains,
 } from "../data/countryRiskScore.js";
@@ -11,6 +12,7 @@ import { computeCountryRiskCurrent } from "../data/countryRiskMethodology.js";
 import { getCountryByIso2 } from "../data/countries.js";
 import { coveredPlaceByMapName, type CoveredPlace } from "../data/coveredPlaces.js";
 import { iso2ForFeature } from "../data/atlasResolve.js";
+import { getCurrentGovernanceDimensions } from "../data/governanceV4.js";
 import { BAND_COLOUR } from "./risk/riskBands.js";
 
 export { BAND_COLOUR };
@@ -26,6 +28,26 @@ export interface FeatureMeta {
   place?: CoveredPlace;
   /** For a territory: the rating it is covered under. */
   under?: { name: string; band: RiskBand | null; score: number | null };
+}
+
+/**
+ * Fills any gap in the tooltip's three bars from the World Bank figures the
+ * country page uses. A figure already shown is kept. Estimates are not borrowed,
+ * so a place the World Bank does not cover still reads "n/a".
+ */
+function withCurrentFigures(iso2: string, shown: RiskDomains | undefined): RiskDomains | undefined {
+  const now = getCurrentGovernanceDimensions(iso2);
+  if (!now) return shown;
+  const mean = (values: Array<number | undefined>) => {
+    const known = values.filter((value): value is number => value !== undefined);
+    return known.length ? governanceRisk(known.reduce((sum, value) => sum + value, 0) / known.length) : null;
+  };
+  return {
+    corruption: shown?.corruption ?? mean([now.cc]),
+    ruleOfLaw: shown?.ruleOfLaw ?? mean([now.rl, now.rq, now.ge]),
+    politicalStability: shown?.politicalStability ?? mean([now.pv]),
+    accountability: shown?.accountability ?? mean([now.va]),
+  };
 }
 
 /** Points and polygons must use the same published result and tooltip context. */
@@ -49,7 +71,7 @@ export function countryMapMeta(iso2: string | undefined, atlasName = ""): Featur
     score,
     band,
     // Only the three WGI mini-bars use the legacy domains.
-    domains: context.hasGovernance ? context.domains : undefined,
+    domains: withCurrentFigures(country.iso2, context.hasGovernance ? context.domains : undefined),
   };
 }
 

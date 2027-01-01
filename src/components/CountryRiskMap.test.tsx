@@ -92,7 +92,7 @@ describe("CountryRiskMap coverage", () => {
     const marks = [...container.querySelectorAll<SVGElement>("[data-iso2]")];
     expect(index).toHaveLength(218);
     expect(marks.map((mark) => mark.dataset.iso2).sort()).toEqual(index.map(({ country }) => country.iso2).sort());
-    expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(49);
+    expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(50);
     const provisional = index.filter(entry => entry.status === "provisional" && entry.score !== null && entry.score <= 3.7);
     expect(provisional.map(entry => entry.country.iso2).sort()).toEqual(["AS", "FM", "GG", "GU", "KI", "TV", "VI"]);
     expect(index.some(entry => entry.status === "complete" && entry.score === 3.7)).toBe(true);
@@ -179,7 +179,7 @@ describe("CountryRiskMap coverage", () => {
       const dots = [...container.querySelectorAll("circle[data-iso2]")].map((dot) => ({
         x: Number(dot.getAttribute("cx")), y: Number(dot.getAttribute("cy")), r: Number(dot.getAttribute("r")),
       }));
-      expect(dots).toHaveLength(49);
+      expect(dots).toHaveLength(50);
       for (const [i, a] of dots.entries()) {
         expect(a.x >= a.r && a.x <= width - a.r && a.y >= a.r && a.y <= width / 2 - a.r).toBe(true);
         for (const b of dots.slice(0, i)) {

@@ -186,7 +186,8 @@ export function CountryRiskMap({
   // Include every small jurisdiction for ratings, only list members for overlays.
   const points = useMemo(() => {
     if (!projection) return [];
-    const drawn = new Set([...meta.values()].map((item) => item.iso2));
+    // A shape that also has a point is too small to pick out, so the point stands for it.
+    const drawn = new Set([...meta.values()].map((item) => item.iso2).filter((code) => !(code && SMALL_PLACE_COORDS[code])));
     return Object.entries(SMALL_PLACE_COORDS).flatMap(([iso2, place]) => {
       if (drawn.has(iso2) || (layer && !groupOf.has(iso2))) return [];
       const at = projection([place.lng, place.lat]);
@@ -210,10 +211,11 @@ export function CountryRiskMap({
   // A single tab stop rather than 214. Arrow keys visit matching jurisdictions
   // alphabetically, whether their mark is a shape or a point.
   const [focused, setFocused] = useState<string>();
-  const marks = useMemo(() => [...meta.values(), ...points.map(({ fm }) => fm)]
+  const dotted = useMemo(() => new Set(points.map(({ fm }) => fm.iso2)), [points]);
+  const marks = useMemo(() => [...[...meta.values()].filter((fm) => !dotted.has(fm.iso2)), ...points.map(({ fm }) => fm)]
     // Filters are about ratings, so a shape without one fades while any filter is on.
     .filter((fm) => keyOf(fm) && (fm.iso2 ? !dimUnmatched?.(fm.iso2) : !dimUnmatched))
-    .sort((a, b) => a.name.localeCompare(b.name, "en-GB")), [meta, points, dimUnmatched]);
+    .sort((a, b) => a.name.localeCompare(b.name, "en-GB")), [meta, points, dotted, dimUnmatched]);
   const choices = useMemo(() => marks.filter((fm) => fm.iso2), [marks]);
   const unscored = choices.some((fm) => !fm.band);
   const order = useMemo(() => marks.map((fm) => keyOf(fm)!), [marks]);
@@ -548,6 +550,10 @@ export function CountryRiskMap({
             <g transform={`translate(${tx} ${ty}) scale(${k})`}>
               {shapes.map(({ fm, d }, i) => {
                 const props = markProps(fm);
+                // The outline stays as a picture; its point carries the name and the controls.
+                if (fm.iso2 && dotted.has(fm.iso2)) {
+                  return <path key={fm.iso2} d={d} fill={props.fill} stroke="#ffffff" strokeWidth={baseStroke} className={props.className.replace(" cx-map__country--live", "")} pointerEvents="none" aria-hidden="true" />;
+                }
                 return (
                   <path
                     key={fm.iso2 ?? fm.place?.slug ?? `x-${i}`}
