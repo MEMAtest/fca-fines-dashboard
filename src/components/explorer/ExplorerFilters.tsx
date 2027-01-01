@@ -50,6 +50,13 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
       ? resolvedScope.countryCodes?.length === 1 ? resolvedScope.countryCodes[0] : "__query_scope__"
       : !resolvedScope ? loading ? "__resolving__" : "__unavailable__" : "");
 
+  const yearValue = year
+    ? String(year)
+    : resolvedScope?.yearSource === "query_hint" && resolvedScope.year
+      ? String(resolvedScope.year)
+      : "";
+  const stripYearFromQuery = (text: string) =>
+    text.replace(/(?:^|\s)(?:(?:in|from|for|during|of)\s+)?(?:199\d|20[0-3]\d)(?=$|\s|[.,;?!])/gi, " ").replace(/\s+/g, " ").trim();
   const setControls = (controls: string[], fines = finesOnly) => update({
     q: parsedControlIntent ? parsedControlIntent.residualQuery : q || null,
     control: controls.join(","),
@@ -109,7 +116,18 @@ export function ExplorerFilters({ search, queryDraft, setQueryDraft, themeOption
         </SelectField>
         <ScopePicker label="Regulator" options={REGULATORS.map((item) => item.code)} value={regulator} format={regulatorLabel} formatChosen={(code) => code} onChange={(value) => update({ regulator: value === "All" ? null : value })} />
         <ScopePicker label="Breach type" options={subjects} value={breachCategory} format={formatBreachCategory} onChange={(value) => update({ theme: value === "All" ? null : value })} />
-        <SelectField label="Year" value={year ? String(year) : ""} onChange={(value) => update({ year: value, month: value ? month : null })}>
+        <SelectField
+          label="Year"
+          value={yearValue}
+          onChange={(value) => {
+            const nextQuery = resolvedScope?.yearSource === "query_hint" && q ? stripYearFromQuery(q) : q;
+            update({
+              ...(resolvedScope?.yearSource === "query_hint" ? { q: nextQuery || null } : {}),
+              year: value,
+              month: value ? month : null,
+            });
+          }}
+        >
           <option value="">All</option>
           {years.map((value) => <option key={value} value={value}>{value}</option>)}
         </SelectField>
