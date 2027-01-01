@@ -8,6 +8,17 @@ import type { ArchiveSeedRecord } from "./dfsaSnapshot.js";
  */
 export const CBUAE_SNAPSHOT_RECORDS: ArchiveSeedRecord[] = [
   {
+    dateIssued: "2026-10-30",
+    firmIndividual: "A branch of a foreign bank operating in the UAE",
+    amount: 200000000,
+    currency: "AED",
+    title: "Financial penalty on a foreign bank branch",
+    summary: "The Central Bank of the UAE announced an AED 200 million penalty against a licensed branch of a foreign bank. The public listing does not name the bank.",
+    sourceUrl: "https://centralbank.ae/en/our-operations/enforcement/",
+    breachType: "Financial penalty on a bank branch",
+    breachCategories: ["BANKING", "SUPERVISORY_SANCTION"],
+  },
+  {
     dateIssued: "2025-12-23",
     firmIndividual: "Omda Exchange",
     amount: 10000000,
