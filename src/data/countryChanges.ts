@@ -46,6 +46,8 @@ import {
   SCORE_RULE_CHANGE,
   COUNTRY_METHOD_WHAT_CHANGED,
 } from "./countryRiskMethodology.js";
+import { bandLabel } from "./countryRiskScore.js";
+import { METHOD_RELEASES } from "./methodMoves.js";
 import scoreSnapshotsRaw from "./scoreSnapshots.json" with { type: "json" };
 import { amendment } from "./countryEvidence.js";
 
@@ -447,6 +449,38 @@ export function changeKindsPresent(events: ChangeEvent[] = buildCountryChanges()
   );
 }
 
+const longDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/**
+ * What a change of method did to one country: its rating moved, or it was rated
+ * for the first time. Shown on that country's own record only. The site-wide feed
+ * keeps a single entry for the method, so a method change never reads there as a
+ * string of country moves.
+ */
+export function methodMoveEvents(iso2: string): ChangeEvent[] {
+  const code = iso2.toUpperCase();
+  const country = getCountryByIso2(code);
+  if (!country) return [];
+  const events: ChangeEvent[] = [];
+  for (const release of METHOD_RELEASES) {
+    const changed = `We changed how we rate country risk on ${longDate(release.date)} (method ${release.version}).`;
+    const base = { date: release.date, iso2: code, scope: "country", kind: "score", href: "/countries/methodology", methodologyVersion: release.version } as const;
+    const move = release.moves.find((item) => item.iso2 === code);
+    if (move) {
+      const bands = move.fromBand === move.toBand
+        ? `Still ${bandLabel(move.toBand)} risk.`
+        : `${bandLabel(move.fromBand)} risk to ${bandLabel(move.toBand)} risk.`;
+      events.push({ ...base, title: `Rating moved from ${move.from.toFixed(1)} to ${move.to.toFixed(1)} under our new method`, detail: `${bands} ${changed}` });
+    }
+    const first = release.firstRated.find((item) => item.iso2 === code);
+    if (first) {
+      events.push({ ...base, title: `First rated: ${first.to.toFixed(1)}, ${bandLabel(first.toBand)} risk`, detail: `We began rating ${country.name} on ${longDate(release.date)} (method ${release.version}).` });
+    }
+  }
+  return events;
+}
+
 /**
  * The most recent developments for one country (per-country card). Global
  * events are excluded so the card only shows changes attributable to that
@@ -459,8 +493,10 @@ export function recentChangesForCountry(
   events: ChangeEvent[] = buildCountryChanges(),
 ): ChangeEvent[] {
   const code = iso2.toUpperCase();
-  return events
-    .filter((event) => event.scope === "country" && event.iso2 === code)
+  const own = events.filter((event) => event.scope === "country" && event.iso2 === code);
+  // A stable sort keeps the feed's own order within a day and puts the method note first on its day.
+  return [...methodMoveEvents(code), ...own]
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, limit);
 }
 
