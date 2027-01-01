@@ -59,7 +59,7 @@ const FEATURES = [
   {
     icon: Globe,
     title: 'Country risk',
-    description: 'Financial-crime risk ratings for 214 countries and territories, with the sources behind each score.',
+    description: 'Financial-crime risk ratings for 218 countries and territories, with the sources behind each score.',
     highlights: ['FATF, sanctions and EU tax list status', 'A dated record of what changed', 'Suggested checks for each country'],
     to: '/countries',
     cta: 'Browse countries',

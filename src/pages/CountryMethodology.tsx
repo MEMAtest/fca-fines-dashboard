@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { useSEO } from "../hooks/useSEO.js";
+import { COUNTRY_METHOD_WHAT_CHANGED } from "../data/countryRiskMethodology.js";
 import { COUNTRY_RISK_V3_METHODOLOGY_VERSION } from "../data/countryRiskV3.js";
 import { COUNTRY_BAND_RULE, COUNTRY_CHECKS_RULE, COUNTRY_METHOD_LABEL, COUNTRY_RISK_V3_PILLAR_LABELS, COUNTRY_WEIGHT_PCT } from "../data/countryRiskV3Presentation.js";
 import { CONFLICT_LIMITS, CONFLICT_RULE, UCDP_CITATION, UCDP_SOURCE_URL } from "../data/conflictExposure.js";
@@ -93,7 +94,7 @@ export function CountryMethodology() {
           We flag sensitivity without changing the score.
         </p>
         <p className="meth__p">
-          Where the evidence is incomplete, we retain the previous calculation as a provisional rating. We redistribute
+          Where the evidence is incomplete, the rating is provisional and cannot be lower than Moderate. We redistribute
           the weights of missing parts across those available. A FATF listing can substitute for both assessment parts
           at 65% alongside 35% governance. Where only governance is available, the rating is indicative and excluded from
           exact global ranking. If no evidence is available, we show no score.
@@ -104,11 +105,29 @@ export function CountryMethodology() {
         </p>
       </Section>
 
+      <Section title="Territories without World Bank figures" id="estimated-governance">
+        <p className="meth__p">
+          The World Bank publishes no governance figures for some territories, such as the Isle of Man. Where such a
+          territory has its own FATF grades, we estimate governance and political stability. We use the weakest figure
+          among the parent country and its territories that have one. The rating uses the usual four weights, is marked
+          provisional and estimated, and cannot be lower than Moderate.
+        </p>
+        <p className="meth__p">
+          Eighteen jurisdictions outside our main World Bank review now use the World Bank's 2025 figures. Their
+          ratings stay provisional.
+        </p>
+      </Section>
+
       <Section title="How country risk affects customer checks">
         <p className="meth__p">{COUNTRY_CHECKS_RULE}</p>
         <p className="meth__p">
           The method changed on 1 January 2027. Changes in the weights and the Lower range can change a rating
           without any change in the country. We compare scores only within the same method.
+        </p>
+        <p className="meth__p">
+          On 2 January 2027 we released six territories from an older minimum set of checks: Sint Maarten, Curaçao,
+          Turks and Caicos Islands, Gibraltar, Isle of Man and Montserrat. That minimum came from a calculation with
+          no governance figures.
         </p>
       </Section>
 
@@ -121,10 +140,14 @@ export function CountryMethodology() {
         </p>
       </Section>
 
+      <Section title="What changed in 4.3.0" id="what-changed">
+        <p className="meth__p">{COUNTRY_METHOD_WHAT_CHANGED.summary}</p>
+      </Section>
+
       <Section title="Regulatory overlays">
         <div className="meth__rows">
           <div className="meth__row"><strong>Sanctions</strong><span>UN, UK, EU and US country-level programmes are shown as legal overlays that trigger screening and transaction review. They do not add points to the underlying score, but broad sanctions can raise a minimum (see below).</span></div>
-          <div className="meth__row"><strong>FATF listing</strong><span>Increased monitoring and call-for-action status are shown with the official required treatment. They do not add points where eligible assessment grades are available. For jurisdictions without eligible assessment grades, the FATF public determination is used as a clearly labelled substitute for the two FATF pillars.</span></div>
+          <div className="meth__row"><strong>FATF listing</strong><span>Increased monitoring and call-for-action status are shown with the official required treatment. They do not add points where eligible assessment grades are available, but each list sets a minimum rating (see below). For jurisdictions without eligible assessment grades, the FATF public determination is used as a clearly labelled substitute for the two FATF pillars. It is not used where it would lower the rating.</span></div>
           <div className="meth__row"><strong>Context</strong><span>CPI, enforcement volume, tax-list status, FIU membership and register availability help users interpret the result but are not silently double-counted.</span></div>
         </div>
       </Section>
@@ -137,6 +160,11 @@ export function CountryMethodology() {
           therefore scores at least {EU_HIGH_RISK_MINIMUM.toFixed(1)}. If the US, UK and EU have also
           all put broad sanctions on it, covering whole sectors or the whole economy, it scores at
           least {EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM.toFixed(1)}. These are our rating rules, not legal thresholds.
+        </p>
+        <p className="meth__p">
+          The FATF lists also set minimums. A country under increased monitoring scores at least 5.0. A country subject
+          to a call for action scores at least 8.0. Where several rules apply, only the highest counts. A FATF listing
+          can raise a rating but never lower it.
         </p>
         <p className="meth__p">
           For complete ratings, reviewed territorial transfer restrictions can set a minimum of 5.0.

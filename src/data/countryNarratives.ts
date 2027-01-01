@@ -34,7 +34,7 @@ export interface CountryNarrative {
   keyWatchpoints: string[];
 }
 
-/** iso2 -> narrative (213 countries). */
+/** iso2 -> narrative. */
 export const NARRATIVES: Record<string, CountryNarrative> = {
   "AD": {
     "summary": "Andorra rests on strong rule-of-law institutions, very low political instability, and manageable corruption levels, with no FATF listing or sanctions exposure.",
@@ -190,18 +190,18 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "AS": {
-    "summary": "American Samoa is a small US Pacific territory with a complete WGI governance profile, while offshore tax cooperation remains the main external watchpoint for counterparties.",
+    "summary": "American Samoa is a small US Pacific territory with five of the six World Bank governance measures published, while offshore tax cooperation remains the main external watchpoint for counterparties.",
     "whyItMatters": [
-      "The official WGI release supplies all six governance dimensions, allowing the governance evidence to be assessed without filling missing values.",
+      "The World Bank supplies five of the six governance dimensions, with Voice and Accountability missing. No missing value is filled in.",
       "Its status as a US territory links legal and financial infrastructure to the United States while leaving important local institutional features in place.",
       "American Samoa appears on the EU list of non-cooperative jurisdictions for tax purposes, which can affect onboarding and tax transparency reviews.",
       "The territory has a small financial system and limited standalone enforcement visibility, so source provenance matters more than activity volume."
     ],
-    "analysis": "American Samoa combines a complete World Bank governance evidence set with the practical characteristics of a small, non-sovereign Pacific territory. The WGI dimensions provide a usable institutional baseline, but they do not replace counterparty-level checks on ownership, tax residence or the use of offshore structures. The territory's appearance on the EU tax list is a tax cooperation signal rather than an AML or sanctions designation, and those categories should not be conflated. For firms, the useful approach is to preserve the distinction between US-linked legal infrastructure, local administrative capacity and the separate transparency concerns signalled by the tax listing.",
+    "analysis": "American Samoa combines five of the six World Bank governance dimensions with the practical characteristics of a small, non-sovereign Pacific territory. The WGI dimensions provide a usable institutional baseline, but they do not replace counterparty-level checks on ownership, tax residence or the use of offshore structures. The territory's appearance on the EU tax list is a tax cooperation signal rather than an AML or sanctions designation, and those categories should not be conflated. For firms, the useful approach is to preserve the distinction between US-linked legal infrastructure, local administrative capacity and the separate transparency concerns signalled by the tax listing.",
     "outlook": "The profile should be monitored through official WGI revisions, changes to the EU tax list and any material development in US or territorial beneficial ownership requirements. Removal from or continued inclusion on the EU list would be a meaningful external signal, but it should be interpreted alongside the reason given by the Council and the effective date of any change. Because local enforcement volumes may remain low, absence of frequent actions should be treated as limited observation rather than proof of weak or strong supervision. New evidence should therefore update the narrative progressively without inventing a failure state between infrequent official releases.",
     "keyWatchpoints": [
       "Council of the EU updates to the non-cooperative tax jurisdiction list and the stated basis for any change.",
-      "World Bank WGI revisions across all six governance dimensions.",
+      "World Bank WGI revisions, including the missing Voice and Accountability dimension.",
       "US and territorial beneficial ownership, company registration and tax transparency requirements.",
       "Any official supervisory or enforcement publication affecting locally registered financial businesses."
     ]
@@ -819,15 +819,15 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "CW": {
-    "summary": "World Bank governance indicators do not cover Curacao, so its headline scoring rests on a limited evidence base, and its governance profile is shaped by framework signals rather than a governance base.",
+    "summary": "World Bank governance indicators do not cover Curacao, so its rating uses an estimate for governance and political stability, and it has no measured governance figures of its own.",
     "whyItMatters": [
-      "World Bank WGI governance domain values are not available for Curacao, so no governance base or percentile can be constructed and the picture is evidence-limited.",
+      "World Bank WGI governance domain values are not available for Curacao, so no governance percentile exists and the rating uses estimated figures.",
       "Curacao is a constituent country of the Kingdom of the Netherlands and an established Caribbean financial and corporate-services centre, making it a common counterparty jurisdiction.",
       "No FATF grey or black listing applies and no sanctions are in place, so no regulatory escalators bear on its risk profile.",
       "Curacao is assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF), separately from the Netherlands."
     ],
-    "analysis": "Curacao is a self-governing constituent country within the Kingdom of the Netherlands and a long-standing Caribbean financial and corporate-services centre. World Bank WGI governance domain data are not published for Curacao, so its headline scoring rests on a limited evidence base rather than a full governance profile; the data gap is not itself a positive or negative assessment. No CPI data are available either, and no governance percentile can be derived. The jurisdiction is assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF); its most recent fourth-round mutual evaluation report was published in the 2025 cycle. No FATF listing or sanctions escalators apply. In the absence of quantified governance data, firms should treat Curacao's risk as evidence-limited and rely on regulatory guidance and third-party country risk assessments.",
-    "outlook": "Curacao's forward risk picture rests on its completed CFATF fourth-round mutual evaluation and the associated follow-up process, given the limited governance evidence base. The effectiveness of AML/CFT supervision across its banking, trust and corporate-services sectors, and beneficial ownership transparency for Curacao entities, are the primary monitoring considerations. Any future WGI data availability would allow a modelled risk picture to be constructed.",
+    "analysis": "Curacao is a self-governing constituent country within the Kingdom of the Netherlands and a long-standing Caribbean financial and corporate-services centre. World Bank WGI governance domain data are not published for Curacao, so its rating uses an estimate for governance and political stability rather than measured governance figures; the data gap is not itself a positive or negative assessment. No CPI data are available either, and no governance percentile can be derived. The jurisdiction is assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF); its most recent fourth-round mutual evaluation report was published in the 2025 cycle. No FATF listing or sanctions escalators apply. In the absence of quantified governance data, firms should treat Curacao's risk as evidence-limited and rely on regulatory guidance and third-party country risk assessments.",
+    "outlook": "Curacao's forward risk picture rests on its completed CFATF fourth-round mutual evaluation and the associated follow-up process, given the limited governance evidence base. The effectiveness of AML/CFT supervision across its banking, trust and corporate-services sectors, and beneficial ownership transparency for Curacao entities, are the primary monitoring considerations. Published World Bank figures would replace the estimate.",
     "keyWatchpoints": [
       "CFATF fourth-round mutual evaluation follow-up reporting and any technical compliance re-ratings for Curacao.",
       "Beneficial ownership transparency and source-of-wealth diligence for Curacao corporate and trust structures.",
@@ -1193,15 +1193,15 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "GG": {
-    "summary": "Guernsey is a well-regulated Crown Dependency whose World Bank governance indicators are not published, so its scoring rests on a limited evidence base; it carries no FATF listing or sanctions and consistent enforcement activity by the Guernsey Financial Services Commission.",
+    "summary": "Guernsey is a well-regulated Crown Dependency whose World Bank governance indicators are not published, so its rating uses an estimate for governance and political stability; it carries no FATF listing or sanctions and consistent enforcement activity by the Guernsey Financial Services Commission.",
     "whyItMatters": [
       "Guernsey is not on the FATF grey or black list and no sanctions apply, so no regulatory overlay bears on its risk profile.",
-      "World Bank WGI governance domain values are not available for Guernsey, so no governance profile can be constructed and the picture is evidence-limited.",
+      "World Bank WGI governance domain values are not available for Guernsey, so no governance profile exists and the rating uses estimated figures.",
       "The Guernsey Financial Services Commission (GFSC) has a record of enforcement actions, demonstrating sustained and active regulatory oversight over two decades.",
       "No CPI data is available for Guernsey, limiting independent corruption benchmarking."
     ],
-    "analysis": "Guernsey's headline scoring rests on a limited evidence base, as World Bank WGI governance domain data are not published for the jurisdiction; the data gap is not itself a positive or negative assessment. No FATF or sanctions overlay applies. As a Crown Dependency and internationally recognised offshore financial centre, Guernsey operates under an AML/CFT framework aligned with UK and FATF standards. The GFSC's enforcement actions indicate a consistent and engaged supervisory approach. In the absence of WGI data, firms should treat Guernsey's risk as evidence-limited and rely on regulatory guidance and third-party country risk assessments.",
-    "outlook": "The primary monitoring considerations are the effectiveness of beneficial ownership controls, the robustness of AML/CFT supervision for complex structures, and ongoing alignment with evolving international standards. Any future WGI data availability or FATF assessment relevant to Guernsey would refine the modelled risk picture.",
+    "analysis": "Guernsey's rating uses an estimate for governance and political stability, as World Bank WGI governance domain data are not published for the jurisdiction; the data gap is not itself a positive or negative assessment. No FATF or sanctions overlay applies. As a Crown Dependency and internationally recognised offshore financial centre, Guernsey operates under an AML/CFT framework aligned with UK and FATF standards. The GFSC's enforcement actions indicate a consistent and engaged supervisory approach. In the absence of WGI data, firms should treat Guernsey's risk as evidence-limited and rely on regulatory guidance and third-party country risk assessments.",
+    "outlook": "The primary monitoring considerations are the effectiveness of beneficial ownership controls, the robustness of AML/CFT supervision for complex structures, and ongoing alignment with evolving international standards. Published World Bank figures or a new FATF assessment would refine the picture.",
     "keyWatchpoints": [
       "GFSC enforcement activity and supervisory focus areas.",
       "Beneficial ownership transparency standards and any developments in public register access.",
@@ -1227,15 +1227,15 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "GI": {
-    "summary": "World Bank governance indicators do not cover Gibraltar, so its headline scoring rests on a limited evidence base, though it was removed from the FATF grey list in February 2024 after completing its action plan.",
+    "summary": "World Bank governance indicators do not cover Gibraltar, so its rating uses an estimate for governance and political stability, though it was removed from the FATF grey list in February 2024 after completing its action plan.",
     "whyItMatters": [
-      "World Bank WGI governance domain values are not available for Gibraltar, so no governance base or percentile can be constructed and the picture is evidence-limited.",
+      "World Bank WGI governance domain values are not available for Gibraltar, so no governance percentile exists and the rating uses estimated figures.",
       "Gibraltar was removed from the FATF grey list in February 2024 after completing an action plan that had consisted of only two recommended actions, the fewest of any grey-listed jurisdiction.",
       "As a British Overseas Territory and financial-services and online-gaming centre, Gibraltar is a common counterparty jurisdiction for correspondent and corporate finance.",
       "No FATF grey or black listing currently applies and no sanctions are in place, so no regulatory escalators bear on its risk profile."
     ],
-    "analysis": "Gibraltar is a British Overseas Territory and a financial-services, insurance and online-gaming centre assessed for AML/CFT purposes by MONEYVAL, the Council of Europe FATF-style regional body. World Bank WGI governance domain data are not published for Gibraltar, so its headline scoring rests on a limited evidence base; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The most significant recent development is Gibraltar's removal from the FATF grey list in February 2024: it had been grey-listed in June 2022 with an action plan of only two items, and MONEYVAL's second enhanced follow-up report in May 2024 confirmed all 40 FATF Recommendations were rated largely compliant or compliant, terminating fifth-round follow-up. No FATF or sanctions escalators currently apply.",
-    "outlook": "Gibraltar's forward risk picture is favourable given its clean exit from the FATF grey list and its completed MONEYVAL follow-up, notwithstanding the limited governance evidence base. The primary monitoring considerations are the durability of the AML/CFT reforms that secured de-listing, the effectiveness of supervision across the gaming and insurance sectors, and beneficial ownership transparency. Any future WGI data availability would allow a modelled risk picture to be constructed.",
+    "analysis": "Gibraltar is a British Overseas Territory and a financial-services, insurance and online-gaming centre assessed for AML/CFT purposes by MONEYVAL, the Council of Europe FATF-style regional body. World Bank WGI governance domain data are not published for Gibraltar, so its rating uses an estimate for governance and political stability; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The most significant recent development is Gibraltar's removal from the FATF grey list in February 2024: it had been grey-listed in June 2022 with an action plan of only two items, and MONEYVAL's second enhanced follow-up report in May 2024 confirmed all 40 FATF Recommendations were rated largely compliant or compliant, terminating fifth-round follow-up. No FATF or sanctions escalators currently apply.",
+    "outlook": "Gibraltar's forward risk picture is favourable given its clean exit from the FATF grey list and its completed MONEYVAL follow-up, notwithstanding the limited governance evidence base. The primary monitoring considerations are the durability of the AML/CFT reforms that secured de-listing, the effectiveness of supervision across the gaming and insurance sectors, and beneficial ownership transparency. Published World Bank figures would replace the estimate.",
     "keyWatchpoints": [
       "Durability of the AML/CFT reforms that secured Gibraltar's February 2024 FATF grey-list exit; monitor MONEYVAL for any renewed follow-up.",
       "Effectiveness of supervision across the online-gaming, insurance and financial-services sectors.",
@@ -1346,18 +1346,18 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "GU": {
-    "summary": "Guam is a US Pacific territory with complete WGI governance evidence, while tax cooperation and the limits of a small local enforcement record remain key watchpoints.",
+    "summary": "Guam is a US Pacific territory with five of the six World Bank governance measures published, while tax cooperation and the limits of a small local enforcement record remain key watchpoints.",
     "whyItMatters": [
-      "The latest official WGI evidence covers all six governance dimensions and supports a complete governance composite.",
+      "The World Bank supplies five of the six governance dimensions for Guam, with Voice and Accountability missing.",
       "US federal law and institutions shape much of the operating environment, but local licensing and administrative capacity still matter for counterparties.",
       "Guam appears on the EU list of non-cooperative jurisdictions for tax purposes, creating a distinct tax transparency consideration.",
       "Low publication frequency should be recorded as limited local observation rather than converted into a scraper failure or a clean bill of health."
     ],
-    "analysis": "Guam's institutional picture is anchored by a complete World Bank governance record and its constitutional relationship with the United States. That evidence supports governance analysis, but firms should still distinguish federal safeguards from local company, licensing and enforcement arrangements. The EU tax listing is the most prominent external transparency signal and concerns tax cooperation rather than a direct AML or sanctions classification. A proportionate assessment should therefore combine the official governance evidence, the precise basis of the tax listing and transaction-specific exposure instead of treating territorial status as a substitute for due diligence.",
+    "analysis": "Guam's institutional picture is anchored by five of the six World Bank governance dimensions and its constitutional relationship with the United States. That evidence supports governance analysis, but firms should still distinguish federal safeguards from local company, licensing and enforcement arrangements. The EU tax listing is the most prominent external transparency signal and concerns tax cooperation rather than a direct AML or sanctions classification. A proportionate assessment should therefore combine the official governance evidence, the precise basis of the tax listing and transaction-specific exposure instead of treating territorial status as a substitute for due diligence.",
     "outlook": "Future movement is most likely to come from World Bank data revisions, Council of the EU tax list decisions, or changes in US and Guam transparency requirements. The tax list should be monitored for both additions and removals, with the accompanying Council explanation retained as evidence. Local regulatory publications may remain infrequent because of the size of the market, so a quiet period is best shown as a watch with a last-checked date. Any new local enforcement action, licensing change or beneficial ownership reform should be incorporated when officially published and should not be inferred from third-party summaries alone.",
     "keyWatchpoints": [
       "Official changes to Guam's treatment on the EU list of non-cooperative tax jurisdictions.",
-      "Complete six-dimension WGI revisions and any material movement in the institutional profile.",
+      "World Bank WGI revisions and any material movement in the institutional profile.",
       "US federal and Guam-specific beneficial ownership, tax transparency and licensing developments.",
       "Low-frequency official enforcement publications and evidence of changes in local supervisory capacity."
     ]
@@ -1533,14 +1533,14 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "IM": {
-    "summary": "World Bank governance indicators do not cover the Isle of Man, so its headline scoring rests on a limited evidence base, though it is a well-regulated Crown Dependency with no FATF listing or sanctions.",
+    "summary": "World Bank governance indicators do not cover the Isle of Man, so its rating uses an estimate for governance and political stability, though it is a well-regulated Crown Dependency with no FATF listing or sanctions.",
     "whyItMatters": [
-      "World Bank WGI governance domain values are not available for the Isle of Man, so no governance base or percentile can be constructed and the picture is evidence-limited.",
+      "World Bank WGI governance domain values are not available for the Isle of Man, so no governance percentile exists and the rating uses estimated figures.",
       "The Isle of Man is a Crown Dependency and internationally recognised financial and corporate-services centre operating an AML/CFT framework aligned with UK and FATF standards.",
       "No FATF grey or black listing applies and no sanctions are in place, so no regulatory escalators bear on its risk profile.",
       "The Isle of Man is assessed by MONEYVAL, the Council of Europe FATF-style regional body, which carried out its sixth-round on-site evaluation visit from 28 September to 9 October 2026."
     ],
-    "analysis": "The Isle of Man is a self-governing Crown Dependency and a long-established financial, insurance and corporate-services centre. World Bank WGI governance domain data are not published for it, so its headline scoring rests on a limited evidence base; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The jurisdiction is assessed by MONEYVAL: its fifth-round mutual evaluation report was adopted in December 2016, placing the Isle of Man in enhanced follow-up, and successive follow-up reports through 2020 re-rated it upward on several Recommendations. MONEYVAL carried out the sixth-round on-site evaluation visit from 28 September to 9 October 2026, and its report is due for adoption in May 2027. No FATF or sanctions escalators apply.",
+    "analysis": "The Isle of Man is a self-governing Crown Dependency and a long-established financial, insurance and corporate-services centre. World Bank WGI governance domain data are not published for it, so its rating uses an estimate for governance and political stability; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The jurisdiction is assessed by MONEYVAL: its fifth-round mutual evaluation report was adopted in December 2016, placing the Isle of Man in enhanced follow-up, and successive follow-up reports through 2020 re-rated it upward on several Recommendations. MONEYVAL carried out the sixth-round on-site evaluation visit from 28 September to 9 October 2026, and its report is due for adoption in May 2027. No FATF or sanctions escalators apply.",
     "outlook": "The Isle of Man's forward governance picture is dominated by the sixth-round MONEYVAL evaluation, with the on-site visit completed on 9 October 2026 and the report due for adoption in May 2027; the outcome will be the single most important indicator of its AML/CFT standing. Beneficial ownership controls and the supervision of complex structures remain the key ongoing considerations.",
     "keyWatchpoints": [
       "MONEYVAL sixth-round mutual evaluation report and ratings, due for adoption in May 2027 after the autumn 2026 on-site visit.",
@@ -2265,15 +2265,15 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "MS": {
-    "summary": "World Bank governance indicators do not cover Montserrat, so its headline scoring rests on a limited evidence base, though it completed a well-received CFATF fourth-round mutual evaluation in 2024.",
+    "summary": "World Bank governance indicators do not cover Montserrat, so its rating uses an estimate for governance and political stability, though it completed a well-received CFATF fourth-round mutual evaluation in 2024.",
     "whyItMatters": [
-      "World Bank WGI governance domain values are not available for Montserrat, so no governance base or percentile can be constructed and the picture is evidence-limited.",
+      "World Bank WGI governance domain values are not available for Montserrat, so no governance percentile exists and the rating uses estimated figures.",
       "Montserrat is a British Overseas Territory assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF).",
       "Montserrat completed its CFATF fourth-round mutual evaluation following an on-site visit in April 2024, adopted at the CFATF December 2024 plenary.",
       "No FATF grey or black listing applies and no sanctions are in place, so no regulatory escalators bear on its risk profile."
     ],
-    "analysis": "Montserrat is a small British Overseas Territory in the Eastern Caribbean and a member of the Caribbean Financial Action Task Force (CFATF). World Bank WGI governance domain data are not published for Montserrat, so its headline scoring rests on a limited evidence base; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The most significant recent development is its CFATF fourth-round mutual evaluation: the on-site visit took place in April 2024, the report was adopted at the CFATF plenary in December 2024, and the territory's government reported a favourable outcome across the technical compliance and effectiveness assessments. No FATF or sanctions escalators apply. In the absence of quantified governance data, firms should treat Montserrat's risk as evidence-limited and rely on the CFATF evaluation and third-party assessments.",
-    "outlook": "Montserrat's forward risk picture rests on its completed CFATF fourth-round mutual evaluation and the associated follow-up process, given the limited governance evidence base. The effectiveness of AML/CFT supervision for its small financial and corporate-services sector, and beneficial ownership transparency, are the primary monitoring considerations. Any future WGI data availability would allow a modelled risk picture to be constructed.",
+    "analysis": "Montserrat is a small British Overseas Territory in the Eastern Caribbean and a member of the Caribbean Financial Action Task Force (CFATF). World Bank WGI governance domain data are not published for Montserrat, so its rating uses an estimate for governance and political stability; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The most significant recent development is its CFATF fourth-round mutual evaluation: the on-site visit took place in April 2024, the report was adopted at the CFATF plenary in December 2024, and the territory's government reported a favourable outcome across the technical compliance and effectiveness assessments. No FATF or sanctions escalators apply. In the absence of quantified governance data, firms should treat Montserrat's risk as evidence-limited and rely on the CFATF evaluation and third-party assessments.",
+    "outlook": "Montserrat's forward risk picture rests on its completed CFATF fourth-round mutual evaluation and the associated follow-up process, given the limited governance evidence base. The effectiveness of AML/CFT supervision for its small financial and corporate-services sector, and beneficial ownership transparency, are the primary monitoring considerations. Published World Bank figures would replace the estimate.",
     "keyWatchpoints": [
       "Publication of Montserrat's full CFATF fourth-round mutual evaluation report and any subsequent follow-up reporting.",
       "Beneficial ownership transparency for Montserrat companies and structures.",
@@ -3117,15 +3117,15 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "SX": {
-    "summary": "World Bank governance indicators do not cover Sint Maarten, so its headline scoring rests on a limited evidence base, and its governance profile is shaped by framework signals rather than a governance base.",
+    "summary": "World Bank governance indicators do not cover Sint Maarten, so its rating uses an estimate for governance and political stability, and it has no measured governance figures of its own.",
     "whyItMatters": [
-      "World Bank WGI governance domain values are not available for Sint Maarten, so no governance base or percentile can be constructed and the picture is evidence-limited.",
+      "World Bank WGI governance domain values are not available for Sint Maarten, so no governance percentile exists and the rating uses estimated figures.",
       "Sint Maarten is a constituent country of the Kingdom of the Netherlands and a Caribbean tourism and financial-services centre, making it a common counterparty jurisdiction.",
       "No FATF grey or black listing applies and no sanctions are in place, so no regulatory escalators bear on its risk profile.",
       "Sint Maarten is assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF), separately from the Netherlands."
     ],
-    "analysis": "Sint Maarten is a self-governing constituent country within the Kingdom of the Netherlands, occupying the southern part of the island of Saint Martin, and a Caribbean tourism and financial-services centre. World Bank WGI governance domain data are not published for Sint Maarten, so its headline scoring rests on a limited evidence base; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The jurisdiction is assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF); its fourth-round mutual evaluation report was published in the 2025 cycle. No FATF listing or sanctions escalators apply. In the absence of quantified governance data, firms should treat Sint Maarten's risk as evidence-limited and rely on regulatory guidance and third-party country risk assessments.",
-    "outlook": "Sint Maarten's forward risk picture rests on its completed CFATF fourth-round mutual evaluation and the associated follow-up process, given the limited governance evidence base. The effectiveness of AML/CFT supervision across its financial and corporate-services sectors, beneficial ownership transparency, and post-disaster institutional reconstruction are the primary monitoring considerations. Any future WGI data availability would allow a modelled risk picture to be constructed.",
+    "analysis": "Sint Maarten is a self-governing constituent country within the Kingdom of the Netherlands, occupying the southern part of the island of Saint Martin, and a Caribbean tourism and financial-services centre. World Bank WGI governance domain data are not published for Sint Maarten, so its rating uses an estimate for governance and political stability; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The jurisdiction is assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF); its fourth-round mutual evaluation report was published in the 2025 cycle. No FATF listing or sanctions escalators apply. In the absence of quantified governance data, firms should treat Sint Maarten's risk as evidence-limited and rely on regulatory guidance and third-party country risk assessments.",
+    "outlook": "Sint Maarten's forward risk picture rests on its completed CFATF fourth-round mutual evaluation and the associated follow-up process, given the limited governance evidence base. The effectiveness of AML/CFT supervision across its financial and corporate-services sectors, beneficial ownership transparency, and post-disaster institutional reconstruction are the primary monitoring considerations. Published World Bank figures would replace the estimate.",
     "keyWatchpoints": [
       "CFATF fourth-round mutual evaluation follow-up reporting and any technical compliance re-ratings for Sint Maarten.",
       "Beneficial ownership transparency and source-of-wealth diligence for Sint Maarten corporate structures.",
@@ -3168,14 +3168,14 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     ]
   },
   "TC": {
-    "summary": "World Bank governance indicators do not cover the Turks and Caicos Islands, so its headline scoring rests on a limited evidence base, and it was added to the EU list of non-cooperative tax jurisdictions in February 2026.",
+    "summary": "World Bank governance indicators do not cover the Turks and Caicos Islands, so its rating uses an estimate for governance and political stability, and it was added to the EU list of non-cooperative tax jurisdictions in February 2026.",
     "whyItMatters": [
-      "World Bank WGI governance domain values are not available for the Turks and Caicos Islands, so no governance base or percentile can be constructed and the picture is evidence-limited.",
+      "World Bank WGI governance domain values are not available for the Turks and Caicos Islands, so no governance percentile exists and the rating uses estimated figures.",
       "The Turks and Caicos Islands was added to the EU list of non-cooperative jurisdictions for tax purposes (Annex I) in the update adopted on 17 February 2026.",
       "As a British Overseas Territory and offshore financial centre, the Turks and Caicos Islands is a common counterparty jurisdiction for corporate and trust structures.",
       "No FATF grey or black listing applies and no sanctions are in place, so no regulatory escalators bear on its risk profile."
     ],
-    "analysis": "The Turks and Caicos Islands is a British Overseas Territory in the Atlantic and a member of the Caribbean Financial Action Task Force (CFATF). World Bank WGI governance domain data are not published for it, so its headline scoring rests on a limited evidence base; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The most material external signal is its recent addition to the EU Annex I tax list in the Council update adopted on 17 February 2026, having earlier been removed from the list in February 2024; the re-listing reflects tax good-governance and transparency concerns rather than an AML/CFT deficiency. The territory is assessed by CFATF, with its most recent mutual evaluation following an on-site visit in September 2018. No FATF or sanctions escalators apply.",
+    "analysis": "The Turks and Caicos Islands is a British Overseas Territory in the Atlantic and a member of the Caribbean Financial Action Task Force (CFATF). World Bank WGI governance domain data are not published for it, so its rating uses an estimate for governance and political stability; the data gap is not itself a positive or negative assessment. No CPI data or governance percentile are available. The most material external signal is its recent addition to the EU Annex I tax list in the Council update adopted on 17 February 2026, having earlier been removed from the list in February 2024; the re-listing reflects tax good-governance and transparency concerns rather than an AML/CFT deficiency. The territory is assessed by CFATF, with its most recent mutual evaluation following an on-site visit in September 2018. No FATF or sanctions escalators apply.",
     "outlook": "The Turks and Caicos Islands' forward governance picture is dominated by its February 2026 return to the EU Annex I tax list. The Council kept the territory on the list on 9 October 2026. The next revision is expected in February 2027, so whether the territory secures a further de-listing is the single most important forward indicator. CFATF follow-up on its AML/CFT framework and beneficial ownership transparency for its offshore corporate and trust sectors are the other key considerations. Firms should monitor the EU tax list and apply enhanced due diligence to structures routed through the territory.",
     "keyWatchpoints": [
       "EU Council review of the Annex I tax list (next expected February 2027): monitor whether the Turks and Caicos Islands secures a de-listing.",
@@ -3529,7 +3529,7 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
     "summary": "The British Virgin Islands is subject to a FATF grey-list designation, reflecting increased monitoring of its AML and CFT frameworks, against a governance picture that the World Bank indicators do not cover.",
     "whyItMatters": [
       "FATF grey list status (reviewed 2026-06-19) confirms that the jurisdiction is under increased international monitoring, the defining feature of its current risk profile.",
-      "World Bank WGI governance domain data are not available for the BVI, so no governance profile can be constructed and the picture is evidence-limited.",
+      "World Bank WGI governance domain data are not available for the BVI, so no governance profile exists and the rating uses estimated figures.",
       "As a major domicile for international business companies and offshore structures, the BVI is a very common counterparty jurisdiction for correspondent banking and corporate finance.",
       "No sanctions apply and no tracked enforcement actions are recorded in the dataset."
     ],
@@ -3676,6 +3676,74 @@ export const NARRATIVES: Record<string, CountryNarrative> = {
       "WGI annual revisions to corruption and rule of law, which are the two largest risk drivers.",
       "Developments in Zimbabwe's financial sector regulatory framework and AML/CFT compliance capacity.",
       "Any introduction of targeted or sectoral sanctions by major jurisdictions, which would further raise the risk profile."
+    ]
+  },
+  "FM": {
+    "summary": "Micronesia is a Pacific island state with no mutual evaluation, so public evidence about its money laundering controls is thin and firms need to gather their own.",
+    "whyItMatters": [
+      "It observes the Asia/Pacific Group on Money Laundering but is not a member, and it has not had a mutual evaluation.",
+      "World Bank indicators describe its public institutions. Political stability is the strongest of them and regulatory quality is the weakest.",
+      "It uses the US dollar and has a Compact of Free Association with the United States.",
+      "It is not on the FATF lists or the EU high-risk list, and it has no country sanctions programme from the UN, UK, EU or US."
+    ],
+    "analysis": "What we know about Micronesia comes mainly from World Bank governance indicators. These describe courts, public bodies, corruption control and stability. They do not test how banks or other businesses prevent money laundering. No mutual evaluation has done that, and observer status at the Asia/Pacific Group is not membership. Not being on a list is not evidence that controls work. Firms should check who owns and controls a customer, ask where money comes from and record what they could not confirm.",
+    "outlook": "The picture would change most if Micronesia joined the Asia/Pacific Group or had a mutual evaluation, because either would give direct evidence about its controls. New World Bank figures can also move the governance reading. A change to the FATF or EU lists, or a new sanctions programme, would change the checks firms need. Until then, treat the gaps in public evidence as open questions and review the file when new official information appears. Keep a dated note of what you checked and what you could not find.",
+    "keyWatchpoints": [
+      "Any change in its status with the Asia/Pacific Group on Money Laundering.",
+      "Publication of a first mutual evaluation.",
+      "New World Bank governance figures.",
+      "Changes to the FATF lists, the EU high-risk list or sanctions lists."
+    ]
+  },
+  "KI": {
+    "summary": "Kiribati is a Pacific island state with no mutual evaluation, so public evidence about its money laundering controls is thin and firms need to gather their own.",
+    "whyItMatters": [
+      "It observes the Asia/Pacific Group on Money Laundering but is not a member, and it has not had a mutual evaluation.",
+      "World Bank indicators describe its public institutions. Political stability is the strongest of them and government effectiveness is the weakest.",
+      "It uses the Australian dollar.",
+      "It is not on the FATF lists or the EU high-risk list, and it has no country sanctions programme from the UN, UK, EU or US."
+    ],
+    "analysis": "What we know about Kiribati comes mainly from World Bank governance indicators. These describe courts, public bodies, corruption control and stability. They do not test how banks or other businesses prevent money laundering. No mutual evaluation has done that, and observer status at the Asia/Pacific Group is not membership. Not being on a list is not evidence that controls work. Firms should check who owns and controls a customer, ask where money comes from and record what they could not confirm.",
+    "outlook": "The picture would change most if Kiribati joined the Asia/Pacific Group or had a mutual evaluation, because either would give direct evidence about its controls. New World Bank figures can also move the governance reading. A change to the FATF or EU lists, or a new sanctions programme, would change the checks firms need. Until then, treat the gaps in public evidence as open questions and review the file when new official information appears. Keep a dated note of what you checked and what you could not find.",
+    "keyWatchpoints": [
+      "Any change in its status with the Asia/Pacific Group on Money Laundering.",
+      "Publication of a first mutual evaluation.",
+      "New World Bank governance figures.",
+      "Changes to the FATF lists, the EU high-risk list or sanctions lists."
+    ]
+  },
+  "TV": {
+    "summary": "Tuvalu is a Pacific island state that has joined the regional anti-money laundering group but has no published mutual evaluation, so public evidence about its controls is thin.",
+    "whyItMatters": [
+      "It has been a member of the Asia/Pacific Group on Money Laundering since July 2023, after being an observer from 2014.",
+      "No mutual evaluation report has been published, so there is no official test of how its controls work.",
+      "World Bank indicators describe its public institutions. Political stability is the strongest of them and government effectiveness is the weakest.",
+      "It uses the Australian dollar. It is not on the FATF lists or the EU high-risk list, and it has no country sanctions programme from the UN, UK, EU or US."
+    ],
+    "analysis": "What we know about Tuvalu comes mainly from World Bank governance indicators. These describe courts, public bodies, corruption control and stability. They do not test how banks or other businesses prevent money laundering. Membership of the Asia/Pacific Group is a commitment to international standards, but it does not show how well they are met. That needs a mutual evaluation, and none has been published. Not being on a list is not evidence that controls work. Firms should check who owns and controls a customer, ask where money comes from and record what they could not confirm.",
+    "outlook": "The most important change would be the publication of a first mutual evaluation, which would give direct evidence about both the law and how it is used. New World Bank figures can also move the governance reading. A change to the FATF or EU lists, or a new sanctions programme, would change the checks firms need. Until then, treat the gaps in public evidence as open questions and review the file when new official information appears. Keep a dated note of what you checked and what you could not find.",
+    "keyWatchpoints": [
+      "Publication of a first mutual evaluation by the Asia/Pacific Group on Money Laundering.",
+      "Any follow-up action the group records after that evaluation.",
+      "New World Bank governance figures.",
+      "Changes to the FATF lists, the EU high-risk list or sanctions lists."
+    ]
+  },
+  "PR": {
+    "summary": "Puerto Rico is a United States territory where US anti-money laundering law and US sanctions apply, but it has no assessment of its own.",
+    "whyItMatters": [
+      "US federal anti-money laundering law applies there.",
+      "US sanctions apply there, so screening duties under US law are the same starting point as for the rest of the United States.",
+      "It has no assessment of its own, so nothing tests how controls work in the territory itself.",
+      "World Bank indicators cover it separately. Political stability is the strongest of them and government effectiveness is the weakest."
+    ],
+    "analysis": "Puerto Rico sits inside the United States legal system for money laundering and sanctions. That tells firms which rules apply, but not how well they are followed locally. The World Bank publishes separate governance figures for the territory, covering courts, public bodies, corruption control and stability. Those figures are not an assessment of anti-money laundering controls. Firms should check who owns and controls a customer, understand the business and its payments, and avoid treating territorial status as a substitute for due diligence. It uses the US dollar.",
+    "outlook": "Change is most likely to come from new World Bank figures or from changes to United States federal law that apply in the territory. A future assessment of the United States may also comment on how its territories are covered, which would be the first direct evidence of that kind for Puerto Rico. Firms should review the file when official information appears and keep a dated note of what they checked. A quiet period should be recorded as limited observation, not as a clean result.",
+    "keyWatchpoints": [
+      "Changes to United States anti-money laundering law and how it applies in the territory.",
+      "Changes to United States sanctions rules.",
+      "New World Bank governance figures.",
+      "Any comment on territories in a future assessment of the United States."
     ]
   }
 };
