@@ -5,6 +5,7 @@
     { "code": "FCA",   "script": "scrape:fca-enforcement", "cron": "0 5 * * *",  "timeoutMin": 40, "reason": "Cloudflare 403 on GitHub runner IPs" },
     { "code": "OCC",   "script": "scrape:occ",             "cron": "30 3 * * *", "timeoutMin": 35, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },
     { "code": "CSSF",  "script": "scrape:cssf",            "cron": "0 4 * * *",  "timeoutMin": 35, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },
+    { "code": "BAFIN", "script": "scrape:bafin",         "cron": "50 6 * * *", "timeoutMin": 25, "reason": "Direct official listing and details verified on the collection host" },
     { "code": "ECB",   "script": "scrape:ecb",             "cron": "10 4 * * *", "timeoutMin": 20, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },
     { "code": "BDI",   "script": "scrape:bdi",             "cron": "20 4 * * *", "timeoutMin": 20, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },
     { "code": "FSRA",  "script": "scrape:fsra",            "cron": "30 4 * * *", "timeoutMin": 20, "reason": "moved off GitHub in May 2026 for Cloudflare/IP blocks" },

@@ -106,6 +106,7 @@ appears in a GitHub matrix or if a live regulator has no schedule.
 50 4 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:sfc 35
 20 5 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:ciro 40
 40 5 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:fmanz 30
+50 6 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:bafin 25
 20 7 * * *  root  /opt/regactions-scrapers/scripts/ops/hetzner-run-scraper.sh scrape:mfsa 40
 
 # full FCA fines archive weekly
