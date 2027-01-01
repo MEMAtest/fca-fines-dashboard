@@ -11,6 +11,7 @@
  * served directly to crawlers with correct meta tags.
  */
 
+import { titleYear } from "../src/data/scoreMovers.js";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -1641,7 +1642,7 @@ function renderCountriesIndexBody(): string {
   const datasetLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: `FATF Grey List & Black List ${FATF_LAST_PLENARY.slice(0, 4)}`,
+    name: `FATF Grey List & Black List ${titleYear()}`,
     description:
       "FATF jurisdictions under increased monitoring (grey list) and subject to a call for action (black list), with recent plenary additions and removals.",
     url: `${BASE_URL}/countries/fatf-grey-list`,
@@ -1664,10 +1665,7 @@ function renderCountriesIndexBody(): string {
     ],
   };
   const datasetScript = `<script type="application/ld+json">${JSON.stringify(datasetLd)}</script>`;
-  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">FATF Grey List &amp; Black List ${FATF_LAST_PLENARY.slice(
-    0,
-    4,
-  )}</h1><div class="seo-doc__body"><p>${escapeHtml(
+  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">FATF Grey List &amp; Black List ${titleYear()}</h1><div class="seo-doc__body"><p>${escapeHtml(
     `FATF jurisdictions under increased monitoring (grey list) and subject to a call for action (black list), current as of the ${formatDate(FATF_LAST_PLENARY)} plenary.`,
   )}</p>${asOfHtml}${added ? `<p><strong>Added:</strong> ${escapeHtml(added)}</p>` : ""}${
     removed ? `<p><strong>Removed:</strong> ${escapeHtml(removed)}</p>` : ""
@@ -1727,7 +1725,7 @@ function renderMethodologyBody(): string {
 }
 
 function renderMethodologyV2Body(): string {
-  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Country Risk Score</h1><div class="seo-doc__body"><p>The score compares the underlying financial-crime risk of countries on a 0-10 scale. A higher number means higher risk. It is a country comparison, not a decision about an individual person or business.</p><h2>What the score considers</h2><ul><li>Financial crime controls (50%): FATF assessments of effectiveness and international standards.</li><li>Government effectiveness and rule of law (30%): six World Bank measures covering institutions, regulation, stability, accountability and corruption control.</li><li>International sanctions (20%): the reach of active country-level UN, UK, EU and US sanctions.</li></ul><h2>When information is missing</h2><p>Missing information is never treated as zero risk. If one of the three parts is unavailable, the remaining parts are rebalanced and the country cannot be labelled Low risk. Fewer than two parts means no headline score is published.</p><h2>How sanctions information is checked</h2><p>A sanctions score of zero is possible only after the complete UN, UK, EU and US country-level catalogues have been checked. People or organisations may still appear on sanctions lists. Unexpected source changes or unclear evidence stop scoring until the information is complete.</p><h2>When the score has a minimum</h2><p>FATF grey list 6.0; FATF call for action 9.0; sector-wide sanctions 6.0; comprehensive sanctions 8.0. Targeted sanctions remain visible but do not set a minimum.</p><h2>Separate context</h2><p>Transparency International CPI and RegActions enforcement activity are displayed but do not change the score.</p></div></article></div></div>`;
+  return `<div class="seo-doc"><div class="seo-doc__container"><article class="seo-doc__article"><h1 class="seo-doc__title">Country Risk Score</h1><div class="seo-doc__body"><p>The score compares the underlying financial-crime risk of countries on a 0-10 scale. A higher number means higher risk. It is a country comparison, not a decision about an individual person or business.</p><h2>What the score considers</h2><ul><li>Financial crime controls (50%): FATF assessments of effectiveness and international standards.</li><li>Government effectiveness and rule of law (30%): six World Bank measures covering institutions, regulation, stability, accountability and corruption control.</li><li>International sanctions (20%): the reach of active country-level UN, UK, EU and US sanctions.</li></ul><h2>When information is missing</h2><p>Missing information is never treated as zero risk. If one of the three parts is unavailable, the remaining parts are rebalanced and the country cannot be labelled Lower risk. Fewer than two parts means no headline score is published.</p><h2>How sanctions information is checked</h2><p>A sanctions score of zero is possible only after the complete UN, UK, EU and US country-level catalogues have been checked. People or organisations may still appear on sanctions lists. Unexpected source changes or unclear evidence stop scoring until the information is complete.</p><h2>When the score has a minimum</h2><p>FATF grey list 6.0; FATF call for action 9.0; sector-wide sanctions 6.0; comprehensive sanctions 8.0. Targeted sanctions remain visible but do not set a minimum.</p><h2>Separate context</h2><p>Transparency International CPI and RegActions enforcement activity are displayed but do not change the score.</p></div></article></div></div>`;
 }
 
 function renderRegulatoryTransparencyBody(): string {
@@ -3179,7 +3177,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
   });
 
   // 4c. Country Risk Reports — global index + per-country pages.
-  const fatfYear = FATF_LAST_PLENARY.slice(0, 4);
+  const fatfYear = titleYear();
   const globalIndexCount = pageCountries().length;
   const globalIndexRated = buildCountryIndex().filter((entry) => entry.score !== null).length;
   const globalIndexComplete = buildCountryIndex().filter((entry) => entry.status === "complete").length;

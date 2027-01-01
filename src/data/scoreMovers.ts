@@ -149,6 +149,9 @@ export const lastSnapshotDate = (): string | null => {
   return s.length ? s[s.length - 1].date : null;
 };
 
+/** The year shown in page titles: that of the latest published ratings. */
+export const titleYear = (): string => lastSnapshotDate()?.slice(0, 4) ?? String(new Date().getFullYear());
+
 /**
  * The comparison the Movers tab headline describes, taken from the data: the
  * latest comparable snapshot and the one before it. Snapshot dates are not on a
