@@ -4,9 +4,28 @@
   "regions": ["fra1"],
   "trailingSlash": false,
   "redirects": [
+    { "source": "/blog/fincen-bsa-enforcement-guide", "destination": "/blog/fincen-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/sec-enforcement-guide-fines-data", "destination": "/blog/sec-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/fca-vs-sec-enforcement-differences", "destination": "/blog/sec-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/bafin-vs-fca-uk-german-firms", "destination": "/blog/bafin-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/cbi-ireland-enforcement-guide", "destination": "/blog/cbi-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/latin-america-enforcement-cvm-cnbv-cmf", "destination": "/blog/cvm-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/switzerland-offshore-enforcement-finma-jfsc-gfsc", "destination": "/blog/finma-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/finma-vs-mas-wealth-enforcement", "destination": "/blog/finma-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/finra-ciro-sro-enforcement-comparison", "destination": "/blog/ciro-fines-enforcement-guide", "permanent": true },
+    { "source": "/blog/middle-east-enforcement-dfsa-fsra-cbuae", "destination": "/regulators/dfsa", "permanent": true },
+    { "source": "/blog/crypto-firms-global-enforcement-mica-fca-mas", "destination": "/sectors/crypto", "permanent": true },
+    { "source": "/blog/market-abuse-enforcement-global-comparison", "destination": "/blog/market-abuse-insider-dealing-analysis", "permanent": true },
+    { "source": "/blog/investment-firms-market-abuse-global", "destination": "/blog/market-abuse-insider-dealing-analysis", "permanent": true },
+    { "source": "/blog/dora-enforcement-18-months", "destination": "/blog/cyber-operational-resilience-enforcement", "permanent": true },
+    { "source": "/blog/banking-operational-resilience-dora-enforcement", "destination": "/blog/cyber-operational-resilience-enforcement", "permanent": true },
+    { "source": "/blog/global-aml-enforcement-comparison-2026", "destination": "/blog/state-of-global-aml-enforcement-h1-2026", "permanent": true },
+    { "source": "/blog/board-guide-aml-controls-global-enforcement", "destination": "/blog/board-guide-aml-controls", "permanent": true },
+    { "source": "/blog/sanctions-enforcement-ofsi-ofac-eu", "destination": "/blog/sanctions-compliance-enforcement", "permanent": true },
+    { "source": "/blog/insurance-conduct-failures-2026", "destination": "/blog/fca-fines-insurance-sector", "permanent": true },
     { "source": "/intelligence", "destination": "/blog", "permanent": true },
-    { "source": "/blog/payments-firms-fca-aml-enforcement", "destination": "/blog/fca-aml-fines-anti-money-laundering", "permanent": false },
-    { "source": "/blog/occ-enforcement-actions-complete-guide", "destination": "/blog/occ-fines-enforcement-guide", "permanent": false },
+    { "source": "/blog/payments-firms-fca-aml-enforcement", "destination": "/blog/fca-aml-fines-anti-money-laundering", "permanent": true },
+    { "source": "/blog/occ-enforcement-actions-complete-guide", "destination": "/blog/occ-fines-enforcement-guide", "permanent": true },
     { "source": "/countries/compare", "destination": "/countries?tab=ratings", "permanent": false },
     { "source": "/regulators/:regulatorCode/dashboard", "destination": "/regulators/:regulatorCode/analytics", "permanent": true },
     { "source": "/sectors/bank", "destination": "/sectors/banking", "permanent": true },
@@ -48,7 +67,7 @@
     {
       "source": "/blog/payments-firm-fca-aml-enforcement",
       "destination": "/blog/fca-aml-fines-anti-money-laundering",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fca-fines/2025/neil-sedgwick-dwane/5fee6109-01d3-4427-8f1f-e3b2d5bbcc73",
@@ -189,6 +208,7 @@
     { "source": "/sectors/:slug(banking|payments|fintech|fintech-or-payments|crypto|investments|securities-and-capital-markets|insurance|credit-and-lending|currency-exchange|pensions|trust-services|accounting-and-audit|legal-services|real-estate|technology-and-telecoms|public-services|health-and-social-care|education|charities-and-non-profits|energy-and-utilities|retail-and-manufacturing)", "destination": "/app-shell.html" },
     { "source": "/breaches/:slug", "destination": "/app-shell.html" },
     { "source": "/fca-fines/firms/:slug", "destination": "/app-shell.html" },
+    { "source": "/fca-fines/:fineYear(\\d{4})/:fineFirm/:fineId", "destination": "/api/not-found?fineYear=:fineYear&fineFirm=:fineFirm" },
     { "source": "/((?!api/).*)", "destination": "/api/not-found" }
   ],
   "crons": [

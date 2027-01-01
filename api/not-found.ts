@@ -25,7 +25,26 @@ const NOT_FOUND_HTML = `<!doctype html>
   </body>
 </html>`;
 
-export default function handler(_req: VercelRequest, res: VercelResponse) {
+/** An old address of an FCA fine: /fca-fines/2013/clydesdale-bank-plc/<an id we no longer use>. */
+async function movedTo(query: VercelRequest["query"] | undefined): Promise<string | null> {
+  const { fineYear, fineFirm } = query ?? {};
+  if (typeof fineYear !== "string" || typeof fineFirm !== "string") return null;
+  if (!/^\d{4}$/.test(fineYear) || !/^[a-z0-9-]{1,200}$/i.test(fineFirm)) return null;
+  try {
+    const { movedFcaFinePath } = await import("../server/services/fcaFineMovedCase.js");
+    return await movedFcaFinePath(fineYear, fineFirm);
+  } catch (error) {
+    console.error("Could not look up a moved FCA fine", error instanceof Error ? error.message : "Unknown error");
+    return null;
+  }
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const path = await movedTo(req.query);
+  if (path) {
+    res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400");
+    return res.redirect(308, path);
+  }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   res.setHeader("X-Robots-Tag", "noindex, follow");
