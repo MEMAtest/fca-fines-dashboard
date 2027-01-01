@@ -365,7 +365,7 @@ function categorizeSfcRecord(text: string) {
   const normalized = text.toLowerCase();
   const categories: string[] = [];
 
-  if (/anti-money laundering|money laundering|aml|terrorist financing/.test(normalized)) {
+  if (/anti-money laundering|money laundering|\baml|terrorist financing/.test(normalized)) {
     categories.push("AML");
   }
   if (/market misconduct|market manipulation|insider|inside information/.test(normalized)) {

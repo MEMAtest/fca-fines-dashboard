@@ -1,3 +1,4 @@
+import { AML_WORDS, MARKET_ABUSE_WORDS } from "./lib/accusingLabels.js";
 import { reconcileDecemberNotices } from "./data/decemberNotices.js";
 import "dotenv/config";
 import * as cheerio from "cheerio";
@@ -212,10 +213,10 @@ function categorizeFmanzRecord(text: string) {
   if (/licence|licensing|fap licence|authorisation|registration/.test(corpus)) {
     categories.push("LICENSING");
   }
-  if (/market manipulation|insider|market abuse|trading/.test(corpus)) {
+  if (MARKET_ABUSE_WORDS.test(corpus)) {
     categories.push("MARKET_ABUSE");
   }
-  if (/anti-money laundering|aml|terrorism financing|ctf/.test(corpus)) {
+  if (AML_WORDS.test(corpus)) {
     categories.push("AML");
   }
   if (/governance|systems and processes|controls/.test(corpus)) {

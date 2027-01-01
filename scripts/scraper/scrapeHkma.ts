@@ -475,7 +475,7 @@ function categorizeHkmaRecord(text: string) {
   const corpus = text.toLowerCase();
   const categories: string[] = [];
 
-  if (/anti-money laundering|counter-terrorist financing|aml/.test(corpus)) {
+  if (/anti-money laundering|counter-terrorist financing|\baml/.test(corpus)) {
     categories.push("AML");
   }
   if (/payment systems|stored value facilities/.test(corpus)) {

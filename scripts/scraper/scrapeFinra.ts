@@ -1,3 +1,4 @@
+import { MARKET_ABUSE_WORDS } from "./lib/accusingLabels.js";
 import "dotenv/config";
 import { fileURLToPath } from "node:url";
 import XLSX from "xlsx";
@@ -193,13 +194,13 @@ function categorizeFinraRecord(documentType: string, summary: string) {
   if (/disclosure|books and records|focus report|recordkeeping/.test(corpus)) {
     categories.push("DISCLOSURE");
   }
-  if (/market manipulation|insider trading|trading|churn/.test(corpus)) {
+  if (MARKET_ABUSE_WORDS.test(corpus)) {
     categories.push("MARKET_ABUSE");
   }
   if (/supervision|supervisory|oversight|written supervisory procedures/.test(corpus)) {
     categories.push("GOVERNANCE");
   }
-  if (/aml|money laundering|customer due diligence|suspicious activity/.test(corpus)) {
+  if (/\baml|money laundering|customer due diligence|suspicious activity/.test(corpus)) {
     categories.push("AML");
   }
   if (/best interest|reg bi/.test(corpus)) {

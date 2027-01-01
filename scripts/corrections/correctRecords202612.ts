@@ -14,7 +14,7 @@ import postgres from "postgres";
 import { requireExpectedDbTarget, resolveConnectionString } from "../lib/dbTarget.js";
 import { refreshAllFinesSerialised } from "../scraper/lib/refreshViews.js";
 import { MOVED_NOTICES } from "../scraper/lib/movedNotices.js";
-import { breachCategoriesFor, detectPrimaryBreach } from "../scraper/scrapeFcaFines.js";
+import { breachCategoriesFor, detectPrimaryBreach } from "../scraper/lib/fcaBreachKeywords.js";
 
 const FCA_REVOKED = "The FCA revoked this ban and withdrew the notice after the conviction was overturned (FCA statement, 16 October 2026: https://www.fca.org.uk/news/statements/libor-euribor-related-bans).";
 

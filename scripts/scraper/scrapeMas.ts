@@ -1,3 +1,4 @@
+import { AML_WORDS, MARKET_ABUSE_WORDS } from "./lib/accusingLabels.js";
 import "dotenv/config";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -327,10 +328,10 @@ function categorizeMasRecord(text: string) {
   const corpus = text.toLowerCase();
   const categories: string[] = [];
 
-  if (/anti-money laundering|aml|counter-terrorism financing|cft/.test(corpus)) {
+  if (AML_WORDS.test(corpus)) {
     categories.push("AML");
   }
-  if (/market manipulation|insider trading|false trading|securities/.test(corpus)) {
+  if (MARKET_ABUSE_WORDS.test(corpus)) {
     categories.push("MARKET_ABUSE");
   }
   if (/misconduct|fair dealing|misleading|conduct/.test(corpus)) {

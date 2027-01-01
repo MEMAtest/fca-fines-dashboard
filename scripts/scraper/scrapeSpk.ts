@@ -11,6 +11,7 @@
  * Run: npx tsx scripts/scraper/scrapeSpk.ts --dry-run
  */
 
+import { TURKISH_LAUNDERING } from "./lib/accusingLabels.js";
 import "dotenv/config";
 import { fileURLToPath } from "node:url";
 import {
@@ -84,7 +85,7 @@ export function categorizeSpkRecord(record: SpkFineRecord): string[] {
     categories.push("MARKET_ABUSE");
   }
   // aklama = money laundering.
-  if (/aklama|terör[üu]n finansman[ıi]|mas[ae]k/.test(corpus)) {
+  if (TURKISH_LAUNDERING.test(corpus) || /terör[üu]n finansman[ıi]|mas[ae]k/.test(corpus)) {
     categories.push("AML");
   }
   // yetkisiz / izinsiz = unauthorised activity; portföy = portfolio management conduct.

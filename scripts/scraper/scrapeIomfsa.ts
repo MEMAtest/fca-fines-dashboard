@@ -102,7 +102,7 @@ export function categorizeIomfsaRow(row: IomfsaRow): string[] {
   const corpus = `${row.legislation} ${row.regulations} ${row.description}`.toLowerCase();
   const categories: string[] = [];
 
-  if (/money laundering|financing of terrorism|aml|cft|proceeds of crime/.test(corpus)) {
+  if (/money laundering|financing of terrorism|\baml|\bcft|proceeds of crime/.test(corpus)) {
     categories.push("AML");
   }
   if (/financial services act|civil penalt/.test(corpus)) {

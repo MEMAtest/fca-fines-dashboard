@@ -110,7 +110,7 @@ function categorizeCimaRecord(title: string, description: string) {
   const corpus = `${title} ${description}`.toLowerCase();
   const categories: string[] = [];
 
-  if (/aml|anti-money laundering|terrorist financing/.test(corpus)) {
+  if (/\baml|anti-money laundering|terrorist financing/.test(corpus)) {
     categories.push("AML");
   }
   if (/disclosure|financial statement|reporting/.test(corpus)) {

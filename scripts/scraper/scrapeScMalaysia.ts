@@ -1,3 +1,4 @@
+import { AML_WORDS, MARKET_ABUSE_WORDS } from "./lib/accusingLabels.js";
 import "dotenv/config";
 import * as cheerio from "cheerio";
 import { fileURLToPath } from "node:url";
@@ -133,13 +134,13 @@ function categorizeScRecord(action: string) {
   if (/disclosure|prospectus|statement/.test(corpus)) {
     categories.push("DISCLOSURE");
   }
-  if (/market|insider|manipulation/.test(corpus)) {
+  if (MARKET_ABUSE_WORDS.test(corpus)) {
     categories.push("MARKET_ABUSE");
   }
   if (/unlicensed|unauthorized|licence/.test(corpus)) {
     categories.push("MARKETS_SUPERVISION");
   }
-  if (/aml|money laundering/.test(corpus)) {
+  if (AML_WORDS.test(corpus)) {
     categories.push("AML");
   }
 

@@ -7,7 +7,8 @@ describe("what a case was about", () => {
   it.each([
     ["CVM", { processObject: "Apurar a eventual realização de operação fraudulenta no mercado" }, "FRAUD"],
     ["FSS", { violationSummary: "업무상 배임" }, "FRAUD"],
-    ["SPK", { aciklama: "Piyasa bozucu nitelikte işlemler", ihlal: "VI-104.1" }, "MARKET_MANIPULATION"],
+    ["SPK", { aciklama: "Piyasa bozucu nitelikte işlemler", ihlal: "VI-104.1" }, "MARKET_ABUSE"],
+    ["SPK", { aciklama: "Piyasa dolandırıcılığı", ihlal: "6362 md.107" }, "MARKET_MANIPULATION"],
     ["CNBV", { conduct: "LIC - No cumplió con las obligaciones de su Comité de Auditoría" }, "GOVERNANCE"],
     ["OCC", { SubjectMatters: ["Theft / Misappropriation of Funds"] }, "FRAUD"],
   ])("reads %s in its own words", (regulator, raw, subject) => {

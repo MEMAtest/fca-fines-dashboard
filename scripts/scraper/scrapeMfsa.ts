@@ -286,7 +286,7 @@ function categorizeMfsaRecord(text: string) {
   const normalized = text.toLowerCase();
   const categories: string[] = [];
 
-  if (/anti-money laundering|money laundering|terrorist financing|aml/i.test(normalized)) {
+  if (/anti-money laundering|money laundering|terrorist financing|\baml/i.test(normalized)) {
     categories.push("AML");
   }
   if (/disclosure|financial information|report|submission|auditor/i.test(normalized)) {

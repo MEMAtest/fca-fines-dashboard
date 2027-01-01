@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { planFcaDuplicateNotices, sameParty } from "../lib/fcaDuplicateNotices.js";
-import { breachCategoriesFor } from "../scrapeFcaFines.js";
+import { breachCategoriesFor } from "../lib/fcaBreachKeywords.js";
 import { looksLikeCmvmParty } from "../scrapeCmvm.js";
 import { parseFtnoDetailHtml, parseFtnoListingHtml } from "../scrapeFtno.js";
 import { extractAmounts } from "../../lib/articleQuality.js";
