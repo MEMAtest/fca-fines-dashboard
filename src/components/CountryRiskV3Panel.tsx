@@ -1,5 +1,5 @@
 import { ShieldCheck } from "lucide-react";
-import { countryRiskV3BandLabel, countryRiskV3ConfidenceLabel, countryRiskV3OverlayLabel, countryRiskV3StatusLabel } from "../data/countryRiskV3Presentation.js";
+import { countryRiskV3PillarLabel, countryRiskV3BandLabel, countryRiskV3ConfidenceLabel, countryRiskV3OverlayLabel, countryRiskV3StatusLabel } from "../data/countryRiskV3Presentation.js";
 import { minimumScoreSentence } from "../data/countryRiskMinimumScore.js";
 import {
   CountryRiskEvidencePopover,
@@ -111,8 +111,8 @@ export function countryRiskV3PanelPayload(
     pillars: [
       pillar("effectiveness", "AML/CFT effectiveness"),
       pillar("safeguards", "Technical compliance"),
-      pillar("governance", "Governance and institutions"),
-      ...(result.pillars.stability?.score == null ? [] : [pillar("stability", "Political stability")]),
+      pillar("governance", countryRiskV3PillarLabel(result, "governance")),
+      ...(result.pillars.stability?.score == null ? [] : [pillar("stability", countryRiskV3PillarLabel(result, "stability"))]),
       ...(result.pillars.icrg.score === null ? [] : [pillar("icrg", "FATF listing status")]),
     ],
     domains: [

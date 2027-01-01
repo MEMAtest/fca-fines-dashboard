@@ -4,13 +4,14 @@ import { RiskPill } from "../../components/risk/RiskPill.js";
 import { recentChangesForCountry } from "../../data/countryChanges.js";
 import { countryBrief } from "../../data/countryBrief.js";
 import { formatDate } from "../../data/countryView.js";
+import { isEstimatedRating } from "../../data/countryRiskV3Presentation.js";
 import { getGovernanceVintage } from "../../data/governanceV4.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import type { OpenDetail } from "./details.js";
 import { Fact, figure, Level, Meter, RiskScale } from "./kit.js";
 import type { HubModel } from "./model.js";
 import { buildPillarReason } from "./pillarReasons.js";
-import { ordinal } from "./shared.js";
+import { rankLabel } from "./shared.js";
 import type { Go } from "./useProfileTabs.js";
 
 const CountrySketch = lazy(() => import("./CountrySketch.js"));
@@ -28,9 +29,10 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
   const brief = countryBrief(view);
   const restricted = sanctionsStatement.state !== "none" || sanctionsStatement.regional || brief.verify;
   const recent = recentChangesForCountry(country.iso2, 1)[0];
+  const estimatedNote = isEstimatedRating(riskV3) ? "Governance and political stability are estimated because the World Bank publishes no figures here." : null;
   const warnings = [
     publishedScore === null && "No score is published. This does not mean the risk is low.",
-    riskV3.status === "provisional" && `Provisional rating. ${bandNote ?? "We have kept the previous calculation because evidence is incomplete."}`,
+    riskV3.status === "provisional" && `Provisional rating. ${[estimatedNote, bandNote].filter(Boolean).join(" ") || "Some evidence is missing, so the rating uses only the parts we can score."}`,
   ].filter(Boolean);
   return (
     <>
@@ -42,7 +44,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <p>{publishedScore === null ? <b className="cv-none">Not scored</b> : <><b>{publishedScore.toFixed(1)}</b> / 10</>}</p>
           <div>
             <RiskPill band={publishedBand} missing={missing} size="lg" />
-            <span>{rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} highest of ${rank.total}`} · average {globalAverage.toFixed(1)}</span>
+            <span>{rankLabel(rank.rank, rank.total)} · average {globalAverage.toFixed(1)}</span>
           </div>
         </div>
         <RiskScale score={publishedScore} band={publishedBand} missing={missing} />

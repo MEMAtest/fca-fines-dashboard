@@ -68,7 +68,10 @@ describe("full country coverage", () => {
   });
 
   it("states in the report why the score is thin", () => {
-    for (const iso2 of ["IR", "KP", "SS", "SY", "YE"]) {
+    for (const iso2 of ["SS", "SY", "YE"]) {
+      expect(computeCountryRiskV3(iso2).limitingReasons.join(" "), iso2).toContain("A listing can raise a rating but never reduce it.");
+    }
+    for (const iso2 of ["IR", "KP"]) {
       const result = computeCountryRiskV3(iso2);
       expect(result.limitingReasons).toContain(
         "Eligible assessment grades are unavailable for this calculation. The FATF public listing is used instead.",

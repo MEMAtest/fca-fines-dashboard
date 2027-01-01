@@ -16,32 +16,43 @@ export const WGI_2025 = {
   sha256: "8e4754bda8b2be0b36d172c18a4caa634cb36fddd54145d16ab7316d22b3542c",
 } as const;
 
-// Frozen separately from the monthly Data360 ingest. The 23 provisional
-// ratings retain their original inputs (14 have WGI; nine have no WGI).
-export const WGI_2024 = {
-  vintage: "2024",
-  retrievedAt: "2026-09-13T21:00:10.995Z",
+/**
+ * The same World Bank measure for 18 jurisdictions outside the reviewed
+ * workbook set, read from the Data360 API. They are not reviewed ratings:
+ * `usesV4Governance` stays false and they remain provisional. Copy of
+ * scripts/country-risk/data/wgi-2025-data360-supplement.json.
+ */
+export const WGI_2025_SUPPLEMENT = {
+  name: "World Bank Worldwide Governance Indicators, Data360 API",
+  measure: "WGI_SC (governance score, 0-100)",
+  vintage: "2025",
+  retrievedAt: "2027-01-01",
   sourceUrl: "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
-  sha256: "be3d4838a7a3babcdfb24f1b1caa79663e131c6158186ed09d37f316bf741d23",
+  endpoint: "https://data360api.worldbank.org/data360/data?DATABASE_ID=WB_WGI&INDICATOR=GOV_WGI_{CC|RL|RQ|GE|PV|VA}&COMP_BREAKDOWN_1=WGI_SC&timePeriodFrom=2025&timePeriodTo=2025",
+  check: "The same request returns the 191 reviewed jurisdictions' workbook figures to six decimals (1,144 values compared, none differing by more than 0.0000005).",
 } as const;
 
 type Snapshot = Readonly<Record<string, Readonly<Partial<WgiDimensions>>>>;
 
-const retained: Snapshot = {
-  AF: { cc: 21, rl: 24, rq: 31, ge: 14, pv: 28, va: 19 },
-  AS: { cc: 72, rl: 76, rq: 61, ge: 66, pv: 87, va: 73 },
-  GU: { cc: 72, rl: 75, rq: 61, ge: 76, pv: 83, va: 77 },
-  IR: { cc: 25, rl: 36, rq: 31, ge: 38, pv: 39, va: 30 },
-  KP: { cc: 16, rl: 31, rq: 25, ge: 27, pv: 71, va: 22 },
-  LY: { cc: 17, rl: 28, rq: 27, ge: 24, pv: 33, va: 33 },
-  PS: { cc: 36, rl: 40, rq: 47, ge: 30, pv: 34, va: 33 },
-  SD: { cc: 16, rl: 26, rq: 29, ge: 16, pv: 31, va: 24 },
-  SO: { cc: 12, rl: 19, rq: 28, ge: 13, pv: 27, va: 29 },
-  SS: { cc: 6, rl: 23, rq: 24, ge: 9, pv: 40, va: 24 },
-  SY: { cc: 13, rl: 26, rq: 23, ge: 19, pv: 25, va: 25 },
-  VI: { cc: 46, rl: 67, rq: 72, ge: 59, pv: 82 },
-  XK: { cc: 43, rl: 58, rq: 51, ge: 50, pv: 60, va: 60 },
-  YE: { cc: 15, rl: 24, rq: 30, ge: 15, pv: 19, va: 27 },
+const supplement: Snapshot = {
+  AF: { cc: 21.702654, rl: 28.13137, rq: 30.760728, ge: 12.033455, pv: 29.81432, va: 17.66082 },
+  AS: { cc: 71.841548, rl: 80.846431, rq: 61.94311, ge: 70.135151, pv: 90.143607 },
+  GU: { cc: 71.841548, rl: 74.718133, rq: 61.94311, ge: 77.181751, pv: 86.481588 },
+  IR: { cc: 25.016208, rl: 38.571981, rq: 29.235881, ge: 34.803068, pv: 35.98428, va: 27.860226 },
+  KP: { cc: 16.725264, rl: 34.140783, rq: 21.265637, ge: 25.242281, pv: 67.073705, va: 18.721854 },
+  LY: { cc: 17.170922, rl: 31.458292, rq: 26.857057, ge: 21.858054, pv: 33.425175, va: 31.297876 },
+  PS: { cc: 36.264219, rl: 42.790981, rq: 48.497781, ge: 25.38048, pv: 32.129494, va: 35.897545 },
+  SD: { cc: 16.346269, rl: 28.031968, rq: 25.476999, ge: 12.357414, pv: 29.348618, va: 21.184069 },
+  SO: { cc: 13.915359, rl: 22.924298, rq: 26.149357, ge: 13.316086, pv: 27.621015, va: 28.594357 },
+  SS: { cc: 5.763816, rl: 25.256908, rq: 22.49497, ge: 6.269524, pv: 39.058823, va: 23.435447 },
+  SY: { cc: 15.40674, rl: 28.734417, rq: 24.32906, ge: 19.877372, pv: 24.963984, va: 28.016458 },
+  VI: { cc: 46.651855, rl: 68.021601, rq: 74.22381, ge: 59.607967, pv: 82.603442 },
+  XK: { cc: 42.79542, rl: 60.436151, rq: 52.052984, ge: 49.860134, pv: 62.458154, va: 59.150385 },
+  YE: { cc: 14.171934, rl: 26.615608, rq: 30.17806, ge: 14.02892, pv: 21.690142, va: 25.673276 },
+  FM: { cc: 61.574811, rl: 74.627454, rq: 42.123633, ge: 50.845092, pv: 92.201489, va: 74.328699 },
+  KI: { cc: 54.028841, rl: 72.976815, rq: 48.289871, ge: 44.874193, pv: 87.47919, va: 76.711746 },
+  TV: { cc: 59.804471, rl: 80.932099, rq: 47.890221, ge: 40.00134, pv: 90.530856, va: 80.812923 },
+  PR: { cc: 58.981189, rl: 67.955081, rq: 60.328553, ge: 43.657462, pv: 72.007377, va: 64.888798 },
 };
 
 const reviewed: Snapshot = {
@@ -244,13 +255,13 @@ export function usesV4Governance(iso2: string): boolean {
 
 export function getCurrentGovernanceDimensions(iso2: string): Partial<WgiDimensions> | undefined {
   const key = iso2.toUpperCase();
-  const row = reviewed[key] ?? retained[key];
+  const row = reviewed[key] ?? supplement[key];
   return row && { ...row };
 }
 
 /** Any missing governance observations must still be labelled unavailable. */
 export function governanceSourceFor(iso2: string) {
-  return usesV4Governance(iso2) ? WGI_2025 : WGI_2024;
+  return Object.prototype.hasOwnProperty.call(supplement, iso2.toUpperCase()) ? WGI_2025_SUPPLEMENT : WGI_2025;
 }
 
 export function getGovernanceVintage(iso2: string) {

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { COUNTRIES, getCountryByIso2, type Country } from "../data/countries.js";
 import { parseCountryRows, parseCountryText, type ParsedCountryList } from "../data/countryList.js";
+import { coveredLabel, findCoveredPlace } from "../data/coveredPlaces.js";
 import { CountryFlag } from "./CountryFlag.js";
 import "../styles/country-list.css";
 
@@ -113,7 +114,7 @@ export function CountryListEditor({ value, onChange }: { value: Country[]; onCha
       </div>
       <p className="country-list__message" role="status">{message}</p>
       {unknown.length > 0 && (
-        <p className="country-list__unknown"><b>Not recognised:</b> {unknown.slice(0, 12).join(", ")}{unknown.length > 12 ? ` and ${unknown.length - 12} more` : ""}. Check the spelling or pick the country from the list.</p>
+        <p className="country-list__unknown"><b>Not recognised:</b> {unknown.slice(0, 12).join(", ")}{unknown.length > 12 ? ` and ${unknown.length - 12} more` : ""}. Check the spelling or pick the country from the list.{unknown.some(findCoveredPlace) && ` Not rated separately: ${unknown.flatMap((name) => findCoveredPlace(name) ?? []).map((place) => `${place.name} (${coveredLabel(place).replace(/^[A-Z]/, (first) => first.toLowerCase())})`).join(", ")}.`}</p>
       )}
       {value.length > 0 && (
         <ul className="country-list__chips" ref={chips} aria-label="Your countries">

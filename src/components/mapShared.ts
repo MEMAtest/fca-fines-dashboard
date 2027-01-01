@@ -9,6 +9,7 @@ import {
 } from "../data/countryRiskScore.js";
 import { computeCountryRiskCurrent } from "../data/countryRiskMethodology.js";
 import { getCountryByIso2 } from "../data/countries.js";
+import { coveredPlaceByMapName, type CoveredPlace } from "../data/coveredPlaces.js";
 import { iso2ForFeature } from "../data/atlasResolve.js";
 import { BAND_COLOUR } from "./risk/riskBands.js";
 
@@ -21,13 +22,25 @@ export interface FeatureMeta {
   score: number | null;
   domains?: RiskDomains;
   name: string;
+  /** A shape with no rating of its own. */
+  place?: CoveredPlace;
+  /** For a territory: the rating it is covered under. */
+  under?: { name: string; band: RiskBand | null; score: number | null };
 }
 
 /** Points and polygons must use the same published result and tooltip context. */
 export function countryMapMeta(iso2: string | undefined, atlasName = ""): FeatureMeta {
   const country = iso2 && getCountryByIso2(iso2);
   // An atlas alias (e.g. Western Sahara) need not have its own report.
-  if (!country) return { name: atlasName, band: null, score: null };
+  if (!country) {
+    const place = coveredPlaceByMapName(atlasName);
+    if (!place) return { name: atlasName, band: null, score: null };
+    const meta: FeatureMeta = { name: place.name, band: null, score: null, place };
+    if (place.kind !== "territory") return meta;
+    const parent = getCountryByIso2(place.related!)!;
+    const { score, band } = computeCountryRiskCurrent(parent.iso2);
+    return { ...meta, under: { name: parent.name, score, band } };
+  }
   const { score, band } = computeCountryRiskCurrent(country.iso2);
   const context = computeCountryRiskScore(country.iso2);
   return {

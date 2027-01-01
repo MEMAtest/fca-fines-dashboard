@@ -1,7 +1,7 @@
 import type { RiskBand } from "./countryRiskScore.js";
 
 /** Version the control decision independently of the scoring formula. */
-export const COUNTRY_TREATMENT_POLICY_VERSION = "1.0.0" as const;
+export const COUNTRY_TREATMENT_POLICY_VERSION = "1.1.0" as const;
 
 /**
  * Minimum for checks only, never an input to the rating, rankings or history.
@@ -17,10 +17,28 @@ export const COUNTRY_TREATMENT_POLICY_VERSION = "1.0.0" as const;
  */
 const minima = {
   low: "BM ES FR GB JE LU LV NL SG",
-  moderate: "AD AE AG AI AL AM AS AT AU AW BE BH BN BR BS BZ CA CH CK CL CR CY CZ DE DK DM DO EE EG FI GG GR GT GU GY HK HN HR HU ID IE IL IN IS IT JP KR KY KZ LI LT MD ME MH MK MO MT MU MY NO NR NZ OM PA PE PL PT PY QA RO RS SA SE SI SK SM TR TW UA US UY UZ VA VC VI XK",
+  moderate: "FM KI PR TV AD AE AG AI AL AM AS AT AU AW BE BH BN BR BS BZ CA CH CK CL CR CY CZ DE DK DM DO EE EG FI GG GR GT GU GY HK HN HR HU ID IE IL IN IS IT JP KR KY KZ LI LT MD ME MH MK MO MT MU MY NO NR NZ OM PA PE PL PT PY QA RO RS SA SE SI SK SM TR TW UA US UY UZ VA VC VI XK",
   high: "AO AR AZ BA BB BD BF BG BJ BO BT BW CI CM CN CO CU CV CW DJ DZ EC ET FJ GD GE GH GI GM GN IM IQ JM JO KE KG KH KM KN KW LB LC LK LS MA MC MG ML MN MR MS MV MW MX MZ NA NE NG NI NP NU PG PH PK PS PW RW SB SC SL SN SR ST SV SZ TC TH TJ TL TM TN TT TZ UG VG VN VU WS ZA ZM ZW",
   "very-high": "AF BI BY CD CF CG ER GA GQ GW HT IR KP LA LR LY MM RU SD SO SS SX SY TD TG TO VE YE",
 } satisfies Record<RiskBand, string>;
+/**
+ * Releases from the frozen minimum, new in policy 1.1.0. Each of these 4.1.0
+ * bands came from a calculation with no governance figures, which let the
+ * assessment grades carry the whole score. Method 4.3.0 estimates governance
+ * for them; their assessment grades have not changed. VG stays high.
+ */
+const NO_GOVERNANCE_FAULT = "The 4.1.0 minimum came from a calculation with no governance figures. Assessment grades are unchanged.";
+export const COUNTRY_TREATMENT_RELEASES: ReadonlyArray<{
+  code: string; from: RiskBand; to: RiskBand; reviewed: string; reason: string;
+}> = [
+  { code: "SX", from: "very-high", to: "high" },
+  { code: "CW", from: "high", to: "moderate" },
+  { code: "TC", from: "high", to: "moderate" },
+  { code: "GI", from: "high", to: "moderate" },
+  { code: "IM", from: "high", to: "moderate" },
+  { code: "MS", from: "high", to: "moderate" },
+].map((release) => ({ ...release, from: release.from as RiskBand, to: release.to as RiskBand, reviewed: "2027-01-01", reason: NO_GOVERNANCE_FAULT }));
+
 const rank: Record<RiskBand, number> = { low: 0, moderate: 1, high: 2, "very-high": 3 };
 const minimumByCountry = new Map<string, RiskBand>();
 for (const band of Object.keys(minima) as RiskBand[]) {
@@ -28,6 +46,10 @@ for (const band of Object.keys(minima) as RiskBand[]) {
     if (minimumByCountry.has(code)) throw new Error(`Duplicate treatment policy for ${code}`);
     minimumByCountry.set(code, band);
   }
+}
+for (const { code, from, to } of COUNTRY_TREATMENT_RELEASES) {
+  if (minimumByCountry.get(code) !== from) throw new Error(`Treatment release for ${code} does not match its minimum`);
+  minimumByCountry.set(code, to);
 }
 
 export interface CountryTreatmentPolicy {

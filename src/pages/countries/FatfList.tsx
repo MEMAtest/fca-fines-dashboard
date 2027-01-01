@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { titleYear } from "../../data/scoreMovers.js";
 import { Link } from "react-router-dom";
 import { ArrowDownUp, Download, ExternalLink, Search } from "lucide-react";
 import { requireExportAccess } from "../../account/exportAccess.js";
@@ -108,7 +109,7 @@ export function FatfList() {
       <div className="co fl">
         <header className="co-head">
           <div className="co-head__text">
-            <h1>FATF grey list and black list {FATF_LAST_PLENARY.slice(0, 4)}</h1>
+            <h1>FATF grey list and black list {titleYear()}</h1>
             <p>
               {total("increased-monitoring")} countries are on the grey list and {total("call-for-action")} on the black list,
               as of {formatDate(FATF_LAST_PLENARY)}. FATF next meets in {formatDate(FATF_NEXT_PLENARY)}.

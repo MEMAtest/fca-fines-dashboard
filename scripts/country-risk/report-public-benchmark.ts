@@ -84,10 +84,10 @@ export function buildPublicBenchmarkReport(
         : regActionsOrder > kycOrder ? "regactions-higher" : "kyc-higher";
     comparisonCounts[comparison] += 1;
     const currentNote = result.resultKind === "indicative-governance-proxy"
-      ? "Current v4.2 result is an indicative governance proxy; it is visible for discovery but excluded from exact ranking."
+      ? "Current v4.3 result is an indicative governance proxy; it is visible for discovery but excluded from exact ranking."
       : result.pillars.icrg.score !== null
-        ? "Current v4.2 uses the labelled FATF listing status because eligible assessment grades are unavailable; listing and sanctions treatment remain separate overlays."
-        : "Current v4.2 is calculated from the available headline pillars; FATF listing and sanctions are treatment overlays, not added points.";
+        ? "Current v4.3 uses the labelled FATF listing status because eligible assessment grades are unavailable; listing and sanctions treatment remain separate overlays."
+        : "Current v4.3 is calculated from the available headline pillars; FATF listing and sanctions are treatment overlays, not added points.";
     const minimumNote = minimumScoreSentence(result);
     return { ...row, country: country.name, comparison, note: `Current evidence: ${currentNote}${minimumNote ? ` ${minimumNote}` : ""} Historical observation note (not current): ${row.note}`, current };
   });

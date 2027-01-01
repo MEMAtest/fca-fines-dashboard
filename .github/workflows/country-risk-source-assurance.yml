@@ -157,7 +157,7 @@ jobs:
 
             - official catalogue hashes and fingerprints current
             - deterministic classifications complete
-            - 214 x 4 sanctions coverage complete
+            - 218 x 4 sanctions coverage complete
             - score release gate, tests and build passed
 
             External validation remains explicitly labelled in snapshot metadata.

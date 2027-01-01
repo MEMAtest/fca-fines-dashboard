@@ -115,7 +115,7 @@ export function bandFor(score: number): RiskBand {
 
 export function bandLabel(band: RiskBand): string {
   return band === "low"
-    ? "Low"
+    ? "Lower"
     : band === "moderate"
       ? "Moderate"
       : band === "high"

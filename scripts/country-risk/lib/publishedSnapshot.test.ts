@@ -10,11 +10,11 @@ const original = methodology.computeCountryRiskCurrent;
 afterEach(() => vi.restoreAllMocks());
 
 describe("published country snapshot", () => {
-  it("reproduces all 214 countries at UTC noon in ISO order, including genuine provisional ratings", () => {
+  it("reproduces all 218 countries at UTC noon in ISO order, including genuine provisional ratings", () => {
     const { date, version, rows } = publishedSnapshot();
     expect(date).toBe(latest.date);
-    expect(version).toBe("4.2.0");
-    expect(rows).toHaveLength(214);
+    expect(version).toBe("4.3.0");
+    expect(rows).toHaveLength(218);
     expect(rows.map(r => r.iso2)).toEqual(Object.keys(latest.scores).sort());
     expect(rows.every(r => r.asOf === `${date}T12:00:00.000Z` && r.methodologyVersion === version)).toBe(true);
     expect(Object.fromEntries(rows.map(r => [r.iso2, r.score]))).toEqual(latest.scores);
@@ -26,7 +26,7 @@ describe("published country snapshot", () => {
       status: "provisional", resultKind: "provisional", pillars: { icrg: { score: 9.5 } },
     });
     expect(rows.find(r => r.iso2 === "GG")).toMatchObject({
-      status: "provisional", resultKind: "provisional", pillars: { governance: { score: null } },
+      status: "provisional", resultKind: "provisional", pillars: { governance: { score: 2.9, coverageStatus: "estimated" } },
     });
     expect(rows.find(r => r.iso2 === "BY")).toMatchObject({
       status: "complete", minimumScore: { value: 7, applied: true },

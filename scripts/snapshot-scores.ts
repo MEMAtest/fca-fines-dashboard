@@ -57,6 +57,16 @@ export function upsertSnapshot(
   ].sort((left, right) => left.date.localeCompare(right.date));
 }
 
+/**
+ * An existing entry for a date is final, except that a release which changes the
+ * method on the same day may replace it, and only when asked to.
+ */
+export function keepsExisting(snapshots: Snapshot[], date: string, supersedeSameDay: boolean): boolean {
+  const existing = snapshots.find((snapshot) => snapshot.date === date);
+  return existing !== undefined
+    && !(supersedeSameDay && (existing.methodologyVersion as string | undefined) !== CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION);
+}
+
 function main() {
   const scores: Record<string, number> = {};
   const bands: Record<string, RiskBand> = {};
@@ -81,7 +91,7 @@ function main() {
   } catch (error) {
     throw new Error(`Snapshot history at ${OUT} could not be parsed (${error instanceof Error ? error.message : error}); refusing to overwrite it.`);
   }
-  if (snapshots.some((snapshot) => snapshot.date === date)) {
+  if (keepsExisting(snapshots, date, process.argv.includes("--supersede-same-day"))) {
     console.log(`Snapshot for ${date} already recorded; leaving history unchanged.`);
     return;
   }

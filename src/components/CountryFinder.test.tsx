@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildCountryIndex } from "../data/countryView.js";
 import { CountryFinder, findCountryMatches } from "./CountryFinder.js";
 
@@ -35,3 +35,33 @@ describe("CountryFinder", () => {
   });
 });
 
+
+describe("places with no rating of their own", () => {
+  const index = buildCountryIndex();
+  const search = (text: string, onChoose = vi.fn()) => {
+    render(
+      <MemoryRouter>
+        <CountryFinder entries={index} onChoose={onChoose} />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: text } });
+    return onChoose;
+  };
+
+  it("finds them by other names and never hands one to onChoose", () => {
+    const onChoose = search("Malvinas");
+    const option = screen.getByRole("option", { name: /Falkland Islands.*Covered under the United Kingdom/ });
+    fireEvent.click(option.querySelector("button")!);
+    expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it("says a disputed area is not rated", () => {
+    search("Crimea");
+    expect(screen.getByRole("option", { name: /Crimea.*Not rated/ })).toBeInTheDocument();
+  });
+
+  it("answers in one line where nobody lives", () => {
+    search("Antarctica");
+    expect(screen.getByRole("option", { name: /No permanent population\. Not rated\./ })).toHaveAttribute("aria-disabled", "true");
+  });
+});

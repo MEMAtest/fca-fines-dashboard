@@ -7,6 +7,8 @@
  * drift apart as later stages add fields.
  */
 
+import { countryRiskV3PillarLabel } from "./countryRiskV3Presentation.js";
+import { isArmsEmbargoOnly } from "./countrySanctionsStatement.js";
 import { snapshotSeries } from "./scoreMovers.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
 import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
@@ -111,6 +113,8 @@ export interface RegulatoryView {
   suspended?: boolean;
   /** FSRB bodies the country belongs to (empty for isolated jurisdictions). */
   fsrbs: Fsrb[];
+  /** Bodies it observes without being a member. */
+  observerOf?: Fsrb[];
   /** National regulators with RegActions coverage (empty if none). */
   regulators: CountryRegulator[];
 }
@@ -373,7 +377,9 @@ export function buildSectorExposureCurrent(
       : undefined;
   const effectiveness = risk.pillars.effectiveness.score;
   const safeguards = risk.pillars.safeguards.score;
-  const governance = risk.pillars.governance.score;
+  // A borrowed figure can raise the rating but never supports a low-exposure conclusion.
+  const estimated = risk.pillars.governance.coverageStatus === "estimated";
+  const governance = estimated ? null : risk.pillars.governance.score;
   const bo = risk.beneficialOwnership.score;
   const review = (sector: string, rationale: string): SectorRow => ({
     sector,
@@ -401,7 +407,7 @@ export function buildSectorExposureCurrent(
     : fatf === "grey"
       ? elevated("Banking & payments", "FATF increased-monitoring overlay raises correspondent risk")
       : governance === null
-        ? review("Banking & payments", "Governance pillar unavailable; no low-exposure conclusion")
+        ? review("Banking & payments", estimated ? "Governance is only estimated; no low-exposure conclusion" : "Governance pillar unavailable; no low-exposure conclusion")
         : governance >= 6
           ? elevated("Banking & payments", `Governance pillar risk is ${governance.toFixed(1)}/10`)
           : low("Banking & payments", "No FATF overlay and governance pillar within normal range");
@@ -411,7 +417,9 @@ export function buildSectorExposureCurrent(
     : sanctions.highestTier === "comprehensive"
       ? high("Trade & export controls", "Comprehensive sanctions overlay restricts most cross-border trade")
       : sanctions.highestTier === "sectoral"
-        ? high("Trade & export controls", "Sectoral sanctions overlay restricts named trade sectors")
+        ? high("Trade & export controls", isArmsEmbargoOnly(sanctions)
+          ? "An arms embargo restricts arms and related trade"
+          : "Sectoral sanctions overlay restricts named trade sectors")
         : sanctions.highestTier === "targeted"
           ? elevated("Trade & export controls", "Targeted sanctions overlay requires counterparty screening")
           : fatf === "black"
@@ -445,7 +453,7 @@ export function buildSectorExposureCurrent(
       : governance !== null && governance >= 6
         ? elevated("Real estate & luxury assets", `Governance pillar risk is ${governance.toFixed(1)}/10`)
         : governance === null
-          ? review("Real estate & luxury assets", "Governance evidence unavailable; no low-exposure conclusion")
+          ? review("Real estate & luxury assets", estimated ? "Governance is only estimated; no low-exposure conclusion" : "Governance evidence unavailable; no low-exposure conclusion")
           : low("Real estate & luxury assets", "Beneficial-ownership and governance signals are within normal range");
 
   const procurement = sanctions.highestTier === "comprehensive"
@@ -565,8 +573,8 @@ function assembleCountryView(country: Country, checkInstruments: boolean, asOf =
     currentPillars: [
       { key: "effectiveness", label: "AML/CFT effectiveness", risk: riskV3.pillars.effectiveness.score, appliedWeight: riskV3.pillars.effectiveness.appliedWeight, contribution: riskV3.pillars.effectiveness.contribution },
       { key: "safeguards", label: "Technical compliance", risk: riskV3.pillars.safeguards.score, appliedWeight: riskV3.pillars.safeguards.appliedWeight, contribution: riskV3.pillars.safeguards.contribution },
-      { key: "governance", label: "Governance and institutions", risk: riskV3.pillars.governance.score, appliedWeight: riskV3.pillars.governance.appliedWeight, contribution: riskV3.pillars.governance.contribution },
-      ...(riskV3.pillars.stability.score === null ? [] : [{ key: "stability" as const, label: "Political stability", risk: riskV3.pillars.stability.score, appliedWeight: riskV3.pillars.stability.appliedWeight, contribution: riskV3.pillars.stability.contribution }]),
+      { key: "governance", label: countryRiskV3PillarLabel(riskV3, "governance"), risk: riskV3.pillars.governance.score, appliedWeight: riskV3.pillars.governance.appliedWeight, contribution: riskV3.pillars.governance.contribution },
+      ...(riskV3.pillars.stability.score === null ? [] : [{ key: "stability" as const, label: countryRiskV3PillarLabel(riskV3, "stability"), risk: riskV3.pillars.stability.score, appliedWeight: riskV3.pillars.stability.appliedWeight, contribution: riskV3.pillars.stability.contribution }]),
     ],
     currentGovernanceDomains: [
       { key: "corruption", label: "Corruption and integrity", risk: governanceRisk(country.iso2, "cc") },
@@ -590,6 +598,7 @@ function assembleCountryView(country: Country, checkInstruments: boolean, asOf =
     fatfMember: network.fatfMember,
     suspended: network.suspended,
     fsrbs: network.fsrbs,
+    observerOf: network.observerOf,
     regulators: enforcement?.regulators ?? [],
   };
 
@@ -678,7 +687,8 @@ export function pageCountries(): Country[] {
  * pillar. Missing governance evidence remains null (fail closed).
  */
 export function controlStrength(iso2: string): number | null {
-  const governanceRisk = computeCountryRiskCurrent(iso2).pillars.governance.score;
+  const pillar = computeCountryRiskCurrent(iso2).pillars.governance;
+  const governanceRisk = pillar.coverageStatus === "estimated" ? null : pillar.score;
   return governanceRisk === null ? null : Math.round((10 - governanceRisk) * 10) / 10;
 }
 
@@ -866,7 +876,7 @@ export function pillarAverages(): PillarAverages {
   if (_pillarAverages) return _pillarAverages;
   const results = pageCountries().map((c) => computeCountryRiskCurrent(c.iso2)).filter((result) => result.score !== null);
   const mean = (key: keyof PillarAverages) => {
-    const scores = results.map((result) => result.pillars[key].score).filter((score): score is number => score !== null);
+    const scores = results.map((result) => result.pillars[key]).filter((pillar) => pillar.coverageStatus !== "estimated").map((pillar) => pillar.score).filter((score): score is number => score !== null);
     return scores.length ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10 : 0;
   };
   _pillarAverages = { effectiveness: mean("effectiveness"), safeguards: mean("safeguards"), governance: mean("governance"), stability: mean("stability") };

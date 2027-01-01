@@ -5,12 +5,13 @@
 import { getCountryByIso2 } from "./countries.js";
 import type { CountryView } from "./countryView.js";
 import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
+import { titleYear } from "./scoreMovers.js";
 import { firstToFit } from "../utils/searchListing.js";
 import { FATF_LAST_PLENARY, FATF_RECENT_CHANGES, FATF_STATUS } from "./fatfStatus.js";
 
 export interface PageSeo { title: string; description: string }
 
-const YEAR = FATF_LAST_PLENARY.slice(0, 4);
+const YEAR = titleYear();
 
 export function countrySeo(view: CountryView): PageSeo {
   const { name, iso2 } = view.country;

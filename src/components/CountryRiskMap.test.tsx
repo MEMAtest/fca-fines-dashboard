@@ -70,7 +70,7 @@ describe("CountryRiskMap coverage", () => {
     const onSelect = vi.fn();
     const { container, rerender } = renderMap({ selectedIso2: "SG", onSelect });
     const finder = await screen.findByRole("combobox", { name: "Find on map" });
-    expect(finder.querySelectorAll("option:not(:disabled)")).toHaveLength(214);
+    expect(finder.querySelectorAll(":scope > option:not(:disabled)")).toHaveLength(218);
     expect(container.querySelector(".cx-map__pin")?.textContent).toContain("Singapore · ");
     expect(screen.getByText("Lower 0–3.7")).toBeInTheDocument();
     expect(screen.getByText("Moderate 3.8–4.9")).toBeInTheDocument();
@@ -80,21 +80,21 @@ describe("CountryRiskMap coverage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show Germany on map" }));
     expect(onSelect).toHaveBeenLastCalledWith("DE");
     rerender(<MemoryRouter><CountryRiskMap selectedIso2="DE" onSelect={onSelect} dimUnmatched={(iso) => iso !== "DE"} /></MemoryRouter>);
-    expect(finder.querySelectorAll("option:not(:disabled)")).toHaveLength(1);
+    expect(finder.querySelectorAll(":scope > option:not(:disabled)")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Show Singapore on map" })).toBeNull();
     expect(container.querySelector(".cx-map__pin")?.textContent).toContain("Germany · ");
   });
 
-  it("draws each of the 214 published ratings exactly once with its actual band and score", async () => {
+  it("draws each of the 218 published ratings exactly once with its actual band and score", async () => {
     const { container } = renderMap();
     await screen.findByRole("button", { name: /zoom in/i });
     const index = buildCountryIndex();
     const marks = [...container.querySelectorAll<SVGElement>("[data-iso2]")];
-    expect(index).toHaveLength(214);
+    expect(index).toHaveLength(218);
     expect(marks.map((mark) => mark.dataset.iso2).sort()).toEqual(index.map(({ country }) => country.iso2).sort());
-    expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(46);
+    expect(container.querySelectorAll("circle[data-iso2]")).toHaveLength(49);
     const provisional = index.filter(entry => entry.status === "provisional" && entry.score !== null && entry.score <= 3.7);
-    expect(provisional.map(entry => entry.country.iso2).sort()).toEqual(["AS", "GG", "GU", "VI"]);
+    expect(provisional.map(entry => entry.country.iso2).sort()).toEqual(["AS", "FM", "GG", "GU", "KI", "TV", "VI"]);
     expect(index.some(entry => entry.status === "complete" && entry.score === 3.7)).toBe(true);
     for (const { country, status } of index.filter(entry => entry.score !== null && entry.score <= 3.7)) {
       const mark = marks.find((item) => item.dataset.iso2 === country.iso2)!;
@@ -179,7 +179,7 @@ describe("CountryRiskMap coverage", () => {
       const dots = [...container.querySelectorAll("circle[data-iso2]")].map((dot) => ({
         x: Number(dot.getAttribute("cx")), y: Number(dot.getAttribute("cy")), r: Number(dot.getAttribute("r")),
       }));
-      expect(dots).toHaveLength(46);
+      expect(dots).toHaveLength(49);
       for (const [i, a] of dots.entries()) {
         expect(a.x >= a.r && a.x <= width - a.r && a.y >= a.r && a.y <= width / 2 - a.r).toBe(true);
         for (const b of dots.slice(0, i)) {
@@ -363,5 +363,56 @@ describe("CountryRiskMap zoom controls", () => {
       fireEvent.click(live);
     });
     expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("shapes with no rating of their own", () => {
+  function Where() {
+    return <output data-testid="where">{useLocation().pathname}</output>;
+  }
+  const renderAt = (onSelect?: (iso2: string) => void) => render(
+    <MemoryRouter>
+      <CountryRiskMap onSelect={onSelect} />
+      <Where />
+    </MemoryRouter>,
+  );
+
+  it("colours a territory as covered and opens its page, even on the dashboard", async () => {
+    const onSelect = vi.fn();
+    const { container } = renderAt(onSelect);
+    await screen.findByRole("combobox", { name: "Find on map" });
+    const greenland = container.querySelector('path[data-place="greenland"]')!;
+    expect(greenland.getAttribute("aria-label")).toMatch(/^Greenland: covered under Denmark \(\d\.\d, Lower\)$/);
+    expect(greenland.getAttribute("fill")).toContain("-low)");
+    expect(greenland.getAttribute("stroke-dasharray")).toBeTruthy();
+    expect(greenland.getAttribute("role")).toBe("link");
+    fireEvent.keyDown(greenland, { key: "Enter" });
+    expect(screen.getByTestId("where")).toHaveTextContent("/countries/greenland");
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByText("Covered under another rating")).toBeInTheDocument();
+    expect(screen.getByText("Not rated")).toBeInTheDocument();
+  });
+
+  it("says a disputed area is not rated, and leaves empty land unclickable", async () => {
+    const { container } = renderAt();
+    await screen.findByRole("combobox", { name: "Find on map" });
+    const sahara = container.querySelector('path[data-place="western-sahara"]')!;
+    expect(sahara.getAttribute("aria-label")).toBe("Western Sahara: not rated. Its status is disputed.");
+    for (const slug of ["northern-cyprus", "somaliland"]) expect(container.querySelector(`path[data-place="${slug}"]`)).not.toBeNull();
+    const southern = container.querySelector('path[data-place="french-southern-territories"]')!;
+    expect(southern.getAttribute("aria-label")).toContain("No permanent population");
+    expect(southern.getAttribute("tabindex")).toBeNull();
+    fireEvent.click(southern);
+    expect(screen.getByTestId("where").textContent).toBe("/");
+    fireEvent.click(sahara);
+    expect(screen.getByTestId("where")).toHaveTextContent("/countries/western-sahara");
+  });
+
+  it("offers the places in the map's finder", async () => {
+    renderAt();
+    const finder = await screen.findByRole("combobox", { name: "Find on map" });
+    expect(screen.getByRole("option", { name: "Greenland: covered under Denmark" })).toBeInTheDocument();
+    fireEvent.change(finder, { target: { value: "crimea" } });
+    expect(screen.getByTestId("where")).toHaveTextContent("/countries/crimea");
   });
 });

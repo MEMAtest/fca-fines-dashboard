@@ -18,7 +18,7 @@ type Snapshot = MoverSnapshot & { causes?: Record<string, ScorePart[]>; bands?: 
 
 function recordedBand(snapshot: Snapshot, iso2: string, score: number) {
   // Preserve the actual band, including provisional exceptions. Older releases used a different cutoff.
-  return snapshot.bands?.[iso2] ?? (snapshot.methodologyVersion === "4.2.0" ? currentBandFor(score) : bandFor(score));
+  return snapshot.bands?.[iso2] ?? (["4.2.0", "4.3.0"].includes(snapshot.methodologyVersion ?? "") ? currentBandFor(score) : bandFor(score));
 }
 
 export interface ScoreMove {

@@ -154,7 +154,9 @@ function contextualSignalsFor(iso2: string): CountryRiskContextSignal[] {
       : "Direct FATF member"
     : network.fsrbs.length
       ? `FATF regional network: ${network.fsrbs.map((body) => body.code).join(", ")}`
-      : "No FATF or regional-body membership identified";
+      : network.observerOf
+        ? `Not a member; observer of the ${network.observerOf.map((body) => body.code).join(", ")}`
+        : "No FATF or regional-body membership identified";
 
   return [
     {

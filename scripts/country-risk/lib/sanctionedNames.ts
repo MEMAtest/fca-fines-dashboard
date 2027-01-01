@@ -13,7 +13,9 @@ const NAMES: Readonly<Record<string, string>> = {
   "botswana false": "BW", "mozambique (false)": "MZ", "region: iran": "IR", "region: russia": "RU",
   palestinian: "PS", "state of palestine": "PS", "occupied palestinian territories": "PS", "west bank": "PS",
   "region: gaza": "PS", "region: north gaza": "PS", "region: northern gaza": "PS", "region: west bank": "PS",
-  "region: northern mali": "ML", "iran (islamic republic of)": "IR", "united republic of tanzania": "TZ", kiribati: "KI", tuvalu: "TV", "sint maarten": "SX",
+  "region: northern mali": "ML", "iran (islamic republic of)": "IR", "united republic of tanzania": "TZ", kiribati: "KI", tuvalu: "TV",
+  "micronesia (federated states of)": "FM", "micronesia, federated states of": "FM", "federated states of micronesia": "FM",
+  "puerto rico": "PR", "sint maarten": "SX",
 };
 /** Values that name no single country, so they are left out on purpose. */
 const NOT_A_COUNTRY = /^(|na|00|unknown|none identified|former soviet union|region: .*|an|cs)$/i;

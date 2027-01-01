@@ -7,6 +7,7 @@ import {
   RULES_DESCRIPTION, RULES_HEADING, RULES_INTRO, RULES_LIMITS, RULES_PATH, RULES_TITLE, rulesRows,
 } from "../data/rulesPage.js";
 import { formatDate } from "../data/countryView.js";
+import { coveredLabel, coveredPath, matchCoveredPlaces, NO_POPULATION_ANSWER } from "../data/coveredPlaces.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { NotFound } from "./NotFound.js";
 import "../styles/about.css";
@@ -91,6 +92,11 @@ function PlaceView({ place }: { place: Place }) {
           </tbody>
         </table>
         <p role="status" className="country-rules__count">{found.length ? `Showing ${visible.length} of ${found.length}.` : "No country matches."}</p>
+        {query.length > 2 && matchCoveredPlaces(find).slice(0, 3).map(({ place: other }) => (
+          <p key={other.slug} className="country-rules__count">
+            {other.kind === "no-population" ? `${other.name}: ${NO_POPULATION_ANSWER}` : <><Link to={coveredPath(other)}>{other.name}</Link>: {coveredLabel(other).replace(/^[A-Z]/, (first) => first.toLowerCase())}.</>}
+          </p>
+        ))}
         {visible.length < found.length && <button type="button" className="country-rules__more" onClick={() => {
           setAll(true);
           // The button goes away, so the keyboard moves to the first country it added.

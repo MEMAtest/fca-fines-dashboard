@@ -13,9 +13,9 @@
  * the tree (EU tax list, Egmont, FATF mutual-evaluation links, BO registers).
  */
 
+import { titleYear } from "./scoreMovers.js";
 import { firstToFit } from "../utils/searchListing.js";
 import rankedComparePairs from "./rankedComparePairs.json" with { type: "json" };
-import { FATF_LAST_PLENARY } from "./fatfStatus.js";
 import {
   COUNTRIES,
   countrySlug,
@@ -375,7 +375,7 @@ export function buildCompareView(a: Country, b: Country): CompareView {
 
   const verdict = buildVerdict(sideA, sideB);
   const canonicalPath = comparePath(a, b);
-  const title = firstToFit(`${a.name} vs ${b.name}: Which Is Higher Risk? (${FATF_LAST_PLENARY.slice(0, 4)})`, `${a.name} vs ${b.name}: Which Is Higher Risk?`, `${a.name} vs ${b.name}: Risk Compared`, `${a.name} vs ${b.name}`);
+  const title = firstToFit(`${a.name} vs ${b.name}: Which Is Higher Risk? (${titleYear()})`, `${a.name} vs ${b.name}: Which Is Higher Risk?`, `${a.name} vs ${b.name}: Risk Compared`, `${a.name} vs ${b.name}`);
   const metaDescription = compareMetaDescription(sideA, sideB);
 
   return { a: sideA, b: sideB, rows, verdict, canonicalPath, title, metaDescription };
@@ -465,7 +465,8 @@ function topDriver(hi: CountryView, lo: CountryView): string | undefined {
     .sort((left, right) => Math.abs(right.gap) - Math.abs(left.gap));
   const strongest = candidates[0];
   if (!strongest || strongest.gap <= 0) return undefined;
-  return `higher ${labels[strongest.key]} risk (${strongest.hiScore.toFixed(1)} vs ${strongest.loScore.toFixed(1)})`;
+  const estimated = [hi, lo].some((view) => view.riskV3.pillars[strongest.key].coverageStatus === "estimated");
+  return `higher ${labels[strongest.key]} risk${estimated ? " (partly estimated)" : ""} (${strongest.hiScore.toFixed(1)} vs ${strongest.loScore.toFixed(1)})`;
 }
 
 /**

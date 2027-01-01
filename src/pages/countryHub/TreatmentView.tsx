@@ -67,7 +67,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
         <dl className="cv-facts">
           <Fact icon={Layers} label="FATF and EU lists" tone={lists.length ? "alert" : undefined}>{lists.join(", ") || statusHeading}</Fact>
           <Fact icon={Scale} label="Sanctions" tone={sanctionsStatement.state === "none" && !sanctionsStatement.regional ? undefined : "alert"}>
-            {sanctionsStatement.regional ? sanctionsStatement.short : sanctionsStatement.state === "none" ? "No country sanctions" : sanctionsStatement.state === "incomplete" ? "Check not complete" : `${sanctionsStatement.state.charAt(0).toUpperCase()}${sanctionsStatement.state.slice(1)}`}
+            {sanctionsStatement.regional ? sanctionsStatement.short : sanctionsStatement.state === "none" ? "No country sanctions" : sanctionsStatement.state === "incomplete" ? "Check not complete" : sanctionsStatement.armsEmbargoOnly ? "Arms embargo" : `${sanctionsStatement.state.charAt(0).toUpperCase()}${sanctionsStatement.state.slice(1)}`}
           </Fact>
           <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
         </dl>

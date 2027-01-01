@@ -60,7 +60,7 @@ describe("buildPillarReason", () => {
     expect(reason.items[0]?.note?.length).toBeGreaterThan(25);
   });
 
-  it("handles missing FATF ratings (Iran ICRG) and missing governance (BVI) without treating gaps as low risk", () => {
+  it("handles missing FATF ratings (Iran ICRG) and missing governance (Vatican City) without treating gaps as low risk", () => {
     const iran = modelFor("iran");
     const icrg = iran.publicExplanation.pillars.find((p) => p.key === "icrg")!;
     const icrgReason = buildPillarReason(iran, icrg);
@@ -70,7 +70,7 @@ describe("buildPillarReason", () => {
     const effReason = buildPillarReason(iran, eff);
     expect(effReason.meaning).toContain("never treated as low risk");
 
-    const bvi = modelFor("british-virgin-islands");
+    const bvi = modelFor("vatican-city");
     const gov = bvi.publicExplanation.pillars.find((p) => p.key === "governance")!;
     const govReason = buildPillarReason(bvi, gov);
     expect(govReason.meaning).toContain("never treated as low risk");

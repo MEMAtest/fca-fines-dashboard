@@ -257,3 +257,15 @@
 .cx-map__country--dim {
   opacity: 0.22;
 }
+
+/* Shapes with no rating of their own: covered under another, or not rated. */
+.cx-map__legend-swatch--covered {
+  box-sizing: border-box;
+  border: 1px dashed #334155;
+  background: repeating-linear-gradient(45deg, #8a9aa8 0 2px, #e2e8f0 2px 4px);
+}
+.cx-map__legend-swatch--unrated {
+  box-sizing: border-box;
+  border: 1px dashed #334155;
+  background: #e2e8f0;
+}

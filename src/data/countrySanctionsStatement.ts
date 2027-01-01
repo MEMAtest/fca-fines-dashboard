@@ -7,7 +7,7 @@
  *   screening - the one standing reminder to screen named people and companies
  *   domestic  - the country's own sanctions laws, only where we hold a sourced entry
  */
-import type { CountrySanctions, SanctionsImposer, SanctionsTier } from "./sanctionsStatus.js";
+import type { CountrySanctions, SanctionsImposer, SanctionsProgram, SanctionsTier } from "./sanctionsStatus.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "./sanctionsApprovedData.js";
 import { SANCTIONS_CATALOGUE_REVIEWED_AS_OF } from "./sanctionsRegimeCandidates.js";
 import { REGIONAL_LIMITS } from "./occupiedRegions.js";
@@ -29,6 +29,19 @@ const TIER_ORDER: SanctionsTier[] = ["comprehensive", "sectoral", "targeted"];
 function joinList(items: string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** The approved data lists each programme's measures; the UK's China embargo is filed with its ancillary trade controls. */
+function isArmsEmbargo(programme: SanctionsProgram & { measures?: readonly string[] }): boolean {
+  return /arms embargo on/i.test(programme.program)
+    || Boolean(programme.measures?.length && programme.measures.every((measure) => measure === "arms-embargo"));
+}
+
+/** True when every sector-wide programme is an arms embargo. Named-party lists may sit beside it. */
+export function isArmsEmbargoOnly(sanctions?: Pick<CountrySanctions, "programs">): boolean {
+  const programs = sanctions?.programs ?? [];
+  const sectoral = programs.filter((p) => p.tier === "sectoral");
+  return sectoral.length > 0 && sectoral.every(isArmsEmbargo) && !programs.some((p) => p.tier === "comprehensive");
 }
 
 export interface SanctionsStatementInput {
@@ -53,6 +66,8 @@ export interface SanctionsStatement {
   short: string;
   /** True when only part of the country is restricted, so "none" must never stand alone. */
   regional?: boolean;
+  /** True when the strictest measure is an arms embargo, not sector-wide sanctions. */
+  armsEmbargoOnly?: boolean;
   /** Who imposes it, e.g. "US, UK and EU"; empty when none. */
   imposers: string;
 }
@@ -113,7 +128,10 @@ export function buildSanctionsStatement(input: SanctionsStatementInput): Sanctio
     imposers: IMPOSER_ORDER.filter((i) => tierOf(i) === tier).map((i) => IMPOSER_LABEL[i]),
   })).filter((g) => g.imposers.length > 0);
 
-  const phrase = joinList(groups.map((g) => `${g.tier} sanctions from the ${joinList(g.imposers)}`));
+  const armsOnly = isArmsEmbargoOnly(sanctions);
+  const phrase = joinList(groups.map((g) => armsOnly && g.tier === "sectoral"
+    ? `${g.imposers.length > 1 ? "arms embargoes" : "an arms embargo"} from the ${joinList(g.imposers)}`
+    : `${g.tier} sanctions from the ${joinList(g.imposers)}`));
   const top = groups[0].tier;
   const allImposers = IMPOSER_ORDER.filter((i) => tierOf(i)).map((i) => IMPOSER_LABEL[i]);
   return {
@@ -121,7 +139,8 @@ export function buildSanctionsStatement(input: SanctionsStatementInput): Sanctio
     state: top,
     headline: `${name} is under ${phrase}.`,
     predicate: `under ${phrase}`,
-    short: `${top[0].toUpperCase()}${top.slice(1)} sanctions in force`,
+    short: armsOnly ? "Arms embargo in force" : `${top[0].toUpperCase()}${top.slice(1)} sanctions in force`,
+    armsEmbargoOnly: armsOnly,
     imposers: joinList(allImposers),
   };
 }

@@ -25,7 +25,7 @@ describe("country-risk evidence export API", () => {
     const json = await invoke({ iso2: "MM", format: "json" });
     expect(json.code).toBe(200);
     expect(json.headers["Content-Disposition"]).toContain("regactions-mm-country-risk-evidence.json");
-    expect(json.payload).toMatchObject({ methodologyVersion: "4.2.0", result: { score: 7.2 }, v3: { score: 7.2 }, surface: { fatfAction: { action: "enhanced-due-diligence" } } });
+    expect(json.payload).toMatchObject({ methodologyVersion: "4.3.0", result: { score: 8 }, v3: { score: 8 }, surface: { fatfAction: { action: "enhanced-due-diligence" } } });
     expect(json.payload).toMatchObject({ sources: expect.arrayContaining([
       expect.objectContaining({ id: "fatf-lists", scored: false }),
       expect.objectContaining({ id: "sanctions-regimes", scored: false }),
@@ -33,9 +33,9 @@ describe("country-risk evidence export API", () => {
     const csv = await invoke({ iso2: "MM", format: "csv" });
     expect(csv.code).toBe(200);
     expect(csv.headers["Content-Type"]).toContain("text/csv");
-    expect(csv.headers["X-RegActions-Methodology-Version"]).toBe("4.2.0");
-    expect(csv.payload).toContain('"score","methodology","4.2.0"');
-    expect(csv.payload).toContain('"score","headline","7.2/10 (very-high)"');
+    expect(csv.headers["X-RegActions-Methodology-Version"]).toBe("4.3.0");
+    expect(csv.payload).toContain('"score","methodology","4.3.0"');
+    expect(csv.payload).toContain('"score","headline","8/10 (very-high)"');
     expect(csv.payload).toContain('"pillar","stability","7.1"');
     expect(csv.payload).toContain('"fatf-action","enhanced-due-diligence"');
   });
@@ -54,7 +54,7 @@ describe("country-risk evidence export API", () => {
     const response = await invoke({ iso2: "RU", format: "pdf" });
     expect(response.code).toBe(200);
     expect(response.headers["Content-Type"]).toBe("application/pdf");
-    expect(response.headers["X-RegActions-Methodology-Version"]).toBe("4.2.0");
+    expect(response.headers["X-RegActions-Methodology-Version"]).toBe("4.3.0");
     expect(Buffer.isBuffer(response.payload)).toBe(true);
     expect((response.payload as Buffer).subarray(0, 4).toString()).toBe("%PDF");
   }, 30_000);

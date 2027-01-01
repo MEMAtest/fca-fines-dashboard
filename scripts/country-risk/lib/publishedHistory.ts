@@ -14,8 +14,10 @@ const definition = {
   provisionalWeights: { effectiveness: 0.45, safeguards: 0.20, governance: 0.35 },
   bands: { moderate: 3.8, high: 5, "very-high": 7 },
   rounding: "Nearest tenth, half up, before minimums. Provisional ratings cannot be Lower.",
-  treatment: "Recommendations retain at least the checks from publication 4.1.0 (30 December 2026); legal and customer-specific checks apply separately.",
-  minimum: "Highest applicable reviewed minimum after rounding. Restrictions are not additive.",
+  treatment: "Controls policy 1.1.0: recommendations retain at least the checks from publication 4.1.0 (30 December 2026), except six territories released on 1 January 2027; legal and customer-specific checks apply separately.",
+  minimum: "Highest applicable reviewed minimum after rounding. Restrictions are not additive. FATF increased monitoring sets 5.0 and call for action 8.0.",
+  estimated: "A dependent territory with an assessment and no World Bank figures takes the weakest governance and stability figures among its parent and the parent's territories, with full-rating weights. Marked estimated and provisional.",
+  listing: "A FATF listing standing in for missing assessment grades is not used where it would lower the result.",
   incomplete: "Retained provisional calculation; effective weights and limitations stored per country.",
 };
 
@@ -76,7 +78,7 @@ export async function verifyHistory(db: ClientBase, data: Payload) {
       AND s.source_id=$4 AND s.status='succeeded' AND s.sha256=$1 AND s.effective_at=$3
       AND s.metadata->>'commit'=r.code_commit AND s.parser_version=$2
       AND s.source_url='https://github.com/MEMAtest/fca-fines-dashboard/blob/'||r.code_commit||'/src/data/scoreSnapshots.json'
-      AND s.record_count=214 AND m.definition=$5::jsonb AND m.status='live'`,
+      AND s.record_count=218 AND m.definition=$5::jsonb AND m.status='live'`,
     [data.hash, data.version, data.date, sourceId, JSON.stringify(data.definition)]);
   check(run.rowCount === 1, "Missing, incomplete or inconsistent publication");
   const { id, source_id } = run.rows[0];
@@ -94,15 +96,15 @@ export async function verifyHistory(db: ClientBase, data: Payload) {
     [id, JSON.stringify(data.scores), source_id, JSON.stringify(data.evidence), data.date,
       'https://github.com/MEMAtest/fca-fines-dashboard/blob/' + run.rows[0].code_commit + '/src/data/scoreSnapshots.json']);
   const { scores, linked, indicators, matched } = result.rows[0];
-  check(scores === true && [linked, indicators, matched].every(n => Number(n) === 642),
-    "Readback mismatch: expected 214 exact scores and 642 evidence links");
-  return { ...run.rows[0], scores: 214, evidence: 642, hash: data.hash };
+  check(scores === true && [linked, indicators, matched].every(n => Number(n) === 654),
+    "Readback mismatch: expected 218 exact scores and 654 evidence links");
+  return { ...run.rows[0], scores: 218, evidence: 654, hash: data.hash };
 }
 
 export async function recordHistory(db: ClientBase, commit: string, mode: "apply" | "rollback") {
   check(/^[a-f0-9]{40}$/.test(commit), "Expected an exact release commit");
   const data = historyPayload();
-  check(data.version === "4.2.0" && data.scores.length === 214 && data.evidence.length === 642,
+  check(data.version === "4.3.0" && data.scores.length === 218 && data.evidence.length === 654,
     "Unexpected publication contract");
   const url = "https://github.com/MEMAtest/fca-fines-dashboard/blob/" + commit + "/src/data/scoreSnapshots.json";
   await db.query("BEGIN");
@@ -124,7 +126,7 @@ export async function recordHistory(db: ClientBase, commit: string, mode: "apply
       // This is a record of a publication, not a new source fetch or legal review.
       const source = await db.query(`
         INSERT INTO country_risk_source_runs(source_id,status,source_url,effective_at,sha256,parser_version,record_count,metadata)
-        VALUES ($1,'succeeded',$2,$3,$4,$5,214,$6::jsonb) RETURNING id`,
+        VALUES ($1,'succeeded',$2,$3,$4,$5,218,$6::jsonb) RETURNING id`,
         [sourceId, url, data.date, data.hash, data.version,
           JSON.stringify({ commit, digestOf: "published rating payload including evidence", externalRefresh: false })]);
       const sourceRunId = source.rows[0].id;

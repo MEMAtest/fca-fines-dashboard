@@ -19,7 +19,7 @@ vi.mock("./countryHub/EvidenceView.js", () => ({ EvidenceView: () => null }));
 const path = (slug: string) => `/countries/${slug}?tab=drivers&view=trend`;
 const fallback = /one score on record so far/;
 
-function response(iso2: string, methodologyVersion = "4.2.0") {
+function response(iso2: string, methodologyVersion = "4.3.0") {
   return Response.json({
     country: { iso2 }, result: { iso2, methodologyVersion }, methodologyVersion,
     history: [

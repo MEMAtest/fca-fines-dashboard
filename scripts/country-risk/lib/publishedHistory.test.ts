@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { ClientBase } from "pg";
 import { historyPayload, recordHistory } from "./publishedHistory.js";
 
-describe("4.2 immutable publication ledger", () => {
+describe("4.3 immutable publication ledger", () => {
   it("reproduces all headline ratings from unrounded contributions then applies minimums", () => {
     const data = historyPayload();
     expect(data.hash).toMatch(/^[a-f0-9]{64}$/);
     expect(historyPayload().hash).toBe(data.hash);
-    expect(data.scores).toHaveLength(214);
-    expect(data.evidence).toHaveLength(642);
+    expect(data.scores).toHaveLength(218);
+    expect(data.evidence).toHaveLength(654);
     for (const score of data.scores) {
       const links = data.evidence.filter(x => x.iso2 === score.iso2);
       expect(links.map(x => x.pillar)).toEqual(["aml", "governance", "sanctions"]);
@@ -16,7 +16,7 @@ describe("4.2 immutable publication ledger", () => {
       const weighted = Math.round((total + 1e-9) * 10) / 10;
       expect(links[2].evidence.underlyingScore, score.iso2).toBe(weighted);
       expect(Math.max(weighted, score.floors[0]?.value ?? 0)).toBe(score.score);
-      if (!links[1].evidence.dimensions) {
+      if (!links[1].evidence.dimensions && links[1].evidence.governance?.coverageStatus !== "estimated") {
         expect(links[1].evidence.source).toMatchObject({ state: "unavailable", effectiveAt: null });
       }
     }

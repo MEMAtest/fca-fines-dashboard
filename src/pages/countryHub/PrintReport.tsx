@@ -10,7 +10,7 @@ import { LISTS_AND_SCORE } from "../../data/officialLists.js";
 import { indicatorsFor } from "./indicators.js";
 import { figure, RiskScale } from "./kit.js";
 import type { HubModel } from "./model.js";
-import { ordinal } from "./shared.js";
+import { rankLabel } from "./shared.js";
 import { SOURCE_USE_LABEL, sourceLibrary } from "./sourceLibrary.js";
 import { ACTIVITIES, activityById, checksFor, withDefaults, type ActivityId } from "./treatmentPlan.js";
 import type { Checklist } from "./useChecklist.js";
@@ -72,7 +72,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
       <section className="pr-answer">
         <p className="pr-figure">{publishedScore === null ? <b>Not scored</b> : <><b>{publishedScore.toFixed(1)}</b> out of 10</>}
           <span>{publishedBand ? bandRiskLabel(publishedBand) : missing}</span>
-          <small>{rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} highest of ${rank.total}`}. World average {globalAverage.toFixed(1)}.</small></p>
+          <small>{rankLabel(rank.rank, rank.total)}. World average {globalAverage.toFixed(1)}.</small></p>
         <RiskScale score={publishedScore} band={publishedBand} missing={missing} />
         <dl>
           <div><dt>Official lists</dt><dd>{listNames.join(", ") || "On none of the six we check"}</dd></div>

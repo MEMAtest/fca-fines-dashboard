@@ -85,10 +85,10 @@ describe("offline v4 weight diagnostics", () => {
 
   it("reconciles denominators and measures sensitivity without changing the source score", () => {
     const { global, regions, examples, baselineVersion, baselineWeights, weights } = diagnose(asOf);
-    expect(baselineVersion).toBe("4.2.0");
+    expect(baselineVersion).toBe("4.3.0");
     expect(baselineWeights).toEqual({ effectiveness: 35, safeguards: 30, governance: 25, stability: 10 });
     expect(weights).toEqual({ effectiveness: 40, safeguards: 35, governance: 15, stability: 10 });
-    expect(global).toMatchObject({ compared: 191, excluded: 23, changedBand: 13, sensitiveBand: 55 });
+    expect(global).toMatchObject({ compared: 191, excluded: 27, changedBand: 13, sensitiveBand: 53 });
     expect(global.profiles).toBe(global.compared + global.excluded);
     expect(Object.values(regions).reduce((sum, x) => sum + x.compared, 0)).toBe(global.compared);
     expect(Object.values(global.routesAllProfiles).reduce((sum, x) => sum + x, 0)).toBe(global.profiles);

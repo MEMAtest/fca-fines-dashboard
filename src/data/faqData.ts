@@ -438,6 +438,12 @@ export const faqItems: FAQItem[] = [
 
   // ── Country research papers ──────────────────────────────────────────────
   {
+    question: 'What changed in the RegActions country risk rating on 1 January 2027?',
+    answer: 'Method 4.3.0 added three rules. Territories the World Bank does not cover now take an estimate for governance and political stability, based on the weakest figure among the parent country and its territories. The FATF lists set minimum ratings of 5.0 for increased monitoring and 8.0 for a call for action. A FATF listing can raise a rating but never lower it. We also moved 14 jurisdictions from World Bank 2024 figures to 2025 figures, and added Micronesia, Kiribati, Tuvalu and Puerto Rico. A changed rating does not mean the country itself changed.',
+    category: 'Financial Crime',
+    slug: 'country-risk-method-4-3',
+  },
+  {
     question: 'What is the difference between FATF technical compliance and effectiveness?',
     answer: 'Technical compliance asks whether a country has the laws and powers FATF recommends. Effectiveness asks whether they work in practice, across 11 tests such as supervising firms and prosecuting money laundering. On the ratings we used in December 2026, 81% of the marks for rules were good but only 20% of the marks for practice.',
     category: 'Financial Crime',

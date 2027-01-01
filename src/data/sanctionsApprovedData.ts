@@ -111,7 +111,7 @@ export const SANCTIONS_APPROVED_SNAPSHOT: ApprovedSanctionsSnapshotMetadata = {
       "fingerprint": "293d47ec8abcf223a380298c33afa4bd0dc55b68d323edae28a3f492ee6ca41a"
     }
   ],
-  "coverageCellCount": 856,
+  "coverageCellCount": 872,
   "approvalMode": "deterministic-evidence",
   "externalValidation": "not-independently-validated"
 };
@@ -6671,6 +6671,42 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     ]
   },
   {
+    "iso2": "KI",
+    "imposer": "OFAC",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://ofac.treasury.gov/sanctions-programs-and-country-information"
+    ]
+  },
+  {
+    "iso2": "KI",
+    "imposer": "UK",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act"
+    ]
+  },
+  {
+    "iso2": "KI",
+    "imposer": "EU",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://sanctionsmap.eu/api/v1/regime?lang=en"
+    ]
+  },
+  {
+    "iso2": "KI",
+    "imposer": "UN",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://scsanctions.un.org/resources/xml/en/name/consolidated.xml"
+    ]
+  },
+  {
     "iso2": "IN",
     "imposer": "OFAC",
     "state": "no-direct-regime",
@@ -7059,6 +7095,42 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
   },
   {
     "iso2": "MH",
+    "imposer": "UN",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://scsanctions.un.org/resources/xml/en/name/consolidated.xml"
+    ]
+  },
+  {
+    "iso2": "FM",
+    "imposer": "OFAC",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://ofac.treasury.gov/sanctions-programs-and-country-information"
+    ]
+  },
+  {
+    "iso2": "FM",
+    "imposer": "UK",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act"
+    ]
+  },
+  {
+    "iso2": "FM",
+    "imposer": "EU",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://sanctionsmap.eu/api/v1/regime?lang=en"
+    ]
+  },
+  {
+    "iso2": "FM",
     "imposer": "UN",
     "state": "no-direct-regime",
     "regimeCount": 0,
@@ -7707,6 +7779,42 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
   },
   {
     "iso2": "TO",
+    "imposer": "UN",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://scsanctions.un.org/resources/xml/en/name/consolidated.xml"
+    ]
+  },
+  {
+    "iso2": "TV",
+    "imposer": "OFAC",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://ofac.treasury.gov/sanctions-programs-and-country-information"
+    ]
+  },
+  {
+    "iso2": "TV",
+    "imposer": "UK",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act"
+    ]
+  },
+  {
+    "iso2": "TV",
+    "imposer": "EU",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://sanctionsmap.eu/api/v1/regime?lang=en"
+    ]
+  },
+  {
+    "iso2": "TV",
     "imposer": "UN",
     "state": "no-direct-regime",
     "regimeCount": 0,
@@ -10675,6 +10783,42 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
   },
   {
     "iso2": "VI",
+    "imposer": "UN",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://scsanctions.un.org/resources/xml/en/name/consolidated.xml"
+    ]
+  },
+  {
+    "iso2": "PR",
+    "imposer": "OFAC",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://ofac.treasury.gov/sanctions-programs-and-country-information"
+    ]
+  },
+  {
+    "iso2": "PR",
+    "imposer": "UK",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act"
+    ]
+  },
+  {
+    "iso2": "PR",
+    "imposer": "EU",
+    "state": "no-direct-regime",
+    "regimeCount": 0,
+    "evidenceUrls": [
+      "https://sanctionsmap.eu/api/v1/regime?lang=en"
+    ]
+  },
+  {
+    "iso2": "PR",
     "imposer": "UN",
     "state": "no-direct-regime",
     "regimeCount": 0,

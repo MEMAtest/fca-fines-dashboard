@@ -44,7 +44,7 @@ describe("sanctions v2 candidate catalogue", () => {
     expect(SANCTIONS_APPROVED_SNAPSHOT).toMatchObject({
       approvedCount: 106,
       rejectedCount: 10,
-      coverageCellCount: 856,
+      coverageCellCount: 872,
       approvalMode: "deterministic-evidence",
       externalValidation: "not-independently-validated",
     });
