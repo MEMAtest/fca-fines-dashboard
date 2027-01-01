@@ -107,9 +107,12 @@ function Assessment({ m, pillar: key, close, open }: Shared & { pillar: string }
           </ul>
           {(ratings.length > 0 || group !== "all") && (
             <div>
-              <label className="cv-pick"><span>Show ratings for</span>
-                <select value={group} onChange={(event) => setGroup(event.target.value)}><option value="all">Every group</option>{groups.map((item) => <option key={item.label}>{item.label}</option>)}</select>
-              </label>
+              <div className="cv-assess__head">
+                <label className="cv-pick"><span>Show ratings for</span>
+                  <select value={group} onChange={(event) => setGroup(event.target.value)}><option value="all">Every group</option>{groups.map((item) => <option key={item.label}>{item.label}</option>)}</select>
+                </label>
+                <span className="cv-ratings-count">{ratings.length} {ratings.length === 1 ? "rating" : "ratings"}{ratings.length > 11 ? " · scroll to view all" : ""}</span>
+              </div>
               <ul className="cv-ratings">{ratings.map((item) => <li key={item.code}><b>{item.code}</b><span>{item.label}</span><em data-risk={item.risk === null ? "none" : item.risk > 6 ? "high" : item.risk > 3 ? "some" : "low"}>{item.rating}</em></li>)}</ul>
             </div>
           )}

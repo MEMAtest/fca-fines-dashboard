@@ -29,7 +29,9 @@
 .cv-calc__notes p { margin-top: 4px; color: var(--ra-text-secondary); font-size: .9rem; line-height: 1.5; }
 
 .cv-assess { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; }
-.cv-ratings { max-height: 330px; margin: 10px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.cv-assess__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+.cv-ratings-count { padding-bottom: 10px; font-size: .8125rem; color: var(--ra-text-secondary); }
+.cv-ratings { max-height: min(480px, 54vh); margin: 10px 0 0; padding: 0; overflow-y: auto; list-style: none; }
 .cv-ratings li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--cv-line); font-size: .88rem; }
 .cv-ratings em { padding: 2px 9px; border-radius: 6px; background: #e9e8e0; color: #45505a; font: 500 .8125rem/1.5 var(--ra-font-sans); }
 .cv-ratings em[data-risk="low"] { background: #e1f1ea; color: #0b5c45; }

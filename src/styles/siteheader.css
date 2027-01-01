@@ -403,25 +403,23 @@
 }
 /* Keep Ask compact once the nav row gets tight; the Explorer menu link
    still gives one-tap access to the search page at every width. */
-@media (max-width:1280px){
+@media (max-width:1120px){
   .site-header__actions .site-header__search-btn {display:inline-flex;padding:8px 12px;}
   .site-header__actions .site-header__search-btn svg,.ask-header-long{display:none}
 }
-@media (max-width: 1280px) {
+@media (max-width: 1120px) {
   .site-header__search-btn {
     display: none;
   }
 }
 
 /*
- * Responsive: show hamburger, hide desktop nav at <=1280px. Six primary
- * links + Regulators + More + the search cluster genuinely need the
- * 1280px "desktop" canonical breakpoint's worth of room — the design
- * source itself assumes a >=1180px viewport (its own hard min-width).
- * Below that, everything folds into the hamburger drawer instead of
- * squeezing (which overflowed the nav box in testing).
+ * Responsive: show hamburger, hide desktop nav at <=1120px. The logo,
+ * five primary links, Regulators, More, and the Ask/Search actions total
+ * ~1,054px with gaps and padding, so standard 1280px+ laptop and desktop
+ * viewports keep the full desktop nav bar without collapsing.
  */
-@media (max-width: 1280px) {
+@media (max-width: 1120px) {
   .site-header__inner {
     padding: 0.75rem 1.25rem;
   }
