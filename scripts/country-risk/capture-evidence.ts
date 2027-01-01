@@ -9,23 +9,27 @@ await mkdir(dir, { recursive: true, mode: 0o700 });
 const selected = process.argv.slice(3);
 const queue = (Object.keys(origins) as Origin[]).filter((id) => !selected.length || selected.includes(id));
 if (selected.some((id) => !queue.includes(id as Origin))) throw Error("Unknown source");
+const captured: Record<string, {hash:string; at:string; size:number}> = {};
+const failures: Record<string, string> = {};
 async function worker() {
   for (let id = queue.shift(); id; id = queue.shift()) {
     try {
       const url = origins[id];
       // The full UN SDG table took 176s to first byte and sometimes exceeded
       // three minutes. Keep the full table and its completeness checks.
-      const signal = AbortSignal.timeout(id === "traffic" ? 300000 : 90000);
+      let signal = AbortSignal.timeout(id === "traffic" ? 300000 : 90000);
       // Retry a transient DFAT connection failure only. Never bypass an HTTP
       // refusal, certificate error or a challenge, or reuse yesterday's data.
       const request = () => fetch(url, { signal, redirect: "manual" });
       let res = await request().catch(async (error) => {
         const code = error?.cause?.code;
-        if (id !== "au" || signal.aborted ||
-            !["ECONNRESET","ETIMEDOUT","EAI_AGAIN","UND_ERR_CONNECT_TIMEOUT","UND_ERR_SOCKET"].includes(code))
+        if (id !== "au" || (!signal.aborted &&
+            !["ECONNRESET","ETIMEDOUT","EAI_AGAIN","UND_ERR_CONNECT_TIMEOUT","UND_ERR_SOCKET"].includes(code)))
           throw error;
         console.warn("au transient connection error", code, "retrying once");
         await new Promise(resolve => setTimeout(resolve, 2500));
+        // The initial connection can consume nearly the whole 90s budget.
+        signal = AbortSignal.timeout(90000);
         return request();
       });
       // Jersey occasionally responds 503. Retry once only when no waiting
@@ -69,11 +73,22 @@ async function worker() {
       await writeFile(resolve(dir, id + "-" + meta.at.replaceAll(":", "-") + ".json"), JSON.stringify(meta), {
         flag: "wx",
       });
+      captured[id] = {hash, size, at: meta.at};
       console.log(id, size, hash.slice(0, 10));
     } catch (e) {
-      console.error(id, (e as Error).message, (e as {cause?:{code?:string}}).cause?.code ?? "");
+      failures[id] = [(e as Error).message, (e as {cause?:{code?:string}}).cause?.code].filter(Boolean).join(" ");
+      console.error(id, failures[id]);
       process.exitCode = 1;
     }
   }
 }
 await Promise.all([worker(), worker(), worker()]);
+
+// Even a partial capture must leave a useful audit. Do not run the semantic
+// comparison on an incomplete set or turn an unavailable source into removals.
+if (process.env.EVIDENCE_CAPTURE_REPORT) {
+  const missing = Object.keys(failures);
+  const report = { captured, failures, complete: !missing.length && Object.keys(captured).length === Object.keys(origins).length };
+  await writeFile(process.env.EVIDENCE_CAPTURE_REPORT, JSON.stringify(report, null, 2), {flag: "wx", mode: 0o600});
+  console.log("Sources captured", Object.keys(captured).length, "failed", missing);
+}
