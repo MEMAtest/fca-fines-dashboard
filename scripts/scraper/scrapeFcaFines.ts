@@ -280,7 +280,9 @@ const BREACH_KEYWORDS: { pattern: RegExp; label: string }[] = [
   // Financial Crime & AML
   // SYSC 6.3 is the FCA's financial-crime systems chapter, so a notice that cites it by number is an AML case.
   { pattern: /money laundering|aml|anti-money|financial crime|proceeds of crime|sanctions?|terrorist financ|\bSYSC\b[^;]{0,40}\b6\.3\.\d/i, label: 'AML' },
-  { pattern: /fraud|fraudulent|dishonest|decepti|mislead|false|forgery/i, label: 'FRAUD' },
+  // "Misleading" alone is not fraud: an advert that was not "clear, fair and not misleading", or results published
+  // carelessly, carried this label until January 2027. It now needs a word that says somebody meant it.
+  { pattern: /fraud|dishonest|decepti|forgery|deliberately [^.]{0,30}(mislead|false)|altering [^.]{0,60}mislead/i, label: 'FRAUD' },
 
   // Systems & Controls
   { pattern: /systems? and controls?|SYSC|control (framework|failure|weakness)|inadequate controls?|risk management|operational risk/i, label: 'SYSTEMS_CONTROLS' },
@@ -288,12 +290,13 @@ const BREACH_KEYWORDS: { pattern: RegExp; label: string }[] = [
 
   // Client Protection
   { pattern: /client money|client assets?|cass|CASS|segregat|safeguard/i, label: 'CLIENT_MONEY' },
-  { pattern: /consumer duty|treating customers fairly|tcf|customer(s)?( )?('s)? (best )?interest|fair treatment|vulnerable customer/i, label: 'CONDUCT' },
+  { pattern: /consumer duty|mislead(ing)? (consumer|customer)s?|treating customers fairly|tcf|customer(s)?( )?('s)? (best )?interest|fair treatment|vulnerable customer/i, label: 'CONDUCT' },
   { pattern: /mis-?sell|unsuitable|suitability|advice|recommend|inappropriate/i, label: 'MIS_SELLING' },
   { pattern: /best execution|execution quality|order handling|fair dealing/i, label: 'BEST_EXECUTION' },
 
   // Market Integrity
   { pattern: /market abuse|insider (dealing|trading|information)|MAR|market manipulation|front.?running|layering|spoofing/i, label: 'MARKET_ABUSE' },
+  { pattern: /listing (rules?|principles?)|(publication|publishing) of misleading|misleading information not to be published/i, label: 'DISCLOSURE' },
   { pattern: /conflict(s)? of interest|chinese wall|information barrier/i, label: 'CONFLICTS' },
 
   // Communications & Disclosure
