@@ -53,3 +53,14 @@ it("compares Swiss titles and URLs independent of publication order", () => {
   expect(page([a,b,...labels])).toEqual(page([b,a,...labels]));
   expect(page([a,b,...labels])).not.toEqual(page([b,a,...labels.slice(0,3),"/3"]));
 });
+it("reports an Australian outage alongside a genuine change elsewhere, never as removals", () => {
+  const next = structuredClone(snapshot);
+  Reflect.deleteProperty(next.meta, "au");
+  Reflect.deleteProperty(next.regimes, "au");
+  const partial = compareEvidence(snapshot, next);
+  expect(partial).toMatchObject({reviewRequired:true, missing:["au"], changes:[]});
+  Reflect.deleteProperty(next.eu, "CI");
+  const changed = compareEvidence(snapshot, next);
+  expect(changed.changes).toHaveLength(1);
+  expect(changed.changes[0]).toMatchObject({type:"eu", iso:"CI"});
+});

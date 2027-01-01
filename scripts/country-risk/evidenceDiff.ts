@@ -22,7 +22,11 @@ function fields(s: Snapshot) {
 export function compareEvidence(before: Snapshot, after: Snapshot) {
   const a = fields(before),
     b = fields(after);
+  // Missing evidence is never a removal. Keep comparing other publishers,
+  // but the incomplete report must always require review.
+  const missing = (Object.keys(before.meta) as Origin[]).filter(id => !after.meta[id]);
   const changes = [...new Set([...a.keys(), ...b.keys()])].sort().flatMap((key) => {
+    if (missing.includes(key.split(":")[0] as Origin)) return [];
     const prior = a.get(key) ?? null,
       next = b.get(key) ?? null;
     if (JSON.stringify(prior) === JSON.stringify(next)) return [];
@@ -50,5 +54,5 @@ export function compareEvidence(before: Snapshot, after: Snapshot) {
   const sources = (Object.keys(after.meta) as Origin[]).filter(
     (id) => before.meta[id].fingerprint !== after.meta[id].fingerprint,
   );
-  return { reviewRequired: sources.length > 0 || changes.length > 0, sources, changes };
+  return { reviewRequired: missing.length > 0 || sources.length > 0 || changes.length > 0, sources, changes, ...(missing.length ? { missing } : {}) };
 }

@@ -121,7 +121,7 @@ export function eoir(s: string) {
   ensure(Object.keys(history).length > 120, "Partial EOIR");
   return history;
 }
-function programmes(raw: (id: Origin) => string) {
+function programmes(raw: (id: Origin) => string, hasDfat: boolean) {
   function lists(id: "ca" | "au", selector: string) {
     const $ = load(raw(id));
     return $(selector)
@@ -138,18 +138,20 @@ function programmes(raw: (id: Origin) => string) {
     canada.includes("Belarus") && canada.includes("Zimbabwe") && !canada.includes("Liberia"),
     "Canada current/repealed lists changed",
   );
-  const australia = lists("au", "main article ul");
-  const excluded = [
-    "Al Shabaab",
-    "Counter-Terrorism",
-    "ISIL (Da'esh) and Al-Qaida",
-    "Former Federal Republic of Yugoslavia",
-  ];
-  ensure(
-    australia.length === 4 && australia[1].includes("Russia/Ukraine") && australia[3].includes("Syria"),
-    "Australia schema changed",
-  );
-  const au = [...australia[0], ...australia[1], ...australia[3]].filter((n) => !excluded.includes(n));
+  function australianProgrammes() {
+    const australia = lists("au", "main article ul");
+    const excluded = [
+      "Al Shabaab",
+      "Counter-Terrorism",
+      "ISIL (Da'esh) and Al-Qaida",
+      "Former Federal Republic of Yugoslavia",
+    ];
+    ensure(
+      australia.length === 4 && australia[1].includes("Russia/Ukraine") && australia[3].includes("Syria"),
+      "Australia schema changed",
+    );
+    return [...australia[0], ...australia[1], ...australia[3]].filter((n) => !excluded.includes(n));
+  }
   const $ = load(raw("ch"));
   const state = JSON.parse($("#__NUXT_DATA__").text());
   const titles: string[] = state
@@ -211,7 +213,7 @@ function programmes(raw: (id: Origin) => string) {
   );
   return {
     ca: canada.map((name) => code(name.replace(/ \(linked to .+$/, ""))).sort(),
-    au: au.flatMap((name) => (name === "Russia/Ukraine" ? ["RU", "UA"] : [code(name)])).sort(),
+    ...(hasDfat ? { au: australianProgrammes().flatMap((name) => (name === "Russia/Ukraine" ? ["RU", "UA"] : [code(name)])).sort() } : {}),
     ch: Object.values(swiss)
       .flatMap((v) => v.split(" "))
       .sort(),
@@ -268,7 +270,7 @@ export function panamaReports(licence: string, data: Buffer) {
   return { reports:rows.length, software };
 }
 
-export function compile(dir: string) {
+export function compile(dir: string, options: { reportMissingDfat?: boolean } = {}) {
   const files = readdirSync(dir);
   const meta = {} as Record<Origin, { url: string; hash: string; at: string; fingerprint: string }>;
   const data = {} as Record<Origin, Buffer>;
@@ -278,6 +280,7 @@ export function compile(dir: string) {
       .filter((f) => f.startsWith(id + "-") && f.endsWith(".json"))
       .sort()
       .pop();
+    if (!file && id === "au" && options.reportMissingDfat) continue;
     ensure(file, "No capture: " + id);
     const { hash, url, at } = JSON.parse(readFileSync(join(dir, file), "utf8"));
     ensure(
@@ -332,8 +335,9 @@ export function compile(dir: string) {
   mark("notice", notice);
   const fin = fincen(raw("fin"));
   mark("fin", table(raw("fin")));
-  const regimes = programmes(raw);
+  const regimes = programmes(raw, Boolean(meta.au));
   for (const id of ["jp", "ca", "au"] as const) {
+    if (id === "au" && !meta.au) continue;
     const $ = load(raw(id));
     mark(id, id === "jp" ? table(raw(id)) : tidy($("main").text()));
   }
