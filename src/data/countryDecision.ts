@@ -17,6 +17,7 @@ import {
 import { buildSanctionsStatement, sanctionsCheckedDate, sanctionsCheckedLabel } from "./countrySanctionsStatement.js";
 import { getCurrentGovernanceDimensions, getGovernanceVintage, usesV4Governance } from "./governanceV4.js";
 import { boRegisterLabel, boRegisterSignal, getBoRegister } from "./boRegisters.js";
+import { getBoRegisterReview } from "./boRegisterReview.js";
 import { CPI_YEAR, type CpiEntry } from "./cpiData.js";
 import type { FatfStatus } from "./fatfStatus.js";
 import { isEuHighRiskListed } from "./euHighRiskList.js";
@@ -681,8 +682,9 @@ function considerations(input: DecisionInput): ConsiderationRow[] {
       : `${worstGovernance.label} is the weakest measure at ${(worstGovernance.risk as number).toFixed(1)}/10 risk, which is comparatively strong; public records are more likely to be reliable.`
     : "World Bank governance evidence is unavailable for this jurisdiction, so institutional quality cannot be assessed.";
 
+  const boReviewNote = getBoRegisterReview(input.iso2)?.note;
   const boWhy = boRegister
-    ? `A beneficial-ownership register exists and is ${boRegisterLabel(boRegister.status).toLowerCase()}${boRegister.since ? `, live since ${boRegister.since}` : ""}.`
+    ? `A beneficial-ownership register exists and is ${boRegisterLabel(boRegister.status).toLowerCase()}${boRegister.since ? `, live since ${boRegister.since}` : ""}.${boReviewNote ? ` ${boReviewNote}` : ""}`
     : "No beneficial-ownership register is recorded for this jurisdiction, so ownership cannot be checked against an official source.";
 
   return [

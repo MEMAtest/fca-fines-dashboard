@@ -34,6 +34,7 @@ import {
   BO_REGISTER_RECORDS,
   BO_REGISTER_RETRIEVED_AT,
 } from "./beneficialOwnershipRegisterData.js";
+import { getBoRegisterReview } from "./boRegisterReview.js";
 
 export const BO_REGISTERS_SOURCE_URL = "https://www.openownership.org/en/map/";
 
@@ -103,7 +104,8 @@ export function boRegisterLabel(status: BoRegisterStatus): string {
 export function boRegisterSignal(iso2: string): string {
   const reg = getBoRegister(iso2);
   if (!reg) return "None identified";
-  const label = boRegisterLabel(reg.status);
+  const scope = getBoRegisterReview(iso2)?.scopeNote;
+  const label = boRegisterLabel(reg.status) + (scope ? `, ${scope}` : "");
   return reg.since ? `${label} (live since ${reg.since})` : `${label} (live)`;
 }
 

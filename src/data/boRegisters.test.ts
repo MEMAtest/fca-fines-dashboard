@@ -66,7 +66,7 @@ describe("Beneficial-ownership register availability (Open Ownership, CC BY 4.0)
 
   it("builds a deterministic one-line signal", () => {
     expect(boRegisterSignal("GB")).toBe("Public (live since 2016)");
-    expect(boRegisterSignal("US")).toBe("Restricted (live since 2024)");
+    expect(boRegisterSignal("US")).toBe("Restricted, foreign companies only (live since 2024)");
     // No launch year on record -> "(live)" without a year.
     expect(boRegisterSignal("BA")).toBe("Restricted (live)"); // Bosnia, no year
     // Not in the source at all.
