@@ -17,6 +17,7 @@ import {
   scrapePraEnforcement,
 } from "./ukEnforcementScrapers.js";
 import { scrapeCmaEnforcement, unreadCmaItems } from "./lib/cmaCases.js";
+import { readIcoCapture } from "./lib/icoCapture.js";
 import { scrapeIcoEnforcement } from "./lib/icoCases.js";
 import { scrapePsrEnforcement, scrapeTprEnforcement, unreadCases } from "./lib/reviewedUkCases.js";
 import { scrapeSraEnforcement, unreadSraDecisions } from "./lib/sraFines.js";
@@ -65,7 +66,8 @@ const SOURCE_RETRY_DELAY_MS =
   Number.parseInt(process.env.UK_ENFORCEMENT_SOURCE_RETRY_DELAY_MS || "", 10) || 15_000;
 
 /** The FCA has its own rules for old rows. The SRA takes decisions offline after about three years; ours stay. */
-const KEEPS_OLD_ROWS = new Set(["FCA", "SRA"]);
+// The ICO may pair a fine and a notice on different pages. Never retire its history from a listing.
+const KEEPS_OLD_ROWS = new Set(["FCA", "SRA", "ICO"]);
 
 /** What a reviewed list is missing, for the run record. */
 function toRead(regulator: string) {
@@ -79,7 +81,9 @@ const UK_ENFORCEMENT_SOURCE_LOADERS: UKEnforcementSourceLoader[] = [
   { regulator: "PRA", load: scrapePraEnforcement },
   { regulator: "PSR", load: scrapePsrEnforcement },
   { regulator: "OFSI", load: scrapeOfsiEnforcement },
-  { regulator: "ICO", load: scrapeIcoEnforcement },
+  { regulator: "ICO", load: async () => process.env.REGACTIONS_ICO_CAPTURE
+      ? readIcoCapture(process.env.REGACTIONS_ICO_CAPTURE)
+      : scrapeIcoEnforcement() },
   { regulator: "CMA", load: scrapeCmaEnforcement },
   { regulator: "FRC", load: scrapeFrcEnforcement },
   { regulator: "TPR", load: scrapeTprEnforcement },
@@ -404,9 +408,9 @@ async function scrapeSourceWithRunTracking(
   throw normalizedError;
 }
 
-async function scrapeUKEnforcementSourcesWithTracking(sql: postgres.Sql) {
+async function scrapeUKEnforcementSourcesWithTracking(sql: postgres.Sql, sources: UKEnforcementSourceLoader[]) {
   const settled = await Promise.allSettled(
-    UK_ENFORCEMENT_SOURCE_LOADERS.map(async (source) => ({
+    sources.map(async (source) => ({
       source,
       result: await scrapeSourceWithRunTracking(sql, source),
     })),
@@ -415,7 +419,7 @@ async function scrapeUKEnforcementSourcesWithTracking(sql: postgres.Sql) {
   const failures: FailedSourceRun[] = [];
 
   settled.forEach((outcome, index) => {
-    const source = UK_ENFORCEMENT_SOURCE_LOADERS[index];
+    const source = sources[index];
     if (outcome.status === "fulfilled") {
       successful.push(outcome.value.result);
       return;
@@ -466,6 +470,9 @@ async function removeExistingFcaFineDuplicates(
 
 export async function main() {
   const flags = getCliFlags();
+  const icoOnly = process.argv.includes("--ico-only");
+  if (icoOnly && flags.seedOnly) throw Error("ICO live collection cannot use seeds");
+  const sources = UK_ENFORCEMENT_SOURCE_LOADERS.filter(s => !icoOnly || s.regulator === "ICO");
   let sql: postgres.Sql | null = null;
   let successfulRuns: SuccessfulSourceRun[] = [];
   let failures: FailedSourceRun[] = [];
@@ -483,7 +490,7 @@ export async function main() {
     sourceRecords = UK_ENFORCEMENT_SEED_RECORDS;
   } else if (flags.dryRun) {
     const loaderRecords = await Promise.all(
-      UK_ENFORCEMENT_SOURCE_LOADERS.map((source) => source.load()),
+      sources.map((source) => source.load()),
     );
     sourceRecords = loaderRecords.flat();
   } else {
@@ -501,7 +508,7 @@ export async function main() {
         : undefined,
     });
 
-    const scrapeResult = await scrapeUKEnforcementSourcesWithTracking(sql);
+    const scrapeResult = await scrapeUKEnforcementSourcesWithTracking(sql, sources);
     successfulRuns = scrapeResult.successful;
     failures = scrapeResult.failures;
     sourceRecords = successfulRuns.flatMap((run) => run.records);
@@ -509,7 +516,7 @@ export async function main() {
 
   // Keep every post-source step inside the lifecycle try/catch. A cleanup or
   // parser failure must close the source rows as error, not leave them running.
-  if (!flags.seedOnly && !flags.dryRun && sql) {
+  if (!flags.seedOnly && !flags.dryRun && sql && !icoOnly) {
     sourceRecords = await adoptStoredFcaIdentities(sql, await removeExistingFcaFineDuplicates(sql, sourceRecords));
   }
 
@@ -545,15 +552,26 @@ export async function main() {
       });
     }
 
+    // Public catalogue captures are additive. Keep earlier readings of the
+    // original documents and any author corrections, even if titles change.
+    let writable = records;
+    if (process.env.REGACTIONS_ICO_CAPTURE && records.some(r => r.regulator === "ICO")) {
+      const seen = await sql`SELECT notice_url FROM uk_enforcement_actions WHERE regulator = 'ICO'`;
+      const key = (url: string) => url.toLowerCase().replace(/\/+$/, "");
+      const existing = new Set(seen.map(r => key(r.notice_url)));
+      writable = records.filter(r => r.regulator !== "ICO" || !existing.has(key(r.noticeUrl)));
+      if (writable.filter(r => r.regulator === "ICO").length > 25)
+        throw Error("Unexpected ICO additions. Check for changed notice addresses.");
+    }
     const result = await upsertUKEnforcementRecords(
       sql,
-      records,
+      writable,
       !flags.seedOnly && !flags.limit,
     );
     console.log(`Inserted: ${result.inserted}`);
     console.log(`Updated: ${result.updated}`);
 
-    const duplicates = await suppressFcaDuplicateNotices(sql);
+    const duplicates = icoOnly ? [] : await suppressFcaDuplicateNotices(sql);
     if (duplicates.length > 0) {
       console.log(`Suppressed ${duplicates.length} notice(s) already held in the FCA fines table: ${duplicates.map((item) => item.firm).join(", ")}`);
     }
