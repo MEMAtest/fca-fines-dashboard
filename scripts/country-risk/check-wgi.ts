@@ -8,7 +8,10 @@ async function read(url: string, limit: number) {
   if (!r.ok || !r.body) throw Error(`WGI fetch failed with HTTP ${r.status} at ${url}`);
   let size = 0;
   const chunks: Uint8Array[] = [];
-  for await (const chunk of r.body) {
+  const reader = r.body.getReader();
+  for (;;) {
+    const {done, value: chunk} = await reader.read();
+    if (done) break;
     if ((size += chunk.length) > limit) throw Error("Unexpected WGI response size");
     chunks.push(chunk);
   }
