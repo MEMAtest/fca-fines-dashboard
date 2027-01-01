@@ -17,6 +17,7 @@ import { alignSecRecordsToStored, type StoredSecIdentity } from './lib/secReleas
 import { getSqlClient } from '../../server/db.js';
 import { resolveConnectionString } from '../lib/dbTarget.js';
 import { runScraper } from './lib/runScraper.js';
+import { isMarketManipulation } from './lib/secManipulation.js';
 import { envInt, isBackfillRun, isoDateDaysAgo } from './lib/incrementalWindow.js';
 
 const SEC_PRESS_RELEASES_URL = 'https://www.sec.gov/newsroom/press-releases';
@@ -338,7 +339,7 @@ function isSecEnforcementBody(bodyText: string) {
   );
 }
 
-function categorizeSecRelease(title: string, bodyText: string) {
+export function categorizeSecRelease(title: string, bodyText: string, subtitle?: string | null) {
   const haystack = `${title} ${bodyText}`.toLowerCase();
   const categories: string[] = [];
 
@@ -360,7 +361,7 @@ function categorizeSecRelease(title: string, bodyText: string) {
   if (haystack.includes('unregistered')) {
     categories.push('UNREGISTERED_ACTIVITY');
   }
-  if (haystack.includes('manipulation') || haystack.includes('spoof')) {
+  if (isMarketManipulation(title, subtitle, bodyText)) {
     categories.push('MARKET_MANIPULATION');
   }
   if (haystack.includes('brib') || haystack.includes('fcp')) {
@@ -424,7 +425,7 @@ async function enrichSecRelease(row: SecPressReleaseRow) {
     currency: 'USD',
     dateIssued: row.dateIssued,
     breachType: row.title,
-    breachCategories: categorizeSecRelease(row.title, detail.bodyText),
+    breachCategories: categorizeSecRelease(row.title, detail.bodyText, detail.subtitle),
     summary,
     finalNoticeUrl: detail.resourceUrls[0] || row.detailUrl,
     sourceUrl: row.detailUrl,
