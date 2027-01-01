@@ -1,10 +1,10 @@
-/** The four risk bands: one place for their names, ranges, colours and what each asks of a firm. */
+/** Current country risk bands. The country decision, not the colour, sets the checks. */
 import type { RiskBand } from "../../data/countryRiskScore.js";
 
 export interface RiskBandInfo {
   band: RiskBand;
   label: string;
-  /** Matches `bandFor()` for one-decimal scores. */
+  /** Full ratings only. The next band's minimum is the upper edge on continuous scales. */
   range: string;
   min: number;
   max: number;
@@ -13,30 +13,29 @@ export interface RiskBandInfo {
   /** Pill background and the text colour that reads on it. */
   tint: string;
   text: string;
-  /** Short form of the treatment wording in countryDecision.ts. */
-  action: string;
+  description: string;
 }
 
 export const RISK_BANDS: Record<RiskBand, RiskBandInfo> = {
   low: {
-    band: "low", label: "Lower", range: "0 to 2.9", min: 0, max: 3,
+    band: "low", label: "Lower", range: "0 to 3.7", min: 0, max: 3.8,
     colour: "#0f7a5c", tint: "#e1f1ea", text: "#0b5c45",
-    action: "Standard due diligence for most, with a closer look where ownership or payments raise the risk.",
+    description: "Only full ratings qualify. A lower score does not reduce customer checks.",
   },
   moderate: {
-    band: "moderate", label: "Moderate", range: "3.0 to 4.9", min: 3, max: 5,
+    band: "moderate", label: "Moderate", range: "3.8 to 4.9", min: 3.8, max: 5,
     colour: "#dba535", tint: "#fbefd3", text: "#6b4a06",
-    action: "Standard due diligence for most, with enhanced checks where risk triggers appear.",
+    description: "Also includes provisional ratings with scores of 3.7 or less.",
   },
   high: {
     band: "high", label: "High", range: "5.0 to 6.9", min: 5, max: 7,
     colour: "#cf5a28", tint: "#fbe6dc", text: "#8c360f",
-    action: "Enhanced due diligence where risk triggers are present, and record why you accept.",
+    description: "Check whether an official listing or a financial restriction sets a minimum score.",
   },
   "very-high": {
     band: "very-high", label: "Very high", range: "7.0 to 10", min: 7, max: 10,
     colour: "#9b1b30", tint: "#f6e0e4", text: "#841628",
-    action: "Enhanced due diligence on every relationship, with senior approval.",
+    description: "Review the country’s restrictions and any approval needed before proceeding.",
   },
 };
 

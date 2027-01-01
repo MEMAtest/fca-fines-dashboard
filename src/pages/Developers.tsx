@@ -131,7 +131,7 @@ export function Developers() {
           <div className="developers-hero__code" aria-label="Registered API example">
             <div className="developers-hero__code-bar"><span>GET</span><code>/api/country-risk/list</code></div>
             <pre><code>{`{
-  "methodologyVersion": "4.1.0",
+  "methodologyVersion": "4.2.0",
   "count": 214,
   "readyForDefault": true,
   "results": [ ... ]

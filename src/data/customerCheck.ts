@@ -4,21 +4,23 @@
  * It takes countries only, never a name or any other personal detail. The riskiest
  * link sets the level, because an average would let three safe countries hide one that
  * matters. Nationality alone never sets it. Legal restrictions are reported beside the
- * level, not inside it: Cuba scores as moderate and is still under full US sanctions.
+ * level, not inside it. The review and checks may be stricter than the current
+ * rating, including where a change of method lowered that rating.
  */
 import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL, isEuHighRiskListed } from "./euHighRiskList.js";
 import { REGIONAL_LIMITS } from "./occupiedRegions.js";
 import { countryDuty, dependsSummary, linkTriggers, PLACE_RULES, PLACES, RULES_CHECKED_AT, type CountryDuty, type Place } from "./operatingRules.js";
 import { inSentence as the } from "../utils/countryName.js";
 import type { EnhancedScope } from "./countryDecision.js";
+import { countryTreatmentPolicy } from "./countryTreatmentPolicy.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
-import { buildCountryView } from "./countryView.js";
+import { buildCountryHubView } from "./countryView.js";
 import { computeCountryRiskV3, COUNTRY_RISK_V3_METHODOLOGY_VERSION, type CountryRiskV3Result } from "./countryRiskV3.js";
 import { countrySlug, getCountryByIso2, type Country } from "./countries.js";
 import { FATF_SOURCE_URL, FATF_VERIFIED_AT } from "./fatfStatus.js";
 import type { ApprovedSanctionsProgram } from "./sanctionsApprovedData.js";
 
-export const CUSTOMER_CHECK_VERSION = "1.2.0";
+export const CUSTOMER_CHECK_VERSION = "1.3.0";
 export const MAX_LINKS = 20;
 /** How many countries the first sentence names before it says "and N more". */
 const MAX_NAMED = 3;
@@ -186,14 +188,17 @@ function restrictionFor(country: string, result: CountryRiskV3Result, asOf: Date
   const kinds = (Object.keys(PHRASES) as Measure[]).filter((kind) => strongest.some((item) => item.measure === kind));
   const top = kinds[0];
   if (!complete && top !== "broad-sanctions" && top !== "partial-sanctions") {
-    return { restriction: "not-confirmed", by: strongest.map((item) => item.by), summary: `We have not finished checking sanctions on ${country}. Check the official lists before relying on this result.` };
+    const action = top && top !== "old-claims" ? ` ${ACTIONS[top]}` : "";
+    return { restriction: "not-confirmed", by: strongest.map((item) => item.by), summary: `We have not finished checking sanctions on ${country}. Check the official lists before relying on this result.${action}` };
   }
   if (!top && REGIONAL_LIMITS[result.iso2]) {
     return { restriction: "occupied-regions", by: ["UK", "EU", "US"], summary: `${capital(country)} itself is not under sanctions, but ${REGIONAL_LIMITS[result.iso2].clause}. Find out which region the customer or payment is in.` };
   }
   if (!top) return { restriction: "none", by: [], summary: "" };
   const phrases = kinds.map((kind) => PHRASES[kind](list(strongest.filter((item) => item.measure === kind).map((item) => item.by))));
-  return { restriction: top, by: strongest.map((item) => item.by), summary: `${capital(country)} is under ${phrases.join(", plus ")}. ${ACTIONS[top]}` };
+  const lead = complete ? `${capital(country)} is under`
+    : `We have not finished checking sanctions on ${country}. Confirm the dates and scope of these recorded measures before proceeding:`;
+  return { restriction: top, by: strongest.map((item) => item.by), summary: `${lead} ${phrases.join(", plus ")}. ${ACTIONS[top]}` };
 }
 
 export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date(), place: Place | null = null): CustomerCheckResult {
@@ -209,7 +214,7 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date(),
       results.set(iso2, result);
       summaries.set(iso2, summary);
       // The published country report decides who needs enhanced checks, so the two can never disagree.
-      const { decision } = buildCountryView(country);
+      const { decision } = buildCountryHubView(country, asOf);
       scopes.set(iso2, place === null || place === "EU" ? decision.enhancedScope : decision.enhancedScopeOutsideEu);
     }
     const listing = result.overlays.fatf.listing;
@@ -231,6 +236,12 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date(),
   // One entry per country, the most restrictive first. Nationality is left out: a passport
   // is a reason to screen a person, not a legal restriction on the customer.
   const countries = [...new Map(deciding.map((link) => [link.country.iso2, link])).values()];
+  // Only links which set the level can trigger the treatment minimum. Keep the
+  // published level, driver selection and legal restrictions independent of it.
+  const controls = (link: CheckedLink) => countryTreatmentPolicy(link.country.iso2, link.level);
+  const retained = countries.filter((link) => controls(link).retained);
+  const high = countries.some((link) => controls(link).controlBand === "high");
+  const veryHigh = countries.some((link) => controls(link).controlBand === "very-high");
   const legalRestrictions = countries
     .filter((link) => link.restriction !== "none")
     .sort((a, b) => SEVERITY.indexOf(a.restriction) - SEVERITY.indexOf(b.restriction))
@@ -258,29 +269,32 @@ export function runCustomerCheck(links: CustomerLink[], asOf: Date = new Date(),
   if (grey.length) reasons.push(`${areOn(grey)} the FATF grey list.`);
   if (euListed.length) reasons.push(`${areOn(euListed)} the EU list of high-risk countries for money laundering.`);
   if (provisional.length) reasons.push(`Less data is available for ${names(provisional)}, so ${provisional.length === 1 ? "that score is" : "those scores are"} provisional.`);
+  if (retained.length) reasons.push(`Keep the existing checks for ${names(retained)}. A lower rating under the revised method is not evidence that controls have improved.`);
   reasons.push(...legalRestrictions.filter((item) => item.restriction === "old-claims").map((item) => item.summary));
 
   const legal = (kinds: Restriction[]) => deciding.some((link) => kinds.includes(link.restriction));
   const screenOwner = checked.filter((link) => !link.setsLevel && link.restriction !== "none" && link.restriction !== "old-claims");
-  const needsReview = level === null || level === "very-high" || black.length > 0 || legal(["broad-sanctions", "partial-sanctions", "not-confirmed"]);
-  const worthReview = level === "high" || grey.length + euListed.length + provisional.length + screenOwner.length > 0 || legal(["arms-embargo", "named-targets"]);
+  const needsReview = level === null || veryHigh || black.length > 0 || legal(["broad-sanctions", "partial-sanctions", "not-confirmed"]);
+  const worthReview = high || grey.length + euListed.length + provisional.length + screenOwner.length > 0 || legal(["arms-embargo", "named-targets"]);
 
   const checks = legalRestrictions.filter((item) => item.restriction !== "old-claims").map((item) => item.summary);
   const enhanced = countries.filter((link) => scopes.get(link.country.iso2) === "every");
   if (enhanced.length) checks.push(`Carry out enhanced due diligence, because of ${names(enhanced)}.`);
-  else if (level === "high") checks.push("Decide whether this customer needs enhanced due diligence, and record why.");
+  else if (high) checks.push("Decide whether this customer needs enhanced due diligence, and record why.");
   if (black.length) checks.push(`FATF calls for enhanced due diligence on ${names(black)}${place === null ? ", and UK rules require it when the customer or the other party is based there" : ""}.`);
   const countermeasures = black.filter((link) => results.get(link.country.iso2)!.overlays.fatf.requiredAction === "countermeasures");
   if (countermeasures.length) checks.push(`FATF also calls for countermeasures against ${names(countermeasures)}, so check whether you can deal with this customer at all.`);
   if (euListed.length && place === null) checks.push(`EU firms must apply enhanced checks because of ${names(euListed)}.`);
 
-  const matters = (link: CheckedLink) =>
-    link.level === null || link.level === "high" || link.level === "very-high" || link.fatf !== "not-listed" || link.euHighRiskList || !["none", "old-claims"].includes(link.restriction);
+  const matters = (link: CheckedLink) => {
+    const { controlBand } = controls(link);
+    return controlBand === null || controlBand === "high" || controlBand === "very-high" || link.fatf !== "not-listed" || link.euHighRiskList || !["none", "old-claims"].includes(link.restriction);
+  };
   // One line for each kind of link, starting with the riskiest country, however many countries were sent.
   const worst = [...deciding].filter(matters).concat(screenOwner).sort((a, b) => (b.score ?? 11) - (a.score ?? 11));
   checks.push(...unique(worst.map((link) => link.type)).map((type) => LINK_TYPES[type].check(names(worst.filter((link) => link.type === type)))));
   if (countries.length >= 3) checks.push("Ask why the customer is spread across these countries, and check that the answer makes business sense.");
-  if (deciding.length && !checks.length) checks.push(level === "low" ? "Carry out your normal customer checks." : "Carry out your normal customer checks, and go further if anything looks unusual.");
+  if (deciding.length && !checks.length) checks.push(countries.every((link) => controls(link).controlBand === "low") ? "Carry out your normal customer checks." : "Carry out your normal customer checks, and go further if anything looks unusual.");
 
   const duties = place === null ? [] : countries.flatMap((link) => {
     const duty = countryDuty(link.country.iso2, place);

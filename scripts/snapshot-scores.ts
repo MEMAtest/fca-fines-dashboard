@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { pageCountries } from "../src/data/countryView.js";
+import type { RiskBand } from "../src/data/countryRiskScore.js";
 import { movedParts, scoreParts, type ScorePart, type ScoreParts } from "../src/data/scoreCauses.js";
 import { computeCountryRiskCurrent, CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "../src/data/countryRiskMethodology.js";
 
@@ -26,6 +27,7 @@ const date =
 export interface Snapshot {
   date: string;
   scores: Record<string, number>;
+  bands?: Record<string, RiskBand>;
   methodologyVersion?: typeof CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION;
   /** For each score that moved since the snapshot before: which parts moved it. */
   causes?: Record<string, ScorePart[]>;
@@ -47,20 +49,24 @@ export function upsertSnapshot(
   date: string,
   scores: Record<string, number>,
   causes: Record<string, ScorePart[]> = {},
+  bands?: Record<string, RiskBand>,
 ) {
   return [
     ...snapshots.filter((snapshot) => snapshot.date !== date),
-    { date, scores, methodologyVersion: CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION, ...(Object.keys(causes).length ? { causes } : {}) },
+    { date, scores, methodologyVersion: CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION, ...(bands ? { bands } : {}), ...(Object.keys(causes).length ? { causes } : {}) },
   ].sort((left, right) => left.date.localeCompare(right.date));
 }
 
 function main() {
   const scores: Record<string, number> = {};
+  const bands: Record<string, RiskBand> = {};
   const parts: Record<string, ScoreParts> = {};
   for (const c of pageCountries()) {
     const result = computeCountryRiskCurrent(c.iso2);
     if (result.score === null) continue;
     scores[c.iso2] = result.score;
+    if (result.band === null) throw new Error(`No band for ${c.iso2}`);
+    bands[c.iso2] = result.band;
     parts[c.iso2] = scoreParts(result);
   }
 
@@ -81,7 +87,7 @@ function main() {
   }
   const before = existsSync(PARTS) ? JSON.parse(readFileSync(PARTS, "utf8")) as PartsFile : null;
   const previous = snapshots.filter((snapshot) => snapshot.date < date).slice(-1)[0];
-  snapshots = upsertSnapshot(snapshots, date, scores, snapshotCauses(previous, before, scores, parts));
+  snapshots = upsertSnapshot(snapshots, date, scores, snapshotCauses(previous, before, scores, parts), bands);
   writeFileSync(OUT, JSON.stringify(snapshots));
   writeFileSync(PARTS, JSON.stringify({ date, parts } satisfies PartsFile));
   console.log(

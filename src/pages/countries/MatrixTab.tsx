@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { Cell, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import { CountryFlag } from "../../components/CountryFlag.js";
 import { BAND_COLOUR, BANDS_DESCENDING, RISK_BANDS } from "../../components/risk/riskBands.js";
-import { bandFor, type RiskBand } from "../../data/countryRiskScore.js";
+import type { RiskBand } from "../../data/countryRiskScore.js";
+import { currentBandFor } from "../../data/countryRiskV3.js";
 import { pillarAverages, regionalAverages, type CountryIndexEntry } from "../../data/countryView.js";
 import { countryPath } from "./data.js";
 
@@ -110,7 +111,7 @@ export function MatrixTab({ index }: { index: CountryIndexEntry[] }) {
             {regions.map((region) => (
               <li key={region.region}>
                 <Link to={`/countries?tab=ratings&region=${encodeURIComponent(region.region)}`}>{region.region}</Link>
-                <span className="co-meters__track" aria-hidden="true"><span className={`co-fill--${bandFor(region.avg)}`} style={{ width: `${region.avg * 10}%` }} /></span>
+                <span className="co-meters__track" aria-hidden="true"><span className={`co-fill--${currentBandFor(Number(region.avg.toFixed(1)))}`} style={{ width: `${region.avg * 10}%` }} /></span>
                 <b>{region.avg.toFixed(1)}</b>
               </li>
             ))}

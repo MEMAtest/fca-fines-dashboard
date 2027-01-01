@@ -64,6 +64,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
     publishedScore === null && "No score is published. This does not mean the risk is low.",
     m.riskV3.status === "provisional" && (bandNote ?? "Some information is missing. Do not read this as low risk."),
     publicExplanation.minimumNote,
+    decision.treatmentNote,
     ...publicExplanation.missingInformation.map((item) => `${item}.`),
   ].filter((item): item is string => Boolean(item));
   return (
@@ -83,7 +84,7 @@ export default function PrintReport({ m, list }: { m: HubModel; list: Checklist 
       </section>
 
       <Part title="Why this rating">
-        <p>{decision.verdictHeadline}. Each part is scored 0 to 10, where higher means more risk.</p>
+        <p>{decision.verdictHeadline}. Method {m.riskV3.methodologyVersion}. Each part is scored 0 to 10, where higher means more risk.</p>
         <table>
           <thead><tr><th>Part of the score</th><th>Risk</th><th>Weight</th><th>Adds</th></tr></thead>
           <tbody>{publicExplanation.pillars.map((pillar) => (

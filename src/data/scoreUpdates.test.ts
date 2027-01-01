@@ -5,7 +5,7 @@ import { snapshotCauses } from "../../scripts/snapshot-scores.js";
 import { countrySnapshot, explainChanges, snapshotChanges } from "./countryWatchSnapshot.js";
 import { getCountryByIso2 } from "./countries.js";
 
-const v = "4.1.0" as const;
+const v = "4.2.0" as const;
 const snaps = [
   { date: "2027-01-25", methodologyVersion: v, scores: { GB: 2, FR: 3, PA: 5 } },
   { date: "2027-02-01", methodologyVersion: v, scores: { GB: 2.2, FR: 3, PA: 5 }, causes: { GB: ["governance" as const] } },
@@ -14,6 +14,18 @@ const snaps = [
 ];
 
 describe("monthly score update", () => {
+  it("keeps the recorded band for provisional results and never mixes 4.1 with 4.2", () => {
+    const reports = buildScoreUpdates([
+      { date: "2026-12-30", methodologyVersion: "4.1.0", scores: { GG: 3, DE: 4 } },
+      { date: "2027-01-01", methodologyVersion: v, scores: { GG: 3.5, DE: 3.7 }, bands: { GG: "moderate", DE: "low" } },
+      { date: "2027-01-10", methodologyVersion: v, scores: { GG: 3.6, DE: 3.8 }, bands: { GG: "moderate", DE: "moderate" } },
+    ], []);
+    expect(reports[0].from).toBe("2027-01-01");
+    expect(reports[0].moves).toEqual(expect.arrayContaining([
+      expect.objectContaining({ iso2: "GG", bandBefore: "moderate", bandAfter: "moderate" }),
+      expect.objectContaining({ iso2: "DE", bandBefore: "low", bandAfter: "moderate" }),
+    ]));
+  });
   it("compares the last record of the month with the last one before it, so nothing falls between months", () => {
     const [march, february] = buildScoreUpdates(snaps, []);
     expect([february.from, february.to]).toEqual(["2027-01-25", "2027-02-22"]);

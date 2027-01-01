@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { RiskBand } from "../../data/countryRiskScore.js";
-import { bandFor } from "../../data/countryRiskScore.js";
+import { currentBandFor } from "../../data/countryRiskV3.js";
 import { BANDS_ASCENDING, BAND_COLOUR, bandRiskLabel, RISK_BANDS } from "../../components/risk/riskBands.js";
 import type { Art as ArtName } from "./treatmentPlan.js";
 import { nextTab } from "./useProfileTabs.js";
@@ -51,7 +51,7 @@ export function TabPanel({ id, value, className = "", children }: { id: string; 
 export function Meter({ value }: { value: number | null }) {
   return (
     <span className="cv-meter" aria-hidden="true">
-      {value !== null && <i style={{ width: `${value * 10}%`, background: BAND_COLOUR[bandFor(value)] }} />}
+      {value !== null && <i style={{ width: `${value * 10}%`, background: BAND_COLOUR[currentBandFor(Number(value.toFixed(1)))] }} />}
     </span>
   );
 }

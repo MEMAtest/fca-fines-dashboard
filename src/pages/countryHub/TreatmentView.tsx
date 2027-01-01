@@ -45,6 +45,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
     try {
       await navigator.clipboard.writeText(checklistText({
         country: country.name, activity, sanctions: sanctionsStatement.headline, level: row?.level ?? "Not set", date: formatDate(new Date().toISOString().slice(0, 10)), checks, work,
+        treatmentNote: decision.treatmentNote,
         rating: publishedScore === null || !publishedBand ? "No score published" : `${publishedScore.toFixed(1)} out of 10, ${bandRiskLabel(publishedBand).toLowerCase()}`,
       }));
       setCopied("yes");
@@ -60,6 +61,7 @@ export function TreatmentView({ m, view, go, open, list }: { m: HubModel; view: 
         <div>
           <h2 id="cv-treat" className="cv-title">What firms should consider</h2>
           <p><span className="cv-chip">{decision.treatmentHeadline}</span> <em>General prompts, not legal advice</em></p>
+          {decision.treatmentNote && <p className="cv-note">{decision.treatmentNote}</p>}
         </div>
         <RiskDial score={publishedScore} band={publishedBand} missing={unscoredStatusLabel(country.iso2)} />
         <dl className="cv-facts">

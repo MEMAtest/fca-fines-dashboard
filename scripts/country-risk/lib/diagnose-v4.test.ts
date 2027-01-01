@@ -35,11 +35,11 @@ describe("offline v4 weight diagnostics", () => {
     const result = computeCountryRiskV3("RU", { asOf });
     const comparison = compareWeights(result);
     expect(comparison).toMatchObject({
-      minimum: 8, baseline: { underlying: 4.4, score: 8 },
+      minimum: 8, baseline: { underlying: 4.5, score: 8 },
       experiment: { underlying: 4.3, score: 8, floorApplied: true },
       sensitivity: { low: 8, high: 8, crossesBand: false },
     });
-    expect(result.underlyingScore).toBe(4.4);
+    expect(result.underlyingScore).toBe(4.5);
     const beforeReview = new Date("2026-12-28");
     expect(computeCountryRiskV3("RU", { asOf: beforeReview }).minimumScore?.value).toBe(7);
     expect(reviewRoute(result.overlays.sanctions, asOf)).toMatchObject({
@@ -85,23 +85,23 @@ describe("offline v4 weight diagnostics", () => {
 
   it("reconciles denominators and measures sensitivity without changing the source score", () => {
     const { global, regions, examples, baselineVersion, baselineWeights, weights } = diagnose(asOf);
-    expect(baselineVersion).toBe("4.1.0");
-    expect(baselineWeights).toEqual({ effectiveness: 40, safeguards: 30, governance: 20, stability: 10 });
+    expect(baselineVersion).toBe("4.2.0");
+    expect(baselineWeights).toEqual({ effectiveness: 35, safeguards: 30, governance: 25, stability: 10 });
     expect(weights).toEqual({ effectiveness: 40, safeguards: 35, governance: 15, stability: 10 });
-    expect(global).toMatchObject({ compared: 191, excluded: 23, changedBand: 7, sensitiveBand: 49 });
+    expect(global).toMatchObject({ compared: 191, excluded: 23, changedBand: 13, sensitiveBand: 55 });
     expect(global.profiles).toBe(global.compared + global.excluded);
     expect(Object.values(regions).reduce((sum, x) => sum + x.compared, 0)).toBe(global.compared);
     expect(Object.values(global.routesAllProfiles).reduce((sum, x) => sum + x, 0)).toBe(global.profiles);
     expect(examples.find(r => r.iso2 === "NG")).toMatchObject({
       comparison: {
-        baseline: { score: 6.4 }, experiment: { score: 6.2 },
+        baseline: { score: 6.2 }, experiment: { score: 6.2 },
         sensitivity: { low: 5.9, high: 6.6, crossesBand: false },
       },
       review: { route: "no-direct-programme-identified" },
     });
     expect(examples.find(r => r.iso2 === "SZ")?.comparison).toMatchObject({
       inputs: { effectiveness: 10, safeguards: 3.7, governance: 6.2, stability: 4.4 },
-      baseline: { score: 6.8 }, experiment: { score: 6.7 }, sensitivity: { low: 6.4, high: 7, crossesBand: true },
+      baseline: { score: 6.6 }, experiment: { score: 6.7 }, sensitivity: { low: 6.4, high: 7, crossesBand: true },
     });
     expect(examples.find(r => r.iso2 === "BY")?.comparison).toMatchObject({
       minimum: 7, baseline: { underlying: 4.7, score: 7 }, experiment: { underlying: 4.5, score: 7 },

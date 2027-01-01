@@ -13,7 +13,7 @@ describe("published country snapshot", () => {
   it("reproduces all 214 countries at UTC noon in ISO order, including genuine provisional ratings", () => {
     const { date, version, rows } = publishedSnapshot();
     expect(date).toBe(latest.date);
-    expect(version).toBe("4.1.0");
+    expect(version).toBe("4.2.0");
     expect(rows).toHaveLength(214);
     expect(rows.map(r => r.iso2)).toEqual(Object.keys(latest.scores).sort());
     expect(rows.every(r => r.asOf === `${date}T12:00:00.000Z` && r.methodologyVersion === version)).toBe(true);
@@ -62,6 +62,7 @@ describe("published country snapshot", () => {
   });
 
   it("rejects altered headlines and component-only mismatches", () => {
+    replace(history[history.length - 1].bands!, "GG", "low", /GG: published band mismatch/);
     replace(latest.scores, "BY", -1, /BY: published score mismatch/);
     replace(recordedParts.parts, "BY", recordedParts.parts.BY.slice(0, -1), /BY: published parts mismatch/);
   });

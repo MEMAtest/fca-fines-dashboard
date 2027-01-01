@@ -7,7 +7,7 @@ import { getFatfAssessment } from "../../src/data/fatfAssessmentData.js";
 import { incomeForAudit } from "./lib/incomeGroupsFY27.js";
 import { fileURLToPath } from "node:url";
 import { pageCountries } from "../../src/data/countryView.js";
-import { bandFor } from "../../src/data/countryRiskScore.js";
+import { currentBandFor as bandFor } from "../../src/data/countryRiskV3.js";
 import { parseAsOfDate } from "../../src/data/countryRiskShadow.js";
 import {
   computeCountryRiskV3, COUNTRY_RISK_V3_METHODOLOGY_VERSION, COUNTRY_RISK_V3_PILLAR_WEIGHTS,

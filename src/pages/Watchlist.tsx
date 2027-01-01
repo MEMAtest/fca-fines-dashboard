@@ -4,8 +4,8 @@ import { CountryListEditor } from "../components/CountryListEditor.js";
 import { PageWatchCard } from "../components/PageWatchCard.js";
 import { getCountryByIso2, countrySlug, type Country } from "../data/countries.js";
 import { countriesFromWatchlistPath, WATCHLIST_PATH, watchlistHref, watchlistPath } from "../data/countryList.js";
-import { bandLabel } from "../data/countryRiskScore.js";
-import { buildCountryView } from "../data/countryView.js";
+import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
+import { buildCountryHubView } from "../data/countryView.js";
 import { isEuHighRiskListed } from "../data/euHighRiskList.js";
 import { WATCHLIST_DESCRIPTION, WATCHLIST_HEADING, WATCHLIST_INTRO, WATCHLIST_PRIVACY, WATCHLIST_RULES, WATCHLIST_TITLE } from "../data/watchlistPage.js";
 import { useSEO } from "../hooks/useSEO.js";
@@ -15,12 +15,12 @@ import "../styles/watchlist.css";
 const EXAMPLE = ["AE", "GB", "PA", "TR"].map((iso2) => getCountryByIso2(iso2)!);
 
 function TodayRow({ country }: { country: Country }) {
-  const view = useMemo(() => buildCountryView(country), [country]);
+  const view = useMemo(() => buildCountryHubView(country), [country]);
   const { score, band } = view.riskV3;
   return (
     <tr>
       <th scope="row"><Link to={`/countries/${countrySlug(country)}`}>{country.name}</Link></th>
-      <td data-label="Score">{score === null ? "Not scored" : <span><b>{score.toFixed(1)}</b> {band && bandLabel(band)}</span>}</td>
+      <td data-label="Score">{score === null ? "Not scored" : <span><b>{score.toFixed(1)}</b> {band && countryRiskV3BandLabel(band)}</span>}</td>
       <td data-label="FATF">{view.fatf ? view.statusHeading : "Not listed"}</td>
       <td data-label="Sanctions">{!view.sanctionsCoverageComplete ? "Check not complete" : view.sanctions?.programs.length ? [...new Set(view.sanctions.programs.map((item) => item.imposer === "OFAC" ? "US" : item.imposer))].join(", ") : "None"}</td>
       <td data-label="EU high-risk list">{isEuHighRiskListed(country.iso2) ? "Listed" : "Not listed"}</td>

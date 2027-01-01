@@ -3,6 +3,7 @@ import { recentChangesForCountry } from "./countryChanges.js";
 import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { computeCountryRiskCurrent } from "./countryRiskMethodology.js";
 import { bandLabel } from "./countryRiskScore.js";
+import { countryRecommendedChecks } from "./countryRecommendedChecks.js";
 import { countryRiskSourcesForMethodology } from "./countryRiskSources.js";
 import { getApprovedSanctions, SANCTIONS_APPROVED_SNAPSHOT } from "./sanctionsApprovedData.js";
 
@@ -81,6 +82,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
   return {
     country: { name: country.name, iso2: country.iso2, slug: countrySlug(country) },
     asOf: asOf.toISOString(),
+    recommendedChecks: countryRecommendedChecks(country, asOf),
     baseline: {
       version: result.methodologyVersion,
       rating: result.score !== null && result.band
@@ -217,6 +219,10 @@ export function countryDecisionPackSections(evidence: CountryDecisionPackEvidenc
       ...(baseline.minimumNote ? [{ label: "Minimum score", text: baseline.minimumNote }] : []),
       ...(baseline.weightSensitivity ? [{ label: "Weight sensitivity (not a confidence interval)", text: baseline.weightSensitivity }] : []),
       { label: "FATF treatment", text: evidence.fatfTreatment },
+      ...(evidence.recommendedChecks ? [
+        { label: "Recommended checks", text: evidence.recommendedChecks.guidance },
+        ...evidence.recommendedChecks.checklist.map(text => ({ label: "Check", text })),
+      ] : []),
       { label: "Geographic sanctions treatment", text: evidence.sanctionsTreatment },
       { label: "Sanctions review status", text: evidence.sanctionsReview },
       { label: "Sanctions snapshot", text: stamp(evidence.sanctionsVersion) },

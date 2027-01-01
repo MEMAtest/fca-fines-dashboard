@@ -12,7 +12,9 @@ const sourceId = "regactions-published-ratings";
 const definition = {
   weights: COUNTRY_RISK_V3_PILLAR_WEIGHTS,
   provisionalWeights: { effectiveness: 0.45, safeguards: 0.20, governance: 0.35 },
-  bands: { moderate: 3, high: 5, "very-high": 7 },
+  bands: { moderate: 3.8, high: 5, "very-high": 7 },
+  rounding: "Nearest tenth, half up, before minimums. Provisional ratings cannot be Lower.",
+  treatment: "Recommendations retain at least the checks from publication 4.1.0 (30 December 2026); legal and customer-specific checks apply separately.",
   minimum: "Highest applicable reviewed minimum after rounding. Restrictions are not additive.",
   incomplete: "Retained provisional calculation; effective weights and limitations stored per country.",
 };
@@ -100,7 +102,7 @@ export async function verifyHistory(db: ClientBase, data: Payload) {
 export async function recordHistory(db: ClientBase, commit: string, mode: "apply" | "rollback") {
   check(/^[a-f0-9]{40}$/.test(commit), "Expected an exact release commit");
   const data = historyPayload();
-  check(data.version === "4.1.0" && data.scores.length === 214 && data.evidence.length === 642,
+  check(data.version === "4.2.0" && data.scores.length === 214 && data.evidence.length === 642,
     "Unexpected publication contract");
   const url = "https://github.com/MEMAtest/fca-fines-dashboard/blob/" + commit + "/src/data/scoreSnapshots.json";
   await db.query("BEGIN");

@@ -102,7 +102,7 @@ export function CountryRiskTrend({ scoreAvailable, history, source, publishedSco
           <summary>Why this changed</summary>
           <p className="cx-card__note">
             {runChange === null
-              ? "The V4 rating reflects controls, rules and governance. EU listing and certain financial restrictions can set a minimum. Where a mutual evaluation is unavailable, FATF listing status can supply provisional evidence."
+              ? "A full rating reflects controls, rules, governance and political stability. EU listing and certain financial restrictions can set a minimum. Where a mutual evaluation is unavailable, FATF listing status can supply provisional evidence."
               : source === "weekly-snapshots"
                 ? `Between the last two snapshots the score moved by ${signed(runChange)}; listing changes (FATF, sanctions) and changes to our scoring rules are dated on the changes page.`
                 : `The latest persisted source run moved the score by ${signed(runChange)}; the exact current arithmetic is shown above.`}

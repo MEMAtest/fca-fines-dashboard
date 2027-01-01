@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, ExternalLink, FileText, Landmark, Layers, ListChe
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { getConflictExposure } from "../../data/conflictExposure.js";
 import { getCrimeExposure } from "../../data/crimeExposure.js";
+import { COUNTRY_BAND_RULE, COUNTRY_CHECKS_RULE, COUNTRY_METHOD_LABEL, COUNTRY_WEIGHT_SUMMARY } from "../../data/countryRiskV3Presentation.js";
 import { roleLabel } from "../../data/regulatorySignal.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import { PeersCard } from "./cards.js";
@@ -47,6 +48,7 @@ export function EvidenceView({ m, view: asked, go, open, active }: { m: HubModel
         <Fact icon={ShieldCheck} label="Recommended treatment">{decision.treatmentHeadline}</Fact>
         <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
       </dl>
+      {decision.treatmentNote && <p className="cv-note">{decision.treatmentNote}</p>}
 
       <div className="cv-heading">
         <h2 className="cv-title">Evidence and regulators</h2>
@@ -187,13 +189,15 @@ function Methodology({ m, open }: { m: HubModel; open: OpenDetail }) {
   const { publicExplanation } = m;
   const steps: Array<[string, string]> = [
     ["We score four parts", "How well money laundering controls work, how closely the rules are followed, the strength of institutions and political stability. Each runs from 0 to 10, where 10 is the highest risk."],
-    ["We weight and add them", "For a full rating, controls count for 40%, rules for 30%, governance for 20% and political stability for 10%. Where evidence is incomplete, we retain a provisional rating."],
+    ["We weight and add them", COUNTRY_WEIGHT_SUMMARY],
     ["We check for a minimum", "EU listing or certain financial restrictions can set a minimum. A FATF listing can stand in for missing assessment grades, but is never counted twice."],
   ];
   return (
     <>
       <ol className="cv-steps">{steps.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>
       <p className="cv-lead">For {m.country.name}: {publicExplanation.resultKindExplanation} {publicExplanation.minimumNote}</p>
+      <p className="cv-note">{COUNTRY_METHOD_LABEL}. {COUNTRY_BAND_RULE}</p>
+      <p className="cv-note">{COUNTRY_CHECKS_RULE}</p>
       <div className="cv-buttons">
         <button type="button" className="cv-button cv-button--main" onClick={() => open({ kind: "calculation" })}>See this calculation</button>
         <Link className="cv-button" to="/countries/methodology">Read the full method</Link>

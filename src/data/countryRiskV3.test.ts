@@ -4,6 +4,7 @@ import { pageCountries } from "./countryView.js";
 import {
   beneficialOwnershipRisk,
   computeCountryRiskV3,
+  currentBandFor,
   fatfEffectivenessRisk,
   fatfSafeguardsRisk,
   governanceSafeguardsRisk,
@@ -24,7 +25,14 @@ const assessment: FatfAssessmentRecord = {
   ])),
 };
 
-describe("country risk v4.1", () => {
+describe("country risk v4.2", () => {
+  it("assigns the published boundaries independently of the treatment policy", () => {
+    expect([3.7, 3.8, 4.9, 5, 6.9, 7].map(x => currentBandFor(x)))
+      .toEqual(["low", "moderate", "moderate", "high", "high", "very-high"]);
+    expect(currentBandFor(3.7, true)).toBe("moderate");
+    expect(computeCountryRiskV3("CY", { asOf: new Date("2027-01-01") }).sensitivity)
+      .toMatchObject({ nearThreshold: true, nearestThreshold: 3.8 });
+  });
   const asOf = new Date("2026-12-30T00:00:00Z");
 
   it("counts political stability only once and keeps other governance inputs independent", () => {
@@ -33,11 +41,11 @@ describe("country risk v4.1", () => {
     });
     const stable = rate(100);
     const unstable = rate(0);
-    expect(stable.pillars.governance).toMatchObject({ score: 2, appliedWeight: 0.2, evidenceCount: 5 });
+    expect(stable.pillars.governance).toMatchObject({ score: 2, appliedWeight: 0.25, evidenceCount: 5 });
     expect(unstable.pillars.governance).toEqual(stable.pillars.governance);
     expect(stable.pillars.stability).toMatchObject({ score: 0, appliedWeight: 0.1, contribution: 0 });
     expect(unstable.pillars.stability).toMatchObject({ score: 10, appliedWeight: 0.1, contribution: 1 });
-    expect([stable.score, unstable.score]).toEqual([4.7, 5.7]);
+    expect([stable.score, unstable.score]).toEqual([4.5, 5.5]);
   });
 
   it("uses full evaluation month for the five-year test, not the date of a technical follow-up", () => {
@@ -61,17 +69,17 @@ describe("country risk v4.1", () => {
     expect(aged.every(r => r.status === "complete")).toBe(true);
     expect(aged.filter(r => r.region === "Africa")).toHaveLength(26);
     const sensitive = aged.filter(r => r.sensitivity.assessmentAge?.bandSensitive);
-    expect(sensitive).toHaveLength(45);
+    expect(sensitive).toHaveLength(38);
     expect(sensitive.filter(r => r.region === "Africa").map(r => r.iso2).sort())
-      .toEqual(["EG", "GH", "MA", "ML", "MU", "MW", "ZA", "ZM"]);
+      .toEqual(["BW", "EG", "GH", "MA", "MW", "SC", "ZA", "ZM"]);
     expect(aged.find(r => r.iso2 === "BY")?.sensitivity.assessmentAge?.bandSensitive).toBe(false);
     expect(aged.some(r => r.iso2 === "SZ")).toBe(false);
   });
 
   it.each([
-    ["AR", 4.95, 5, "high"], ["AZ", 4.95, 5, "high"], ["CO", 4.97, 5, "high"],
-    ["GE", 4.95, 5, "high"], ["ZM", 4.99, 5, "high"], ["LA", 6.96, 7, "very-high"],
-    ["TO", 6.95, 7, "very-high"],
+    ["AR", 4.84, 4.8, "moderate"], ["AZ", 4.905, 4.9, "moderate"], ["CO", 4.9, 4.9, "moderate"],
+    ["GE", 4.85, 4.9, "moderate"], ["ZM", 4.89, 4.9, "moderate"], ["LA", 6.8, 6.8, "high"],
+    ["TO", 6.68, 6.7, "high"],
   ] as const)("rounds %s to the nearest tenth before assigning the band", (iso, raw, score, band) => {
     const result = computeCountryRiskV3(iso, { asOf });
     const total = Object.values(result.pillars).reduce((sum, p) => sum + (p.contribution ?? 0), 0);
@@ -151,8 +159,8 @@ describe("country risk v4.1", () => {
       asOf: new Date("2026-01-01T00:00:00Z"),
     });
     const listed = computeCountryRiskV3("VE", { asOf: new Date("2026-08-20T00:00:00Z") });
-    expect(base.score).toBe(4.9);
-    expect(listed.score).toBe(7.9);
+    expect(base.score).toBe(4.7);
+    expect(listed.score).toBe(7.8);
     expect(listed.score).toBe(listed.underlyingScore);
     expect(listed.overlays.fatf.treatment).toBe("increased-monitoring");
     expect(listed.overlays.sanctions.highestTier).toBe("sectoral");
@@ -219,7 +227,7 @@ describe("country risk v4.1", () => {
     expect(result.sensitivity.scoreRange).not.toBeNull();
     expect(result.sensitivity.scoreRange?.low).toBeLessThanOrEqual(result.score!);
     expect(result.sensitivity.scoreRange?.high).toBeGreaterThanOrEqual(result.score!);
-    expect(result.sensitivity.nearThreshold).toBe(true);
+    expect(result.sensitivity.nearThreshold).toBe(false);
   });
 
   it("does not publish a degenerate sensitivity range for a one-pillar proxy", () => {

@@ -10,12 +10,47 @@ const check = (...links: Array<[LinkType, string]>) => runCustomerCheck(links.ma
 const ORDER = ["low", "moderate", "high", "very-high"];
 
 describe("customer check", () => {
+  it("separates the reported rating from reviews, link-specific evidence and the scope of checks", () => {
+    const when = new Date("2027-01-01T12:00:00Z");
+    const source = (country: string): CustomerLink => ({ country, type: "source_of_funds" });
+    const us = runCustomerCheck([source("US")], when);
+    expect(us.level).toBe("low");
+    expect(us.checks).toContain("Carry out your normal customer checks, and go further if anything looks unusual.");
+    expect(us.reasons.join(" ")).toContain("Keep the existing checks");
+
+    const mixed = runCustomerCheck([source("AR"), { type: "bank_location", country: "GB" }], when);
+    expect(mixed).toMatchObject({ level: "moderate", humanReview: "recommended" });
+    expect(mixed.checks.join(" ")).toContain("Decide whether this customer needs enhanced due diligence");
+    expect(mixed.checks.join(" ")).toContain("Get evidence of how the money from Argentina was earned");
+    for (const place of ["UK", "EU"] as const) {
+      const laos = runCustomerCheck([source("LA")], when, place);
+      expect(laos).toMatchObject({ level: "high", humanReview: "required" });
+      expect(laos.checks.join(" ")).toContain("Carry out enhanced due diligence");
+    }
+    const nationality = runCustomerCheck([source("GB"), { type: "owner_nationality", country: "GA" }], when);
+    expect(nationality).toMatchObject({ level: "low", humanReview: "not-indicated", checks: ["Carry out your normal customer checks."] });
+    expect(nationality.reasons.join(" ")).not.toContain("Keep the existing checks");
+  });
+
   it("lets the riskiest link set the level, never an average", () => {
     const result = check(["incorporation", "GB"], ["owner_residence", "FR"], ["source_of_funds", "RU"]);
     expect(result.level).toBe("very-high");
     expect(result.drivenBy).toEqual([{ type: "source_of_funds", country: "RU" }]);
     expect(result.humanReview).toBe("required");
     expect(result.reasons[0]).toBe("The level is very high because of Russia, where the money comes from (7.0 out of 10).");
+  });
+
+  it("keeps previously reported restrictions and review requirements while sanctions dates are checked", () => {
+    for (const country of ["BI", "CD", "GN", "NE", "SD"]) {
+      const result = runCustomerCheck([{ type: "incorporation", country }], new Date("2027-01-01T12:00:00Z"), "UK");
+      const restriction = ["GN", "NE"].includes(country) ? "not-confirmed" : "partial-sanctions";
+      expect(result.humanReview, country).toBe("required");
+      expect(result.legalRestrictions[0], country).toMatchObject({ restriction });
+      expect(result.legalRestrictions[0].summary).toContain("not finished checking");
+      expect(result.legalRestrictions[0].summary).not.toContain("is under sanctions");
+      expect(result.checks.join(" ")).toMatch(/screen everyone involved/i);
+      expect(result.checks.join(" ")).toContain("Carry out enhanced due diligence");
+    }
   });
 
   it("shows full sanctions even when the score is moderate", () => {

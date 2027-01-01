@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCountryView, pageCountries } from "../../data/countryView.js";
+import { buildCountryHubView, buildCountryView, pageCountries } from "../../data/countryView.js";
 import { NARRATIVES } from "../../data/countryNarratives.js";
 import { buildHubModel } from "./model.js";
 import { ACTIVITIES, activityById, checksFor, withDefaults, type Position } from "./treatmentPlan.js";
@@ -103,6 +103,37 @@ describe("treatment checklists", () => {
     }
   });
 
+  it("keeps the trigger review and rationale in every activity and copy when pending measures widen enhanced checks", () => {
+    const when = new Date("2027-01-01T12:00:00Z");
+    for (const { country } of positions) {
+      const view = buildCountryHubView(country, when);
+      const upgraded = country.iso2 === "GN" || country.iso2 === "NE";
+      expect(view.decision.retainTriggerReview, country.iso2).toBe(upgraded);
+      if (!upgraded) continue;
+      const { position } = buildHubModel(country, view, undefined, []);
+      for (const activity of ACTIVITIES) {
+        for (const answers of [{}, ...answerSets(activity.id)]) {
+          const checks = checksFor(activity.id, answers, position);
+          const enhanced = checks.find((item) => item.id === "enhanced")!;
+          const review = checks.find((item) => item.id === "trigger-review")!;
+          expect(enhanced.title).toBe("Apply enhanced checks");
+          expect(review.evidence).toEqual(["Risk assessment", "Approval record", "Source of funds evidence", "Source of wealth evidence"]);
+          expect(review.caution).toContain("even if you find no trigger");
+          const text = checklistText({
+            country: country.name, activity, rating: "High", level: "Enhanced", date: "1 Jan 2027",
+            sanctions: position.sanctionsLine, checks, work: { ...EMPTY_WORK, answers, done: [enhanced.key] },
+          });
+          expect(text).toContain("[x] Apply enhanced checks");
+          expect(text).toContain("[ ] Review risk triggers and record the decision");
+          for (const phrase of ["Look for a trigger", "evidence of funds and wealth", "senior approval", "monitor more closely", "Record what you decided and why in the risk assessment"]) {
+            expect(text, `${country.iso2} ${activity.id}`).toContain(phrase);
+          }
+          if (activity.id === "trade") expect(text).toContain("Get evidence of who is paying and how");
+        }
+      }
+    }
+  });
+
   it("changes with the answers and ignores one it does not know", () => {
     const ids = (answers: Record<string, string>) => checksFor("onboarding", answers, MALTA).map((item) => item.id);
     expect(ids({ customer: "company" })).toEqual(["entity", "ownership", "sanctions", "purpose", "connection"]);
@@ -150,5 +181,14 @@ describe("what the page says about lists and sanctions", () => {
       const onboarding = m.decision.businessImpact.find((row) => row.activity === "Customer onboarding")!;
       expect(["Enhanced", "Restricted"], country.name).toContain(onboarding.level);
     }
+  });
+
+  it("keeps the control priority and the reason separate from the new rating", () => {
+    const model = (iso2: string) => positions.find(item => item.country.iso2 === iso2)!.m;
+    expect(model("CO").publishedBand).toBe("moderate");
+    expect(model("CO").tiles[0].priority).toBe("High");
+    expect(model("CY").position.enhancedReason).toContain("Keep the existing checks");
+    expect(model("GG").bandNote).toContain("some information is missing");
+    expect(model("GA").position.enhanced).toBe("every");
   });
 });

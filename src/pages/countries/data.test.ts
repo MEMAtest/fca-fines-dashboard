@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCountryIndex, type CountryIndexEntry } from "../../data/countryView.js";
-import { bandFor } from "../../data/countryRiskScore.js";
+import { currentBandFor } from "../../data/countryRiskV3.js";
 import { BANDS_ASCENDING, RISK_BANDS } from "../../components/risk/riskBands.js";
 import { countCountries, matchesFilters, readFilters, sortEntries } from "./data.js";
 
@@ -10,8 +10,8 @@ describe("country index helpers", () => {
   it("keeps band ranges in step with the scoring code", () => {
     for (const band of BANDS_ASCENDING) {
       const { min, max } = RISK_BANDS[band];
-      expect(bandFor(min)).toBe(band);
-      expect(bandFor(Math.min(10, max - 0.1))).toBe(band);
+      expect(currentBandFor(min)).toBe(band);
+      expect(currentBandFor(Math.min(10, max - 0.1))).toBe(band);
     }
   });
 
