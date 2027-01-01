@@ -40,11 +40,10 @@ describe("where people come from", () => {
     since: "2026-12-31", visits: 4, views: 9, used: 1, hidden: 2,
     countries: [{ code: "GB", visits: 3, views: 8, used: 1, places: [{ name: "London", visits: 2 }, { name: "Elsewhere", visits: 1 }], sources: [{ name: "Google", visits: 3 }], pages: [{ name: "/", visits: 3 }] }, { code: "", visits: 1, views: 1, used: 0, places: [], sources: [], pages: [] }],
     sources: [{ name: "Google", kind: "Search" as const, visits: 3, used: 1 }], first: [{ name: "/", visits: 3 }], devices: [{ name: "phone", visits: 1 }],
-    longest: [{ day: "2026-12-31", country: "GB", source: "Google", device: "phone", minutes: 0, views: 3, pages: ["/", "/fines"], did: ["downloaded a file"] }],
   };
-  it("shows countries, towns, sources and journeys", () => {
+  it("shows countries, towns and sources", () => {
     const html = renderToStaticMarkup(<OpsOrigins report={origins} />);
-    for (const text of ["4 visits that could be people, since 31 Dec", "United Kingdom", "Not known", "London", "Google", "Home page \u2192 /fines", "Under a minute", "25%", "2 more page views"]) expect(html).toContain(text);
+    for (const text of ["4 visits that could be people, since 31 Dec", "United Kingdom", "Not known", "London", "Google", "25%", "2 more page views"]) expect(html).toContain(text);
     expect(html).toContain("<strong>1</strong><small>Most from United Kingdom");
   });
   it("tells nothing yet apart from could not be read", () => {

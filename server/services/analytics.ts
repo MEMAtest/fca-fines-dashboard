@@ -53,7 +53,7 @@ export async function getDailySummary(since: Date): Promise<DailySummary> {
   const hits = new Map<string, number>();
   for (const view of people) hits.set(view.path, (hits.get(view.path) ?? 0) + 1);
 
-  const origins = summariseOrigins(people, new Map());
+  const origins = summariseOrigins(people, new Set());
 
   const latestRows = (await sql`
     SELECT firm_individual, amount, date_issued

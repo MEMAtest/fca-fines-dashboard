@@ -118,6 +118,27 @@ describe("views that hold a visitor code", () => {
     expect(splitViews([...reader, ...swarm], new Set(["swarm-3"])).find((item) => item.visitor === "swarm-3")?.kind).toBe("people");
   });
 
+  it("finds a large swarm that returns to the same pages", () => {
+    // 90 visitors over 30 pages, a quarter of them on one page.
+    const large = Array.from({ length: 90 }, (_, i) => visit(`large-${i}`, [i % 4 ? `/case-${i % 29}` : "/countries"], { country: "SG" }, 40, 2)).flat();
+    expect(kindOf(large, "large-4")).toEqual(["robots"]);
+    expect(splitViews([...reader, ...large], new Set(["large-4"])).find((item) => item.visitor === "large-4")?.kind).toBe("people");
+  });
+
+  it("does not let a few active readers shield a swarm", () => {
+    const small = Array.from({ length: 14 }, (_, i) => visit(`few-${i}`, [`/case-${i}`], { country: "SG" }, 40, 2)).flat();
+    const marked = splitViews([...reader, ...small], new Set(["few-1", "few-2"]));
+    expect(marked.find((item) => item.visitor === "few-5")?.kind).toBe("robots");
+    expect(marked.find((item) => item.visitor === "few-1")?.kind).toBe("people");
+  });
+
+  it("does not call readers of a few shared links a swarm, or a crowd mostly on one page", () => {
+    const links = Array.from({ length: 60 }, (_, i) => visit(`link-${i}`, [`/blog/${i % 5}`], { country: "GB" }, 40, 2)).flat();
+    const popular = Array.from({ length: 60 }, (_, i) => visit(`pop-${i}`, [i % 3 ? "/blog/news" : `/case-${i}`], { country: "GB" }, 40, 2)).flat();
+    expect(kindOf(links, "link-4")).toEqual(["people"]);
+    expect(kindOf(popular, "pop-4")).toEqual(["people"]);
+  });
+
   it("does not call a daily bookmark, or one link shared with many people, a swarm", () => {
     const bookmark = Array.from({ length: 25 }, (_, i) => visit(`daily-${i}`, ["/fines"], { country: "IE" }, 40, i + 1)).flat();
     const shared = Array.from({ length: 30 }, (_, i) => visit(`shared-${i}`, ["/countries/iran"], { country: "GB" }, 40, 2)).flat();

@@ -1,5 +1,6 @@
 import { UsersRound } from "lucide-react";
 import type { OriginReport } from "../../server/services/visitOrigins.js";
+import type { StoryReport } from "../../server/services/visitStories.js";
 import "../styles/ops-visitors.css";
 
 export interface VisitorReport {
@@ -8,6 +9,7 @@ export interface VisitorReport {
   daily: Array<{ day: string; people: number; robots: number; ours: number }>;
   pages: Array<{ path: string; views: number }>;
   origins?: OriginReport;
+  stories?: StoryReport;
 }
 
 const count = (value: number) => value.toLocaleString("en-GB");

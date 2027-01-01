@@ -106,7 +106,7 @@ const SAFE_VALUE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 _.-]*$/;
 
 /** Path only: no query string, no fragment, no share tokens. */
 function cleanPage(value: unknown) {
-  if (typeof value !== "string" || !value.startsWith("/")) return undefined;
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return undefined;
   const path = canonicalizeAnalyticsPath(value).slice(0, 160);
   return /^[A-Za-z0-9/_.:%-]+$/.test(path) ? path : undefined;
 }

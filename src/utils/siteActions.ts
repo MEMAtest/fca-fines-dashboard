@@ -22,6 +22,18 @@ function typedOnThisPage(): string[] {
     .filter((value) => value.length >= 3);
 }
 
+/** The words in a button, with a space between its parts: a card's name, country and count would otherwise run together. */
+function spacedText(element: Element): string {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), parts: string[] = [];
+  while (walker.nextNode()) {
+    const words = walker.currentNode.textContent ?? "";
+    // Text side by side in one element is one phrase, such as a number and its percent sign.
+    if (parts.length && walker.currentNode.previousSibling?.nodeType === Node.TEXT_NODE) parts[parts.length - 1] += words;
+    else parts.push(words);
+  }
+  return parts.join(" ");
+}
+
 export function describeAction(target: EventTarget | null, page: string): Action | null {
   if (!(target instanceof Element)) return null;
   const element = target.closest<HTMLElement>("a[href], button, summary, [role='button'], [role='tab']");
@@ -35,10 +47,12 @@ export function describeAction(target: EventTarget | null, page: string): Action
   const named = element.closest<HTMLElement>("[data-track]")?.dataset.track;
   if (named) return { kind: "button", label: named };
   if (PRIVATE_PAGES.test(page)) return { kind: "button", label: "button" };
-  const text = (element.getAttribute("aria-label") || element.textContent || "button").replace(/\s+/g, " ").trim();
-  const lower = text.toLowerCase();
+  const tidy = (value: string) => value.replace(/\s+/g, " ").trim();
+  const name = element.getAttribute("aria-label"), text = tidy(name || spacedText(element) || "button");
+  // Checked both with and without the added spaces, because a highlight can split what somebody typed.
+  const whole = tidy(name || element.textContent || ""), lower = `${text}\n${whole}`.toLowerCase();
   // Suggestions and "remove filter" buttons can repeat what someone typed.
-  if (/[@\d]{6,}|@/.test(text) || typedOnThisPage().some((value) => lower.includes(value))) return { kind: "button", label: "button" };
+  if (/[@\d]{6,}|@/.test(lower) || typedOnThisPage().some((value) => lower.includes(value))) return { kind: "button", label: "button" };
   return { kind: "button", label: text || "button" };
 }
 
