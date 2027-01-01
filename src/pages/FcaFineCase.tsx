@@ -230,7 +230,8 @@ export function FcaFineCase() {
   }, [caseId, loadAttempt]);
 
   useEffect(() => {
-    const shouldNoIndex = Boolean(errorStatus) || Boolean(record && !record.quality.indexable);
+    // Only a case that does not exist is hidden. A failed load says nothing about the page.
+    const shouldNoIndex = errorStatus === 404 || Boolean(record && !record.quality.indexable);
     setRobots(shouldNoIndex ? "noindex, follow" : "index, follow");
   }, [errorStatus, record]);
 
