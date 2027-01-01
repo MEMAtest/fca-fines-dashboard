@@ -262,7 +262,7 @@ export function parseGhanaSecPenaltyText(
           amount: Number(match[3].replace(/,/g, "")), dateIssued, newsletterUrl, pdfUrl });
         continue;
       }
-      const row = rows.at(-1);
+      const row = rows[rows.length - 1];
       if (!row || /\s+\d[\d,]*(?:\.\d{2})?$/.test(line.trim())) throw Error("Unrecognised Ghana SEC penalty row");
       if (/^\s{20,}/.test(line)) row.infringement = normalizeWhitespace(row.infringement + " " + line);
       else if (/^(?:Ltd\.?|Services LTD|Plan Plc)$/i.test(line.trim())) row.company += " " + line.trim();
