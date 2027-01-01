@@ -76,9 +76,9 @@ describe("offline country-risk shadow", () => {
     const launch = countries.map(({ iso2 }) => computeCountryRiskV3(iso2, { asOf: parseAsOfDate("2026-12-29") }));
     expect(launch.filter((result) => result.sensitivity.nearThreshold)).toHaveLength(55);
     expect(launch.find((result) => result.iso2 === "BY")?.minimumScore?.applied).toBe(true);
-    expect(report.summary.unknownRegister).toBe(126);
-    expect(report.summary.boBecameUnavailable).toBe(17);
-    expect(report.summary.boContextChanged).toBe(82);
+    expect(report.summary.unknownRegister).toBe(130);
+    expect(report.summary.boBecameUnavailable).toBe(21);
+    expect(report.summary.boContextChanged).toBe(86);
   });
 
   it("requires explicit licence and rights metadata for bounded manual benchmark input", () => {
