@@ -52,6 +52,9 @@ button.px-stack__col { cursor: pointer; }
   .px-stack__axis { width: 44px; }
   .px-stack__label small { display: none; }
   .px-stack__col:nth-of-type(even) .px-stack__label { visibility: hidden; }
+  /* A month is wider than its column, so centre it there, and end the last one where the chart ends. */
+  .px-stack__label { display: flex; justify-content: center; }
+  .px-stack__col:last-of-type .px-stack__label { justify-content: flex-end; }
   .px-bars li > * { flex-wrap: wrap; gap: 6px 10px; padding: 7px 2px; }
   .px-bars__label { flex: 1 1 0; }
   .px-bars b { width: auto; min-width: 0; }

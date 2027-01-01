@@ -7,6 +7,10 @@ import { fetchWorkspaceRecords } from "../utils/fetchWorkspaceRecords.js";
 import { EvidenceModalProvider } from "../components/EvidenceModalProvider.js";
 import { useSEO } from "../hooks/useSEO.js";
 import { useWorkspaceOverview } from "../hooks/useWorkspaceOverview.js";
+import { fcaFinesPage } from "../data/fcaFinesPage.js";
+
+/** The records below are older than any year this can run in, so the page is always in its empty January. */
+const THIS_YEAR = new Date().getFullYear();
 
 vi.mock("../hooks/useSEO.js", () => ({
   useSEO: vi.fn(),
@@ -200,11 +204,11 @@ describe("product workspaces", () => {
       canonicalPath: "/regulators/fca",
     }));
     expect(screen.getByRole("heading", { name: "FCA Fines Database and Enforcement Actions" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "FCA fines in 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: `FCA fines in ${THIS_YEAR}` })).toBeInTheDocument();
     expect(screen.getByText("Latest action on record")).toBeInTheDocument();
     expect(screen.queryByText(/last checked|coverage confidence|records last updated/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /View the 2026 monthly report/i })).toHaveAttribute("href", "/topics/fca-fines-2026");
-    expect(screen.getByRole("link", { name: /official fines page/i })).toHaveAttribute("href", "https://www.fca.org.uk/news/news-stories/2026-fines");
+    expect(screen.getByRole("link", { name: `View the ${THIS_YEAR} monthly report and charts` })).toHaveAttribute("href", `/topics/fca-fines-${THIS_YEAR}`);
+    expect(screen.getByRole("link", { name: `FCA official ${THIS_YEAR - 1} fines page` })).toHaveAttribute("href", fcaFinesPage(THIS_YEAR, false).url);
     expect(screen.getByText(/You are viewing data for/i)).toBeInTheDocument();
     expect(screen.getByText("FCA · United Kingdom")).toBeInTheDocument();
     expect(screen.getByText("+200.0%")).toBeInTheDocument();
