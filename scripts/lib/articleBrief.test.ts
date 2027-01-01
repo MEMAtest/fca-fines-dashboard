@@ -33,6 +33,9 @@ describe("the brief written for a new article", () => {
     const issues = getBriefIssues({ ...brief, searchTitle: `${brief.searchTitle} and several other firms`, sections: { ...brief.sections, analysis: "Analysis" } }, article, records).join("\n");
     expect(issues).toContain("the most is 58");
     expect(issues).toContain('The heading "Analysis" says nothing');
+    for (const why of ["Why it matters", "What the cases show", "What to check now"]) {
+      expect(getBriefIssues({ ...brief, headings: { ...brief.headings, why } }, article, records)).toEqual([expect.stringContaining("says nothing about these cases")]);
+    }
   });
 
   it("goes back to the writer with what was wrong, and stops when it is right", async () => {
@@ -68,6 +71,20 @@ describe("the brief written for a new article", () => {
     const write = vi.fn().mockResolvedValue(brief);
     await runBriefAgent(article, records, { write, check: async () => [], corrections: ["Name the right year"] });
     expect(write.mock.calls[0]![2]).toEqual(["Name the right year"]);
+  });
+
+  it("shows the writer its last version, so a correction does not start from a blank page (1 January 2027)", async () => {
+    const long = { ...brief, headings: { ...brief.headings, why: "Monitoring design and SAR filing now carry direct monetary consequences" } };
+    const write = vi.fn().mockResolvedValueOnce(long).mockResolvedValue(brief);
+    await runBriefAgent(article, records, { write, check: async () => [] });
+    expect(write.mock.calls[0]![3]).toBeUndefined();
+    expect(write.mock.calls[1]![3]).toEqual(long);
+    expect(write.mock.calls[1]![2]).toEqual([expect.stringContaining("71 characters; the most is 70")]);
+  });
+
+  it("gives one limit for a long takeaway, not two", () => {
+    const issues = getBriefIssues({ ...brief, takeaway: `The FCA fined Equifax Limited ${"and then it did so ".repeat(16)}` }, article, records);
+    expect(issues.filter((issue) => /characters/.test(issue))).toHaveLength(1);
   });
 
   it("reports what is still wrong when attempts run out", async () => {

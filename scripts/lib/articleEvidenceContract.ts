@@ -54,8 +54,11 @@ export function buildArticleEvidenceContract(records: EnforcementRecord[]): Arti
   };
 }
 
+/** Our own codes mean nothing to a reader. Each name here must also be one of the regulator's aliases below. */
+const READER_NAMES: Record<string, string> = { FMAAT: "Austrian FMA", FMANZ: "New Zealand FMA", SC: "Securities Commission Malaysia" };
+
 export function renderArticleEvidenceMethodology(contract: ArticleEvidenceContract) {
-  const regulators = contract.regulators.length ? contract.regulators.join(", ") : "no named regulators";
+  const regulators = contract.regulators.length ? contract.regulators.map((code) => READER_NAMES[code] ?? code).join(", ") : "no named regulators";
   const dates = contract.dateWindow.start === "unknown"
     ? "an unspecified date window"
     : `${contract.dateWindow.start} to ${contract.dateWindow.end}`;
@@ -234,7 +237,7 @@ function regulatorAliases(regulator: string) {
     FINRA: ["FINRA", "Financial Industry Regulatory Authority"],
     BaFin: ["BaFin", "Federal Financial Supervisory Authority"],
     FMAAT: ["FMAAT", "Austrian FMA", "Austria's Financial Market Authority", "Financial Market Authority Austria"],
-    FMANZ: ["FMANZ", "FMA New Zealand", "New Zealand Financial Markets Authority", "Financial Markets Authority New Zealand"],
+    FMANZ: ["FMANZ", "New Zealand FMA", "FMA New Zealand", "New Zealand Financial Markets Authority", "Financial Markets Authority New Zealand"],
     CBI: ["CBI", "Central Bank of Ireland"],
     OCC: ["OCC", "Office of the Comptroller of the Currency"],
     AUSTRAC: ["AUSTRAC", "Australian Transaction Reports and Analysis Centre"],
@@ -243,6 +246,7 @@ function regulatorAliases(regulator: string) {
     CSSF: ["CSSF", "Commission de Surveillance du Secteur Financier"],
     SEBI: ["SEBI", "Securities and Exchange Board of India"],
     FSMA: ["FSMA", "Financial Services and Markets Authority"],
+    SC: ["SC", "Securities Commission Malaysia"],
     OSC: ["OSC", "Ontario Securities Commission"],
     CBUAE: ["CBUAE", "Central Bank of the UAE", "Central Bank of the United Arab Emirates"],
   };
@@ -255,7 +259,8 @@ function matchesRegulatorList(list: string, expectedRegulators: string[]) {
   const mentioned = list.split(/,|\band\b|\bor\b/i).map((value) => value.replace(/[()]/g, " ").trim()).filter(Boolean);
   const actual = mentioned.map((name) => {
     const normalized = name.toLowerCase();
-    const sourceAlias = [...aliases].find(([alias]) => normalized.includes(alias));
+    // The longest first, so that "FSCA" is never read as "SC".
+    const sourceAlias = [...aliases].sort(([left], [right]) => right.length - left.length).find(([alias]) => normalized.includes(alias));
     return sourceAlias?.[1] || name.replace(/[^a-z0-9]+/gi, "").toUpperCase();
   }).sort();
   return actual.length === expected.length && actual.every((value, index) => value === expected[index]);
