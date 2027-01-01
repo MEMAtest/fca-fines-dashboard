@@ -11539,6 +11539,25 @@
   ],
   "additionalRespondents": [
     {
+      "originalId": "4e1568bb-edc1-4343-9ee5-9673a388c994",
+      "regulator": "SFC",
+      "currency": "HKD",
+      "noticeUrl": "https://apps.sfc.hk/edistributionWeb/gateway/EN/news-and-announcements/news/doc?refNo=26PR209",
+      "documentUrl": "https://apps.sfc.hk/edistributionWeb/api/news/list-content?lang=EN&refNo=26PR209",
+      "documentSha256": "84a21f4203092ee1ddd3602861ee499a911800463b2cb58dd5349a39703b2419",
+      "parts": [
+        {
+          "firm": "Dickson Concepts (International) Limited",
+          "category": "Firm",
+          "amount": 400000,
+          "breachType": "Breach of disclosure requirements",
+          "breachCategories": ["DISCLOSURE"],
+          "summary": "The Market Misconduct Tribunal fined Dickson Concepts (International) Limited HK$400,000 for breaching disclosure requirements.",
+          "quote": "Sir Dickson Poon and Dickson Concepts are fined HK$1.5 million and HK$400,000, respectively, for breaches of the disclosure requirements."
+        }
+      ]
+    },
+    {
       "originalId": "6bc7c949-e4a1-4409-8e09-284d0411fe3b",
       "regulator": "SEBI",
       "currency": "INR",
