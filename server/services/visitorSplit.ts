@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import type { SqlClient } from "../db.js";
 import { groupBy } from "./groupBy.js";
-import { loadVisitActions, summariseOrigins, type OriginReport } from "./visitOrigins.js";
+import { actionsOf, summariseOrigins, type OriginReport } from "./visitOrigins.js";
+import { loadVisitEvents, tellStories, type StoryReport } from "./visitStories.js";
 
 /**
  * Splits page views into our own testing, likely robots and views that could be people.
@@ -17,7 +18,7 @@ export interface PageView {
   team?: boolean;
 }
 export interface VisitorDay { day: string; people: number; robots: number; ours: number }
-export interface VisitorReport { days: number; totals: Record<ViewKind, number>; daily: VisitorDay[]; pages: Array<{ path: string; views: number }>; origins?: OriginReport }
+export interface VisitorReport { days: number; totals: Record<ViewKind, number>; daily: VisitorDay[]; pages: Array<{ path: string; views: number }>; origins?: OriginReport; stories?: StoryReport }
 
 /** The release check, up to 23 December 2026. Since then our checks give their name and are not counted. */
 const RELEASE_CHECK = "cc3036d78a";
@@ -146,7 +147,7 @@ function judgeType(days: Map<string, PageView[]>, every: Map<string, PageView[]>
   return { always: (robotDays.size >= 3 && caught * 2 >= all.length) || (all.length >= 20 && days.size >= 3 && pagesIn(all).size === 1), robotDays };
 }
 
-/** `active` holds the codes of visitors who opened evidence, took a file or asked for alerts. */
+/** `active` holds the codes of visitors who pressed something, took a file or asked for alerts. */
 export function splitViews(views: PageView[], active: ReadonlySet<string> = new Set()): Judged[] {
   const known = knownBrowsers(), newest = newestVersion(views, known), out: Judged[] = [];
   const mark = (list: PageView[], kind: ViewKind) => { for (const view of list) out.push({ ...view, kind }); };
@@ -173,8 +174,10 @@ function withTeam(views: Judged[]): Judged[] {
 }
 
 /**
- * A swarm: on one day, one country sends a dozen or more visitors who nearly all open a single page, mostly different
- * ones, say nothing about where they came from and use nothing. That is one robot changing its address, not readers.
+ * A swarm: on one day, one country sends a dozen or more visitors who nearly all open a single page, say nothing about
+ * where they came from and press nothing. That is one robot changing its address, not readers. They open many different
+ * pages between them: a small swarm mostly different ones, a large one a dozen or more with none taking over half.
+ * Readers sent the same link all open the same few.
  */
 function withoutSwarms(views: Judged[], active: ReadonlySet<string>): Judged[] {
   const visits = [...groupBy(views.filter((view) => view.kind === "people" && view.visitor && view.country), (view) => view.visitor!).values()];
@@ -182,7 +185,9 @@ function withoutSwarms(views: Judged[], active: ReadonlySet<string>): Judged[] {
   const swarm = new Set<string>();
   for (const group of groupBy(visits, (visit) => `${visit[0].country} ${dayOf(visit[0].at)}`).values()) {
     const alone = group.filter(quiet);
-    if (alone.length >= 12 && alone.length / group.length >= 0.9 && pagesIn(alone.flat()).size >= alone.length / 2) {
+    const busiest = Math.max(...[...groupBy(alone.flat(), (view) => view.path).values()].map((list) => list.length));
+    const spread = pagesIn(alone.flat()).size >= Math.min(12, alone.length / 2) && busiest <= alone.length / 2;
+    if (alone.length >= 12 && alone.length / group.length >= 0.9 && spread) {
       for (const visit of alone) swarm.add(visit[0].visitor!);
     }
   }
@@ -203,18 +208,21 @@ async function loadViews(sql: SqlClient, since: number): Promise<PageView[]> {
   return rows.map((row) => ({ ...row, browser: String(row.browser ?? ""), path: String(row.path), at: Number(row.at) }));
 }
 
+const pressed = (events: Array<{ visitor: string }>) => new Set(events.map((event) => event.visitor));
+
 export async function loadVisitorReport(sql: SqlClient, days: number, now = new Date()): Promise<VisitorReport> {
   const since = startOf(days, now);
-  const [views, actions] = await Promise.all([loadViews(sql, since), loadVisitActions(sql, new Date(since))]);
-  const split = splitViews(views, new Set(actions.keys()));
-  return { ...summarise(split, days, now), origins: summariseOrigins(split.filter((view) => view.kind === "people"), actions) };
+  const [views, events] = await Promise.all([loadViews(sql, since), loadVisitEvents(sql, new Date(since))]);
+  const split = splitViews(views, pressed(events)), people = split.filter((view) => view.kind === "people");
+  const seen = new Set(views.flatMap((view) => view.visitor ?? []));
+  return { ...summarise(split, days, now), origins: summariseOrigins(people, actionsOf(events)), stories: tellStories(people, seen, events) };
 }
 
 /** Views since a moment, judged against the last 30 days because one day alone shows too little of a robot's habits. */
 export async function loadRecentViews(sql: SqlClient, since: Date, now = new Date()) {
   const from = Math.min(startOf(30, now), since.getTime());
-  const [views, actions] = await Promise.all([loadViews(sql, from), loadVisitActions(sql, new Date(from))]);
-  return splitViews(views, new Set(actions.keys())).filter((view) => view.at >= since.getTime());
+  const [views, events] = await Promise.all([loadViews(sql, from), loadVisitEvents(sql, new Date(from))]);
+  return splitViews(views, pressed(events)).filter((view) => view.at >= since.getTime());
 }
 
 export function summarise(split: Judged[], days: number, now: Date): VisitorReport {

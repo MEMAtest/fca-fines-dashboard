@@ -20,6 +20,11 @@ describe("site action tracking", () => {
     expect(bodies()[0]).toMatchObject({ eventName: "file_downloaded", dimensions: { surface: "fatf_list", format: "csv", page: window.location.pathname } });
   });
 
+  it("keeps the parts of a card apart, and still hides what somebody typed when a highlight splits it", () => {
+    expect(press("<button><b>AMMC</b><span>Morocco</span><i>9 actions</i></button>", "/regulators")).toEqual({ kind: "button", label: "AMMC Morocco 9 actions" });
+    expect(press('<input value="Secretname"><button data-hit><mark>Secret</mark>name Ltd</button>', "/fines")).toEqual({ kind: "button", label: "button" });
+  });
+
   it("records presses and prints until it is stopped", () => {
     const stop = startSiteActionTracking();
     document.body.innerHTML = "<button>Compare countries</button>";

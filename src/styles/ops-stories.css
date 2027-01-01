@@ -1,0 +1,31 @@
+.ops-stories { margin-top: 14px; }
+.ops-stories__filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 14px 0 6px; font-size: 13px; }
+.ops-stories__filters label { display: grid; gap: 5px; min-width: 0; font-weight: 700; }
+.ops-stories__filters select { min-height: 40px; max-width: 100%; border: 1px solid var(--ops-border); border-radius: 9px; padding: 0 10px; background: var(--ra-surface); color: var(--ops-ink); font: inherit; font-weight: 400; }
+.ops-stories__filters > span { margin-left: auto; padding-bottom: 11px; color: var(--ops-muted); font-variant-numeric: tabular-nums; }
+.ops-stories__visit { border-top: 1px solid var(--ops-border); }
+.ops-stories__visit summary { position: relative; display: grid; gap: 4px; padding: 13px 4px 13px 26px; font-size: 13px; line-height: 1.5; cursor: pointer; list-style: none; }
+.ops-stories__visit summary::-webkit-details-marker { display: none; }
+.ops-stories__visit summary::before { content: "+"; position: absolute; left: 6px; top: 12px; font-size: 15px; font-weight: 700; color: var(--ops-green); }
+.ops-stories__visit[open] summary::before { content: "\2212"; }
+.ops-stories__visit summary strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; }
+.ops-stories__visit summary em { border-radius: 999px; padding: 3px 9px; background: var(--ra-accent-soft); color: var(--ops-green); font-size: 11px; font-style: normal; font-weight: 700; }
+.ops-stories__visit summary em.is-unchecked { background: var(--ra-status-progress-bg); color: var(--ra-status-progress-text); }
+.ops-stories__visit summary span { color: var(--ops-muted); overflow-wrap: anywhere; }
+.ops-stories__visit summary .ops-stories__looked { color: var(--ops-ink); }
+.ops-stories__visit > ol { display: grid; gap: 12px; margin: 2px 0 18px 26px; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
+.ops-stories__visit > ol > li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 12px; }
+.ops-stories__visit > ol > li.is-back { border-top: 1px dashed var(--ops-border); padding-top: 12px; }
+.ops-stories__visit time { color: var(--ops-muted); font-variant-numeric: tabular-nums; }
+.ops-stories__visit small { display: block; font-size: 12px; color: var(--ops-muted); }
+.ops-stories__visit a { font-weight: 700; color: var(--ops-green); overflow-wrap: anywhere; }
+.ops-stories__visit ul { margin: 4px 0 0; padding: 0; list-style: none; color: var(--ops-muted); overflow-wrap: anywhere; }
+.ops-stories__visit > p, .ops-stories__none { margin: 0 0 16px 26px; font-size: 13px; color: var(--ops-muted); }
+.ops-stories__none { margin: 20px 0; }
+.ops-stories__more { min-height: 40px; margin-top: 12px; border: 1px solid var(--ops-border); border-radius: 9px; padding: 0 16px; background: var(--ra-surface); color: var(--ops-ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ops-stories__note { margin: 20px 0 0; font-size: 13px; line-height: 1.55; color: var(--ops-muted); }
+@media (max-width: 720px) {
+  .ops-stories__filters label { flex: 1 1 100%; }
+  .ops-stories__filters > span { margin-left: 0; padding-bottom: 0; }
+  .ops-stories__visit > ol { margin-left: 4px; }
+}
