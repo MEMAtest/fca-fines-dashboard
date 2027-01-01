@@ -40,8 +40,7 @@ jobs:
           # at 03:00 UTC. Re-enable here only if Hetzner cron is taken down.
           # - code: FCA
           #   script: scrape:fines
-          - code: BaFin
-            script: scrape:bafin
+          # BaFin runs once daily on the collection host (see hetzner-schedule.json).
           - code: AMF
             script: scrape:amf
           - code: CNMV
