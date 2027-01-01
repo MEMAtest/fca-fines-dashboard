@@ -135,7 +135,7 @@ Explore the data yourself through the [free registered RegActions API](https://r
     content: `
 ## The 20 Largest FCA Fines in History
 
-**The largest FCA fine is £284,432,000, imposed on Barclays Bank in May 2015** for failings in its foreign exchange business. Since January 2013 the record holds 329 fines worth about £4.9 billion, including 15 the FSA imposed before the FCA took over in April 2013. This list ranks the 20 largest single penalties in the RegActions record as it stood in December 2026.
+**The largest FCA fine is £284,432,000, imposed on Barclays Bank in May 2015** for failings in its foreign exchange business. Since January 2013 the record holds 327 fines worth about £4.9 billion, including 15 the FSA imposed before the FCA took over in April 2013. This list ranks the 20 largest single penalties in the RegActions record as it stood in December 2026.
 
 ## Top 20 FCA Fines - Complete List
 
@@ -211,11 +211,11 @@ For a comprehensive overview of how FCA enforcement works — from investigation
     seoTitle:
       "FCA Fines 2025 | Complete List of Financial Conduct Authority Penalties",
     excerpt:
-      "Every FCA fine issued in 2025, with dates, amounts and reasons: £124.2 million across 23 penalties, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m.",
+      "Every FCA fine issued in 2025, with dates, amounts and reasons: £124.2 million across 21 penalties, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m.",
     content: `
 ## FCA Fines 2025 - Complete List
 
-**The FCA imposed £124.2 million in fines in 2025 across 23 penalties.** The largest was £44,078,500 for Nationwide Building Society in December, followed by £39,314,700 for Barclays Bank and £21,091,300 for Monzo Bank, both in July. All three were for financial crime controls.
+**The FCA imposed £124.2 million in fines in 2025 across 21 penalties.** The largest was £44,078,500 for Nationwide Building Society in December, followed by £39,314,700 for Barclays Bank and £21,091,300 for Monzo Bank, both in July. All three were for financial crime controls.
 
 ## 2025 FCA Fines Summary
 
@@ -246,8 +246,8 @@ Financial crime controls made up most of the year's total by value: Nationwide, 
 | Jan 2025 | Infinox Capital Limited | £99,200 | Transaction reporting |
 | Aug 2025 | Poojan Sheth | £57,600 | Market abuse |
 | Jul 2025 | Markos Theodosi Markou | £10,000 | Mortgage adviser conduct |
-| Oct 2025 | Luke Coleman | £922 | Data protection offence (criminal court) |
-| Sep 2025 | Nicholas Harper | £130 | Data protection offence (criminal court) |
+
+The FCA also lists Luke Coleman (£922) and Nicholas Harper (£130). A criminal court fined them for data protection offences, so the FCA leaves them out of its total and so do we.
 
 ### The largest cases
 
@@ -267,10 +267,10 @@ Monzo was fined for weak financial crime controls and for opening accounts for h
 
 | Year | Total Fines | Number of Actions |
 |------|-------------|-------------------|
-| 2025 | £124.2m | 23 |
-| 2024 | £176.0m | 27 |
+| 2025 | £124.2m | 21 |
+| 2024 | £176.1m | 28 |
 | 2023 | £53.4m | 12 |
-| 2022 | £215.4m | 25 |
+| 2022 | £215.8m | 26 |
 | 2021 | £567.8m | 10 |
 
 ## 2025 Enforcement Trends
@@ -352,7 +352,7 @@ Use search for deeper case analysis, digest subscriptions for recurring monitori
     content: `
 ## FCA Fines Database Guide
 
-**The FCA fines database contains all Financial Conduct Authority penalties issued since 2013, plus those of its predecessor, the FSA, in early 2013: 329 fines totalling £4.9 billion.** Users can search by firm name, filter by year, breach category, or penalty amount, and export data for compliance reporting. This guide explains how compliance professionals and risk managers can search and analyse FCA enforcement data effectively.
+**The FCA fines database contains all Financial Conduct Authority penalties issued since 2013, plus those of its predecessor, the FSA, in early 2013: 327 fines totalling £4.9 billion.** Users can search by firm name, filter by year, breach category, or penalty amount, and export data for compliance reporting. This guide explains how compliance professionals and risk managers can search and analyse FCA enforcement data effectively.
 
 ## What is the FCA Fines Database?
 
@@ -391,10 +391,10 @@ Search for fines within specific ranges to understand the distribution of penalt
 | 2019 | £392.3 million | 21 |
 | 2020 | £192.6 million | 13 |
 | 2021 | £567.8 million | 10 |
-| 2022 | £215.4 million | 25 |
+| 2022 | £215.8 million | 26 |
 | 2023 | £53.4 million | 12 |
-| 2024 | £176.0 million | 27 |
-| 2025 | £124.2 million | 23 |
+| 2024 | £176.1 million | 28 |
+| 2025 | £124.2 million | 21 |
 
 ### FCA Fines by Breach Category
 
@@ -732,10 +732,10 @@ Culture ultimately determines whether compliance programmes succeed or fail. Thi
 | 2019 | £392.3m | 21 | £18.7m |
 | 2020 | £192.6m | 13 | £14.8m |
 | 2021 | £567.8m | 10 | £56.8m |
-| 2022 | £215.4m | 25 | £8.6m |
+| 2022 | £215.8m | 26 | £8.3m |
 | 2023 | £53.4m | 12 | £4.4m |
-| 2024 | £176.0m | 27 | £6.5m |
-| 2025 | £124.2m | 23 | £5.4m |
+| 2024 | £176.1m | 28 | £6.3m |
+| 2025 | £124.2m | 21 | £5.9m |
 
 The 2016 figure includes a £13.1 million additional penalty on Shay Reches, which the FCA leaves out of its own headline total for that year.
 
@@ -747,7 +747,7 @@ FCA enforcement follows recognisable patterns that compliance professionals can 
 
 ### Average Fine Trends
 
-A few very large cases drive the average. It was £36.8 million in 2014 because of the foreign exchange fines, and £56.8 million in 2021, when only ten fines were issued and one of them was the National Westminster Bank penalty. The lowest was £1.5 million in 2016. Since 2022 the yearly average has stayed between about £4 million and £9 million.
+A few very large cases drive the average. It was £36.8 million in 2014 because of the foreign exchange fines, and £56.8 million in 2021, when only ten fines were issued and one of them was the National Westminster Bank penalty. The lowest was £1.0 million in 2026, and before that £1.5 million in 2016. From 2022 to 2025 the yearly average stayed between about £4 million and £9 million.
 
 ### Sector Shifts
 

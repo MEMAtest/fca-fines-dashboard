@@ -102,6 +102,10 @@ export interface YearlyArticleMeta extends BlogArticleMeta {
   keyEnforcementThemes: string[];
   professionalInsight: string;
   lookingAhead: string;
+  /** "What followed" unless the next year has not happened yet. */
+  lookingAheadHeading?: string;
+  /** Further sections shown with the evidence, such as a full list. */
+  extraSections?: Array<{ heading: string; text: string }>;
 }
 
 export type YearlyArticleSource = Omit<

@@ -105,7 +105,7 @@ export function Sitemap() {
               ))}
             </ul>
 
-            <h2>Annual Reviews (2013–2025)</h2>
+            <h2>Annual Reviews (2013 to {yearlyArticles[0]?.year})</h2>
             <ul>
               {(yearlyArticles ?? []).map((article) => (
                 <li key={article.slug}>

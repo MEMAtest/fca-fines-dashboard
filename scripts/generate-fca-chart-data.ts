@@ -15,11 +15,12 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import "dotenv/config";
 import { resolveConnectionString } from "../server/db.js";
+import { isFcaCourtOutcome } from "../src/data/fcaFineReportScope.js";
 import { formatBreachCategory } from "../src/utils/labelConversion.js";
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "data", "fcaChartData.ts");
 const FIRST_YEAR = 2013;
-const LAST_FULL_YEAR = 2025;
+const LAST_FULL_YEAR = 2026;
 const MIN_ROWS = 250;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -128,13 +129,16 @@ export async function loadRows(): Promise<FineRow[]> {
   const excluded = process.argv.find((arg) => arg.startsWith("--exclude="))?.slice(10).split(",") ?? [];
   const sql = postgres(url, { ssl: url.includes("sslmode=") ? { rejectUnauthorized: false } : undefined, max: 1, connect_timeout: 15 });
   try {
-    return [...await sql<FineRow[]>`
+    // Court sentences sit on the FCA's page too, but the FCA leaves them out of its own totals.
+    const rows = await sql<Array<FineRow & { final_notice_url: string | null }>>`
       SELECT trim(firm_individual) AS firm, trusted_amount_gbp::float8 AS amount, to_char(date_issued, 'YYYY-MM-DD') AS date,
         breach_type AS theme, firm_category AS sector,
-        COALESCE(CASE WHEN jsonb_typeof(breach_categories) = 'string' THEN (breach_categories #>> '{}')::jsonb ELSE breach_categories END, '[]'::jsonb) AS themes
+        COALESCE(CASE WHEN jsonb_typeof(breach_categories) = 'string' THEN (breach_categories #>> '{}')::jsonb ELSE breach_categories END, '[]'::jsonb) AS themes,
+        notice_url AS final_notice_url
       FROM all_regulatory_fines_trusted
       WHERE regulator = 'FCA' AND trusted_amount_gbp > 0 AND NOT (public_case_id::text = ANY(${excluded}))
-      ORDER BY date_issued, firm_individual, public_case_id`];
+      ORDER BY date_issued, firm_individual, public_case_id`;
+    return rows.filter((row) => !isFcaCourtOutcome(row)).map(({ firm, amount, date, theme, sector, themes }) => ({ firm, amount, date, theme, sector, themes }));
   } finally {
     await sql.end({ timeout: 5 });
   }

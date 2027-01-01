@@ -223,7 +223,7 @@ For an interactive view of FCA enforcement activity by firm category, year and b
     content: `
 ## FCA vs SEC Enforcement: 5 Differences That Actually Matter
 
-**The SEC has historically imposed four to five times as many monetary penalties per year as the FCA, with aggregate dollar values five to thirty times higher. In 2025, for the first time in a decade, that gap nearly closed: the FCA imposed 23 monetary penalties and the SEC roughly thirty.** The convergence is not because the FCA accelerated. It is because the SEC slowed dramatically under a new administration. Understanding why and how the two regulators differ matters for any compliance team comparing UK and US enforcement records, and especially for groups whose policies are calibrated against the wrong reference point.
+**The SEC has historically imposed four to five times as many monetary penalties per year as the FCA, with aggregate dollar values five to thirty times higher. In 2025, for the first time in a decade, that gap nearly closed: the FCA imposed 21 monetary penalties and the SEC roughly thirty.** The convergence is not because the FCA accelerated. It is because the SEC slowed dramatically under a new administration. Understanding why and how the two regulators differ matters for any compliance team comparing UK and US enforcement records, and especially for groups whose policies are calibrated against the wrong reference point.
 
 ## The Headline Numbers
 
@@ -231,12 +231,12 @@ For an interactive view of FCA enforcement activity by firm category, year and b
 | ---- | ------------ | --------- | ------------ | --------------------- |
 | 2020 | 13 | £193m | 120 | £7.8bn |
 | 2021 | 10 | £568m | 96 | £3.1bn |
-| 2022 | 25 | £215m | 108 | £14.1bn |
+| 2022 | 26 | £216m | 108 | £14.1bn |
 | 2023 | 12 | £53m | 140 | £2.4bn |
-| 2024 | 27 | £176m | 152 | £11.3bn |
-| 2025 | 23 | £124m | 30 | £620m |
+| 2024 | 28 | £176m | 152 | £11.3bn |
+| 2025 | 21 | £124m | 30 | £620m |
 
-What looks like the same number in 2025 hides five structural differences that compliance teams should understand before they treat the two regulators as comparable.
+What looks like a similar number in 2025 hides five structural differences that compliance teams should understand before they treat the two regulators as comparable.
 
 ## 1. Scale — SEC Operates at a Different Order of Magnitude
 
@@ -719,7 +719,7 @@ The structural difference matters because a UK compliance function calibrated to
 
 ## The Scale Gap
 
-The clearest contrast is in penalty size. In 2024 the FCA imposed roughly £176m across 27 actions — an average of about £6.5m per action and a top penalty of £30m. In 2022 the figure was higher still, around £215m. And the FCA's historic peaks dwarf anything in the German record: the 2014 foreign-exchange scandal alone produced systems-and-controls penalties above £200m each against UBS, Citibank, JPMorgan, RBS and HSBC simultaneously, followed by Barclays at £284m in 2015 and a £264m AML penalty against NatWest in 2021.
+The clearest contrast is in penalty size. In 2024 the FCA imposed roughly £176m across 28 actions — an average of about £6.3m per action and a top penalty of £30m. In 2022 the figure was higher still, around £216m. And the FCA's historic peaks dwarf anything in the German record: the 2014 foreign-exchange scandal alone produced systems-and-controls penalties above £200m each against UBS, Citibank, JPMorgan, RBS and HSBC simultaneously, followed by Barclays at £284m in 2015 and a £264m AML penalty against NatWest in 2021.
 
 BaFin's numbers sit an order of magnitude lower. In 2024 its securities-supervision penalties totalled roughly €5.5m across 46 actions — an average nearer €260,000. A very large share of BaFin's actions are administrative fines (Ordnungsgeld) of €2,500 for late or defective financial-report publication. The German record does contain genuinely large penalties, but they are exceptional rather than routine: a €45m anti-money-laundering penalty against J.P. Morgan SE in November 2025 (BaFin's largest of the year by a wide margin), €8.66m against Deutsche Bank AG in 2021, €5.1m against Bank of America in 2022, €3.3m against Varengold Bank AG for AML failings in 2025, and €2.5m against Wirecard AG in 2024.
 
@@ -737,7 +737,7 @@ Anti-money-laundering is the exception to the low-value rule: it is where BaFin'
 
 ## What the FCA Actually Enforces
 
-The FCA's record is built on a different spine. Its largest penalties cluster around anti-money-laundering, systems-and-controls, and breaches of its high-level Principles for Businesses — the categories behind the FX-scandal megafines and the NatWest AML penalty. Underneath the headline firm-level fines, the FCA's most distinctive feature is personal accountability: in 2026 alone the published actions include a string of individuals fined for market abuse and a former director fined more than £2m, alongside firm-level penalties such as the John Wood Group fraud-related fine.
+The FCA's record is built on a different spine. Its largest penalties cluster around anti-money-laundering, systems-and-controls, and breaches of its high-level Principles for Businesses — the categories behind the FX-scandal megafines and the NatWest AML penalty. Underneath the headline firm-level fines, the FCA's most distinctive feature is personal accountability: in 2026 alone the published actions include a string of individuals fined for market abuse and a former director fined more than £2m, alongside firm-level penalties such as the John Wood Group fine for misleading results.
 
 That personal dimension is the single biggest practical divergence from BaFin. The Senior Managers and Certification Regime gives the FCA a direct route to fining and banning named senior individuals for failures in their areas of responsibility. Germany's system places far less emphasis on this kind of regulator-imposed personal-conduct penalty, handling individual culpability more through administrative and criminal-court channels. A senior manager moving from UK to German responsibilities should not assume the personal-liability calculus travels with them — it changes shape.
 

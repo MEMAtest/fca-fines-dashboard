@@ -18,6 +18,33 @@ export interface BlogArticleCard {
 /** Published articles, newest first. */
 export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
+    "slug": "fca-fines-december-2026",
+    "title": "FCA Fines December 2026: Equifax £781,000 and 10 Cancellations",
+    "excerpt": "The FCA fined Equifax £781,000 after it gave an unregulated overseas firm direct access to UK credit records. Ten firms lost their permission, most of them over unpaid fees.",
+    "category": "FCA Fines 2026",
+    "date": "1 January 2027",
+    "dateISO": "2027-01-01",
+    "readTime": "8 min read"
+  },
+  {
+    "slug": "fca-fines-march-2026",
+    "title": "FCA Fines March 2026: Wood Group £13m and Dinosaur £338,000",
+    "excerpt": "John Wood Group was fined £12,993,700 for publishing misleading results, the largest FCA fine of 2026. Dinosaur Merchant Bank was fined £338,000 after its new trading system was left out of its automatic market abuse checks.",
+    "category": "FCA Fines 2026",
+    "date": "1 January 2027",
+    "dateISO": "2027-01-01",
+    "readTime": "7 min read"
+  },
+  {
+    "slug": "fca-fines-february-2026",
+    "title": "FCA Fines February 2026: Carillion's Former Chief Executive",
+    "excerpt": "The FCA fined Carillion's former chief executive Richard Howson £237,700 and censured the company. It said the fine on Carillion would have been £37.9 million if the company had not collapsed.",
+    "category": "FCA Fines 2026",
+    "date": "1 January 2027",
+    "dateISO": "2027-01-01",
+    "readTime": "6 min read"
+  },
+  {
     "slug": "payment-firm-fines",
     "title": "Payment firm fines: what went wrong in 15 cases",
     "excerpt": "Some payment firms were fined millions for not reporting suspicious activity. Others lost permission over a missing registration. We read 15 official notices.",
@@ -308,7 +335,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fca-fines-enforcement-guide",
     "title": "Financial Conduct Authority (FCA) Fines & Enforcement Guide",
-    "excerpt": "Financial Conduct Authority (FCA) enforcement analysis covering 778 tracked actions across 2013-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Conduct Authority (FCA) enforcement analysis covering 751 tracked actions across 2013-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -317,7 +344,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "bafin-fines-enforcement-guide",
     "title": "Federal Financial Supervisory Authority (BaFin) Fines & Enforcement Guide",
-    "excerpt": "Federal Financial Supervisory Authority (BaFin) enforcement analysis covering 403 tracked actions across 2021-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
+    "excerpt": "Federal Financial Supervisory Authority (BaFin) enforcement analysis covering 363 tracked actions across 2021-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -326,7 +353,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "amf-fines-enforcement-guide",
     "title": "Autorité des marchés financiers (AMF) Fines & Enforcement Guide",
-    "excerpt": "Autorité des marchés financiers (AMF) enforcement analysis covering 133 tracked actions across 2014-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
+    "excerpt": "Autorité des marchés financiers (AMF) enforcement analysis covering 237 tracked actions across 2014-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -335,7 +362,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "cnmv-fines-enforcement-guide",
     "title": "Comisión Nacional del Mercado de Valores (CNMV) Fines & Enforcement Guide",
-    "excerpt": "Comisión Nacional del Mercado de Valores (CNMV) enforcement analysis covering 103 tracked actions across 2021-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
+    "excerpt": "Comisión Nacional del Mercado de Valores (CNMV) enforcement analysis covering 101 tracked actions across 2021-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -353,7 +380,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "sfc-fines-enforcement-guide",
     "title": "Securities and Futures Commission (SFC) Fines & Enforcement Guide",
-    "excerpt": "Securities and Futures Commission (SFC) enforcement analysis covering 256 tracked actions across 2020-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
+    "excerpt": "Securities and Futures Commission (SFC) enforcement analysis covering 255 tracked actions across 2020-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -362,7 +389,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "afm-fines-enforcement-guide",
     "title": "Authority for the Financial Markets (AFM) Fines & Enforcement Guide",
-    "excerpt": "Authority for the Financial Markets (AFM) enforcement analysis covering 9 tracked actions across 2025-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Authority for the Financial Markets (AFM) enforcement analysis covering 8 tracked actions across 2025-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -371,7 +398,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "dnb-fines-enforcement-guide",
     "title": "De Nederlandsche Bank (DNB) Fines & Enforcement Guide",
-    "excerpt": "De Nederlandsche Bank (DNB) enforcement analysis covering 76 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "De Nederlandsche Bank (DNB) enforcement analysis covering 56 tracked actions across 2023-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -389,7 +416,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "sec-fines-enforcement-guide",
     "title": "U.S. Securities and Exchange Commission (SEC) Fines & Enforcement Guide",
-    "excerpt": "U.S. Securities and Exchange Commission (SEC) enforcement analysis covering 1,822 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "U.S. Securities and Exchange Commission (SEC) enforcement analysis covering 1,817 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -398,7 +425,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "sebi-fines-enforcement-guide",
     "title": "Securities and Exchange Board of India (SEBI) Fines & Enforcement Guide",
-    "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 452 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 453 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -407,7 +434,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "twfsc-fines-enforcement-guide",
     "title": "Financial Supervisory Commission (TWFSC) Fines & Enforcement Guide",
-    "excerpt": "Financial Supervisory Commission (TWFSC) enforcement analysis covering 981 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Supervisory Commission (TWFSC) enforcement analysis covering 977 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -443,7 +470,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "asic-fines-enforcement-guide",
     "title": "Australian Securities and Investments Commission (ASIC) Fines & Enforcement Guide",
-    "excerpt": "Australian Securities and Investments Commission (ASIC) enforcement analysis covering 176 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Australian Securities and Investments Commission (ASIC) enforcement analysis covering 173 tracked actions across 2012-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -452,7 +479,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "mas-fines-enforcement-guide",
     "title": "Monetary Authority of Singapore (MAS) Fines & Enforcement Guide",
-    "excerpt": "Monetary Authority of Singapore (MAS) enforcement analysis covering 27 tracked actions across 2023-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Monetary Authority of Singapore (MAS) enforcement analysis covering 23 tracked actions across 2023-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -461,7 +488,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "occ-fines-enforcement-guide",
     "title": "Office of the Comptroller of the Currency (OCC) Fines & Enforcement Guide",
-    "excerpt": "Office of the Comptroller of the Currency (OCC) enforcement analysis covering 5,720 tracked actions across 1987-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Office of the Comptroller of the Currency (OCC) enforcement analysis covering 5,692 tracked actions across 1987-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -470,7 +497,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fincen-fines-enforcement-guide",
     "title": "Financial Crimes Enforcement Network (FINCEN) Fines & Enforcement Guide",
-    "excerpt": "Financial Crimes Enforcement Network (FINCEN) enforcement analysis covering 120 tracked actions across 1999-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Crimes Enforcement Network (FINCEN) enforcement analysis covering 119 tracked actions across 1999-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -488,7 +515,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "finma-fines-enforcement-guide",
     "title": "Swiss Financial Market Supervisory Authority (FINMA) Fines & Enforcement Guide",
-    "excerpt": "Swiss Financial Market Supervisory Authority (FINMA) enforcement analysis covering 26 tracked actions across 2018-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Swiss Financial Market Supervisory Authority (FINMA) enforcement analysis covering 19 tracked actions across 2018-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -515,7 +542,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fmanz-fines-enforcement-guide",
     "title": "Financial Markets Authority (FMANZ) Fines & Enforcement Guide",
-    "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 119 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 104 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -524,7 +551,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "frb-fines-enforcement-guide",
     "title": "Federal Reserve Board (FRB) Fines & Enforcement Guide",
-    "excerpt": "Federal Reserve Board (FRB) enforcement analysis covering 2,859 tracked actions across 1989-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Federal Reserve Board (FRB) enforcement analysis covering 2,858 tracked actions across 1989-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -558,15 +585,6 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "readTime": "6 min read"
   },
   {
-    "slug": "fca-fines-march-2026",
-    "title": "FCA Fines March 2026: Market Disclosure and Controls",
-    "excerpt": "March 2026 FCA fines guide covering John Wood Group, Dinosaur Merchant Bank, misleading information, market abuse systems and board control evidence.",
-    "category": "FCA Fines 2026",
-    "date": "1 March 2026",
-    "dateISO": "2026-03-01",
-    "readTime": "3 min read"
-  },
-  {
     "slug": "fca-fines-individuals-personal-accountability",
     "title": "FCA Fines for Individuals: Personal Accountability & Penalties",
     "excerpt": "Complete analysis of FCA fines against individuals. Covers personal liability under SM&CR, prohibition orders, financial penalties, and how the FCA holds individuals accountable.",
@@ -574,15 +592,6 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "date": "16 February 2026",
     "dateISO": "2026-02-16",
     "readTime": "6 min read"
-  },
-  {
-    "slug": "fca-fines-february-2026",
-    "title": "FCA Fines February 2026: Market Disclosure and Governance",
-    "excerpt": "February 2026 FCA fines guide covering market disclosure, Carillion-related findings, governance evidence, final notice interpretation and board reporting.",
-    "category": "FCA Fines 2026",
-    "date": "15 February 2026",
-    "dateISO": "2026-02-15",
-    "readTime": "4 min read"
   },
   {
     "slug": "fca-fines-january-2026",
@@ -614,7 +623,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fca-fines-2025-complete-list",
     "title": "FCA Fines 2025: Complete List of All Penalties This Year",
-    "excerpt": "Every FCA fine issued in 2025, with dates, amounts and reasons: £124.2 million across 23 penalties, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m.",
+    "excerpt": "Every FCA fine issued in 2025, with dates, amounts and reasons: £124.2 million across 21 penalties, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m.",
     "category": "FCA Fines 2025",
     "date": "18 January 2026",
     "dateISO": "2026-01-18",
@@ -677,4 +686,4 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
 ];
 
 /** Total published articles, for "all N insights" style counts. */
-export const BLOG_ARTICLE_COUNT = 73;
+export const BLOG_ARTICLE_COUNT = 74;

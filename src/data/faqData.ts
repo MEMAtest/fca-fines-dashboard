@@ -194,17 +194,17 @@ export const faqItems: FAQItem[] = [
   },
   {
     question: 'How many FCA fines were issued in 2025?',
-    answer: 'The FCA record shows 23 financial penalties in 2025, worth £124.2 million in total. Three fines, on Nationwide, Barclays and Monzo, made up £104.5 million of that. More than half of the penalties were on individuals, mostly for market abuse, pension transfer advice and integrity failings.',
+    answer: 'The FCA record shows 21 financial penalties in 2025, worth £124.2 million in total. Three fines, on Nationwide, Barclays and Monzo, made up £104.5 million of that. More than half of the penalties were on individuals, mostly for market abuse, pension transfer advice and integrity failings.',
     category: 'By Year',
     slug: 'how-many-fca-fines-2025',
     relatedArticle: 'fca-fines-2025-complete-list',
   },
   {
     question: 'What are the biggest FCA fines in 2026?',
-    answer: 'The biggest FCA fine in 2026, as of late December, is £12,993,700 on John Wood Group in March. The next largest are on individuals: Darren Reynolds (£2,037,892, January) and Crispin Odey (£1,529,374, September). Equifax was fined £781,000 on 17 December, taking the total on the FCA\'s 2026 fines page to £20,613,006.',
+    answer: 'The biggest FCA fine in 2026 was £12,993,700, on John Wood Group in March. The next largest were on individuals: Darren Reynolds (£2,037,892, January) and Crispin Odey (£1,529,374, September). Equifax was fined £781,000 on 17 December, taking the year\'s total to £20,613,006 across 20 fines.',
     category: 'By Year',
     slug: 'biggest-fca-fines-2026',
-    relatedArticle: 'fca-fines-january-2026',
+    relatedArticle: 'fca-fines-december-2026',
   },
 
   // ── Specific Cases ─────────────────────────────────────────────────────────

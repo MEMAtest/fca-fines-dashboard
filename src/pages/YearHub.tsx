@@ -96,7 +96,7 @@ export function YearHub() {
 
   const annualReviewSlug = useMemo(() => {
     if (!Number.isFinite(year)) return null;
-    if (year >= 2013 && year <= 2025)
+    if (year >= 2013 && year <= 2026)
       return `/blog/fca-fines-${year}-annual-review`;
     return null;
   }, [year]);

@@ -1,8 +1,10 @@
-// The FCA's annual list includes these two court outcomes but excludes them
-// from its regulator-issued total. The shared press release reports the court
-// sentences, not FCA-imposed penalties. Keep both cases in enforcement search.
+// The FCA's annual lists include these court outcomes (two people in 2026, two in
+// 2025) but leave them out of the regulator-issued total. The press releases report
+// court sentences, not FCA-imposed penalties. Keep the cases in enforcement search.
 export const FCA_COURT_OUTCOME_SOURCE_PATHS: readonly string[] = [
   "https://www.fca.org.uk/news/press-releases/geordie-shore-star-illegal-finfluencer-sentenced-promoting-high-risk-investments-social-media",
+  "https://www.fca.org.uk/news/press-releases/individual-fined-data-protection-breach-and-acquitted-fraud-offence",
+  "https://www.fca.org.uk/news/press-releases/individual-convicted-and-fined-data-protection-breach",
 ];
 
 export function isFcaCourtOutcome(record: {

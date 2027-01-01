@@ -185,6 +185,7 @@ export const blogArticles: BlogArticleMeta[] = baseBlogArticles.map(
 function estimateReadTime(article: YearlyArticleSource): string {
   const words = [
     article.executiveSummary,
+    ...(article.extraSections ?? []).map((section) => section.text),
     article.regulatoryContext,
     ...article.keyEnforcementThemes,
     article.professionalInsight,
@@ -201,9 +202,9 @@ export const yearlyArticles: YearlyArticleMeta[] = yearlyArticleData.map(
     content: "",
     category: "Annual Analysis",
     readTime: estimateReadTime(article),
-    // The day the reviews went live, not the end of the year they cover.
-    date: "18 January 2026",
-    dateISO: "2026-01-18",
+    // The day each review went live, not the end of the year it covers.
+    date: new Date(`${article.dateISO ?? "2026-01-18"}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+    dateISO: article.dateISO ?? "2026-01-18",
   }),
 );
 

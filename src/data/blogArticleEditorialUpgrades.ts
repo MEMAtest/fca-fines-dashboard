@@ -187,57 +187,6 @@ export const blogArticleEditorialUpgrades: Record<
         "For 2026 board evidence planning, enforcement monitoring and remediation governance, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
-  "fca-fines-march-2026": {
-    title: "FCA Fines March 2026: Market Disclosure and Controls",
-    seoTitle: "FCA Fines March 2026 | Market Disclosure and Controls",
-    excerpt:
-      "March 2026 FCA fines guide covering John Wood Group, Dinosaur Merchant Bank, misleading information, market abuse systems and board control evidence.",
-    readTime: "9 min read",
-    content: buildGuide({
-      heading: "FCA Fines March 2026: Market Disclosure and Controls",
-      opening:
-        "March 2026 FCA fines moved from individual-only penalties into firm-level market disclosure and market abuse systems-and-controls findings.",
-      matter: [
-        "The FCA 2026 fines page lists John Wood Group PLC on 3 March 2026 with a GBP12,993,700 penalty for breaches of the Listing Rules and Listing Principle 1 relating to misleading information. It also lists Dinosaur Merchant Bank Limited on 24 March 2026 with a GBP338,000 penalty for breaches of the Market Abuse Regulation, PRIN 3 and associated SYSC rules relating to systems and controls to prevent and detect market abuse.",
-        "Those two March entries are useful together. One is about misleading information in the listed-company context. The other links market abuse prevention and detection to systems and controls. Both point to the same board-level question: did management information and challenge operate before the public failure?",
-        "The FCA market abuse page explains that the UK Market Abuse Regulation covers insider dealing, unlawful disclosure of inside information and market manipulation, and that the regime aims to prevent, detect and sanction market abuse.",
-      ],
-      regulatorRead: [
-        "March should be read beside January and February 2026 because the three months together create a market integrity sequence: individual conduct, listed-company disclosure and surveillance controls.",
-        "The read-across should include SEC issuer disclosure cases, SFC intermediary and market misconduct cases, AMF sanctions and FINRA supervision actions. The same control questions appear in different legal language.",
-      ],
-      enforcementSignals: [
-        "The first March signal is disclosure governance. Boards should test how financial, operational and project information becomes public market disclosure.",
-        "The second signal is market abuse surveillance. Trade alerts, suspicious transaction and order reports, escalation routes, scenario coverage and model tuning need evidence of effectiveness.",
-        "The third signal is control ownership. A market abuse failure can sit between front office, compliance, technology and operations unless ownership is explicit.",
-      ],
-      boardUse: [
-        "A March 2026 board pack should compare John Wood Group and Dinosaur Merchant Bank against the firm's own issuer, trading, advisory or broking activity.",
-        "The pack should identify the relevant committee, the responsible senior manager, the latest surveillance assurance, disclosure control evidence, open issues and any decision required on resourcing or remediation.",
-      ],
-      searchQuery: "q=market%20abuse&regulator=FCA",
-      hubLinks: [
-        "[FCA](/regulators/fca)",
-        "[SEC](/regulators/sec)",
-        "[SFC](/regulators/sfc)",
-        "[AMF](/regulators/amf)",
-      ],
-      sources: [
-        {
-          label: "FCA 2026 fines",
-          url: "https://www.fca.org.uk/news/news-stories/2026-fines",
-        },
-        {
-          label: "FCA Market Abuse Regulation",
-          url: "https://www.fca.org.uk/markets/market-abuse/regulation",
-        },
-        {
-          label: "FCA enforcement powers and notices",
-          url: "https://www.fca.org.uk/about/how-we-regulate/enforcement",
-        },
-      ],
-    }),
-  },
   "fca-aml-fines-anti-money-laundering": {
     title: "FCA AML Fines: Anti-Money Laundering Enforcement Guide",
     seoTitle: "FCA AML Fines | Anti-Money Laundering Enforcement Guide",
@@ -397,58 +346,6 @@ export const blogArticleEditorialUpgrades: Record<
       ],
       memaLink:
         "Where January individual-accountability themes expose governance mapping or reasonable-steps evidence gaps, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
-    }),
-  },
-  "fca-fines-february-2026": {
-    title: "FCA Fines February 2026: Market Disclosure and Governance",
-    seoTitle: "FCA Fines February 2026 | Market Disclosure and Governance",
-    excerpt:
-      "February 2026 FCA fines guide covering market disclosure, Carillion-related findings, governance evidence, final notice interpretation and board reporting.",
-    readTime: "9 min read",
-    content: buildGuide({
-      heading: "FCA Fines February 2026: Market Disclosure and Governance",
-      opening:
-        "February 2026 FCA fines kept the focus on market disclosure and senior accountability, with the official 2026 fines table listing a Carillion-related individual penalty for knowing concern in listed-company disclosure breaches.",
-      matter: [
-        "The official FCA 2026 fines page lists Richard John Howson on 16 February 2026, with a GBP237,700 penalty and references to Article 15 of the Market Abuse Regulations, Listing Rule 1.3.3R, Listing Principle 1 and Premium Listing Principle 2. This is a compact but important month because it shows how listed-company disclosure failures can remain enforcement-relevant long after the original market event.",
-        "The FCA enforcement page explains that enforcement is intended to hold firms and individuals to account, deter wider misconduct and support strategic priorities including assertive action on market abuse. February therefore belongs in the same governance file as January, not as an isolated monthly update.",
-      ],
-      regulatorRead: [
-        "The core regulator read-across is market integrity. Listed issuers, sponsors, advisers, auditors, brokers, investor relations teams and senior executives should all read market-disclosure findings as evidence about governance and escalation.",
-        "The FCA's final-notice architecture is also relevant. Warning notices, decision notices, final notices, supervisory notices, requirement notices and cancellation notices are different public artefacts. A monthly fines page gives the headline, but the final notice provides the control narrative.",
-      ],
-      enforcementSignals: [
-        "The first signal is board information quality. Market announcements become risky when senior management, the board or committees receive information that is incomplete, overly optimistic or inconsistent with operational evidence.",
-        "The second signal is audit and finance escalation. Project accounting, impairments, provisioning, liquidity issues and forecast changes need a documented challenge route before public disclosure decisions are made.",
-        "The third signal is knowing concern. Individuals can become exposed when they are involved in, or aware of, conduct connected to a firm's breach. That makes evidence of advice, challenge and escalation central.",
-      ],
-      boardUse: [
-        "A February 2026 board pack should take the single public penalty and turn it into a disclosure-control test. Which committees approve market announcements? Which functions challenge underlying data? Which executives certify the accuracy and completeness of information?",
-        "The pack should also include a final-notice workflow. For each FCA notice, compliance should extract the rule breach, fact pattern, control failure, individual-accountability point, remediation lesson and relevance score for the firm.",
-      ],
-      searchQuery: "regulator=FCA&year=2026",
-      hubLinks: [
-        "[FCA](/regulators/fca)",
-        "[SEC](/regulators/sec)",
-        "[SFC](/regulators/sfc)",
-        "[AMF](/regulators/amf)",
-      ],
-      sources: [
-        {
-          label: "FCA 2026 fines",
-          url: "https://www.fca.org.uk/news/news-stories/2026-fines",
-        },
-        {
-          label: "FCA enforcement powers and notices",
-          url: "https://www.fca.org.uk/about/how-we-regulate/enforcement",
-        },
-        {
-          label: "FCA Market Abuse Regulation",
-          url: "https://www.fca.org.uk/markets/market-abuse/regulation",
-        },
-      ],
-      memaLink:
-        "For disclosure governance, committee evidence and remediation design, [MEMA Consultants](https://www.memaconsultants.com/) can help.",
     }),
   },
   "fca-final-notices-explained": {

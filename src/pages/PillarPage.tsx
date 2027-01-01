@@ -190,12 +190,13 @@ export function PillarPage() {
             </p>
 
             {/* Section 5 */}
-            <h2>5. FCA Fines by Year (2013–2025)</h2>
+            <h2>5. FCA Fines by Year (2013 to 2026)</h2>
             <p>
               FCA enforcement shows clear cyclical patterns. The peak year was
-              2014 (£1.47 billion, driven by FX enforcement), followed by the
-              quietest full year in 2016 (£35 million). AML enforcement drove a
-              resurgence in 2021 (£568 million). Understanding these cycles
+              2014 (£1.47 billion, driven by FX enforcement), followed by a
+              much quieter 2016 (£35 million). AML enforcement drove a
+              resurgence in 2021 (£568 million). The lowest total so far came in
+              2026 (£20.6 million). Understanding these cycles
               helps compliance teams anticipate regulatory focus.
             </p>
             <ul>

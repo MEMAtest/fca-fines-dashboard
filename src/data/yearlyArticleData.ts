@@ -5,13 +5,103 @@ import type { YearlyArticleSource } from "./blogArticleTypes.js";
 
 export const yearlyArticleData: YearlyArticleSource[] = [
   {
+    year: 2026,
+    slug: "fca-fines-2026-annual-review",
+    title: "FCA Fines 2026: The Full List and What Changed",
+    seoTitle: "FCA Fines 2026: Full List, Total and Annual Review",
+    excerpt:
+      "FCA fines in 2026 came to £20.6m across 20 fines, the lowest yearly total on our record. Seventeen were on individuals. Four firms were censured instead of fined.",
+    executiveSummary: `**The FCA imposed 20 fines totalling £20,613,006 in 2026, down from £124.2 million in 2025.** That is a fall of 83%, and the lowest yearly total since our records start in 2013. The number of fines barely moved: 20, against 21 the year before. What disappeared was the very large fine.
+
+One case made up most of the money. John Wood Group was fined £12,993,700 in March for misleading the market about its profits, which is 63% of the year's total. The other 19 fines averaged about £401,000.
+
+Only three firms were fined: John Wood Group, Equifax and Dinosaur Merchant Bank. The other 17 fines were on individuals. No high street bank was fined, a year after Nationwide, Barclays and Monzo made up most of the 2025 total.`,
+    extraSections: [
+      {
+        heading: "All 20 FCA fines of 2026",
+        text: `| Date | Who | Fine | What for |
+| ---- | --- | ---- | -------- |
+| 7 Jan | Richard Adam | £232,800 | Carillion's misleading statements |
+| 7 Jan | Zafar Khan | £138,900 | Carillion's misleading statements |
+| 12 Jan | Darren Reynolds | £2,037,892 | Dishonest pension transfer advice |
+| 27 Jan | Bhavesh Hirani | £56,000 | Insider dealing |
+| 27 Jan | Dipesh Kerai | £52,731 | Insider dealing |
+| 16 Feb | Richard Howson | £237,700 | Carillion's misleading statements |
+| 3 Mar | John Wood Group PLC | £12,993,700 | Misleading financial results |
+| 24 Mar | Dinosaur Merchant Bank Limited | £338,000 | Weak checks for market abuse |
+| 12 May | Frank Breuer | £755,000 | Lack of integrity, pension transfers |
+| 12 Aug | Paul Taylor | £489,000 | False claim to own a bond portfolio |
+| 12 Aug | Esmeralda Toni | £121,200 | Helping to make the same false claim |
+| 17 Aug | Demetrios Hadjigeorgiou | £56,400 | Conflicts of interest, pension money |
+| 25 Aug | Denisz Nagy | £324,800 | Contrived investor visa scheme |
+| 25 Aug | Sanjay Maraj | £122,000 | Contrived investor visa scheme |
+| 16 Sep | Jeffrey Dawkins | £269,233 | Acting as a front for somebody else |
+| 16 Sep | Kadir Kanizi | £20,000 | Lack of skill and care as a senior manager |
+| 17 Sep | Heather Dunne | £41,230 | Dishonesty and poor pension transfer advice |
+| 17 Sep | Richard Fenech | £16,046 | Dishonesty and weak supervision of pension advice |
+| 30 Sep | Crispin Odey | £1,529,374 | Lack of integrity |
+| 17 Dec | Equifax Limited | £781,000 | Giving the wrong firm access to credit data |
+
+The FCA lists two more people on its 2026 page, Aaron Chalmers and Jason Agbodza. A court fined them for illegal promotions on social media, so the FCA leaves them out of its total and so do we.`,
+      },
+      {
+        heading: "The cases that do not show up as fines",
+        text: `The fines total misses some of the year's biggest outcomes. The FCA censured four firms in public instead of fining them, and each notice says what the fine would have been.
+
+| Censured firm | Month | Fine it would have faced | Why there was no fine |
+| ------------- | ----- | ------------------------ | --------------------- |
+| Carillion plc | February | £37,910,000 | In liquidation |
+| Sapia Partners | April | £7,412,000 | Agreed to pay clients £19.6m |
+| CACEIS UK | June | £23,091,900 | Agreed to pay clients £31.7m |
+| Equity for Growth | July | £386,467 | In liquidation |
+
+The last three amounts are after a 30% settlement discount. Together the four fines would have come to £68.8 million, more than three times what the FCA did impose. Sapia and CACEIS UK agreed to pay £51.4 million between them to clients of WealthTek, a wealth manager that collapsed.
+
+The FCA also banned 12 people without fining them, nine of them after a criminal conviction. And 72 firms and sole traders lost their permission or registration, many over unpaid fees or missing returns.`,
+      },
+    ],
+    regulatoryContext: `Motor finance took up much of the FCA's year. It announced a compensation scheme in March 2026, covering agreements from 2007 to 2024. On 15 December it said it would not defend the scheme against legal challenges, and that complaints would be handled under the normal rules once the court cases end. The Equifax fine came out of the same market: a firm wanted credit data to support motor finance claims.
+
+The Upper Tribunal shaped many of the fines. It upheld the FCA's fine on Darren Reynolds. It set lower amounts for Crispin Odey, Heather Dunne and Richard Fenech than the FCA had proposed. Four more people withdrew their challenges before a ruling: Richard Adam, Zafar Khan, Richard Howson and Demetrios Hadjigeorgiou.`,
+    keyEnforcementThemes: [
+      "**Misleading the market.** John Wood Group and three former Carillion directors account for £13.6 million, about two thirds of the year's total",
+      "**Pension transfers.** Four people were fined £2.9 million between them, led by Darren Reynolds, whose clients included British Steel pension scheme members",
+      "**Honesty at the top.** Chief executives, founders and finance directors were fined for what they said to regulators, investors and their own boards",
+      "**Market abuse.** Two people were fined for insider dealing, and one broker for failing to watch for it on a new trading platform",
+      "**Customer data.** Equifax was fined for the second time in just over three years over how it protects people's data",
+    ],
+    professionalInsight: `A low total is not the same as a quiet regulator. The FCA issued only one fewer fine than in 2025 and used censures, bans and cancellations as well. If you report to a board on the fines total alone, it will look as if the risk has fallen by 83%. It has not.
+
+The personal risk went up. Seventeen of the 20 fines were on people, the most since 2015, and 12 of those 17 were also banned in full or in part. Some ran small firms where one person held most or all of the senior roles.
+
+Paying customers back changed the outcome. CACEIS UK's fine would have been bigger than any the FCA imposed in 2026. It agreed to pay WealthTek's clients, and was censured instead.
+
+Settling early still pays. All three firms that were fined settled at the first stage and took 30% off. Equifax was fined £781,000 instead of £1,115,740.`,
+    lookingAhead: `Some 2026 decisions are not final. Daniel Thomas has challenged a proposed fine of £742,700, and Alec and Robert Finch have challenged the FCA's decisions to ban them, all at the Upper Tribunal. None of the three is in force. If the Tribunal agrees with the FCA, those outcomes will count in a later year.
+
+One large case can change a yearly total. Without John Wood Group, 2026 would have come to £7.6 million. So watch the number and type of cases as well as the value.
+
+Our [monthly reviews](/topics/fca-fines-2026) cover each month of 2026 in detail, ending with [December and the Equifax fine](/blog/fca-fines-december-2026).`,
+    lookingAheadHeading: "What to watch next",
+    keywords: [
+      "FCA fines 2026",
+      "FCA fines 2026 list",
+      "FCA fines total 2026",
+      "John Wood Group FCA fine",
+      "Equifax FCA fine",
+      "Crispin Odey FCA fine",
+      "FCA annual review 2026",
+    ],
+    dateISO: "2027-01-01",
+  },
+  {
     year: 2025,
     slug: "fca-fines-2025-annual-review",
     title: "FCA Fines 2025: Annual Enforcement Review & Analysis",
     seoTitle: "FCA Fines 2025 | Complete Annual Enforcement Analysis",
     excerpt:
-      "FCA fines in 2025: £124.2m across 23 fines, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m for financial crime control failings.",
-    executiveSummary: `The Financial Conduct Authority imposed 23 fines totalling £124.2 million in 2025, down from £176 million in 2024. The three largest, £104.5 million together, all concerned financial crime controls.
+      "FCA fines in 2025: £124.2m across 21 fines, led by Nationwide £44.1m, Barclays £39.3m and Monzo £21.1m for financial crime control failings.",
+    executiveSummary: `The Financial Conduct Authority imposed 21 fines totalling £124.2 million in 2025, down from £176 million in 2024. The three largest, £104.5 million together, all concerned financial crime controls.
 
 The largest fine was Nationwide Building Society's £44.1 million in December, followed by Barclays Bank's £39.3 million and Monzo Bank's £21.1 million, both in July. The London Metal Exchange was fined £9.2 million in March.`,
     regulatoryContext: `The Consumer Duty had applied to open products since July 2023 and to closed products since July 2024, so 2025 was the first full calendar year in which it covered both.
@@ -33,7 +123,7 @@ For compliance professionals, the practical lesson is that controls must be demo
 Where a firm knows about a weakness, the time it takes to fix it matters. Boards should be able to see how long known gaps have been open and who is accountable for closing them.`,
     lookingAhead: `2025 left financial crime controls as the clearest source of large FCA fines. Firms should expect continued attention to customer due diligence, transaction monitoring and the time taken to fix known weaknesses.
 
-Our 2026 pages track the fines that followed.`,
+The total fell again the next year. Our [review of 2026](/blog/fca-fines-2026-annual-review) lists every fine that followed.`,
     keywords: [
       "FCA fines 2025",
       "FCA enforcement 2025",
@@ -50,8 +140,8 @@ Our 2026 pages track the fines that followed.`,
     title: "FCA Fines 2024: Annual Enforcement Review & Analysis",
     seoTitle: "FCA Fines 2024 | Complete Annual Enforcement Analysis",
     excerpt:
-      "FCA fines in 2024: £176m across 27 fines, led by Barclays £40m, Starling Bank £29m and Citigroup £27.8m.",
-    executiveSummary: `The FCA imposed 27 fines totalling approximately £176 million in 2024, more than three times the 2023 total.
+      "FCA fines in 2024: £176m across 28 fines, led by Barclays £40m, Starling Bank £29m and Citigroup £27.8m.",
+    executiveSummary: `The FCA imposed 28 fines totalling approximately £176 million in 2024, more than three times the 2023 total.
 
 The largest outcome was against Barclays: £40 million across two notices in November, concerning disclosure around its 2008 capital raisings. Starling Bank was fined £29 million over its financial sanctions screening and for opening accounts for high-risk customers in breach of a requirement. Citigroup Global Markets was fined £27.8 million, Metro Bank £16.7 million for failings in transaction monitoring, and PwC £15 million for not telling the FCA about suspected fraud at London Capital & Finance.`,
     regulatoryContext: `The Consumer Duty was extended to closed products and services in July 2024, completing its introduction.
@@ -130,8 +220,8 @@ Fines rose again in 2024, led by Barclays, Starling Bank and Citigroup.`,
     title: "FCA Fines 2022: Annual Enforcement Review & Analysis",
     seoTitle: "FCA Fines 2022 | Complete Annual Enforcement Analysis",
     excerpt:
-      "FCA fines in 2022: £215m across 25 fines, led by Santander £107.8m for AML failings and TSB £29.8m for its IT migration.",
-    executiveSummary: `The FCA imposed 25 fines totalling approximately £215 million in 2022. The headline case was Santander UK's £107.8 million fine for serious and persistent gaps in its anti-money laundering controls.
+      "FCA fines in 2022: £216m across 26 fines, led by Santander £107.8m for AML failings and TSB £29.8m for its IT migration.",
+    executiveSummary: `The FCA imposed 26 fines totalling approximately £216 million in 2022. The headline case was Santander UK's £107.8 million fine for serious and persistent gaps in its anti-money laundering controls.
 
 TSB Bank was fined £29.75 million by the FCA for the failed IT migration of April 2018. The PRA fined it separately, taking the total to £48.65 million. Julius Baer International (£18.0 million) and Citigroup Global Markets (£12.6 million) followed.`,
     regulatoryContext: `2022 represented the final preparatory phase before Consumer Duty implementation. The FCA published final rules in July 2022, giving firms until July 2023 for open products. This regulatory development represented the most significant conduct framework change since the Retail Distribution Review.
@@ -382,8 +472,8 @@ The transaction reporting theme would evolve as MiFID II approached, with new re
     title: "FCA Fines 2016: Annual Enforcement Review & Analysis",
     seoTitle: "FCA Fines 2016 | Complete Annual Enforcement Analysis",
     excerpt:
-      "Quietest enforcement year: £22m on the FCA's own total. Post-FX scandal consolidation. Consumer protection focus emerges.",
-    executiveSummary: `2016 was the quietest enforcement year since the FCA's establishment, with fines of approximately £22 million on the FCA's own published total. The figures on this page come to £35.3 million because they also count a further £13.1 million penalty on Shay Reches. This dramatic reduction from the £905 million of 2015 reflected the conclusion of the major FX and benchmark manipulation cases rather than reduced regulatory intensity.
+      "The quietest year until 2026: £22m on the FCA's own total. Post-FX scandal consolidation. Consumer protection focus emerges.",
+    executiveSummary: `2016 had the lowest fines total of the FCA's first 13 years, a record it held until 2026, with fines of approximately £22 million on the FCA's own published total. The figures on this page come to £35.3 million because they also count a further £13.1 million penalty on Shay Reches. This dramatic reduction from the £905 million of 2015 reflected the conclusion of the major FX and benchmark manipulation cases rather than reduced regulatory intensity.
 
 The year marked a transitional period as the FCA recalibrated its enforcement approach, with increased emphasis on proactive supervision and early intervention alongside traditional enforcement activity.`,
     regulatoryContext: `The FCA's Mission document, published in 2016, articulated the regulator's core purpose and approach. This strategic clarity influenced both supervisory priorities and enforcement targeting, with explicit recognition that enforcement is one of many regulatory tools rather than the primary intervention.

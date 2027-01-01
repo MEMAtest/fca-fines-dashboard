@@ -49,11 +49,23 @@ describe("record series", () => {
         { key: "AML", month: "2025-12", count: 4 }, { key: "AML", month: "2026-05", count: 1 },
         { key: "AML", month: "2026-06", count: 2 }, { key: "AML", month: "2026-12", count: 9 },
       ],
-      fines: [{ firm: "A Ltd", amount: 5, date: "2025-03-01", theme: null, themes: [], sector: null }, ...Array.from({ length: 12 }, (_, index) => ({ firm: "B Ltd", amount: 1, date: `${2013 + index}-01-01`, theme: null, themes: [], sector: null }))],
+      fines: [{ firm: "A Ltd", amount: 5, date: "2025-03-01", theme: null, themes: [], sector: null }, ...Array.from({ length: 14 }, (_, index) => ({ firm: "B Ltd", amount: 1, date: `${2013 + index}-01-01`, theme: null, themes: [], sector: null }))],
     });
     expect(series.movement.recent).toEqual(["2026-06", "2026-11"]);
     expect(series.movement.subjects.find((item) => item.code === "AML")).toMatchObject({ prior: 5, recent: 2 });
     expect(series.fcaMonths[2026][10]).toBe(3);
+  });
+
+  it("keeps last year's charts when a new year starts", () => {
+    const fines = Array.from({ length: 14 }, (_, index) => ({ firm: "B Ltd", amount: 1, date: `${2013 + index}-01-01`, theme: null, themes: [], sector: null }));
+    const on = (today: string) => buildAnalysisSeries({ today, fines, subjects: [{ key: "AML", month: "2026-11", count: 2 }], regulators: [{ key: "FCA", month: "2026-11", count: 3 }] });
+    for (const day of ["2027-01-01", "2027-03-31"]) expect(on(day)).toMatchObject({ thisYear: 2026, years: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026] });
+    expect(on("2027-04-01").thisYear).toBe(2027);
+    for (const day of ["2027-01-01", "2028-06-01"]) {
+      const series = on(day);
+      expect(series.topByMonth["2026"][10]).toEqual([["FCA", 3]]);
+      expect([series.fcaMonths["2026"][10], series.allMonths["2026"][10], series.amlMonths["2026"][10]]).toEqual([3, 3, 2]);
+    }
   });
 
   it("only calls a subject a mover when it has enough cases", () => {
