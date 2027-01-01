@@ -109,7 +109,12 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
                       {reason.extraNote && <p className="cv-pillar-panel__note">{reason.extraNote}</p>}
                       <div className="cv-pillar-panel__foot">
                         <span>{reason.meta}</span>
-                        <button type="button" className="cv-link" onClick={() => open({ kind: "assessment", pillar: pillar.key })}>
+                        <button
+                          type="button"
+                          className="cv-link"
+                          aria-label={`${reason.actionLabel} for ${pillar.label}`}
+                          onClick={() => open({ kind: "assessment", pillar: pillar.key })}
+                        >
                           {reason.actionLabel} <ArrowRight size={14} aria-hidden="true" />
                         </button>
                       </div>

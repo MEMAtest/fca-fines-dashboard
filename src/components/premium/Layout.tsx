@@ -105,6 +105,30 @@ export interface Stat {
   change?: { text: string; direction: "up" | "down" | "flat"; note: string } | null;
 }
 
+function labelWithInfo(label: ReactNode, info?: ReactNode) {
+  if (!info) return label;
+  if (typeof label === "string") {
+    const splitAt = label.lastIndexOf(" ");
+    if (splitAt > 0) {
+      return (
+        <>
+          {label.slice(0, splitAt + 1)}
+          <span className="px-info-anchor">
+            {label.slice(splitAt + 1)}
+            <InfoTip>{info}</InfoTip>
+          </span>
+        </>
+      );
+    }
+  }
+  return (
+    <span className="px-info-anchor">
+      {label}
+      <InfoTip>{info}</InfoTip>
+    </span>
+  );
+}
+
 export function StatStrip({ stats, label }: { stats: Stat[]; label: string }) {
   return (
     <div className="px-stats" role="group" aria-label={label}>
@@ -112,7 +136,7 @@ export function StatStrip({ stats, label }: { stats: Stat[]; label: string }) {
         <div key={key} className="px-stats__item">
           {icon && <IconTile icon={icon} />}
           <dl className="px-stats__figure">
-            <dt>{name}{info && <InfoTip>{info}</InfoTip>}</dt>
+            <dt>{labelWithInfo(name, info)}</dt>
             <dd>{value}</dd>
           </dl>
           {change && (

@@ -23,6 +23,9 @@ describe("OverviewView expandable rating rows", () => {
     // Default state: all collapsed (no short preview cluttering closed rows)
     for (const d of detailsList) {
       expect(d.hasAttribute("open")).toBe(false);
+      const button = d.querySelector("button")!;
+      const pillar = d.querySelector(".cv-pillar-label")!.textContent!.trim();
+      expect(button.getAttribute("aria-label")).toBe(`${button.textContent!.trim()} for ${pillar}`);
     }
 
     // Open AML/CFT effectiveness and Technical compliance simultaneously to compare

@@ -37,7 +37,7 @@
 
 /* Filters as one calm row: search, then "label value" pickers. */
 .px-page .workspace-filterbar[aria-label="Fines filters"] { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 0; padding: 0; border: 0; background: none; box-shadow: none; }
-.px-page .workspace-filterbar label.workspace-filterbar__search { flex: 2 1 300px; min-height: 46px; padding: 0 14px; box-sizing: border-box; border: 1px solid #c3d2cd; border-radius: 10px; background: var(--ra-surface); }
+.px-page .workspace-filterbar label.workspace-filterbar__search { flex: 1.5 1 240px; min-height: 46px; padding: 0 14px; box-sizing: border-box; border: 1px solid #c3d2cd; border-radius: 10px; background: var(--ra-surface); }
 .px-page .workspace-filterbar .workspace-filterbar__search:focus-within { outline: 0; border-color: var(--ra-accent-fill); box-shadow: 0 0 0 3px rgba(15, 167, 125, .16); }
 .px-page .workspace-filterbar .workspace-filterbar__search input { border: 0; background: none; font-size: 1rem; }
 .px-page .workspace-filterbar .workspace-filterbar__search svg { flex: none; width: 19px; height: 19px; color: var(--ra-ink); position: static; }
