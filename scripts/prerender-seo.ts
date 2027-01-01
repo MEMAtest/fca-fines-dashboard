@@ -11,6 +11,7 @@
  * served directly to crawlers with correct meta tags.
  */
 
+import { COUNTRY_METHOD_WHAT_CHANGED } from "../src/data/countryRiskMethodology.js";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -127,7 +128,7 @@ import {
   COUNTRY_RISK_PILLAR_LABELS,
 } from "../src/data/countryRiskPresentation.js";
 import { COUNTRY_RISK_V3_METHODOLOGY_VERSION } from "../src/data/countryRiskV3.js";
-import {
+import { countryRiskV3PillarLabel,
   buildCountryRiskV3PublicExplanation, countryRiskV3BandLabel, COUNTRY_BAND_RULE,
   COUNTRY_CHECKS_RULE, COUNTRY_METHOD_DATE, COUNTRY_METHOD_LABEL, COUNTRY_WEIGHT_PCT,
 } from "../src/data/countryRiskV3Presentation.js";
@@ -1268,7 +1269,7 @@ function renderCountryFatfBody(
     ? `<h2>Country Risk Score: ${escapeHtml(
         `${riskV3.score!.toFixed(1)}/10 (${countryRiskV3BandLabel(riskV3.band!)})`,
       )}</h2><p>${escapeHtml(
-        `A higher score means higher country risk (global average ${globalAverage.toFixed(1)}). Method ${riskV3.methodologyVersion}. ${publicExplanation.statusLabel}. ${publicExplanation.resultKindLabel}. ${publicExplanation.confidenceLabel}. Enforcement activity and CPI are context only. A FATF listing can stand in for missing assessment grades. EU listing or certain financial restrictions can set a minimum score.`,
+        `A higher score means higher country risk (global average ${globalAverage.toFixed(1)}). Method ${riskV3.methodologyVersion}. ${publicExplanation.statusLabel}. ${publicExplanation.resultKindLabel}. ${publicExplanation.confidenceLabel}. Enforcement activity and CPI are context only. A FATF listing can stand in for missing assessment grades. EU listing, FATF listing or certain financial restrictions can set a minimum score.`,
       )}</p><p>${escapeHtml(publicExplanation.statusExplanation)} ${escapeHtml(publicExplanation.resultKindExplanation)}${publicExplanation.sensitivityLabel ? ` ${escapeHtml(publicExplanation.sensitivityLabel)}.` : ""}</p><h3>How this score was calculated</h3><ul>${pillarLis}${missingLis}</ul>${publicExplanation.minimumNote ? `<p>${escapeHtml(publicExplanation.minimumNote)}</p>` : ""}<p>Sanctions treatment: ${escapeHtml(publicExplanation.overlayLabels.sanctions)}. FATF treatment: ${escapeHtml(publicExplanation.overlayLabels.fatf)}.</p><details><summary>Show the exact calculation</summary><p>${escapeHtml(riskV3.arithmetic)}</p></details>`
     : `<h2>Country Risk Score: not published</h2><p>${escapeHtml(
         publicExplanation.statusExplanation,
@@ -1286,7 +1287,7 @@ function renderCountryFatfBody(
     `FATF status: ${statusHeading} (one indicator only; it does not set the overall country risk rating by itself)`,
   )}</li><li>${escapeHtml(
     sanctionsGlance,
-  )}</li><li>${escapeHtml(riskV3.pillars.governance.score === null ? "Governance and institutions: information unavailable" : `Governance and institutions: ${riskV3.pillars.governance.score.toFixed(1)}/10`)}</li>${riskV3.pillars.stability.score === null ? "" : `<li>Political stability: ${riskV3.pillars.stability.score.toFixed(1)}/10</li>`}<li>${escapeHtml(
+  )}</li><li>${escapeHtml(riskV3.pillars.governance.score === null ? "Governance and institutions: information unavailable" : `${countryRiskV3PillarLabel(riskV3, "governance")}: ${riskV3.pillars.governance.score.toFixed(1)}/10`)}</li>${riskV3.pillars.stability.score === null ? "" : `<li>${countryRiskV3PillarLabel(riskV3, "stability")}: ${riskV3.pillars.stability.score.toFixed(1)}/10</li>`}<li>${escapeHtml(
     cpi
       ? `Corruption (CPI ${CPI_YEAR}): ${cpi.score}/100, rank #${cpi.rank} of ${CPI_TOTAL}`
       : "Corruption (CPI): no score",
@@ -1396,7 +1397,9 @@ function renderCountryFatfBody(
       : "FATF member"
     : regulatory.fsrbs.length > 0
       ? `FATF network via ${regulatory.fsrbs.map((f) => f.code).join(" · ")}`
-      : "Outside the FATF regional network";
+      : regulatory.observerOf
+        ? `Not a member of the FATF network. Observer of the ${regulatory.observerOf.map((f) => f.code).join(" · ")}`
+        : "Outside the FATF regional network";
   const fsrbListHtml =
     regulatory.fsrbs.length > 0
       ? `<ul>${regulatory.fsrbs
@@ -1720,10 +1723,11 @@ function renderMethodologyBody(): string {
     <p>We round each part to one decimal place, apply the weights and round the total to one decimal place. ${escapeHtml(COUNTRY_BAND_RULE)}</p>
     <h2>How country risk affects customer checks</h2><p>${escapeHtml(COUNTRY_CHECKS_RULE)}</p>
     <p>The method changed on 1 January 2027. We compare scores only within the same method.</p>
+    <h2>What changed in 4.3.0</h2><p>${escapeHtml(COUNTRY_METHOD_WHAT_CHANGED.summary)}</p>
     <h2>Beneficial ownership</h2><p>Beneficial ownership is a visible breakout using FATF IO5 (60%), Recommendation 24 on companies (20%), and Recommendation 25 on trusts and arrangements (20%). When both sources are available, the FATF assessment counts for 80% and register access for 20%. A public register alone does not prove current, accurate and promptly available ownership information.</p>
     <h2>Regulatory overlays</h2><p>UN, UK, EU and US sanctions trigger screening and transaction review. FATF increased monitoring or call-for-action status is shown with its required treatment. Neither overlay changes the underlying numeric score where eligible assessment grades are available; a FATF public determination is an explicit substitute only where eligible grades are unavailable.</p>
     ${renderMinimumAndCrimeMethodology()}
-    <h2>Missing information</h2><p>For incomplete evidence we retain the previous calculation as a provisional rating. A FATF listing can substitute for both missing assessment parts at 65% alongside 35% governance. Governance-only results are indicative proxies, remain discoverable, and are excluded from exact global ranking. Each score includes confidence and a bounded weight-sensitivity range. Missing information is never treated as zero risk.</p>
+    <h2>Missing information</h2><p>For incomplete evidence the rating is provisional and cannot be lower than Moderate. Where the World Bank publishes no figures for a territory with its own FATF grades, governance and political stability are estimated from the weakest figure in its parent country and that country's territories. A FATF listing can substitute for both missing assessment parts at 65% alongside 35% governance, unless that would lower the rating. Governance-only results are indicative proxies, remain discoverable, and are excluded from exact global ranking. Each score includes confidence and a bounded weight-sensitivity range. Missing information is never treated as zero risk.</p>
     <h2>Historical v2</h2><p>The previous sanctions-weighted model remains available at <a href="/countries/methodology/v2">the v2 methodology page</a> and through explicit API requests using <code>?methodology=v2</code>.</p></div></article></div></div>`;
 }
 
@@ -3209,7 +3213,7 @@ async function buildPageMetas(): Promise<PageMeta[]> {
         "@context": "https://schema.org",
         "@type": "Dataset",
         name: "RegActions Country AML Risk Ratings",
-        description: `Country-level AML/financial-crime risk ratings for ${globalIndexCount} jurisdictions under methodology v${COUNTRY_RISK_V3_METHODOLOGY_VERSION}. A full rating combines FATF effectiveness and technical compliance with World Bank governance and political stability. A FATF listing can stand in for missing assessment grades. EU listing or certain financial restrictions can set a minimum. ${globalIndexComplete} are complete, ${globalIndexProvisional} provisional and ${globalIndexInsufficient} insufficient-data. Transparency International CPI is context only.`,
+        description: `Country-level AML/financial-crime risk ratings for ${globalIndexCount} jurisdictions under methodology v${COUNTRY_RISK_V3_METHODOLOGY_VERSION}. A full rating combines FATF effectiveness and technical compliance with World Bank governance and political stability. A FATF listing can stand in for missing assessment grades. EU listing, FATF listing or certain financial restrictions can set a minimum. ${globalIndexComplete} are complete, ${globalIndexProvisional} provisional and ${globalIndexInsufficient} insufficient-data. Transparency International CPI is context only.`,
         url: `${BASE_URL}/countries`,
         keywords: [
           "country risk ratings",

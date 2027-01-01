@@ -25,8 +25,10 @@ describe("minimum country scores", () => {
       .map((result) => ({ iso2: result.iso2, before: result.underlyingScore, after: result.score }))
       .sort((a, b) => b.iso2.localeCompare(a.iso2));
     expect(moved).toEqual([
+      { iso2: "VG", before: 4.8, after: 5 },
       { iso2: "TT", before: 4.8, after: 5 },
       { iso2: "RU", before: 4.5, after: 8 },
+      { iso2: "MM", before: 7.2, after: 8 },
       { iso2: "MC", before: 4.1, after: 5 },
       { iso2: "CU", before: 4.3, after: 5 },
       { iso2: "BY", before: 4.7, after: 7 },
@@ -53,9 +55,9 @@ describe("minimum country scores", () => {
         expect(result.score, iso2).toBe(Math.max(result.underlyingScore, result.minimumScore?.value ?? 0));
       }
     }
-    for (const [iso, score] of [["IR", 8.5], ["KP", 8.6]] as const) {
+    for (const [iso, score] of [["IR", 8.6], ["KP", 8.6]] as const) {
       expect(computeCountryRiskV3(iso, { asOf })).toMatchObject({
-        score, status: "provisional", minimumScore: { value: 7, applied: false },
+        score, status: "provisional", minimumScore: { value: 8, applied: false },
       });
     }
     expect(computeCountryRiskV3("VE", { asOf })).toMatchObject({ score: 7.8, minimumScore: { value: 7, applied: false } });
@@ -125,12 +127,12 @@ describe("minimum country scores", () => {
     const previousMovers = computeMovers(1, prior, [], 10, "4.0.0");
     expect(previousMovers.status === "ready" && previousMovers.risers.map(mover => mover.iso2)).toEqual(["FR"]);
     const rebase = [...prior,
-      { date: "2027-01-06", scores: { RU: 8, FR: 3 }, methodologyVersion: "4.2.0" },
+      { date: "2027-01-06", scores: { RU: 8, FR: 3 }, methodologyVersion: "4.3.0" },
     ];
     expect(scoreDeltaEvents(rebase)).toEqual([]);
     expect(computeMovers(1, rebase, []).status).toBe("insufficient");
     const current = [...rebase,
-      { date: "2027-01-13", scores: { RU: 8, FR: 3.6 }, methodologyVersion: "4.2.0" },
+      { date: "2027-01-13", scores: { RU: 8, FR: 3.6 }, methodologyVersion: "4.3.0" },
     ];
     expect(scoreDeltaEvents(current).map(event => event.iso2)).toEqual(["FR"]);
     const movers = computeMovers(1, current, []);

@@ -81,10 +81,10 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     path: "/api/country-risk/list",
     title: "Country risk list",
     summary:
-      "Every profiled jurisdiction with its current rating and sources. V3 and V4 selectors, including 4.1.0, are compatibility aliases for the current calculation, not archived runs. Read methodologyVersion to identify the method. Use ?methodology=v2 for the historical sanctions-weighted compatibility result.",
+      "Every profiled jurisdiction with its current rating and sources. V3 and V4 selectors, including 4.1.0, 4.2.0 and 4.3.0, are compatibility aliases for the current calculation, not archived runs. Read methodologyVersion to identify the method. Use ?methodology=v2 for the historical sanctions-weighted compatibility result.",
     example: `curl https://regactions.com/api/country-risk/list \\\n  ${REGISTERED_API_HEADER}`,
     fields: [
-      { name: "methodologyVersion", type: "string", description: "Scoring methodology version (current default: \"4.2.0\")." },
+      { name: "methodologyVersion", type: "string", description: "Scoring methodology version (current default: \"4.3.0\")." },
       { name: "calculatedAt", type: "string (ISO 8601)", description: "When the response was computed (deterministic at request time)." },
       { name: "count", type: "number", description: "Number of jurisdictions in results." },
       { name: "sources[]", type: "object[]", description: "Per-source provenance: id, name, sourceUrl, scored, cadence, state, effectiveAt, retrievedAt, sha256, note. In the current v4 response FATF listing and geographic sanctions sources have scored=false because they are legal treatment overlays; explicit v2 responses retain historical metadata." },
@@ -98,17 +98,17 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     path: "/api/country-risk/{iso2}",
     title: "Country risk detail",
     summary:
-      "The current v4.2 result for a single jurisdiction by ISO 3166-1 alpha-2 code, including recommendedChecks separately from the rating, the four factors for fully scored countries, ownership, legal overlays and evidence. The same compatibility aliases apply as for the list. Add ?methodology=v2 for the historical result.",
+      "The current v4.3 result for a single jurisdiction by ISO 3166-1 alpha-2 code, including recommendedChecks separately from the rating, the four factors for fully scored countries, ownership, legal overlays and evidence. The same compatibility aliases apply as for the list. Add ?methodology=v2 for the historical result.",
     example: `curl https://regactions.com/api/country-risk/GB \\\n  ${REGISTERED_API_HEADER}`,
     fields: [
       { name: "country", type: "object", description: "Country identity (iso2, iso3, name, region, subregion, unMember, aliases[])." },
       { name: "result.score", type: "number | null", description: "Composite 0-10 risk score (higher = higher risk); null when withheld." },
       { name: "result.underlyingScore", type: "number | null", description: "The weighted pillar score before any minimum. Equals result.score unless a minimum applied." },
-      { name: "result.minimumScore", type: "object | null", description: "EU high-risk listing: 5.0, or 7.0 with broad US, UK and EU sanctions. For full assessments: 5.0 for specified transfer restrictions; 7.0 when at least two authorities restrict the same financial channel (reserves or specified banks); 8.0 if both channels qualify. Only the highest applies. Has value, applied, reason, sourceUrl and checkedAt." },
+      { name: "result.minimumScore", type: "object | null", description: "EU high-risk listing: 5.0, or 7.0 with broad US, UK and EU sanctions. For full assessments: 5.0 for specified transfer restrictions; 7.0 when at least two authorities restrict the same financial channel (reserves or specified banks); 8.0 if both channels qualify. FATF increased monitoring: 5.0. FATF call for action: 8.0. Only the highest applies. Has value, applied, reason, sourceUrl and checkedAt." },
       { name: "result.band", type: "string", description: "Risk band: low | moderate | high | very-high." },
       { name: "result.status", type: "string", description: "complete | provisional | insufficient-data." },
       { name: "result.confidence", type: "string", description: "Confidence level for the score." },
-      { name: "result.pillars", type: "object", description: "effectiveness, safeguards, governance and political stability pillars with score, weight, contribution, coverageStatus and explanation." },
+      { name: "result.pillars", type: "object", description: "effectiveness, safeguards, governance and political stability pillars with score, weight, contribution, coverageStatus and explanation. coverageStatus is available, unavailable or estimated. Estimated means a dependent territory the World Bank does not cover: governance and political stability borrow the weakest figure among the parent country and its territories, estimatedFrom names which one (iso2, name), evidenceCount is 0 and status is provisional." },
       { name: "result.beneficialOwnership", type: "object", description: "FATF IO5, Recommendations 24 and 25 breakout with availability, score and source." },
       { name: "result.overlays", type: "object", description: "FATF listing and sanctions treatment overlays; these do not change the underlying score." },
       { name: "contextualEvidence", type: "object", description: "Unscored context, including the crime exposure rating (High, Medium or not enough information) under fraud-cybercrime." },
@@ -137,7 +137,7 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     path: "/api/regulatory-signal/list",
     title: "Regulatory ecosystem list",
     summary:
-      "Evidence-first ecosystem summaries for all 214 jurisdictions. The transparency index is null in this research-only release; authority publication states and RegActions coverage remain separate from Country Risk v3.",
+      "Evidence-first ecosystem summaries for 214 jurisdictions. Micronesia, Kiribati, Tuvalu and Puerto Rico have no research record yet. The transparency index is null in this research-only release; authority publication states and RegActions coverage remain separate from Country Risk v3.",
     example: `curl https://regactions.com/api/regulatory-signal/list \\\n  ${REGISTERED_API_HEADER}`,
     fields: [
       { name: "count", type: "number", description: "Number of jurisdictions returned (214 unless filtered by ?region=)." },

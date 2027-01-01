@@ -27,7 +27,7 @@ async function main() {
     if (r.score !== current.score || r.band !== current.band || current.status !== r.publication_status ||
         r.arithmetic !== current.arithmetic) throw new Error("Fresh publication needed for " + r.iso2);
   }
-  if (data.evidence.length !== 642 || data.scores.length !== 214) throw new Error("Invalid publication size");
+  if (data.evidence.length !== 654 || data.scores.length !== 218) throw new Error("Invalid publication size");
   const db = new pg.Client({ ...buildPgPoolConfig(connection), connectionTimeoutMillis: 12000, statement_timeout: 30000 });
   try {
     await db.connect();

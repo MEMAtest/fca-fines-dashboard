@@ -72,7 +72,7 @@ describe("EU decision dates supplement the approved programme without clearing c
 
   it("publishes no renewal on the other 209 country checklists", () => {
     const countries = pageCountries();
-    expect(new Set(countries.map(c => c.iso2)).size).toBe(214);
+    expect(new Set(countries.map(c => c.iso2)).size).toBe(218);
     const matches = countries.filter(c => "euRenewal" in countryRecommendedChecks(c, asOf));
     expect(matches.map(c => c.iso2).sort()).toEqual(cases.map(([iso2]) => iso2));
   });

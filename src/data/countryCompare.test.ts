@@ -95,8 +95,8 @@ describe("compare view model", () => {
 
   it("explains numeric differences with v4.2 pillars, not sanctions or FATF overlays", () => {
     const view = buildCompareView(getCountryByIso2("CO")!, VE);
-    expect(view.a.methodologyVersion).toBe("4.2.0");
-    expect(view.b.methodologyVersion).toBe("4.2.0");
+    expect(view.a.methodologyVersion).toBe("4.3.0");
+    expect(view.b.methodologyVersion).toBe("4.3.0");
     expect(view.verdict).toMatch(/AML\/CFT effectiveness|technical compliance|governance and institutions/i);
     expect(view.verdict).not.toMatch(/sanctions exposure|FATF|CPI|corruption-control/i);
   });

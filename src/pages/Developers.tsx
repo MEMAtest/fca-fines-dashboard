@@ -131,8 +131,8 @@ export function Developers() {
           <div className="developers-hero__code" aria-label="Registered API example">
             <div className="developers-hero__code-bar"><span>GET</span><code>/api/country-risk/list</code></div>
             <pre><code>{`{
-  "methodologyVersion": "4.2.0",
-  "count": 214,
+  "methodologyVersion": "4.3.0",
+  "count": 218,
   "readyForDefault": true,
   "results": [ ... ]
 }`}</code></pre>
@@ -147,7 +147,7 @@ export function Developers() {
             <p>Approved organisations get one month free to test the API. Access after that is paid. Every endpoint in this developer reference requires a RegActions-issued key; responses remain read-only and retain source provenance.</p>
           </div>
           <div className="developers-facts" aria-label="API characteristics">
-            <article><Globe2 aria-hidden="true" /><strong>214 jurisdictions</strong><span>Country and territory coverage</span></article>
+            <article><Globe2 aria-hidden="true" /><strong>218 jurisdictions</strong><span>Country and territory coverage</span></article>
             <article><Database aria-hidden="true" /><strong>{REGULATOR_COUNT} live regulators</strong><span>Configured enforcement coverage</span></article>
             <article><KeyRound aria-hidden="true" /><strong>Registered keys</strong><span>Each integration is tied to an approved organisation</span></article>
             <article><BarChart3 aria-hidden="true" /><strong>Measured usage</strong><span>Per-key activity and limits are recorded</span></article>

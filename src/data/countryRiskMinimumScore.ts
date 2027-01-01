@@ -5,14 +5,18 @@
  * The four weighted pillars measure a country's own controls and institutions.
  * They cannot see that the EU has formally listed a country as high risk, or that
  * the US, UK and EU have all restricted whole sectors of its economy. Without a
- * minimum, Russia scored "moderate". The rule only ever raises a score.
+ * minimum, Russia scored "moderate". The same holds for the two FATF lists,
+ * which are the standard-setter's own finding. The rule only ever raises a score.
  */
+import { FATF_SOURCE_URL, FATF_VERIFIED_AT, getFatfStatus, type FatfStatus } from "./fatfStatus.js";
 import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL, isEuHighRiskListed } from "./euHighRiskList.js";
 import type { ApprovedSanctionsProgram } from "./sanctionsApprovedData.js";
 import type { SanctionsTier } from "./sanctionsStatus.js";
 
 export const EU_HIGH_RISK_MINIMUM = 5;
 export const EU_HIGH_RISK_AND_BROAD_SANCTIONS_MINIMUM = 7;
+export const FATF_CALL_FOR_ACTION_MINIMUM = 8;
+export const FATF_INCREASED_MONITORING_MINIMUM = 5;
 
 /** Sanctions on whole sectors or the whole economy, not only on named people. */
 const BROAD_SANCTIONS_IMPOSERS = ["OFAC", "UK", "EU"] as const;
@@ -34,11 +38,32 @@ export function hasBroadSanctionsFromUsUkEu(programs: ReadonlyArray<{ imposer: s
   return BROAD_SANCTIONS_IMPOSERS.every((imposer) => broad.has(imposer));
 }
 
-export function countryRiskMinimumScore(
+type Listing = FatfStatus["listing"] | null;
+
+/** The highest minimum wins. At a tie both reasons are named, the other one first. */
+function withFatfMinimum(
+  other: CountryRiskMinimumScore | null,
+  underlyingScore: number,
+  listing: Listing,
+): CountryRiskMinimumScore | null {
+  if (listing !== "call-for-action" && listing !== "increased-monitoring") return other;
+  const black = listing === "call-for-action";
+  const value = black ? FATF_CALL_FOR_ACTION_MINIMUM : FATF_INCREASED_MONITORING_MINIMUM;
+  const reason = black ? "subject to a FATF call for action" : "under increased monitoring by the FATF";
+  if (other && other.value > value) return other;
+  if (other && other.value === value) {
+    // A reason made of two sentences has to come last to read properly.
+    const pair = other.reason.includes(". ") ? [reason, other.reason] : [other.reason, reason];
+    return { ...other, reason: pair.join(" and ") };
+  }
+  return { value, applied: underlyingScore < value, reason, sourceUrl: FATF_SOURCE_URL, checkedAt: FATF_VERIFIED_AT.slice(0, 10) };
+}
+
+function euMinimum(
   iso2: string,
   underlyingScore: number | null,
   programs: ReadonlyArray<{ imposer: string; tier: SanctionsTier }>,
-  euListed = isEuHighRiskListed(iso2),
+  euListed: boolean,
 ): CountryRiskMinimumScore | null {
   if (underlyingScore === null || !euListed) return null;
   const broad = hasBroadSanctionsFromUsUkEu(programs);
@@ -52,6 +77,17 @@ export function countryRiskMinimumScore(
     sourceUrl: EU_HIGH_RISK_SOURCE_URL,
     checkedAt: EU_HIGH_RISK_CHECKED_AT,
   };
+}
+
+export function countryRiskMinimumScore(
+  iso2: string,
+  underlyingScore: number | null,
+  programs: ReadonlyArray<{ imposer: string; tier: SanctionsTier }>,
+  euListed = isEuHighRiskListed(iso2),
+  fatfListing: Listing = getFatfStatus(iso2.toUpperCase())?.listing ?? null,
+): CountryRiskMinimumScore | null {
+  if (underlyingScore === null) return null;
+  return withFatfMinimum(euMinimum(iso2, underlyingScore, programs, euListed), underlyingScore, fatfListing);
 }
 
 // The date of the scope review, not the start of a legal restriction or an
@@ -107,9 +143,21 @@ export function countryRiskMinimumScoreV4(
   programs: readonly Programme[],
   euListed = isEuHighRiskListed(iso2),
   asOf = new Date(),
+  fatfListing: Listing = getFatfStatus(iso2.toUpperCase())?.listing ?? null,
 ): CountryRiskMinimumScore | null {
   if (underlyingScore === null) return null;
-  const incumbent = countryRiskMinimumScore(iso2, underlyingScore, programs, euListed);
+  return withFatfMinimum(scopeMinimum(iso2, underlyingScore, programs, euListed, asOf), underlyingScore, fatfListing);
+}
+
+/** The EU list and the reviewed restrictions, before the FATF lists. */
+function scopeMinimum(
+  iso2: string,
+  underlyingScore: number,
+  programs: readonly Programme[],
+  euListed: boolean,
+  asOf: Date,
+): CountryRiskMinimumScore | null {
+  const incumbent = euMinimum(iso2, underlyingScore, programs, euListed);
   const measures = reviewed.get(iso2.toUpperCase());
   if (!measures || !Number.isFinite(asOf.getTime())) return incumbent;
   const day = asOf.toISOString().slice(0, 10);

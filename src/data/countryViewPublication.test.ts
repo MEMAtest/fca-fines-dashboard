@@ -25,7 +25,7 @@ describe("country score publication safeguards", () => {
     // 214, not 213: US Virgin Islands has five of the six WGI dimensions, and
     // hasGovernanceData() only recognised the complete-series table, so it was
     // the one country in the list with no page at all.
-    expect(index).toHaveLength(214);
+    expect(index).toHaveLength(218);
     // The invariant that matters, and the reason this test exists: absent
     // evidence must never surface as a 0.0 "no risk" score.
     expect(index.filter((entry) => entry.score === 0)).toEqual([]);
@@ -49,17 +49,17 @@ describe("country score publication safeguards", () => {
 
   it("includes complete and provisional jurisdictions in ranks and regional averages", () => {
     const rated = buildCountryIndex().filter((entry) => entry.score !== null);
-    expect(rated).toHaveLength(214);
+    expect(rated).toHaveLength(218);
     // Governance-only proxies remain visible but are excluded from exact rank.
-    expect(globalRank("GB").total).toBe(205);
-    expect(regionalAverages().reduce((sum, region) => sum + region.count, 0)).toBe(214);
+    expect(globalRank("GB").total).toBe(202);
+    expect(regionalAverages().reduce((sum, region) => sum + region.count, 0)).toBe(218);
   });
 
   it("keeps governance-only proxies visible without assigning an exact rank", () => {
     const proxy = buildCountryIndex().find((entry) => entry.resultKind === "indicative-governance-proxy");
     expect(proxy).toBeDefined();
     expect(proxy?.score).not.toBeNull();
-    expect(globalRank(proxy!.country.iso2)).toMatchObject({ rank: null, total: 205 });
+    expect(globalRank(proxy!.country.iso2)).toMatchObject({ rank: null, total: 202 });
   });
 
   it("exposes only the complete promoted sanctions snapshot", () => {

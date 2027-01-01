@@ -25,7 +25,7 @@ const assessment: FatfAssessmentRecord = {
   ])),
 };
 
-describe("country risk v4.2", () => {
+describe("country risk v4.3", () => {
   it("assigns the published boundaries independently of the treatment policy", () => {
     expect([3.7, 3.8, 4.9, 5, 6.9, 7].map(x => currentBandFor(x)))
       .toEqual(["low", "moderate", "moderate", "high", "high", "very-high"]);
@@ -61,15 +61,15 @@ describe("country risk v4.2", () => {
     expect(older.band).toBe(younger.band);
   });
 
-  it("reconciles age sensitivity across all 214, respecting minimums and provisional scores", () => {
+  it("reconciles age sensitivity across all 218, respecting minimums and provisional scores", () => {
     const rows = pageCountries().map(({ iso2, region }) => ({ region, ...computeCountryRiskV3(iso2, { asOf }) }));
-    expect(rows).toHaveLength(214);
+    expect(rows).toHaveLength(218);
     const aged = rows.filter(r => r.sensitivity.assessmentAge);
     expect(aged).toHaveLength(103);
     expect(aged.every(r => r.status === "complete")).toBe(true);
     expect(aged.filter(r => r.region === "Africa")).toHaveLength(26);
     const sensitive = aged.filter(r => r.sensitivity.assessmentAge?.bandSensitive);
-    expect(sensitive).toHaveLength(38);
+    expect(sensitive).toHaveLength(37);
     expect(sensitive.filter(r => r.region === "Africa").map(r => r.iso2).sort())
       .toEqual(["BW", "EG", "GH", "MA", "MW", "SC", "ZA", "ZM"]);
     expect(aged.find(r => r.iso2 === "BY")?.sensitivity.assessmentAge?.bandSensitive).toBe(false);

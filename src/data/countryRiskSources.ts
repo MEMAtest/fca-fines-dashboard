@@ -9,7 +9,9 @@ import {
   FATF_ASSESSMENT_SHA256,
 } from "./fatfAssessmentData.js";
 import { GOVERNANCE_RETRIEVED_AT, GOVERNANCE_SHA256, GOVERNANCE_SOURCE, GOVERNANCE_VINTAGE } from "./governanceData.js";
-import { getCurrentGovernanceDimensions, governanceSourceFor, WGI_2025 } from "./governanceV4.js";
+import { getCurrentGovernanceDimensions, governanceSourceFor, WGI_2025, WGI_2025_SUPPLEMENT } from "./governanceV4.js";
+import { ratingEstimate } from "./estimatedGovernance.js";
+import { nameInSentence } from "./nameInSentence.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "./sanctionsApprovedData.js";
 import {
   SANCTIONS_CANDIDATE_COUNTRY_COUNT,
@@ -131,6 +133,14 @@ export function fatfListsCurrentBetweenPlenaries(retrievedAt: string, asOf: Date
 
 function governanceForCurrent(source: CountryRiskSourceStatus, iso2?: string): CountryRiskSourceStatus {
   const snapshot = iso2 ? governanceSourceFor(iso2) : WGI_2025;
+  const estimate = iso2 ? ratingEstimate(iso2) : null;
+  if (estimate) {
+    return {
+      ...source, sourceUrl: WGI_2025.sourceUrl, state: "current",
+      effectiveAt: WGI_2025.vintage, retrievedAt: WGI_2025.retrievedAt, sha256: WGI_2025.sha256,
+      note: `The World Bank publishes no figures for this jurisdiction. Governance and political stability are estimated from the weakest 2025 figures among ${nameInSentence(estimate.parent.name)} and its territories that have them.`,
+    };
+  }
   if (iso2 && !getCurrentGovernanceDimensions(iso2)) {
     return {
       ...source, state: "unavailable", scored: false,
@@ -140,11 +150,11 @@ function governanceForCurrent(source: CountryRiskSourceStatus, iso2?: string): C
   }
   return {
     ...source, sourceUrl: snapshot.sourceUrl, state: "current",
-    effectiveAt: snapshot.vintage, retrievedAt: snapshot.retrievedAt, sha256: snapshot.sha256,
-    note: snapshot.vintage === "2024"
-      ? "This provisional rating retains 2024 World Bank governance data because a comparable assessment is unavailable."
-      : "World Bank, Worldwide Governance Indicators, 2026 update (CC BY 4.0). We use the 2025 scores out of 100, not percentile ranks." +
-        (iso2 ? "" : " Provisional ratings retain 2024 inputs where available; otherwise this pillar is excluded."),
+    effectiveAt: snapshot.vintage, retrievedAt: snapshot.retrievedAt,
+    sha256: "sha256" in snapshot ? snapshot.sha256 : null,
+    note: snapshot === WGI_2025_SUPPLEMENT
+      ? "World Bank, Worldwide Governance Indicators, 2025 scores out of 100 from the Data360 API (CC BY 4.0). These ratings stay provisional."
+      : "World Bank, Worldwide Governance Indicators, 2026 update (CC BY 4.0). We use the 2025 scores out of 100, not percentile ranks.",
   };
 }
 

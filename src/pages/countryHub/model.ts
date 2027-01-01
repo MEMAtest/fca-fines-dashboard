@@ -130,7 +130,9 @@ export function buildHubModel(
       : "FATF member"
     : regulatory.fsrbs.length > 0
       ? `FATF-style regional body: ${regulatory.fsrbs.map((f) => f.code).join(" · ")}`
-      : "Outside the FATF regional network";
+      : regulatory.observerOf
+        ? `Not a member of the FATF network. Observer of the ${regulatory.observerOf.map((f) => f.code).join(" · ")}`
+        : "Outside the FATF regional network";
 
   // Framework signals: deterministic, data-derived only (no invented statutes).
   const ruleOfLaw = breakdown.domains.find((d) => d.key === "ruleOfLaw");

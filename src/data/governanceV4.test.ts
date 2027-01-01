@@ -9,12 +9,15 @@ describe("v4 governance", () => {
   it("matches every governance pillar in the 29 December review, without re-scoring provisional jurisdictions", () => {
     const codes = COUNTRIES.map(c => c.iso2);
     const reviewed = codes.filter(usesV4Governance);
-    const retained = codes.filter(code => !usesV4Governance(code));
+    const unreviewed = codes.filter(code => !usesV4Governance(code));
     expect(reviewed).toHaveLength(191);
-    expect(retained).toHaveLength(23);
-    expect(retained.filter(code => getCurrentGovernanceDimensions(code))).toHaveLength(14);
-    expect(retained.every(code => getGovernanceVintage(code) === "2024")).toBe(true);
-    expect(getCurrentGovernanceDimensions("VI")?.pv).toBe(82);
+    expect(unreviewed).toHaveLength(27);
+    const supplement = unreviewed.filter(code => getCurrentGovernanceDimensions(code));
+    expect(supplement.sort().join(" ")).toBe("AF AS FM GU IR KI KP LY PR PS SD SO SS SY TV VI XK YE");
+    expect(supplement.every(code => getGovernanceVintage(code) === "2025")).toBe(true);
+    for (const code of ["AS", "GU", "VI"]) {
+      expect(v4GovernanceRisk(getCurrentGovernanceDimensions(code)).evidenceCount, code).toBe(5);
+    }
     expect(getCurrentGovernanceDimensions("VA")).toBeUndefined();
     // Independently calculated from [iso, governance] for each nonblank model
     // in the 214-calibration.csv supplied for release, sorted by ISO code.

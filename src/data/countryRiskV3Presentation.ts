@@ -64,13 +64,27 @@ export function countryRiskV3ResultKindLabel(kind: CountryRiskV3Result["resultKi
   return "Provisional composite score";
 }
 
-export function countryRiskV3ResultKindExplanation(kind: CountryRiskV3Result["resultKind"]): string {
+/** Governance and stability borrowed from the parent and its territories. */
+export const isEstimatedRating = (result: Pick<CountryRiskV3Result, "pillars">) =>
+  result.pillars.governance.coverageStatus === "estimated";
+
+export function countryRiskV3PillarLabel(
+  result: Pick<CountryRiskV3Result, "pillars">,
+  key: keyof typeof COUNTRY_RISK_V3_PILLAR_LABELS,
+): string {
+  const label = COUNTRY_RISK_V3_PILLAR_LABELS[key];
+  return result.pillars[key]?.coverageStatus === "estimated" ? `${label} (estimated)` : label;
+}
+
+export function countryRiskV3ResultKindExplanation(kind: CountryRiskV3Result["resultKind"], estimated = false): string {
+  if (estimated) return "All four parts are weighted as usual, but governance and political stability are estimated. The result is less certain than a full rating.";
   if (kind === "complete") return "All four risk factors are available and weighted using the published formula.";
   if (kind === "indicative-governance-proxy") return "Only World Bank governance evidence is available. This remains visible for discovery but is excluded from exact global ranking.";
   return "Some underlying evidence is unavailable; the available pillars are reweighted transparently and the result should not be treated as equally certain as a composite score.";
 }
 
-export function countryRiskV3StatusExplanation(status: CountryRiskV3Result["status"]): string {
+export function countryRiskV3StatusExplanation(status: CountryRiskV3Result["status"], estimated = false): string {
+  if (estimated) return "This rating is provisional. Governance and political stability are estimated because the World Bank publishes no figures here.";
   if (status === "complete") return "All four risk factors are available.";
   if (status === "provisional") return "This rating is provisional. We retain the previous calculation where information is missing, rather than treating gaps as low risk.";
   return "No scored evidence is available, so no headline score is published.";
@@ -142,9 +156,9 @@ export function buildCountryRiskV3PublicExplanation(result: CountryRiskV3Result)
   const keys = countryRiskV3PublishedPillarKeys(result);
   return {
     statusLabel: countryRiskV3StatusLabel(result.status),
-    statusExplanation: countryRiskV3StatusExplanation(result.status),
+    statusExplanation: countryRiskV3StatusExplanation(result.status, isEstimatedRating(result)),
     resultKindLabel: countryRiskV3ResultKindLabel(result.resultKind),
-    resultKindExplanation: countryRiskV3ResultKindExplanation(result.resultKind),
+    resultKindExplanation: countryRiskV3ResultKindExplanation(result.resultKind, isEstimatedRating(result)),
     confidenceLabel: countryRiskV3ConfidenceLabel(result.confidence, result.status),
     nearThreshold: result.sensitivity.nearThreshold,
     sensitivityLabel: result.sensitivity.scoreRange
@@ -152,7 +166,7 @@ export function buildCountryRiskV3PublicExplanation(result: CountryRiskV3Result)
       : null,
     pillars: keys.map((key) => ({
       key,
-      label: COUNTRY_RISK_V3_PILLAR_LABELS[key],
+      label: countryRiskV3PillarLabel(result, key),
       score: result.pillars[key].score,
       appliedWeight: result.pillars[key].appliedWeight,
       contribution: result.pillars[key].contribution,
@@ -179,7 +193,7 @@ function buildCountryRiskV3Calculation(
     .filter(({ pillar }) => pillar.score !== null && pillar.contribution !== null)
     .map(({ key, pillar }) => ({
       key,
-      label: COUNTRY_RISK_V3_PILLAR_LABELS[key],
+      label: countryRiskV3PillarLabel(result, key),
       score: pillar.score as number,
       weightPct: Math.round(pillar.appliedWeight * 1000) / 10,
       contribution: pillar.contribution as number,
