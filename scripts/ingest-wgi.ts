@@ -47,25 +47,33 @@ interface Row {
 async function fetchPercentiles(indicator: string, year: string): Promise<{ values: Map<string, number>; rawSha256: string | null }> {
   const url =
     `${BASE}?DATABASE_ID=WB_WGI&INDICATOR=${indicator}` +
-    `&COMP_BREAKDOWN_1=WGI_SC&timePeriodFrom=${year}&timePeriodTo=${year}&per_page=1000`;
+    `&COMP_BREAKDOWN_1=WGI_SC&timePeriodFrom=${year}&timePeriodTo=${year}`;
   const map = new Map<string, number>();
   for (let attempt = 0; attempt < FETCH_ATTEMPTS; attempt++) {
     try {
-      const res = await fetch(url, {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "RegActions-source-assurance/1.0 (+https://regactions.com/methodology/country-risk)",
-        },
-        signal: AbortSignal.timeout(45_000),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const body = await res.text();
-      const json = JSON.parse(body) as { value?: Row[] };
-      if (!Array.isArray(json.value)) throw new Error("World Bank response has no value array");
-      for (const r of json.value ?? []) {
-        if (r.COMP_BREAKDOWN_1 !== "WGI_SC") continue; // percentile rank only
-        const v = Number(r.OBS_VALUE);
-        if (!Number.isNaN(v)) map.set(r.REF_AREA, v);
+      // The API pages by itself (it rejects per_page with EA500001), so follow it with `skip`.
+      let body = "";
+      for (let skip = 0, total = 1; skip < total;) {
+        const res = await fetch(skip ? `${url}&skip=${skip}` : url, {
+          headers: {
+            Accept: "application/json",
+            "User-Agent": "RegActions-source-assurance/1.0 (+https://regactions.com/methodology/country-risk)",
+          },
+          signal: AbortSignal.timeout(45_000),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const page = await res.text();
+        const json = JSON.parse(page) as { count?: number; value?: Row[] };
+        if (!Array.isArray(json.value)) throw new Error("World Bank response has no value array");
+        for (const r of json.value) {
+          if (r.COMP_BREAKDOWN_1 !== "WGI_SC") continue; // percentile rank only
+          const v = Number(r.OBS_VALUE);
+          if (!Number.isNaN(v)) map.set(r.REF_AREA, v);
+        }
+        body += page;
+        total = json.count ?? json.value.length;
+        if (!json.value.length) break;
+        skip += json.value.length;
       }
       return { values: map, rawSha256: createHash("sha256").update(body).digest("hex") };
     } catch (err) {

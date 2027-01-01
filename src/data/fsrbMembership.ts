@@ -37,8 +37,11 @@
  *   - Comoros (KM) and Sao Tome (ST) are GIABA members despite the wider region.
  *   - UK Crown Dependencies Jersey (JE) and Guernsey (GG) are individually
  *     MONEYVAL-evaluated (not covered only via the UK).
- *   - APG includes the seven Pacific island members represented in countries.ts:
- *     Cook Islands, Marshall Islands, Nauru, Niue, Palau, Solomon Islands and Tonga.
+ *   - APG includes eight small Pacific island members represented in countries.ts:
+ *     Cook Islands, Marshall Islands, Nauru, Niue, Palau, Solomon Islands, Tonga
+ *     and Tuvalu (member since July 2023; no mutual evaluation published).
+ *   - Kiribati and Micronesia observe the APG. Observers are not members, so they
+ *     sit in FSRB_OBSERVERS (checked at apgml.org on 1 January 2027).
  *   - CFATF membership includes its Caribbean territories as separate assessed
  *     jurisdictions, including Anguilla, Aruba, Curaçao, Montserrat, Sint Maarten
  *     and the Turks and Caicos Islands.
@@ -195,6 +198,7 @@ export const FSRB_MEMBERSHIP: Record<string, FsrbCode[]> = {
   TH: ["APG"],
   TL: ["APG"],
   TO: ["APG"],
+  TV: ["APG"],
   US: ["APG", "CFATF"],
   VU: ["APG"],
   VN: ["APG"],
@@ -366,6 +370,12 @@ export const FSRB_MEMBERSHIP: Record<string, FsrbCode[]> = {
   UY: ["GAFILAT"],
 };
 
+/** Jurisdictions that attend a regional body without being a member of any. */
+export const FSRB_OBSERVERS: Record<string, FsrbCode[]> = {
+  FM: ["APG"],
+  KI: ["APG"],
+};
+
 export interface FatfNetwork {
   /** True if the country is a direct FATF member. */
   fatfMember: boolean;
@@ -373,6 +383,8 @@ export interface FatfNetwork {
   suspended?: boolean;
   /** Resolved FSRB body records the country belongs to (may be empty). */
   fsrbs: Fsrb[];
+  /** Bodies it observes. Never counts as membership. */
+  observerOf?: Fsrb[];
 }
 
 /**
@@ -386,7 +398,8 @@ export function getFatfNetwork(iso2: string): FatfNetwork {
   const suspended = fatfMember && FATF_SUSPENDED.includes(code);
   const fsrbCodes = FSRB_MEMBERSHIP[code] ?? [];
   const fsrbs = fsrbCodes.map((c) => FSRBS[c]);
-  return { fatfMember, suspended: suspended || undefined, fsrbs };
+  const observerOf = FSRB_OBSERVERS[code]?.map((c) => FSRBS[c]);
+  return { fatfMember, suspended: suspended || undefined, fsrbs, observerOf };
 }
 
 /** True if the country sits in the FATF network at all (direct member or an FSRB). */
