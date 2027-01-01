@@ -456,8 +456,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Ingest the latest complete WGI release
-        run: npx tsx scripts/ingest-wgi.ts
+      - name: Check the current WGI publication against the reviewed governance inputs
+        env:
+          WGI_REPORT: ${{ runner.temp }}/wgi-report.json
+        run: node --import tsx/esm scripts/country-risk/check-wgi.ts
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: wgi-release-check
+          path: ${{ runner.temp }}/wgi-report.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Ingest the latest official CPI release for context
         run: npm run country-risk:ingest-cpi
       - env:
