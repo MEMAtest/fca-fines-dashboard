@@ -37,3 +37,19 @@ it("has exactly eight EU announcements, not legal commencement or score events",
     true,
   );
 });
+
+import { assessmentIndex, swissIndex } from "./evidenceIndex.js";
+it("ignores the Jersey forms outage banner but preserves assessment changes", () => {
+  const page = "<h1>Money Laundering (2023)</h1><a href='report.pdf'>Report</a>";
+  const index = assessmentIndex(page, "je");
+  expect(assessmentIndex('<p class="publicNotice">Online forms unavailable</p>' + page, "je")).toEqual(index);
+  expect(assessmentIndex(page + "<p>New report</p>", "je")).not.toEqual(index);
+  expect(assessmentIndex(page.replace("report.pdf","new.pdf"), "je")).not.toEqual(index);
+});
+it("compares Swiss titles and URLs independent of publication order", () => {
+  const a = { metaInfos: 1, title: 2, url: 3 }, b = { metaInfos: 1, title: 4, url: 5 };
+  const page = (items: unknown[]) => swissIndex(`<script id="__NUXT_DATA__">${JSON.stringify(items)}</script>`);
+  const labels = ["one", "/1", "two", "/2"];
+  expect(page([a,b,...labels])).toEqual(page([b,a,...labels]));
+  expect(page([a,b,...labels])).not.toEqual(page([b,a,...labels.slice(0,3),"/3"]));
+});

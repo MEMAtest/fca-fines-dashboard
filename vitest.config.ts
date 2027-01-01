@@ -13,6 +13,7 @@ export default defineConfig({
       'src/**/*.{test,spec}.{ts,tsx}',
       'api/**/*.{test,spec}.{ts,tsx}',
       'server/**/*.{test,spec}.{ts,tsx}',
+      'scripts/country-risk/evidenceDiff.test.ts',
       'scripts/country-risk/lib/**/*.{test,spec}.{ts,tsx}',
       'scripts/coverage-agent/lib/**/*.{test,spec}.{ts,tsx}',
       'scripts/lib/**/*.{test,spec}.{ts,tsx}',

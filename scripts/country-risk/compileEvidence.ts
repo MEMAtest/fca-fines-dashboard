@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { resolveCountry, getCountryByIso2 } from "../../src/data/countries.js";
 import { origins, type Origin } from "./evidenceOrigins.js";
 import { recordedCrime } from "./recordedCrime.js";
+import { assessmentIndex, swissIndex } from "./evidenceIndex.js";
 import { surveyRows } from "./findex.js";
 
 const digest = (input: string | Buffer) => createHash("sha256").update(input).digest("hex");
@@ -294,10 +295,7 @@ export function compile(dir: string) {
     ensure(raw(id).startsWith("%PDF-") && data[id].length > 100000, "Missing assessment " + id);
   }
   for (const id of ["je","gg"] as const) {
-    const $ = load(raw(id));
-    const content = tidy($("h1,h2,p").text());
-    ensure(content.includes(id === "je" ? "Money Laundering (2023)" : "December 2023"), "Check assessment index " + id);
-    mark(id, [content, $("a[href]").toArray().map(a => $(a).attr("href")).filter(h => /NRA|assessment|\.pdf/i.test(h!))]);
+    mark(id, assessmentIndex(raw(id), id));
   }
   const offences = recordedCrime(raw("estat"));
   const panama = panamaReports(raw("panamaLicence"),data.panamaFraud);
@@ -339,13 +337,7 @@ export function compile(dir: string) {
     const $ = load(raw(id));
     mark(id, id === "jp" ? table(raw(id)) : tidy($("main").text()));
   }
-  const ch = JSON.parse(load(raw("ch"))("#__NUXT_DATA__").text());
-  mark(
-    "ch",
-    ch
-      .filter((v: { metaInfos?: number }) => v?.metaInfos)
-      .map((v: { title: number; url: number }) => [ch[v.title], ch[v.url]]),
-  );
+  mark("ch", swissIndex(raw("ch")));
   ensure(
     raw("oecdData").includes(origins.oecdm) && raw("oecdm").includes("Last update: 8 December 2026"),
     "New OECD release: review before switching",
