@@ -37,7 +37,7 @@ import {
 import { getCountryByIso2, countrySlug } from "../data/countries.js";
 import { isFcaCourtOutcome } from "../data/fcaFineReportScope.js";
 import { fcaFinesPage } from "../data/fcaFinesPage.js";
-import { latestFcaMonthReview } from "../data/fcaReviews.js";
+import { latestFcaMonthReview, worldReviewFor } from "../data/fcaReviews.js";
 import { fcaSeo, regulatorSeo } from "../data/regulatorSeo.js";
 import { publicRegulatorScope } from "../data/publicRegulatorScope.js";
 import { useDebounce } from "../hooks/useDebounce.js";
@@ -255,6 +255,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
   // January starts empty, so the answer and its links stay useful with last year's.
   const answered = thisYear.count > 0 || !completeLastYear || !lastYear.count ? thisYear : lastYear;
   const officialPage = fcaFinesPage(CURRENT_YEAR, thisYear.count > 0);
+  const worldReview = worldReviewFor(code);
   const latestReview = isFcaOverview ? latestFcaMonthReview() : null;
   const finesSentence = ({ count, amount }: typeof thisYear) => `${count.toLocaleString("en-GB")} FCA-issued ${count === 1 ? "fine" : "fines"} totalling £${amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}`;
   const showFcaAnswer = isFcaOverview && completeFcaYear && selectedYears.length === 0 && theme === "All" && sector === "All" && !query && !debouncedQuery && !primary.loading && !primary.error;
@@ -298,6 +299,7 @@ export function RegulatorWorkspace({ view }: RegulatorWorkspaceProps) {
                 <Link to={year === CURRENT_YEAR ? `/regulators/${regulatorCode}` : `/regulators/${regulatorCode}?year=${CURRENT_YEAR}`}>
                   {year === CURRENT_YEAR ? "See all years" : `${code} actions and fines this year (${CURRENT_YEAR})`} <ArrowRight size={13} />
                 </Link>
+                {worldReview && <Link to={worldReview.href}>{worldReview.title.split(":")[0]} <ArrowRight size={13} /></Link>}
               </div>}
               {isFcaOverview && !showFcaAnswer && <div className="regulator-workspace__answer-links">
                 <Link to={`/topics/fca-fines-${CURRENT_YEAR}`}>FCA fines this year <ArrowRight size={13} /></Link>

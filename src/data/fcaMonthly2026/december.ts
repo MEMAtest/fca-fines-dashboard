@@ -130,7 +130,7 @@ For small firms, pay the FCA's invoices and send the returns. Charges for missed
 
 ## What Comes Next
 
-Read [FCA Fines November 2026](/blog/fca-fines-november-2026) for the month before, or the [FCA fines 2026 topic hub](/topics/fca-fines-2026) for every month of the year. To hear about new cases, use the email option on the [FCA fines page](/regulators/fca).
+Read [FCA Fines November 2026](/blog/fca-fines-november-2026) for the month before, or the [FCA fines 2026 topic hub](/topics/fca-fines-2026) for every month of the year. Fines by other regulators that month are in [Regulatory Fines December 2026](/blog/regulatory-roundup-december-2026). To hear about new cases, use the email option on the [FCA fines page](/regulators/fca).
 
 ## About the Data
 

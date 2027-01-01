@@ -45,6 +45,15 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "readTime": "6 min read"
   },
   {
+    "slug": "regulatory-roundup-december-2026",
+    "title": "Regulatory Fines December 2026: Korean Banks, Entain and Steinhoff",
+    "excerpt": "Seven South Korean banks were fined about £207 million and Entain A$185 million in December 2026. See the biggest fines outside the FCA, and why.",
+    "category": "Global Enforcement",
+    "date": "1 January 2027",
+    "dateISO": "2027-01-01",
+    "readTime": "7 min read"
+  },
+  {
     "slug": "payment-firm-fines",
     "title": "Payment firm fines: what went wrong in 15 cases",
     "excerpt": "Some payment firms were fined millions for not reporting suspicious activity. Others lost permission over a missing registration. We read 15 official notices.",
@@ -686,4 +695,4 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
 ];
 
 /** Total published articles, for "all N insights" style counts. */
-export const BLOG_ARTICLE_COUNT = 74;
+export const BLOG_ARTICLE_COUNT = 75;
