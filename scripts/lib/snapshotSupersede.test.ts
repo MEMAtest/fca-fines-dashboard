@@ -8,6 +8,6 @@ describe("replacing a same-day snapshot", () => {
     expect(keepsExisting(entry("4.2.0"), "2027-01-01", true)).toBe(false);
     expect(keepsExisting(entry("4.2.0"), "2027-01-01", false)).toBe(true);
     expect(keepsExisting(entry("4.3.0"), "2027-01-01", true)).toBe(true);
-    expect(keepsExisting(entry("4.2.0"), "2027-01-01", false)).toBe(false);
+    expect(keepsExisting(entry("4.2.0"), "2027-01-03", false)).toBe(false);
   });
 });

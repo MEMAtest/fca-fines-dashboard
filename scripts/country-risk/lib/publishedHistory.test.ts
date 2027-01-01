@@ -16,7 +16,7 @@ describe("4.3 immutable publication ledger", () => {
       const weighted = Math.round((total + 1e-9) * 10) / 10;
       expect(links[2].evidence.underlyingScore, score.iso2).toBe(weighted);
       expect(Math.max(weighted, score.floors[0]?.value ?? 0)).toBe(score.score);
-      if (!links[1].evidence.dimensions) {
+      if (!links[1].evidence.dimensions && links[1].evidence.governance.coverageStatus !== "estimated") {
         expect(links[1].evidence.source).toMatchObject({ state: "unavailable", effectiveAt: null });
       }
     }

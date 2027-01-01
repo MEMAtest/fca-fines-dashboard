@@ -26,7 +26,7 @@ describe("published country snapshot", () => {
       status: "provisional", resultKind: "provisional", pillars: { icrg: { score: 9.5 } },
     });
     expect(rows.find(r => r.iso2 === "GG")).toMatchObject({
-      status: "provisional", resultKind: "provisional", pillars: { governance: { score: null } },
+      status: "provisional", resultKind: "provisional", pillars: { governance: { score: 2.9, coverageStatus: "estimated" } },
     });
     expect(rows.find(r => r.iso2 === "BY")).toMatchObject({
       status: "complete", minimumScore: { value: 7, applied: true },
