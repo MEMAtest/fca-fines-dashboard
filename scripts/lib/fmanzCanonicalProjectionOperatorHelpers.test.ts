@@ -285,8 +285,24 @@ describe("FMA canonical projection operator helpers", () => {
   });
 
   it("preserves all 11 captured index definitions with collision-safe staging names", () => {
-    const metadata = JSON.parse(readFileSync("/Users/omosanya_main/storage-audit/regactions-20261019/fmanz-projection-definitions-before.json", "utf8")) as { indexes: Array<{ indexname: string; indexdef: string }> };
-    const plan = buildIndexPlan(metadata.indexes);
+    // Build the same eleven pg_indexes definitions from the public migrations.
+    // The operator's private audit directory is not a CI fixture.
+    const sql = [
+      "20260813_enforcement_evidence_quality_guard.sql",
+      "20261011_canonical_regulator_created_index.sql",
+    ].map(file => readFileSync(`migrations/${file}`, "utf8")).join("\n").replace(/\s+/g, " ");
+    const indexes = Array.from(sql.matchAll(
+      /CREATE (UNIQUE )?INDEX (?:IF NOT EXISTS )?(idx_all_regulatory_fines_canonical_\w+) ON public\.all_regulatory_fines_canonical( USING GIN)?(\([^;]+)/g,
+    ), ([, unique, indexname, gin, columns]) => ({
+      indexname,
+      indexdef: `CREATE ${unique ?? ""}INDEX ${indexname} ON public.all_regulatory_fines_canonical USING ${gin ? "gin" : "btree"} ${columns}`,
+    }));
+    const plan = buildIndexPlan(indexes);
+    for (const item of plan) {
+      const original = indexes.find(idx => idx.indexname === item.indexname)!;
+      expect(item.createSql).toBe(original.indexdef.replace(item.indexname, item.stageName)
+        .replace("ON public.all_regulatory_fines_canonical ", "ON public.all_regulatory_fines_canonical_fma_stage_20261021 "));
+    }
     expect(plan).toHaveLength(11);
     expect(new Set(plan.map((item) => item.stageName)).size).toBe(11);
     expect(new Set(plan.map((item) => item.archiveName)).size).toBe(11);
