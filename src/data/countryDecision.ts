@@ -344,7 +344,7 @@ function verdict(input: DecisionContext): { headline: string; paragraph: string 
             : null;
     return {
       headline: legalHeadline ?? "Not enough information for a country risk score",
-      paragraph: `${input.name} has information for fewer than two parts of the score, so RegActions does not publish a number or risk band. ${fatfPhrase} Missing information is not treated as zero or Low risk.`,
+      paragraph: `${input.name} has information for fewer than two parts of the score, so RegActions does not publish a number or risk band. ${fatfPhrase} Missing information is not treated as zero or Lower risk.`,
     };
   }
   const drivers = scoredPillars(input);
@@ -374,7 +374,7 @@ function verdict(input: DecisionContext): { headline: string; paragraph: string 
       ? ""
       : " Firms should apply additional scrutiny where exposure involves state-linked entities, restricted sectors, sensitive technology, dual-use goods or politically exposed counterparties.";
   const statusClause = input.riskResult.status === "provisional"
-    ? " Some information is unavailable, so the available parts are rebalanced and the country will not be labelled Low risk while information is missing."
+    ? " Some information is unavailable, so the available parts are rebalanced and the country will not be labelled Lower risk while information is missing."
     : "";
   const paragraph = `${input.name}'s country risk score is ${input.riskResult.score.toFixed(1)}/10, placing it in the ${bandLower}-risk band.${input.riskResult.minimumNote ? ` ${input.riskResult.minimumNote}` : ""}${statusClause} The principal score driver is ${driverPhrase}. Separately, the treatment overlays show that ${input.name} is ${fatfPhrase}, and that ${sancClause}.${scrutiny}`;
   return { headline, paragraph };

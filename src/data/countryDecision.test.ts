@@ -37,8 +37,8 @@ describe("country decision missing-evidence handling", () => {
       expect(country).toBeDefined();
       const view = buildCountryView(country!);
       expect(view.scoreStatus).toBe("provisional");
-      expect(view.decision.verdictHeadline).not.toContain("Low country risk");
-      expect(view.decision.verdictParagraph).toContain("will not be labelled Low risk");
+      expect(view.decision.verdictHeadline).not.toContain("Lower country risk");
+      expect(view.decision.verdictParagraph).toContain("will not be labelled Lower risk");
     });
   }
 });

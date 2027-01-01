@@ -69,7 +69,7 @@ export function CountryMethodologyV2() {
         <h2 className="cx-method__h2">When information is missing</h2>
         <div className="cx-callout">
           <div className="cx-callout__item"><strong>Full information available</strong><span>All three parts of the score are available. Data coverage is strongest when every source is current.</span></div>
-          <div className="cx-callout__item"><strong>Some information unavailable</strong><span>One part is missing. The other parts are rebalanced, and the country will not be labelled Low risk while information is missing.</span></div>
+          <div className="cx-callout__item"><strong>Some information unavailable</strong><span>One part is missing. The other parts are rebalanced, and the country will not be labelled Lower risk while information is missing.</span></div>
           <div className="cx-callout__item"><strong>Not enough information to score</strong><span>Fewer than two parts are available, so no headline score is published. Missing information is never entered as zero.</span></div>
         </div>
       </section>
