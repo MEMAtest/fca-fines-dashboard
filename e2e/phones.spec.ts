@@ -95,11 +95,12 @@ for (const name of ['iPhone 15', 'iPhone SE', 'iPad Mini'] as const) {
       await expect(page.locator('.cv-checks')).toContainText(/1 of \d points/);
     });
 
-    test('Watch opens the email form on a regulator page', async ({ page }) => {
+    for (const wait of [0, 8000]) test(`Watch opens the email form on a regulator page${wait ? ' while its records are still loading' : ''}`, async ({ page }) => {
       test.skip(!live, 'needs the live record');
+      if (wait) await page.route('**/api/**', async (route) => { await new Promise((done) => setTimeout(done, wait)); await route.continue().catch(() => undefined); });
       await page.goto('/regulators/fca');
       await page.getByRole('button', { name: 'Watch', exact: true }).tap();
-      await expect(page.locator('#email-me').getByLabel('Email address')).toBeInViewport();
+      await expect(page.locator('.page-watch').getByLabel('Email address').filter({ visible: true })).toBeInViewport();
     });
   });
 }

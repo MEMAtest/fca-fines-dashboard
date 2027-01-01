@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { Bell, BellRing } from "lucide-react";
 import { resolvePageWatch, WATCH_TOPICS, watchTopics, type WatchTopic } from "../data/pageWatch.js";
 import { setWatchState, watchState, WATCH_EVENT, type WatchState } from "../utils/pageWatchState.js";
+import { InsightDialog } from "./insight/InsightDialog.js";
 import { revealSection } from "./SectionTabs.js";
 import "../styles/page-watch.css";
 
@@ -16,17 +17,22 @@ export function useWatchState(path: string): WatchState {
   return state;
 }
 
-/** Header shortcut to the form below; it never claims more than has happened. */
+/**
+ * Header shortcut to the form below; it never claims more than has happened. The form
+ * arrives with the page's records, so until then, or if they fail, it opens in a window.
+ */
 export function PageWatchButton({ path }: { path: string }) {
   const watch = useMemo(() => resolvePageWatch(path), [path]);
   const state = useWatchState(watch?.path ?? path);
+  const [inWindow, setInWindow] = useState(false);
   if (!watch) return null;
   const label = state === "on" ? "Watching" : state === "requested" ? "Confirm by email to watch" : "Watch";
-  return (
+  return (<>
     <button
       type="button"
       className={`cx-btn${state === "on" ? " cx-btn--on" : ""}`}
       onClick={() => {
+        if (!document.getElementById("email-me")) return setInWindow(true);
         revealSection("email-me", (card) => {
           card.scrollIntoView?.({ behavior: "smooth", block: "center" });
           card.querySelector<HTMLElement>("input, button, a")?.focus({ preventScroll: true });
@@ -35,7 +41,8 @@ export function PageWatchButton({ path }: { path: string }) {
     >
       {state === "on" ? <BellRing size={14} aria-hidden="true" /> : <Bell size={14} aria-hidden="true" />} {label}
     </button>
-  );
+    {inWindow && <InsightDialog title={`Watch ${watch.label}`} onClose={() => setInWindow(false)}><PageWatchCard path={path} id="email-me-window" /></InsightDialog>}
+  </>);
 }
 
 const EVERY_TOPIC = WATCH_TOPICS.map((topic) => topic.id);
@@ -59,7 +66,7 @@ export function WatchTopics({ value, onChange }: { value: WatchTopic[]; onChange
   );
 }
 
-export function PageWatchCard({ path }: { path: string }) {
+export function PageWatchCard({ path, id = "email-me" }: { path: string; id?: string }) {
   const [topics, setTopics] = useState<WatchTopic[]>(EVERY_TOPIC);
   const watch = useMemo(() => resolvePageWatch(path, watchTopics(topics)), [path, topics]);
   const state = useWatchState(watch?.path ?? path);
@@ -94,7 +101,7 @@ export function PageWatchCard({ path }: { path: string }) {
   };
 
   return (
-    <section className="page-watch" id="email-me" aria-labelledby={`${inputId}-title`}>
+    <section className="page-watch" id={id} aria-labelledby={`${inputId}-title`}>
       <h2 className="page-watch__title" id={`${inputId}-title`}>
         {state === "on" ? <BellRing size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}
         {state === "on" ? `Watching ${watch.label}` : "Email me when this changes"}

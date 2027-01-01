@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setWatchState } from "../utils/pageWatchState.js";
 import { PageWatchButton, PageWatchCard } from "./PageWatchCard.js";
@@ -35,6 +35,20 @@ describe("Watch", () => {
     ask();
     await screen.findByRole("status");
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).scope).toEqual({ path: "/countries/lebanon", topics: ["sanctions"] });
+  });
+
+  it("opens the form in a window while the page's records are still loading, and keeps it when they arrive", () => {
+    const view = render(<><PageWatchButton path="/regulators/fca" /><p>Loading</p></>);
+    fireEvent.click(screen.getByRole("button", { name: "Watch" }));
+    const dialog = screen.getByRole("dialog", { name: "Watch FCA enforcement" });
+    fireEvent.change(within(dialog).getByLabelText("Email address"), { target: { value: "a@example.com" } });
+    view.rerender(<><PageWatchButton path="/regulators/fca" /><PageWatchCard path="/regulators/fca" /></>);
+    expect(within(dialog).getByLabelText("Email address")).toHaveValue("a@example.com");
+    expect(document.querySelectorAll("#email-me")).toHaveLength(1);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Watch" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("shows the reason and keeps the form when the request fails", async () => {
