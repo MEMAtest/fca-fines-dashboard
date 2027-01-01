@@ -1,0 +1,37 @@
+name: Recheck SPK register
+on:
+  workflow_dispatch:
+    inputs:
+      promote:
+        description: "Write checked new decisions on main"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  spk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: live-regulator-SPK
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run scrape:spk -- --dry-run
+      - name: Import new SPK decisions with the daily production gates
+        if: inputs.promote
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REGACTIONS_DATABASE_URL: ${{ secrets.REGACTIONS_DATABASE_URL }}
+          REGACTIONS_EXPECTED_DB_HOST: ${{ vars.REGACTIONS_EXPECTED_DB_HOST }}
+          REGACTIONS_EXPECTED_DB_NAME: ${{ vars.REGACTIONS_EXPECTED_DB_NAME }}
+        run: npm run scrape:spk

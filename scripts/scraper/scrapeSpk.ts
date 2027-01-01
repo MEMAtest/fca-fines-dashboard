@@ -1,10 +1,8 @@
 /**
  * SPK (Sermaye Piyasası Kurulu — Turkey Capital Markets Board) Scraper
  *
- * Strategy: Official open-data JSON web service (documented at https://ws.spk.gov.tr/help).
- * Endpoint: GET /IdariYaptirimlar/api/TumIdariParaCezalari
- *   ("Tüm İdari Para Cezası listesi" = full list of administrative monetary penalties).
- *
+ * Source: the JSON list used by the SPK public administrative sanctions register.
+ * The older ws.spk.gov.tr service timed out. IDs are reassigned on republication.
  * Difficulty: 2/10 (Low) — clean JSON API, every record carries an amount.
  * Language: Turkish. Original Turkish fields (title/description/violated rule) are
  *   preserved verbatim in the summary and raw payload; an English breach category is
@@ -25,8 +23,8 @@ import {
 import { runScraper } from "./lib/runScraper.js";
 
 const SPK_ALL_FINES_URL =
-  "https://ws.spk.gov.tr/IdariYaptirimlar/api/TumIdariParaCezalari";
-const SPK_SOURCE_URL = "https://ws.spk.gov.tr/help";
+  "https://idariyaptirimlar.spk.gov.tr/api/IdariParaCezasi";
+const SPK_SOURCE_URL = "https://idariyaptirimlar.spk.gov.tr/IdariParaCezalari";
 
 /** Raw record shape returned by the SPK open-data endpoint. */
 export interface SpkFineRecord {
@@ -126,6 +124,7 @@ export function buildSpkRecord(record: SpkFineRecord): DbReadyRecord | null {
       ? record.tutar
       : null;
 
+  if (!amount || !record.kurulKararNo?.trim()) throw new Error("SPK penalty lacks an amount or decision number");
   return buildEuFineRecord({
     regulator: "SPK",
     regulatorFullName: "Sermaye Piyasası Kurulu",
@@ -141,9 +140,8 @@ export function buildSpkRecord(record: SpkFineRecord): DbReadyRecord | null {
     summary: buildSpkSummary(record),
     finalNoticeUrl: null,
     sourceUrl: SPK_SOURCE_URL,
-    // Board decision number + record id gives a stable per-penalty dedupe key
-    // (multiple firms can share one kurulKararNo, so id disambiguates).
-    dedupeKey: `${record.kurulKararNo ?? "na"}::${record.id}`,
+    // A party can receive two equal penalties under one decision for different acts.
+    dedupeKey: spkOffence(record),
     rawPayload: record,
   });
 }
@@ -157,6 +155,43 @@ export function buildSpkRecords(records: SpkFineRecord[]): DbReadyRecord[] {
     console.warn(`SPK: dropped ${dropped}/${built.length} records (missing entity name or date)`);
   }
   return kept.sort((left, right) => right.dateIssued.localeCompare(left.dateIssued));
+}
+
+type Decision = Pick<SpkFineRecord, "kurulKararNo" | "kurulKararTarihi" | "ihlal" | "aciklama" | "tutar">;
+
+function spkOffence(row: Decision) {
+  return JSON.stringify([row.kurulKararNo, row.ihlal, row.aciklama].map(value =>
+    (value ?? "").trim().replace(/\s+/g, " ")));
+}
+
+/**
+ * IDs move between people and SPK sometimes re-masks names. Compare the set of
+ * amounts and offences within a dated decision, independent of spelling and order.
+ * Never reinsert a historical decision or rewrite a reviewed name. A revision to
+ * an existing decision needs reconciliation before any new batch can be promoted.
+ */
+export function newSpkDecisions(records: DbReadyRecord[], history: Decision[]) {
+  const group = (row: Decision) => JSON.stringify([parseSpkDate(row.kurulKararTarihi), row.kurulKararNo?.trim()]);
+  const signature = (row: Decision) => JSON.stringify([spkOffence(row), row.tutar]);
+  const stored = new Map<string, Set<string>>();
+  for (const row of history) {
+    const key = group(row);
+    const values = stored.get(key) ?? new Set<string>();
+    values.add(signature(row));
+    stored.set(key, values);
+  }
+  const additions = new Map<string, DbReadyRecord>();
+  for (const record of records) {
+    const row = JSON.parse(record.rawPayload) as SpkFineRecord;
+    const prior = stored.get(group(row));
+    if (prior) {
+      if (!prior.has(signature(row))) throw new Error(`SPK decision ${row.kurulKararNo} changed. Review before importing.`);
+      continue;
+    }
+    if (additions.has(record.contentHash)) throw new Error(`SPK duplicate in new decision ${row.kurulKararNo}`);
+    additions.set(record.contentHash, record);
+  }
+  return [...additions.values()];
 }
 
 export async function loadSpkLiveRecords(): Promise<DbReadyRecord[]> {
@@ -180,7 +215,10 @@ export async function loadSpkLiveRecords(): Promise<DbReadyRecord[]> {
   }
 
   const records = buildSpkRecords(parsed as SpkFineRecord[]);
-  return flags.limit && flags.limit > 0 ? records.slice(0, flags.limit) : records;
+  // Four repeated historic entries in the register describe identical sanctions.
+  // Only exact matches, including party and conduct, can be collapsed.
+  const distinct = [...new Map(records.map(r => [r.contentHash, r])).values()];
+  return flags.limit && flags.limit > 0 ? distinct.slice(0, flags.limit) : distinct;
 }
 
 export async function main() {
@@ -190,6 +228,20 @@ export async function main() {
     regulatorCode: "SPK",
     liveLoader: loadSpkLiveRecords,
     testLoader: loadSpkLiveRecords,
+    qualityContract: { minimumPreparedRecords: 2000 },
+    async matchStored(sql, records) {
+      const rows = await sql<Decision[]>`
+        SELECT DISTINCT raw_payload->>'kurulKararTarihi' AS "kurulKararTarihi",
+          raw_payload->>'kurulKararNo' AS "kurulKararNo", raw_payload->>'ihlal' AS ihlal,
+          raw_payload->>'aciklama' AS aciklama, (raw_payload->>'tutar')::float8 AS tutar
+        FROM eu_fines WHERE regulator = 'SPK'`;
+      const fresh = newSpkDecisions(records, rows);
+      // The legacy register already contains over 2,000 named penalties. A
+      // changed numbering scheme or missing history must not replay the archive.
+      if (records.length - fresh.length < 2000) throw new Error("SPK history overlap is too low for promotion");
+      console.log(`SPK: ${fresh.length} new penalties among ${records.length} checked`);
+      records.splice(0, records.length, ...fresh);
+    },
   });
 }
 
