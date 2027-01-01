@@ -34,7 +34,7 @@ button.px-stack__col { cursor: pointer; }
 .px-bars li > * { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 5px 6px; box-sizing: border-box; border: 0; border-radius: 9px; background: none; color: var(--ra-ink); font: inherit; font-size: .9rem; text-align: left; }
 .px-bars button { cursor: pointer; }
 .px-bars button:hover { background: var(--px-mint); }
-.px-bars__label { flex: 0 0 36%; min-width: 0; font-weight: 600; line-height: 1.25; }
+.px-bars__label { flex: 0 1 36%; overflow-wrap: anywhere; min-width: 0; font-weight: 600; line-height: 1.25; }
 .px-bars__track { flex: 1; min-width: 40px; height: 10px; overflow: hidden; border-radius: 6px; background: #e5edea; }
 .px-bars__track i { display: block; height: 100%; border-radius: 6px; background: var(--ra-accent-fill); }
 .px-bars b { flex: none; width: 66px; text-align: right; }
