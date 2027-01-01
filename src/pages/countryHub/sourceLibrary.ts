@@ -1,4 +1,5 @@
 /** Every source used on a country report, with what it is used for and how fresh it is. */
+import { isEstimatedRating } from "../../data/countryRiskV3Presentation.js";
 import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_LIST, EU_HIGH_RISK_SOURCE_URL } from "../../data/euHighRiskList.js";
 import type { ChangeEvent, ChangeKind } from "../../data/countryChanges.js";
 import { formatDate } from "../../data/countryView.js";
@@ -55,7 +56,9 @@ export function sourceLibrary(m: HubModel): LibrarySource[] {
     },
     {
       id: "governance", title: "World Bank governance indicators", publisher: "World Bank",
-      finding: governance === null ? "No governance figures are published." : `Governance and institutions ${governance.toFixed(1)}/10 risk.`,
+      finding: governance === null ? "No governance figures are published."
+        : isEstimatedRating(m.riskV3) ? `No figures are published here. Governance and institutions ${governance.toFixed(1)}/10 risk is an estimate.`
+        : `Governance and institutions ${governance.toFixed(1)}/10 risk.`,
       about: "Six measures of corruption control, rule of law, regulation, government, stability and accountability.",
       use: "score", pillars: ["governance", "stability"].filter(key => scored.has(key)), changes: [], ...dated("governance"),
     },
