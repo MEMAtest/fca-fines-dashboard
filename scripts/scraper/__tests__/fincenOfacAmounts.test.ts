@@ -7,7 +7,7 @@ import {
   type FincenEnforcementEntry,
 } from "../scrapeFincen.js";
 import { FINCEN_ORDERS, fincenOrder } from "../lib/fincenPenalties.js";
-import { buildOfacRecords, matchStoredPenalties, parseOfacPenaltyHtml } from "../scrapeOfac.js";
+import { currentOfacChart, buildOfacRecords, matchStoredPenalties, parseOfacPenaltyHtml } from "../scrapeOfac.js";
 
 describe("FinCEN coordinated penalty amounts", () => {
   it("subtracts parallel-regulator credits from Bank of America's assessed penalty", () => {
@@ -205,4 +205,12 @@ describe("OFAC penalties whose link has moved", () => {
       expect(matchStoredPenalties(moved(), [stored("other", over)])).toBe(0);
     }
   });
+});
+
+it("uses only the latest present OFAC chart on the current page", () => {
+  const h = (year: number) => `<h3>${year} Civil Penalties Information Chart</h3>`;
+  expect(currentOfacChart(h(2026), 2027)).toBe(2026);
+  expect(currentOfacChart(h(2026) + h(2027), 2027)).toBe(2027);
+  expect(() => currentOfacChart(h(2025), 2027)).toThrow();
+  expect(() => currentOfacChart("Access denied", 2027)).toThrow();
 });

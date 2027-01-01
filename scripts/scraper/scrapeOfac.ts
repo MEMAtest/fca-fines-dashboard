@@ -149,6 +149,16 @@ async function matchStored(sql: postgres.Sql, records: DbReadyRecord[]) {
   if (matched) console.log(`🔗 ${matched} OFAC penalties matched to the row already stored`);
 }
 
+// OFAC keeps the last published chart on its current URL into January.
+// Never relabel its penalties or treat an unrecognised page as a quiet year.
+export function currentOfacChart(html: string, year: number) {
+  const $ = cheerio.load(html);
+  const headings = $("h3").toArray().map(h => normalizeWhitespace($(h).text()));
+  const chart = [year, year - 1].find(y => headings.includes(`${y} Civil Penalties Information Chart`));
+  if (!chart) throw new Error("Missing current or prior-year OFAC chart");
+  return chart;
+}
+
 export async function loadOfacLiveRecords() {
   const currentYear = new Date().getUTCFullYear();
   const years = (process.env.OFAC_YEARS || String(currentYear))
@@ -160,8 +170,12 @@ export async function loadOfacLiveRecords() {
   for (const year of uniqueYears) {
     const url = ofacYearUrl(year, currentYear);
     const html = await fetchText(url, { timeout: OFAC_TIMEOUT_MS });
-    const entries = parseOfacPenaltyHtml(html, year, url);
-    console.log(`📊 OFAC ${year}: extracted ${entries.length} civil penalties and settlements`);
+    const published = year === currentYear && !process.env.OFAC_YEARS ? currentOfacChart(html, year) : year;
+    const entries = parseOfacPenaltyHtml(html, published, url);
+    if (entries.some(entry => !entry.dateIssued.startsWith(published + "-"))) {
+      throw new Error("OFAC chart dates do not match its heading");
+    }
+    console.log(`📊 OFAC ${published}: extracted ${entries.length} civil penalties and settlements`);
     records.push(...buildOfacRecords(entries));
   }
   return records;

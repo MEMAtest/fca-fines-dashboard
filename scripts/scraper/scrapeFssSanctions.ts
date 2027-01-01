@@ -8,7 +8,7 @@
  * this loader therefore leaves amount undisclosed (null) and never guesses.
  *
  * Source: https://www.fss.or.kr/fss/job/openInfo/list.do?menuNo=200476
- * The listing is date-filtered and paginated. We query Jan 1 through today and
+ * The listing is date-filtered and paginated. We query the last 365 days and
  * follow every page; IDs are the official examMgmtNo + emOpenSeq + action date.
  */
 
@@ -123,6 +123,12 @@ function parseOfficialCaseIdentity(href: string, pageUrl: string) {
   }
 }
 
+// Keep a full year of overlap as the calendar turns. A one-day window on
+// January 1 trips both the empty-batch and count-drop protections.
+export function fssWindowStart(now: Date) {
+  return isoDate(new Date(now.getTime() - 364 * 86_400_000));
+}
+
 export function buildFssSanctionsListUrl(
   pageIndex: number,
   now = new Date(),
@@ -133,7 +139,7 @@ export function buildFssSanctionsListUrl(
   const today = isoDate(now);
   const params = new URLSearchParams({
     menuNo: FSS_SANCTIONS_MENU,
-    sdate: `${today.slice(0, 4)}-01-01`,
+    sdate: fssWindowStart(now),
     edate: today,
     pageIndex: String(pageIndex),
   });
@@ -572,7 +578,7 @@ export async function previewFssSanctionsArchive(options: {
   return {
     source: "FSS Korean inspection-results sanctions archive (read-only preview)",
     archiveUrl,
-    dateRange: { from: `${isoDate(now).slice(0, 4)}-01-01`, to: isoDate(now) },
+    dateRange: { from: fssWindowStart(now), to: isoDate(now) },
     pagesVisited,
     reachedEmptyPage,
     rawListedRows: listedActionIds.length,

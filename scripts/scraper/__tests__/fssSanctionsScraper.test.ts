@@ -21,7 +21,7 @@ const FIXTURE_DIR = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const listHtml = readFileSync(join(FIXTURE_DIR, "fss-sanctions-list-sample.html"), "utf8");
 const detailHtml = readFileSync(join(FIXTURE_DIR, "fss-sanctions-detail-sample.html"), "utf8");
 const pdfText = readFileSync(join(FIXTURE_DIR, "fss-sanctions-pdf-text-sample.txt"), "utf8");
-const listUrl = "https://www.fss.or.kr/fss/job/openInfo/list.do?menuNo=200476&sdate=2026-01-01&edate=2026-10-17&pageIndex=1";
+const listUrl = "https://www.fss.or.kr/fss/job/openInfo/list.do?menuNo=200476&sdate=2025-10-18&edate=2026-10-17&pageIndex=1";
 const terminalListPageHtml = "<table class='tbl col list-data'><tbody><tr><td colspan='6'> There is no data. please choose another seach keyword</td></tr></tbody></table>";
 
 describe("FSS Korean inspection-sanctions archive", () => {
@@ -318,4 +318,12 @@ describe("FSS Korean inspection-sanctions archive", () => {
     expect(parseFssSanctionsPdfText(base.replace("과태료 1,494백만원", "과태료(49백만원) 부과")).amount).toBe(69_000_000);
     expect(parseFssSanctionsPdfText(base.replace("과태료 1,494백만원", "과태료 2,450만원")).amount).toBe(44_500_000);
   });
+});
+
+it("keeps a full year of FSS decisions across January and leap years", () => {
+  for (const [end, start] of [["2027-01-01", "2026-01-02"], ["2024-12-31", "2024-01-02"]]) {
+    const query = new URL(buildFssSanctionsListUrl(2, new Date(end))).searchParams;
+    expect(query.get("sdate")).toBe(start);
+    expect(query.get("edate")).toBe(end);
+  }
 });
