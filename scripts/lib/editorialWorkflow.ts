@@ -130,6 +130,9 @@ const BASE_OFFICIAL_REGULATORY_HOSTS = [
   "asic.gov.au", "austrac.gov.au", "mas.gov.sg", "hkma.gov.hk", "sfc.hk", "sebi.gov.in",
   "fma.govt.nz", "ciro.ca", "osc.ca", "cvm.gov.br", "dfsa.ae", "adgm.com", "centralbank.ae",
   "jfsc.org", "gfsc.gg", "bma.bm", "cima.ky", "cbn.gov.ng",
+  // SPK moved its penalty register from ws.spk.gov.tr to idariyaptirimlar.spk.gov.tr on 1 January 2027.
+  // Records saved before the move still cite the old address, so the board's whole domain is trusted.
+  "spk.gov.tr",
   // UK statutory enforcers and court primary sources that appear in enforcement records.
   "frc.org.uk", "ico.org.uk", "psr.org.uk", "ofcom.org.uk", "courtsofnz.govt.nz", "judgments.fedcourt.gov.au",
 ] as const;
