@@ -169,6 +169,13 @@ describe("FcaFineCase", () => {
     await waitFor(() => expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow"));
   });
 
+  it("does not tell Google to drop a real case when its data fails to load", async () => {
+    vi.mocked(fetchFcaFineCase).mockRejectedValue(new FcaFineCaseRequestError(500));
+    renderPage();
+    expect(await screen.findByRole("heading", { name: "Unable to load this FCA fine case" })).toBeInTheDocument();
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+  });
+
   it("allows a failed request to be retried", async () => {
     vi.mocked(fetchFcaFineCase)
       .mockRejectedValueOnce(new FcaFineCaseRequestError(500))

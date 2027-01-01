@@ -16,6 +16,21 @@ Allow: /llms.txt
 # Disallow API endpoints from indexing
 Disallow: /api/
 
+# ...except the read-only feeds our public pages load. Google opens a page with its
+# scripts running and obeys this file while it does. With these blocked (18 August
+# 2026 to January 2027) it saw "Unable to load" on every fine, regulator, breach,
+# firm and year page and dropped them as empty. vercel.json sends
+# `X-Robots-Tag: noindex` on all of /api/, so the feeds themselves stay out of search.
+# src/robotsFeeds.test.ts checks that each feed a public page uses is listed here.
+Allow: /api/fca-fines/
+Allow: /api/globe/stats
+Allow: /api/homepage/stats
+Allow: /api/regulator-source-status
+Allow: /api/regulatory-signal/
+Allow: /api/site/
+Allow: /api/uk-enforcement/stats
+Allow: /api/unified/
+
 # NOTE: do not add per-crawler groups here. A user-agent-specific group REPLACES
 # the `*` group outright rather than extending it, so the bare
 # `User-agent: Googlebot / Allow: /` blocks that used to sit below this line
