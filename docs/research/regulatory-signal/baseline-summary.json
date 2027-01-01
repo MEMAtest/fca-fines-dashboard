@@ -1,17 +1,17 @@
 {
   "generatedAt": "2026-08-20T12:09:41.497Z",
-  "countryUniverse": 214,
-  "officialAuthorityRows": 643,
-  "countriesWithAnyOfficialAuthority": 213,
+  "countryUniverse": 218,
+  "officialAuthorityRows": 649,
+  "countriesWithAnyOfficialAuthority": 217,
   "countriesWithBroadRoleEvidence": 117,
   "countriesWithNoResolvedAuthority": 0,
   "roleCoverage": {
     "centralBanking": 191,
-    "prudentialSupervision": 189,
-    "securities": 139,
-    "insurance": 149,
-    "pensions": 81,
-    "financialIntelligence": 187
+    "prudentialSupervision": 193,
+    "securities": 140,
+    "insurance": 151,
+    "pensions": 82,
+    "financialIntelligence": 188
   },
   "regActionsRegistry": {
     "configured": 65,

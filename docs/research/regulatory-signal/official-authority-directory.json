@@ -11607,6 +11607,119 @@
         "Applicable United States federal parent authorities remain represented under parent jurisdiction US; they are not counted as local VI authorities.",
         "Orders and bulletins are visible from the authority-owned page, but the snapshot does not infer a cadence, enforcement volume or score from undated material."
       ]
+    },
+    {
+      "iso2": "FM",
+      "country": "Micronesia",
+      "authority": "FSM Banking Board",
+      "website": "https://bankingboard.gov.fm/",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://bankingboard.gov.fm/mandate.htm"
+      ],
+      "notes": [
+        "The official mandate page says the Board licenses and supervises banks (section 202 of Title 29 of the FSM Code)."
+      ]
+    },
+    {
+      "iso2": "KI",
+      "country": "Kiribati",
+      "authority": "Kiribati Financial Supervisory Authority",
+      "website": "https://www.kfsa.gov.ki/",
+      "roles": [
+        "prudential_supervision",
+        "insurance",
+        "pensions"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://www.kfsa.gov.ki/our-services.html",
+        "http://www.kfsa.gov.ki/images/Downloads/KFIA.pdf"
+      ],
+      "notes": [
+        "Finance Instruction No. 1 of 2025 (13 June 2025) applies to licensed banks, credit institutions, insurers, superannuation funds and remittance services.",
+        "The services page says the Authority checks compliance with anti-money laundering requirements."
+      ]
+    },
+    {
+      "iso2": "TV",
+      "country": "Tuvalu",
+      "authority": "Banking Commission of Tuvalu",
+      "website": "https://finance.gov.tv/",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://finance.gov.tv/wp-content/uploads/2022/05/Banking-Commission-Act.pdf"
+      ],
+      "notes": [
+        "The Banking Commission Act 2011, published by the Ministry of Finance, sets up the Commission and makes it the bank licensing authority. No website of its own was found."
+      ]
+    },
+    {
+      "iso2": "TV",
+      "country": "Tuvalu",
+      "authority": "Financial Intelligence Unit (Ministry of Finance and Economic Development)",
+      "website": "https://finance.gov.tv/financial-intelligence-unit/",
+      "roles": [
+        "financial_intelligence"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://finance.gov.tv/financial-intelligence-unit/"
+      ],
+      "notes": [
+        "The official page says the department administers the national financial intelligence service."
+      ]
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Financial Institutions (OCIF)",
+      "website": "https://ocif.pr.gov/en",
+      "roles": [
+        "prudential_supervision",
+        "securities"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://ocif.pr.gov/en/sobre-nosotros"
+      ],
+      "notes": [
+        "The official page lists banks, international banking entities, money services, broker-dealers and investment advisers."
+      ]
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Insurance (OCS)",
+      "website": "https://www.ocs.pr.gov/en-us",
+      "roles": [
+        "insurance"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://www.ocs.pr.gov/en-us"
+      ],
+      "notes": [
+        "The official portal of the Puerto Rico insurance commissioner."
+      ]
     }
   ]
 }
