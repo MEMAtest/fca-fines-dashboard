@@ -9,7 +9,7 @@ const summary = (iso: string) => countryBrief(buildCountryView(getCountryByIso2(
 describe("Country onboarding summary", () => {
   it("has a concise non-numeric brief for every published profile without changing scores", () => {
     const countries = pageCountries();
-    expect(countries).toHaveLength(214);
+    expect(countries).toHaveLength(218);
     for (const country of countries) {
       const view = buildCountryView(country);
       const before = JSON.stringify(view.riskV3);

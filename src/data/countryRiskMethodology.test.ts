@@ -15,8 +15,10 @@ describe("active country-risk methodology", () => {
     expect(resolveCountryRiskMethodology("4.0.0")).toBe("v3");
     expect(resolveCountryRiskMethodology("v4.2")).toBe("v3");
     expect(resolveCountryRiskMethodology("4.2.0")).toBe("v3");
+    expect(resolveCountryRiskMethodology("v4.3")).toBe("v3");
+    expect(resolveCountryRiskMethodology("4.3.0")).toBe("v3");
     expect(resolveCountryRiskMethodology("4.1.0")).toBe("v3");
-    expect(() => resolveCountryRiskMethodology("4.3.0")).toThrow("Unsupported");
+    expect(() => resolveCountryRiskMethodology("4.4.0")).toThrow("Unsupported");
     expect(resolveCountryRiskMethodology("3.2.0")).toBe("v3");
     expect(resolveCountryRiskMethodology("3.0.0")).toBe("v3");
     expect(resolveCountryRiskMethodology("2.0.0")).toBe("v2");
@@ -24,8 +26,8 @@ describe("active country-risk methodology", () => {
   });
 
   it("uses v3 for the current resolver and retains explicit v2 history", () => {
-    expect(computeCountryRiskCurrent("VE").methodologyVersion).toBe("4.2.0");
+    expect(computeCountryRiskCurrent("VE").methodologyVersion).toBe("4.3.0");
     expect(computeCountryRiskByMethodology("VE", "v2").methodologyVersion).toBe("2.0.0");
-    expect(computeCountryRiskByMethodology("VE", "v3").methodologyVersion).toBe("4.2.0");
+    expect(computeCountryRiskByMethodology("VE", "v3").methodologyVersion).toBe("4.3.0");
   });
 });

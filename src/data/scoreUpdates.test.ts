@@ -5,7 +5,7 @@ import { snapshotCauses } from "../../scripts/snapshot-scores.js";
 import { countrySnapshot, explainChanges, snapshotChanges } from "./countryWatchSnapshot.js";
 import { getCountryByIso2 } from "./countries.js";
 
-const v = "4.2.0" as const;
+const v = "4.3.0" as const;
 const snaps = [
   { date: "2027-01-25", methodologyVersion: v, scores: { GB: 2, FR: 3, PA: 5 } },
   { date: "2027-02-01", methodologyVersion: v, scores: { GB: 2.2, FR: 3, PA: 5 }, causes: { GB: ["governance" as const] } },

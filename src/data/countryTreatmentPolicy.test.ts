@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCountryByIso2 } from "./countries.js";
 import { buildDecision } from "./countryDecision.js";
 import { bandFor, bandLabel, scoreBreakdown } from "./countryRiskScore.js";
-import { countryTreatmentPolicy } from "./countryTreatmentPolicy.js";
+import { COUNTRY_TREATMENT_POLICY_VERSION, COUNTRY_TREATMENT_RELEASES, countryTreatmentPolicy } from "./countryTreatmentPolicy.js";
 import { buildCountryHubView, buildCountryIndex, buildCountryView } from "./countryView.js";
 import snapshots from "./scoreSnapshots.json" with { type: "json" };
 
@@ -11,22 +11,46 @@ const toLower = "AD AT AU AW BZ CA CH CY DE DK FI HK IE IL IT JP KR LI MO MY NO 
 const toModerate = "AR AZ BB BG CO FJ GE KN PW ZM".split(" ");
 const toHigh = "GA LA LR TG TO".split(" ");
 const retained = [...toLower, ...toModerate, ...toHigh];
+// Policy 1.1.0: the only releases from the 4.1.0 minimum, and the jurisdictions added since it.
+const released: Record<string, string> = { SX: "high", CW: "moderate", TC: "moderate", GI: "moderate", IM: "moderate", MS: "moderate" };
+const added = ["FM", "KI", "PR", "TV"];
 
 describe("country checks after the V4.2 change of method", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("matches the published V4.1 decision minimum for all 214 without reclassifying provisional results", () => {
+  it("matches the published V4.1 decision minimum for every other jurisdiction without reclassifying provisional results", () => {
     const before = snapshots.find((s) => s.date === "2026-12-30" && s.methodologyVersion === "4.1.0")!;
     const index = buildCountryIndex();
     expect(Object.keys(before.scores)).toHaveLength(214);
-    expect(index).toHaveLength(214);
+    expect(index).toHaveLength(218);
     for (const { country: { iso2 }, band } of index) {
+      if (added.includes(iso2)) {
+        expect(countryTreatmentPolicy(iso2, "low").controlBand, iso2).toBe("moderate");
+        continue;
+      }
       const score = before.scores[iso2 as keyof typeof before.scores];
       if (typeof score !== "number") throw new Error(`Missing V4.1 baseline for ${iso2}`);
-      const expected = iso2 === "AS" || iso2 === "GU" ? "moderate" : bandFor(score);
+      const expected = released[iso2] ?? (iso2 === "AS" || iso2 === "GU" ? "moderate" : bandFor(score));
       expect(countryTreatmentPolicy(iso2, "low").controlBand, iso2).toBe(expected);
       expect(countryTreatmentPolicy(iso2, band).retained, iso2).toBe(retained.includes(iso2));
     }
+  });
+
+  it("records the six releases and asks for no retained checks on them", () => {
+    expect(COUNTRY_TREATMENT_POLICY_VERSION).toBe("1.1.0");
+    expect(Object.fromEntries(COUNTRY_TREATMENT_RELEASES.map((r) => [r.code, r.to]))).toEqual(released);
+    const index = buildCountryIndex();
+    for (const release of COUNTRY_TREATMENT_RELEASES) {
+      expect(release.reviewed).toBe("2027-01-02");
+      expect(release.reason).toBeTruthy();
+      const band = index.find((e) => e.country.iso2 === release.code)!.band;
+      expect(countryTreatmentPolicy(release.code, band), release.code)
+        .toEqual({ controlBand: band, retained: false, note: null });
+    }
+    // A lower rating on its own still never removes a check.
+    expect(countryTreatmentPolicy("SX", "low")).toMatchObject({ controlBand: "high", retained: true });
+    expect(countryTreatmentPolicy("VG", "moderate")).toMatchObject({ controlBand: "high", retained: true });
+    expect(countryTreatmentPolicy("GG", "low")).toMatchObject({ controlBand: "moderate", retained: true });
   });
 
   it("cannot cap stricter checks, turn missing evidence into a rating or skip an unknown country", () => {
@@ -54,7 +78,7 @@ describe("country checks after the V4.2 change of method", () => {
       const canonical = buildCountryView(country).decision;
       const hub = buildCountryHubView(country, when);
       const { decision } = hub;
-      expect(decision.treatmentPolicyVersion).toBe("1.0.0");
+      expect(decision.treatmentPolicyVersion).toBe("1.1.0");
       expect(decision.treatmentHeadline, country.iso2).toBe(canonical.treatmentHeadline);
       expect(decision.enhancedScope, country.iso2).toBe(canonical.enhancedScope);
       expect(decision.enhancedScopeOutsideEu, country.iso2).toBe(canonical.enhancedScopeOutsideEu);

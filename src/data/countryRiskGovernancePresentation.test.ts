@@ -23,10 +23,10 @@ describe("country-risk governance evidence presentation", () => {
     }));
   });
 
-  it("retains the actual 2024 source date for provisional evidence", () => {
+  it("shows the 2025 supplement date for provisional evidence", () => {
     const rows = buildCountryRiskGovernanceEvidenceRows("vi");
     expect(rows).toHaveLength(5);
-    expect(rows.every(r => r.vintage === "2024" && r.checkedAt === "2026-09-13")).toBe(true);
+    expect(rows.every(r => r.vintage === "2025" && r.checkedAt === "2027-01-01")).toBe(true);
   });
 
   it("does not invent rows when WGI evidence is unavailable", () => {

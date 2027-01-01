@@ -64,8 +64,10 @@ describe("country-risk source registry", () => {
       effectiveAt: "2025", retrievedAt: "2026-12-28", state: "current", scored: true,
       sha256: "8e4754bda8b2be0b36d172c18a4caa634cb36fddd54145d16ab7316d22b3542c",
     });
-    expect(wgi("SO")).toMatchObject({ effectiveAt: "2024", state: "current", scored: true });
-    expect(wgi("VG")).toMatchObject({
+    const supplement = countryRiskSourcesForMethodology("v3", new Date("2027-01-02T00:00:00Z"), "SO")
+      .find(source => source.id === "world-bank-wgi")!;
+    expect(supplement).toMatchObject({ effectiveAt: "2025", retrievedAt: "2027-01-01", state: "current", scored: true, sha256: null });
+    expect(wgi("VA")).toMatchObject({
       effectiveAt: null, retrievedAt: null, state: "unavailable", scored: false, sha256: null,
     });
     expect(wgi("NG", "v2").sha256).not.toBe(wgi("NG").sha256);

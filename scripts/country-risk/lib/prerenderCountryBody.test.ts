@@ -29,7 +29,7 @@ it("publishes the current bands, weights and the separate checks rule in crawler
     expect(method).toContain(value);
   }
   for (const html of [method, renderGlobalIndexBody()]) {
-    expect(html).toContain("4.2.0 · 1 January 2027");
+    expect(html).toContain("4.3.0 · 2 January 2027");
     expect(html).toContain("Lower 0–3.7, Moderate 3.8–4.9, High 5.0–6.9 and Very high 7.0–10");
     expect(html).toContain("A lower score alone never reduces checks.");
   }

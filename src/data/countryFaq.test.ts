@@ -72,9 +72,9 @@ describe("buildCountryFaqs", () => {
   it("keeps the new country rating separate from checks in the FAQ", () => {
     const faqs = faqsFor("CY");
     expect(faqs[2].answer).toContain("3.7/10 (Lower risk)");
-    expect(faqs[2].answer).toContain("4.2.0");
+    expect(faqs[2].answer).toContain("4.3.0");
     expect(faqs[3].answer).toContain("Keep the existing checks");
-    expect(faqsFor("GG")[2].answer).toContain("3.5/10 (Moderate risk)");
+    expect(faqsFor("GG")[2].answer).toContain("3.0/10 (Moderate risk)");
   });
 
   it("Google requirement: JSON-LD answer text matches the visible FAQ answer verbatim", () => {

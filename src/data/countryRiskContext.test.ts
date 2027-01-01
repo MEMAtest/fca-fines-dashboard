@@ -20,7 +20,7 @@ describe("country-risk contextual evidence", () => {
       value: { kind: "score", raw: 35.142676, label: expect.stringContaining("35.1/100") },
       source: { effectiveAt: "2025", retrievedAt: "2026-12-28" }, scored: false,
     });
-    expect(stability("LY")).toMatchObject({ source: { effectiveAt: "2024" }, value: { raw: 33 } });
+    expect(stability("LY")).toMatchObject({ source: { effectiveAt: "2025" }, value: { raw: 33.425175 } });
     expect(stability("VG")).toMatchObject({ availability: "unavailable", value: null, source: null });
   });
   it.each(["US","MX","PA"])("uses the source of the actual financing assessment in %s and the pack", code => {

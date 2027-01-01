@@ -44,11 +44,11 @@ it.each([
   const profile = await request(country, "json", testKey, iso2);
   const pack = await request(evidence, "json", testKey, iso2);
   const expected = {
-    methodologyVersion: "4.2.0",
-    result: { methodologyVersion: "4.2.0" },
+    methodologyVersion: "4.3.0",
+    result: { methodologyVersion: "4.3.0" },
     evidence: { fatfAssessment: { technicalCompliance: { [key]: rating } } },
   };
-  expect(profile.body).toMatchObject({ ...expected, history: [{ sourceMethod: "4.2.0" }] });
+  expect(profile.body).toMatchObject({ ...expected, history: [{ sourceMethod: "4.3.0" }] });
   expect(pack.body).toMatchObject(expected);
   const { evidence: raw, sources } = profile.body as { evidence: { governance: object }; sources: object[] };
   expect(pack.body).toMatchObject({ evidence: { governance: raw.governance }, sources });
@@ -60,11 +60,11 @@ it("keeps profile and downloads aligned through the registered-key handler with 
   expect(pack.code).toBe(200);
   for (const { body } of [profile, pack]) {
     expect(body).toMatchObject({ recommendedChecks: {
-      policyVersion: "1.0.0", enhancedScope: "triggers", enhancedScopeOutsideEu: "triggers",
+      policyVersion: "1.1.0", enhancedScope: "triggers", enhancedScopeOutsideEu: "triggers",
       guidance: expect.stringContaining("Keep the existing checks"),
       checklist: expect.arrayContaining(["Document transaction purpose and source of funds"]),
     } });
-    expect(body).toMatchObject({ methodologyVersion: "4.2.0", result: { score: 3.7, band: "low", pillars: { stability: { score: 2.7, appliedWeight: 0.1 } } } });
+    expect(body).toMatchObject({ methodologyVersion: "4.3.0", result: { score: 3.7, band: "low", pillars: { stability: { score: 2.7, appliedWeight: 0.1 } } } });
   }
   expect(pack.body).toMatchObject({contextualEvidence:(profile.body as {contextualEvidence:object}).contextualEvidence});
   const csv=await request(evidence,"csv");

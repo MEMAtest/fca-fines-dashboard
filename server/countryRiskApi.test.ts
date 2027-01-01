@@ -35,12 +35,12 @@ describe("country-risk public API contract", () => {
     const response = await invoke(countryHandler, { iso2: "sz", methodology: "4.0.0" });
     expect(response.code).toBe(200);
     const call = sql.mock.calls.find(([query]) => query.includes("FROM country_risk_scores"));
-    expect(call?.[1]).toEqual(["SZ", "4.2.0"]);
+    expect(call?.[1]).toEqual(["SZ", "4.3.0"]);
     expect(call?.[0]).toContain("sr.input_source_runs->>'publishedDate' AS published_date");
     expect(call?.[0].replace(/\s+/g, " ")).toContain(
       "WHERE s.iso2 = $1 AND sr.methodology_version = $2 AND sr.status = 'succeeded' AND sr.completed_at IS NOT NULL ORDER BY sr.completed_at DESC, sr.id DESC LIMIT 12",
     );
-    expect(response.payload).toMatchObject({ history, methodologyVersion: "4.2.0", result: { iso2: "SZ", score: 6.6 } });
+    expect(response.payload).toMatchObject({ history, methodologyVersion: "4.3.0", result: { iso2: "SZ", score: 6.6 } });
     expect(response.payload.evidence).not.toHaveProperty("fatfAssessment");
     expect(response.payload.evidence).not.toHaveProperty("governance");
   });
@@ -98,12 +98,12 @@ describe("country-risk public API contract", () => {
   it("defaults to the active V4 methodology without exposing the registered evidence feed on the site", async () => {
     const response = await invoke(countryHandler, { iso2: "GB" });
     expect(response.code).toBe(200);
-    expect(response.payload.methodologyVersion).toBe("4.2.0");
+    expect(response.payload.methodologyVersion).toBe("4.3.0");
     expect(response.payload.history).toEqual([]);
     expect(response.payload.evidence).not.toHaveProperty("fatfAssessment");
     expect(response.payload.evidence).not.toHaveProperty("governance");
     expect(response.payload.result).toEqual(expect.objectContaining({
-      methodologyVersion: "4.2.0",
+      methodologyVersion: "4.3.0",
       status: expect.stringMatching(/complete|provisional|insufficient-data/),
       pillars: expect.objectContaining({
         effectiveness: expect.any(Object),
@@ -121,13 +121,13 @@ describe("country-risk public API contract", () => {
     expect(response.payload.sources).toContainEqual(expect.objectContaining({ id: "world-bank-wgi", scored: true }));
   });
 
-  it.each(["v3", "3.2.0", "v4", "4.0.0", "v4.1", "4.1.0", "v4.2", "4.2.0", "current", "latest"])("returns one active rating with selector %s", async (methodology) => {
+  it.each(["v3", "3.2.0", "v4", "4.0.0", "v4.1", "4.1.0", "v4.2", "4.2.0", "v4.3", "4.3.0", "current", "latest"])("returns one active rating with selector %s", async (methodology) => {
     const response = await invoke(countryHandler, { iso2: "NG", methodology });
     expect(response.code).toBe(200);
     expect(response.payload).toMatchObject({
-      methodologyVersion: "4.2.0",
+      methodologyVersion: "4.3.0",
       result: {
-        methodologyVersion: "4.2.0", score: 6.2, band: "high",
+        methodologyVersion: "4.3.0", score: 6.2, band: "high",
         pillars: {
           effectiveness: { appliedWeight: 0.35, score: 9.4 },
           safeguards: { appliedWeight: 0.3, score: 2.6 },
@@ -138,16 +138,16 @@ describe("country-risk public API contract", () => {
     });
   });
 
-  it("keeps the same rating contract for all 214 countries without implying a change in local conditions", async () => {
+  it("keeps the same rating contract for all 218 countries without implying a change in local conditions", async () => {
     const { code, payload } = await invoke(listHandler);
     expect(code).toBe(200);
-    expect(payload.methodologyVersion).toBe("4.2.0");
-    expect(payload.count).toBe(214);
-    expect(new Set(payload.results.map((item: any) => item.country.iso2)).size).toBe(214);
-    expect(payload.coverage).toMatchObject({ complete: 191, provisional: 23, insufficientData: 0 });
+    expect(payload.methodologyVersion).toBe("4.3.0");
+    expect(payload.count).toBe(218);
+    expect(new Set(payload.results.map((item: any) => item.country.iso2)).size).toBe(218);
+    expect(payload.coverage).toMatchObject({ complete: 191, provisional: 27, insufficientData: 0 });
     for (const item of payload.results) {
       expect(item).toMatchObject({
-        result: { iso2: item.country.iso2, methodologyVersion: "4.2.0", score: expect.any(Number) },
+        result: { iso2: item.country.iso2, methodologyVersion: "4.3.0", score: expect.any(Number) },
         previous: null, change: null,
       });
     }
@@ -160,14 +160,15 @@ describe("country-risk public API contract", () => {
     expect(entry("LA").recommendedChecks.enhancedScopeOutsideEu).toBe("every");
     expect(payload.results.every((row: any) => row.recommendedChecks?.checklist?.length > 0)).toBe(true);
     expect(entry("NG").governanceSource.vintage).toBe("2025");
-    expect(entry("IR").governanceSource.vintage).toBe("2024");
-    expect(entry("VG").governanceSource).toBeNull();
+    expect(entry("IR").governanceSource.vintage).toBe("2025");
+    expect(entry("GG").governanceSource).toMatchObject({ vintage: "2025" });
+    expect(entry("VA").governanceSource).toBeNull();
     expect(rating("CU")).toMatchObject({ score: 5, underlyingScore: 4.3, minimumScore: { applied: true } });
     expect(rating("BY")).toMatchObject({ score: 7, underlyingScore: 4.7, minimumScore: { applied: true } });
     expect(rating("RU")).toMatchObject({ score: 8, underlyingScore: 4.5 });
     expect(rating("SZ")).toMatchObject({ score: 6.6, band: "high", minimumScore: null });
-    expect(rating("IR")).toMatchObject({ score: 8.5, status: "provisional" });
-    expect(rating("VG")).toMatchObject({ score: 6.8, status: "provisional" });
+    expect(rating("IR")).toMatchObject({ score: 8.6, status: "provisional" });
+    expect(rating("VG")).toMatchObject({ score: 5, status: "provisional" });
   });
 
   it("exposes the FATF required-action distinction", async () => {
@@ -206,7 +207,7 @@ describe("country-risk public API contract", () => {
     expect(response.payload.sanctionsReview).toMatchObject({
       scoringReady: true,
       pending: 0,
-      expectedCoverageCells: 856,
+      expectedCoverageCells: 872,
       approvedSnapshot: { coverageComplete: true, approvedCount: 106, rejectedCount: 10 },
     });
   });
@@ -214,7 +215,7 @@ describe("country-risk public API contract", () => {
   it("uses the same explicit snapshot and operational readiness semantics on list and source-status APIs", async () => {
     const [list, status] = await Promise.all([invoke(listHandler), invoke(sourcesHandler)]);
     expect(list.code).toBe(200);
-    expect(status.payload.methodologyVersion).toBe("4.2.0");
+    expect(status.payload.methodologyVersion).toBe("4.3.0");
     expect(list.payload.readyForDefault).toBe(list.payload.snapshotReady && list.payload.sourcesCurrent);
     expect(status.payload.readyForDefault).toBe(status.payload.snapshotReady && status.payload.sourcesCurrent);
     expect(list.payload.sourcesCurrent).toBe(status.payload.sourcesCurrent);
