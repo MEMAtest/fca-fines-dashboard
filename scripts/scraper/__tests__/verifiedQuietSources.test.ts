@@ -12,6 +12,12 @@ describe("verified-quiet sources", () => {
     expect(r.status).toBe("stale");
     expect(r.message).toContain("verified-quiet");
   });
+  it("does not count a local archive replay as a live source check", () => {
+    const regulator = "CBUAE";
+    const [result] = applyVerifiedQuietSources([{ ...stale, regulator }], [run({ regulator })], now);
+    expect(result.severity).toBe("action_required");
+    expect(result.message).not.toContain("verified-quiet");
+  });
   it("keeps action_required for failed, empty, old or missing runs", () => {
     for (const runs of [[run({ status: "error" })], [run({ recordsPrepared: 0 })], [run({ startedAt: "2026-11-01T00:00:00Z" })], []]) {
       expect(applyVerifiedQuietSources([stale], runs as any, now)[0].severity).toBe("action_required");

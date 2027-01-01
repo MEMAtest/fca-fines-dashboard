@@ -1,3 +1,4 @@
+import { getRegulatorCoverage } from "../../src/data/regulatorCoverage.js";
 import type { LiveRegulatorHealthResult } from "../scraper/lib/liveRegulatorHealth.js";
 import type { RecentScraperRun } from "./scraperAssuranceAgent.js";
 
@@ -27,6 +28,8 @@ export function applyVerifiedQuietSources(
 
   return health.map((result) => {
     if (result.status !== "stale" || result.severity !== "action_required") return result;
+    // Replaying a local archive cannot demonstrate that an official source is quiet.
+    if (getRegulatorCoverage(result.regulator)?.automationLevel === "curated_archive") return result;
     const latest = latestByRegulator.get(result.regulator.toUpperCase());
     if (
       !latest ||
