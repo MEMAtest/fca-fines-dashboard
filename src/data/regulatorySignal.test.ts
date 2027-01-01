@@ -12,10 +12,10 @@ import {
 
 describe("regulatory signal evidence manifest", () => {
   const evidenceStates = new Set(["local-authority-evidence", "parent-context-only", "external-evidence-only", "structural-absence", "unobservable"]);
-  it("covers all 214 country-page jurisdictions with an explicit disposition", () => {
+  it("covers all 218 country-page jurisdictions with an explicit disposition", () => {
     const countries = listRegulatorySignalCountries();
-    expect(countries).toHaveLength(214);
-    expect(new Set(countries.map((country) => country.iso2)).size).toBe(214);
+    expect(countries).toHaveLength(218);
+    expect(new Set(countries.map((country) => country.iso2)).size).toBe(218);
     expect(countries.every((country) => evidenceStates.has(country.authorityEvidenceState))).toBe(true);
     expect(countries.flatMap((country) => country.authorities).every((authority) =>
       authority.researchEffectiveAt && authority.retrievedAt && authority.sourceCheckedAt,
@@ -50,9 +50,10 @@ describe("regulatory signal evidence manifest", () => {
     const cadence = readJson("authority-publication-cadence-observations.json");
     const baselineSummary = readJson("baseline-summary.json");
 
-    expect(baseline).toHaveLength(214);
+    expect(baseline).toHaveLength(218);
     expect(baseline.filter((row: { iso2: string }) => row.iso2 === "VI")).toHaveLength(1);
-    expect(directory).toHaveLength(643);
+    expect(directory).toHaveLength(649);
+    expect(["FM", "KI", "TV", "PR"].map((iso2) => directory.filter((row: { iso2: string }) => row.iso2 === iso2).length)).toEqual([1, 1, 2, 2]);
     expect(directory.filter((row: { iso2: string }) => row.iso2 === "VI")).toHaveLength(1);
     expect(discovery.rows).toHaveLength(discovery.authoritiesInspected);
     expect(cadence.rows).toHaveLength(cadence.candidateAuthoritiesInspected);

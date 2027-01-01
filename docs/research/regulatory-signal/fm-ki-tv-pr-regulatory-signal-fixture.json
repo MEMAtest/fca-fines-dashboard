@@ -1,0 +1,614 @@
+{
+  "generatedAt": "2027-01-01T23:20:00.000Z",
+  "baseline": [
+    {
+      "iso2": "FM",
+      "iso3": "FSM",
+      "country": "Micronesia",
+      "region": "Asia Pacific",
+      "subregion": "Oceania",
+      "un_member": true,
+      "parent_jurisdiction": "",
+      "country_risk_v3_score": 3.4,
+      "country_risk_v3_status": "provisional",
+      "official_directory_authorities": 1,
+      "official_directory_roles": [
+        "prudential_supervision"
+      ],
+      "parent_directory_authorities": 0,
+      "parent_directory_roles": [],
+      "authority_evidence_state": "local-authority-evidence",
+      "authority_evidence_note": "Only the banking supervisor is confirmed from an official page. The FSM Insurance Board's website did not answer on 1 January 2027, and no official page for a financial intelligence unit, securities or pension supervisor was found. Not recorded does not mean it does not exist.",
+      "external_authority_evidence_url": "",
+      "central_banking_authorities": 0,
+      "prudential_authorities": 1,
+      "securities_authorities": 0,
+      "insurance_authorities": 0,
+      "pension_authorities": 0,
+      "financial_intelligence_units": 0,
+      "ecosystem_research_depth": "limited",
+      "configured_regulators": 0,
+      "live_regulators": 0,
+      "live_regulator_codes": [],
+      "pipeline_regulator_codes": [],
+      "internal_regulator_codes": [],
+      "registry_static_records": 0,
+      "live_observed_records": 0,
+      "latest_observed_action": null,
+      "live_automated_feeds": 0,
+      "live_low_frequency_feeds": 0,
+      "live_sparse_sources": 0,
+      "live_curated_archives": 0,
+      "live_lower_confidence_feeds": 0,
+      "research_priority": "coverage-candidate"
+    },
+    {
+      "iso2": "KI",
+      "iso3": "KIR",
+      "country": "Kiribati",
+      "region": "Asia Pacific",
+      "subregion": "Oceania",
+      "un_member": true,
+      "parent_jurisdiction": "",
+      "country_risk_v3_score": 3.6,
+      "country_risk_v3_status": "provisional",
+      "official_directory_authorities": 1,
+      "official_directory_roles": [
+        "insurance",
+        "pensions",
+        "prudential_supervision"
+      ],
+      "parent_directory_authorities": 0,
+      "parent_directory_roles": [],
+      "authority_evidence_state": "local-authority-evidence",
+      "authority_evidence_note": "No official page for a financial intelligence unit, central bank or securities regulator was confirmed. Not recorded does not mean it does not exist.",
+      "external_authority_evidence_url": "",
+      "central_banking_authorities": 0,
+      "prudential_authorities": 1,
+      "securities_authorities": 0,
+      "insurance_authorities": 1,
+      "pension_authorities": 1,
+      "financial_intelligence_units": 0,
+      "ecosystem_research_depth": "moderate",
+      "configured_regulators": 0,
+      "live_regulators": 0,
+      "live_regulator_codes": [],
+      "pipeline_regulator_codes": [],
+      "internal_regulator_codes": [],
+      "registry_static_records": 0,
+      "live_observed_records": 0,
+      "latest_observed_action": null,
+      "live_automated_feeds": 0,
+      "live_low_frequency_feeds": 0,
+      "live_sparse_sources": 0,
+      "live_curated_archives": 0,
+      "live_lower_confidence_feeds": 0,
+      "research_priority": "coverage-candidate"
+    },
+    {
+      "iso2": "TV",
+      "iso3": "TUV",
+      "country": "Tuvalu",
+      "region": "Asia Pacific",
+      "subregion": "Oceania",
+      "un_member": true,
+      "parent_jurisdiction": "",
+      "country_risk_v3_score": 3.3,
+      "country_risk_v3_status": "provisional",
+      "official_directory_authorities": 2,
+      "official_directory_roles": [
+        "financial_intelligence",
+        "prudential_supervision"
+      ],
+      "parent_directory_authorities": 0,
+      "parent_directory_roles": [],
+      "authority_evidence_state": "local-authority-evidence",
+      "authority_evidence_note": "No official page for an insurance, securities or pension supervisor or a central bank was confirmed. Not recorded does not mean it does not exist.",
+      "external_authority_evidence_url": "",
+      "central_banking_authorities": 0,
+      "prudential_authorities": 1,
+      "securities_authorities": 0,
+      "insurance_authorities": 0,
+      "pension_authorities": 0,
+      "financial_intelligence_units": 1,
+      "ecosystem_research_depth": "limited",
+      "configured_regulators": 0,
+      "live_regulators": 0,
+      "live_regulator_codes": [],
+      "pipeline_regulator_codes": [],
+      "internal_regulator_codes": [],
+      "registry_static_records": 0,
+      "live_observed_records": 0,
+      "latest_observed_action": null,
+      "live_automated_feeds": 0,
+      "live_low_frequency_feeds": 0,
+      "live_sparse_sources": 0,
+      "live_curated_archives": 0,
+      "live_lower_confidence_feeds": 0,
+      "research_priority": "coverage-candidate"
+    },
+    {
+      "iso2": "PR",
+      "iso3": "PRI",
+      "country": "Puerto Rico",
+      "region": "Americas",
+      "subregion": "US Caribbean Territory",
+      "un_member": false,
+      "parent_jurisdiction": "US",
+      "country_risk_v3_score": 3.9,
+      "country_risk_v3_status": "provisional",
+      "official_directory_authorities": 2,
+      "official_directory_roles": [
+        "insurance",
+        "prudential_supervision",
+        "securities"
+      ],
+      "parent_directory_authorities": 22,
+      "parent_directory_roles": [
+        "central_banking",
+        "financial_intelligence",
+        "insurance",
+        "pensions",
+        "prudential_supervision",
+        "securities"
+      ],
+      "authority_evidence_state": "local-authority-evidence",
+      "authority_evidence_note": "Local Puerto Rico authority evidence is distinct from applicable United States federal parent context; no parent authority is reclassified as local.",
+      "external_authority_evidence_url": "",
+      "central_banking_authorities": 0,
+      "prudential_authorities": 1,
+      "securities_authorities": 1,
+      "insurance_authorities": 1,
+      "pension_authorities": 0,
+      "financial_intelligence_units": 0,
+      "ecosystem_research_depth": "moderate",
+      "configured_regulators": 0,
+      "live_regulators": 0,
+      "live_regulator_codes": [],
+      "pipeline_regulator_codes": [],
+      "internal_regulator_codes": [],
+      "registry_static_records": 0,
+      "live_observed_records": 0,
+      "latest_observed_action": null,
+      "live_automated_feeds": 0,
+      "live_low_frequency_feeds": 0,
+      "live_sparse_sources": 0,
+      "live_curated_archives": 0,
+      "live_lower_confidence_feeds": 0,
+      "research_priority": "coverage-candidate"
+    }
+  ],
+  "authority": [
+    {
+      "iso2": "FM",
+      "country": "Micronesia",
+      "authority": "FSM Banking Board",
+      "website": "https://bankingboard.gov.fm/",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://bankingboard.gov.fm/mandate.htm"
+      ],
+      "notes": [
+        "The official mandate page says the Board licenses and supervises banks (section 202 of Title 29 of the FSM Code)."
+      ]
+    },
+    {
+      "iso2": "KI",
+      "country": "Kiribati",
+      "authority": "Kiribati Financial Supervisory Authority",
+      "website": "https://www.kfsa.gov.ki/",
+      "roles": [
+        "prudential_supervision",
+        "insurance",
+        "pensions"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://www.kfsa.gov.ki/our-services.html",
+        "http://www.kfsa.gov.ki/images/Downloads/KFIA.pdf"
+      ],
+      "notes": [
+        "Finance Instruction No. 1 of 2025 (13 June 2025) applies to licensed banks, credit institutions, insurers, superannuation funds and remittance services.",
+        "The services page says the Authority checks compliance with anti-money laundering requirements."
+      ]
+    },
+    {
+      "iso2": "TV",
+      "country": "Tuvalu",
+      "authority": "Banking Commission of Tuvalu",
+      "website": "https://finance.gov.tv/",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://finance.gov.tv/wp-content/uploads/2022/05/Banking-Commission-Act.pdf"
+      ],
+      "notes": [
+        "The Banking Commission Act 2011, published by the Ministry of Finance, sets up the Commission and makes it the bank licensing authority. No website of its own was found."
+      ]
+    },
+    {
+      "iso2": "TV",
+      "country": "Tuvalu",
+      "authority": "Financial Intelligence Unit (Ministry of Finance and Economic Development)",
+      "website": "https://finance.gov.tv/financial-intelligence-unit/",
+      "roles": [
+        "financial_intelligence"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://finance.gov.tv/financial-intelligence-unit/"
+      ],
+      "notes": [
+        "The official page says the department administers the national financial intelligence service."
+      ]
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Financial Institutions (OCIF)",
+      "website": "https://ocif.pr.gov/en",
+      "roles": [
+        "prudential_supervision",
+        "securities"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://ocif.pr.gov/en/sobre-nosotros"
+      ],
+      "notes": [
+        "The official page lists banks, international banking entities, money services, broker-dealers and investment advisers."
+      ]
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Insurance (OCS)",
+      "website": "https://www.ocs.pr.gov/en-us",
+      "roles": [
+        "insurance"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://www.ocs.pr.gov/en-us"
+      ],
+      "notes": [
+        "The official portal of the Puerto Rico insurance commissioner."
+      ]
+    }
+  ],
+  "discovery": [
+    {
+      "iso2": "FM",
+      "country": "Micronesia",
+      "authority": "FSM Banking Board",
+      "website": "https://bankingboard.gov.fm/",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://bankingboard.gov.fm/mandate.htm"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://bankingboard.gov.fm/",
+      "title": "FSM Banking Board",
+      "candidates": [
+        {
+          "label": "Annual reports page",
+          "url": "https://bankingboard.gov.fm/annual-reports.htm"
+        }
+      ],
+      "error": null
+    },
+    {
+      "iso2": "KI",
+      "country": "Kiribati",
+      "authority": "Kiribati Financial Supervisory Authority",
+      "website": "https://www.kfsa.gov.ki/",
+      "roles": [
+        "prudential_supervision",
+        "insurance",
+        "pensions"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://www.kfsa.gov.ki/our-services.html",
+        "http://www.kfsa.gov.ki/images/Downloads/KFIA.pdf"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://www.kfsa.gov.ki/",
+      "title": "Kiribati Financial Supervisory Authority",
+      "candidates": [],
+      "error": null
+    },
+    {
+      "iso2": "TV",
+      "country": "Tuvalu",
+      "authority": "Banking Commission of Tuvalu",
+      "website": "https://finance.gov.tv/",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://finance.gov.tv/wp-content/uploads/2022/05/Banking-Commission-Act.pdf"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://finance.gov.tv/",
+      "title": "Ministry of Finance and Economic Development",
+      "candidates": [],
+      "error": null
+    },
+    {
+      "iso2": "TV",
+      "country": "Tuvalu",
+      "authority": "Financial Intelligence Unit (Ministry of Finance and Economic Development)",
+      "website": "https://finance.gov.tv/financial-intelligence-unit/",
+      "roles": [
+        "financial_intelligence"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://finance.gov.tv/financial-intelligence-unit/"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://finance.gov.tv/financial-intelligence-unit/",
+      "title": "Financial Intelligence Unit",
+      "candidates": [],
+      "error": null
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Financial Institutions (OCIF)",
+      "website": "https://ocif.pr.gov/en",
+      "roles": [
+        "prudential_supervision",
+        "securities"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://ocif.pr.gov/en/sobre-nosotros"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://ocif.pr.gov/en",
+      "title": "OCIF",
+      "candidates": [
+        {
+          "label": "Administrative actions (legal affairs page)",
+          "url": "https://ocif.pr.gov/en/asuntos-legales"
+        }
+      ],
+      "error": null
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Insurance (OCS)",
+      "website": "https://www.ocs.pr.gov/en-us",
+      "roles": [
+        "insurance"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://www.ocs.pr.gov/en-us"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://www.ocs.pr.gov/en-us",
+      "title": "OCS | Oficina del Comisionado de Seguros",
+      "candidates": [
+        {
+          "label": "Final orders against regulated firms",
+          "url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados"
+        }
+      ],
+      "error": null
+    }
+  ],
+  "cadence": [
+    {
+      "iso2": "FM",
+      "country": "Micronesia",
+      "authority": "FSM Banking Board",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "candidate_label": "Annual reports page",
+      "candidate_url": "https://bankingboard.gov.fm/annual-reports.htm",
+      "final_url": "https://bankingboard.gov.fm/annual-reports.htm",
+      "access_state": "reachable",
+      "http_status": 200,
+      "title": "FSM Banking Board",
+      "publication_relevance": "generic-or-ambiguous-link",
+      "observed_months_2024_2026": [],
+      "observed_month_count": 0,
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "interpretation": "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not.",
+      "error": null
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Financial Institutions (OCIF)",
+      "roles": [
+        "prudential_supervision",
+        "securities"
+      ],
+      "candidate_label": "Administrative actions (legal affairs page)",
+      "candidate_url": "https://ocif.pr.gov/en/asuntos-legales",
+      "final_url": "https://ocif.pr.gov/en/asuntos-legales",
+      "access_state": "reachable",
+      "http_status": 200,
+      "title": "OCIF",
+      "publication_relevance": "strong-official-publication-candidate",
+      "observed_months_2024_2026": [],
+      "observed_month_count": 0,
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "interpretation": "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not.",
+      "error": null
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Insurance (OCS)",
+      "roles": [
+        "insurance"
+      ],
+      "candidate_label": "Final orders against regulated firms",
+      "candidate_url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados",
+      "final_url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados",
+      "access_state": "reachable",
+      "http_status": 200,
+      "title": "OCS | Oficina del Comisionado de Seguros",
+      "publication_relevance": "strong-official-publication-candidate",
+      "observed_months_2024_2026": [],
+      "observed_month_count": 0,
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "interpretation": "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not.",
+      "error": null
+    }
+  ],
+  "qualification": [
+    {
+      "authority_id": "ra-auth-fm-bankingboard",
+      "publication_route_id": "ra-route-fm-bankingboard-page",
+      "iso2": "FM",
+      "country": "Micronesia",
+      "authority": "FSM Banking Board",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "authority_website": "https://bankingboard.gov.fm/",
+      "evidence_url": "https://bankingboard.gov.fm/annual-reports.htm",
+      "observed_final_url": "https://bankingboard.gov.fm/annual-reports.htm",
+      "source_host_scope": "authority-owned",
+      "publication_route_type": "publication_or_report",
+      "access_state": "reachable",
+      "archive_access_state": "first-page-observed-no-date",
+      "publication_relevance": "generic-or-ambiguous-link",
+      "scope_evidence_state": "manual-scope-review",
+      "qualification_state": "manual-review-required",
+      "source_route_state": "candidate-needs-validation",
+      "language_hints": [],
+      "language_evidence_state": "not-determined",
+      "observed_months_2024_2026": [],
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "cadence_contract_recommendation": "manual-review",
+      "archive_boundary": "first-page-only-unvalidated",
+      "source_checked_at": "2027-01-01T23:20:00.000Z",
+      "snapshot_generated_at": "2027-01-01T23:20:00.000Z",
+      "evidence_notes": [
+        "Official authority-owned page only; no scraper or public transparency score is promoted.",
+        "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not."
+      ]
+    },
+    {
+      "authority_id": "ra-auth-pr-ocif",
+      "publication_route_id": "ra-route-pr-ocif-page",
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Financial Institutions (OCIF)",
+      "roles": [
+        "prudential_supervision",
+        "securities"
+      ],
+      "authority_website": "https://ocif.pr.gov/en",
+      "evidence_url": "https://ocif.pr.gov/en/asuntos-legales",
+      "observed_final_url": "https://ocif.pr.gov/en/asuntos-legales",
+      "source_host_scope": "authority-owned",
+      "publication_route_type": "enforcement_archive",
+      "access_state": "reachable",
+      "archive_access_state": "first-page-observed-no-date",
+      "publication_relevance": "strong-official-publication-candidate",
+      "scope_evidence_state": "manual-scope-review",
+      "qualification_state": "manual-review-required",
+      "source_route_state": "candidate-needs-validation",
+      "language_hints": [],
+      "language_evidence_state": "not-determined",
+      "observed_months_2024_2026": [],
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "cadence_contract_recommendation": "manual-review",
+      "archive_boundary": "first-page-only-unvalidated",
+      "source_checked_at": "2027-01-01T23:20:00.000Z",
+      "snapshot_generated_at": "2027-01-01T23:20:00.000Z",
+      "evidence_notes": [
+        "Official authority-owned page only; no scraper or public transparency score is promoted.",
+        "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not."
+      ]
+    },
+    {
+      "authority_id": "ra-auth-pr-ocs",
+      "publication_route_id": "ra-route-pr-ocs-page",
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Insurance (OCS)",
+      "roles": [
+        "insurance"
+      ],
+      "authority_website": "https://www.ocs.pr.gov/en-us",
+      "evidence_url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados",
+      "observed_final_url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados",
+      "source_host_scope": "authority-owned",
+      "publication_route_type": "enforcement_archive",
+      "access_state": "reachable",
+      "archive_access_state": "first-page-observed-no-date",
+      "publication_relevance": "strong-official-publication-candidate",
+      "scope_evidence_state": "manual-scope-review",
+      "qualification_state": "manual-review-required",
+      "source_route_state": "candidate-needs-validation",
+      "language_hints": [],
+      "language_evidence_state": "not-determined",
+      "observed_months_2024_2026": [],
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "cadence_contract_recommendation": "manual-review",
+      "archive_boundary": "first-page-only-unvalidated",
+      "source_checked_at": "2027-01-01T23:20:00.000Z",
+      "snapshot_generated_at": "2027-01-01T23:20:00.000Z",
+      "evidence_notes": [
+        "Official authority-owned page only; no scraper or public transparency score is promoted.",
+        "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not."
+      ]
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import {
   type BeneficialOwnershipRegisterEntry,
   type BeneficialOwnershipRegisterRecord,
 } from "./beneficialOwnershipRegisterData.js";
+import { getBoRegisterReview } from "./boRegisterReview.js";
 
 export type BoRegisterAccessTier =
   | "cdd-accessible"
@@ -20,6 +21,8 @@ export interface BoRegisterEvidence {
   tier: BoRegisterAccessTier;
   /** Every live register Open Ownership records for the jurisdiction. */
   registers: BeneficialOwnershipRegisterEntry[];
+  /** Set where the official position differs from the source data; see boRegisterReview.ts. */
+  reviewNote?: string;
   /** True when at least one register covers the whole economy rather than one sector. */
   fullEconomy: boolean;
   label: string;
@@ -130,14 +133,17 @@ export function beneficialOwnershipRegisterRisk(iso2: string | null | undefined)
       : `${TIER_LABEL[tier]}. Coverage is sectoral rather than whole-economy, so most legal entities sit outside it.`;
   }
 
+  const review = getBoRegisterReview(iso2);
+
   return {
     risk,
     tier,
     registers,
     fullEconomy,
-    label: TIER_LABEL[tier],
-    explanation,
-    sourceUrl: BO_REGISTER_SOURCE,
+    label: review?.label ?? TIER_LABEL[tier],
+    explanation: review?.note ?? explanation,
+    ...(review ? { reviewNote: review.note } : {}),
+    sourceUrl: review?.sourceUrl ?? BO_REGISTER_SOURCE,
     licence: BO_REGISTER_LICENCE,
   };
 }

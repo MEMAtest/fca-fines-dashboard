@@ -108,6 +108,12 @@ describe("arms embargo wording", () => {
     expect(cn.state).toBe("sectoral");
   });
 
+  it("calls Lebanon's and Zimbabwe's sector-wide measures arms embargoes", () => {
+    expect(stmt("LB").short).toBe("Arms embargo in force");
+    expect(stmt("ZW").short).toBe("Arms embargo in force");
+    expect(stmt("ZW").headline).toContain("arms embargoes from the UK and EU");
+  });
+
   it("keeps the label where wider sectoral measures apply", () => {
     expect(stmt("VE").short).toBe("Sectoral sanctions in force");
   });
