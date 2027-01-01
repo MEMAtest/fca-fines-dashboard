@@ -1,3 +1,4 @@
+import { reconcileDecemberNotices } from "./data/decemberNotices.js";
 import "dotenv/config";
 import * as cheerio from "cheerio";
 import { fileURLToPath } from "node:url";
@@ -365,7 +366,7 @@ async function enrichFmanzEntry(
 export async function loadFmanzLiveRecords(requestHtml: FmanzHtmlLoader = requestFmanzHtml) {
   const flags = getCliFlags();
   const entries = await loadFmanzEntries(flags.limit && flags.limit > 0 ? flags.limit : null, requestHtml);
-  return enrichFmanzEntriesSequentially(entries, requestHtml);
+  return reconcileDecemberNotices(await enrichFmanzEntriesSequentially(entries, requestHtml));
 }
 
 async function requestFmanzHtml(url: string) {
