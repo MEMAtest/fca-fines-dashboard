@@ -13,6 +13,7 @@ vi.mock("@aws-sdk/client-ses", () => ({
   SendEmailCommand: class { constructor(public input: unknown) {} },
 }));
 
+import { dispatchEmailDigests } from "./services/emailDigestDispatch.js";
 import subscribe from "../api/monitors/subscribe.js";
 import manage from "../api/monitors/manage.js";
 import verify from "../api/monitors/verify/[token].js";
@@ -161,6 +162,42 @@ describe("a list of countries", () => {
     expect((await save("/watchlist/gb-pa", { current: { ...current, path: "/countries/lebanon" } })).statusCode).toBe(400);
     expect((await save("/watchlist/gb-pa", { current, same: { id: "2", status: "active" } })).statusCode).toBe(409);
     expect((await save("/watchlist/gb-pa", {})).statusCode).toBe(404);
+  });
+
+  it("queues December once across a date change and sends one branded digest in the January window", async () => {
+    for (const name of ["INTERNAL_DIGEST_EMAIL", "OPS_ALERT_EMAIL", "ALERT_EMAIL", "SES_FROM_EMAIL"]) vi.stubEnv(name, "");
+    const nextMorning = new Date("2027-01-02T07:15:00Z");
+    vi.useFakeTimers({ now: new Date("2027-01-01T08:20:00Z"), toFake: ["Date"] });
+    try {
+      const scope = { path: "/countries/score-updates", lastUpdate: "2026-11" };
+      await run(scope, "monthly");
+      vi.setSystemTime(new Date("2027-01-02T08:20:00Z"));
+      await run(scope, "monthly");
+      const [first, retry] = enqueue.mock.calls.map(call => call[1] as any);
+      expect(first).toMatchObject({ audience: "customer", eligibleLocalDate: "2027-01-01", cadence: "daily" });
+      expect(retry).toEqual(first);
+      let claimed = false;
+      sql.mockImplementation(async (...call: unknown[]) => {
+        if (text(call).includes("SELECT id, recipient")) return [{
+          ...first, id: "1", text_body: first.text, html_body: first.html,
+        }];
+        if (text(call).includes("INSERT INTO public.email_digest_deliveries")) {
+          expect(text(call)).toContain("ON CONFLICT (recipient, local_date) DO NOTHING");
+          if (claimed) return [];
+          claimed = true;
+          return [{ id: "delivery" }];
+        }
+        return [];
+      });
+      const options = { sql: sql as any, now: nextMorning };
+      expect((await dispatchEmailDigests(options)).results[0]).toMatchObject({ sent: true, items: 1 });
+      expect((await dispatchEmailDigests(options)).results).toEqual([]);
+      expect(send).toHaveBeenCalledTimes(1);
+      const message = send.mock.calls[0][0].input;
+      expect(message.Source).toMatch(/^RegActions </);
+      expect(message.Message.Body.Html.Data).toContain("December 2026");
+      expect(message.Message.Body.Html.Data).toContain("action=unsubscribe");
+    } finally { vi.useRealTimers(); vi.unstubAllEnvs(); }
   });
 
   it("sends the score update once a month has finished, never on the first run", async () => {
