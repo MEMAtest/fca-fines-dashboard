@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AML_WORDS, MARKET_ABUSE_WORDS, TURKISH_LAUNDERING } from "../lib/accusingLabels.js";
 import { breachCategoriesFor, detectPrimaryBreach } from "../lib/fcaBreachKeywords.js";
+import { enforcementSubject } from "../lib/enforcementSubject.js";
 import { categorizeSpkRecord } from "../scrapeSpk.js";
 import { categorizeTwfscTitle } from "../scrapeTwfsc.js";
 
@@ -41,4 +42,11 @@ describe("labels that accuse somebody", () => {
     expect(breachCategoriesFor("Regulation 2 of the FSMA 2000 (Communications by Auditors) Regulations 2001", null)).not.toContain("FINANCIAL_PROMOTIONS");
     expect(breachCategoriesFor("Misconduct relating to the London Interbank Offered Rate (LIBOR).", null)).toContain("MARKET_ABUSE");
   });
+
+  it.each([
+    ["Delay in submitting redemption notice on behalf of its issuer to the SC by three (3) business days.", "REPORTING"],
+    ["Delay of two (2) business days in the submission of the monthly post-issuance report.", "REPORTING"],
+    ["Operated a recognized market (digital asset exchange) without registering with the SC.", "UNREGISTERED_ACTIVITY"],
+    ["Section 25(4) of the Securities Industry (Central Depositories) Act 1991. Permitting shares of a third party in her account.", "CONDUCT"],
+  ])("says what a Malaysian case was about: %s", (summary, subject) => expect(enforcementSubject({ regulator: "SC", firm: "HSBC Amanah Malaysia Berhad", summary })).toBe(subject));
 });
