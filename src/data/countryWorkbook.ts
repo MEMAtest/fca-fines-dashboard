@@ -4,6 +4,8 @@ import { bandRiskLabel, RISK_BANDS } from "../components/risk/riskBands.js";
 import type { Cell, Column, Sheet } from "../utils/workbook.js";
 import { countrySlug, getCountryByIso2 } from "./countries.js";
 import { buildCountryChanges, CHANGE_KIND_LABELS } from "./countryChanges.js";
+import type { EnhancedScope } from "./countryDecision.js";
+import { COUNTRY_CHECKS_RULE, COUNTRY_METHOD_LABEL, COUNTRY_WEIGHT_SUMMARY } from "./countryRiskV3Presentation.js";
 import { publicCountryRiskStatusLabel } from "./countryRiskPresentation.js";
 import { SCORE_RULE_CHANGE } from "./countryRiskMethodology.js";
 import { buildCountryHubView, buildCountryIndex, formatDate } from "./countryView.js";
@@ -15,6 +17,11 @@ import { seenToday } from "./seenToday.js";
 import { unscoredStatusLabel } from "./unscoredStatus.js";
 
 const SITE = "https://regactions.com";
+const ENHANCED_CHECKS: Record<EnhancedScope, string> = {
+  every: "Every relationship",
+  triggers: "Where risk triggers apply",
+  standard: "Not by default",
+};
 export interface WorkbookInput {
   today: string;
   /** Null when the counts could not be read, so the file says so instead of showing noughts. */
@@ -31,6 +38,9 @@ function todaySheet({ names, own, today }: WorkbookInput): Sheet {
     { title: "Score (0 to 10)", width: 10, kind: "score" }, { title: "Rating", width: 12, levels: true },
     ...(mine.size ? [{ title: "Your rating", width: 18, levels: true }, { title: "Your reason", width: 44, kind: "wrap" as const }, { title: "Decided", width: 13, kind: "date" as const }, { title: "Review by", width: 13, kind: "date" as const }, { title: "Look again?", width: 34, kind: "wrap" as const }] : []),
     { title: "Information held", width: 28 }, { title: "Suggested checks", width: 34 },
+    { title: "Enhanced checks (EU list applies)", width: 27, kind: "wrap" },
+    { title: "Enhanced checks (EU list does not apply)", width: 30, kind: "wrap" },
+    { title: "Checks retained", width: 55, kind: "wrap" },
     ...lists.map((list) => ({ title: list.name, width: 15 })),
     ...["UN", "UK", "EU", "US"].map((imposer) => ({ title: `${imposer} country sanctions`, width: 17 })),
     ...(names ?? []).map((list) => ({ title: `Sanctioned names, ${NAME_LISTS[list.id].label} list`, width: 13, kind: "number" as const })),
@@ -44,6 +54,7 @@ function todaySheet({ names, own, today }: WorkbookInput): Sheet {
       country.name, country.iso2, country.region, entry.score, entry.band ? RISK_BANDS[entry.band].label : unscoredStatusLabel(country.iso2),
       ...(mine.size ? decision ? [OWN_LEVEL_LABEL[decision.level!], decision.reason, decision.at, decision.reviewOn, reasonsToLook(decision, seenToday(country.iso2), today).join("; ")] : [null, null, null, null, null] : []),
       publicCountryRiskStatusLabel(entry.status), view.decision.treatmentHeadline,
+      ENHANCED_CHECKS[view.decision.enhancedScope], ENHANCED_CHECKS[view.decision.enhancedScopeOutsideEu], view.decision.treatmentNote,
       ...officialListsFor(country.iso2).map((list) => list.status),
       ...["UN", "UK", "EU", "US"].map((imposer) => {
         const found = view.attribution.sanctions.imposers.find((item) => item.imposer === imposer);
@@ -96,8 +107,10 @@ function aboutSheet({ today, names, own }: WorkbookInput): Sheet {
   const taken = comparableSnapshots();
   const rows: Cell[][] = [
     ["Downloaded", formatDate(today)],
+    ["Current method", `${COUNTRY_METHOD_LABEL}. ${COUNTRY_WEIGHT_SUMMARY}`],
     ["What the score means", `0 is lower risk and 10 is very high risk. ${Object.keys(RISK_BANDS).map((band) => `${bandRiskLabel(band as keyof typeof RISK_BANDS)}: ${RISK_BANDS[band as keyof typeof RISK_BANDS].range}`).join(". ")}.`],
-    ["A low score rated Moderate", "We never call a country lower risk when some of its information is missing. A score under 3.0 is then rated Moderate."],
+    ["A low score rated Moderate", "We never call a country lower risk when some of its information is missing. A provisional score of 3.7 or less stays Moderate."],
+    ["Customer checks", COUNTRY_CHECKS_RULE],
     ["No score", "Some places do not have enough information for a score. That is a gap, not a sign of low risk."],
     ["Score history", taken.length ? `${taken.length} dated scores, from ${formatDate(taken[0].date)} to ${formatDate(taken[taken.length - 1].date)}. Earlier scores used a different method, so they are left out.` : "No comparable scores are held yet."],
     ["Official lists", officialListsFor("GB").map((list) => `${list.name}: ${list.edition ? `list dated ${formatDate(list.edition)}, ` : ""}checked ${formatDate(list.checkedAt)}`).join(". ") + "."],

@@ -81,14 +81,15 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     path: "/api/country-risk/list",
     title: "Country risk list",
     summary:
-      "Every profiled jurisdiction with the current v4 country-risk result and source provenance. Use ?methodology=v2 only when you need the historical sanctions-weighted compatibility result.",
+      "Every profiled jurisdiction with its current rating and sources. V3 and V4 selectors, including 4.1.0, are compatibility aliases for the current calculation, not archived runs. Read methodologyVersion to identify the method. Use ?methodology=v2 for the historical sanctions-weighted compatibility result.",
     example: `curl https://regactions.com/api/country-risk/list \\\n  ${REGISTERED_API_HEADER}`,
     fields: [
-      { name: "methodologyVersion", type: "string", description: "Scoring methodology version (current default: \"4.1.0\")." },
+      { name: "methodologyVersion", type: "string", description: "Scoring methodology version (current default: \"4.2.0\")." },
       { name: "calculatedAt", type: "string (ISO 8601)", description: "When the response was computed (deterministic at request time)." },
       { name: "count", type: "number", description: "Number of jurisdictions in results." },
       { name: "sources[]", type: "object[]", description: "Per-source provenance: id, name, sourceUrl, scored, cadence, state, effectiveAt, retrievedAt, sha256, note. In the current v4 response FATF listing and geographic sanctions sources have scored=false because they are legal treatment overlays; explicit v2 responses retain historical metadata." },
       { name: "results[].country", type: "object", description: "Country identity: iso2, iso3, name, region, subregion, unMember, aliases[]." },
+      { name: "results[].recommendedChecks", type: "object", description: "Guidance, enhanced-check scope with and without the EU list, checklist and policyVersion. A lower score does not relax existing checks." },
       { name: "results[].result", type: "object", description: "Current result: score, band, status, resultKind (complete/provisional/indicative-governance-proxy), confidence, sensitivity, pillars, beneficial ownership, sanctions and FATF overlays, limitingReasons and arithmetic." },
     ],
   },
@@ -97,7 +98,7 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     path: "/api/country-risk/{iso2}",
     title: "Country risk detail",
     summary:
-      "The current v4.1 result for a single jurisdiction by ISO 3166-1 alpha-2 code, including the four risk factors for fully scored countries, beneficial-ownership breakout, legal overlays and source evidence. Add ?methodology=v2 for the historical result.",
+      "The current v4.2 result for a single jurisdiction by ISO 3166-1 alpha-2 code, including recommendedChecks separately from the rating, the four factors for fully scored countries, ownership, legal overlays and evidence. The same compatibility aliases apply as for the list. Add ?methodology=v2 for the historical result.",
     example: `curl https://regactions.com/api/country-risk/GB \\\n  ${REGISTERED_API_HEADER}`,
     fields: [
       { name: "country", type: "object", description: "Country identity (iso2, iso3, name, region, subregion, unMember, aliases[])." },

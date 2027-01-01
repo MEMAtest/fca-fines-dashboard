@@ -4,10 +4,9 @@ import recordedParts from "../../data/scoreParts.json" with { type: "json" };
 import { pageCountries } from "../../../src/data/countryView.js";
 import { computeCountryRiskCurrent, CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "../../../src/data/countryRiskMethodology.js";
 import type { CountryRiskV3Result } from "../../../src/data/countryRiskV3.js";
-import { bandFor } from "../../../src/data/countryRiskScore.js";
 import { scoreParts } from "../../../src/data/scoreCauses.js";
 
-const version = "4.1.0";
+const version = "4.2.0";
 const countryCount = 214;
 const validScore = (score: unknown): score is number =>
   typeof score === "number" && score >= 0 && score <= 10 && Number.isInteger(score * 10);
@@ -28,8 +27,15 @@ function checkPublication(row: CountryRiskV3Result) {
   assert.equal(status, complete ? "complete" : "provisional", `${iso2}: publication status mismatch`);
   const proxy = unassessed && icrg.score === null;
   assert.equal(resultKind, proxy ? "indicative-governance-proxy" : status, `${iso2}: result kind mismatch`);
-  const band = bandFor(score);
-  assert.equal(row.band, partial && band === "low" ? "moderate" : band, `${iso2}: band mismatch`);
+  // Independently check the published thresholds; provisional profiles are never Lower.
+  const expected = score >= 7 ? "very-high" : score >= 5 ? "high" : partial || score > 3.7 ? "moderate" : "low";
+  assert.equal(row.band, expected, `${iso2}: band mismatch`);
+  if (complete) {
+    const units = [effectiveness, safeguards, governance, stability].map(p => Math.round(p.score! * 10));
+    const rounded = Math.floor((7 * units[0] + 6 * units[1] + 5 * units[2] + 2 * units[3] + 10) / 20) / 10;
+    assert.equal(row.underlyingScore, rounded, `${iso2}: weighted calculation mismatch`);
+    assert.equal(score, Math.max(rounded, row.minimumScore?.value ?? 0), `${iso2}: minimum mismatch`);
+  }
   assert(["low", "medium", "high"].includes(row.confidence), `${iso2}: invalid confidence`);
 }
 
@@ -54,6 +60,8 @@ export function publishedSnapshot(): { date: string; version: string; rows: Coun
   assert(codes.length === countryCount && new Set(codes).size === countryCount &&
     codes.every(iso => /^[A-Z]{2}$/.test(iso)), "Expected 214 unique country codes");
   const scores: Record<string, number | undefined> = snapshot.scores;
+  const bands: Record<string, string | undefined> = snapshot.bands ?? {};
+  assert.deepEqual(Object.keys(bands).sort(), codes, "Published band country set mismatch");
   const parts: Record<string, Array<number | null>> = recordedParts.parts;
   assert.deepEqual(Object.keys(scores).sort(), codes, "Published score country set mismatch");
   assert.deepEqual(Object.keys(parts).sort(), codes, "Published parts country set mismatch");
@@ -65,6 +73,7 @@ export function publishedSnapshot(): { date: string; version: string; rows: Coun
     assert.equal(result.methodologyVersion, version, `${iso2}: methodology mismatch`);
     assert.equal(result.asOf, asOf.toISOString(), `${iso2}: wrong calculation date`);
     checkPublication(result);
+    assert.equal(result.band, bands[iso2], `${iso2}: published band mismatch`);
     assert.equal(result.score, scores[iso2], `${iso2}: published score mismatch`);
     const inputs = scoreParts(result);
     assert(inputs.every(x => x === null || validScore(x)), `${iso2}: invalid score part`);

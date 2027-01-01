@@ -21,7 +21,22 @@ import { describe, expect, it } from "vitest";
 import { getCountryByIso2 } from "../../../src/data/countries.js";
 import { buildCountryView } from "../../../src/data/countryView.js";
 import { getNarrative } from "../../../src/data/countryNarratives.js";
-import { renderCountryFatfBody, renderPage } from "../../prerender-seo.js";
+import { renderCountryFatfBody, renderGlobalIndexBody, renderMethodologyBody, renderPage } from "../../prerender-seo.js";
+
+it("publishes the current bands, weights and the separate checks rule in crawler-visible HTML", () => {
+  const method = renderMethodologyBody();
+  for (const value of ["effectiveness (35%)", "Technical compliance (30%)", "Governance and institutions (25%)", "Political stability (10%)"]) {
+    expect(method).toContain(value);
+  }
+  for (const html of [method, renderGlobalIndexBody()]) {
+    expect(html).toContain("4.2.0 · 1 January 2027");
+    expect(html).toContain("Lower 0–3.7, Moderate 3.8–4.9, High 5.0–6.9 and Very high 7.0–10");
+    expect(html).toContain("A lower score alone never reduces checks.");
+  }
+  const country = renderCountryFatfBody(buildCountryView(getCountryByIso2("CY")!));
+  expect(country).toContain("3.7/10 (Lower)");
+  expect(country).toContain("Keep the existing checks.");
+});
 
 /**
  * Countries spanning the risk spectrum and data-availability cases: China (large
@@ -165,7 +180,7 @@ describe("prerender country body: crawler-visible narrative prose", () => {
     expect(lead).toContain("24 Oct 2025");
     expect(lead).toContain("CBEX");
     expect(lead).not.toMatch(/\d\s*\/\s*10/);
-    expect(rating.split("</details>")[0]).toMatch(/6\.4\s*\/\s*10/);
+    expect(rating.split("</details>")[0]).toMatch(/6\.2\s*\/\s*10/);
   });
 
   it("uses the v3 sanctions overlay tier in no-JS country copy", () => {

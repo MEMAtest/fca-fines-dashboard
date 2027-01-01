@@ -646,7 +646,7 @@ export function CountryRiskMap({
           Not scored
         </span>}
       </div>
-      {!layer && <div className="cx-map__note">With limited evidence, a score below {RISK_BANDS.low.max} can still be Moderate.</div>}
+      {!layer && <div className="cx-map__note">Provisional scores of 3.7 or less stay Moderate. Green does not mean fewer checks.</div>}
     </div>
     </>
   );

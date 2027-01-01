@@ -59,13 +59,14 @@ export const COUNTRY_RISK_METHODOLOGIES: Record<CountryRiskMethodology, CountryR
     key: "v3",
     version: COUNTRY_RISK_V3_METHODOLOGY_VERSION,
     current: true,
-    label: "Country risk v4",
+    label: "Country risk v4.2",
   },
 };
 
 /** Resolve an explicit API/history selector; no unknown version silently falls back. */
 export function resolveCountryRiskMethodology(value: string | null | undefined): CountryRiskMethodology {
-  if (!value || value === "current" || value === "latest" || value === "v4" || value === "4.0.0" || value === "v4.1" || value === "v3" || value === COUNTRY_RISK_V3_METHODOLOGY_VERSION) return "v3";
+  // Legacy v3/v4 wire selectors are aliases, not requests for a historical run.
+  if (!value || ["current", "latest", "v3", "v4", "4.0.0", "v4.1", "4.1.0", "v4.2", COUNTRY_RISK_V3_METHODOLOGY_VERSION].includes(value)) return "v3";
   // v3.0.0 was the pre-release label used while the same v3 formula was being
   // finalised. Keep it as an explicit compatibility alias so saved links and
   // API clients do not fail after a v3 minor release (3.1.0 likewise). It is

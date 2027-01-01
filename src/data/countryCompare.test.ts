@@ -89,14 +89,14 @@ describe("compare view model", () => {
   });
 
   it("explains the largest contribution when it comes from political stability", () => {
-    const view = buildCompareView(getCountryByIso2("ML")!, getCountryByIso2("BW")!);
-    expect(view.verdict).toContain("political stability risk (7.8 vs 1.5)");
+    const view = buildCompareView(getCountryByIso2("DZ")!, getCountryByIso2("MH")!);
+    expect(view.verdict).toContain("political stability risk (4.6 vs 0.8)");
   });
 
-  it("explains numeric differences with v4.1 pillars, not sanctions or FATF overlays", () => {
+  it("explains numeric differences with v4.2 pillars, not sanctions or FATF overlays", () => {
     const view = buildCompareView(getCountryByIso2("CO")!, VE);
-    expect(view.a.methodologyVersion).toBe("4.1.0");
-    expect(view.b.methodologyVersion).toBe("4.1.0");
+    expect(view.a.methodologyVersion).toBe("4.2.0");
+    expect(view.b.methodologyVersion).toBe("4.2.0");
     expect(view.verdict).toMatch(/AML\/CFT effectiveness|technical compliance|governance and institutions/i);
     expect(view.verdict).not.toMatch(/sanctions exposure|FATF|CPI|corruption-control/i);
   });

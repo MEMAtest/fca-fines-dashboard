@@ -1,4 +1,5 @@
 import { guardFormula } from "../utils/csvFile.js";
+import { countryRecommendedChecks } from "./countryRecommendedChecks.js";
 import { getCountryByIso2 } from "./countries.js";
 import { getCurrentFatfAssessment } from "./fatfAssessmentV4.js";
 import { getCurrentGovernanceDimensions } from "./governanceV4.js";
@@ -20,6 +21,7 @@ import { buildCountryRiskPublicSurface } from "./countryRiskSurface.js";
 import { buildCountryRiskContext, type CountryRiskContextCountry } from "./countryRiskContext.js";
 
 export interface CountryRiskEvidenceBundle {
+  recommendedChecks?: ReturnType<typeof countryRecommendedChecks>;
   exportedAt: string;
   methodologyVersion: string;
   country: NonNullable<ReturnType<typeof getCountryByIso2>>;
@@ -82,7 +84,7 @@ export function buildCountryRiskEvidenceBundle(
     methodologyVersion: methodology === "v3" ? COUNTRY_RISK_V3_METHODOLOGY_VERSION : COUNTRY_RISK_METHODOLOGY_VERSION,
     country,
     result: methodology === "v3" ? v3 : v2,
-    ...(methodology === "v3" ? { v3 } : { v2 }),
+    ...(methodology === "v3" ? { v3, recommendedChecks: countryRecommendedChecks(country, asOf) } : { v2 }),
     surface: buildCountryRiskPublicSurface(country.iso2, asOf),
     contextualEvidence: buildCountryRiskContext(country.iso2)!,
     evidence: {
@@ -115,7 +117,7 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       scored: "true",
       effectiveAt: bundle.result.asOf,
       retrievedAt: bundle.exportedAt,
-      sourceUrl: "https://regactions.com/countries/methodology/v2",
+      sourceUrl: bundle.v3 ? "https://regactions.com/countries/methodology" : "https://regactions.com/countries/methodology/v2",
     },
     {
       section: "score",
@@ -125,7 +127,7 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       scored: "true",
       effectiveAt: bundle.result.asOf,
       retrievedAt: bundle.exportedAt,
-      sourceUrl: "https://regactions.com/countries/methodology/v2",
+      sourceUrl: bundle.v3 ? "https://regactions.com/countries/methodology" : "https://regactions.com/countries/methodology/v2",
     },
     {
       section: "fatf-action",
@@ -155,6 +157,19 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       status: bundle.v3.status, scored: "false", effectiveAt: bundle.result.asOf,
       retrievedAt: bundle.exportedAt, sourceUrl: "https://regactions.com/countries/methodology",
     });
+    if (bundle.recommendedChecks) {
+      const { headline, guidance, checklist } = bundle.recommendedChecks;
+      rows.push({
+        section: "recommended-checks", key: headline, value: guidance, status: "guidance",
+        scored: "false", effectiveAt: bundle.result.asOf, retrievedAt: bundle.exportedAt,
+        sourceUrl: "https://regactions.com/countries/methodology",
+      });
+      for (const item of checklist) rows.push({
+        section: "recommended-checks", key: "Checklist", value: item, status: "guidance",
+        scored: "false", effectiveAt: bundle.result.asOf, retrievedAt: bundle.exportedAt,
+        sourceUrl: "https://regactions.com/countries/methodology",
+      });
+    }
     if (bundle.v3.minimumScore) {
       const minimum = bundle.v3.minimumScore;
       rows.push({

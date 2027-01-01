@@ -8,7 +8,6 @@ import {
   Info,
   Scale,
 } from "lucide-react";
-import { bandLabel } from "../data/countryRiskScore.js";
 import {
   buildCompareView,
   parseComparePair,
@@ -41,7 +40,7 @@ function SideHeader({ side }: { side: CompareSide }) {
         <span className="cxc-side__region">{side.country.region}</span>
         <span className={`cx-band-pill cx-band-pill--${band}`}>
           {side.score === null ? "Withheld" : `${side.score.toFixed(1)}/10`}
-          {side.band ? ` · ${bandLabel(side.band)}` : ""}
+          {side.band ? ` · ${side.bandLabel}` : ""}
         </span>
         <span className="cxc-side__evidence">
           {side.methodologyVersion} · {side.scoreStatus} · {side.confidence} confidence

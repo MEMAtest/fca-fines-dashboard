@@ -60,6 +60,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
         <Fact icon={ShieldCheck} label="Recommended treatment">{decision.treatmentHeadline}</Fact>
         <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
       </dl>
+      {decision.treatmentNote && <p className="cv-note">{decision.treatmentNote}</p>}
 
       <div className="cv-two">
         <section aria-labelledby="cv-why">

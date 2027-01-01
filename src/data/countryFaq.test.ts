@@ -56,7 +56,7 @@ describe("buildCountryFaqs", () => {
     expect(faqs[1].answer).not.toMatch(/identified|stale|overlay/i);
   });
 
-  it("publishes an honest complete or provisional v3 score", () => {
+  it("publishes an honest complete or provisional score", () => {
     const view = buildCountryView(getCountryByIso2("VG")!);
     const faqs = buildCountryFaqs(view);
     const riskFaq = faqs.find((f) => f.question.includes("country risk rating"));
@@ -67,6 +67,14 @@ describe("buildCountryFaqs", () => {
     } else {
       expect(riskFaq!.answer).toContain("does not publish");
     }
+  });
+
+  it("keeps the new country rating separate from checks in the FAQ", () => {
+    const faqs = faqsFor("CY");
+    expect(faqs[2].answer).toContain("3.7/10 (Lower risk)");
+    expect(faqs[2].answer).toContain("4.2.0");
+    expect(faqs[3].answer).toContain("Keep the existing checks");
+    expect(faqsFor("GG")[2].answer).toContain("3.5/10 (Moderate risk)");
   });
 
   it("Google requirement: JSON-LD answer text matches the visible FAQ answer verbatim", () => {

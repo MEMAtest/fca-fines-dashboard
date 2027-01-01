@@ -47,7 +47,7 @@ function Calculation({ m, close, go }: Shared) {
   const shares = contributionShares(rows.map(row => row.adds));
   const shade = ["#b5521f", "#3c8a5c", "#0c4a35", "#a8742a"];
   return (
-    <InsightDialog className="cv-dialog cv-dialog--wide" title="How the country risk score is calculated" lead={`${country.name} · V4: each part is scored from 0 to 10, weighted and added together.`} onClose={close}
+    <InsightDialog className="cv-dialog cv-dialog--wide" title="How the country risk score is calculated" lead={`${country.name} · V${m.riskV3.methodologyVersion}: each part is scored from 0 to 10, weighted and added together.`} onClose={close}
       footer={<Done close={close}><button type="button" className="cv-button" onClick={() => go("evidence")}>View the evidence <ArrowRight size={16} aria-hidden="true" /></button></Done>}>
       <div className="cv-calc__top">
         <p className="cv-calc__score">{publishedScore === null ? <b className="cv-none">Not scored</b> : <><b>{publishedScore.toFixed(1)}</b> / 10</>} <RiskPill band={publishedBand} missing={unscoredStatusLabel(country.iso2)} /></p>
@@ -253,6 +253,7 @@ function Guidance({ m, part, close, open }: Shared & { part: "controls" | "trigg
   return (
     <InsightDialog className="cv-dialog cv-dialog--wide" title={title} lead={part === "why" ? decision.treatment : `${m.country.name}: ${decision.treatmentHeadline}.`} onClose={close}
       footer={<Done close={close}><span className="cv-note">General guidance, not legal advice.</span></Done>}>
+      {decision.treatmentNote && <p className="cv-note">{decision.treatmentNote}</p>}
       {part === "controls" && (
         <div className="cv-assess">
           <ul className="cv-controls">{tiles.map((tile) => <li key={tile.name}><strong>{tile.name}</strong> <Level level={tile.priority} /><p>{tile.blurb}</p></li>)}</ul>
@@ -268,7 +269,7 @@ function Guidance({ m, part, close, open }: Shared & { part: "controls" | "trigg
               return <li key={row.key}><h3><Icon size={20} strokeWidth={1.6} aria-hidden="true" /> {row.factor}</h3><p>{row.why}</p><ul>{row.mitigants.map((item) => <li key={item}>{item}</li>)}</ul></li>;
             })}
           </ul>
-          <p className="cv-note">{sanctionsStatement.screening} Only a sanctions programme we hold can set “Restricted”; the other levels follow the assessed risk.</p>
+          <p className="cv-note">{sanctionsStatement.screening} Only a sanctions programme we hold can set “Restricted”. A lower country score does not reduce the checks.</p>
           <button type="button" className="cv-link" onClick={() => open({ kind: "calculation" })}>See how the score is worked out <ArrowRight size={16} aria-hidden="true" /></button>
         </>
       )}

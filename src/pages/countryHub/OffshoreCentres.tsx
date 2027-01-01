@@ -5,7 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowDownUp, ExternalLink, GitCompareArrows } from "lucide-react";
 import { CountryFlag } from "../../components/CountryFlag.js";
 import { countrySlug, getCountryByIso2 } from "../../data/countries.js";
-import { buildCountryView, formatDate } from "../../data/countryView.js";
+import { buildCountryHubView, formatDate } from "../../data/countryView.js";
 import { activeRiskFor, comparePath, sanctionsSignalFor } from "../../data/countryCompare.js";
 import { beneficialOwnershipRegisterRisk } from "../../data/beneficialOwnershipRegisters.js";
 import { BO_REGISTERS_REVIEWED, BO_REGISTERS_SOURCE_URL } from "../../data/boRegisters.js";
@@ -14,21 +14,20 @@ import { FATF_LAST_PLENARY, FATF_SOURCE_URL } from "../../data/fatfStatus.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../../data/sanctionsApprovedData.js";
 import { sources } from "./EnforcementSources.js";
 import { SelectField } from "../../components/premium/Layout.js";
-import { bandFor } from "../../data/countryRiskScore.js";
 import "../../styles/countries.css";
 import "./offshore.css";
 
 function centres() {
   return Array.from(sources, ([code, [authority, scope, url]]) => {
     const country = getCountryByIso2(code)!;
-    const view = buildCountryView(country);
-    const { score, status } = activeRiskFor(view);
+    const view = buildCountryHubView(country);
+    const { score, status, band } = activeRiskFor(view);
     const bo = beneficialOwnershipRegisterRisk(code);
     const access = bo.tier === "none-identified" || bo.tier === "unrecorded"
       ? "Access not established" : bo.label + (bo.fullEconomy ? "" : " (selected sectors)");
     const tax = isEuTaxListed(code) ? "Annex I · Listed" : EU_TAX_COMMITMENTS.has(code)
       ? "Annex II · Commitments pending" : "Not named in either annex";
-    return { code, country, authority, scope, url, score, status, access, tax,
+    return { code, country, authority, scope, url, score, status, band, access, tax,
       listed: Boolean(view.fatf), taxFlag: isEuTaxListed(code) || EU_TAX_COMMITMENTS.has(code),
       fatf: view.fatf ? view.statusHeading : "Not on either FATF list",
       sanctions: view.sanctionsCoverageComplete ? sanctionsSignalFor(view) : "Information incomplete" };
@@ -87,7 +86,7 @@ export function OffshoreCentres() {
     <p className="co-note" aria-live="polite">{shown.length} centres, {base.country.name} first. A higher score means higher risk. Missing information is not evidence of weakness.</p>
     <div className="ofc-list">{shown.map(r => {
       const path = "/countries/" + countrySlug(r.country);
-      const band = r.score == null ? null : bandFor(r.score);
+      const { band } = r;
       return <article key={r.code}>
         <div className="ofc-name">
           <CountryFlag iso2={r.code} />

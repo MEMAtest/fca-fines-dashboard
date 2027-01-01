@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ClientBase } from "pg";
 import { historyPayload, recordHistory } from "./publishedHistory.js";
 
-describe("4.1 immutable publication ledger", () => {
+describe("4.2 immutable publication ledger", () => {
   it("reproduces all headline ratings from unrounded contributions then applies minimums", () => {
     const data = historyPayload();
     expect(data.hash).toMatch(/^[a-f0-9]{64}$/);

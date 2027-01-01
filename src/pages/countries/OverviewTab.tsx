@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, ChevronDown, TrendingUp } from "lucide-react";
 import { CountryFlag } from "../../components/CountryFlag.js";
 import { BANDS_DESCENDING, RISK_BANDS } from "../../components/risk/riskBands.js";
+import { COUNTRY_CHECKS_RULE, COUNTRY_METHOD_LABEL, COUNTRY_WEIGHT_SUMMARY } from "../../data/countryRiskV3Presentation.js";
 import { buildCountryChanges, CHANGE_KIND_LABELS } from "../../data/countryChanges.js";
 import { formatDate, type CountryIndexEntry } from "../../data/countryView.js";
 import { FATF_NEXT_PLENARY } from "../../data/fatfStatus.js";
@@ -72,12 +73,12 @@ function ByRisk({ counts }: { counts: CountryCounts }) {
               <span className="co-byrisk__track" aria-hidden="true">
                 <span className={`co-fill--${band}`} style={{ width: `${(counts.bands[band] / largest) * 100}%` }} />
               </span>
-              <span className="co-byrisk__action">{RISK_BANDS[band].action}</span>
+              <span className="co-byrisk__action">{RISK_BANDS[band].description}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <p className="co-note">FATF listing or sanctions can require more than the band does.</p>
+      <p className="co-note">The colour shows country risk. Open a country’s profile for the checks that apply.</p>
     </section>
   );
 }
@@ -139,6 +140,7 @@ export function OverviewTab({ index, counts }: { index: CountryIndexEntry[]; cou
 
       <section id="co-method" className="px-panel co-open" hidden={open !== "method"} aria-label="Methodology">
         <h2>How a score works</h2>
+        <p>{COUNTRY_METHOD_LABEL}. {COUNTRY_WEIGHT_SUMMARY}</p>
         <p>
           Scores run from 0 to 10, and higher means more underlying country risk. Missing information is never treated
           as zero risk, and countries without enough evidence get no score. Enforcement activity and corruption
@@ -149,10 +151,11 @@ export function OverviewTab({ index, counts }: { index: CountryIndexEntry[]; cou
           {BANDS_DESCENDING.map((band) => (
             <div key={band}>
               <dt><i className={`co-dot co-dot--${band}`} aria-hidden="true" />{RISK_BANDS[band].label}<small>{RISK_BANDS[band].range}</small></dt>
-              <dd>{RISK_BANDS[band].action}</dd>
+              <dd>{RISK_BANDS[band].description}</dd>
             </div>
           ))}
         </dl>
+        <p>{COUNTRY_CHECKS_RULE}</p>
         <Link className="px-link" to="/countries/methodology">Read the full scoring methodology</Link>
       </section>
 
