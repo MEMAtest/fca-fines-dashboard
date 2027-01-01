@@ -279,7 +279,8 @@ describe("narrative-v2 reconciliation: whole-corpus engine-agnosticism", () => {
   it("states no overall rating, CPI rank or blanket treatment in ANY entry", () => {
     const patterns = [
       /\bpresents\b[^.]*\b(?:low|moderate|high|severe)\b[^.]*\b(?:financial[- ]crime )?risk/i,
-      /\b(?:low|moderate|high)(?:[- ]risk)? rating\b(?! in that domain)/i,
+      // MONEYVAL's own "low rating" wording is not ours, so only these forms are refused.
+      /\b(?:low|moderate|high)[- ]risk rating\b(?! in that domain)|\b(?:moderate|high) rating\b/i,
       /\blow[- ]risk (?:financial centre|position|positioning)\b/i,
       /\brank (?:of )?\d+\b/i,
       /enhanced due diligence (?:to|for) all (?![A-Za-z-]+ beneficial)/i,

@@ -93,7 +93,7 @@ export const NARRATIVES_PART_5: Record<string, CountryNarrative> = {
     "whyItMatters": [
       "A solid governance base, with political stability the strongest domain, anchors the profile.",
       "Corruption and rule of law are the weakest domains but remain within a moderate range.",
-      "The CPI reading (rank 31) is comparatively strong and places the country among the cleaner jurisdictions in the region.",
+      "The CPI reading is comparatively strong and places the country among the cleaner jurisdictions in the region.",
       "No FATF grey or black listing applies and no sanctions are in place, so the headline risk reflects the governance profile alone."
     ],
     "analysis": "Saint Vincent and the Grenadines is an Eastern Caribbean state assessed for AML/CFT purposes by the Caribbean Financial Action Task Force (CFATF). Its risk picture is governance-derived, with no FATF or sanctions overlay. The governance base is solid: political stability is strong, accountability is moderate, corruption is moderate and rule of law is moderate. The CPI reading is comparatively strong and corroborates a relatively clean public-sector picture, while the country sits in the upper third of the World Bank governance indicators. Unlike several of its Eastern Caribbean neighbours, Saint Vincent and the Grenadines does not operate a citizenship-by-investment programme, which removes one common source of identity-verification risk. It has an international financial-services sector and is subject to CFATF mutual evaluation and follow-up reporting.",
