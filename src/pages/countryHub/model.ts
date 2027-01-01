@@ -27,6 +27,7 @@ import { buildCountryRiskGovernanceEvidenceRows } from "../../data/countryRiskGo
 import { getRegulatorySignalCountry } from "../../data/regulatorySignal.js";
 import { buildCountryView, formatDate, globalRank } from "../../data/countryView.js";
 import { buildSanctionsStatement } from "../../data/countrySanctionsStatement.js";
+import { reviewRoute } from "../../data/countrySanctionsReview.js";
 import { controlTiles } from "./shared.js";
 
 export function buildHubModel(
@@ -102,12 +103,18 @@ export function buildHubModel(
     return a.score - b.score;
   });
 
-  const sanctionsStatement = buildSanctionsStatement({
+  const recordedStatement = buildSanctionsStatement({
     name: country.name,
     iso2: country.iso2,
     sanctions: view.sanctions,
     coverageComplete: view.sanctionsCoverageComplete,
   });
+  const { renewal } = reviewRoute(riskV3.overlays.sanctions, new Date(), country.iso2);
+  const sanctionsStatement = renewal && recordedStatement.state === "incomplete" ? {
+    ...recordedStatement,
+    headline: `EU decision ${renewal.decision} renewed specific measures. Check the scope, other applicable restrictions and named parties before proceeding.`,
+    short: "EU measures renewed · check scope",
+  } : recordedStatement;
   // What the rating rests on. The corruption index is context, so it is not listed here.
   const sources = [
     `FATF ratings and lists (${formatDate(view.lastPlenary)} plenary)`,

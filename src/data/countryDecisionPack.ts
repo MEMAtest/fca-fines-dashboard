@@ -68,6 +68,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
   const fatfState = sources.find((source) => source.id === "fatf-lists")?.state;
   const sanctions = result.overlays.sanctions;
   const sanctionsSnapshot = SANCTIONS_APPROVED_SNAPSHOT;
+  const recommendedChecks = countryRecommendedChecks(country, asOf);
   const programmes = (getApprovedSanctions(country.iso2)?.programs ?? []).map((programme) => ({
     name: programme.program,
     imposer: programme.imposer,
@@ -83,7 +84,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
   return {
     country: { name: country.name, iso2: country.iso2, slug: countrySlug(country) },
     asOf: asOf.toISOString(),
-    recommendedChecks: countryRecommendedChecks(country, asOf),
+    recommendedChecks,
     baseline: {
       version: result.methodologyVersion,
       rating: result.score !== null && result.band
@@ -114,7 +115,7 @@ export function buildCountryDecisionPackEvidence(iso2: string, asOf: Date) {
       label: CATALOGUE_LABELS[id] ?? id, url, retrievedAt, sha256: rawSha256,
     })),
     sources,
-    needsExternalCheck: catalogueOnly || sources.some((source) => source.state !== "current")
+    needsExternalCheck: Boolean(recommendedChecks.euRenewal) || catalogueOnly || sources.some((source) => source.state !== "current")
       || result.status !== "complete" || !sanctions.coverageComplete,
     changes: recentChangesForCountry(country.iso2, 3).filter((entry) => entry.date <= asOf.toISOString().slice(0, 10)),
     references: DECISION_REFERENCES,

@@ -64,6 +64,17 @@ describe("country decision pack evidence", () => {
       .toContain(`Evidence effective: ${countryRiskSourceStatus("fatf-lists", asOf).effectiveAt}`);
   });
 
+  it("adds the decision to the pack without replacing the retained snapshot or clearing a transaction", () => {
+    const evidence = buildCountryDecisionPackEvidence("CD", new Date("2027-01-01T12:00:00Z"));
+    expect(evidence.needsExternalCheck).toBe(true);
+    expect(evidence.programmes.find(p => p.imposer === "EU")?.effectiveTo).toBe("2026-12-11");
+    const renewal = evidence.recommendedChecks.euRenewal!;
+    expect(renewal.appliesUntil).toBe("2027-12-12");
+    const rows = countryDecisionPackSections(evidence).flatMap(s => s.rows);
+    expect(rows.find(r => r.url === renewal.sourceUrl)?.text).toMatch(/12 Dec 2027.*Article 3\(2\).*screen named parties/);
+    expect(JSON.stringify(rows)).not.toMatch(/(checked|accessed|retriev(al|ed))[^".]{0,12}\d/i);
+  });
+
   it("never prints our own check, access or retrieval dates", () => {
     const text = JSON.stringify(countryDecisionPackSections(buildCountryDecisionPackEvidence("RU", asOf)));
     expect(text).not.toMatch(/(checked|accessed|retriev(al|ed))[^".]{0,12}\d/i);
