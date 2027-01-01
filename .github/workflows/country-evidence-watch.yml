@@ -10,7 +10,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    # DFAT connections repeatedly timed out on the Linux runner. Use the
+    # same plain requests and completeness checks on one pinned macOS host.
+    runs-on: macos-15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +24,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: |
           if ! command -v pdftotext; then
-            sudo apt-get update
-            sudo apt-get install -y poppler-utils
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install poppler
           fi
       - name: Capture into a fresh directory; stop on incomplete collection
         env:

@@ -21,7 +21,8 @@ describe("workflow runner pin", () => {
       const labels = [...source.matchAll(/^\s*runs-on:\s*([^\s#]+)/gm)].map((m) => m[1]);
       for (const label of labels) {
         expect(label).not.toMatch(/-latest$/);
-        expect(label).toBe("ubuntu-24.04");
+        // The read-only country capture uses no Playwright and needs Poppler.
+        expect(label).toBe(file === "country-evidence-watch.yml" ? "macos-15" : "ubuntu-24.04");
       }
     });
   }
