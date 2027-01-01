@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   deriveAssessmentDecision,
+  loadDueCandidates,
   type SourceCandidate,
   type SourceCheckResult,
 } from "./check-regulatory-source-evidence.js";
@@ -135,5 +136,20 @@ describe("source assessment decisions", () => {
       reviewStatus: "needs_review",
       consecutiveFailures: 0,
     });
+  });
+});
+
+describe("the order links are checked in", () => {
+  it("takes each regulator's unchecked notices first, newest first", async () => {
+    // By address, a new case waited behind hundreds of re-checks and its page said "not confirmed".
+    let query = "";
+    const sql = ((parts: TemplateStringsArray) => {
+      query = parts.join("?");
+      return Promise.resolve([]);
+    }) as unknown as Parameters<typeof loadDueCandidates>[0];
+    await loadDueCandidates(sql, { limit: 60, now: checkedAt });
+    expect(query.replace(/\s+/g, " ")).toContain(
+      "PARTITION BY due.regulator ORDER BY due.never_checked DESC, due.date_issued DESC NULLS LAST",
+    );
   });
 });

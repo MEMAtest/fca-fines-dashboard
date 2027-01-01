@@ -321,7 +321,8 @@ const dueForCheck = (sql: Sql, now: string) => sql`(
   OR (assessment.source_status IN ('missing', 'listing_only') AND assessment.checker_version IS DISTINCT FROM ${CHECKER_VERSION})
 )`;
 
-async function loadDueCandidates(
+/** Each regulator takes its turn: notices nobody has checked first, newest first, then re-checks. */
+export async function loadDueCandidates(
   sql: Sql,
   options: { limit: number; regulator?: string; now: string },
 ) {
@@ -336,7 +337,9 @@ async function loadDueCandidates(
         assessment.last_verified_at::text,
         assessment.consecutive_failures,
         assessment.first_failure_at::text,
-        assessment.review_status
+        assessment.review_status,
+        assessment.next_check_at IS NULL AS never_checked,
+        canonical.date_issued
       FROM public.all_regulatory_fines_canonical AS canonical
       CROSS JOIN LATERAL (
         SELECT
@@ -354,7 +357,8 @@ async function loadDueCandidates(
       ORDER BY upper(canonical.regulator), evidence.evidence_url, canonical.date_issued DESC
     ), ranked AS (
       SELECT due.*, row_number() OVER (
-        PARTITION BY due.regulator ORDER BY due.evidence_url
+        PARTITION BY due.regulator
+        ORDER BY due.never_checked DESC, due.date_issued DESC NULLS LAST, due.evidence_url
       ) AS regulator_rank
       FROM due
     )

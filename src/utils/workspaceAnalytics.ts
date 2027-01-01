@@ -282,3 +282,19 @@ export function buildLeadingThemeInsight(label: string | undefined, share: numbe
   if (!label) return "No leading theme is recorded.";
   return `${formatBreachCategory(label)} accounts for ${(share ?? 0).toFixed(1)}% of disclosed fine value.`;
 }
+
+/** From ten times upwards a percentage stops meaning anything to a reader: "+139336.5%" is "1,394 times". */
+const timesOver = (change: number) =>
+  change >= 900 ? Math.round(change / 100 + 1).toLocaleString("en-GB") : null;
+
+export function formatChange(change: number): string {
+  const times = timesOver(change);
+  return times ? `${times} times` : `${change >= 0 ? "+" : ""}${change.toFixed(1)}%`;
+}
+
+/** Read before "all of 2025". */
+export function describeChange(change: number): string {
+  const times = timesOver(change);
+  if (times) return `are about ${times} times those in`;
+  return `are ${Math.abs(change).toFixed(1)}% ${change > 0 ? "higher" : "lower"} than in`;
+}

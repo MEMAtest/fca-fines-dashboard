@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { LOAD_ERROR_COPY, NO_ACTIONS_MATCH_COPY, scopeState, buildLeadingThemeInsight, buildScopeInsight, formatScopedAmount, formatWorkspaceActionCount, NO_ACTIONS_LOADED_COPY } from "./workspaceAnalytics.js";
+import { LOAD_ERROR_COPY, NO_ACTIONS_MATCH_COPY, scopeState, buildLeadingThemeInsight, buildScopeInsight, formatScopedAmount, formatWorkspaceActionCount, formatChange, describeChange, NO_ACTIONS_LOADED_COPY } from "./workspaceAnalytics.js";
 
 describe("workspace copy", () => {
+  it("says a huge rise as a number of times, not a percentage", () => {
+    expect(formatChange(139336.5)).toBe("1,394 times");
+    expect(describeChange(139336.5)).toBe("are about 1,394 times those in");
+    expect(formatChange(-83.4)).toBe("-83.4%");
+    expect(describeChange(12)).toBe("are 12.0% higher than in");
+  });
+
   it("never prints raw theme codes in insights", () => {
     const text = buildScopeInsight("SARB", "monetary_penalty", 4, 1_000_000);
     expect(text).toContain("monetary penalty");
