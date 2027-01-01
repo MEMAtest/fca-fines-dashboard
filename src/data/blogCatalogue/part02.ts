@@ -5,60 +5,6 @@ import type { BlogArticleMeta } from "../blogArticleTypes.js";
 
 export const blogCataloguePart02: BlogArticleMeta[] = [
   {
-    id: "fca-fines-january-2026",
-    slug: "fca-fines-january-2026",
-    title: "FCA Fines January 2026: Individual Accountability in Focus",
-    seoTitle:
-      "FCA Fines January 2026 | Insider Dealing & Market Abuse Penalties",
-    excerpt:
-      "January 2026 saw five FCA enforcement actions totalling £2.5M. All penalties targeted individuals for market abuse, insider dealing, and dishonest conduct.",
-    content: `
-## FCA Fines January 2026: Individual Accountability in Focus
-
-**The FCA issued five enforcement actions totalling £2.52 million in January 2026, all targeting individuals rather than firms.** The largest penalty was £2.04 million against Darren Anthony Reynolds for dishonest conduct as a financial adviser. Market abuse and insider dealing cases dominated, with two former Carillion finance directors also fined. This month set a clear tone for 2026: the FCA is pursuing personal accountability with renewed vigour.
-
-## Overview: Five Actions, All Individuals
-
-The month's enforcement activity was notable for its exclusive focus on individuals. No firm-level fines were issued in January 2026, a departure from recent patterns where institutional penalties typically feature alongside personal actions. The total of £2.52 million across five cases reflects a mix of substantial legacy matters and newer insider dealing prosecutions.
-
-## Darren Anthony Reynolds — £2,040,000
-
-The largest penalty of the month went to Darren Anthony Reynolds, fined £2.04 million for acting as a corrupt and dishonest financial adviser. The Upper Tribunal upheld the FCA's decision following a contested hearing, finding that Reynolds had systematically abused his position of trust to the detriment of his clients. This case underscores the FCA's willingness to pursue matters through the Tribunal when individuals contest enforcement action, and the significant penalties that can result from sustained dishonest conduct in an advisory role.
-
-## Richard Adam & Zafar Khan — Carillion Legacy
-
-Two former finance directors of Carillion, Richard Adam and Zafar Khan, received fines of £233,000 and £139,000 respectively. These penalties relate to conduct during their tenure at the construction giant, which collapsed in January 2018 in one of the UK's most high-profile corporate failures. The FCA's action against these individuals, coming eight years after the events in question, demonstrates the regulator's persistence in pursuing accountability even in complex, long-running investigations. The fines relate to failures in their responsibilities as senior officers of a listed company.
-
-## Bhavesh Hirani & Dipesh Kerai — Insider Dealing
-
-Bhavesh Hirani and Dipesh Kerai were fined £56,000 and £53,000 respectively for insider dealing contrary to Article 14 of the UK Market Abuse Regulation. These cases involved the misuse of inside information to trade in financial instruments, a category of misconduct the FCA treats with particular seriousness given its direct impact on market integrity. The relatively modest fine amounts likely reflect the scale of the trading profits or losses avoided.
-
-## Key Themes from January 2026
-
-Three themes emerge from January's enforcement activity. First, the exclusive focus on individuals signals the FCA's continued commitment to personal accountability as a regulatory tool. Second, the dominance of market abuse cases — three of five actions involved market misconduct — confirms that protecting market integrity remains a core priority. Third, the Carillion-related fines demonstrate that the FCA will pursue long-running investigations to conclusion, even when they involve complex corporate collapses.
-
-## Compliance Takeaways
-
-For compliance professionals, January 2026 reinforces several important lessons. Personal liability is not theoretical: individuals at all levels face real financial consequences for misconduct. Tribunal enforcement shows the FCA will litigate contested cases rather than settle for reduced outcomes. Legacy investigations continue to produce results, meaning past conduct remains a live risk. Market abuse surveillance and controls should be treated as ongoing priorities given the frequency of insider dealing actions.
-
-The absence of firm-level fines in January should not be interpreted as reduced institutional scrutiny. The FCA's enforcement pipeline typically delivers firm penalties in waves, and the focus on individuals this month likely reflects case timing rather than a strategic shift away from institutional enforcement.
-    `,
-    category: "FCA Fines 2026",
-    readTime: "6 min read",
-    date: "11 February 2026",
-    dateISO: "2026-02-11",
-    featured: true,
-    keywords: [
-      "FCA fines January 2026",
-      "FCA fines 2026",
-      "Darren Reynolds FCA",
-      "Carillion FCA fine",
-      "insider dealing FCA 2026",
-      "market abuse FCA",
-      "individual FCA fines 2026",
-    ],
-  },
-  {
     id: "fca-enforcement-outlook-february-2026",
     slug: "fca-enforcement-outlook-february-2026",
     title: "FCA Enforcement Outlook: What to Watch in Early 2026",

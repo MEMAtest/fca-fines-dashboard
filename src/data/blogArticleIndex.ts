@@ -20,7 +20,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fca-fines-december-2026",
     "title": "FCA Fines December 2026: Equifax £781,000 and 10 Cancellations",
-    "excerpt": "The FCA fined Equifax £781,000 after it gave an unregulated overseas firm direct access to UK credit records. Ten firms lost their permission, most of them over unpaid fees.",
+    "excerpt": "The FCA fined Equifax £781,000 after an unregulated firm ran 61,386 searches of UK credit records. See why, and which 10 firms lost their permission.",
     "category": "FCA Fines 2026",
     "date": "1 January 2027",
     "dateISO": "2027-01-01",
@@ -594,15 +594,6 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "readTime": "6 min read"
   },
   {
-    "slug": "fca-fines-january-2026",
-    "title": "FCA Fines January 2026: Individual Accountability Guide",
-    "excerpt": "January 2026 FCA fines guide covering individual accountability, market abuse, insider dealing, Carillion-related findings, board evidence and senior manager read-across.",
-    "category": "FCA Fines 2026",
-    "date": "11 February 2026",
-    "dateISO": "2026-02-11",
-    "readTime": "4 min read"
-  },
-  {
     "slug": "fca-enforcement-outlook-february-2026",
     "title": "FCA Enforcement Outlook 2026: What Boards Should Watch",
     "excerpt": "FCA enforcement outlook for 2026 covering individual accountability, market disclosure, financial crime, operational resilience and board evidence.",
@@ -610,6 +601,15 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
     "date": "11 February 2026",
     "dateISO": "2026-02-11",
     "readTime": "4 min read"
+  },
+  {
+    "slug": "fca-fines-january-2026",
+    "title": "FCA Fines January 2026: Reynolds, Carillion and Insider Dealing",
+    "excerpt": "The FCA fined five people £2.5 million in January 2026: a dishonest pension adviser, two Carillion finance directors and two friends who dealt on inside news.",
+    "category": "FCA Fines 2026",
+    "date": "11 February 2026",
+    "dateISO": "2026-02-11",
+    "readTime": "8 min read"
   },
   {
     "slug": "20-biggest-fca-fines-of-all-time",

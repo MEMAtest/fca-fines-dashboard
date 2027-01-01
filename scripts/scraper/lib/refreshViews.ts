@@ -1,5 +1,6 @@
 import postgres, { type Sql } from "postgres";
 import { restoreRecorded } from "./outcomeNotes.js";
+import { registerFcaCases } from "./registerFcaCases.js";
 import { resolveConnectionString } from "../../lib/dbTarget.js";
 
 /** Advisory-lock key shared by every writer so unified-view refreshes run one at a time. */
@@ -46,10 +47,18 @@ export async function withUnifiedViewRefreshLock<T>(
   }
 }
 
-/** Puts recorded outcomes and names back, then runs `SELECT refresh_all_fines()` under the shared refresh lock. */
+/** Puts recorded outcomes and names back, runs `SELECT refresh_all_fines()` under the shared refresh lock, then gives new FCA cases a page. */
 export async function refreshAllFinesSerialised(sql: Sql<any>) {
   await restoreRecorded(sql);
-  return withUnifiedViewRefreshLock(sql, (conn) => conn`SELECT refresh_all_fines()`);
+  return withUnifiedViewRefreshLock(sql, async (conn) => {
+    const refreshed = await conn`SELECT refresh_all_fines()`;
+    // The records are saved by now, so a missing page id is worth a warning, not a failed run.
+    await registerFcaCases(conn).then(
+      (added) => added && console.log(`🔗 Gave ${added} new FCA cases their own page`),
+      (error) => console.warn("⚠️ Could not give new FCA cases a page:", error instanceof Error ? error.message : error),
+    );
+    return refreshed;
+  });
 }
 
 /**

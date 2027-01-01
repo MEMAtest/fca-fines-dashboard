@@ -295,31 +295,30 @@ export function PillarPage() {
             {/* Section 10 */}
             <h2>10. Latest FCA Fines: 2026</h2>
             <p>
-              2026 has started with a clear signal: the FCA is prioritising
-              individual accountability. January 2026 saw five enforcement
-              actions totalling £2.52 million, all targeting individuals for
-              market abuse and dishonest conduct. Monthly tracking pages cover
-              each month's enforcement activity as it unfolds.
+              The FCA imposed 20 fines worth £20.6 million in 2026, the lowest
+              yearly total since our records start in 2013. Seventeen were on
+              individuals. The largest was £12,993,700 on John Wood Group, and
+              the last was £781,000 on Equifax in December.
             </p>
             <ul>
               <li>
-                <Link to="/blog/fca-fines-january-2026">
-                  FCA Fines January 2026 &rarr;
+                <Link to="/blog/fca-fines-2026-annual-review">
+                  FCA Fines 2026: The Full List and What Changed &rarr;
                 </Link>
               </li>
               <li>
-                <Link to="/blog/fca-enforcement-outlook-february-2026">
-                  FCA Enforcement Outlook: Early 2026 &rarr;
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog/fca-fines-february-2026">
-                  FCA Fines February 2026 &rarr;
+                <Link to="/blog/fca-fines-december-2026">
+                  FCA Fines December 2026: Equifax £781,000 &rarr;
                 </Link>
               </li>
               <li>
                 <Link to="/blog/fca-fines-march-2026">
-                  FCA Fines March 2026 &rarr;
+                  FCA Fines March 2026: Wood Group £13m &rarr;
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog/fca-fines-january-2026">
+                  FCA Fines January 2026: Reynolds and Carillion &rarr;
                 </Link>
               </li>
             </ul>

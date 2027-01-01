@@ -3,6 +3,7 @@
 // NO React/JSX imports here.
 
 import type { BlogArticleMeta } from "../blogArticles.js";
+import { fcaFinesJanuary2026 } from "./january.js";
 import { fcaFinesFebruary2026 } from "./february.js";
 import { fcaFinesMarch2026 } from "./march.js";
 import { fcaFinesApril2026 } from "./april.js";
@@ -28,4 +29,5 @@ export const fcaMonthly2026Articles: BlogArticleMeta[] = [
   fcaFinesApril2026,
   fcaFinesMarch2026,
   fcaFinesFebruary2026,
+  fcaFinesJanuary2026,
 ];

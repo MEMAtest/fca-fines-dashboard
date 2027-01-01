@@ -79,4 +79,12 @@ describe("titles and descriptions Google shows", () => {
     expect(fcaSeo(2027, { count: 0, amount: 0 }).description).not.toContain("£");
     expect(fcaSeo(2026).description).not.toContain("£");
   });
+
+  it("keeps last year's fines in the FCA title until the new year has one", () => {
+    const empty = fcaSeo(2027, { count: 0, amount: 0 }, { count: 20, amount: 20613006 });
+    expect(empty.title).toContain("FCA Fines 2026");
+    expect(listingTitle(empty.title)).toBe(empty.title);
+    expect(listingDescription(empty.description)).toBe(empty.description);
+    expect(fcaSeo(2027, { count: 1, amount: 500000 }, { count: 20, amount: 20613006 }).title).toContain("FCA Fines 2027");
+  });
 });

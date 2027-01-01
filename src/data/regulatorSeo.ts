@@ -7,7 +7,18 @@ import { firstToFit } from "../utils/searchListing.js";
  */
 
 /** Totals leave out court fines, as the FCA's own page does. Omitted until they are known. */
-export function fcaSeo(year: number, totals?: { count: number; amount: number } | null): PageSeo {
+export function fcaSeo(
+  year: number,
+  totals?: { count: number; amount: number } | null,
+  lastYear?: { count: number; amount: number } | null,
+): PageSeo {
+  // Until the first fine of a new year, people still search for the year just ended.
+  if (!totals?.count && lastYear?.count) {
+    return {
+      title: `FCA Fines ${year - 1} and ${year}: Latest Fines and Full List`,
+      description: `The FCA issued ${lastYear.count} fines worth £${lastYear.amount.toLocaleString("en-GB", { maximumFractionDigits: 0 })} in ${year - 1}, and none yet in ${year}. See who was fined, how much and why, with each Final Notice.`,
+    };
+  }
   return {
     title: `FCA Fines ${year}: Latest Fines, Total and Full List | RegActions`,
     description: `${totals?.count

@@ -10,7 +10,7 @@ export const fcaFinesDecember2026: BlogArticleMeta = {
   title: "FCA Fines December 2026: Equifax £781,000 and 10 Cancellations",
   seoTitle: "FCA Fines December 2026: Equifax Fined £781,000",
   excerpt:
-    "The FCA fined Equifax £781,000 after it gave an unregulated overseas firm direct access to UK credit records. Ten firms lost their permission, most of them over unpaid fees.",
+    "The FCA fined Equifax £781,000 after an unregulated firm ran 61,386 searches of UK credit records. See why, and which 10 firms lost their permission.",
   content: `
 ## FCA Fines December 2026: Equifax £781,000 and 10 Cancellations
 
@@ -27,7 +27,7 @@ export const fcaFinesDecember2026: BlogArticleMeta = {
 | Part 4A permissions cancelled | 10 |
 | Full year 2026 | 20 fines, £20,613,006 |
 
-## Equifax: nobody rang the customer
+## Why the FCA fined Equifax £781,000
 
 [Equifax](https://www.fca.org.uk/publication/final-notices/equifax-limited-2026.pdf) is a credit reference agency. It holds credit data on most UK adults. In early 2025 an overseas technology company, which the notice calls Firm B, offered it a deal. Equifax would supply credit reports to Firm A, a claims management company authorised by the FCA. Firm A would use them to help people with motor finance claims, and Firm B would pay the bill and provide the technology.
 
@@ -47,7 +47,7 @@ Then the access went to the wrong company. The contract said only Firm A could r
 
 In 11 weeks Firm B ran 61,386 searches of consumers' credit records. Equifax later concluded that Firm B had acted fraudulently, or at least dishonestly. Firm B has not confirmed that it deleted the data. The FCA found a breach of Principle 2, which requires due skill, care and diligence. It did not find that Equifax acted deliberately or recklessly.
 
-### How the fine was set
+### How the Equifax fine was worked out
 
 Equifax earned nothing from the deal, because it ended before any payment arrived. The FCA used the revenue it would have earned instead.
 
@@ -61,7 +61,7 @@ Equifax earned nothing from the deal, because it ended before any payment arrive
 
 Most of the fine is the deterrent. The FCA said £115,740 would not be enough for a firm of this size that holds this much personal data.
 
-It also counted two things against Equifax. The FCA had written to credit reference agencies about the loss or misuse of data in November 2020 and February 2023. And Equifax had been fined about £11 million in October 2023, over the security of UK consumer data held by its US parent.
+It also counted two things against Equifax. The FCA had written to credit reference agencies about the loss or misuse of data in November 2020 and February 2023. And Equifax had been fined about £11 million in October 2023, over the security of UK consumer data held by its US parent. Both fines are on our [Equifax enforcement record](/firms/equifax-limited-809be2).
 
 ## Ten firms lost their permission
 
@@ -146,6 +146,7 @@ Figures come from the FCA's [2026 fines page](https://www.fca.org.uk/news/news-s
   keywords: [
     "FCA fines December 2026",
     "Equifax FCA fine",
+    "why was Equifax fined",
     "Equifax fine 2026",
     "credit reference agency FCA",
     "FCA permission cancellations",
