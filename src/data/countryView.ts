@@ -7,6 +7,7 @@
  * drift apart as later stages add fields.
  */
 
+import { isArmsEmbargoOnly } from "./countrySanctionsStatement.js";
 import { snapshotSeries } from "./scoreMovers.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
 import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
@@ -411,7 +412,9 @@ export function buildSectorExposureCurrent(
     : sanctions.highestTier === "comprehensive"
       ? high("Trade & export controls", "Comprehensive sanctions overlay restricts most cross-border trade")
       : sanctions.highestTier === "sectoral"
-        ? high("Trade & export controls", "Sectoral sanctions overlay restricts named trade sectors")
+        ? high("Trade & export controls", isArmsEmbargoOnly(sanctions)
+          ? "An arms embargo restricts arms and related trade"
+          : "Sectoral sanctions overlay restricts named trade sectors")
         : sanctions.highestTier === "targeted"
           ? elevated("Trade & export controls", "Targeted sanctions overlay requires counterparty screening")
           : fatf === "black"

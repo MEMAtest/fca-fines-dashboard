@@ -99,3 +99,16 @@ describe("sanctions statement wording", () => {
     expect(answer.split(SCREENING_LINE).length).toBe(2);
   });
 });
+
+describe("arms embargo wording", () => {
+  it("calls China's sector-wide measures arms embargoes, not sectoral sanctions", () => {
+    const cn = stmt("CN");
+    expect(cn.short).toBe("Arms embargo in force");
+    expect(cn.headline).toBe("China is under arms embargoes from the UK and EU and targeted sanctions from the US.");
+    expect(cn.state).toBe("sectoral");
+  });
+
+  it("keeps the label where wider sectoral measures apply", () => {
+    expect(stmt("VE").short).toBe("Sectoral sanctions in force");
+  });
+});
