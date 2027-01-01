@@ -67,7 +67,8 @@
 .px-info-anchor { white-space: nowrap; }
 .px-info { position: relative; display: inline-flex; margin-left: 5px; vertical-align: middle; }
 .px-info button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ra-text-secondary); cursor: help; }
-.px-info__tip { position: absolute; z-index: 20; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: 250px; padding: 9px 12px; border-radius: 9px; background: var(--ra-ink); color: #fff; font: 400 .8rem/1.45 var(--ra-font-sans); letter-spacing: 0; text-align: left; visibility: hidden; opacity: 0; transition: opacity .12s; pointer-events: none; }
+/* Only the last word of a stat label stays with the icon. Its explanation wraps. */
+.px-info__tip { white-space: normal; overflow-wrap: anywhere; position: absolute; z-index: 20; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: 250px; padding: 9px 12px; border-radius: 9px; background: var(--ra-ink); color: #fff; font: 400 .8rem/1.45 var(--ra-font-sans); letter-spacing: 0; text-align: left; visibility: hidden; opacity: 0; transition: opacity .12s; pointer-events: none; }
 .px-info:hover .px-info__tip, .px-info button:focus-visible + .px-info__tip, .px-info button:focus + .px-info__tip { visibility: visible; opacity: 1; }
 
 .px-stats { display: flex; flex-wrap: wrap; margin-bottom: 0; padding: 14px 8px; border: 1px solid var(--px-line); border-radius: 14px; background: var(--ra-surface); }
@@ -120,7 +121,14 @@
   .px-select { flex-basis: 100%; }
   .px-panel { padding: 16px; }
 }
-@media (max-width: 640px) { .px-info { position: static; } .px-info__tip { left: 16px; right: 16px; top: auto; width: auto; max-width: none; margin-top: 30px; transform: none; } .px-panel__heading, .px-stats dt { position: relative; } }
+@media (max-width: 640px) { .px-info { position: static; } .px-info__tip { left: 16px; right: 16px; top: auto; width: auto; max-width: none; margin-top: 30px; transform: none; } .px-panel__heading, .px-stats { position: relative; } }
+
+/* The rightmost figure can sit closer to the screen edge than half a tooltip. */
+@media (min-width: 641px) {
+  .px-stats__item { position: relative; }
+  .px-stats .px-info { position: static; }
+  .px-stats .px-info__tip { left: 8px; right: 8px; top: 100%; width: auto; max-width: 280px; transform: none; }
+}
 
 /* Long lists: hairline rows straight on the page, a page at a time. */
 .px-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; padding: 6px 0; color: var(--ra-text-secondary); font-size: .87rem; }
