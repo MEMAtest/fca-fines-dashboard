@@ -41,7 +41,7 @@ export function publicCountryRiskStatusExplanation(status: CountryRiskPublicatio
     return "All three parts of the score are available.";
   }
   if (status === "provisional") {
-    return "One of the three parts is unavailable. The available parts are rebalanced, and the result will not be labelled Low risk while information is missing.";
+    return "One of the three parts is unavailable. The available parts are rebalanced, and the result will not be labelled Lower risk while information is missing.";
   }
   return "Fewer than two parts are available, so no headline score is published. Missing information is never treated as zero risk.";
 }

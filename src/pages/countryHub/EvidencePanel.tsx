@@ -10,7 +10,7 @@ import { ConflictSection } from "./ConflictSection.js";
 import { CrimeExposureSection } from "./CrimeExposureSection.js";
 import { EnforcementSources } from "./EnforcementSources.js";
 import { Frameworks, WhoRegulates } from "./RegulatorySections.js";
-import { ordinal } from "./shared.js";
+import { rankLabel } from "./shared.js";
 import type { HubModel } from "./model.js";
 
 function Calculation({ m }: { m: HubModel }) {
@@ -87,7 +87,7 @@ export function AllFigures({ m, open }: { m: HubModel; open?: boolean }) {
   const rows: Array<[string, string]> = [
     ["Score", publishedScore === null ? "Not scored" : `${publishedScore.toFixed(1)} / 10`],
     ["Band", publishedBand ? bandRiskLabel(publishedBand) : "Not scored"],
-    ["Position by risk", rank.rank === null ? "Not ranked" : `${ordinal(rank.rank)} of ${rank.total}`],
+    ["Position by risk", rankLabel(rank.rank, rank.total)],
     ["Global average", globalAverage.toFixed(1)],
     ...publicExplanation.pillars.map((pillar): [string, string] => [pillar.label, pillar.score === null ? "Not available" : `${pillar.score.toFixed(1)} / 10`]),
     ...governanceEvidenceRows.map((row): [string, string] => [`World Bank: ${row.label}`, `${row.risk.toFixed(1)} / 10 risk (World Bank ${row.percentile.toFixed(1)}/100)`]),

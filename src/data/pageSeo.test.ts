@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lastSnapshotDate } from "./scoreMovers.js";
 import { getCountryByIso2 } from "./countries.js";
 import { buildCompareView, emittedComparePairs } from "./countryCompare.js";
 import ranked from "./rankedComparePairs.json" with { type: "json" };
@@ -17,6 +18,12 @@ describe("titles and descriptions Google shows", () => {
     expect(seo("HK").title).toMatch(/^Is Hong Kong Sanctioned\?/);
     expect(seo("SG").title).toMatch(/^Singapore Country Risk/);
     expect(seo("SG").description).toContain("not on the FATF grey or black list");
+  });
+
+  it("takes the title year from the latest published ratings", () => {
+    const year = lastSnapshotDate()!.slice(0, 4);
+    expect(seo("LB").title).toContain(`FATF Status ${year}`);
+    expect(fatfListSeo().title).toContain(`FATF Grey List ${year}`);
   });
 
   it("keeps every country title unique, and free of raw dates and gaps", () => {

@@ -1,5 +1,6 @@
 import type { CountryRiskV3Result } from "./countryRiskV3.js";
 import { COUNTRY_RISK_V3_METHODOLOGY_VERSION, COUNTRY_RISK_V3_PILLAR_LABELS, COUNTRY_RISK_V3_PILLAR_WEIGHTS } from "./countryRiskV3.js";
+import { bandLabel } from "./countryRiskScore.js";
 import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
 
 export { COUNTRY_RISK_V3_PILLAR_LABELS };
@@ -27,7 +28,7 @@ export function contributionShares(points: number[]): number[] {
 }
 
 export function countryRiskV3BandLabel(band: NonNullable<CountryRiskV3Result["band"]>): string {
-  return band === "low" ? "Lower" : band === "moderate" ? "Moderate" : band === "high" ? "High" : "Very high";
+  return bandLabel(band);
 }
 
 /**

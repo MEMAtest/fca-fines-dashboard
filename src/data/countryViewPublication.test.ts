@@ -87,7 +87,7 @@ describe("country score publication safeguards", () => {
     expect(view.riskV3.score).not.toBeNull();
     expect(view.riskV2.band).not.toBe("low");
     expect(view.decision.verdictParagraph).toContain("Some information is unavailable");
-    expect(view.decision.verdictParagraph).toContain("will not be labelled Low risk");
+    expect(view.decision.verdictParagraph).toContain("will not be labelled Lower risk");
   });
 });
 
