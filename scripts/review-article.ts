@@ -5,8 +5,10 @@ import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 import { confirmedFactsFor, removeFalseUnverifiedRemarks } from "./lib/articleAmountStatus.js";
 import { runBriefAgent } from "./lib/articleBrief.js";
-import { decideWithOneCorrection } from "./lib/headCorrection.js";
-import { cutUnsupportedClaims } from "./lib/unsupportedClaims.js";
+import { decideWithCorrections } from "./lib/headCorrection.js";
+import type { CopyReview } from "./lib/editorialSchemas.js";
+import { courtOrderIssues, retoldCases, withoutWordsAtFault } from "./lib/copyReview.js";
+import { cutUnsupportedClaims, excerptFromArticle } from "./lib/unsupportedClaims.js";
 import { getArticleQualityWordRange, runQualityGate } from "./lib/articleQuality.js";
 import {
   EDITORIAL_MODELS,
@@ -219,22 +221,23 @@ const applyCopyReview = (review: { revisedTitle: string; revisedExcerpt: string;
   draft.seoTitle = `${draft.title} | RegActions`;
   draft.readTime = `${Math.ceil(draft.content.split(/\s+/).filter(Boolean).length / 200)} min read`;
 };
-let copyReview = await runCopyEditorAgent({
-  ...draft,
-  protectedEntityNames,
-  confirmedFacts,
+const editCopy = (text: { title: string; excerpt: string; content: string }, mandatoryCorrections: string[], earlier?: Pick<CopyReview, "issues" | "wordsAtFault">) => runCopyEditorAgent({
+  title: text.title, excerpt: text.excerpt, content: text.content,
+  minimumWords: articleWordRange.minimumWords, protectedEntityNames, confirmedFacts, mandatoryCorrections, earlier,
 });
+/** Faults that rules can find in the text, for the copy editor to put right. */
+const knownFaults = (content: string) => [...courtOrderIssues(content, draft.sourceRecords), ...retoldCases(content, draft.sourceRecords)];
+const startingFaults = knownFaults(draft.content);
+if (startingFaults.length > 0) log(`stage=copy-editor corrections=${startingFaults.length}`);
+let copyReview = await editCopy(draft, startingFaults);
 console.log(`[review:${slug}] stage=copy-editor complete passed=${copyReview.passed}`);
-if (!copyReview.passed) {
-  // Whatever it could not settle goes back once, with the facts it needs. The verifier reads the result either way.
-  console.log(`[review:${slug}] stage=copy-editor second-pass reason=${copyReview.issues.join("; ")}`);
-  copyReview = await runCopyEditorAgent({
-    ...draft,
-    protectedEntityNames,
-    confirmedFacts,
-    mandatoryCorrections: copyReview.issues,
-  });
-  console.log(`[review:${slug}] stage=copy-editor second-pass complete passed=${copyReview.passed}`);
+const leftOver = [...copyReview.issues, ...knownFaults(copyReview.revisedContent)];
+if (leftOver.length > 0) {
+  // Whatever it could not settle goes back once, in its own revision. The verifier reads the result either way.
+  log(`stage=copy-editor second-pass reason=${leftOver.join("; ")}`);
+  const revision = { title: copyReview.revisedTitle, excerpt: copyReview.revisedExcerpt, content: copyReview.revisedContent };
+  copyReview = withoutWordsAtFault(await editCopy(revision, leftOver, copyReview), excerptFromArticle);
+  log(`stage=copy-editor second-pass complete passed=${copyReview.passed}`);
 }
 if (copyReview.passed) {
   applyCopyReview(copyReview);
@@ -245,12 +248,7 @@ if (copyReview.passed) {
       .map((check) => `Copy safety gate: ${check.name}: ${check.message}`);
     Object.assign(draft, preCopySnapshot);
     console.log(`[review:${slug}] stage=copy-editor safety-retry start`);
-    copyReview = await runCopyEditorAgent({
-      ...draft,
-      protectedEntityNames,
-      confirmedFacts,
-      mandatoryCorrections: safetyIssues,
-    });
+    copyReview = withoutWordsAtFault(await editCopy(draft, [...safetyIssues, ...startingFaults]), excerptFromArticle);
     console.log(`[review:${slug}] stage=copy-editor safety-retry complete passed=${copyReview.passed}`);
     if (copyReview.passed) {
       applyCopyReview(copyReview);
@@ -265,6 +263,7 @@ if (copyReview.passed) {
           copyReview = {
             passed: true,
             issues: [],
+            wordsAtFault: [],
             revisedTitle: draft.title,
             revisedExcerpt: draft.excerpt,
             revisedContent: draft.content,
@@ -378,7 +377,7 @@ const decide = async (corrections: string[]) => {
   const visualReview = reviewGeneratedVisuals(draft.editorialManifest.charts, draft.editorialManifest.images, draft.sourceRecords);
 
   console.log(`[review:${slug}] stage=brief start`);
-  const { brief, issues: briefIssues } = await runBriefAgent(draft, draft.sourceRecords, { corrections });
+  const { brief, issues: briefIssues } = await runBriefAgent(draft, draft.sourceRecords, { corrections, previous: corrections.length > 0 ? draft.brief : undefined });
   draft.brief = brief;
   console.log(`[review:${slug}] stage=brief complete passed=${briefIssues.length === 0}`);
 
@@ -395,7 +394,7 @@ const decide = async (corrections: string[]) => {
   if (!initialRegulatoryReview.passed || initialRegulatoryReview.claims.some((claim) => claim.verdict !== "verified")) {
     deterministicIssues.push("Initial Regulatory Verifier review did not fully pass before copy editing");
   }
-  deterministicIssues.push(...visualReview.issues, ...briefIssues.map((issue) => `Brief: ${issue}`));
+  deterministicIssues.push(...visualReview.issues, ...courtOrderIssues(draft.content, draft.sourceRecords), ...briefIssues.map((issue) => `Brief: ${issue}`));
   if (!qualityReport.passed) {
     deterministicIssues.push(
       ...qualityReport.checks.filter((check) => !check.passed).map((check) => `${check.name}: ${check.message}`),
@@ -475,7 +474,7 @@ const decide = async (corrections: string[]) => {
 const correctFromHead = async (issues: string[]) => {
   const before = { title: draft.title, seoTitle: draft.seoTitle, excerpt: draft.excerpt, content: draft.content, readTime: draft.readTime };
   const standing = { copyReview, regulatoryReview, hash };
-  const corrected = await runCopyEditorAgent({ ...draft, protectedEntityNames, confirmedFacts, mandatoryCorrections: issues });
+  const corrected = withoutWordsAtFault(await editCopy(draft, issues), excerptFromArticle);
   if (corrected.passed) {
     applyCopyReview(corrected);
     if (runQualityGate(draft, draft.sourceRecords, articleWordRange).passed) {
@@ -493,7 +492,7 @@ const correctFromHead = async (issues: string[]) => {
   return false;
 };
 
-const { approved, deterministicIssues } = await decideWithOneCorrection({ decide, correct: correctFromHead, log });
+const { approved, deterministicIssues } = await decideWithCorrections({ decide, correct: correctFromHead, log });
 
 if (!dryRun) {
   writeFileSync(draftPath, `${JSON.stringify(draft, null, 2)}\n`, "utf8");

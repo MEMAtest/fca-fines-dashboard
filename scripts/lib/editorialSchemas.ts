@@ -76,12 +76,16 @@ export const RegulatoryReviewSchema = z.object({
   claims: z.array(RegulatoryEvidenceClaimSchema).min(1),
 });
 
-export const CopyReviewSchema = z.object({
-  passed: z.boolean(),
-  issues: z.array(z.string()),
+/** What the copy editor returns. copyReview.ts turns it into a verdict. */
+export const CopyEditSchema = z.object({
   revisedTitle: z.string().min(10).max(70),
   revisedExcerpt: z.string().min(120).max(220),
   revisedContent: z.string().min(1_000),
+  findings: z.array(z.object({
+    articleWords: z.string(),
+    problem: z.string(),
+    verdict: z.enum(["still_wrong", "put_right", "not_a_fault"]),
+  })),
 });
 
 export const VisualReviewSchema = z.object({
@@ -102,6 +106,7 @@ export type ArticleOutline = z.infer<typeof ArticleOutlineSchema>;
 export type DraftedSection = z.infer<typeof DraftedSectionSchema>;
 export type ArticleMetadata = z.infer<typeof ArticleMetadataSchema>;
 export type RegulatoryReview = z.infer<typeof RegulatoryReviewSchema>;
-export type CopyReview = z.infer<typeof CopyReviewSchema>;
+export type CopyEdit = z.infer<typeof CopyEditSchema>;
+export type CopyReview = Omit<CopyEdit, "findings"> & { passed: boolean; issues: string[]; wordsAtFault: string[] };
 export type VisualReview = z.infer<typeof VisualReviewSchema>;
 export type HeadEditorialDecision = z.infer<typeof HeadEditorialDecisionSchema>;

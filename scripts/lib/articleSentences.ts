@@ -119,6 +119,14 @@ export function findSentencesAbout(content: string, remark: string): ArticleSent
 /** "The decision applies immediately." means nothing once the sentence about the decision has gone. */
 const DANGLES = /^(?:this|that|these|those|it|its|they|their|he|she|his|her|both|such|the (?:decision|order|action|matter|penalty|fine|notice|sanction|withdrawal|cancellation|case|firm|company))\b/i;
 
+/** The sentence, with those straight after it that only follow on from it. */
+export function withFollowers(line: string, lineNumber: number, position: number) {
+  const sentences = splitSentences(line);
+  const taken = [{ line: lineNumber, position }];
+  for (let next = position + 1; next < sentences.length && DANGLES.test(sentences[next]!); next++) taken.push({ line: lineNumber, position: next });
+  return taken;
+}
+
 /** Take out the sentences that make a claim nobody could support, with any that only follow on from them. */
 export function removeClaims(
   content: string,
@@ -126,11 +134,6 @@ export function removeClaims(
   isAbout: (sentence: string, claim: string) => boolean = () => true,
 ) {
   const lines = content.split("\n");
-  const unwanted = claims.flatMap((claim) => findSentencesAbout(content, claim).filter(({ text }) => isAbout(text, claim))).flatMap(({ line, position }) => {
-    const sentences = splitSentences(lines[line]!);
-    const taken = [{ line, position }];
-    for (let next = position + 1; next < sentences.length && DANGLES.test(sentences[next]!); next++) taken.push({ line, position: next });
-    return taken;
-  });
+  const unwanted = claims.flatMap((claim) => findSentencesAbout(content, claim).filter(({ text }) => isAbout(text, claim))).flatMap(({ line, position }) => withFollowers(lines[line]!, line, position));
   return removeSentences(content, unwanted);
 }

@@ -88,8 +88,12 @@ export const confirmedAmounts = (records: Array<Dated & Pick<EnforcementRecord, 
 
 export type ConfirmedFact = ReturnType<typeof confirmedAmounts>[number] & { action: string };
 
+/** Long enough for all but a few records. Cut at 500, one lost the finding an article rightly reported, and the head editor refused it. */
+const MAX_ACTION = 3_000;
+const recordText = (text: string) => text.length <= MAX_ACTION ? text : `${text.slice(0, MAX_ACTION)} [the record continues]`;
+
 /** The same list with what each official record says happened, for whoever has to judge or correct a sentence. */
 export const confirmedFactsFor = (records: EnforcementRecord[]): ConfirmedFact[] => {
   const amounts = confirmedAmounts(records);
-  return records.map((record, index) => ({ ...amounts[index]!, action: `${record.breach_type}. ${record.summary ?? ""}`.trim().slice(0, 500) }));
+  return records.map((record, index) => ({ ...amounts[index]!, action: recordText(`${record.breach_type}. ${record.summary ?? ""}`.trim()) }));
 };

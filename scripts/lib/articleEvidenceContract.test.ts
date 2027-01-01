@@ -233,6 +233,16 @@ describe("article evidence contract", () => {
     expect(renderArticleEvidenceMethodology(contract)).toContain("2026-09-22 to 2026-10-02");
   });
 
+  it("gives readers names, not our codes, and still passes its own check", () => {
+    const source = ["FMAAT", "FMANZ", "SC", "SEC", "SFC", "FSCA"].map((regulator, index) => record({ id: `r${index}`, regulator, firm_individual: `Firm ${index}` }));
+    const contract = buildArticleEvidenceContract(source);
+    const text = renderArticleEvidenceMethodology(contract);
+    expect(text).toContain("Austrian FMA");
+    expect(text).toContain("Securities Commission Malaysia");
+    expect(text).not.toMatch(/FMAAT|FMANZ|\bSC\b/);
+    expect(getArticleEvidenceContractIssues(text, source, contract)).toEqual([]);
+  });
+
   it("keeps Austrian FMA and New Zealand FMA aliases distinct", () => {
     const source = [
       record({ id: "at", regulator: "FMAAT", firm_individual: "Austrian Ltd" }),

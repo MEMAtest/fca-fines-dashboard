@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmedAmounts, findAmountContradictions, removeFalseUnverifiedRemarks } from "./articleAmountStatus.js";
+import { confirmedAmounts, confirmedFactsFor, findAmountContradictions, removeFalseUnverifiedRemarks } from "./articleAmountStatus.js";
 import { runQualityGate } from "./articleQuality.js";
 import type { EnforcementRecord } from "./articleData.js";
 
@@ -47,4 +47,12 @@ describe("a confirmed amount is never called unverified", () => {
   it("tells every writer about every case", () => {
     expect(confirmedAmounts(RECORDS).map((item) => item.amount)).toEqual(["GBP 781,000", "not confirmed", "not confirmed", "ZAR 6,000,000"]);
   });
+});
+
+describe("what each record says, for the editors", () => {
+  const long = (summary: string) => confirmedFactsFor([{ firm_individual: "Public Mutual Berhad", regulator: "SC", currency: "MYR", amount: 1_300_000, amount_verified: true, date_issued: "2025-04-09", breach_type: "AML", summary }] as never)[0]!.action;
+  it("keeps a finding that comes late in a long record (1 January 2027)", () => {
+    expect(long(`${"Paragraph 7.3.3 of the Guidelines. ".repeat(32)}misappropriation of potential investors' monies`)).toContain("misappropriation");
+  });
+  it("says when a record goes on", () => expect(long("x".repeat(5_000))).toMatch(/\[the record continues\]$/));
 });

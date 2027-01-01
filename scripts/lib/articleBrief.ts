@@ -40,9 +40,11 @@ export const briefFaults = ({ findings }: z.infer<typeof BriefCheckSchema>) => f
 
 export const MAX_TAKEAWAY = 300;
 const MAX_HEADING = 70;
+/** A model counts characters badly, so it is asked for less than the page allows. */
+const roomy = (limit: number) => Math.round(limit * 0.8);
 /** Google cuts a longer one off. */
 export const MAX_SEARCH_TITLE = 58;
-const STOCK_WORDS = /^(?:(?:key )?enforcement actions|(?:the |our )?analysis|(?:regulatory )?implications|overview)$/i;
+const STOCK_WORDS = /^(?:(?:key )?enforcement actions|(?:the |our )?analysis|(?:regulatory )?implications|overview|(?:the )?(?:evidence|main finding|key takeaways?)|what (?:the|these) cases show|why (?:it|this|these cases) matters?|what to (?:check|consider|do)(?: now| next)?)$/i;
 const MAX_LINE = 260;
 /** Kept in step with articleProduct.test.ts, which every brief must also pass. */
 const PADDING = /—|\*\*|\b(?:leverage|robust|landscape|crucial|delve|holistic)\b/i;
@@ -77,11 +79,11 @@ export function getBriefIssues(brief: ArticleBrief & { searchTitle?: string }, a
   if (brief.searchTitle) issues.push(...searchTitleYearIssue(brief.searchTitle, article, records));
   if (brief.takeaway.length > MAX_TAKEAWAY) issues.push(`The takeaway is ${brief.takeaway.length} characters; the most is ${MAX_TAKEAWAY}.`);
   for (const heading of [...Object.values(brief.headings), ...Object.values(brief.sections ?? {})]) {
-    if (heading.length > MAX_HEADING) issues.push(`The heading "${heading}" is over ${MAX_HEADING} characters.`);
+    if (heading.length > MAX_HEADING) issues.push(`The heading "${heading}" is ${heading.length} characters; the most is ${MAX_HEADING}. Say it in about ${Math.floor(roomy(MAX_HEADING) / 7)} words.`);
     if (STOCK_WORDS.test(heading.trim())) issues.push(`The heading "${heading}" says nothing about these cases.`);
   }
   for (const line of lines) {
-    if (line.length > Math.max(MAX_LINE, MAX_TAKEAWAY)) issues.push(`Shorten this line to ${MAX_LINE} characters: "${line.slice(0, 80)}..."`);
+    if (line !== brief.takeaway && line.length > Math.max(MAX_LINE, MAX_TAKEAWAY)) issues.push(`Shorten this line to ${MAX_LINE} characters: "${line.slice(0, 80)}..."`);
     const padding = line.match(PADDING)?.[0];
     if (padding) issues.push(`Remove "${padding}" from: "${line.slice(0, 80)}"`);
   }
@@ -105,7 +107,7 @@ export function getBriefIssues(brief: ArticleBrief & { searchTitle?: string }, a
 const styled = (brief: WrittenBrief): WrittenBrief => JSON.parse(JSON.stringify(brief), (_key, value) =>
   typeof value === "string" ? normaliseToHouseStyle(value).trim() : value);
 
-async function writeBrief(article: GeneratedArticle, records: EnforcementRecord[], corrections: string[]) {
+async function writeBrief(article: GeneratedArticle, records: EnforcementRecord[], corrections: string[], previousBrief?: ArticleBrief) {
   return styled(await retryStructured(() => runStructured({
     model: EDITORIAL_MODELS.copy,
     name: "regactions_article_brief",
@@ -115,15 +117,16 @@ async function writeBrief(article: GeneratedArticle, records: EnforcementRecord[
     reasoningEffort: "none",
     developer: `You write the short brief shown at the top of a RegActions research page for busy compliance officers, managers and directors. Use UK English, plain words and full sentences. Never use an em dash, bold marks, first person, or the words leverage, robust, landscape, crucial, delve or holistic.
 Facts come only from the supplied article: no new case, figure, date, cause or trend, and give a party's name exactly as the article does. Copy each amount in the form the article uses.
-takeaway: the one thing to remember, naming one or two cases, at most ${MAX_TAKEAWAY} characters.
-headings: three short, specific headings of at most ${MAX_HEADING} characters each. evidence says what the cases show, why says why it matters, consider says what to check.
-sections: three more headings of at most ${MAX_HEADING} characters, shown above the article's sections called ${Object.values(STOCK_HEADINGS).join(", ")}. Each says what that section found, in plain words, and none repeats another heading.
-searchTitle: the title shown in Google, at most ${MAX_SEARCH_TITLE} characters. Start with the words a compliance officer would type, such as "AML fines", "FCA enforcement" or "market abuse cases", then the regulators, firms or month that set this article apart. Say "fines" only if the article confirms fines. Give a year only if every case is from that year. No site name.
+takeaway: the one thing to remember, naming one or two cases, at most ${roomy(MAX_TAKEAWAY)} characters, which is about 35 words.
+headings: three short, specific headings of at most ${roomy(MAX_HEADING)} characters each, which is about eight words. evidence says what the cases show, why says why it matters, consider says what to check. Each must name what these cases were about: the page already prints "The evidence", "Why it matters" and "What to consider" above them, so never return words like those.
+sections: three more headings of at most ${roomy(MAX_HEADING)} characters, shown above the article's sections called ${Object.values(STOCK_HEADINGS).join(", ")}. Each says what that section found, in plain words, and none repeats another heading.
+searchTitle: the title shown in Google, at most ${MAX_SEARCH_TITLE - 6} characters. Start with the words a compliance officer would type, such as "AML fines", "FCA enforcement" or "market abuse cases", then the regulators, firms or month that set this article apart. Say "fines" only if the article confirms fines. Give a year only if every case is from that year. No site name.
 points: exactly three facts about named cases that the takeaway does not already give.
 why: one or two sentences each for the compliance team, for management and for the board, on what these cases mean for their work. Each is shown beside its reader's name, so do not open with "For compliance teams" or the like. Do not claim that the law requires something unless the article says so.
 consider: four or five practical checks a firm can carry out, each starting with a verb.
-Keep every line under ${MAX_LINE} characters. Put right everything in corrections.`,
-    user: JSON.stringify({ article: { title: article.title, excerpt: article.excerpt, content: article.content }, confirmedAmounts: confirmedAmounts(records), corrections }),
+Keep every line except the takeaway under ${roomy(MAX_LINE)} characters.
+When previousBrief is given it is your own last version: put right everything in corrections and return every other line exactly as it is there.`,
+    user: JSON.stringify({ article: { title: article.title, excerpt: article.excerpt, content: article.content }, confirmedAmounts: confirmedAmounts(records), previousBrief, corrections }),
   })));
 }
 
@@ -149,11 +152,14 @@ export interface BriefResult {
 export async function runBriefAgent(
   article: GeneratedArticle,
   records: EnforcementRecord[],
-  { attempts = 4, write = writeBrief, check = checkBrief, corrections = [] as string[] } = {},
+  { attempts = 4, write = writeBrief, check = checkBrief, corrections = [] as string[], previous = undefined as ArticleBrief | undefined } = {},
 ): Promise<BriefResult> {
   let issues: string[] = corrections;
+  let last = previous;
   for (let attempt = 1; ; attempt++) {
-    const brief = await write(article, records, issues);
+    // Without its last version in front of it, the writer starts again and makes the same mistake in new words.
+    const brief = await write(article, records, issues, last);
+    last = brief;
     issues = getBriefIssues(brief, article, records);
     if (issues.length === 0) issues = await check(brief, article, records);
     if (issues.length === 0 || attempt >= attempts) return { brief, issues };
