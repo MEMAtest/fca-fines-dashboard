@@ -51,7 +51,7 @@ export function getConflictExposure(iso2: string): ConflictExposure {
   if (!entry) {
     return {
       iso2: code, level: "not-covered", label: LABELS["not-covered"], facts: [], deaths: null, scored: false,
-      basis: NOT_COVERED[code] ?? "The dataset covers independent states only. That does not mean there is no conflict here.",
+      basis: NOT_COVERED[code] ?? "The dataset has no figure for this place. That does not mean there is no conflict here.",
     };
   }
   const [before, latest] = entry;
