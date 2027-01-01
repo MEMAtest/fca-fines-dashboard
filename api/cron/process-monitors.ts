@@ -236,12 +236,17 @@ async function processScoreUpdate(sql: SqlClient, monitor: MonitorRow, today = n
   let messageId: string | null = null;
   if (due && update) {
     const manageUrl = `${BASE_URL}/monitor?token=${encodeURIComponent(monitor.management_token)}`;
+    // eligible_local_date participates in the outbox unique key. A retry after
+    // midnight (e.g. the profile update failed) must target the very same item.
+    const [year, month] = update.month.split("-").map(Number);
+    const eligibleLocalDate = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
     const fragment = scoreUpdateFragment({
       title: update.title, summary: scoreUpdateSummary(update), moves: update.moves,
       pageUrl: `${BASE_URL}${update.path}`, manageUrl, unsubscribeUrl: `${manageUrl}&action=unsubscribe`,
     });
     const queued = await enqueueDigestItem(sql, {
       recipient: monitor.email, audience: "customer", cadence: "daily", category: "country-watch",
+      eligibleLocalDate,
       fingerprint: `${monitor.id}:score-update:${update.month}`,
       subject: `Country scores, ${update.title}: ${update.moves.length || "no"} ${update.moves.length === 1 ? "move" : "moves"}`,
       html: fragment.html, text: fragment.text,
