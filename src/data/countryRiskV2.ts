@@ -140,8 +140,9 @@ export function governancePillarRisk(dimensions: Partial<WgiDimensions> | undefi
   // concluded in governanceSafeguardsRisk. v2 never got the same change, so it
   // alone still scored US Virgin Islands as insufficient-data for want of one
   // series (Voice and Accountability). That mattered beyond the historical
-  // model: the release gate runs the v2 run, so a legacy quirk about one
-  // territory blocked every country-risk snapshot from publishing.
+  // model: the release gate then ran the v2 run, so a legacy quirk about one
+  // territory blocked every country-risk snapshot from publishing. Since
+  // January 2027 the gate judges the published method (releaseGate.ts).
   //
   // Exactly three jurisdictions have five dimensions (Anguilla, Bermuda and US
   // Virgin Islands) and none has between one and four, so this admits those

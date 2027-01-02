@@ -30,6 +30,10 @@ Corrections to what the country pages say, with no change to any rating. The met
 
 Scores, bands, ranks, the four-band scale, recommended treatment and the level of every row in the business impact table are identical for all 218 jurisdictions. This was checked by comparing every country's page data before and after, line by line: the only level that moved anywhere is the trade row for Serbia and Montenegro described above. The published history, the snapshot file and the workflow that records them were not touched.
 
+## Weekly and monthly updates
+
+The weekly and monthly updates stop at a gate before they publish. It was judging the retired 2.0.0 model, which holds no 2024 World Bank figures for the four places added on 1 January, so it would have refused every update from Sunday 3 January. The sanctions record is marked out of date eight days after its last refresh, and the last one was on 27 December, so that would have happened on Monday 4 January. The gate now judges the published method, which rates all 218, on the sources that method uses, and also refuses an update when any jurisdiction lacks sanctions coverage. When it refuses, it names the places. A test runs the gate on every change. No rating or page changed.
+
 ## Integration
 
 `region` no longer returns "Offshore / IFC". The regulatory signal list still accepts it as a filter and answers with the 20 places it used to hold. The Egmont signal reports `present` for a territory covered by its state's unit, with the unit named in `value`. Nothing else in the API changes shape.

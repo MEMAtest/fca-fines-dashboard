@@ -5,7 +5,7 @@ import { pageCountries } from "../../src/data/countryView.js";
 import { countryRiskSourcesAsOf } from "../../src/data/countryRiskSources.js";
 import { computeCountryRiskV2, COUNTRY_RISK_METHODOLOGY_VERSION } from "../../src/data/countryRiskV2.js";
 import { computeCountryRiskScore } from "../../src/data/countryRiskScore.js";
-import { assessCountryRiskReadiness } from "../../src/data/countryRiskReadiness.js";
+import { countryRiskReleaseReadiness } from "./lib/releaseGate.js";
 
 const output = process.argv.find((arg) => arg.startsWith("--output="))?.split("=")[1]
   ?? "/tmp/country-risk-v2-score-run.json";
@@ -26,9 +26,15 @@ const results = pageCountries().map((country) => {
     },
   };
 });
+// The gate judges the method readers see, on the sources that method uses. The 2.0.0 results above
+// stay as the historical record: that model cannot rate a place added after it was retired, and
+// must not stop an update for it.
+const readiness = countryRiskReleaseReadiness(asOf);
 const canonical = JSON.stringify({
   methodologyVersion: COUNTRY_RISK_METHODOLOGY_VERSION,
   effectiveDate: asOf.toISOString().slice(0, 10),
+  // The verdict is part of the run's identity, so a second run on one day is stored when it differs.
+  gate: { ready: readiness.readyForDefault, reasons: readiness.reasons },
   sources: sources.map(({ id, state, effectiveAt, retrievedAt, sha256 }) => ({ id, state, effectiveAt, retrievedAt, sha256 })),
   results: results.map(({ iso2, current, previous }) => ({
     iso2,
@@ -36,13 +42,13 @@ const canonical = JSON.stringify({
     previous,
   })),
 });
-const readiness = assessCountryRiskReadiness(results.map(({ current }) => current), sources);
 const report = {
   runId: createHash("sha256").update(canonical).digest("hex"),
   generatedAt: asOf.toISOString(),
   methodologyVersion: COUNTRY_RISK_METHODOLOGY_VERSION,
   readyForDefault: readiness.readyForDefault,
   readinessReasons: readiness.reasons,
+  publishedCoverage: readiness.coverage,
   distribution: results.reduce<Record<string, number>>((counts, { current }) => {
     counts[current.status] = (counts[current.status] ?? 0) + 1;
     if (current.band) counts[`band:${current.band}`] = (counts[`band:${current.band}`] ?? 0) + 1;
@@ -53,6 +59,7 @@ const report = {
 };
 await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
 console.log(`Wrote reproducible v2 run ${report.runId} to ${output}; readyForDefault=${report.readyForDefault}`);
+if (!report.readyForDefault) console.error(`Not ready to publish: ${report.readinessReasons.join("; ")}`);
 if (process.argv.includes("--persist")) {
   const { persistCountryRiskScoreRun } = await import("./lib/scoreRunPersistence.js");
   const persisted = await persistCountryRiskScoreRun(report);
