@@ -4,9 +4,11 @@ import { pageCountries } from "../../../src/data/countryView.js";
 import { reviewRoute } from "../../../src/data/countrySanctionsReview.js";
 import { incomeForAudit } from "./incomeGroupsFY27.js";
 import { compareWeights, diagnose, reviewAge } from "../diagnose-v4.js";
+import { RECORD_MOMENT } from "../../../src/test/recordMoment.js";
 
-// The scope review follows the programme snapshot and must not be backdated.
-const asOf = new Date("2026-12-30");
+// The scope review follows the programme snapshot and must not be backdated. The weekly update replaces that
+// snapshot and then runs this file, so the day is taken from the snapshot, never fixed.
+const asOf = RECORD_MOMENT;
 const covered = { coverageComplete: true, sourceState: "current" } as const;
 const eu = {
   imposer: "EU", tier: "sectoral", legalStatus: "active", relationship: "direct-country-exposure",

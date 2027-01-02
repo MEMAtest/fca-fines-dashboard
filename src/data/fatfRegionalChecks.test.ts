@@ -19,7 +19,9 @@ describe("ratings kept current by the regional bodies", () => {
   });
 
   it("labels countries honestly once FATF's file is too old, without stopping the weekly jobs", () => {
-    const checked = Object.values(FATF_REGIONAL_CHECKS).sort()[0];
+    // Zambia's reports come from ESAAMLG alone. The bodies are not all checked on the same day: one whose
+    // listing cannot be read keeps its older date.
+    const checked = FATF_REGIONAL_CHECKS.ESAAMLG;
     const asOf = day(checked, 44);
     // Holds only while the workbook is older than the checks, which is the case this rule is for.
     if (asOf.getTime() - new Date(FATF_ASSESSMENT_RETRIEVED_AT).getTime() <= 45 * 86_400_000) return;
@@ -27,7 +29,7 @@ describe("ratings kept current by the regional bodies", () => {
     expect(fatfAssessmentStateFor("GB", asOf)).toBe("stale");
     const fatf = (date: Date) => countryRiskSourcesAsOf(date).filter((source) => source.id === "fatf-assessments");
     expect(assessCountryRiskReadiness([], fatf(asOf)).readyForDefault).toBe(true);
-    const neither = day(checked, 60);
+    const neither = day(Object.values(FATF_REGIONAL_CHECKS).sort().slice(-1)[0], 60);
     expect(fatfAssessmentStateFor("ZM", neither)).toBe("stale");
     expect(assessCountryRiskReadiness([], fatf(neither)).readyForDefault).toBe(false);
   });

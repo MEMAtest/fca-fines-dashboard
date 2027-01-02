@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildCountryView, buildCountryHubView, pageCountries } from "./countryView.js";
 import { countryBrief } from "./countryBrief.js";
 import { getCountryByIso2 } from "./countries.js";
+import { OPEN_RENEWALS, renewalOpen } from "../test/euRenewals.js";
 
 const when = new Date("2026-12-27T12:00:00Z");
 const summary = (iso: string) => countryBrief(buildCountryView(getCountryByIso2(iso)!), when);
@@ -41,14 +42,15 @@ describe("Country onboarding summary", () => {
     expect(summary("LY").context).toContain("don’t have a dated assessment");
   });
   it("does not infer an end date or clearance from missing evidence", () => {
-    for (const [country, decision] of Object.entries({ BI: "2197", CD: "2731", GN: "2317", NE: "2277", SD: "2261" })) {
+    // Burundi, DR Congo, Guinea, Niger and Sudan when this was written: each for as long as the record gives its old end date.
+    for (const [country, , decision] of OPEN_RENEWALS) {
       const brief = summary(country);
       expect(brief.verify).toBe(true);
-      expect(brief.restriction).toContain("2026/" + decision);
+      expect(brief.restriction).toContain(decision);
       expect(brief.sources.some(s => s.url.endsWith("/" + decision + "/oj/eng"))).toBe(true);
     }
     const burundi = getCountryByIso2("BI")!;
-    expect(buildCountryHubView(burundi).sanctionsCoverageComplete).toBe(false);
+    if (renewalOpen("BI")) expect(buildCountryHubView(burundi).sanctionsCoverageComplete).toBe(false);
     expect(buildCountryHubView(burundi).riskV3.score).toBe(buildCountryView(burundi).riskV3.score);
     expect(summary("CD").context).toContain("not yet in force");
     expect(summary("IQ").context).toContain("not yet in force");

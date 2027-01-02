@@ -4,6 +4,7 @@ import { NARRATIVES } from "../../data/countryNarratives.js";
 import { buildHubModel } from "./model.js";
 import { ACTIVITIES, activityById, checksFor, withDefaults, type Position } from "./treatmentPlan.js";
 import { checklistText, EMPTY_WORK } from "./useChecklist.js";
+import { DATES_TO_CHECK, RECORD_MOMENT } from "../../test/recordMoment.js";
 
 const MALTA: Position = { country: "Malta", sanctions: "none", sanctionsLine: "Malta is not under UN, UK, EU or US country sanctions.", enhanced: "standard", enhancedReason: "", register: "public" };
 const positions = pageCountries().map((country) => ({ country, m: buildHubModel(country, buildCountryView(country), undefined, []) }));
@@ -104,11 +105,13 @@ describe("treatment checklists", () => {
   });
 
   it("keeps the trigger review and rationale in every activity and copy when pending measures widen enhanced checks", () => {
-    const when = new Date("2027-01-01T12:00:00Z");
+    const when = RECORD_MOMENT;
     for (const { country } of positions) {
       const view = buildCountryHubView(country, when);
-      const upgraded = country.iso2 === "GN" || country.iso2 === "NE";
-      expect(view.decision.retainTriggerReview, country.iso2).toBe(upgraded);
+      const upgraded = view.decision.retainTriggerReview;
+      // Only a place whose recorded dates need checking is widened. Guinea and Niger are for as long as theirs do.
+      if (upgraded) expect(DATES_TO_CHECK, country.iso2).toContain(country.iso2);
+      if (country.iso2 === "GN" || country.iso2 === "NE") expect(upgraded, country.iso2).toBe(DATES_TO_CHECK.includes(country.iso2));
       if (!upgraded) continue;
       const { position } = buildHubModel(country, view, undefined, []);
       for (const activity of ACTIVITIES) {
