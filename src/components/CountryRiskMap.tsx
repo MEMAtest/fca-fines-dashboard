@@ -31,7 +31,7 @@ import {
   countryMapMeta,
   type FeatureMeta,
 } from "./mapShared.js";
-import { useRiskTopology } from "./worldShapes.js";
+import { useRiskTopology, WORLD_MAP_CENTRE, WORLD_MAP_EDGES } from "./worldShapes.js";
 import { unscoredStatusLabel, hasLegalStatus } from "../data/unscoredStatus.js";
 import { SMALL_PLACE_COORDS } from "../data/smallPlaceCoords.js";
 import { COVERED_PLACES, coveredLabel, coveredPath, NO_POPULATION_ANSWER, type CoveredPlace } from "../data/coveredPlaces.js";
@@ -176,7 +176,8 @@ export function CountryRiskMap({
 
   const projection = useMemo<GeoProjection | null>(() => {
     if (!width || features.length === 0) return null;
-    return geoNaturalEarth1().fitSize([width, height], { type: "FeatureCollection", features } as any);
+    return geoNaturalEarth1().rotate([-WORLD_MAP_CENTRE, 0])
+      .fitSize([width, height], { type: "FeatureCollection", features: [...features, WORLD_MAP_EDGES] } as any);
   }, [width, height, features]);
   const pathGen = useMemo(() => (projection ? geoPath(projection) : null), [projection]);
 

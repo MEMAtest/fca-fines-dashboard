@@ -13,6 +13,7 @@ Corrections to what the country pages say, with no change to any rating. The met
 - **Regulators for the four new places.** Micronesia, Kiribati, Tuvalu and Puerto Rico now have research records, each read from the authority's own website. The register holds 218 jurisdictions and 649 authorities.
 - **Comparisons.** A territory is now offered its state and sibling territories before its wider region, so Jersey is still compared with Guernsey, Bermuda and Cayman. Every comparison page built before the region change is still built.
 - **Evidence sources for estimated territories.** Eight territories have no World Bank figures of their own and are given the weakest figure among their state and its other territories. Their sources card now says so, instead of naming the World Bank alone.
+- **World map.** The map on the Countries page is now centred on 11.6 degrees east, so its edge runs through the Bering Strait instead of the middle of the Pacific. Russia and Fiji are drawn whole, and Samoa, Tonga, Niue and American Samoa sit beside the rest of the Pacific instead of alone on the far left. The Cook Islands stay on the left: no edge keeps them beside their neighbours without cutting Alaska in two. A test reads the outlines and fails if the edge ever cuts a country.
 
 ## Corrections to facts
 
