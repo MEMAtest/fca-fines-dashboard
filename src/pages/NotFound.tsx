@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useSEO } from "../hooks/useSEO.js";
 
@@ -23,24 +22,21 @@ const linkStyle = {
   textDecoration: "underline",
 };
 
-export function NotFound() {
-  useEffect(() => {
-    let el = document.querySelector('meta[name="robots"]');
-    if (!el) {
-      el = document.createElement("meta");
-      el.setAttribute("name", "robots");
-      document.head.appendChild(el);
-    }
-    el.setAttribute("content", "noindex, follow");
-  }, []);
+/**
+ * What search engines are told when a page does not exist. A page that finds out only after loading its data (a
+ * made-up firm, topic or year) uses this too: otherwise Google may list a blank page.
+ */
+export const NOT_FOUND_SEO = {
+  title: "Page Not Found | Regulatory Fines",
+  description:
+    "The page you were looking for could not be found on Regulatory Fines.",
+  canonicalPath: "/404",
+  ogType: "website",
+  robots: "noindex, follow",
+};
 
-  useSEO({
-    title: "Page Not Found | Regulatory Fines",
-    description:
-      "The page you were looking for could not be found on Regulatory Fines.",
-    canonicalPath: "/404",
-    ogType: "website",
-  });
+export function NotFound() {
+  useSEO(NOT_FOUND_SEO);
 
   return (
     <div style={containerStyle}>
@@ -48,8 +44,8 @@ export function NotFound() {
         Page not found
       </h1>
       <p style={bodyStyle}>
-        The page you requested does not exist, or the regulator code in the URL
-        is invalid.
+        There is nothing at this address. It may have changed, or been typed
+        wrongly.
       </p>
       <Link to="/" style={linkStyle}>
         Return to homepage

@@ -15,7 +15,7 @@ describe("NotFound", () => {
       screen.getByRole("heading", { name: /page not found/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/regulator code in the url is invalid/i),
+      screen.getByText(/there is nothing at this address/i),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /return to homepage/i }),

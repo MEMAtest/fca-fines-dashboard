@@ -2,8 +2,9 @@ import { fcaFirmSeo } from "../data/regulatorSeo.js";
 import { Waiting } from "../components/Waiting.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchFcaFirmHub } from "../api.js";
+import { fetchFcaFirmHub, isMissing } from "../api.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { NotFound, NOT_FOUND_SEO } from "./NotFound.js";
 import type { FcaFirmHubDetails } from "../types.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { LARGEST_FCA_FINES_SLUG } from "../data/topicClusters.js";
@@ -34,8 +35,9 @@ export function FcaFirmHub() {
   const [firm, setFirm] = useState<FcaFirmHubDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
 
-  useSEO({
+  useSEO(missing ? NOT_FOUND_SEO : {
     title: firm
       ? fcaFirmSeo(firm).title
       : "FCA Fines by Firm | RegActions",
@@ -57,6 +59,7 @@ export function FcaFirmHub() {
     async function load() {
       setLoading(true);
       setError(null);
+      setMissing(false);
       setFirm(null);
       try {
         const res = await fetchFcaFirmHub(stableSlug);
@@ -64,6 +67,10 @@ export function FcaFirmHub() {
         setFirm(res.data);
       } catch (e) {
         if (!mounted) return;
+        if (isMissing(e)) {
+          if (mounted) setMissing(true);
+          return;
+        }
         console.error(e);
         setError(
           "This firm has no FCA fines currently recorded by RegActions, or the data is temporarily unavailable.",
@@ -90,6 +97,8 @@ export function FcaFirmHub() {
       </div>
     );
   }
+
+  if (missing) return <NotFound />;
 
   return (
     <div className="hub-page">
