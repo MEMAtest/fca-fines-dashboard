@@ -32,6 +32,7 @@ import { countryRiskV3BandLabel } from "./countryRiskV3Presentation.js";
 import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
 import { isEuTaxListed } from "./euTaxList.js";
 import { getEgmontCover, getEgmontMember } from "./egmontMembership.js";
+import { governanceHeadlineFigures } from "./countryRiskGovernancePresentation.js";
 import { isArmsEmbargoOnly, isOldClaimsOnly } from "./countrySanctionsStatement.js";
 import { getFatfAssessmentLink } from "./fatfAssessmentLinks.js";
 import { getBoRegister, boRegisterSignal } from "./boRegisters.js";
@@ -234,9 +235,9 @@ export function sanctionsSignalFor(view: CountryView): string {
   return "No listed programme identified";
 }
 
-/** WGI rule-of-law risk (0–10) for a side, or null. */
+/** WGI rule-of-law risk (0–10) for a side, or null. The same figure as the country's page and the map tooltip. */
 function ruleOfLawRisk(view: CountryView): number | null {
-  return view.breakdown.domains.find((d) => d.key === "ruleOfLaw")?.risk ?? null;
+  return governanceHeadlineFigures(view.country.iso2)?.ruleOfLaw ?? null;
 }
 
 /**
@@ -485,7 +486,7 @@ function topDriver(hi: CountryView, lo: CountryView): string | undefined {
 function legalStatusCaveat(hi: CompareSide, lo: CompareSide): string {
   const facts: string[] = [];
   if (fatfSeverity(lo.view) > fatfSeverity(hi.view)) facts.push(`on the FATF ${fatfSeverity(lo.view) === 2 ? "black" : "grey"} list`);
-  if (sanctionsSeverity(lo.view) > sanctionsSeverity(hi.view)) facts.push(`under ${lo.view.sanctionsTier} sanctions`);
+  if (sanctionsSeverity(lo.view) > sanctionsSeverity(hi.view)) facts.push(isArmsEmbargoOnly(lo.view.sanctions) ? "under an arms embargo" : `under ${lo.view.sanctionsTier} sanctions`);
   const minimum = lo.view.riskV3.minimumScore;
   if (facts.length && minimum?.applied) return ` But ${lo.country.name} is ${facts.join(" and ")}, which the score counts only as a ${minimum.value.toFixed(1)} minimum.`;
   return facts.length ? ` But ${lo.country.name} is ${facts.join(" and ")}, which the score does not count.` : "";

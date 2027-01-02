@@ -1364,7 +1364,7 @@ function renderCountryFatfBody(
     : "";
   const sanctionsHtml =
     sanctionsCoverageComplete && sanctions && sanctions.programs.length > 0
-      ? `<h2>Sanctions: ${escapeHtml(sanctionsTier ? sanctionsTierLabel(sanctionsTier) : sanctionsStatement.short)}</h2><ul>${sanctions.programs
+      ? `<h2>Sanctions: ${escapeHtml(sanctionsTier && !sanctionsStatement.armsEmbargoOnly ? sanctionsTierLabel(sanctionsTier) : sanctionsStatement.short)}</h2><ul>${sanctions.programs
           .map(
             (prog) =>
               `<li>${escapeHtml(prog.imposer)} — ${escapeHtml(isOldClaimsClause(prog) ? "old claims rule" : sanctionsTierLabel(prog.tier).toLowerCase())}: ${escapeHtml(
@@ -1697,7 +1697,7 @@ function renderGlobalIndexBody(): string {
           e.country.region,
         )}</td><td>${e.fatf ? escapeHtml(fatfLabel(e.fatf.listing)) : "—"}</td><td>${
           SANCTIONS_APPROVED_SNAPSHOT.coverageComplete
-            ? (e.sanctionsTier ? escapeHtml(sanctionsTierLabel(e.sanctionsTier)) : "No country sanctions")
+            ? escapeHtml(e.sanctionsLabel ?? (e.sanctionsTier ? sanctionsTierLabel(e.sanctionsTier) : "No country sanctions"))
             : "Information incomplete"
         }</td></tr>`,
     )

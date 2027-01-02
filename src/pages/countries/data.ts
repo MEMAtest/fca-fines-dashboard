@@ -94,7 +94,7 @@ export function matchesFilters(entry: CountryIndexEntry, filters: Filters, sanct
     const key = listing === "call-for-action" ? "black" : listing === "increased-monitoring" ? "grey" : "none";
     if (key !== filters.fatf) return false;
   }
-  if (sanctionsReady && filters.sanctions && (entry.sanctionsTier ?? "none") !== filters.sanctions) return false;
+  if (sanctionsReady && filters.sanctions && (entry.sanctionsGroup ?? entry.sanctionsTier ?? "none") !== filters.sanctions) return false;
   return true;
 }
 

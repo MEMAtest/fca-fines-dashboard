@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { getCountryByIso2 } from "./countries.js";
 import { buildCountryIndex, buildCountryView } from "./countryView.js";
 import { buildCountryFaqs } from "./countryFaq.js";
-import { buildSanctionsStatement, sanctionsCheckedDate, SCREENING_LINE } from "./countrySanctionsStatement.js";
+import { buildSanctionsStatement, sanctionsCheckedDate, sanctionsGroup, SCREENING_LINE } from "./countrySanctionsStatement.js";
 import {
   DOMESTIC_SANCTIONS_REGIMES,
   domesticSanctionsCountries,
@@ -149,5 +149,38 @@ describe("old claims rules", () => {
     expect(stmt("HT").headline).toBe("Haiti is under sectoral sanctions from the EU and targeted sanctions from the UK and UN.");
     expect(stmt("LY").state).toBe("sectoral");
     expect(buildCountryView(getCountryByIso2("LY")!).sanctionsTier).toBe("sectoral");
+  });
+});
+
+describe("where lists, filters and the map put a country", () => {
+  const index = buildCountryIndex();
+  const entry = (iso2: string) => index.find((item) => item.country.iso2 === iso2)!;
+
+  it("says the same as the statement on every country's page", () => {
+    for (const item of index) {
+      if (!item.sanctionsCoverageComplete) continue;
+      const statement = stmt(item.country.iso2);
+      expect(item.sanctionsGroup, item.country.name).toBe(statement.armsEmbargoOnly ? "arms-embargo" : statement.state);
+    }
+  });
+
+  it("keeps an arms embargo apart from sector-wide sanctions", () => {
+    for (const code of ["LB", "ZW", "CN"]) {
+      expect(entry(code).sanctionsGroup, code).toBe("arms-embargo");
+      expect(entry(code).sanctionsLabel, code).toBe("Arms embargo");
+    }
+    expect(entry("BY")).toMatchObject({ sanctionsGroup: "sectoral", sanctionsLabel: "Sectoral" });
+    expect(entry("IR")).toMatchObject({ sanctionsGroup: "comprehensive", sanctionsLabel: "Comprehensive" });
+  });
+
+  it("does not count an old claims rule, and says it is there", () => {
+    for (const code of ["RS", "ME"]) {
+      expect(entry(code).sanctionsGroup, code).toBe("none");
+      expect(entry(code).sanctionsLabel, code).toBe("No country sanctions (old claims rule only)");
+    }
+    expect(entry("GB")).toMatchObject({ sanctionsGroup: "none", sanctionsLabel: "No country sanctions" });
+    // Beside real measures the rule changes nothing.
+    expect(entry("HT").sanctionsGroup).toBe("sectoral");
+    expect(sanctionsGroup(undefined)).toBe("none");
   });
 });

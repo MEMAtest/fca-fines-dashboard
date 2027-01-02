@@ -40,6 +40,7 @@ export function JurisdictionFilters({ filters, regions, sanctionsReady, onChange
           <option value="">All</option>
           <option value="comprehensive">Comprehensive</option>
           <option value="sectoral">Sectoral</option>
+          <option value="arms-embargo">Arms embargo only</option>
           <option value="targeted">Targeted</option>
           <option value="none">None</option>
         </SelectField>

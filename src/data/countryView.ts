@@ -8,7 +8,7 @@
  */
 
 import { countryRiskV3PillarLabel } from "./countryRiskV3Presentation.js";
-import { isArmsEmbargoOnly, isOldClaimsClause, isOldClaimsOnly } from "./countrySanctionsStatement.js";
+import { isArmsEmbargoOnly, isOldClaimsClause, isOldClaimsOnly, sanctionsGroup, sanctionsGroupLabel, type SanctionsGroup } from "./countrySanctionsStatement.js";
 import { snapshotSeries } from "./scoreMovers.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
 import { minimumScoreSentence } from "./countryRiskMinimumScore.js";
@@ -513,6 +513,10 @@ export function countrySanctionsPresentation(
   sanctionsTier: SanctionsTier | undefined;
   /** As catalogued, old claims rules included. Only the treatment logic reads this; it handles those rules itself. */
   recordedTier: SanctionsTier | undefined;
+  /** Where lists, filters and the map put the country: as the tier, with arms embargoes apart. */
+  sanctionsGroup: SanctionsGroup;
+  /** The group in words, for a table cell or a download. */
+  sanctionsLabel: string;
 } {
   const sanctionsCoverageComplete = riskResult.sanctionsCoverageComplete;
   const sanctions = sanctionsCoverageComplete ? getApprovedSanctions(iso2) : undefined;
@@ -521,6 +525,8 @@ export function countrySanctionsPresentation(
     sanctions,
     sanctionsTier: highestTier(sanctions && { ...sanctions, programs: sanctions.programs.filter((programme) => !isOldClaimsClause(programme)) }),
     recordedTier: highestTier(sanctions),
+    sanctionsGroup: sanctionsGroup(sanctions),
+    sanctionsLabel: sanctionsGroupLabel(sanctions),
   };
 }
 
@@ -749,6 +755,10 @@ export interface CountryIndexEntry {
   sensitivityRange: CountryRiskCurrentResult["sensitivity"]["scoreRange"];
   fatf?: FatfStatus;
   sanctionsTier?: SanctionsTier;
+  /** Where lists, filters and the map put the country. Read this, not the tier, for anything a reader sees. */
+  sanctionsGroup?: SanctionsGroup;
+  /** The group in words, for a table cell or a download. */
+  sanctionsLabel?: string;
   sanctionsCoverageComplete: boolean;
   hasEnforcement: boolean;
   /** Current v3 institutional control strength 0–10, or null if governance is unavailable. */
@@ -767,7 +777,7 @@ export function buildCountryIndex(): CountryIndexEntry[] {
   _index = pageCountries()
     .map((country) => {
       const result = computeCountryRiskCurrent(country.iso2);
-      const { sanctions, sanctionsTier, sanctionsCoverageComplete } = countrySanctionsPresentation(country.iso2, result);
+      const { sanctionsTier, sanctionsGroup, sanctionsLabel, sanctionsCoverageComplete } = countrySanctionsPresentation(country.iso2, result);
       return {
         country,
         flag: flagEmoji(country.iso2),
@@ -779,6 +789,8 @@ export function buildCountryIndex(): CountryIndexEntry[] {
         sensitivityRange: result.sensitivity.scoreRange,
         fatf: getFatfStatus(country.iso2),
         sanctionsTier,
+        sanctionsGroup,
+        sanctionsLabel,
         sanctionsCoverageComplete,
         hasEnforcement: hasEnforcementCoverage(country.iso2),
         controlStrength: controlStrength(country.iso2),

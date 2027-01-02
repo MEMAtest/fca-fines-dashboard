@@ -30,6 +30,20 @@ describe("country index helpers", () => {
     expect(rows.length).toBe(countCountries(index).black);
   });
 
+  it("filters arms embargoes apart from sector-wide sanctions", () => {
+    const shown = (query: string) => index.filter((entry) => matchesFilters(entry, readFilters(new URLSearchParams(query)), true)).map((entry) => entry.country.iso2);
+    const arms = shown("sanctions=arms-embargo");
+    expect(arms).toEqual(expect.arrayContaining(["CN", "LB", "ZW"]));
+    const sectoral = shown("sanctions=sectoral");
+    expect(sectoral).toContain("BY");
+    expect(sectoral.filter((code) => arms.includes(code))).toEqual([]);
+    // An old claims rule is not sanctions: Serbia and Montenegro are found under "None".
+    expect(shown("sanctions=none")).toEqual(expect.arrayContaining(["RS", "ME", "GB"]));
+    // Every country is in exactly one group.
+    const groups = ["comprehensive", "sectoral", "arms-embargo", "targeted", "none"].map((group) => shown(`sanctions=${group}`));
+    expect(groups.flat().sort()).toEqual(index.map((entry) => entry.country.iso2).sort());
+  });
+
   it("never sorts a country without a score as the lowest risk", () => {
     const unscored = { ...index[0], score: null, band: null } as CountryIndexEntry;
     for (const sort of ["risk", "lower"] as const) {

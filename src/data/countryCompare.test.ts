@@ -1,6 +1,7 @@
 import keptComparePairs from "./keptComparePairs.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { getCountryByIso2, getCountryBySlug } from "./countries.js";
+import { governanceHeadlineFigures } from "./countryRiskGovernancePresentation.js";
 import {
   COMPARE_ANCHOR_ISO2,
   buildCompareView,
@@ -71,6 +72,20 @@ describe("compare view model", () => {
       expect(r.b).toBeTruthy();
       expect(["a", "b", "equal", "na"]).toContain(r.higherRisk);
     }
+  });
+
+  it("shows the same rule of law figure as the country's page and the map", () => {
+    const row = buildCompareView(US, getCountryByIso2("PR")!).rows.find((item) => item.label.startsWith("Governance: rule of law"))!;
+    expect(row.a).toBe(`${governanceHeadlineFigures("US")!.ruleOfLaw!.toFixed(1)}/10`);
+    // Puerto Rico has World Bank figures only in the newer set: the row must not say "No data".
+    expect(row.b).toBe(`${governanceHeadlineFigures("PR")!.ruleOfLaw!.toFixed(1)}/10`);
+    // A place the World Bank publishes nothing for still says so.
+    expect(buildCompareView(US, getCountryByIso2("GI")!).rows.find((item) => item.label.startsWith("Governance: rule of law"))!.b).toBe("No data");
+  });
+
+  it("calls an arms embargo what it is when the lower-scoring country carries it", () => {
+    const sentence = buildCompareView(getCountryByIso2("LB")!, getCountryByIso2("ZW")!).verdict + buildCompareView(getCountryByIso2("CN")!, getCountryByIso2("PK")!).verdict;
+    expect(sentence).not.toMatch(/under sectoral sanctions/);
   });
 
   it("carries a deterministic verdict sentence", () => {

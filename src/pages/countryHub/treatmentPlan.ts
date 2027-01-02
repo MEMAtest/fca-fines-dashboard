@@ -6,6 +6,7 @@
  * the page. Answers change which checks appear.
  */
 import type { SanctionsStatement } from "../../data/countrySanctionsStatement.js";
+import { nameInSentence } from "../../data/nameInSentence.js";
 
 /** What the country's own record adds to a checklist. */
 export interface Position {
@@ -239,7 +240,20 @@ export function checksFor(id: ActivityId, given: Answers, at: Position): Check[]
   const sanctions = sanctionsCheck(id, answers, at);
   // Where the country itself is restricted the question is permission, so it comes before everything else.
   const place = at.sanctions === "none" || at.sanctions === "targeted" ? (id === "onboarding" ? 2 : 1) : 0;
-  return [...general.slice(0, place), sanctions, ...general.slice(place), ...enhancedCheck(id, at)];
+  return [...general.slice(0, place), sanctions, ...general.slice(place), ...enhancedCheck(id, at)].map((item) => inSentence(item, at.country));
+}
+
+/**
+ * Writes "the United States" where the name sits inside a sentence. The key is
+ * left on the words as first written, so ticks and notes saved before this
+ * stay with their check.
+ */
+function inSentence(item: Check, name: string): Check {
+  const shown = nameInSentence(name);
+  if (shown === name) return item;
+  const inside = new RegExp(`([a-z,] )${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "g");
+  const fix = (text: string) => text.replace(inside, (_match, before: string) => `${before}${shown}`);
+  return { ...item, title: fix(item.title), summary: fix(item.summary), consider: item.consider.map(fix), caution: fix(item.caution) };
 }
 
 function generalChecks(id: ActivityId, answers: Answers, at: Position): Check[] {

@@ -73,6 +73,35 @@ export function isArmsEmbargoOnly(sanctions?: Pick<CountrySanctions, "programs">
   return sectoral.length > 0 && sectoral.every(isArmsEmbargo) && !programs.some((p) => p.tier === "comprehensive");
 }
 
+/** Where a country sits wherever sanctions are listed, filtered or mapped. */
+export type SanctionsGroup = SanctionsTier | "arms-embargo" | "none";
+
+/**
+ * The group for lists, filters, the map and downloads. It follows the statement on
+ * the country's page, so a list never says more than the page does: an arms embargo
+ * is its own group, and an old claims rule is not sanctions at all.
+ */
+export function sanctionsGroup(sanctions?: Pick<CountrySanctions, "programs">): SanctionsGroup {
+  const programs = (sanctions?.programs ?? []).filter((programme) => !isOldClaimsClause(programme));
+  const top = TIER_ORDER.find((tier) => programs.some((programme) => programme.tier === tier));
+  if (!top) return "none";
+  return top === "sectoral" && isArmsEmbargoOnly({ programs }) ? "arms-embargo" : top;
+}
+
+const GROUP_LABEL: Record<SanctionsGroup, string> = {
+  comprehensive: "Comprehensive",
+  sectoral: "Sectoral",
+  "arms-embargo": "Arms embargo",
+  targeted: "Targeted",
+  none: "No country sanctions",
+};
+
+/** The group in words, for a table cell or a download. */
+export function sanctionsGroupLabel(sanctions?: Pick<CountrySanctions, "programs">): string {
+  const group = sanctionsGroup(sanctions);
+  return group === "none" && isOldClaimsOnly(sanctions) ? "No country sanctions (old claims rule only)" : GROUP_LABEL[group];
+}
+
 export interface SanctionsStatementInput {
   name: string;
   iso2: string;
