@@ -171,7 +171,9 @@ export function CountryMethodology() {
           For complete ratings, reviewed territorial transfer restrictions can set a minimum of 5.0.
           Restrictions on managing central bank reserves or on specified banks set a minimum of 7.0 when at least
           two legal systems restrict the same activity. If each of those two activities meets that test, the minimum is 8.0. Only the highest minimum applies. A listing of one person does not
-          raise a whole country’s score. Proposed changes do not count until they take effect.
+          raise a whole country’s score. Proposed changes do not count until they take effect. If the end date in our
+          record for one of these measures passes before the official source shows a renewal or an end, the measure
+          still counts and the country’s page says so.
         </p>
         <p className="meth__p">
           Our 29 December 2026 review covers selected US, UK and EU financial measures. Cuba’s minimum reflects

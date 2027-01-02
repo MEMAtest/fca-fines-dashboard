@@ -21,13 +21,18 @@ const gathered = [
  */
 export const RECORD_MOMENT = new Date(Math.min(Math.max(made, RENEWALS_READ, ...gathered), made + 7 * DAY));
 
-const day = RECORD_MOMENT.toISOString().slice(0, 10);
-
 /**
- * Places with a programme in force whose recorded dates do not cover RECORD_MOMENT, in alphabetical order. The EU's
- * map can show a renewal months late, so this list grows and shrinks with the record: never write it out in a test.
+ * Places with a programme in force whose recorded dates do not cover the given moment, in alphabetical order. The
+ * EU's map can show a renewal months late, so this list grows and shrinks with the record and with the calendar:
+ * never write it out in a test. A test that reads today's date takes the list for today.
  */
-export const DATES_TO_CHECK = SANCTIONS_APPROVED_STATUS
-  .filter(({ programs }) => programs.some((p) => p.legalStatus === "active" && p.relationship === "direct-country-exposure"
-    && ((p.legalEffectiveFrom && p.legalEffectiveFrom > day) || (p.legalEffectiveTo && p.legalEffectiveTo < day))))
-  .map(({ iso2 }) => iso2).sort();
+export function datesToCheckOn(moment: Date): string[] {
+  const day = moment.toISOString().slice(0, 10);
+  return SANCTIONS_APPROVED_STATUS
+    .filter(({ programs }) => programs.some((p) => p.legalStatus === "active" && p.relationship === "direct-country-exposure"
+      && ((p.legalEffectiveFrom && p.legalEffectiveFrom > day) || (p.legalEffectiveTo && p.legalEffectiveTo < day))))
+    .map(({ iso2 }) => iso2).sort();
+}
+
+/** That list at RECORD_MOMENT. */
+export const DATES_TO_CHECK = datesToCheckOn(RECORD_MOMENT);

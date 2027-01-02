@@ -142,6 +142,9 @@ describe("country risk v2 publication rules", () => {
       governance,
       sanctionsCoverageComplete: true,
       sourceStates: currentStates,
+      // The assessment in this example is dated 2024. Read on today's date it turns five years old at the end
+      // of 2028, confidence drops, and this test, which gates the weekly update, would refuse it.
+      asOf: new Date("2026-07-16T12:00:00.000Z"),
     });
     expect(result.status).toBe("complete");
     expect(result.confidence).toBe("high");

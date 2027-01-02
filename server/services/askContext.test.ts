@@ -9,6 +9,7 @@ import { REGULATORY_RULES } from "../../src/data/regulatoryRules.js";
 import { aliases } from "../../src/data/sectorGroups.js";
 import { UK_FIRM_SECTORS } from "../../src/data/ukFirmSectors.js";
 import { contextFor } from "./askContext.js";
+import { datesToCheckOn } from "../../src/test/recordMoment.js";
 
 const names = new NameIndex([{ raw: "starling bank limited", name: "Starling Bank Limited", n: 2 }]);
 const read = (q: string, context = "") => {
@@ -83,7 +84,8 @@ describe("countries", () => {
   it("gives each country's own sanctions position, naming who imposed it", () => {
     const [iran] = contextFor(read("Iran sanctions fines").plan, none, false).places;
     expect(iran.lists).toContain("FATF black list");
-    expect(iran.sanctions).toMatch(/sanctions from the/);
+    // While an end date in our record for Iran has passed, the pages make no statement until it is checked.
+    expect(iran.sanctions).toMatch(datesToCheckOn(new Date()).includes("IR") ? /is not complete, so we make no statement either way/ : /sanctions from the/);
   });
   it("shows no country for a broad question", () => {
     expect(contextFor(read("biggest fines ever").plan, none, false).places).toEqual([]);

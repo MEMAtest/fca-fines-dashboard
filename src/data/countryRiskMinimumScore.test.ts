@@ -12,10 +12,18 @@ import { buildCountryChanges, scoreDeltaEvents } from "./countryChanges.js";
 import { computeMovers } from "./scoreMovers.js";
 import { countrySnapshot, snapshotChanges } from "./countryWatchSnapshot.js";
 import { buildCountryDecisionPackEvidence } from "./countryDecisionPack.js";
+import { buildCountryRiskEvidenceBundle, countryRiskEvidenceRows } from "./countryRiskEvidenceExport.js";
+import { RECORD_MOMENT } from "../test/recordMoment.js";
 
 const broad = [{ imposer: "OFAC", tier: "sectoral" }, { imposer: "UK", tier: "sectoral" }, { imposer: "EU", tier: "comprehensive" }] as const;
-const asOf = new Date("2026-12-29T12:00:00Z");
+// The weekly update replaces the record and then runs this file. A programme's start date there is the date of its
+// latest consolidated act, which moves on with every amendment, so the day follows the record and is never fixed.
+const asOf = RECORD_MOMENT;
 const approved = (iso: string) => getApprovedSanctions(iso)?.programs ?? [];
+const twoDaysAfter = (day: string) => new Date(Date.parse(day) + 2 * 86_400_000);
+/** The place's programmes with one authority's recorded dates or status changed. */
+const withChange = (iso: string, imposer: string, change: Partial<ReturnType<typeof approved>[number]>) =>
+  approved(iso).map(p => p.imposer === imposer ? { ...p, ...change } : p);
 
 describe("minimum country scores", () => {
   it("raises only the five weighted values below a reviewed minimum", () => {
@@ -77,7 +85,8 @@ describe("minimum country scores", () => {
     expect(countryRiskMinimumScoreV4("RU", 8.3, approved("RU"), true, asOf)).toMatchObject({ value: 8, applied: false });
     // Belarus's OFAC programme is not a second central-bank measure.
     expect(countryRiskMinimumScoreV4("BY", 4.9, approved("BY").filter(p => p.imposer !== "UK"), false, asOf)).toBeNull();
-    expect(countryRiskMinimumScoreV4("BY", 4.9, approved("BY"), false, new Date("2027-03-01"))).toBeNull();
+    // The measure stops counting when the record no longer lists its programme as in force.
+    expect(countryRiskMinimumScoreV4("BY", 4.9, withChange("BY", "EU", { legalStatus: "terminated" }), false, asOf)).toBeNull();
     expect(countryRiskMinimumScoreV4("NG", 4.5, approved("RU"), false, asOf)).toBeNull();
   });
 
@@ -91,11 +100,58 @@ describe("minimum country scores", () => {
     expect(countryRiskMinimumScoreV4("CU", 4.5, [], false, asOf)).toBeNull();
     const excluded: Array<Partial<typeof cuba[number]>> = [
       { tier: "targeted" }, { program: "Other" }, { measures: [] },
-      { legalEffectiveFrom: "2027-01-01" }, { legalEffectiveTo: "2026-12-28" },
+      { legalStatus: "terminated" }, { legalStatus: "unknown" }, { relationship: "situation-related" },
     ];
     for (const change of excluded) {
       expect(countryRiskMinimumScoreV4("CU", 4.5, [{ ...cuba[0], ...change }], false, asOf)).toBeNull();
     }
+  });
+
+  it("never lowers a minimum because of a date in the record", () => {
+    // The EU's map can show a renewal months late. Until the source shows that a measure ended, its passed end
+    // date is a date to check: Belarus would otherwise fall from 7.0 to 4.7 the day after 28 February 2027.
+    const lapsed = withChange("BY", "EU", { legalEffectiveTo: "2026-12-01" });
+    expect(countryRiskMinimumScoreV4("BY", 4.7, lapsed, false, asOf)).toMatchObject({ value: 7, applied: true, endDatePassed: ["EU"] });
+    expect(countryRiskMinimumScoreV4("BY", 4.7, withChange("BY", "EU", { legalEffectiveTo: "2099-01-01" }), false, asOf)?.endDatePassed).toBeUndefined();
+    expect(countryRiskMinimumScoreV4("CU", 4.5, withChange("CU", "OFAC", { legalEffectiveTo: "2026-12-28" }), false, asOf))
+      .toMatchObject({ value: 5, applied: true, endDatePassed: ["OFAC"] });
+    // A second record of the same programme that is in date means nothing needs checking.
+    const twice = [...lapsed, ...approved("BY").filter(p => p.imposer === "EU").map(p => ({ ...p, legalEffectiveTo: null }))];
+    expect(countryRiskMinimumScoreV4("BY", 4.7, twice, false, asOf)?.endDatePassed).toBeUndefined();
+
+    // A start date is the date of the latest consolidated act. When the EU amends the Belarus regulation it moves
+    // past days we have already rated, and those days must still rate the same.
+    for (const iso2 of ["BY", "CU", "RU"]) {
+      const amended = approved(iso2).map(p => ({ ...p, legalEffectiveFrom: "2099-01-01" }));
+      expect(countryRiskMinimumScoreV4(iso2, 4, amended, false, asOf, null), iso2)
+        .toEqual(countryRiskMinimumScoreV4(iso2, 4, approved(iso2), false, asOf, null));
+    }
+    // Even on the day the measures were reviewed, which is the first day the rule applies.
+    const reviewDay = new Date(`${countryRiskMinimumScoreV4("BY", 4.7, approved("BY"), false, asOf)!.checkedAt}T12:00:00Z`);
+    const amendedLater = approved("BY").map(p => p.imposer === "EU" ? { ...p, legalEffectiveFrom: "2099-01-01" } : p);
+    expect(countryRiskMinimumScoreV4("BY", 4.7, amendedLater, false, reviewDay)).toMatchObject({ value: 7, applied: true });
+
+    // On the published record: the day after every end date it holds, and long after, each minimum is what it is today.
+    for (const iso2 of ["BY", "CU", "RU"]) {
+      const programmes = approved(iso2);
+      const today = countryRiskMinimumScoreV4(iso2, 4, programmes, false, asOf, null);
+      expect(today, iso2).not.toBeNull();
+      const ends = programmes.map(p => p.legalEffectiveTo).filter((end): end is string => Boolean(end));
+      for (const end of [...ends, "2031-01-01"]) {
+        expect(countryRiskMinimumScoreV4(iso2, 4, programmes, false, twoDaysAfter(end), null)?.value, `${iso2} after ${end}`).toBe(today!.value);
+      }
+    }
+    const belarus = approved("BY").find(p => p.imposer === "EU")?.legalEffectiveTo;
+    if (belarus) {
+      const after = computeCountryRiskV3("BY", { asOf: twoDaysAfter(belarus) });
+      expect(after).toMatchObject({ score: computeCountryRiskV3("BY", { asOf }).score, band: "very-high", minimumScore: { endDatePassed: ["EU"] } });
+      expect(minimumScoreSentence(after)).toBe("Raised from 4.7 to our 7.0 minimum because it is subject to EU and UK restrictions on services for managing central bank reserves. The end date in our record for the EU measure has passed. We keep the minimum until the official source, which we read every week, shows the measure has ended.");
+      const exported = countryRiskEvidenceRows(buildCountryRiskEvidenceBundle("BY", twoDaysAfter(belarus))!).find(row => row.key === "minimum-score")!;
+      expect(exported.value).toContain("; the end date in our record has passed for EU, and the measure counts until the official source shows it has ended");
+      expect(buildCountryDecisionPackEvidence("BY", twoDaysAfter(belarus)).baseline.minimumNote).toContain("The end date in our record for the EU measure has passed.");
+    }
+    const both = { score: 8, underlyingScore: 4.5, minimumScore: { ...computeCountryRiskV3("RU", { asOf }).minimumScore!, endDatePassed: ["EU", "OFAC"] as const } };
+    expect(minimumScoreSentence(both)).toMatch(/ The end dates in our record for the EU and US measures have passed\. We keep the minimum until the official source, which we read every week, shows the measures have ended\.$/);
   });
 
   it("explains itself and keeps the sums honest", () => {
