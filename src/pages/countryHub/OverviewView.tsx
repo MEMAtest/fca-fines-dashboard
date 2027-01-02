@@ -6,7 +6,6 @@ import { EXPOSURE_HEADING, exposureSummary } from "../../data/countryExposureSum
 import { countryBrief } from "../../data/countryBrief.js";
 import { formatDate } from "../../data/countryView.js";
 import { COUNTRY_SCORE_MEASURES, isEstimatedRating } from "../../data/countryRiskV3Presentation.js";
-import { getGovernanceVintage } from "../../data/governanceV4.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import type { OpenDetail } from "./details.js";
 import { Fact, figure, Level, Meter, RiskScale } from "./kit.js";
@@ -27,7 +26,6 @@ const ROWS = [
 export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenDetail }) {
   const { country, view, rank, publicExplanation, publishedScore, publishedBand, globalAverage, decision, sanctionsStatement, watchpointsAll, riskV3, listNames, bandNote } = m;
   const missing = unscoredStatusLabel(country.iso2);
-  const estimatedFrom = riskV3.pillars.governance.estimatedFrom;
   const brief = countryBrief(view);
   const restricted = sanctionsStatement.state !== "none" || sanctionsStatement.regional || brief.verify;
   const recent = recentChangesForCountry(country.iso2, 1)[0];
@@ -181,7 +179,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <Layers size={28} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <h2>Evidence sources</h2>
-            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({estimatedFrom ? `${getGovernanceVintage(estimatedFrom.iso2)}, ${estimatedFrom.name} figures as an estimate` : getGovernanceVintage(country.iso2)}) and UN, UK, EU and US sanctions.</p>
+            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({m.worldBankSource}) and UN, UK, EU and US sanctions.</p>
             <button type="button" className="cv-link" onClick={() => go("evidence")}>View evidence sources <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
         </section>

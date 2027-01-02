@@ -12,7 +12,7 @@ Corrections to what the country pages say, with no change to any rating. The met
 - **Country notes.** 187 notes no longer quote a score or rank, which go out of date, and no longer say "no sanctions" where the statement on the same page says otherwise.
 - **Regulators for the four new places.** Micronesia, Kiribati, Tuvalu and Puerto Rico now have research records, each read from the authority's own website. The register holds 218 jurisdictions and 649 authorities.
 - **Comparisons.** A territory is now offered its state and sibling territories before its wider region, so Jersey is still compared with Guernsey, Bermuda and Cayman. Every comparison page built before the region change is still built.
-- **Evidence sources for estimated territories.** The eight territories that borrow their state's governance figures now say so on the sources card instead of naming the World Bank alone.
+- **Evidence sources for estimated territories.** Eight territories have no World Bank figures of their own and are given the weakest figure among their state and its other territories. Their sources card now says so, instead of naming the World Bank alone.
 
 ## Corrections to facts
 
