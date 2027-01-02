@@ -106,14 +106,14 @@ export const fcaChartData = {
      "count": 3
     },
     {
-     "category": "Market Abuse",
-     "amount": 7884224,
-     "count": 6
-    },
-    {
      "category": "Payments",
      "amount": 6191000,
      "count": 2
+    },
+    {
+     "category": "Reporting",
+     "amount": 5620300,
+     "count": 1
     },
     {
      "category": "AML",
@@ -124,6 +124,11 @@ export const fcaChartData = {
      "category": "Mis Selling",
      "amount": 2787200,
      "count": 4
+    },
+    {
+     "category": "Market Abuse",
+     "amount": 2263924,
+     "count": 5
     },
     {
      "category": "Fraud",
@@ -260,18 +265,18 @@ export const fcaChartData = {
     },
     {
      "category": "Market Abuse",
-     "amount": 136430600,
-     "count": 5
+     "amount": 113545600,
+     "count": 4
+    },
+    {
+     "category": "Principles",
+     "amount": 64885000,
+     "count": 2
     },
     {
      "category": "Not classified",
      "amount": 43784800,
      "count": 9
-    },
-    {
-     "category": "Principles",
-     "amount": 42000000,
-     "count": 1
     },
     {
      "category": "Governance",
@@ -519,7 +524,7 @@ export const fcaChartData = {
     "firm": "Shay Jacob Reches (additional penalty)",
     "amount": 13130000,
     "year": 2016,
-    "breach": "Market Abuse"
+    "breach": "Principles"
    },
    "monthlyData": [
     {
@@ -585,9 +590,9 @@ export const fcaChartData = {
    ],
    "breachData": [
     {
-     "category": "Market Abuse",
-     "amount": 14275842,
-     "count": 4
+     "category": "Principles",
+     "amount": 16167700,
+     "count": 6
     },
     {
      "category": "Systems & Controls",
@@ -610,11 +615,6 @@ export const fcaChartData = {
      "count": 1
     },
     {
-     "category": "Principles",
-     "amount": 1987700,
-     "count": 4
-    },
-    {
      "category": "Not classified",
      "amount": 530500,
      "count": 1
@@ -628,6 +628,11 @@ export const fcaChartData = {
      "category": "Investment",
      "amount": 198404,
      "count": 2
+    },
+    {
+     "category": "Market Abuse",
+     "amount": 95842,
+     "count": 2
     }
    ],
    "topFirms": [
@@ -635,7 +640,7 @@ export const fcaChartData = {
      "firm": "Shay Jacob Reches (additional penalty)",
      "amount": 13130000,
      "year": 2016,
-     "breach": "Market Abuse"
+     "breach": "Principles"
     },
     {
      "firm": "Aviva Pension Trustees UK Limited and Aviva Wrap UK Limited",
@@ -744,17 +749,17 @@ export const fcaChartData = {
     },
     {
      "category": "Reporting",
-     "amount": 34524000,
-     "count": 1
-    },
-    {
-     "category": "Market Abuse",
-     "amount": 27515490,
-     "count": 3
+     "amount": 61909400,
+     "count": 2
     },
     {
      "category": "Governance",
      "amount": 4110491,
+     "count": 2
+    },
+    {
+     "category": "Market Abuse",
+     "amount": 130090,
      "count": 2
     },
     {
@@ -795,7 +800,7 @@ export const fcaChartData = {
      "firm": "Rio Tinto Plc",
      "amount": 27385400,
      "year": 2017,
-     "breach": "Market Abuse"
+     "breach": "Reporting"
     },
     {
      "firm": "Bluefin Insurance Services",
@@ -1784,19 +1789,24 @@ export const fcaChartData = {
      "count": 2
     },
     {
-     "category": "Market Abuse",
-     "amount": 42889700,
-     "count": 3
-    },
-    {
      "category": "Not classified",
      "amount": 40470300,
      "count": 4
     },
     {
+     "category": "Market Abuse",
+     "amount": 27889700,
+     "count": 2
+    },
+    {
      "category": "Conduct",
      "amount": 17466700,
      "count": 3
+    },
+    {
+     "category": "Financial Promotions",
+     "amount": 15031800,
+     "count": 2
     },
     {
      "category": "Investment",
@@ -1827,11 +1837,6 @@ export const fcaChartData = {
      "category": "Insurance",
      "amount": 1107900,
      "count": 2
-    },
-    {
-     "category": "Financial Promotions",
-     "amount": 31800,
-     "count": 1
     }
    ],
    "topFirms": [
@@ -1863,7 +1868,7 @@ export const fcaChartData = {
      "firm": "PricewaterhouseCoopers LLP",
      "amount": 15000000,
      "year": 2024,
-     "breach": "Market Abuse"
+     "breach": "Financial Promotions"
     }
    ]
   },
@@ -2498,7 +2503,7 @@ export const fcaChartData = {
    "firm": "Shay Jacob Reches (additional penalty)",
    "amount": 13130000,
    "year": 2016,
-   "breach": "Market Abuse"
+   "breach": "Principles"
   },
   {
    "firm": "Paul Steel",
