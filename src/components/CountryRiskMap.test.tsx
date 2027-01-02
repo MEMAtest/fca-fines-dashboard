@@ -10,6 +10,7 @@ import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
 import { SMALL_PLACE_COORDS } from "../data/smallPlaceCoords.js";
 import { buildLayer, membersOf } from "../pages/countries/mapLayers.js";
 import { BAND_COLOUR } from "./mapShared.js";
+import { WORLD_MAP_CENTRE } from "./worldShapes.js";
 
 // The map only renders its zoom controls once it has (a) a measured width and
 // (b) the vendored topology. jsdom reports clientWidth === 0, so we force a real
@@ -218,6 +219,50 @@ describe("CountryRiskMap coverage", () => {
     gesture(0);
     fireEvent.click(point);
     expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("where the map's edge falls", () => {
+  const edge = WORLD_MAP_CENTRE - 180;
+  /** How far east of the map's left edge a longitude is, 0 to 360. */
+  const fromEdge = (lng: number) => (((lng - edge) % 360) + 360) % 360;
+
+  it("cuts no country in two", () => {
+    const { arcs, transform, objects } = topology as {
+      arcs: number[][][];
+      transform: { scale: [number, number]; translate: [number, number] };
+      objects: { countries: { geometries: Array<{ type: string; arcs: unknown; properties: { name: string } }> } };
+    };
+    // Longitudes along each shared border line, decoded from the file's own steps.
+    const lines = arcs.map((arc) => {
+      let x = 0;
+      return arc.map(([dx]) => (x += dx) * transform.scale[0] + transform.translate[0]);
+    });
+    const cut = objects.countries.geometries.filter((shape) => shape.properties.name !== "Antarctica").filter((shape) =>
+      (shape.arcs as number[][]).flat(3).some((index) => {
+        const line = lines[index < 0 ? ~index : index];
+        return line.some((lng, i) => i > 0 && Math.abs(fromEdge(lng) - fromEdge(line[i - 1])) > 180);
+      }));
+    expect(cut.map((shape) => shape.properties.name)).toEqual([]);
+  });
+
+  it("keeps the Pacific islands on one side", async () => {
+    const pacific = ["WS", "TO", "NU", "AS", "TV", "KI", "FM", "MH", "NR", "PW", "GU"];
+    for (const code of pacific) expect(fromEdge(SMALL_PLACE_COORDS[code].lng), code).toBeGreaterThan(300);
+    const { container } = renderMap();
+    await screen.findByRole("button", { name: /zoom in/i });
+    for (const code of pacific) {
+      const dot = container.querySelector(`circle[data-iso2="${code}"]`);
+      expect(Number(dot?.getAttribute("cx")), code).toBeGreaterThan(800 * 0.8);
+      expect(Number(dot?.getAttribute("cx")), code).toBeLessThanOrEqual(800);
+    }
+    // Whole again: neither has a piece at the other edge of the map.
+    for (const code of ["RU", "FJ"]) {
+      const outline = container.querySelector(`path[data-iso2="${code}"]`)?.getAttribute("d") ?? "";
+      const xs = [...outline.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
+      expect(xs.length, code).toBeGreaterThan(3);
+      expect(Math.min(...xs), code).toBeGreaterThan(800 * 0.4);
+    }
   });
 });
 
