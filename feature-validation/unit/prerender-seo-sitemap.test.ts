@@ -71,6 +71,16 @@ describe("prerender sitemap policy", () => {
     expect(populated.get("sitemap-fca-fines.xml")).not.toContain("thin-firm");
   });
 
+  it("dates each section by its newest page, so Google knows which to read again", () => {
+    const index = generateSitemapDocuments([
+      page("/"),
+      page("/blog/older", { dateModified: "2026-07-20" }),
+      page("/blog/newer", { dateModified: "2026-12-31" }),
+    ]).get("sitemap.xml")!;
+    expect(index).toMatch(/sitemap-editorial\.xml<\/loc>\s*<lastmod>2026-12-31<\/lastmod>/);
+    expect(index).toMatch(/sitemap-core\.xml<\/loc>\s*<\/sitemap>/);
+  });
+
   it("keeps noindex and explicitly deferred pages out of every sitemap", () => {
     const documents = generateSitemapDocuments([
       page("/"),
