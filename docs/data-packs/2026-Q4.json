@@ -1,0 +1,2377 @@
+{
+  "generatedAt": "2027-01-02T07:02:59.479Z",
+  "crossChecks": [
+    "current: js=1307/894/89347934.31 sql=1307/894/89347934.31 MATCH",
+    "yoy: js=1414/1001/98257593.15 sql=1414/1001/98257593.15 MATCH",
+    "qoq: js=1663/1220/131825649.87 sql=1663/1220/131825649.87 MATCH"
+  ],
+  "quarter": "2026-Q4",
+  "window": {
+    "start": "2026-10-01",
+    "end": "2026-12-31"
+  },
+  "definitions": "Penalties = trusted-view records (suppressed and amount-review rows removed) with a positive GBP amount, a notice or source URL on an official regulator or court host (derived from the regulator registry), explicit sanction wording and no restitution, costs, periodic-penalty or review wording, each action and each notice counted once, excluding rejected data defects and any single amount >= GBP 5m not attested against the official notice. Actions = distinct enforcement actions (regulator, respondent, date, amount, breach) dated in the window.",
+  "current": {
+    "actions": 1307,
+    "penalties": 894,
+    "valueGbp": 89347934.31
+  },
+  "yoy": {
+    "window": {
+      "start": "2025-10-01",
+      "end": "2025-12-31"
+    },
+    "actions": 1414,
+    "penalties": 1001,
+    "valueGbp": 98257593.15,
+    "actionsPct": -7.6,
+    "penaltiesPct": -10.7,
+    "valuePct": -9.1
+  },
+  "qoq": {
+    "window": {
+      "start": "2026-07-01",
+      "end": "2026-09-30"
+    },
+    "actions": 1663,
+    "penalties": 1220,
+    "valueGbp": 131825649.87,
+    "actionsPct": -21.4,
+    "penaltiesPct": -26.7,
+    "valuePct": -32.2
+  },
+  "topFines": [
+    {
+      "id": "CMA-2026-10-12-wayfair-2026-10-12-3d1085ad",
+      "date": "2026-10-12",
+      "regulator": "CMA",
+      "respondent": "Wayfair",
+      "amountGbp": 4800000,
+      "original": "GBP 4,800,000",
+      "breach": "Consumer law fine",
+      "url": "https://www.gov.uk/cma-cases/wayfair-consumer-protection-enforcement-case"
+    },
+    {
+      "id": "204f589a-6d49-411d-b833-7e6c9f90468b",
+      "date": "2026-10-15",
+      "regulator": "ACPR",
+      "respondent": "GIAG",
+      "amountGbp": 4250000,
+      "original": "EUR 5,000,000",
+      "breach": "Décision de la Commission des sanctions n°2025-02 du 15 octobre 2026 à l’égard de la société GIAG, intermédiaire d’assurance (protection de la clientèle ; contrôle de l’immatriculation à l’ORIAS des distributeurs d’assurance partenaires [...]",
+      "url": "https://acpr.banque-france.fr/system/files/2026-12/20261228_%20decision_GIAG.pdf"
+    },
+    {
+      "id": "2070650d-9d87-4051-a12f-349ec12da995",
+      "date": "2026-10-07",
+      "regulator": "SPK",
+      "respondent": "ALLBATROSS PORTFÖY YÖNETİMİ ANONİM ŞİRKETİ",
+      "amountGbp": 3899291.1,
+      "original": "TRY 194,964,555.08",
+      "breach": "III-52.4 sayılı Girişim Sermayesi Yatırım Fonlarına İlişkin Esaslar Tebliği (GSYF Tebliği) Md.7/1 ile Md.33/3,III-52.1 sayılı Yatırım Fonlarına İlişkin Esaslar Tebliği Md.19/1 (a) bendi,Fon içtüzüğünün (6.7.2.) numaralı madde hükmü",
+      "url": "https://idariyaptirimlar.spk.gov.tr/IdariParaCezalari"
+    },
+    {
+      "id": "e744b90a-9018-4a13-949c-14b23e7653de",
+      "date": "2026-12-14",
+      "regulator": "CVM",
+      "respondent": "SEFER INVESTIMENTOS DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA.",
+      "amountGbp": 3542000,
+      "original": "BRL 25,300,000",
+      "breach": "Administrative monetary penalty",
+      "url": "https://dados.cvm.gov.br/dataset/processo-sancionador"
+    },
+    {
+      "id": "e38c8c37-5aa4-4d4b-adfb-b9b8ba591199",
+      "date": "2026-12-22",
+      "regulator": "CVM",
+      "respondent": "LAEP INVESTMENTS LTD",
+      "amountGbp": 2888139.33,
+      "original": "BRL 20,629,566.67",
+      "breach": "Sanction decision",
+      "url": "https://dados.cvm.gov.br/dataset/processo-sancionador"
+    },
+    {
+      "id": "b993f1a1-d26c-493c-92c8-8c2adc521a86",
+      "date": "2026-12-23",
+      "regulator": "CVM",
+      "respondent": "MARCUS ALBERTO ELIAS",
+      "amountGbp": 2856039.81,
+      "original": "BRL 20,400,284.35",
+      "breach": "Sanction decision",
+      "url": "https://dados.cvm.gov.br/dataset/processo-sancionador"
+    },
+    {
+      "id": "3235daf4-44d3-4423-add7-613477b404ec",
+      "date": "2026-11-18",
+      "regulator": "CVM",
+      "respondent": "DANIEL BUENO VORCARO",
+      "amountGbp": 2800000,
+      "original": "BRL 20,000,000",
+      "breach": "Administrative monetary penalty",
+      "url": "https://dados.cvm.gov.br/dataset/processo-sancionador"
+    },
+    {
+      "id": "8fdd6455-7a3f-460b-848a-24cff0feb56a",
+      "date": "2026-12-14",
+      "regulator": "CVM",
+      "respondent": "BENJAMIM BOTELHO DE ALMEIDA",
+      "amountGbp": 2800000,
+      "original": "BRL 20,000,000",
+      "breach": "Administrative monetary penalty",
+      "url": "https://dados.cvm.gov.br/dataset/processo-sancionador"
+    },
+    {
+      "id": "d73496ba-b286-4e41-ac6c-19b7e4a7a4ff",
+      "date": "2026-11-18",
+      "regulator": "CVM",
+      "respondent": "MILO INVESTIMENTOS S.A.",
+      "amountGbp": 2800000,
+      "original": "BRL 20,000,000",
+      "breach": "Administrative monetary penalty",
+      "url": "https://dados.cvm.gov.br/dataset/processo-sancionador"
+    },
+    {
+      "id": "f12ff3a3-eb89-4ae5-a2cf-320310ee7d00",
+      "date": "2026-11-18",
+      "regulator": "CVM",
+      "respondent": "HENRIQUE MOURA VORCARO",
+      "amountGbp": 2800000,
+      "original": "BRL 20,000,000",
+      "breach": "Administrative monetary penalty",
+      "url": "https://dados.cvm.gov.br/dataset/processo-sancionador"
+    }
+  ],
+  "byRegulator": [
+    {
+      "regulator": "CVM",
+      "actions": 59,
+      "penalties": 53,
+      "valueGbp": 40200189.67
+    },
+    {
+      "regulator": "CMA",
+      "actions": 5,
+      "penalties": 2,
+      "valueGbp": 6000000
+    },
+    {
+      "regulator": "SPK",
+      "actions": 35,
+      "penalties": 22,
+      "valueGbp": 5750188
+    },
+    {
+      "regulator": "FSS",
+      "actions": 98,
+      "penalties": 41,
+      "valueGbp": 5165967
+    },
+    {
+      "regulator": "CNBV",
+      "actions": 289,
+      "penalties": 266,
+      "valueGbp": 5080904.87
+    },
+    {
+      "regulator": "ACPR",
+      "actions": 3,
+      "penalties": 2,
+      "valueGbp": 4420000
+    },
+    {
+      "regulator": "MAS",
+      "actions": 18,
+      "penalties": 9,
+      "valueGbp": 3955600
+    },
+    {
+      "regulator": "BaFin",
+      "actions": 39,
+      "penalties": 14,
+      "valueGbp": 2318375
+    },
+    {
+      "regulator": "GFSC",
+      "actions": 3,
+      "penalties": 3,
+      "valueGbp": 2268000
+    },
+    {
+      "regulator": "BDI",
+      "actions": 11,
+      "penalties": 10,
+      "valueGbp": 1419075
+    },
+    {
+      "regulator": "OFAC",
+      "actions": 3,
+      "penalties": 2,
+      "valueGbp": 1329666
+    },
+    {
+      "regulator": "CNMV",
+      "actions": 4,
+      "penalties": 4,
+      "valueGbp": 1324300
+    },
+    {
+      "regulator": "FSCA",
+      "actions": 34,
+      "penalties": 11,
+      "valueGbp": 1219093
+    },
+    {
+      "regulator": "BCB",
+      "actions": 382,
+      "penalties": 335,
+      "valueGbp": 1064364
+    },
+    {
+      "regulator": "OJK",
+      "actions": 23,
+      "penalties": 21,
+      "valueGbp": 1012800
+    },
+    {
+      "regulator": "FCA",
+      "actions": 29,
+      "penalties": 1,
+      "valueGbp": 781000
+    },
+    {
+      "regulator": "FRC",
+      "actions": 6,
+      "penalties": 2,
+      "valueGbp": 721250
+    },
+    {
+      "regulator": "ASIC",
+      "actions": 33,
+      "penalties": 7,
+      "valueGbp": 706860
+    },
+    {
+      "regulator": "FINRA",
+      "actions": 25,
+      "penalties": 15,
+      "valueGbp": 670251.66
+    },
+    {
+      "regulator": "DNB",
+      "actions": 3,
+      "penalties": 2,
+      "valueGbp": 643586
+    },
+    {
+      "regulator": "SEBI",
+      "actions": 15,
+      "penalties": 4,
+      "valueGbp": 566820
+    },
+    {
+      "regulator": "CIRO",
+      "actions": 16,
+      "penalties": 9,
+      "valueGbp": 492750
+    },
+    {
+      "regulator": "FMAAT",
+      "actions": 5,
+      "penalties": 5,
+      "valueGbp": 406206.5
+    },
+    {
+      "regulator": "ICO",
+      "actions": 8,
+      "penalties": 2,
+      "valueGbp": 207900
+    },
+    {
+      "regulator": "PSR",
+      "actions": 1,
+      "penalties": 1,
+      "valueGbp": 193700
+    },
+    {
+      "regulator": "SFC",
+      "actions": 7,
+      "penalties": 2,
+      "valueGbp": 190000
+    },
+    {
+      "regulator": "FRB",
+      "actions": 7,
+      "penalties": 2,
+      "valueGbp": 175500
+    },
+    {
+      "regulator": "TWFSC",
+      "actions": 17,
+      "penalties": 17,
+      "valueGbp": 171000
+    },
+    {
+      "regulator": "AFM",
+      "actions": 2,
+      "penalties": 1,
+      "valueGbp": 165750
+    },
+    {
+      "regulator": "FISE",
+      "actions": 4,
+      "penalties": 1,
+      "valueGbp": 160000
+    },
+    {
+      "regulator": "HKMA",
+      "actions": 2,
+      "penalties": 1,
+      "valueGbp": 140000
+    },
+    {
+      "regulator": "OFSI",
+      "actions": 1,
+      "penalties": 1,
+      "valueGbp": 140000
+    },
+    {
+      "regulator": "OCC",
+      "actions": 4,
+      "penalties": 1,
+      "valueGbp": 87360
+    },
+    {
+      "regulator": "CMF",
+      "actions": 10,
+      "penalties": 9,
+      "valueGbp": 79545.74
+    },
+    {
+      "regulator": "CNBCZ",
+      "actions": 11,
+      "penalties": 11,
+      "valueGbp": 60812.5
+    },
+    {
+      "regulator": "CNV",
+      "actions": 18,
+      "penalties": 2,
+      "valueGbp": 40600
+    },
+    {
+      "regulator": "SARBPA",
+      "actions": 1,
+      "penalties": 1,
+      "valueGbp": 12354.37
+    },
+    {
+      "regulator": "FDIC",
+      "actions": 18,
+      "penalties": 1,
+      "valueGbp": 5265
+    },
+    {
+      "regulator": "SC",
+      "actions": 1,
+      "penalties": 1,
+      "valueGbp": 900
+    },
+    {
+      "regulator": "SEC",
+      "actions": 11,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "CIMA",
+      "actions": 8,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "CYSEC",
+      "actions": 8,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "AMF",
+      "actions": 6,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "FSMA",
+      "actions": 6,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "FMANZ",
+      "actions": 5,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "AUSTRAC",
+      "actions": 2,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "CBI",
+      "actions": 2,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "FINFSA",
+      "actions": 2,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "CBUAE",
+      "actions": 1,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "CMVM",
+      "actions": 1,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "FINCEN",
+      "actions": 1,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "FTDK",
+      "actions": 1,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "FTNO",
+      "actions": 1,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "SESC",
+      "actions": 1,
+      "penalties": 0,
+      "valueGbp": 0
+    },
+    {
+      "regulator": "SRA",
+      "actions": 1,
+      "penalties": 0,
+      "valueGbp": 0
+    }
+  ],
+  "byTheme": [
+    {
+      "theme": "SUPERVISORY_SANCTION",
+      "actions": 900
+    },
+    {
+      "theme": "MONETARY_PENALTY",
+      "actions": 719
+    },
+    {
+      "theme": "DISCLOSURE",
+      "actions": 172
+    },
+    {
+      "theme": "SYSTEMS_AND_CONTROLS",
+      "actions": 71
+    },
+    {
+      "theme": "PRUDENTIAL",
+      "actions": 68
+    },
+    {
+      "theme": "LICENSING",
+      "actions": 56
+    },
+    {
+      "theme": "CONDUCT",
+      "actions": 49
+    },
+    {
+      "theme": "ACCOUNTING",
+      "actions": 44
+    },
+    {
+      "theme": "AML",
+      "actions": 42
+    },
+    {
+      "theme": "FRAUD",
+      "actions": 42
+    },
+    {
+      "theme": "REPORTING",
+      "actions": 35
+    },
+    {
+      "theme": "MONETARY_SANCTION",
+      "actions": 29
+    },
+    {
+      "theme": "CONSUMER_PROTECTION",
+      "actions": 26
+    },
+    {
+      "theme": "ENFORCEMENT_ORDER",
+      "actions": 24
+    },
+    {
+      "theme": "GOVERNANCE",
+      "actions": 24
+    },
+    {
+      "theme": "CAPITAL_LIQUIDITY",
+      "actions": 20
+    },
+    {
+      "theme": "LICENCE_REVOCATION",
+      "actions": 20
+    },
+    {
+      "theme": "MARKETS_SUPERVISION",
+      "actions": 19
+    },
+    {
+      "theme": "PROHIBITION",
+      "actions": 18
+    },
+    {
+      "theme": "SRO_ENFORCEMENT",
+      "actions": 16
+    },
+    {
+      "theme": "APPEAL_OUTCOME",
+      "actions": 15
+    },
+    {
+      "theme": "NON_MONETARY_ORDER",
+      "actions": 15
+    },
+    {
+      "theme": "DATA_PROTECTION",
+      "actions": 14
+    },
+    {
+      "theme": "MARKET_ABUSE",
+      "actions": 14
+    },
+    {
+      "theme": "UNREGISTERED_ACTIVITY",
+      "actions": 13
+    },
+    {
+      "theme": "DISCIPLINARY_SANCTION",
+      "actions": 12
+    },
+    {
+      "theme": "DISCIPLINARY_ACTION",
+      "actions": 11
+    },
+    {
+      "theme": "CEASE_AND_DESIST",
+      "actions": 10
+    },
+    {
+      "theme": "OTHER",
+      "actions": 10
+    },
+    {
+      "theme": "CONFLICTS",
+      "actions": 8
+    },
+    {
+      "theme": "ADVISORY",
+      "actions": 6
+    },
+    {
+      "theme": "AUDIT",
+      "actions": 6
+    },
+    {
+      "theme": "BANKING_SUPERVISION",
+      "actions": 6
+    },
+    {
+      "theme": "DEPOSIT_INSURANCE",
+      "actions": 6
+    },
+    {
+      "theme": "DISCIPLINARY_OUTCOME",
+      "actions": 6
+    },
+    {
+      "theme": "CONTROLS",
+      "actions": 5
+    },
+    {
+      "theme": "DECISION_NOTICE",
+      "actions": 5
+    },
+    {
+      "theme": "HEARING_PANEL",
+      "actions": 5
+    },
+    {
+      "theme": "INSURANCE",
+      "actions": 5
+    },
+    {
+      "theme": "NON_MONETARY_ACTION",
+      "actions": 5
+    },
+    {
+      "theme": "CLIENT_PROTECTION",
+      "actions": 4
+    },
+    {
+      "theme": "LICENCE_OR_PROHIBITION",
+      "actions": 4
+    },
+    {
+      "theme": "SANCTIONS",
+      "actions": 4
+    },
+    {
+      "theme": "SERIOUS",
+      "actions": 4
+    },
+    {
+      "theme": "AUTHORIZATION",
+      "actions": 3
+    },
+    {
+      "theme": "COMPETITION",
+      "actions": 3
+    },
+    {
+      "theme": "CRYPTO",
+      "actions": 3
+    },
+    {
+      "theme": "MARKET_MANIPULATION",
+      "actions": 3
+    },
+    {
+      "theme": "PRINCIPLES",
+      "actions": 3
+    },
+    {
+      "theme": "PRUDENTIAL_SUPERVISION",
+      "actions": 3
+    },
+    {
+      "theme": "PUBLIC_STATEMENT",
+      "actions": 3
+    },
+    {
+      "theme": "VERY_SERIOUS",
+      "actions": 3
+    },
+    {
+      "theme": "FINANCIAL_PROMOTIONS",
+      "actions": 2
+    },
+    {
+      "theme": "PAYMENTS",
+      "actions": 2
+    },
+    {
+      "theme": "SEC_ENFORCEMENT",
+      "actions": 2
+    },
+    {
+      "theme": "BANKING",
+      "actions": 1
+    },
+    {
+      "theme": "BOOKS_AND_RECORDS",
+      "actions": 1
+    },
+    {
+      "theme": "ENFORCEMENT_ACTION",
+      "actions": 1
+    },
+    {
+      "theme": "INSIDER_TRADING",
+      "actions": 1
+    },
+    {
+      "theme": "LENDING",
+      "actions": 1
+    },
+    {
+      "theme": "RESTITUTION",
+      "actions": 1
+    },
+    {
+      "theme": "SETTLEMENT_NOTICE",
+      "actions": 1
+    },
+    {
+      "theme": "SUPERVISORY_ACTION",
+      "actions": 1
+    }
+  ],
+  "exclusions": {
+    "current": [
+      {
+        "id": "00261181-01d4-4d0b-b755-aa15c4f6e648",
+        "regulator": "BCB",
+        "firm": "CREDZ LTDA",
+        "amountGbp": 208320,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "020fc172-c7f5-45c6-9034-de227ef698bf",
+        "regulator": "ASIC",
+        "firm": "Visy Packaging Properties Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "03c812ae-c9a7-4db5-ab7d-913def173391",
+        "regulator": "ASIC",
+        "firm": "Visy Logistics Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "06784508-0319-4ef0-9f38-ff0112ae1068",
+        "regulator": "ASIC",
+        "firm": "OVS Investment Corporation Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "0942ec06-aa72-412d-9b59-1757dbac9e04",
+        "regulator": "ASIC",
+        "firm": "Visy Board Proprietary Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "0b220c08-a567-427c-9482-3cb131fac196",
+        "regulator": "FSS",
+        "firm": "삼성증권(주)",
+        "amountGbp": 4761780,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "0cb8f2c8-abd5-425c-beaf-88d1e0daf25b",
+        "regulator": "BCB",
+        "firm": "FARLY SOARES DE BRITO",
+        "amountGbp": 2100,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "0d02854a-8f23-44a5-9194-f2428e76d47e",
+        "regulator": "BCB",
+        "firm": "CLEBER POMBAL FERRAZ",
+        "amountGbp": 27440,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "0d8e8964-1477-4e75-ac15-9294bf1b5db4",
+        "regulator": "BCB",
+        "firm": "LUZIA DIVA CUNHA DUTRA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "0f8c901a-eb25-4d52-b275-f446406c28ac",
+        "regulator": "SPK",
+        "firm": "TERA YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 177565.96,
+        "reason": "same amount and text copied onto several respondents; counted once under BULLS YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "0fc68ef7-48c4-444b-a942-be6f3774523d",
+        "regulator": "ASIC",
+        "firm": "Visy Kraft Holdings Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "10406841-b39a-451f-b4fa-7573977c27b1",
+        "regulator": "FSS",
+        "firm": "미래에셋증권 주식회사",
+        "amountGbp": 173280,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "10e9c243-7fc7-4458-93e5-f946fe0da4b4",
+        "regulator": "BCB",
+        "firm": "JEANETE ALVES MOREIRA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "11232b19-cf47-4284-8f90-00ba57ac89f2",
+        "regulator": "ASIC",
+        "firm": "Visy Packaging Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "144a04bd-1032-4435-8879-f69dd2ab0e67",
+        "regulator": "FINCEN",
+        "firm": "Bank of America, N.A.",
+        "amountGbp": 351000000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "17ff9aa3-0f5b-4f8d-9044-8b4bd3278798",
+        "regulator": "ASIC",
+        "firm": "Build Run Repair (Australia) Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "19c2fea2-44aa-4420-8f27-7f4e65c7d7b8",
+        "regulator": "BCB",
+        "firm": "FERNANDO LUIS GUISELINI JUNIOR",
+        "amountGbp": 27440,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "19efce39-a68d-4764-888f-2742f7662810",
+        "regulator": "BCB",
+        "firm": "CPX DISTRIBUIDORA S.A.",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "2018bd19-9dd4-405e-8805-c4a334e20f6d",
+        "regulator": "BCB",
+        "firm": "RENATA SOUSA SILVA",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "24872985-07e5-4254-afb4-06d1af7d5144",
+        "regulator": "BaFin",
+        "firm": "Deutsche Bank Aktiengesellschaft",
+        "amountGbp": 6800000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "26780365-babe-4cc3-a90f-7dfcd123df49",
+        "regulator": "BCB",
+        "firm": "JOAO BOSCO ARAUJO DA COSTA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "296fa5a2-bc6d-417a-bf4b-e04684f826a7",
+        "regulator": "BCB",
+        "firm": "HERBETE HALAMO RODRIGUES CAETANO DAVI",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "2ae4914d-6fd1-4f7c-8b08-7e40a5391fe4",
+        "regulator": "BCB",
+        "firm": "LUIZ DE ALENCAR ARARIPE JUNIOR",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "2c32249c-81df-4ada-b995-1ecfcc8d74b8",
+        "regulator": "FSS",
+        "firm": "현대차증권주식회사",
+        "amountGbp": 987012,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "2d5bf059-89b1-4670-9ba5-4998f46e84c9",
+        "regulator": "ASIC",
+        "firm": "VisyPet Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "2e899264-5232-48da-bcc9-fb535254c7a6",
+        "regulator": "BCB",
+        "firm": "REGINA MARIA RODRIGUES PINHEIRO SPINELLI",
+        "amountGbp": 1820,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "2febd97e-3626-4900-b97e-ba4b71c9bf34",
+        "regulator": "ASIC",
+        "firm": "Visy Glass (Australasia) Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "313c89b5-ca09-4993-932c-caf678814e60",
+        "regulator": "BCB",
+        "firm": "FRANCISCO CARLUCIO PORFIRIO",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "3956e6d4-5925-4fee-a83a-bd2b95b4668f",
+        "regulator": "CBUAE",
+        "firm": "Unnamed bank (CBUAE)",
+        "amountGbp": 42000000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "3a7a60de-590b-401e-b56c-057010b7282c",
+        "regulator": "BCB",
+        "firm": "JOAO ALVES DE SOUZA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "3d19b440-99ca-4230-a5b2-668fc72d5927",
+        "regulator": "AUSTRAC",
+        "firm": "Entain Group Pty Ltd",
+        "amountGbp": 94350000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "45028374-90eb-4442-8201-2d96eec5f76f",
+        "regulator": "BCB",
+        "firm": "RAQUEL RAMOS CABRAL",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "4c7303ea-ce9c-421f-bacd-915db7c2cd50",
+        "regulator": "ASIC",
+        "firm": "Visy Recycling Australia Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "506e3b74-103d-4e34-a6bd-33fb55815dd7",
+        "regulator": "OFAC",
+        "firm": "Bank of America, N.A.",
+        "amountGbp": 9097085.4,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "55bd20cd-69c6-4ded-92fd-49c487dd13ab",
+        "regulator": "BCB",
+        "firm": "IASMIM KETLIM CAMARA DINIZ RODRIGUES",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "5616dad7-291f-4c96-853d-ca67c7fa487a",
+        "regulator": "BCB",
+        "firm": "CLEBER POMBAL FERRAZ",
+        "amountGbp": 34720,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "56482074-74f3-4f8b-8a93-8175c1975872",
+        "regulator": "OCC",
+        "firm": "Bank of America, National Association",
+        "amountGbp": 585000000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "583dc3b9-56bb-4f22-955f-a62176b99b17",
+        "regulator": "BCB",
+        "firm": "JOAO MARIA PAIVA CAMPOS",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "583f1745-2783-4c5b-b962-a885dabab1bc",
+        "regulator": "SPK",
+        "firm": "PARDUS PORTFÖY YÖNETİMİ ANONİM ŞİRKETİ",
+        "amountGbp": 177565.96,
+        "reason": "same amount and text copied onto several respondents; counted once under BULLS YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "5868483d-b7c6-4e66-99e4-2cac7471eeae",
+        "regulator": "SPK",
+        "firm": "TERA PORTFÖY YÖNETİMİ ANONİM ŞİRKETİ",
+        "amountGbp": 560504566.42,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "5904c64e-d62c-4816-a507-3cf769dad53a",
+        "regulator": "CVM",
+        "firm": "LAEP INVESTMENTS LTD",
+        "amountGbp": 5712079.62,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "5a02cb58-7226-493b-bac3-331896e71e4d",
+        "regulator": "ASIC",
+        "firm": "VisyPak Operations Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "5bbb3f8d-b72d-4128-b8a7-28af67f91cef",
+        "regulator": "SPK",
+        "firm": "BULLS PORTFÖY YÖNETİMİ ANONİM ŞİRKETİ",
+        "amountGbp": 177565.96,
+        "reason": "same amount and text copied onto several respondents; counted once under BULLS YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "5c0e4d85-0129-43bb-a9a8-a01d04cccfc6",
+        "regulator": "SPK",
+        "firm": "LEVENT SADIK AMET(SADIK AHMET)",
+        "amountGbp": 177565.96,
+        "reason": "same amount and text copied onto several respondents; counted once under BULLS YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "5c46d9fe-2049-4c16-a0c0-30468f9b4286",
+        "regulator": "BCB",
+        "firm": "MANOEL ANTONIO ALMEIDA NETO",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "5cb20891-27a9-42d0-87c5-6b0176d7863e",
+        "regulator": "BCB",
+        "firm": "ELIANE ALVES DA ROCHA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "5fcb9c49-3e18-4456-9ded-6bbcf23488ce",
+        "regulator": "BCB",
+        "firm": "ARTHUR PINTO BRENNAND",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "62119d87-1c40-4a5a-b4d8-5e92f91e8f1b",
+        "regulator": "BCB",
+        "firm": "SIBELE ARREGUI BINZ",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "6388ab45-748d-4129-a0af-94a2472289bb",
+        "regulator": "BCB",
+        "firm": "ESTEVAN MARTIN PORTELA",
+        "amountGbp": 27440,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "63fb605e-1559-4506-a7db-3b27cf70db51",
+        "regulator": "FSS",
+        "firm": "농협은행주식회사",
+        "amountGbp": 23139150,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "66a83441-13c8-4467-84ef-f27eca6ed1a1",
+        "regulator": "FSS",
+        "firm": "무궁화캐피탈㈜",
+        "amountGbp": 1938000,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "6a544095-705b-465b-aecb-52621c31ebb9",
+        "regulator": "ASIC",
+        "firm": "Visy Retail Services Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "6c28d77e-bce3-4620-8ec6-afbd47a79d85",
+        "regulator": "ASIC",
+        "firm": "Visy Board (Wodonga) Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "6c72a213-5820-4956-8308-ebe0962a4332",
+        "regulator": "BCB",
+        "firm": "CREDZ LTDA",
+        "amountGbp": 164640,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "6e39a844-6970-401f-a7cf-5dfdfccd77ef",
+        "regulator": "ASIC",
+        "firm": "Pratt Consolidated Holdings Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "72a60559-677c-4e9b-a078-0870014f1da4",
+        "regulator": "BCB",
+        "firm": "TIAGO RINCK CAVEDEN",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "73107b2d-c732-4822-bb5b-c91a835d71f8",
+        "regulator": "SPK",
+        "firm": "Gültekin ÇINAR",
+        "amountGbp": 4930.23,
+        "reason": "same amount and text copied onto several respondents; counted once under Ali İhsan SILKIM"
+      },
+      {
+        "id": "762e24a7-7cdb-4869-a6d8-9fc4056d6c8e",
+        "regulator": "ASIC",
+        "firm": "JQZ Treasury Pty Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under JQZ Holdings Pty Limited"
+      },
+      {
+        "id": "7b0584bd-f95e-44de-9bf7-8333c6e4345c",
+        "regulator": "AMF",
+        "firm": "Marc de Saint Denis",
+        "amountGbp": 85000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "882bc52b-5f94-4023-9c65-3425f0d0b547",
+        "regulator": "BCB",
+        "firm": "ALINE ROCHA MENDES",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "898fefdd-3483-471e-ae55-72f2a04f9fc2",
+        "regulator": "SPK",
+        "firm": "PARDUS GİRİŞİM SERMAYESİ YATIRIM ORTAKLIĞI ANONİM ŞİRKETİ",
+        "amountGbp": 177565.96,
+        "reason": "same amount and text copied onto several respondents; counted once under BULLS YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "9153f95e-b898-41bf-8893-405b8db11d0a",
+        "regulator": "AMF",
+        "firm": "Sébastien Grasset",
+        "amountGbp": 42500,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "95cbd8de-0036-4293-8c3a-4ff2e14edb58",
+        "regulator": "BCB",
+        "firm": "CONECTA CONSULTORIA E INTERMEDIACAO LTDA",
+        "amountGbp": 7000,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "973749b1-716d-42ea-82fe-0639a9c12e6f",
+        "regulator": "BCB",
+        "firm": "SERGIO LUIZ AMBROSI",
+        "amountGbp": 1680,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "97d9b0ca-2e5d-485b-a004-3b46c57a06a9",
+        "regulator": "FSS",
+        "firm": "지에이코리아주식회사",
+        "amountGbp": 2080557,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "97f314ac-3c0b-484f-92bf-b4026e309c30",
+        "regulator": "FSS",
+        "firm": "DB손해보험주식회사",
+        "amountGbp": 82080,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "99515803-7a42-4600-b008-f8304a8c0cac",
+        "regulator": "ASIC",
+        "firm": "Visy Industries Holdings Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "99bed7c8-725b-464a-98a6-f0deb9b5b98b",
+        "regulator": "BCB",
+        "firm": "FERNANDO LUIS GUISELINI JUNIOR",
+        "amountGbp": 34720,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "9b32b7b4-4249-4754-b374-fd372373efb4",
+        "regulator": "BCB",
+        "firm": "SERGIO GEORGE DE OLIVEIRA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "9bf50536-c510-4058-b2b4-81661ce04e63",
+        "regulator": "FSS",
+        "firm": "한화라이프랩㈜",
+        "amountGbp": 32661,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "9bf9aab8-952b-4f77-9885-6919f8349f42",
+        "regulator": "SPK",
+        "firm": "ALNUS YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 266101.67,
+        "reason": "same amount and text copied onto several respondents; counted once under NUSRET ALTINBAŞ"
+      },
+      {
+        "id": "9d9110c8-571e-4d39-9342-7fc123fb20d8",
+        "regulator": "FSS",
+        "firm": "신한은행",
+        "amountGbp": 22084650,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "9e397d98-3e37-41bd-9fec-0b671f1055e1",
+        "regulator": "ASIC",
+        "firm": "Pratt Holdings Proprietary Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "9f666887-cf39-49c4-b992-cdd938b9d655",
+        "regulator": "BCB",
+        "firm": "FARLY SOARES DE BRITO",
+        "amountGbp": 1820,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "CMA-2026-11-25-firmenich-international-sarl-2026-11-25-587e6dfd",
+        "regulator": "CMA",
+        "firm": "Firmenich International Sàrl",
+        "amountGbp": 20640000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "CMA-2026-11-25-givaudan-sa-2026-11-25-4769474a",
+        "regulator": "CMA",
+        "firm": "Givaudan SA",
+        "amountGbp": 39960000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "CMA-2026-11-25-international-flavors-fragrances-inc-2026-11-25-56b21a16",
+        "regulator": "CMA",
+        "firm": "International Flavors & Fragrances Inc.",
+        "amountGbp": 24570000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "FRC-2026-10-08-deloitte-97d1de71",
+        "regulator": "FRC",
+        "firm": "Deloitte",
+        "amountGbp": 6050000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "a04b1be0-7f9d-4ba3-83f9-ae6017a70cfb",
+        "regulator": "AUSTRAC",
+        "firm": "The Star Pty Limited and The Star Entertainment QLD Limited",
+        "amountGbp": 132600000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "a304823c-2356-4027-b1a1-a7eda2ffb7f5",
+        "regulator": "SPK",
+        "firm": "MEKA GLOBAL MAKİNE İMALAT SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+        "amountGbp": 61627.57,
+        "reason": "same amount and text copied onto several respondents; counted once under MEHMET KAYBAL"
+      },
+      {
+        "id": "a366d872-2d12-4a9e-a945-2b326a6cd285",
+        "regulator": "BCB",
+        "firm": "LUIZ ANTONIO BESERRA LACERDA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "a736dbf3-9720-423c-985d-b73892f40dab",
+        "regulator": "OCC",
+        "firm": "American Express National Bank",
+        "amountGbp": 273000000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "aa65ec0a-bfa6-431e-a90a-f9ea859e9088",
+        "regulator": "FSS",
+        "firm": "아너스금융서비스",
+        "amountGbp": 89775,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "afedcf52-5789-448c-a5d4-441f4d4b11e9",
+        "regulator": "ACPR",
+        "firm": "Banque Postale",
+        "amountGbp": 5525000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "b07573be-9b1d-4101-96cc-e97453bcc579",
+        "regulator": "FSS",
+        "firm": "삼성생명보험주식회사",
+        "amountGbp": 1473564,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "b0d02bfc-effb-4250-8f3b-31187cfc4125",
+        "regulator": "ASIC",
+        "firm": "Visy Packaging Holdings Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "b149ce30-355e-45f7-8689-c7e271f2e618",
+        "regulator": "BCB",
+        "firm": "ALDINO ROQUE ROSSO",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "b17f6827-2a59-476e-8681-c9341397bc8e",
+        "regulator": "BCB",
+        "firm": "RICARDO CONDI CASTELAO",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "b7ca57f3-81cd-49f5-8dc0-ba577683cbff",
+        "regulator": "BCB",
+        "firm": "MARCIANO FURUKAVA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "b926336c-92d3-463b-8f91-71c826aa961e",
+        "regulator": "FSS",
+        "firm": "국민은행",
+        "amountGbp": 98971380,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "c498de4d-a0b5-4676-890e-608e6fe3997d",
+        "regulator": "ASIC",
+        "firm": "Battery Group Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "c63e564f-e54c-47b1-906e-5e84ef89ea59",
+        "regulator": "FSS",
+        "firm": "한국스탠다드차타드은행",
+        "amountGbp": 10212120,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "ca3b5ccb-e899-4b75-b88c-ec0f38be3bde",
+        "regulator": "AMF",
+        "firm": "MC Finances",
+        "amountGbp": 255000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "ca900bb5-d024-4756-92ce-a8fd969b0950",
+        "regulator": "SPK",
+        "firm": "TURAN EROL",
+        "amountGbp": 4930.23,
+        "reason": "same amount and text copied onto several respondents; counted once under MUSTAFA MERİH ÖZGEN"
+      },
+      {
+        "id": "cb36c753-87ca-4915-abc3-e50e5e23fa6a",
+        "regulator": "FSS",
+        "firm": "신한금융플러스 주식회사",
+        "amountGbp": 969,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "cbcde3fb-877b-4473-9b73-0f8560792561",
+        "regulator": "BCB",
+        "firm": "ESTEVAN MARTIN PORTELA",
+        "amountGbp": 34720,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "d42fdd59-034c-443b-a48f-f4f453927a85",
+        "regulator": "BCB",
+        "firm": "WANI FERNANDES PEREIRA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "d87924c9-c638-479a-a302-b3ac41d0d6b9",
+        "regulator": "FSCA",
+        "firm": "Mr Andries Benjamin (Ben) la Grange Steinhoff International Holdings N.V. (Steinhoff International)",
+        "amountGbp": 12496875,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "db727650-672a-4ec2-b511-4c60bcc5f86c",
+        "regulator": "FSS",
+        "firm": "인카금융서비스㈜",
+        "amountGbp": 3027327,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "dc5f54d5-f2a0-4cf4-8678-fb1d633e309e",
+        "regulator": "BCB",
+        "firm": "NICOLAU JORGE NETO",
+        "amountGbp": 10360,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "dcbfda46-91d0-47f7-a259-096751c343c0",
+        "regulator": "SPK",
+        "firm": "TERA PORTFÖY YÖNETİMİ ANONİM ŞİRKETİ",
+        "amountGbp": 82780445.34,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "de7976cb-2f2c-460e-bfeb-8b90ac5fc015",
+        "regulator": "BCB",
+        "firm": "OILEQUIP PRODUTOS E SERVICOS LTDA",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "e005a65d-d5d7-4e02-977f-062442ef60e1",
+        "regulator": "BCB",
+        "firm": "MANOEL SANTA ROSA MACEDO DA SILVEIRA",
+        "amountGbp": 2100,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "e1b8a3af-332b-4e4c-bbb0-583a54ce6b9c",
+        "regulator": "FSS",
+        "firm": "하나증권주식회사",
+        "amountGbp": 192090,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "e6f84fb5-fc26-47b5-a4dc-9b469e51f2c5",
+        "regulator": "ASIC",
+        "firm": "Uhrig Road Development Pty Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under JQZ Holdings Pty Limited"
+      },
+      {
+        "id": "e79ad296-f50a-4c0e-b037-303296a4a245",
+        "regulator": "FSS",
+        "firm": "주식회사 하나은행",
+        "amountGbp": 52710750,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "e7f59864-5d84-45ec-932d-59b1de554355",
+        "regulator": "FSS",
+        "firm": "한화생명보험주식회사",
+        "amountGbp": 371640,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "eb140987-acc0-4c6c-afd9-3f9b195aeae3",
+        "regulator": "BCB",
+        "firm": "FIDUCIA SOCIEDADE DE CREDITO AO MICROEMPREENDEDOR E A EMPRESA DE PEQUENO PORTE LIMITADA",
+        "amountGbp": 146720,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "eb55ca81-abfd-42e9-ac7c-ac7b83ff7dbe",
+        "regulator": "AMF",
+        "firm": "Claudio Muskus",
+        "amountGbp": 68000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "eba07c46-b30d-478a-850a-37dbf2f66480",
+        "regulator": "AMF",
+        "firm": "Auris Gestion",
+        "amountGbp": 467500,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "f1e73902-0e43-4cfa-b508-2a05f1e38579",
+        "regulator": "FSS",
+        "firm": "한국투자증권",
+        "amountGbp": 5276490,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "f34d00d5-7a05-448b-8b09-5bd86da6015e",
+        "regulator": "ASIC",
+        "firm": "Pratt Finance Proprietary Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "f476b94f-6832-4be7-9f70-0aaed3997fe0",
+        "regulator": "ASIC",
+        "firm": "Visy Pulp and Paper Pty. Ltd.",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Visy Industries Australia Pty Ltd"
+      },
+      {
+        "id": "f7fa2d60-9724-4337-9f7e-fed7745dc93b",
+        "regulator": "BCB",
+        "firm": "SERGIO RICARDO GONCALVES",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "f9641773-4fab-4a71-ada9-a381e2bedc21",
+        "regulator": "ASIC",
+        "firm": "Menzies Aviation Holdings (Australia) Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Pernod Ricard Pacific Holding Pty Ltd"
+      }
+    ],
+    "yoy": [
+      {
+        "id": "005629cb-b680-4402-b228-b43d9046f322",
+        "regulator": "SPK",
+        "firm": "AHMET ÇÖLGEÇEN",
+        "amountGbp": 5012969.01,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "197062eb-702e-4045-8dcb-170b7adf18dc",
+        "regulator": "SPK",
+        "firm": "BULLS YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ÜNLÜ MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "316bd10c-3b09-4df7-87be-5f32e43a5f4d",
+        "regulator": "CBI",
+        "firm": "Coinbase Europe Limited",
+        "amountGbp": 18245023.9,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "3f841eda-4f80-4427-920d-7e3fa8e972ac",
+        "regulator": "SPK",
+        "firm": "KUZEY MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ÜNLÜ MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "41bde60b-7e99-4b81-8acf-cb7fc0ee9100",
+        "regulator": "SPK",
+        "firm": "İSTANBUL PORTFÖY YÖNETİMİ ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ALİ ZİYA SESEL"
+      },
+      {
+        "id": "46cd1d8a-f2ac-493d-a23e-ecb16088a5a1",
+        "regulator": "SPK",
+        "firm": "OĞUZ EREL",
+        "amountGbp": 7242462.8,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "47b88d9a-71c2-4a74-8431-99c760f2d56e",
+        "regulator": "SPK",
+        "firm": "İSA CEYLAN",
+        "amountGbp": 3111.34,
+        "reason": "same amount and text copied onto several respondents; counted once under AYDIN KOÇYİĞİT"
+      },
+      {
+        "id": "519e2137-015a-49b7-9e81-723d8fe40fd5",
+        "regulator": "AMF",
+        "firm": "Novaxia Investissement",
+        "amountGbp": 340000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "52d7bc71-7d9c-44d0-83db-72b01f47b760",
+        "regulator": "SPK",
+        "firm": "SARAY MATBACILIK KAĞITCILIK KIRTASİYECİLİK TİCARET VE SANAYİ ANONİM ŞİRKETİ",
+        "amountGbp": 939.16,
+        "reason": "same amount and text copied onto several respondents; counted once under MELİHA BAHAR KELEŞ"
+      },
+      {
+        "id": "56be3d29-ca19-4cb5-ae61-a195924da0c1",
+        "regulator": "SPK",
+        "firm": "ALİ KELEŞ",
+        "amountGbp": 939.16,
+        "reason": "same amount and text copied onto several respondents; counted once under MELİHA BAHAR KELEŞ"
+      },
+      {
+        "id": "604802ba-be31-4cd7-98e6-3d5ff60bf257",
+        "regulator": "AMF",
+        "firm": "Jimmy Guinet",
+        "amountGbp": 170000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "60bbfc1a-90ee-4346-a152-71a052a2969b",
+        "regulator": "FCA",
+        "firm": "Nationwide Building Society",
+        "amountGbp": 44078500,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "6124d1d9-a8be-4d78-abb8-9c0c66045cb7",
+        "regulator": "SPK",
+        "firm": "AK YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ÜNLÜ MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "681a29ad-0ace-452a-a357-8086f12c6c85",
+        "regulator": "SPK",
+        "firm": "HÜSEYİN NESİMİ FATİNOĞLU",
+        "amountGbp": 123369.67,
+        "reason": "same amount and text copied onto several respondents; counted once under AYŞE GENÇALP"
+      },
+      {
+        "id": "6835ff2d-010b-4328-89c2-1e597fd0796c",
+        "regulator": "AMF",
+        "firm": "Carat GP",
+        "amountGbp": 255000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "6985f99e-115b-4bcc-ae21-622641519ae2",
+        "regulator": "SPK",
+        "firm": "İLKE DUYAN",
+        "amountGbp": 123369.67,
+        "reason": "same amount and text copied onto several respondents; counted once under AYŞE GENÇALP"
+      },
+      {
+        "id": "6ac1337a-0ccb-4b75-9fac-118fe012f930",
+        "regulator": "SPK",
+        "firm": "ALİ FATİNOĞLU",
+        "amountGbp": 123369.67,
+        "reason": "same amount and text copied onto several respondents; counted once under AYŞE GENÇALP"
+      },
+      {
+        "id": "76c4d803-3c7f-4679-a026-4a22b1cf299d",
+        "regulator": "SPK",
+        "firm": "İŞ YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ÜNLÜ MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "77154331-337f-49f2-a6bb-8965a679a01d",
+        "regulator": "SPK",
+        "firm": "ÖNDER BODUR",
+        "amountGbp": 123369.67,
+        "reason": "same amount and text copied onto several respondents; counted once under AYŞE GENÇALP"
+      },
+      {
+        "id": "83d86f51-d743-4ff8-960a-a3a86c237c3e",
+        "regulator": "FINFSA",
+        "firm": "Danko Koncar",
+        "amountGbp": 102000000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "86f547dd-2ac7-4c1d-9e44-b6f98fa7bad8",
+        "regulator": "SPK",
+        "firm": "SERDAR TUNÇ",
+        "amountGbp": 6575096.25,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "8cc78151-b6c1-4929-8ac6-09ecae53d9cd",
+        "regulator": "SPK",
+        "firm": "ALNUS YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under GLOBAL MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "91041926-b299-4378-987a-3f1495f1272a",
+        "regulator": "SPK",
+        "firm": "FIRAT FIRAT",
+        "amountGbp": 3111.34,
+        "reason": "same amount and text copied onto several respondents; counted once under AYDIN KOÇYİĞİT"
+      },
+      {
+        "id": "91d27aa6-7f82-480c-8cb3-7d1877c41470",
+        "regulator": "SPK",
+        "firm": "DİNAMİK MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ÜNLÜ MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "92fe7b53-179f-40e5-975a-321bef601728",
+        "regulator": "SPK",
+        "firm": "ALAATTİN AVCI",
+        "amountGbp": 123369.67,
+        "reason": "same amount and text copied onto several respondents; counted once under AYŞE GENÇALP"
+      },
+      {
+        "id": "94a0f3f4-1768-41cc-ba67-e4468b3f4933",
+        "regulator": "SPK",
+        "firm": "FERUDUN ÇAVUŞER",
+        "amountGbp": 6704915.51,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "97c06624-1d75-4c60-ba97-8d4c6a5d7aa6",
+        "regulator": "SPK",
+        "firm": "ŞEKER YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ÜNLÜ MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "FRC-2025-11-06-bdo-0a71c477",
+        "regulator": "FRC",
+        "firm": "BDO",
+        "amountGbp": 5850000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "ICO-2025-10-15-capita-plc-and-capita-pension-solutions-ltd-e6b1b71a",
+        "regulator": "ICO",
+        "firm": "Capita plc and Capita Pension Solutions Ltd",
+        "amountGbp": 14000000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "a0f3e1b4-9ec3-4552-a1f3-4872bb11fbb0",
+        "regulator": "ASIC",
+        "firm": "Global Retail Brands Pty Ltd",
+        "amountGbp": 95778,
+        "reason": "same amount and text copied onto several respondents; counted once under Frank Green Holdings Pty Ltd"
+      },
+      {
+        "id": "a9904c6b-89d7-4377-9a47-f73e84ead65f",
+        "regulator": "TWFSC",
+        "firm": "KGI Securities Co., Ltd., KGI Futures Co., Ltd",
+        "amountGbp": 6000,
+        "reason": "same amount and text copied onto several respondents; counted once under KGI Securities Co., Ltd., KGI Futures Co., Ltd., and the employees"
+      },
+      {
+        "id": "aee63f47-e694-45ab-b09d-2b28ca8a19b6",
+        "regulator": "SPK",
+        "firm": "UMPAŞ HOLDİNG ANONİM ŞİRKETİ",
+        "amountGbp": 9860.46,
+        "reason": "same amount and text copied onto several respondents; counted once under BALATACILAR BALATACILIK SANAYİ VE TİCARET ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "ba289921-3739-452c-9cb0-4fff458aa7f7",
+        "regulator": "FISE",
+        "firm": "Svea Bank",
+        "amountGbp": 13600000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "bcdcc612-3979-4fec-8609-07ac5b0081dc",
+        "regulator": "ASIC",
+        "firm": "Pearl Corporation of Australia Pty Ltd",
+        "amountGbp": 95778,
+        "reason": "same amount and text copied onto several respondents; counted once under White Fox Boutique Pty Ltd"
+      },
+      {
+        "id": "bdd2a0e4-d09a-49c1-9f24-8f00e28d7c64",
+        "regulator": "AMF",
+        "firm": "Sébastien Renaud",
+        "amountGbp": 1700000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "c06a8e1f-7b07-4e1a-8ea0-ae2f8b1e8512",
+        "regulator": "SPK",
+        "firm": "PİRAMİT MENKUL KIYMETLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under GLOBAL MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "c091ad7c-849a-41ed-a339-eed7a95a6544",
+        "regulator": "ASIC",
+        "firm": "Bing Lee Electrics Pty Ltd",
+        "amountGbp": 95778,
+        "reason": "same amount and text copied onto several respondents; counted once under White Fox Boutique Pty Ltd"
+      },
+      {
+        "id": "c3a326d4-dd9d-48ec-a3ac-4bd0232f15f7",
+        "regulator": "SPK",
+        "firm": "A1 CAPİTAL YATIRIM MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ÜNLÜ MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "ca291255-e873-4cbd-99a4-e78ae860c4b5",
+        "regulator": "SC",
+        "firm": "Tee Tiam Lee (“Tee”)",
+        "amountGbp": 11340,
+        "reason": "same amount and text copied onto several respondents; counted once under Tan Heng Ta (“Tan”)"
+      },
+      {
+        "id": "cf425cf1-2141-42c1-8391-1124448c3650",
+        "regulator": "SPK",
+        "firm": "COLENDİ MENKUL DEĞERLER ANONİM ŞİRKETİ",
+        "amountGbp": 88700.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ÜNLÜ MENKUL DEĞERLER ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "d65d6581-785e-4e9c-899b-8eab2b386c6f",
+        "regulator": "TWFSC",
+        "firm": "KGI Futures Co., Ltd",
+        "amountGbp": 6000,
+        "reason": "same amount and text copied onto several respondents; counted once under KGI Futures Co., Ltd., and the employee"
+      },
+      {
+        "id": "dde7d550-15ca-4f46-bc5e-055c6fe9b203",
+        "regulator": "AMF",
+        "firm": "Joachim Azan",
+        "amountGbp": 85000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "e19e7dec-4be9-4373-9705-8b16b01527c8",
+        "regulator": "SPK",
+        "firm": "PAKİZE OYA NARİN",
+        "amountGbp": 177565.96,
+        "reason": "same amount and text copied onto several respondents; counted once under NURULLAH EMRE NARİN"
+      },
+      {
+        "id": "e6373e7e-9639-4e1a-8c4d-bf6b12967e48",
+        "regulator": "ASIC",
+        "firm": "Bob Jane Corporation Pty Ltd",
+        "amountGbp": 95778,
+        "reason": "same amount and text copied onto several respondents; counted once under Frank Green Holdings Pty Ltd"
+      },
+      {
+        "id": "ea9d239b-afc5-4d22-a8d1-8bc36decdf7b",
+        "regulator": "BaFin",
+        "firm": "J.P. Morgan SE",
+        "amountGbp": 38250000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "f0060b2e-27b1-4fa9-86a9-7dabe84bfed9",
+        "regulator": "SPK",
+        "firm": "AHMET ÇÖLGEÇEN",
+        "amountGbp": 2812703.27,
+        "reason": "same amount and text copied onto several respondents; counted once under TARIK ALTINIŞIK"
+      },
+      {
+        "id": "f5d10dfe-1270-44eb-98b2-7adda72225aa",
+        "regulator": "SPK",
+        "firm": "ALPTEKİN UYAR",
+        "amountGbp": 3111.34,
+        "reason": "same amount and text copied onto several respondents; counted once under AYDIN KOÇYİĞİT"
+      },
+      {
+        "id": "f812addc-1c61-4575-b54f-76a28ef47278",
+        "regulator": "SPK",
+        "firm": "DENGE YATIRIM HOLDİNG ANONİM ŞİRKETİ",
+        "amountGbp": 38891.56,
+        "reason": "same amount and text copied onto several respondents; counted once under ERDAL KILIÇ"
+      },
+      {
+        "id": "f9a10e4c-89fd-4b2c-9e20-ec02392821ba",
+        "regulator": "ASIC",
+        "firm": "Aje Hold Co Pty Ltd",
+        "amountGbp": 95778,
+        "reason": "same amount and text copied onto several respondents; counted once under White Fox Boutique Pty Ltd"
+      },
+      {
+        "id": "fcd79759-8a85-4921-8654-6a9fb91318a3",
+        "regulator": "SPK",
+        "firm": "AYŞEGÜL KAYA",
+        "amountGbp": 177565.96,
+        "reason": "same amount and text copied onto several respondents; counted once under ALPER ÖZTÜRK"
+      },
+      {
+        "id": "fd531bfd-d4a0-4045-8bdf-34f63bcd4a27",
+        "regulator": "SPK",
+        "firm": "EMRE LALE",
+        "amountGbp": 3111.34,
+        "reason": "same amount and text copied onto several respondents; counted once under AYDIN KOÇYİĞİT"
+      }
+    ],
+    "qoq": [
+      {
+        "id": "0147aa37-f449-488b-9e48-8c8c3bcc68d9",
+        "regulator": "FSS",
+        "firm": "KB라이프생명보험",
+        "amountGbp": 1181268,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "03691dd9-bb12-4cb5-982b-f7e6edaf9fd9",
+        "regulator": "AMF",
+        "firm": "Christian Maugey",
+        "amountGbp": 34000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "06a0de93-515d-490a-b474-c6ec4dcfa173",
+        "regulator": "BCB",
+        "firm": "VALLOUREC SOLUCOES TUBULARES DO BRASIL S.A.",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "0a7f8c7c-1bc3-41ad-b7b3-7687366bf55d",
+        "regulator": "BCB",
+        "firm": "BANCO GENIAL S.A.",
+        "amountGbp": 588000,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "0a8db00a-7138-47e6-83c2-d8641b033871",
+        "regulator": "FSS",
+        "firm": "창조투자자문",
+        "amountGbp": 872100,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "0b2fee6d-27c1-43a3-b1a2-435eadc452b9",
+        "regulator": "BCB",
+        "firm": "RICARDO GOMES DE AGUIAR VEIGA",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "12fc36c1-9113-4544-bde5-53163bfe9ece",
+        "regulator": "BCB",
+        "firm": "WILLIAN KENZO YOSHIHIRO",
+        "amountGbp": 102480,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "13cd2dd9-bd4e-4852-8ae5-f1316b8cc191",
+        "regulator": "FSS",
+        "firm": "유퍼스트보험마케팅㈜",
+        "amountGbp": 171,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "1c2b2be4-6c61-4ced-937a-814b24ea93b5",
+        "regulator": "ASIC",
+        "firm": "Downward Spiral Enterprises (Tas) Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Magi Enterprises Pty Ltd"
+      },
+      {
+        "id": "218e2f28-66de-4872-87f5-f38c1c335c09",
+        "regulator": "BCB",
+        "firm": "BANCO GENIAL S.A.",
+        "amountGbp": 1181600,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "22d466fa-32dd-42fb-8f25-9edcbdfeadeb",
+        "regulator": "TWFSC",
+        "firm": "KGI Futures Co., Ltd",
+        "amountGbp": 6000,
+        "reason": "same amount and text copied onto several respondents; counted once under KGI Futures Co., Ltd., and the employee"
+      },
+      {
+        "id": "23b77b67-7a1e-4c46-b6dd-aba3cadbc158",
+        "regulator": "BCB",
+        "firm": "PRISCILA DREBES",
+        "amountGbp": 34160,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "268c0dc9-db97-4c6e-9bdc-6f9821b7f188",
+        "regulator": "FSS",
+        "firm": "다올투자증권 주식회사",
+        "amountGbp": 684000,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "27c47a1b-14f7-4d09-87fc-8e67ba4678ad",
+        "regulator": "BCB",
+        "firm": "PAUL DENIS JOSE NAVARRO",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "27c7bdab-5e81-4818-bcc5-2ae6d6135d1d",
+        "regulator": "BCB",
+        "firm": "IVAN SOBRAL DE OLIVEIRA",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "367a03b8-d01d-4899-b77f-407799c26e8d",
+        "regulator": "BCB",
+        "firm": "GRACA APARECIDA DE JESUS",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "3edd0f23-e1aa-43f9-828d-c55f2ffa17ac",
+        "regulator": "FSS",
+        "firm": "메가㈜",
+        "amountGbp": 8607,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "41d83a3f-2d52-441a-9df5-dd95ca2bc278",
+        "regulator": "BCB",
+        "firm": "JOAO CARLOS GONCALVES BIBBO",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "480a2ad4-f6ec-49e5-8dfb-a36020365a70",
+        "regulator": "FSS",
+        "firm": "대신증권주식회사",
+        "amountGbp": 368220,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "48d20ad7-dc4a-4296-ac3b-5f36f54b3e5b",
+        "regulator": "FSS",
+        "firm": "동양생명보험주식회사",
+        "amountGbp": 4187790,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "4cd1bf16-7d06-4bf9-8fbf-14d8a3ef6ded",
+        "regulator": "FINRA",
+        "firm": "UBS Financial Services Inc.",
+        "amountGbp": 15600000,
+        "reason": "single amount >= GBP 5,000,000 that is not attested against the official notice"
+      },
+      {
+        "id": "4e0da12c-4bc2-4705-a0ec-0ce4e2e54775",
+        "regulator": "BCB",
+        "firm": "DULCE CONSUELO ALVES GOBBE",
+        "amountGbp": 34160,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "4e402bf8-3c01-475c-857d-ad1e0b5cf234",
+        "regulator": "BCB",
+        "firm": "DURVAL QUIEZI",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "50b4649b-bd4c-48a6-adf5-64f63ff658bd",
+        "regulator": "FSS",
+        "firm": "굿리치주식회사",
+        "amountGbp": 14364,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "5172a11f-5d7c-4282-8101-fd219c73a92a",
+        "regulator": "BCB",
+        "firm": "LARS DALSGAARD THOMSEN",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "533c3a2c-7714-429e-ba66-929b62ced5ec",
+        "regulator": "BCB",
+        "firm": "ANDRE SCHWARTZ",
+        "amountGbp": 72240,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "54ed59c0-39a4-4fe1-915c-8cb61a49dc0e",
+        "regulator": "ASIC",
+        "firm": "Hemmes Group Pty Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Prouds Jewellers Pty Ltd"
+      },
+      {
+        "id": "5a6f92fd-218c-47b1-9643-1249be6b26a9",
+        "regulator": "ASIC",
+        "firm": "Swanston Street Holdings Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Prouds Jewellers Pty Ltd"
+      },
+      {
+        "id": "6411245c-ea9e-44f9-afc5-6edee8bcb3e5",
+        "regulator": "SPK",
+        "firm": "ARS İZOLASYON İNŞAAT MALZEMELERİ SANAYİ TİCARET LİMİTED ŞİRKETİ",
+        "amountGbp": 7096.08,
+        "reason": "same amount and text copied onto several respondents; counted once under A ARTIBİR GAYRİMENKUL DEĞERLEME ANONİM ŞİRKETİ"
+      },
+      {
+        "id": "645d6588-be65-4533-aed6-c0829f0bc8ca",
+        "regulator": "SPK",
+        "firm": "UMPAŞ HOLDİNG ANONİM ŞİRKETİ",
+        "amountGbp": 8904.87,
+        "reason": "same amount and text copied onto several respondents; counted once under GÖKHAN KAYMAZ"
+      },
+      {
+        "id": "64d9952b-0c44-424f-a0f3-d4bbcaff8904",
+        "regulator": "SPK",
+        "firm": "MURAT ŞAHİN",
+        "amountGbp": 3111.34,
+        "reason": "same amount and text copied onto several respondents; counted once under MURAT TİMUR"
+      },
+      {
+        "id": "65345030-6253-4ae6-ba49-34d8337e0747",
+        "regulator": "FSS",
+        "firm": "주식회사 제이엠씨자산운용",
+        "amountGbp": 17100,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "6cf629dc-b95f-4763-a041-8051e2b70c0b",
+        "regulator": "BCB",
+        "firm": "LEBES FINANCEIRA S.A. - SOCIEDADE DE CREDITO, FINANCIAMENTO E INVESTIMENTO",
+        "amountGbp": 360640,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "6f483a20-15b2-4581-bd65-578c647f79e8",
+        "regulator": "FSS",
+        "firm": "케이에프지㈜",
+        "amountGbp": 399,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "7006c305-511e-4f5c-808e-5489cb7b5c98",
+        "regulator": "BCB",
+        "firm": "LUIS JOSE REBELLO DE RESENDE",
+        "amountGbp": 25200,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "73b8ec22-ed5d-4302-9ffc-ede232048fd3",
+        "regulator": "BCB",
+        "firm": "ERNESTO GONZALES",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "8018a0ed-8549-4027-8bd4-d8998187ae7d",
+        "regulator": "BCB",
+        "firm": "BLUE WATER EMPREENDIMENTOS LTDA",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "86a45031-cc13-46de-b263-bedf324cb262",
+        "regulator": "BCB",
+        "firm": "PAULO EUGENIO DOS SANTOS",
+        "amountGbp": 3360,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "86b12665-9e4b-4418-a0a1-6aa84a8e2719",
+        "regulator": "FMAAT",
+        "firm": "Pierer Industrie AG",
+        "amountGbp": 117300,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "880dfea1-9d1a-458d-9c82-5ee04fccb3c5",
+        "regulator": "AMF",
+        "firm": "Pierre-Michel Deléglise",
+        "amountGbp": 59500,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "9a5a455c-a8ab-4e4b-a494-20aa6cd62d8f",
+        "regulator": "FSS",
+        "firm": "피에프씨테크놀로지스 주식회사",
+        "amountGbp": 41610,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "9acd4e0f-f18c-480a-9b37-25fd58078660",
+        "regulator": "AMF",
+        "firm": "Financière Fonds Privés",
+        "amountGbp": 85000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "a1c45ae9-0b12-4b54-a6d6-ab1e66aede5c",
+        "regulator": "BCB",
+        "firm": "BANCO GENIAL S.A.",
+        "amountGbp": 1248800,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "a1c4706e-7448-4ce5-b120-6b163b028cc5",
+        "regulator": "FSS",
+        "firm": "KB증권주식회사",
+        "amountGbp": 122892,
+        "reason": "FSS disclosure has several monetary components; stored amount is not one fine"
+      },
+      {
+        "id": "ae13c2d2-edc8-49ac-b8ea-2b52ee083d87",
+        "regulator": "SPK",
+        "firm": "ATIF TUNÇ ATIL",
+        "amountGbp": 177565.96,
+        "reason": "same amount and text copied onto several respondents; counted once under İLHAM ÇELEBİ"
+      },
+      {
+        "id": "b4221853-f103-4938-9b16-821ff766d40c",
+        "regulator": "BCB",
+        "firm": "TREND ETF BLOOMBERG CHINA CLASSE DE INDICE - RESPONSABILIDADE LIMITADA INVESTIMENTO NO EXTERIOR",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "bb2e24dc-25de-4d94-a577-02a2b54e088f",
+        "regulator": "BCB",
+        "firm": "EVARISTO CENSI",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "bc6a5bca-37dd-481b-9858-b4e22502c483",
+        "regulator": "BCB",
+        "firm": "JOSE CARLOS SOUSA PINTO GUIMARAES",
+        "amountGbp": 3080,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "c01e1325-3b90-490c-8e9d-cea9ecf611e5",
+        "regulator": "SC",
+        "firm": "Michael Marcus Liew",
+        "amountGbp": 81000,
+        "reason": "same amount and text copied onto several respondents; counted once under Asia Cornerstone Asset Management Company Limited"
+      },
+      {
+        "id": "c374894c-e21d-49cb-bd28-92fec4cdd245",
+        "regulator": "BCB",
+        "firm": "JOSE AUGUSTO DARCIE",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "c3c9300e-ebf5-42af-aa35-d5f35798ec4b",
+        "regulator": "BCB",
+        "firm": "ELOI D AVILA DE OLIVEIRA",
+        "amountGbp": 3500,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "c6c52cbf-ff23-403b-b580-ab2658eafda9",
+        "regulator": "SPK",
+        "firm": "MÜGE ÇETİN",
+        "amountGbp": 3111.34,
+        "reason": "same amount and text copied onto several respondents; counted once under MURAT TİMUR"
+      },
+      {
+        "id": "c90bf47d-c452-4c53-aebb-60420191ef82",
+        "regulator": "BCB",
+        "firm": "MARCELINO SASS",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "c9706ee6-7eba-467b-9bfc-27b3903c23f1",
+        "regulator": "ASIC",
+        "firm": "Mainfreight Holdings Pty Ltd",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Mainfreight Distribution Pty Limited"
+      },
+      {
+        "id": "d15abe1a-d424-4bcb-8845-e691f369ece3",
+        "regulator": "AMF",
+        "firm": "Thierry de Chambure",
+        "amountGbp": 34000,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "dce4d6df-901d-4990-9e82-381404ab8a47",
+        "regulator": "SPK",
+        "firm": "ÖZGÜR CEM HANCAN",
+        "amountGbp": 3111.34,
+        "reason": "same amount and text copied onto several respondents; counted once under MURAT TİMUR"
+      },
+      {
+        "id": "e1b3bf59-736b-45f3-a46d-ddad99da4962",
+        "regulator": "SC",
+        "firm": "The Rain Maker Mgmt Pte. Ltd.",
+        "amountGbp": 81000,
+        "reason": "same amount and text copied onto several respondents; counted once under Asia Cornerstone Asset Management Company Limited"
+      },
+      {
+        "id": "e33cc40b-75f4-4a31-92fd-4661dcf628a8",
+        "regulator": "AMF",
+        "firm": "Uzès Gestion",
+        "amountGbp": 297500,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "e4c7836c-811a-4406-bea7-f3668f36144d",
+        "regulator": "SPK",
+        "firm": "DAVUT KAYMAZ",
+        "amountGbp": 8904.87,
+        "reason": "same amount and text copied onto several respondents; counted once under GÖKHAN KAYMAZ"
+      },
+      {
+        "id": "ef0cd4c2-d3c3-40f1-8452-37242e4cab53",
+        "regulator": "BCB",
+        "firm": "PAUL DENIS JOSE NAVARRO",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "f6ef9e28-b200-4dd1-8615-ad0411315e39",
+        "regulator": "SPK",
+        "firm": "FEHMİ SERTDEMİR",
+        "amountGbp": 3111.34,
+        "reason": "same amount and text copied onto several respondents; counted once under MURAT TİMUR"
+      },
+      {
+        "id": "f8610c53-e412-4b6a-82b4-046e6d0f039c",
+        "regulator": "AMF",
+        "firm": "Jean-Marie Godet",
+        "amountGbp": 25500,
+        "reason": "one record carries several respondents' amounts ('respectively'); needs splitting"
+      },
+      {
+        "id": "fa069974-38ff-4b23-a1c0-c434ccadd91e",
+        "regulator": "BCB",
+        "firm": "TREND ETF BLOOMBERG ALL COUNTRIES CLASSE DE INDICE - RESPONSABILIDADE LIMITADA",
+        "amountGbp": 1750,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "fa1f32c1-4fde-449a-b39c-525e83c26b72",
+        "regulator": "ASIC",
+        "firm": "Owens Group Australia Pty. Limited",
+        "amountGbp": 100980,
+        "reason": "same amount and text copied onto several respondents; counted once under Mainfreight Distribution Pty Limited"
+      },
+      {
+        "id": "fab0efa4-6486-41f1-97f3-885d36c2e055",
+        "regulator": "SPK",
+        "firm": "BORLEASE OTOMOTİV ANONİM ŞİRKETİ",
+        "amountGbp": 14790.69,
+        "reason": "same amount and text copied onto several respondents; counted once under SARPER VOLKAN ÖZTEN"
+      },
+      {
+        "id": "fd1118b6-5159-4103-88ce-fea2fad7c49d",
+        "regulator": "BCB",
+        "firm": "DANILO GRIMALDI",
+        "amountGbp": 1400,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "fd6d1b36-d020-4676-9a89-b96f62c2029d",
+        "regulator": "BCB",
+        "firm": "OTELMO ALBINO DREBES",
+        "amountGbp": 34160,
+        "reason": "first-instance decision under appeal (BCB, CRSFN); not a final penalty"
+      },
+      {
+        "id": "fdc43d53-eab3-4203-92ec-7a1765491676",
+        "regulator": "SPK",
+        "firm": "AZMİ YALÇIN",
+        "amountGbp": 14790.69,
+        "reason": "same amount and text copied onto several respondents; counted once under SARPER VOLKAN ÖZTEN"
+      }
+    ]
+  }
+}
