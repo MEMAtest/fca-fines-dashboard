@@ -26,9 +26,15 @@ const results = pageCountries().map((country) => {
     },
   };
 });
+// The gate judges the method readers see, on the sources that method uses. The 2.0.0 results above
+// stay as the historical record: that model cannot rate a place added after it was retired, and
+// must not stop an update for it.
+const readiness = countryRiskReleaseReadiness(asOf);
 const canonical = JSON.stringify({
   methodologyVersion: COUNTRY_RISK_METHODOLOGY_VERSION,
   effectiveDate: asOf.toISOString().slice(0, 10),
+  // The verdict is part of the run's identity, so a second run on one day is stored when it differs.
+  gate: { ready: readiness.readyForDefault, reasons: readiness.reasons },
   sources: sources.map(({ id, state, effectiveAt, retrievedAt, sha256 }) => ({ id, state, effectiveAt, retrievedAt, sha256 })),
   results: results.map(({ iso2, current, previous }) => ({
     iso2,
@@ -36,9 +42,6 @@ const canonical = JSON.stringify({
     previous,
   })),
 });
-// The gate judges the method readers see. The 2.0.0 results above stay as the historical record:
-// that model cannot rate a place added after it was retired, and must not stop an update for it.
-const readiness = countryRiskReleaseReadiness(asOf, sources);
 const report = {
   runId: createHash("sha256").update(canonical).digest("hex"),
   generatedAt: asOf.toISOString(),

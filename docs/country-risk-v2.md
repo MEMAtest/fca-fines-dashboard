@@ -140,13 +140,21 @@ npm run country-risk:validate
 The release gate allows the methodology's explicit `provisional` state, but
 fails when any scored source is unhealthy, the published method cannot rate a
 jurisdiction, a jurisdiction lacks complete sanctions coverage, or any
-unexplained 0.0 headline score appears.
+unexplained 0.0 headline score appears. Each reason names the jurisdictions it
+is about.
 
 Since January 2027 the gate judges the published method, not this one
 (`scripts/country-risk/lib/releaseGate.ts`). This model holds no 2024 World Bank
 figures for a place added after it was retired, so it reports Kiribati,
 Micronesia, Tuvalu and Puerto Rico as `insufficient-data`. That is recorded in
-the run and does not stop an update. A test runs the gate on every change.
+the run and does not stop an update.
+
+The sources the gate holds to their age limits are the FATF lists and
+assessments, the sanctions record and the World Bank figures the published
+method uses. The 2024 World Bank copy this model reads is not one of them: it
+passes its 400-day limit in October 2027 and would then have stopped every
+update. The gate's verdict is part of the run hash, so a second run on the same
+day is stored when its verdict differs. A test runs the gate on every change.
 
 Persisted runs are content-addressed and idempotent. PostgreSQL retains:
 
