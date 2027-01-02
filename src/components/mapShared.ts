@@ -2,15 +2,12 @@
  * Risk details for the country maps (world choropleth on /countries, regional map on
  * each report). It carries all country evidence; for outlines alone use worldShapes.ts.
  */
-import {
-  computeCountryRiskScore,
-  type RiskBand,
-  type RiskDomains,
-} from "../data/countryRiskScore.js";
+import type { RiskBand, RiskDomains } from "../data/countryRiskScore.js";
 import { computeCountryRiskCurrent } from "../data/countryRiskMethodology.js";
 import { getCountryByIso2 } from "../data/countries.js";
 import { coveredPlaceByMapName, type CoveredPlace } from "../data/coveredPlaces.js";
 import { iso2ForFeature } from "../data/atlasResolve.js";
+import { governanceHeadlineFigures } from "../data/countryRiskGovernancePresentation.js";
 import { BAND_COLOUR } from "./risk/riskBands.js";
 
 export { BAND_COLOUR };
@@ -28,6 +25,18 @@ export interface FeatureMeta {
   under?: { name: string; band: RiskBand | null; score: number | null };
 }
 
+/**
+ * The tooltip's three bars are the World Bank figures the country page shows,
+ * so the two cannot disagree. Estimates are not borrowed: a place the World Bank
+ * does not cover has no bars.
+ */
+function tooltipFigures(iso2: string): RiskDomains | undefined {
+  const figures = governanceHeadlineFigures(iso2);
+  if (!figures) return undefined;
+  const { corruption, ruleOfLaw, politicalStability, accountability } = figures;
+  return { corruption, ruleOfLaw, politicalStability, accountability };
+}
+
 /** Points and polygons must use the same published result and tooltip context. */
 export function countryMapMeta(iso2: string | undefined, atlasName = ""): FeatureMeta {
   const country = iso2 && getCountryByIso2(iso2);
@@ -42,14 +51,12 @@ export function countryMapMeta(iso2: string | undefined, atlasName = ""): Featur
     return { ...meta, under: { name: parent.name, score, band } };
   }
   const { score, band } = computeCountryRiskCurrent(country.iso2);
-  const context = computeCountryRiskScore(country.iso2);
   return {
     iso2: country.iso2,
     name: country.name,
     score,
     band,
-    // Only the three WGI mini-bars use the legacy domains.
-    domains: context.hasGovernance ? context.domains : undefined,
+    domains: tooltipFigures(country.iso2),
   };
 }
 

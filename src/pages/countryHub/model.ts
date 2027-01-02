@@ -1,4 +1,4 @@
-import { countrySlug, getCountryBySlug } from "../../data/countries.js";
+import { countrySlug, getCountryByIso2, getCountryBySlug } from "../../data/countries.js";
 import { getNarrative } from "../../data/countryNarratives.js";
 import { officialListNames, officialListsFor } from "../../data/officialLists.js";
 import { ruleFacts as factsFor } from "../../data/ruleFacts.js";
@@ -18,12 +18,13 @@ import { snapshotSeries } from "../../data/scoreMovers.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "../../data/sanctionsApprovedData.js";
 import { comparePairSlug } from "../../data/countryCompare.js";
 import { getGovernanceVintage } from "../../data/governanceV4.js";
+import { nameInSentence } from "../../data/nameInSentence.js";
 import { CPI_TOTAL } from "../../data/cpiData.js";
 import { countryRiskSourcesForMethodology } from "../../data/countryRiskSources.js";
 import { latestCountryRiskSourceCheck } from "../../data/countryRiskPresentation.js";
 import { buildCountryRiskV3PublicExplanation } from "../../data/countryRiskV3Presentation.js";
 import { buildCountryRiskContext } from "../../data/countryRiskContext.js";
-import { buildCountryRiskGovernanceEvidenceRows } from "../../data/countryRiskGovernancePresentation.js";
+import { buildCountryRiskGovernanceEvidenceRows, governanceHeadlineFigures } from "../../data/countryRiskGovernancePresentation.js";
 import { getRegulatorySignalCountry } from "../../data/regulatorySignal.js";
 import { buildCountryView, formatDate, globalRank } from "../../data/countryView.js";
 import { buildSanctionsStatement } from "../../data/countrySanctionsStatement.js";
@@ -115,10 +116,16 @@ export function buildHubModel(
     headline: `EU decision ${renewal.decision} renewed specific measures. Check the scope, other applicable restrictions and named parties before proceeding.`,
     short: "EU measures renewed · check scope",
   } : recordedStatement;
+  // A territory with no figures of its own is given the weakest among its state and that state's
+  // other territories (estimatedGovernance.ts), and the source line has to say so.
+  const estimatedFrom = riskV3.pillars.governance.estimatedFrom;
+  const family = estimatedFrom ? getCountryByIso2(country.parent ?? "") : undefined;
+  const worldBankYear = getGovernanceVintage(estimatedFrom?.iso2 ?? country.iso2);
+  const worldBankSource = family ? `${worldBankYear}, estimated from ${nameInSentence(family.name)} and its territories` : worldBankYear;
   // What the rating rests on. The corruption index is context, so it is not listed here.
   const sources = [
     `FATF ratings and lists (${formatDate(view.lastPlenary)} plenary)`,
-    `World Bank governance indicators (${getGovernanceVintage(country.iso2)})`,
+    `World Bank governance indicators (${worldBankSource})`,
     "UN, UK, EU and US country sanctions",
   ];
 
@@ -135,7 +142,8 @@ export function buildHubModel(
         : "Outside the FATF regional network";
 
   // Framework signals: deterministic, data-derived only (no invented statutes).
-  const ruleOfLaw = breakdown.domains.find((d) => d.key === "ruleOfLaw");
+  // The same World Bank rows as the drivers tab, so this figure cannot drift from them.
+  const governmentAndRuleOfLaw = governanceHeadlineFigures(country.iso2)?.governmentAndRuleOfLaw ?? null;
   const sanctionsSignal = sanctionsStatement.short;
   // EU tax blacklist (Annex I) — a licence-clean signal, shown only when listed.
   const euTaxListed = isEuTaxListed(country.iso2);
@@ -214,13 +222,13 @@ export function buildHubModel(
     {
       label: "Government and rule of law",
       value:
-        ruleOfLaw && ruleOfLaw.risk !== null
-          ? `${ruleOfLaw.risk.toFixed(1)}/10 risk`
-          : "No data",
+        governmentAndRuleOfLaw !== null
+          ? `${governmentAndRuleOfLaw.toFixed(1)}/10 risk`
+          : "No World Bank figures",
     },
   ];
   const ruleFacts = factsFor(view);
-  return { ruleFacts, lists, officialLists, listNames, position, bandNote, euHighRisk, rank, publicExplanation, countryRiskContext, governanceEvidenceRows, latestSourceCheck, scoreAvailable, publishedScore, publishedBand, snapshotHistory, trendSource, effectiveScoreHistory, tiles, watchpointsAll, regulatorySignal, peerBars, sources, fatfNetworkLabel, ruleOfLaw, sanctionsSignal, sanctionsStatement, euTaxListed, egmont, meLink, sourcesLastUpdated, daysToPlenary, nextPlenaryLabel, boReg, boRegisterAccess, frameworkSignals, statusHeading, riskV3, publicSurface, breakdown, globalAverage, regionalPeers, decision, scoreHistory, regulatory, cpi, sanctionsTier, hasComprehensiveSanctions, attribution, sectorExposure };
+  return { worldBankSource, ruleFacts, lists, officialLists, listNames, position, bandNote, euHighRisk, rank, publicExplanation, countryRiskContext, governanceEvidenceRows, latestSourceCheck, scoreAvailable, publishedScore, publishedBand, snapshotHistory, trendSource, effectiveScoreHistory, tiles, watchpointsAll, regulatorySignal, peerBars, sources, fatfNetworkLabel, sanctionsSignal, sanctionsStatement, euTaxListed, egmont, meLink, sourcesLastUpdated, daysToPlenary, nextPlenaryLabel, boReg, boRegisterAccess, frameworkSignals, statusHeading, riskV3, publicSurface, breakdown, globalAverage, regionalPeers, decision, scoreHistory, regulatory, cpi, sanctionsTier, hasComprehensiveSanctions, attribution, sectorExposure };
 }
 
 export type HubModel = ReturnType<typeof buildHubModel> & {

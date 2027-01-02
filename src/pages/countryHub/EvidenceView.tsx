@@ -16,6 +16,7 @@ import type { HubModel } from "./model.js";
 import { OfficialLists } from "./OfficialLists.js";
 import { searchSources, sourceLibrary, SOURCE_USE_LABEL, type SourceUse } from "./sourceLibrary.js";
 import type { Go } from "./useProfileTabs.js";
+import { egmontStatusLine } from "../../data/egmontMembership.js";
 
 const CountryRegionalMap = lazy(() => import("../../components/CountryRegionalMap.js").then((mod) => ({ default: mod.CountryRegionalMap })));
 
@@ -156,7 +157,7 @@ export function Pager({ label, page, pages, total, onPage }: { label: string; pa
 const PEOPLE = 6;
 
 function Regulators({ m, open }: { m: HubModel; open: OpenDetail }) {
-  const { country, regulatory, regulatorySignal, fatfNetworkLabel, meLink, egmont } = m;
+  const { country, regulatory, regulatorySignal, fatfNetworkLabel, meLink } = m;
   const [page, setPage] = useState(0);
   const authorities = regulatorySignal?.authorities ?? [];
   const pages = Math.ceil(authorities.length / PEOPLE);
@@ -187,7 +188,7 @@ function Regulators({ m, open }: { m: HubModel; open: OpenDetail }) {
         <dl className="cv-pairs">
           <div><dt>FATF network</dt><dd>{fatfNetworkLabel}</dd></div>
           {meLink && <div><dt>Last mutual evaluation</dt><dd><a href={meLink.reportUrl} target="_blank" rel="noopener noreferrer">{meLink.year} report <ExternalLink size={13} aria-hidden="true" /></a></dd></div>}
-          <div><dt>Financial intelligence unit</dt><dd>{egmont ? `Egmont Group member${egmont.fiu ? ` (${egmont.fiu})` : ""}${egmont.suspended ? ", suspended since Oct 2023" : ""}` : "Not an Egmont Group member"}</dd></div>
+          <div><dt>Financial intelligence unit</dt><dd>{egmontStatusLine(country.iso2, ", ")}</dd></div>
           {regulatory.regulators.length > 0 && <div><dt>Fines we track</dt><dd>{regulatory.regulators.map((item) => <Link key={item.code} to={item.overviewPath} title={item.fullName}>{item.code}</Link>)}</dd></div>}
         </dl>
         <button type="button" className="cv-link" onClick={() => open({ kind: "regulators" })}>Full regulatory detail <ArrowRight size={16} aria-hidden="true" /></button>

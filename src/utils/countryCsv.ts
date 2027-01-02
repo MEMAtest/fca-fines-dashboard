@@ -53,9 +53,7 @@ export function buildCountryCsv(rows: CountryIndexEntry[], options: CountryCsvOp
       e.country.region,
       e.fatf ? fatfLabel(e.fatf.listing) : "Not listed",
       e.sanctionsCoverageComplete
-        ? e.sanctionsTier
-          ? sanctionsTierLabel(e.sanctionsTier)
-          : "No country sanctions"
+        ? e.sanctionsLabel ?? (e.sanctionsTier ? sanctionsTierLabel(e.sanctionsTier) : "No country sanctions")
         : "Information incomplete",
     ]
       .map(csvCell)

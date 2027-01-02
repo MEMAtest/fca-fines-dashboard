@@ -190,6 +190,19 @@ function formatAssessmentMonth(ym: string | null | undefined): string | null {
   return new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
+/**
+ * The year of the mutual evaluation behind a FATF figure, so its age is plain.
+ * Technical grades can be re-rated later, and then that year is given too.
+ */
+export function assessedNote(iso2: string, pillar: { key: string; score: number | null }): string | null {
+  if (pillar.score === null || (pillar.key !== "effectiveness" && pillar.key !== "safeguards")) return null;
+  const record = getCurrentFatfAssessment(iso2);
+  const year = record?.assessmentDate?.slice(0, 4);
+  if (!year) return null;
+  const updated = pillar.key === "safeguards" ? record?.ratingsDate?.slice(0, 4) : undefined;
+  return updated && updated > year ? `assessed ${year}, updated ${updated}` : `assessed ${year}`;
+}
+
 function weightMeta(pillar: PillarEntry, sourceNote?: string | null): string {
   const pct = Math.round(pillar.appliedWeight * 100);
   const parts: string[] = [];

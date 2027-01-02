@@ -98,6 +98,20 @@ describe("buildCountryCsv", () => {
     expect(row).toContain("Comprehensive");
   });
 
+  it("uses the list's own words for sanctions when it has them", () => {
+    const rows = bodyLines(buildCountryCsv([
+      entry({ country: { name: "Lebanon", iso2: "LB", region: "Middle East" }, sanctionsTier: "sectoral", sanctionsGroup: "arms-embargo", sanctionsLabel: "Arms embargo" }),
+      entry({ country: { name: "Serbia", iso2: "RS", region: "Europe" }, sanctionsGroup: "none", sanctionsLabel: "No country sanctions (old claims rule only)" }),
+      entry({ country: { name: "Chad", iso2: "TD", region: "Africa" }, sanctionsCoverageComplete: false, sanctionsLabel: "No country sanctions" }),
+    ]));
+    expect(rows[0]).toContain(",Arms embargo");
+    expect(rows[0]).not.toContain("Sectoral");
+    expect(rows[1]).toContain("No country sanctions (old claims rule only)");
+    // Nothing is claimed while the check is not finished.
+    expect(rows[2]).toContain("Information incomplete");
+    expect(rows[2]).not.toContain("No country sanctions");
+  });
+
   it("guards formula injection in country names", () => {
     const csv = buildCountryCsv([entry({ country: { name: "=HYPERLINK(1)", iso2: "XX", region: "R" } })]);
     expect(bodyLines(csv)[0]).toContain(",'=HYPERLINK(1),");

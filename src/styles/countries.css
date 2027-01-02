@@ -229,3 +229,8 @@
 .co-opening { min-height: 70vh; margin: 0; padding: 24px 0; color: var(--ra-text-secondary); }
 .co-download { display: inline-flex; flex-direction: column; gap: 4px; }
 .co-download [role="alert"] { max-width: 240px; color: #8a1c1c; font-size: .8125rem; line-height: 1.35; }
+
+.co-page .co-territories { flex: 0 0 auto; cursor: pointer; }
+.co-territories input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ra-accent-fill); cursor: pointer; }
+.co-territories > span { flex: 1 1 auto !important; white-space: nowrap; }
+@media (max-width: 640px) { .co-page .co-territories, .co-page .co-browse .co-territories { flex: 1 1 100%; } }

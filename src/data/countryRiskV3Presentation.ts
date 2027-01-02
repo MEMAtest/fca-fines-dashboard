@@ -84,10 +84,27 @@ export function countryRiskV3ResultKindExplanation(kind: CountryRiskV3Result["re
   return "Some underlying evidence is unavailable; the available pillars are reweighted transparently and the result should not be treated as equally certain as a composite score.";
 }
 
+/** What the score is, and what it is not. */
+export const COUNTRY_SCORE_MEASURES =
+  "Measures how strong a country's financial-crime controls and institutions are, not how much crime passes through it.";
+/** The same point where crime and conflict are also named. */
+export const COUNTRY_SCORE_AND_EXPOSURE =
+  "The score measures controls and institutions. Crime exposure and conflict are shown separately on each country page and never change the score.";
+
+/**
+ * A limiting reason in the words a reader sees. The engine's own sentence stays
+ * as it is, because the API and the published history store it.
+ */
+export function readerLimitingReason(reason: string): string {
+  return reason === "Provisional: we retain the previous calculation because a full assessment or governance evidence is missing."
+    ? "A full FATF assessment or governance figures are missing, so this rating uses only the parts we can score."
+    : reason;
+}
+
 export function countryRiskV3StatusExplanation(status: CountryRiskV3Result["status"], estimated = false): string {
   if (estimated) return "This rating is provisional. Governance and political stability are estimated because the World Bank publishes no figures here.";
   if (status === "complete") return "All four risk factors are available.";
-  if (status === "provisional") return "This rating is provisional. We retain the previous calculation where information is missing, rather than treating gaps as low risk.";
+  if (status === "provisional") return "This rating is provisional. Some evidence is missing, so it uses only the parts we can score. A gap is never treated as low risk.";
   return "No scored evidence is available, so no headline score is published.";
 }
 
@@ -179,7 +196,7 @@ export function buildCountryRiskV3PublicExplanation(result: CountryRiskV3Result)
     },
     beneficialOwnershipNote: result.beneficialOwnership.note,
     // Pages add their own full stop when they join these.
-    missingInformation: result.limitingReasons.map((reason) => reason.replace(/\.$/, "")),
+    missingInformation: result.limitingReasons.map((reason) => readerLimitingReason(reason).replace(/\.$/, "")),
     calculation: buildCountryRiskV3Calculation(result, keys),
     minimumNote: minimumScoreSentence(result),
   };

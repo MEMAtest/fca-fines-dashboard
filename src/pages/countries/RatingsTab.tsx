@@ -9,7 +9,7 @@ import { BANDS_ASCENDING, RISK_BANDS } from "../../components/risk/riskBands.js"
 import { comparePath } from "../../data/countryCompare.js";
 import type { CountryIndexEntry } from "../../data/countryView.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
-import { countryPath, FILTER_KEYS, matchesFilters, readFilters, sortEntries, type CountryCounts, type SortKey } from "./data.js";
+import { countryPath, FILTER_KEYS, matchesFilters, readFilters, sortEntries, upgradeFilterParams, type CountryCounts, type SortKey } from "./data.js";
 import { JurisdictionFilters } from "./JurisdictionFilters.js";
 import { SelectedCountry } from "./SelectedCountry.js";
 
@@ -126,7 +126,7 @@ export function RatingsTab({ index, counts, regions, sanctionsReady, ...selectio
   const selectedAdded = compare.some((entry) => entry.country.iso2 === selected.country.iso2);
 
   const set = (changes: Record<string, string>) => setParams((current) => {
-    const next = new URLSearchParams(current);
+    const next = upgradeFilterParams(new URLSearchParams(current));
     // A new filter or order starts again at the first page.
     next.delete("page");
     for (const [key, value] of Object.entries(changes)) {

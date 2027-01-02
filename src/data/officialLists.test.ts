@@ -65,6 +65,17 @@ describe("map layers", () => {
     expect(eu.sort()).toEqual(Object.keys(EU_HIGH_RISK_LIST).sort());
   });
 
+  it("shows an arms embargo as its own group on the sanctions layer, and leaves old claims rules off it", () => {
+    const layer = buildLayer("sanctions", index)!;
+    const group = (label: string) => layer.groups.find((item) => item.label === label)?.codes ?? [];
+    expect(group("Arms embargo only")).toEqual(expect.arrayContaining(["CN", "LB", "ZW"]));
+    expect(group("Sectoral")).toContain("BY");
+    expect(group("Sectoral").filter((code) => group("Arms embargo only").includes(code))).toEqual([]);
+    const coloured = membersOf(layer).map((item) => item.code);
+    expect(coloured).not.toContain("RS");
+    expect(coloured).not.toContain("ME");
+  });
+
   it("puts a country in the band of its longest single list, never the sum", () => {
     const list = (count: number) => ({ id: "un" as const, publishedAt: "2026-12-27", readAt: "2026-12-28", records: 1, countries: { IR: [count, 0, 0] as [number, number, number] } });
     const layer = buildLayer("names", index, [list(60), { ...list(70), id: "uk" }])!;

@@ -1,5 +1,5 @@
 import { ShieldCheck } from "lucide-react";
-import { countryRiskV3PillarLabel, countryRiskV3BandLabel, countryRiskV3ConfidenceLabel, countryRiskV3OverlayLabel, countryRiskV3StatusLabel } from "../data/countryRiskV3Presentation.js";
+import { countryRiskV3PillarLabel, countryRiskV3BandLabel, countryRiskV3ConfidenceLabel, countryRiskV3OverlayLabel, countryRiskV3StatusLabel, readerLimitingReason } from "../data/countryRiskV3Presentation.js";
 import { minimumScoreSentence } from "../data/countryRiskMinimumScore.js";
 import {
   CountryRiskEvidencePopover,
@@ -99,7 +99,7 @@ export function countryRiskV3PanelPayload(
   const minimumNote = minimumScoreSentence(result);
   const notes = [
     minimumNote,
-    result.limitingReasons.length ? `Information to note: ${result.limitingReasons.join("; ")}.` : null,
+    result.limitingReasons.length ? `Information to note: ${result.limitingReasons.map((reason) => readerLimitingReason(reason).replace(/\.$/, "")).join("; ")}.` : null,
   ].filter(Boolean);
   return {
     methodologyVersion: result.methodologyVersion,

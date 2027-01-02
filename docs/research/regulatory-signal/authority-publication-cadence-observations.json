@@ -1,14 +1,14 @@
 {
   "generatedAt": "2026-08-20T12:11:07.553Z",
-  "candidateAuthoritiesInspected": 265,
+  "candidateAuthoritiesInspected": 268,
   "accessStates": {
-    "reachable": 216,
+    "reachable": 219,
     "challenge-protected": 44,
     "http-404": 4,
     "timeout": 1
   },
   "provisionalCadenceSignals": {
-    "no-dated-first-page-signal": 146,
+    "no-dated-first-page-signal": 149,
     "not-observable": 49,
     "low-frequency-first-page-signal": 40,
     "active-first-page-signal": 4,
@@ -16,8 +16,8 @@
     "frequent-first-page-signal": 5
   },
   "publicationRelevance": {
-    "generic-or-ambiguous-link": 89,
-    "strong-official-publication-candidate": 115,
+    "generic-or-ambiguous-link": 90,
+    "strong-official-publication-candidate": 117,
     "not-observable": 49,
     "plausible-official-publication-candidate": 12
   },
@@ -6228,6 +6228,70 @@
       "latest_observed_month": null,
       "provisional_cadence_signal": "no-dated-first-page-signal",
       "interpretation": "The official authority page exposes Orders and bulletins, but no dated first-page signal was used to infer frequency or inactivity.",
+      "error": null
+    },
+    {
+      "iso2": "FM",
+      "country": "Micronesia",
+      "authority": "FSM Banking Board",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "candidate_label": "Annual reports page",
+      "candidate_url": "https://bankingboard.gov.fm/annual-reports.htm",
+      "final_url": "https://bankingboard.gov.fm/annual-reports.htm",
+      "access_state": "reachable",
+      "http_status": 200,
+      "title": "FSM Banking Board",
+      "publication_relevance": "generic-or-ambiguous-link",
+      "observed_months_2024_2026": [],
+      "observed_month_count": 0,
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "interpretation": "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not.",
+      "error": null
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Financial Institutions (OCIF)",
+      "roles": [
+        "prudential_supervision",
+        "securities"
+      ],
+      "candidate_label": "Administrative actions (legal affairs page)",
+      "candidate_url": "https://ocif.pr.gov/en/asuntos-legales",
+      "final_url": "https://ocif.pr.gov/en/asuntos-legales",
+      "access_state": "reachable",
+      "http_status": 200,
+      "title": "OCIF",
+      "publication_relevance": "strong-official-publication-candidate",
+      "observed_months_2024_2026": [],
+      "observed_month_count": 0,
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "interpretation": "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not.",
+      "error": null
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Insurance (OCS)",
+      "roles": [
+        "insurance"
+      ],
+      "candidate_label": "Final orders against regulated firms",
+      "candidate_url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados",
+      "final_url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados",
+      "access_state": "reachable",
+      "http_status": 200,
+      "title": "OCS | Oficina del Comisionado de Seguros",
+      "publication_relevance": "strong-official-publication-candidate",
+      "observed_months_2024_2026": [],
+      "observed_month_count": 0,
+      "latest_observed_month": null,
+      "provisional_cadence_signal": "no-dated-first-page-signal",
+      "interpretation": "The official page was reached. No dated first-page signal was used to infer how often it publishes, or that it does not.",
       "error": null
     }
   ]

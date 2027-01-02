@@ -126,7 +126,7 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
       "An embeddable SVG badge showing the current v4 jurisdiction risk band and 0-10 score, coloured by band. Withheld jurisdictions render a \"Not rated\" variant and unknown codes return a 404 badge. Add ?methodology=v2 for the historical badge.",
     example: "curl https://regactions.com/api/badge/GB.svg",
     fields: [
-      { name: "(response body)", type: "image/svg+xml", description: "A self-contained SVG badge, e.g. \"United Kingdom AML risk: Low (1.9/10)\", sized to its text." },
+      { name: "(response body)", type: "image/svg+xml", description: "A self-contained SVG badge, e.g. \"United Kingdom AML risk: Lower (1.9/10)\", sized to its text." },
       { name: "iso2 (path)", type: "string", description: "ISO 3166-1 alpha-2 code, case-insensitive; an optional \".svg\" suffix is stripped." },
       { name: "Content-Type", type: "header", description: "image/svg+xml; charset=utf-8." },
       { name: "Cache-Control", type: "header", description: "public, s-maxage=86400 for rated/withheld badges; shorter for 404 badges." },
@@ -137,10 +137,11 @@ export const DEVELOPER_ENDPOINTS: ApiEndpoint[] = [
     path: "/api/regulatory-signal/list",
     title: "Regulatory ecosystem list",
     summary:
-      "Evidence-first ecosystem summaries for 214 jurisdictions. Micronesia, Kiribati, Tuvalu and Puerto Rico have no research record yet. The transparency index is null in this research-only release; authority publication states and RegActions coverage remain separate from Country Risk v3.",
+      "Evidence-first ecosystem summaries by jurisdiction. The transparency index is null in this research-only release; authority publication states and RegActions coverage remain separate from Country Risk v3.",
     example: `curl https://regactions.com/api/regulatory-signal/list \\\n  ${REGISTERED_API_HEADER}`,
     fields: [
-      { name: "count", type: "number", description: "Number of jurisdictions returned (214 unless filtered by ?region=)." },
+      { name: "region (query)", type: "string", description: "Optional, any case: Africa, Americas, Asia Pacific, Europe or Middle East. Deprecated: the old value Offshore / IFC still returns the places that used to be in it." },
+      { name: "count", type: "number", description: "Number of jurisdictions returned." },
       { name: "rows[].country", type: "object", description: "Jurisdiction identity and region." },
       { name: "rows[].ecosystem", type: "object", description: "Mapped authority count, mandate-family counts and research depth." },
       { name: "rows[].evidenceDisposition", type: "object", description: "Explicit local, parent-context, structural or unobservable evidence state." },

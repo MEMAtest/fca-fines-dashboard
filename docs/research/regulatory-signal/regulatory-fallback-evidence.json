@@ -3,10 +3,10 @@
   "methodologyVersion": "fallback-evidence-1.0.0",
   "status": "research-only",
   "generatedAt": "2026-08-20T12:09:41.497Z",
-  "totalJurisdictions": 214,
-  "totalAuthorities": 643,
+  "totalJurisdictions": 218,
+  "totalAuthorities": 649,
   "evidenceLevelCounts": {
-    "identity-confirmed": 612,
+    "identity-confirmed": 618,
     "enforcement-visible": 31
   },
   "transparencyIndex": null,
@@ -5849,7 +5849,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Financial Regulatory Authority*",
+            "name": "Financial Regulatory Authority",
             "website": "http://www.fra.gov.eg/",
             "roles": [
               {
@@ -10199,7 +10199,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Financial Intelligence Agency of Liberia\t(FIA-LIBERIA)",
+            "name": "Financial Intelligence Agency of Liberia (FIA-LIBERIA)",
             "website": "https://www.fialiberia.gov.lr/",
             "roles": [
               {
@@ -12620,7 +12620,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Autorité Marocaine du Marché des Capitaux*",
+            "name": "Autorité Marocaine du Marché des Capitaux",
             "website": "http://www.ammc.ma/",
             "roles": [
               {
@@ -14612,7 +14612,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Securities and Exchange Commission*",
+            "name": "Securities and Exchange Commission",
             "website": "http://www.sec.gov.ng/",
             "roles": [
               {
@@ -16017,7 +16017,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Seychelles  Financial Intelligence Unit (Seychelles FIU)",
+            "name": "Seychelles Financial Intelligence Unit (Seychelles FIU)",
             "website": "http://www.seychellesfiu.sc/",
             "roles": [
               {
@@ -20580,7 +20580,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Comisión Nacional de Valores*",
+            "name": "Comisión Nacional de Valores",
             "website": "http://www.cnv.gob.ar/",
             "roles": [
               {
@@ -22289,7 +22289,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Comissão de Valores Mobiliários*",
+            "name": "Comissão de Valores Mobiliários",
             "website": "http://www.cvm.gov.br/",
             "roles": [
               {
@@ -22988,7 +22988,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Autorité des marchés financiers*",
+            "name": "Autorité des marchés financiers",
             "website": "http://www.lautorite.qc.ca/",
             "roles": [
               {
@@ -23897,7 +23897,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Ontario Securities Commission*",
+            "name": "Ontario Securities Commission",
             "website": "http://www.osc.ca/",
             "roles": [
               {
@@ -34181,7 +34181,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Commodity Futures Trading Commission*",
+            "name": "Commodity Futures Trading Commission",
             "website": "http://www.cftc.gov/",
             "roles": [
               {
@@ -35727,7 +35727,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Securities and Exchange Commission*",
+            "name": "Securities and Exchange Commission",
             "website": "http://www.sec.gov/",
             "roles": [
               {
@@ -36897,7 +36897,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Australian Securities and Investments Commission*",
+            "name": "Australian Securities and Investments Commission",
             "website": "http://www.asic.gov.au/",
             "roles": [
               {
@@ -38743,7 +38743,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "China Securities Regulatory Commission*",
+            "name": "China Securities Regulatory Commission",
             "website": "http://www.csrc.gov.cn/pub/csrc_en/",
             "roles": [
               {
@@ -39506,7 +39506,7 @@
         ],
         "authorities": [
           {
-            "name": "Fiji  Financial Intelligence Unit (Fiji-FIU)",
+            "name": "Fiji Financial Intelligence Unit (Fiji-FIU)",
             "website": "http://www.fijifiu.gov.fj/",
             "roles": [
               {
@@ -40340,7 +40340,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Securities and Exchange Board of India*",
+            "name": "Securities and Exchange Board of India",
             "website": "http://www.sebi.gov.in/",
             "roles": [
               {
@@ -41079,7 +41079,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Japan  Financial Intelligence Center (JAFIC)",
+            "name": "Japan Financial Intelligence Center (JAFIC)",
             "website": "http://www.npa.go.jp/sosikihanzai/jafic/index_e.htm",
             "roles": [
               {
@@ -42281,7 +42281,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Financial Services Commission/Financial Supervisory Service*",
+            "name": "Financial Services Commission/Financial Supervisory Service",
             "website": "http://www.fsc.go.kr/eng",
             "roles": [
               {
@@ -42834,7 +42834,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Korea  Financial Intelligence Unit (KoFIU)",
+            "name": "Korea Financial Intelligence Unit (KoFIU)",
             "website": "https://www.kofiu.go.kr/eng/main.do",
             "roles": [
               {
@@ -44126,7 +44126,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Securities Commission*",
+            "name": "Securities Commission",
             "website": "http://www.sc.com.my/",
             "roles": [
               {
@@ -44728,7 +44728,7 @@
         ],
         "authorities": [
           {
-            "name": "Domestic  Financial Intelligence Unit (DFIU)",
+            "name": "Domestic Financial Intelligence Unit (DFIU)",
             "website": null,
             "roles": [
               {
@@ -46833,7 +46833,7 @@
         ],
         "authorities": [
           {
-            "name": "Niue  Financial Intelligence Unit (Niue FIU)",
+            "name": "Niue Financial Intelligence Unit (Niue FIU)",
             "website": null,
             "roles": [
               {
@@ -51254,7 +51254,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Securities and Exchange Commission*",
+            "name": "Securities and Exchange Commission",
             "website": "http://www.sec.or.th/",
             "roles": [
               {
@@ -52510,7 +52510,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Vanuatu  Financial Intelligence Unit (FIU-Vanuatu)",
+            "name": "Vanuatu Financial Intelligence Unit (FIU-Vanuatu)",
             "website": "http://fiu.gov.vu/",
             "roles": [
               {
@@ -53361,7 +53361,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Joint  Financial Intelligence Unit (JFIU)",
+            "name": "Joint Financial Intelligence Unit (JFIU)",
             "website": "http://www.jfiu.gov.hk/en/",
             "roles": [
               {
@@ -53655,7 +53655,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Securities and Futures Commission*",
+            "name": "Securities and Futures Commission",
             "website": "https://www.sfc.hk/web/EN/index.html",
             "roles": [
               {
@@ -56353,7 +56353,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Financial Services and Markets Authority*",
+            "name": "Financial Services and Markets Authority",
             "website": "http://www.fsma.be/",
             "roles": [
               {
@@ -60723,7 +60723,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Autorité des marchés financiers*",
+            "name": "Autorité des marchés financiers",
             "website": "http://www.amf-france.org/",
             "roles": [
               {
@@ -62412,7 +62412,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Hellenic Capital Market Commission*",
+            "name": "Hellenic Capital Market Commission",
             "website": "http://www.hcmc.gr/",
             "roles": [
               {
@@ -63120,7 +63120,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Hungarian  Financial Intelligence Unit (HFIU)",
+            "name": "Hungarian Financial Intelligence Unit (HFIU)",
             "website": "https://pei.nav.gov.hu/",
             "roles": [
               {
@@ -64585,7 +64585,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Commissione Nazionale per le Società e la Borsa*",
+            "name": "Commissione Nazionale per le Società e la Borsa",
             "website": "http://www.consob.it/",
             "roles": [
               {
@@ -68760,7 +68760,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "The Dutch Authority for the Financial Markets*",
+            "name": "The Dutch Authority for the Financial Markets",
             "website": "http://www.afm.nl/",
             "roles": [
               {
@@ -73024,7 +73024,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Comisión Nacional del Mercado de Valores*",
+            "name": "Comisión Nacional del Mercado de Valores",
             "website": "http://www.cnmv.es/",
             "roles": [
               {
@@ -75451,7 +75451,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "UK  Financial Intelligence Unit (UKFIU)",
+            "name": "UK Financial Intelligence Unit (UKFIU)",
             "website": "http://www.nationalcrimeagency.gov.uk/",
             "roles": [
               {
@@ -77424,7 +77424,7 @@
         ],
         "authorities": [
           {
-            "name": "Capital Markets Authority*",
+            "name": "Capital Markets Authority",
             "website": "http://www.cma.gov.kw/",
             "roles": [
               {
@@ -79157,7 +79157,7 @@
         ],
         "authorities": [
           {
-            "name": "Capital Market Authority*",
+            "name": "Capital Market Authority",
             "website": "http://www.cma.org.sa/",
             "roles": [
               {
@@ -79931,7 +79931,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Capital Markets Board*",
+            "name": "Capital Markets Board",
             "website": "http://www.cmb.gov.tr/",
             "roles": [
               {
@@ -80315,7 +80315,7 @@
         ],
         "authorities": [
           {
-            "name": "Capital Market Authority*",
+            "name": "Capital Market Authority",
             "website": "http://www.sca.ae/",
             "roles": [
               {
@@ -82012,7 +82012,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Isle of Man  Financial Intelligence Unit (FIU-IOM)",
+            "name": "Isle of Man Financial Intelligence Unit (FIU-IOM)",
             "website": "http://www.fiu.im/",
             "roles": [
               {
@@ -86044,7 +86044,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Intelligence Unit – Curaçao (FIU -  Curaçao)",
+            "name": "Intelligence Unit – Curaçao (FIU - Curaçao)",
             "website": "http://mot.cw/web/motweb/motweb.nsf/web/home?opendocument",
             "roles": [
               {
@@ -86907,7 +86907,7 @@
             "externalContextCandidates": []
           },
           {
-            "name": "Securities Commission of The Bahamas*",
+            "name": "Securities Commission of The Bahamas",
             "website": "http://www.scb.gov.bs/",
             "roles": [
               {
@@ -88481,6 +88481,880 @@
         "periodicAuthorities": 0,
         "lowFrequencyAuthorities": 0,
         "unknownAuthorities": 1,
+        "latestObservedMonth": null,
+        "latestObservedPrecision": null
+      },
+      "secondaryReporting": null,
+      "sources": [
+        "https://www.bis.org/cbanks.htm",
+        "https://www.bis.org/regauth.htm",
+        "https://www.iosco.org/v2/about/?subsection=membership&memid=1",
+        "https://www.iais.org/about-the-iais/iais-members/",
+        "https://www.iopsweb.org/en/membership/iops-members-and-observers.html",
+        "https://egmontgroup.org/members-by-region/"
+      ],
+      "limitations": [
+        "This release is an evidence map only. The Regulatory Transparency Index is intentionally null pending source qualification and shadow calibration.",
+        "Official directory membership identifies mandate evidence; it does not establish supervisory effectiveness.",
+        "Reachability and publication candidates are research observations, not a validated regulator-specific cadence score.",
+        "RegActions coverage is separate from the country-risk v3 score, FATF status, sanctions and beneficial-ownership context."
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "methodologyVersion": "research-only-1.0.0",
+      "status": "research-only",
+      "transparencyIndex": null,
+      "generatedAt": "2026-08-20T12:09:41.497Z",
+      "country": {
+        "iso2": "FM",
+        "iso3": "FSM",
+        "name": "Micronesia",
+        "region": "Asia Pacific",
+        "subregion": "Oceania",
+        "parentJurisdiction": null
+      },
+      "evidenceDisposition": {
+        "state": "local-authority-evidence",
+        "label": "Local authority evidence",
+        "note": "Only the banking supervisor is confirmed from an official page. The FSM Insurance Board's website did not answer on 1 January 2027, and no official page for a financial intelligence unit, securities or pension supervisor was found. Not recorded does not mean it does not exist.",
+        "externalEvidenceUrl": null
+      },
+      "ecosystem": {
+        "researchDepth": "limited",
+        "authorityCount": 1,
+        "roleFamilies": [
+          {
+            "key": "centralBanking",
+            "label": "Central banking",
+            "authorityCount": 0
+          },
+          {
+            "key": "prudential",
+            "label": "Prudential supervision",
+            "authorityCount": 1
+          },
+          {
+            "key": "securities",
+            "label": "Securities",
+            "authorityCount": 0
+          },
+          {
+            "key": "insurance",
+            "label": "Insurance",
+            "authorityCount": 0
+          },
+          {
+            "key": "pensions",
+            "label": "Pensions",
+            "authorityCount": 0
+          },
+          {
+            "key": "financialIntelligence",
+            "label": "Financial intelligence",
+            "authorityCount": 0
+          }
+        ],
+        "authorities": [
+          {
+            "name": "FSM Banking Board",
+            "website": "https://bankingboard.gov.fm/",
+            "roles": [
+              {
+                "key": "prudential_supervision",
+                "label": "Prudential supervision"
+              }
+            ],
+            "accessState": "reachable",
+            "accessLabel": "Official site reachable",
+            "publicationUrl": "https://bankingboard.gov.fm/annual-reports.htm",
+            "directorySources": [
+              "OFFICIAL_NATIONAL"
+            ],
+            "directoryEvidenceUrls": [
+              "https://bankingboard.gov.fm/mandate.htm"
+            ],
+            "researchEffectiveAt": "2027-01-01T23:20:00.000Z",
+            "retrievedAt": "2027-01-01T23:20:00.000Z",
+            "researchPublicationSnapshotCheckedAt": "2027-01-01T23:20:00.000Z",
+            "evidenceLevel": "identity-confirmed",
+            "mandate": [
+              {
+                "key": "prudential_supervision",
+                "label": "Prudential supervision"
+              }
+            ],
+            "identityProvenance": {
+              "directorySources": [
+                "OFFICIAL_NATIONAL"
+              ],
+              "evidenceUrls": [
+                "https://bankingboard.gov.fm/mandate.htm"
+              ]
+            },
+            "publicationCandidates": [
+              {
+                "label": "Annual reports page",
+                "url": "https://bankingboard.gov.fm/annual-reports.htm",
+                "publicationKind": "regulatory-update",
+                "publicationRouteType": "publication_or_report",
+                "sourceHostScope": "authority-owned",
+                "qualificationState": "manual-review-required",
+                "archiveBoundary": "first-page-only-unvalidated",
+                "publicationRelevance": "generic-or-ambiguous-link",
+                "provisionalSignal": "no-dated-first-page-signal",
+                "observedMonths": [],
+                "observedMonthCount": 0,
+                "latestObservedMonth": null,
+                "contextLabel": "unqualified-candidate"
+              }
+            ],
+            "activity": {
+              "signal": "unknown",
+              "status": "provisional-first-page-scan",
+              "scanContract": {
+                "scanType": "automated-first-page-date-scan",
+                "startMonth": "2024-01",
+                "endMonth": "2026-08",
+                "asOf": "2026-08-20",
+                "datePrecision": "month",
+                "archiveBoundary": "first-page-only-unvalidated"
+              },
+              "observedMonthCount": 0,
+              "observedMonths": [],
+              "latestObservedMonth": null,
+              "latestObservedPrecision": null,
+              "source": "not-qualified-or-not-observable",
+              "evidenceUrl": null,
+              "note": "No qualified authority-owned dated route supports an activity signal. This is not evidence of inactivity; blocked, external-context, low-frequency and unvalidated sources remain unknown."
+            },
+            "publicationRelevance": "generic-or-ambiguous-link",
+            "publicationRouteType": "publication_or_report",
+            "sourceHostScope": "authority-owned",
+            "publicationKind": "regulatory-update",
+            "regulatoryUpdates": [],
+            "enforcementCandidates": [],
+            "externalContextCandidates": []
+          }
+        ]
+      },
+      "regActionsCoverage": {
+        "configuredRegulators": 0,
+        "liveRegulators": 0,
+        "liveRegulatorCodes": [],
+        "pipelineRegulatorCodes": [],
+        "observedRecords": 0,
+        "latestObservedAction": null,
+        "state": "ecosystem-mapped-no-validated-feed"
+      },
+      "activitySignal": {
+        "label": "not assessed",
+        "neutral": true,
+        "note": "No recent RegActions observation is not evidence that no enforcement exists. Publication cadence, access and coverage may explain the absence."
+      },
+      "activitySummary": {
+        "scanContract": {
+          "scanType": "automated-first-page-date-scan",
+          "startMonth": "2024-01",
+          "endMonth": "2026-08",
+          "asOf": "2026-08-20",
+          "datePrecision": "month",
+          "archiveBoundary": "first-page-only-unvalidated"
+        },
+        "recentAuthorities": 0,
+        "periodicAuthorities": 0,
+        "lowFrequencyAuthorities": 0,
+        "unknownAuthorities": 1,
+        "latestObservedMonth": null,
+        "latestObservedPrecision": null
+      },
+      "secondaryReporting": null,
+      "sources": [
+        "https://www.bis.org/cbanks.htm",
+        "https://www.bis.org/regauth.htm",
+        "https://www.iosco.org/v2/about/?subsection=membership&memid=1",
+        "https://www.iais.org/about-the-iais/iais-members/",
+        "https://www.iopsweb.org/en/membership/iops-members-and-observers.html",
+        "https://egmontgroup.org/members-by-region/"
+      ],
+      "limitations": [
+        "This release is an evidence map only. The Regulatory Transparency Index is intentionally null pending source qualification and shadow calibration.",
+        "Official directory membership identifies mandate evidence; it does not establish supervisory effectiveness.",
+        "Reachability and publication candidates are research observations, not a validated regulator-specific cadence score.",
+        "RegActions coverage is separate from the country-risk v3 score, FATF status, sanctions and beneficial-ownership context."
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "methodologyVersion": "research-only-1.0.0",
+      "status": "research-only",
+      "transparencyIndex": null,
+      "generatedAt": "2026-08-20T12:09:41.497Z",
+      "country": {
+        "iso2": "KI",
+        "iso3": "KIR",
+        "name": "Kiribati",
+        "region": "Asia Pacific",
+        "subregion": "Oceania",
+        "parentJurisdiction": null
+      },
+      "evidenceDisposition": {
+        "state": "local-authority-evidence",
+        "label": "Local authority evidence",
+        "note": "No official page for a financial intelligence unit, central bank or securities regulator was confirmed. Not recorded does not mean it does not exist.",
+        "externalEvidenceUrl": null
+      },
+      "ecosystem": {
+        "researchDepth": "moderate",
+        "authorityCount": 1,
+        "roleFamilies": [
+          {
+            "key": "centralBanking",
+            "label": "Central banking",
+            "authorityCount": 0
+          },
+          {
+            "key": "prudential",
+            "label": "Prudential supervision",
+            "authorityCount": 1
+          },
+          {
+            "key": "securities",
+            "label": "Securities",
+            "authorityCount": 0
+          },
+          {
+            "key": "insurance",
+            "label": "Insurance",
+            "authorityCount": 1
+          },
+          {
+            "key": "pensions",
+            "label": "Pensions",
+            "authorityCount": 1
+          },
+          {
+            "key": "financialIntelligence",
+            "label": "Financial intelligence",
+            "authorityCount": 0
+          }
+        ],
+        "authorities": [
+          {
+            "name": "Kiribati Financial Supervisory Authority",
+            "website": "https://www.kfsa.gov.ki/",
+            "roles": [
+              {
+                "key": "prudential_supervision",
+                "label": "Prudential supervision"
+              },
+              {
+                "key": "insurance",
+                "label": "Insurance"
+              },
+              {
+                "key": "pensions",
+                "label": "Pensions"
+              }
+            ],
+            "accessState": "reachable",
+            "accessLabel": "Official site reachable",
+            "publicationUrl": null,
+            "directorySources": [
+              "OFFICIAL_NATIONAL"
+            ],
+            "directoryEvidenceUrls": [
+              "https://www.kfsa.gov.ki/our-services.html",
+              "http://www.kfsa.gov.ki/images/Downloads/KFIA.pdf"
+            ],
+            "researchEffectiveAt": "2027-01-01T23:20:00.000Z",
+            "retrievedAt": "2027-01-01T23:20:00.000Z",
+            "researchPublicationSnapshotCheckedAt": "2027-01-01T23:20:00.000Z",
+            "evidenceLevel": "identity-confirmed",
+            "mandate": [
+              {
+                "key": "prudential_supervision",
+                "label": "Prudential supervision"
+              },
+              {
+                "key": "insurance",
+                "label": "Insurance"
+              },
+              {
+                "key": "pensions",
+                "label": "Pensions"
+              }
+            ],
+            "identityProvenance": {
+              "directorySources": [
+                "OFFICIAL_NATIONAL"
+              ],
+              "evidenceUrls": [
+                "https://www.kfsa.gov.ki/our-services.html",
+                "http://www.kfsa.gov.ki/images/Downloads/KFIA.pdf"
+              ]
+            },
+            "publicationCandidates": [],
+            "activity": {
+              "signal": "unknown",
+              "status": "provisional-first-page-scan",
+              "scanContract": {
+                "scanType": "automated-first-page-date-scan",
+                "startMonth": "2024-01",
+                "endMonth": "2026-08",
+                "asOf": "2026-08-20",
+                "datePrecision": "month",
+                "archiveBoundary": "first-page-only-unvalidated"
+              },
+              "observedMonthCount": 0,
+              "observedMonths": [],
+              "latestObservedMonth": null,
+              "latestObservedPrecision": null,
+              "source": "not-qualified-or-not-observable",
+              "evidenceUrl": null,
+              "note": "No qualified authority-owned dated route supports an activity signal. This is not evidence of inactivity; blocked, external-context, low-frequency and unvalidated sources remain unknown."
+            },
+            "publicationRelevance": null,
+            "publicationRouteType": null,
+            "sourceHostScope": null,
+            "publicationKind": "unknown",
+            "regulatoryUpdates": [],
+            "enforcementCandidates": [],
+            "externalContextCandidates": []
+          }
+        ]
+      },
+      "regActionsCoverage": {
+        "configuredRegulators": 0,
+        "liveRegulators": 0,
+        "liveRegulatorCodes": [],
+        "pipelineRegulatorCodes": [],
+        "observedRecords": 0,
+        "latestObservedAction": null,
+        "state": "ecosystem-mapped-no-validated-feed"
+      },
+      "activitySignal": {
+        "label": "not assessed",
+        "neutral": true,
+        "note": "No recent RegActions observation is not evidence that no enforcement exists. Publication cadence, access and coverage may explain the absence."
+      },
+      "activitySummary": {
+        "scanContract": {
+          "scanType": "automated-first-page-date-scan",
+          "startMonth": "2024-01",
+          "endMonth": "2026-08",
+          "asOf": "2026-08-20",
+          "datePrecision": "month",
+          "archiveBoundary": "first-page-only-unvalidated"
+        },
+        "recentAuthorities": 0,
+        "periodicAuthorities": 0,
+        "lowFrequencyAuthorities": 0,
+        "unknownAuthorities": 1,
+        "latestObservedMonth": null,
+        "latestObservedPrecision": null
+      },
+      "secondaryReporting": null,
+      "sources": [
+        "https://www.bis.org/cbanks.htm",
+        "https://www.bis.org/regauth.htm",
+        "https://www.iosco.org/v2/about/?subsection=membership&memid=1",
+        "https://www.iais.org/about-the-iais/iais-members/",
+        "https://www.iopsweb.org/en/membership/iops-members-and-observers.html",
+        "https://egmontgroup.org/members-by-region/"
+      ],
+      "limitations": [
+        "This release is an evidence map only. The Regulatory Transparency Index is intentionally null pending source qualification and shadow calibration.",
+        "Official directory membership identifies mandate evidence; it does not establish supervisory effectiveness.",
+        "Reachability and publication candidates are research observations, not a validated regulator-specific cadence score.",
+        "RegActions coverage is separate from the country-risk v3 score, FATF status, sanctions and beneficial-ownership context."
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "methodologyVersion": "research-only-1.0.0",
+      "status": "research-only",
+      "transparencyIndex": null,
+      "generatedAt": "2026-08-20T12:09:41.497Z",
+      "country": {
+        "iso2": "TV",
+        "iso3": "TUV",
+        "name": "Tuvalu",
+        "region": "Asia Pacific",
+        "subregion": "Oceania",
+        "parentJurisdiction": null
+      },
+      "evidenceDisposition": {
+        "state": "local-authority-evidence",
+        "label": "Local authority evidence",
+        "note": "No official page for an insurance, securities or pension supervisor or a central bank was confirmed. Not recorded does not mean it does not exist.",
+        "externalEvidenceUrl": null
+      },
+      "ecosystem": {
+        "researchDepth": "limited",
+        "authorityCount": 2,
+        "roleFamilies": [
+          {
+            "key": "centralBanking",
+            "label": "Central banking",
+            "authorityCount": 0
+          },
+          {
+            "key": "prudential",
+            "label": "Prudential supervision",
+            "authorityCount": 1
+          },
+          {
+            "key": "securities",
+            "label": "Securities",
+            "authorityCount": 0
+          },
+          {
+            "key": "insurance",
+            "label": "Insurance",
+            "authorityCount": 0
+          },
+          {
+            "key": "pensions",
+            "label": "Pensions",
+            "authorityCount": 0
+          },
+          {
+            "key": "financialIntelligence",
+            "label": "Financial intelligence",
+            "authorityCount": 1
+          }
+        ],
+        "authorities": [
+          {
+            "name": "Banking Commission of Tuvalu",
+            "website": "https://finance.gov.tv/",
+            "roles": [
+              {
+                "key": "prudential_supervision",
+                "label": "Prudential supervision"
+              }
+            ],
+            "accessState": "reachable",
+            "accessLabel": "Official site reachable",
+            "publicationUrl": null,
+            "directorySources": [
+              "OFFICIAL_NATIONAL"
+            ],
+            "directoryEvidenceUrls": [
+              "https://finance.gov.tv/wp-content/uploads/2022/05/Banking-Commission-Act.pdf"
+            ],
+            "researchEffectiveAt": "2027-01-01T23:20:00.000Z",
+            "retrievedAt": "2027-01-01T23:20:00.000Z",
+            "researchPublicationSnapshotCheckedAt": "2027-01-01T23:20:00.000Z",
+            "evidenceLevel": "identity-confirmed",
+            "mandate": [
+              {
+                "key": "prudential_supervision",
+                "label": "Prudential supervision"
+              }
+            ],
+            "identityProvenance": {
+              "directorySources": [
+                "OFFICIAL_NATIONAL"
+              ],
+              "evidenceUrls": [
+                "https://finance.gov.tv/wp-content/uploads/2022/05/Banking-Commission-Act.pdf"
+              ]
+            },
+            "publicationCandidates": [],
+            "activity": {
+              "signal": "unknown",
+              "status": "provisional-first-page-scan",
+              "scanContract": {
+                "scanType": "automated-first-page-date-scan",
+                "startMonth": "2024-01",
+                "endMonth": "2026-08",
+                "asOf": "2026-08-20",
+                "datePrecision": "month",
+                "archiveBoundary": "first-page-only-unvalidated"
+              },
+              "observedMonthCount": 0,
+              "observedMonths": [],
+              "latestObservedMonth": null,
+              "latestObservedPrecision": null,
+              "source": "not-qualified-or-not-observable",
+              "evidenceUrl": null,
+              "note": "No qualified authority-owned dated route supports an activity signal. This is not evidence of inactivity; blocked, external-context, low-frequency and unvalidated sources remain unknown."
+            },
+            "publicationRelevance": null,
+            "publicationRouteType": null,
+            "sourceHostScope": null,
+            "publicationKind": "unknown",
+            "regulatoryUpdates": [],
+            "enforcementCandidates": [],
+            "externalContextCandidates": []
+          },
+          {
+            "name": "Financial Intelligence Unit (Ministry of Finance and Economic Development)",
+            "website": "https://finance.gov.tv/financial-intelligence-unit/",
+            "roles": [
+              {
+                "key": "financial_intelligence",
+                "label": "Financial intelligence"
+              }
+            ],
+            "accessState": "reachable",
+            "accessLabel": "Official site reachable",
+            "publicationUrl": null,
+            "directorySources": [
+              "OFFICIAL_NATIONAL"
+            ],
+            "directoryEvidenceUrls": [
+              "https://finance.gov.tv/financial-intelligence-unit/"
+            ],
+            "researchEffectiveAt": "2027-01-01T23:20:00.000Z",
+            "retrievedAt": "2027-01-01T23:20:00.000Z",
+            "researchPublicationSnapshotCheckedAt": "2027-01-01T23:20:00.000Z",
+            "evidenceLevel": "identity-confirmed",
+            "mandate": [
+              {
+                "key": "financial_intelligence",
+                "label": "Financial intelligence"
+              }
+            ],
+            "identityProvenance": {
+              "directorySources": [
+                "OFFICIAL_NATIONAL"
+              ],
+              "evidenceUrls": [
+                "https://finance.gov.tv/financial-intelligence-unit/"
+              ]
+            },
+            "publicationCandidates": [],
+            "activity": {
+              "signal": "unknown",
+              "status": "provisional-first-page-scan",
+              "scanContract": {
+                "scanType": "automated-first-page-date-scan",
+                "startMonth": "2024-01",
+                "endMonth": "2026-08",
+                "asOf": "2026-08-20",
+                "datePrecision": "month",
+                "archiveBoundary": "first-page-only-unvalidated"
+              },
+              "observedMonthCount": 0,
+              "observedMonths": [],
+              "latestObservedMonth": null,
+              "latestObservedPrecision": null,
+              "source": "not-qualified-or-not-observable",
+              "evidenceUrl": null,
+              "note": "No qualified authority-owned dated route supports an activity signal. This is not evidence of inactivity; blocked, external-context, low-frequency and unvalidated sources remain unknown."
+            },
+            "publicationRelevance": null,
+            "publicationRouteType": null,
+            "sourceHostScope": null,
+            "publicationKind": "unknown",
+            "regulatoryUpdates": [],
+            "enforcementCandidates": [],
+            "externalContextCandidates": []
+          }
+        ]
+      },
+      "regActionsCoverage": {
+        "configuredRegulators": 0,
+        "liveRegulators": 0,
+        "liveRegulatorCodes": [],
+        "pipelineRegulatorCodes": [],
+        "observedRecords": 0,
+        "latestObservedAction": null,
+        "state": "ecosystem-mapped-no-validated-feed"
+      },
+      "activitySignal": {
+        "label": "not assessed",
+        "neutral": true,
+        "note": "No recent RegActions observation is not evidence that no enforcement exists. Publication cadence, access and coverage may explain the absence."
+      },
+      "activitySummary": {
+        "scanContract": {
+          "scanType": "automated-first-page-date-scan",
+          "startMonth": "2024-01",
+          "endMonth": "2026-08",
+          "asOf": "2026-08-20",
+          "datePrecision": "month",
+          "archiveBoundary": "first-page-only-unvalidated"
+        },
+        "recentAuthorities": 0,
+        "periodicAuthorities": 0,
+        "lowFrequencyAuthorities": 0,
+        "unknownAuthorities": 2,
+        "latestObservedMonth": null,
+        "latestObservedPrecision": null
+      },
+      "secondaryReporting": null,
+      "sources": [
+        "https://www.bis.org/cbanks.htm",
+        "https://www.bis.org/regauth.htm",
+        "https://www.iosco.org/v2/about/?subsection=membership&memid=1",
+        "https://www.iais.org/about-the-iais/iais-members/",
+        "https://www.iopsweb.org/en/membership/iops-members-and-observers.html",
+        "https://egmontgroup.org/members-by-region/"
+      ],
+      "limitations": [
+        "This release is an evidence map only. The Regulatory Transparency Index is intentionally null pending source qualification and shadow calibration.",
+        "Official directory membership identifies mandate evidence; it does not establish supervisory effectiveness.",
+        "Reachability and publication candidates are research observations, not a validated regulator-specific cadence score.",
+        "RegActions coverage is separate from the country-risk v3 score, FATF status, sanctions and beneficial-ownership context."
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "methodologyVersion": "research-only-1.0.0",
+      "status": "research-only",
+      "transparencyIndex": null,
+      "generatedAt": "2026-08-20T12:09:41.497Z",
+      "country": {
+        "iso2": "PR",
+        "iso3": "PRI",
+        "name": "Puerto Rico",
+        "region": "Americas",
+        "subregion": "US Caribbean Territory",
+        "parentJurisdiction": "US"
+      },
+      "evidenceDisposition": {
+        "state": "local-authority-evidence",
+        "label": "Local authority evidence",
+        "note": "Local Puerto Rico authority evidence is distinct from applicable United States federal parent context; no parent authority is reclassified as local.",
+        "externalEvidenceUrl": null
+      },
+      "ecosystem": {
+        "researchDepth": "moderate",
+        "authorityCount": 2,
+        "roleFamilies": [
+          {
+            "key": "centralBanking",
+            "label": "Central banking",
+            "authorityCount": 0
+          },
+          {
+            "key": "prudential",
+            "label": "Prudential supervision",
+            "authorityCount": 1
+          },
+          {
+            "key": "securities",
+            "label": "Securities",
+            "authorityCount": 1
+          },
+          {
+            "key": "insurance",
+            "label": "Insurance",
+            "authorityCount": 1
+          },
+          {
+            "key": "pensions",
+            "label": "Pensions",
+            "authorityCount": 0
+          },
+          {
+            "key": "financialIntelligence",
+            "label": "Financial intelligence",
+            "authorityCount": 0
+          }
+        ],
+        "authorities": [
+          {
+            "name": "Office of the Commissioner of Financial Institutions (OCIF)",
+            "website": "https://ocif.pr.gov/en",
+            "roles": [
+              {
+                "key": "prudential_supervision",
+                "label": "Prudential supervision"
+              },
+              {
+                "key": "securities",
+                "label": "Securities"
+              }
+            ],
+            "accessState": "reachable",
+            "accessLabel": "Official site reachable",
+            "publicationUrl": "https://ocif.pr.gov/en/asuntos-legales",
+            "directorySources": [
+              "OFFICIAL_NATIONAL"
+            ],
+            "directoryEvidenceUrls": [
+              "https://ocif.pr.gov/en/sobre-nosotros"
+            ],
+            "researchEffectiveAt": "2027-01-01T23:20:00.000Z",
+            "retrievedAt": "2027-01-01T23:20:00.000Z",
+            "researchPublicationSnapshotCheckedAt": "2027-01-01T23:20:00.000Z",
+            "evidenceLevel": "identity-confirmed",
+            "mandate": [
+              {
+                "key": "prudential_supervision",
+                "label": "Prudential supervision"
+              },
+              {
+                "key": "securities",
+                "label": "Securities"
+              }
+            ],
+            "identityProvenance": {
+              "directorySources": [
+                "OFFICIAL_NATIONAL"
+              ],
+              "evidenceUrls": [
+                "https://ocif.pr.gov/en/sobre-nosotros"
+              ]
+            },
+            "publicationCandidates": [
+              {
+                "label": "Administrative actions (legal affairs page)",
+                "url": "https://ocif.pr.gov/en/asuntos-legales",
+                "publicationKind": "enforcement",
+                "publicationRouteType": "enforcement_archive",
+                "sourceHostScope": "authority-owned",
+                "qualificationState": "manual-review-required",
+                "archiveBoundary": "first-page-only-unvalidated",
+                "publicationRelevance": "strong-official-publication-candidate",
+                "provisionalSignal": "no-dated-first-page-signal",
+                "observedMonths": [],
+                "observedMonthCount": 0,
+                "latestObservedMonth": null,
+                "contextLabel": "unqualified-candidate"
+              }
+            ],
+            "activity": {
+              "signal": "unknown",
+              "status": "provisional-first-page-scan",
+              "scanContract": {
+                "scanType": "automated-first-page-date-scan",
+                "startMonth": "2024-01",
+                "endMonth": "2026-08",
+                "asOf": "2026-08-20",
+                "datePrecision": "month",
+                "archiveBoundary": "first-page-only-unvalidated"
+              },
+              "observedMonthCount": 0,
+              "observedMonths": [],
+              "latestObservedMonth": null,
+              "latestObservedPrecision": null,
+              "source": "not-qualified-or-not-observable",
+              "evidenceUrl": null,
+              "note": "No qualified authority-owned dated route supports an activity signal. This is not evidence of inactivity; blocked, external-context, low-frequency and unvalidated sources remain unknown."
+            },
+            "publicationRelevance": "strong-official-publication-candidate",
+            "publicationRouteType": "enforcement_archive",
+            "sourceHostScope": "authority-owned",
+            "publicationKind": "enforcement",
+            "regulatoryUpdates": [],
+            "enforcementCandidates": [],
+            "externalContextCandidates": []
+          },
+          {
+            "name": "Office of the Commissioner of Insurance (OCS)",
+            "website": "https://www.ocs.pr.gov/en-us",
+            "roles": [
+              {
+                "key": "insurance",
+                "label": "Insurance"
+              }
+            ],
+            "accessState": "reachable",
+            "accessLabel": "Official site reachable",
+            "publicationUrl": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados",
+            "directorySources": [
+              "OFFICIAL_NATIONAL"
+            ],
+            "directoryEvidenceUrls": [
+              "https://www.ocs.pr.gov/en-us"
+            ],
+            "researchEffectiveAt": "2027-01-01T23:20:00.000Z",
+            "retrievedAt": "2027-01-01T23:20:00.000Z",
+            "researchPublicationSnapshotCheckedAt": "2027-01-01T23:20:00.000Z",
+            "evidenceLevel": "identity-confirmed",
+            "mandate": [
+              {
+                "key": "insurance",
+                "label": "Insurance"
+              }
+            ],
+            "identityProvenance": {
+              "directorySources": [
+                "OFFICIAL_NATIONAL"
+              ],
+              "evidenceUrls": [
+                "https://www.ocs.pr.gov/en-us"
+              ]
+            },
+            "publicationCandidates": [
+              {
+                "label": "Final orders against regulated firms",
+                "url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados",
+                "publicationKind": "enforcement",
+                "publicationRouteType": "enforcement_archive",
+                "sourceHostScope": "authority-owned",
+                "qualificationState": "manual-review-required",
+                "archiveBoundary": "first-page-only-unvalidated",
+                "publicationRelevance": "strong-official-publication-candidate",
+                "provisionalSignal": "no-dated-first-page-signal",
+                "observedMonths": [],
+                "observedMonthCount": 0,
+                "latestObservedMonth": null,
+                "contextLabel": "unqualified-candidate"
+              }
+            ],
+            "activity": {
+              "signal": "unknown",
+              "status": "provisional-first-page-scan",
+              "scanContract": {
+                "scanType": "automated-first-page-date-scan",
+                "startMonth": "2024-01",
+                "endMonth": "2026-08",
+                "asOf": "2026-08-20",
+                "datePrecision": "month",
+                "archiveBoundary": "first-page-only-unvalidated"
+              },
+              "observedMonthCount": 0,
+              "observedMonths": [],
+              "latestObservedMonth": null,
+              "latestObservedPrecision": null,
+              "source": "not-qualified-or-not-observable",
+              "evidenceUrl": null,
+              "note": "No qualified authority-owned dated route supports an activity signal. This is not evidence of inactivity; blocked, external-context, low-frequency and unvalidated sources remain unknown."
+            },
+            "publicationRelevance": "strong-official-publication-candidate",
+            "publicationRouteType": "enforcement_archive",
+            "sourceHostScope": "authority-owned",
+            "publicationKind": "enforcement",
+            "regulatoryUpdates": [],
+            "enforcementCandidates": [],
+            "externalContextCandidates": []
+          }
+        ]
+      },
+      "regActionsCoverage": {
+        "configuredRegulators": 0,
+        "liveRegulators": 0,
+        "liveRegulatorCodes": [],
+        "pipelineRegulatorCodes": [],
+        "observedRecords": 0,
+        "latestObservedAction": null,
+        "state": "ecosystem-mapped-no-validated-feed"
+      },
+      "activitySignal": {
+        "label": "not assessed",
+        "neutral": true,
+        "note": "No recent RegActions observation is not evidence that no enforcement exists. Publication cadence, access and coverage may explain the absence."
+      },
+      "activitySummary": {
+        "scanContract": {
+          "scanType": "automated-first-page-date-scan",
+          "startMonth": "2024-01",
+          "endMonth": "2026-08",
+          "asOf": "2026-08-20",
+          "datePrecision": "month",
+          "archiveBoundary": "first-page-only-unvalidated"
+        },
+        "recentAuthorities": 0,
+        "periodicAuthorities": 0,
+        "lowFrequencyAuthorities": 0,
+        "unknownAuthorities": 2,
         "latestObservedMonth": null,
         "latestObservedPrecision": null
       },

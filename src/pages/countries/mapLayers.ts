@@ -93,9 +93,10 @@ function describe(id: LayerId, index: readonly CountryIndexEntry[], names: reado
         id, title: "Under country sanctions", rest: "No country sanctions",
         about: "Sanctions the UN, UK, EU or US aim at the country itself. People and firms can be sanctioned anywhere, so always screen names. Ukraine is not coloured, but its occupied regions are under UK, EU and US bans.",
         groups: [
-          { label: "Comprehensive", colour: RED, codes: where((entry) => entry.sanctionsTier === "comprehensive") },
-          { label: "Sectoral", colour: AMBER, codes: where((entry) => entry.sanctionsTier === "sectoral") },
-          { label: "Targeted", colour: BLUE, codes: where((entry) => entry.sanctionsTier === "targeted") },
+          { label: "Comprehensive", colour: RED, codes: where((entry) => entry.sanctionsGroup === "comprehensive") },
+          { label: "Sectoral", colour: AMBER, codes: where((entry) => entry.sanctionsGroup === "sectoral") },
+          { label: "Arms embargo only", colour: TEAL, codes: where((entry) => entry.sanctionsGroup === "arms-embargo") },
+          { label: "Targeted", colour: BLUE, codes: where((entry) => entry.sanctionsGroup === "targeted") },
         ].filter((group) => group.codes.length),
       };
     case "us-drugs": {

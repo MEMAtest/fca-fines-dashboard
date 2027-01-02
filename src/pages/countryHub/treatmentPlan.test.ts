@@ -134,6 +134,23 @@ describe("treatment checklists", () => {
     }
   });
 
+  it("writes the country's name as a sentence needs it, without moving saved ticks", () => {
+    const checks = checksFor("onboarding", {}, positionOf("US"));
+    const connection = checks.find((item) => item.id === "connection")!;
+    expect(connection.title).toBe("Assess the connection to the United States");
+    // The key as it was before the wording changed: ticks and notes saved then still belong to this check.
+    expect(connection.key).toBe("connection:1ew1jp1");
+    expect(checks.find((item) => item.id === "ownership")!.consider).toContain("Confirm owners from two independent sources, as we have no full ownership register on record for the United States");
+    expect(checksFor("monitoring", {}, positionOf("NL")).find((item) => item.id === "reassess")!.consider[0]).toBe("Use the current rating for the Netherlands");
+    // A name that needs nothing is left alone, and no sentence starts with a small "the".
+    expect(checksFor("onboarding", {}, MALTA).find((item) => item.id === "connection")!.title).toBe("Assess the connection to Malta");
+    for (const { m } of positions) {
+      for (const item of checksFor("onboarding", {}, m.position)) {
+        for (const text of [item.title, item.summary, ...item.consider, item.caution]) expect(text, text).not.toMatch(/(^|\. )the [A-Z]| the the /);
+      }
+    }
+  });
+
   it("changes with the answers and ignores one it does not know", () => {
     const ids = (answers: Record<string, string>) => checksFor("onboarding", answers, MALTA).map((item) => item.id);
     expect(ids({ customer: "company" })).toEqual(["entity", "ownership", "sanctions", "purpose", "connection"]);

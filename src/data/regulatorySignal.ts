@@ -1,4 +1,5 @@
 import manifest from "./regulatorySignalManifest.json" with { type: "json" };
+import { getCountryByIso2 } from "./countries.js";
 
 export type RegulatorySignalRole =
   | "central_banking"
@@ -312,8 +313,9 @@ function mapRow(row: ManifestRow): RegulatorySignalCountry {
     iso2: row.i,
     iso3: row.c,
     name: row.n,
-    region: row.r,
-    subregion: row.s,
+    // The country list is the authority on geography; the research file is older.
+    region: getCountryByIso2(row.i)?.region ?? row.r,
+    subregion: getCountryByIso2(row.i)?.subregion ?? row.s,
     parentJurisdiction: row.p,
     authorityEvidenceState: row.e === "external-risk-evidence-only" ? "external-evidence-only" : row.e as RegulatoryEvidenceState,
     authorityEvidenceNote: row.q,

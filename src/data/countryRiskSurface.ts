@@ -30,6 +30,8 @@ import {
 import {
   EGMONT_REVIEWED,
   EGMONT_SOURCE_URL,
+  egmontCoverState,
+  getEgmontCover,
   getEgmontMember,
 } from "./egmontMembership.js";
 import {
@@ -145,6 +147,7 @@ function fatfActionFor(iso2: string): CountryRiskFatfActionRecord {
 function contextualSignalsFor(iso2: string): CountryRiskContextSignal[] {
   const network = getFatfNetwork(iso2);
   const egmont = getEgmontMember(iso2);
+  const egmontCover = egmont ? undefined : getEgmontCover(iso2);
   const boRegister = getBoRegister(iso2);
   const cpi = getCpi(iso2);
   const euTaxListed = isEuTaxListed(iso2);
@@ -186,10 +189,12 @@ function contextualSignalsFor(iso2: string): CountryRiskContextSignal[] {
     {
       id: "egmont-fiu",
       label: "Egmont Group FIU",
-      state: egmont?.suspended ? "suspended" : egmont ? "present" : "absent",
+      state: egmont?.suspended ? "suspended" : egmont || egmontCover ? "present" : "absent",
       value: egmont
         ? `${egmont.fiu ?? "FIU membership"}${egmont.suspended ? " (membership suspended)" : ""}`
-        : "No Egmont member FIU identified",
+        : egmontCover
+          ? `Covered by ${egmontCover.fiu}, the unit for ${egmontCoverState(egmontCover.state)}`
+          : "No Egmont member FIU identified",
       scored: false,
       effectiveAt: EGMONT_REVIEWED,
       retrievedAt: EGMONT_REVIEWED,

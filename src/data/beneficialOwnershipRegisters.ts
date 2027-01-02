@@ -5,6 +5,7 @@ import {
   type BeneficialOwnershipRegisterEntry,
   type BeneficialOwnershipRegisterRecord,
 } from "./beneficialOwnershipRegisterData.js";
+import { getBoRegisterReview } from "./boRegisterReview.js";
 
 export type BoRegisterAccessTier =
   | "cdd-accessible"
@@ -20,6 +21,8 @@ export interface BoRegisterEvidence {
   tier: BoRegisterAccessTier;
   /** Every live register Open Ownership records for the jurisdiction. */
   registers: BeneficialOwnershipRegisterEntry[];
+  /** Set where the official position differs from the source data; see boRegisterReview.ts. */
+  reviewNote?: string;
   /** True when at least one register covers the whole economy rather than one sector. */
   fullEconomy: boolean;
   label: string;
@@ -105,7 +108,9 @@ export function getBoRegisters(iso2: string | null | undefined): BeneficialOwner
 export function beneficialOwnershipRegisterRisk(iso2: string | null | undefined): BoRegisterEvidence {
   const record = getBoRegisters(iso2);
   const registers = record?.registers ?? [];
-  const fullEconomy = registers.some(isFullEconomy);
+  const review = getBoRegisterReview(iso2);
+  // A register that no longer holds the country's own companies covers part of the economy, whatever the source row says.
+  const fullEconomy = registers.some(isFullEconomy) && review?.coversDomesticCompanies !== false;
   // Rank on the whole-economy registers where any exist. A country is not
   // marked down because its trusts register is narrower than its companies
   // register; it is marked down when nothing covers the whole economy.
@@ -135,9 +140,10 @@ export function beneficialOwnershipRegisterRisk(iso2: string | null | undefined)
     tier,
     registers,
     fullEconomy,
-    label: TIER_LABEL[tier],
-    explanation,
-    sourceUrl: BO_REGISTER_SOURCE,
+    label: review?.label ?? TIER_LABEL[tier],
+    explanation: review?.note ?? explanation,
+    ...(review ? { reviewNote: review.note } : {}),
+    sourceUrl: review?.sourceUrl ?? BO_REGISTER_SOURCE,
     licence: BO_REGISTER_LICENCE,
   };
 }

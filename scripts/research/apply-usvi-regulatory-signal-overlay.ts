@@ -82,7 +82,7 @@ await appendCsv("authority-publication-discovery.csv", {
 });
 await appendCsv("authority-publication-cadence-observations.csv", cadence);
 await appendCsv("country-publication-discovery.csv", {
-  iso2: "VI", country: "US Virgin Islands", region: "Offshore / IFC", discovery_state: "official-site-candidate-found",
+  iso2: "VI", country: "US Virgin Islands", region: "Americas", discovery_state: "official-site-candidate-found",
   mapped_authorities: 1, websites_reachable: 1, websites_obstructed: 0, websites_without_public_url: 0,
   enforcement_candidate_authorities: 1, enforcement_candidate_links: 1,
   candidate_urls: discovery.candidates.map((candidate: { url: string }) => candidate.url),

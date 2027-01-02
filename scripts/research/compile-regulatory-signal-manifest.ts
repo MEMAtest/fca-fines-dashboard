@@ -15,6 +15,7 @@ const discoverySnapshot = JSON.parse(readFileSync(path.join(research, "authority
 const cadenceSnapshot = JSON.parse(readFileSync(path.join(research, "authority-publication-cadence-observations.json"), "utf8"));
 const qualificationLedger = JSON.parse(readFileSync(path.join(research, "publication-qualification-ledger.json"), "utf8"));
 const usviFixture = JSON.parse(readFileSync(path.join(research, "usvi-regulatory-signal-fixture.json"), "utf8"));
+const addedFixture = JSON.parse(readFileSync(path.join(research, "fm-ki-tv-pr-regulatory-signal-fixture.json"), "utf8"));
 
 type DiscoveryRow = {
   iso2: string;
@@ -24,26 +25,35 @@ type DiscoveryRow = {
   candidates?: Array<{ label?: string; url?: string }>;
 };
 const appendIfMissing = <T extends { iso2?: string }>(rows: T[], extra: T): T[] => rows.some((row) => row.iso2 === extra.iso2) ? rows : [...rows, extra];
-const discovery = appendIfMissing(
+/** A place can have more than one authority, so later additions are matched on both. */
+const appendAll = <T extends { iso2?: string; authority?: string }>(rows: T[], extras: T[]): T[] => [
+  ...rows,
+  ...extras.filter((extra) => !rows.some((row) => row.iso2 === extra.iso2 && row.authority === extra.authority)),
+];
+const addedAt = new Map<string, string>([
+  ["VI", usviFixture.generatedAt],
+  ...addedFixture.baseline.map((row: { iso2: string }): [string, string] => [row.iso2, addedFixture.generatedAt]),
+]);
+const discovery = appendAll(appendIfMissing(
   JSON.parse(readFileSync(path.join(research, "authority-publication-discovery.json"), "utf8")).rows as DiscoveryRow[],
   usviFixture.discovery,
-);
+), addedFixture.discovery as DiscoveryRow[]);
 const discoveryByAuthority = new Map(discovery.map((row) => [`${row.iso2}|${row.authority}|${row.website ?? ""}`, row]));
-const cadenceByCandidate = new Map(appendIfMissing(
+const cadenceByCandidate = new Map(appendAll(appendIfMissing(
   cadenceSnapshot.rows as Array<Record<string, any>>,
   usviFixture.cadence,
-).map((row) => [
+), addedFixture.cadence as Array<Record<string, any>>).map((row) => [
   `${row.iso2}|${row.authority}|${row.candidate_url ?? ""}`,
   row,
 ]));
 const qualificationByCandidate = new Map<string, Record<string, any>>(
-  appendIfMissing(qualificationLedger.rows, usviFixture.qualification).map((row: Record<string, any>) => [
+  appendAll<Record<string, any>>(appendIfMissing(qualificationLedger.rows, usviFixture.qualification), addedFixture.qualification).map((row: Record<string, any>) => [
     `${row.iso2}|${row.authority}|${row.evidence_url ?? ""}`,
     row,
   ]),
 );
 
-const rows = appendIfMissing(baseline.rows, usviFixture.baseline).map((row: Record<string, any>) => ({
+const rows = appendAll<Record<string, any>>(appendIfMissing(baseline.rows, usviFixture.baseline), addedFixture.baseline).map((row: Record<string, any>) => ({
   i: row.iso2,
   c: row.iso3,
   n: row.country,
@@ -64,7 +74,7 @@ const rows = appendIfMissing(baseline.rows, usviFixture.baseline).map((row: Reco
   v: row.live_regulator_codes,
   h: row.pipeline_regulator_codes,
   k: row.research_priority,
-  q2: appendIfMissing(authorities, usviFixture.authority).filter((authority: Record<string, any>) => authority.iso2 === row.iso2).map((authority: Record<string, any>) => {
+  q2: appendAll<Record<string, any>>(appendIfMissing(authorities, usviFixture.authority), addedFixture.authority).filter((authority: Record<string, any>) => authority.iso2 === row.iso2).map((authority: Record<string, any>) => {
     const found = discoveryByAuthority.get(`${authority.iso2}|${authority.authority}|${authority.website ?? ""}`);
     const candidates: Array<{ l: string | null; u: string; m: string[]; n: number; z: string | null; s: string; r: string | null; t: string | null; p: string | null; q: string | null; a: string | null }> = (found?.candidates ?? []).filter((candidate: { url?: string }) => candidate.url).map((candidate: { label?: string; url?: string }) => {
       const candidateUrl = candidate.url!;
@@ -100,9 +110,9 @@ const rows = appendIfMissing(baseline.rows, usviFixture.baseline).map((row: Reco
       y: candidates,
       d: authority.directory_sources ?? [],
       e: authority.evidence_urls ?? [],
-      f: authority.iso2 === "VI" ? usviFixture.generatedAt : baseline.generatedAt,
-      v: authority.iso2 === "VI" ? usviFixture.generatedAt : discoverySnapshot.generatedAt,
-      c: primary?.q ? (primaryQualification?.source_checked_at ?? qualificationLedger.sourceCheckedAt) : discoverySnapshot.generatedAt,
+      f: addedAt.get(authority.iso2) ?? baseline.generatedAt,
+      v: addedAt.get(authority.iso2) ?? discoverySnapshot.generatedAt,
+      c: primary?.q ? (primaryQualification?.source_checked_at ?? qualificationLedger.sourceCheckedAt) : addedAt.get(authority.iso2) ?? discoverySnapshot.generatedAt,
       m: primary?.m ?? [],
       n2: primary?.n ?? 0,
       z2: primary?.z ?? null,

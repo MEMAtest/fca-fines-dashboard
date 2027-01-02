@@ -5,6 +5,7 @@ import { PageWatchCard } from "../components/PageWatchCard.js";
 import { getCountryByIso2, countrySlug, type Country } from "../data/countries.js";
 import { countriesFromWatchlistPath, WATCHLIST_PATH, watchlistHref, watchlistPath } from "../data/countryList.js";
 import { countryRiskV3BandLabel } from "../data/countryRiskV3Presentation.js";
+import { isOldClaimsClause } from "../data/countrySanctionsStatement.js";
 import { buildCountryHubView } from "../data/countryView.js";
 import { isEuHighRiskListed } from "../data/euHighRiskList.js";
 import { WATCHLIST_DESCRIPTION, WATCHLIST_HEADING, WATCHLIST_INTRO, WATCHLIST_PRIVACY, WATCHLIST_RULES, WATCHLIST_TITLE } from "../data/watchlistPage.js";
@@ -17,12 +18,14 @@ const EXAMPLE = ["AE", "GB", "PA", "TR"].map((iso2) => getCountryByIso2(iso2)!);
 function TodayRow({ country }: { country: Country }) {
   const view = useMemo(() => buildCountryHubView(country), [country]);
   const { score, band } = view.riskV3;
+  // An old claims rule is not sanctions, so its imposer is not named here either.
+  const imposers = [...new Set((view.sanctions?.programs ?? []).filter((item) => !isOldClaimsClause(item)).map((item) => item.imposer === "OFAC" ? "US" : item.imposer))];
   return (
     <tr>
       <th scope="row"><Link to={`/countries/${countrySlug(country)}`}>{country.name}</Link></th>
       <td data-label="Score">{score === null ? "Not scored" : <span><b>{score.toFixed(1)}</b> {band && countryRiskV3BandLabel(band)}</span>}</td>
       <td data-label="FATF">{view.fatf ? view.statusHeading : "Not listed"}</td>
-      <td data-label="Sanctions">{!view.sanctionsCoverageComplete ? "Check not complete" : view.sanctions?.programs.length ? [...new Set(view.sanctions.programs.map((item) => item.imposer === "OFAC" ? "US" : item.imposer))].join(", ") : "None"}</td>
+      <td data-label="Sanctions">{!view.sanctionsCoverageComplete ? "Check not complete" : imposers.length ? imposers.join(", ") : "None"}</td>
       <td data-label="EU high-risk list">{isEuHighRiskListed(country.iso2) ? "Listed" : "Not listed"}</td>
     </tr>
   );

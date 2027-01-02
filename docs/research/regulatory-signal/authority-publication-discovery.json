@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-08-20T12:10:41.904Z",
-  "authoritiesInspected": 643,
+  "authoritiesInspected": 649,
   "accessStates": {
-    "reachable": 357,
+    "reachable": 363,
     "challenge-protected": 110,
     "network-error": 58,
     "timeout": 56,
@@ -10,11 +10,11 @@
     "access-blocked": 15,
     "http-error": 18
   },
-  "authoritiesWithCandidateLinks": 265,
-  "candidateLinks": 1180,
+  "authoritiesWithCandidateLinks": 268,
+  "candidateLinks": 1183,
   "countryDiscoveryStates": {
-    "official-site-candidate-found": 108,
-    "official-site-reachable-no-root-link": 37,
+    "official-site-candidate-found": 110,
+    "official-site-reachable-no-root-link": 39,
     "official-site-access-obstructed": 17,
     "no-public-site-evidence": 5,
     "live-regactions-coverage": 40,
@@ -20455,6 +20455,151 @@
         {
           "label": "Orders and bulletins — official authority page",
           "url": "https://ltg.gov.vi/departments/banking-insurance-and-financial-regulation/"
+        }
+      ],
+      "error": null
+    },
+    {
+      "iso2": "FM",
+      "country": "Micronesia",
+      "authority": "FSM Banking Board",
+      "website": "https://bankingboard.gov.fm/",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://bankingboard.gov.fm/mandate.htm"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://bankingboard.gov.fm/",
+      "title": "FSM Banking Board",
+      "candidates": [
+        {
+          "label": "Annual reports page",
+          "url": "https://bankingboard.gov.fm/annual-reports.htm"
+        }
+      ],
+      "error": null
+    },
+    {
+      "iso2": "KI",
+      "country": "Kiribati",
+      "authority": "Kiribati Financial Supervisory Authority",
+      "website": "https://www.kfsa.gov.ki/",
+      "roles": [
+        "prudential_supervision",
+        "insurance",
+        "pensions"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://www.kfsa.gov.ki/our-services.html",
+        "http://www.kfsa.gov.ki/images/Downloads/KFIA.pdf"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://www.kfsa.gov.ki/",
+      "title": "Kiribati Financial Supervisory Authority",
+      "candidates": [],
+      "error": null
+    },
+    {
+      "iso2": "TV",
+      "country": "Tuvalu",
+      "authority": "Banking Commission of Tuvalu",
+      "website": "https://finance.gov.tv/",
+      "roles": [
+        "prudential_supervision"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://finance.gov.tv/wp-content/uploads/2022/05/Banking-Commission-Act.pdf"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://finance.gov.tv/",
+      "title": "Ministry of Finance and Economic Development",
+      "candidates": [],
+      "error": null
+    },
+    {
+      "iso2": "TV",
+      "country": "Tuvalu",
+      "authority": "Financial Intelligence Unit (Ministry of Finance and Economic Development)",
+      "website": "https://finance.gov.tv/financial-intelligence-unit/",
+      "roles": [
+        "financial_intelligence"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://finance.gov.tv/financial-intelligence-unit/"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://finance.gov.tv/financial-intelligence-unit/",
+      "title": "Financial Intelligence Unit",
+      "candidates": [],
+      "error": null
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Financial Institutions (OCIF)",
+      "website": "https://ocif.pr.gov/en",
+      "roles": [
+        "prudential_supervision",
+        "securities"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://ocif.pr.gov/en/sobre-nosotros"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://ocif.pr.gov/en",
+      "title": "OCIF",
+      "candidates": [
+        {
+          "label": "Administrative actions (legal affairs page)",
+          "url": "https://ocif.pr.gov/en/asuntos-legales"
+        }
+      ],
+      "error": null
+    },
+    {
+      "iso2": "PR",
+      "country": "Puerto Rico",
+      "authority": "Office of the Commissioner of Insurance (OCS)",
+      "website": "https://www.ocs.pr.gov/en-us",
+      "roles": [
+        "insurance"
+      ],
+      "directory_sources": [
+        "OFFICIAL_NATIONAL"
+      ],
+      "evidence_urls": [
+        "https://www.ocs.pr.gov/en-us"
+      ],
+      "access_state": "reachable",
+      "http_status": 200,
+      "final_url": "https://www.ocs.pr.gov/en-us",
+      "title": "OCS | Oficina del Comisionado de Seguros",
+      "candidates": [
+        {
+          "label": "Final orders against regulated firms",
+          "url": "https://www.ocs.pr.gov/en-us/ordenes-finales-contra-regulados"
         }
       ],
       "error": null

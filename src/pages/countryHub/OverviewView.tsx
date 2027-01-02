@@ -2,15 +2,15 @@ import { lazy, Suspense } from "react";
 import { ArrowRight, Binoculars, BookOpen, ChevronRight, Info, Layers, Landmark, Newspaper, Repeat, Scale, Search, ShieldCheck, Users } from "lucide-react";
 import { RiskPill } from "../../components/risk/RiskPill.js";
 import { recentChangesForCountry } from "../../data/countryChanges.js";
+import { EXPOSURE_HEADING, exposureSummary } from "../../data/countryExposureSummary.js";
 import { countryBrief } from "../../data/countryBrief.js";
 import { formatDate } from "../../data/countryView.js";
-import { isEstimatedRating } from "../../data/countryRiskV3Presentation.js";
-import { getGovernanceVintage } from "../../data/governanceV4.js";
+import { COUNTRY_SCORE_MEASURES, isEstimatedRating } from "../../data/countryRiskV3Presentation.js";
 import { unscoredStatusLabel } from "../../data/unscoredStatus.js";
 import type { OpenDetail } from "./details.js";
 import { Fact, figure, Level, Meter, RiskScale } from "./kit.js";
 import type { HubModel } from "./model.js";
-import { buildPillarReason } from "./pillarReasons.js";
+import { assessedNote, buildPillarReason } from "./pillarReasons.js";
 import { rankLabel } from "./shared.js";
 import type { Go } from "./useProfileTabs.js";
 
@@ -29,6 +29,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
   const brief = countryBrief(view);
   const restricted = sanctionsStatement.state !== "none" || sanctionsStatement.regional || brief.verify;
   const recent = recentChangesForCountry(country.iso2, 1)[0];
+  const exposure = exposureSummary(country.iso2);
   const estimatedNote = isEstimatedRating(riskV3) ? "Governance and political stability are estimated because the World Bank publishes no figures here." : null;
   const warnings = [
     publishedScore === null && "No score is published. This does not mean the risk is low.",
@@ -49,6 +50,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
         </div>
         <RiskScale score={publishedScore} band={publishedBand} missing={missing} />
         <Suspense fallback={<span className="cv-sketch" />}><CountrySketch iso2={country.iso2} /></Suspense>
+        <p className="cv-measures">{COUNTRY_SCORE_MEASURES}</p>
         {warnings.length > 0 && <p className="cv-warn">{warnings.join(" ")}</p>}
         {publicExplanation.minimumNote && <p className="cv-warn" data-testid="minimum-score-note">{publicExplanation.minimumNote}</p>}
       </section>
@@ -58,11 +60,16 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <button type="button" className="ol-open" onClick={() => go("evidence", "lists")}>{listNames.join(", ") || "On none of the six we check"}</button>
         </Fact>
         <Fact icon={Scale} label="Country sanctions" tone={restricted ? "alert" : undefined}>
-          {brief.renewal ? "EU measures renewed · check scope" : sanctionsStatement.state === "none" && !sanctionsStatement.regional && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
+          {brief.renewal ? "EU measures renewed · check scope" : sanctionsStatement.state === "none" && !sanctionsStatement.regional && !sanctionsStatement.oldClaimsOnly && !brief.verify ? "None from the UN, UK, EU or US" : brief.verify ? "Check before relying on this" : sanctionsStatement.short}
         </Fact>
         <Fact icon={ShieldCheck} label="Recommended treatment">{decision.treatmentHeadline}</Fact>
         <Fact icon={BookOpen} label="Evidence">{publicExplanation.statusLabel}</Fact>
       </dl>
+      <div className="cv-exposure" role="group" aria-label={EXPOSURE_HEADING}>
+        <span>{EXPOSURE_HEADING}</span>
+        <button type="button" className="cv-link" onClick={() => open({ kind: "crime" })}>Crime exposure: {exposure.crime}</button>
+        <button type="button" className="cv-link" onClick={() => open({ kind: "conflict" })}>Conflict: {exposure.conflict}</button>
+      </div>
       {decision.treatmentNote && <p className="cv-note">{decision.treatmentNote}</p>}
 
       <div className="cv-two">
@@ -75,13 +82,14 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <ul className="cv-pillars">
             {publicExplanation.pillars.map((pillar) => {
               const reason = buildPillarReason(m, pillar);
+              const assessed = assessedNote(country.iso2, pillar);
               return (
                 <li key={pillar.key} className="cv-pillar-item">
                   <details className="cv-pillar-details" data-pillar={pillar.key}>
                     <summary className="cv-pillar-summary">
                       <span className="cv-pillar-label">
                         <ChevronRight className="cv-pillar-chevron" size={16} strokeWidth={2} aria-hidden="true" />
-                        <span>{pillar.label}</span>
+                        <span>{pillar.label}{assessed && <small className="cv-assessed">{assessed}</small>}</span>
                       </span>
                       <span className="cv-num">{pillar.score === null ? "Not available" : <><b>{figure(pillar.score)}</b> / 10</>}</span>
                       <Meter value={pillar.score} />
@@ -171,7 +179,7 @@ export function OverviewView({ m, go, open }: { m: HubModel; go: Go; open: OpenD
           <Layers size={28} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <h2>Evidence sources</h2>
-            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({getGovernanceVintage(country.iso2)}) and UN, UK, EU and US sanctions.</p>
+            <p>FATF ({formatDate(view.lastPlenary)} plenary), World Bank ({m.worldBankSource}) and UN, UK, EU and US sanctions.</p>
             <button type="button" className="cv-link" onClick={() => go("evidence")}>View evidence sources <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
         </section>

@@ -3,8 +3,8 @@ import { COUNTRY_COORDS, type GlobeCoordinates } from "./globeCoverage.js";
 const at = (lat: number, lng: number): GlobeCoordinates => ({ lat, lng });
 
 /**
- * Places too small to have a shape in world-countries-110m.json. Maps mark them
- * with a dot here instead. A test checks that every country has a shape or a point.
+ * Places too small to have a shape in world-countries-110m.json, or to be picked
+ * out there. Maps mark them with a dot. A test checks that every country has a shape or a point.
  */
 const SMALL_PLACES: Readonly<Record<string, GlobeCoordinates>> = {
   CV: at(15.12, -23.6), KM: at(-11.88, 43.87), MU: at(-20.35, 57.55), ST: at(0.19, 6.61), SC: at(-4.68, 55.49),
@@ -16,6 +16,8 @@ const SMALL_PLACES: Readonly<Record<string, GlobeCoordinates>> = {
   BH: at(26.07, 50.55), GI: at(36.14, -5.35), VG: at(18.42, -64.62), TC: at(21.69, -71.8), AI: at(18.22, -63.07),
   MS: at(16.74, -62.19), VI: at(18.34, -64.9), AS: at(-14.27, -170.7), GU: at(13.44, 144.79), AW: at(12.52, -69.97),
   CW: at(12.17, -68.99), SX: at(18.04, -63.07), BB: at(13.19, -59.54), AG: at(17.08, -61.8),
+  // Has a shape, but its neighbours' dots cover it at world scale, so the world map adds one.
+  PR: at(18.22, -66.45),
 };
 
 /** Places with no shape on the map that already have a point for the homepage globe. */

@@ -16,15 +16,23 @@
  *   the Wikipedia consolidated roster (Cyprus, Georgia, Pakistan and Seychelles
  *   confirmed as members, absent from the truncated directory fetch).
  *
+ * Checked again on 1 January 2027 against the full directory (186 member FIUs):
+ * the Democratic Republic of the Congo, Eswatini, Madagascar and Rwanda joined on
+ * 8 July 2026 and Nauru on 31 July 2025, so they were added. Pakistan was removed:
+ * the directory does not list it, and the earlier entry rested on Wikipedia alone.
+ *
  * FIU names/acronyms are stored where cheaply extractable from the directory;
  * where an acronym was not reliably attributable, the entry carries membership
  * only (no `fiu`). Keyed by ISO 3166-1 alpha-2 (see countries.ts).
  */
 
+import { getCountryByIso2 } from "./countries.js";
+import { nameInSentence } from "./nameInSentence.js";
+
 export const EGMONT_SOURCE_URL = "https://egmontgroup.org/members-by-region/";
 
 /** Date this membership register was last compiled/verified. */
-export const EGMONT_REVIEWED = "2026-07-17";
+export const EGMONT_REVIEWED = "2027-01-01";
 
 export interface EgmontMember {
   iso2: string;
@@ -123,8 +131,8 @@ export const EGMONT_MEMBERS: EgmontMember[] = [
   { iso2: "MN", fiu: "FIU-Mongolia" },
   { iso2: "NP", fiu: "FIU-Nepal" },
   { iso2: "NZ", fiu: "FIU-NZ" },
+  { iso2: "NR", fiu: "FIU Naoero" }, // Nauru, admitted 31 July 2025
   { iso2: "NU", fiu: "FIU-Niue" },
-  { iso2: "PK", fiu: "FMU" },
   { iso2: "PG", fiu: "FASU" },
   { iso2: "PH", fiu: "AMLC" },
   { iso2: "KR", fiu: "KoFIU" },
@@ -193,6 +201,7 @@ export const EGMONT_MEMBERS: EgmontMember[] = [
   { iso2: "LR", fiu: "FIA-Liberia" },
   { iso2: "ML", fiu: "CENTIF-Mali" },
   { iso2: "NE", fiu: "CENTIF-Niger" },
+  { iso2: "CD", fiu: "CENAREF" }, // Democratic Republic of the Congo, admitted 8 July 2026
   { iso2: "NG", fiu: "NFIU" },
   { iso2: "SN", fiu: "CENTIF" },
   { iso2: "SL", fiu: "FIU Sierra Leone" },
@@ -200,13 +209,16 @@ export const EGMONT_MEMBERS: EgmontMember[] = [
   // ── East & Southern Africa ──
   { iso2: "AO", fiu: "UIF-Angola" },
   { iso2: "BW", fiu: "FIA-Botswana" },
+  { iso2: "SZ", fiu: "EFIC" }, // Eswatini, admitted 8 July 2026
   { iso2: "ET", fiu: "EFIS" },
   { iso2: "KE", fiu: "FRC Kenya" },
   { iso2: "LS", fiu: "FIU-Lesotho" },
+  { iso2: "MG", fiu: "SAMIFIN" }, // Madagascar, admitted 8 July 2026
   { iso2: "MW", fiu: "FIA-Malawi" },
   { iso2: "MU", fiu: "FIU-Mauritius" },
   { iso2: "MZ", fiu: "GIFiM" },
   { iso2: "NA", fiu: "FIC-Namibia" },
+  { iso2: "RW", fiu: "FIC Rwanda" }, // admitted 8 July 2026
   { iso2: "SC", fiu: "Seychelles FIU" },
   { iso2: "ZA", fiu: "FIC" },
   { iso2: "TZ", fiu: "TFIU" },
@@ -244,6 +256,32 @@ export function isEgmontMember(iso2: string): boolean {
 /** The Egmont member record (with FIU name where held), or undefined. */
 export function getEgmontMember(iso2: string): EgmontMember | undefined {
   return BY_ISO2.get(iso2.toUpperCase());
+}
+
+/**
+ * Places with no unit of their own in the Egmont Group whose reports go to a
+ * member unit. The Bank Secrecy Act regulations count these territories as part
+ * of the United States (31 CFR 1010.100(hhh) and (zz), read 1 January 2027), so
+ * FinCEN is their financial intelligence unit.
+ */
+const COVERED_BY: Readonly<Record<string, string>> = { PR: "US", GU: "US", VI: "US", AS: "US" };
+
+/** The member unit that covers a place with none of its own, or undefined. */
+export function getEgmontCover(iso2: string): { state: string; fiu: string } | undefined {
+  const state = COVERED_BY[iso2.toUpperCase()];
+  const fiu = state && BY_ISO2.get(state)?.fiu;
+  return state && fiu ? { state, fiu } : undefined;
+}
+
+/** The covering state's name inside a sentence: "the United States". */
+export const egmontCoverState = (code: string): string => nameInSentence(getCountryByIso2(code)?.name ?? code);
+
+/** What to say about a place's financial intelligence unit, in one line. */
+export function egmontStatusLine(iso2: string, separator = " · "): string {
+  const member = getEgmontMember(iso2);
+  if (member) return `Egmont Group member${member.fiu ? ` (${member.fiu})` : ""}${member.suspended ? `${separator}suspended since Oct 2023` : ""}`;
+  const cover = getEgmontCover(iso2);
+  return cover ? `Covered by ${cover.fiu}, the unit for ${egmontCoverState(cover.state)} (Egmont Group member)` : "Not an Egmont Group member";
 }
 
 /** ISO2 codes of all Egmont member jurisdictions. */

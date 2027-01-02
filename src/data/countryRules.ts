@@ -50,7 +50,7 @@ export interface CountryRules {
 }
 
 /** One authority's country sanctions, as the country page already holds them. */
-export interface Imposer { imposer: string; active: boolean; tierLabel?: string; program?: string; sourceUrl?: string }
+export interface Imposer { imposer: string; active: boolean; tierLabel?: string; program?: string; sourceUrl?: string; oldClaimsOnly?: boolean }
 /** `name` as it reads inside a sentence: "the Bahamas". */
 export interface CountryFacts { iso2: string; name: string; sanctionsComplete: boolean; imposers: readonly Imposer[] }
 
@@ -91,6 +91,16 @@ function sanctions({ iso2, name, sanctionsComplete, imposers }: CountryFacts, im
     };
   }
   if (!found.active || !found.sourceUrl) return { checked: true, note: `${HOME_ISO[imposer]?.includes(iso2) ? "" : `${the} has no country sanctions on ${name}. `}Named people and companies still need screening.` };
+  // Read on 1 January 2027: Regulation (EC) No 1733/94 is in force and bans only the paying of claims made by,
+  // or for, parties in Serbia and Montenegro under contracts that the UN sanctions of 1992 stopped (Article 2).
+  if (found.oldClaimsOnly) return {
+    checked: true,
+    rule: {
+      title: "Do not pay certain old claims", because: `${the} still bars paying claims under contracts that UN sanctions of the 1990s stopped.`,
+      what: `This does not restrict ordinary business with ${name}. Check the rule before paying a claim that goes back to those sanctions, and screen everyone involved.`, who, provision: found.program ?? `${imposer} sanctions`, url: found.sourceUrl,
+    },
+    note: `${the} has no other country sanctions on ${name}. Named people and companies still need screening.`,
+  };
   return {
     checked: true,
     rule: {

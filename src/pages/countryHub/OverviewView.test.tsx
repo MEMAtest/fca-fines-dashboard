@@ -24,7 +24,7 @@ describe("OverviewView expandable rating rows", () => {
     for (const d of detailsList) {
       expect(d.hasAttribute("open")).toBe(false);
       const button = d.querySelector("button")!;
-      const pillar = d.querySelector(".cv-pillar-label")!.textContent!.trim();
+      const pillar = d.querySelector(".cv-pillar-label > span")!.firstChild!.textContent!.trim();
       expect(button.getAttribute("aria-label")).toBe(`${button.textContent!.trim()} for ${pillar}`);
     }
 
