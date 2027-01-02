@@ -10,6 +10,7 @@
  */
 import { FATF_SOURCE_URL, FATF_VERIFIED_AT, getFatfStatus, type FatfStatus } from "./fatfStatus.js";
 import { EU_HIGH_RISK_CHECKED_AT, EU_HIGH_RISK_SOURCE_URL, isEuHighRiskListed } from "./euHighRiskList.js";
+import { renewalCovers } from "./euSanctionsRenewal.js";
 import type { ApprovedSanctionsProgram } from "./sanctionsApprovedData.js";
 import type { SanctionsTier } from "./sanctionsStatus.js";
 
@@ -177,7 +178,12 @@ function scopeMinimum(
     (p.legalEffectiveFrom === null || Boolean(p.legalEffectiveFrom)) &&
     (p.legalEffectiveTo === null || Boolean(p.legalEffectiveTo)));
   const active = measures.filter(m => listed(m).length > 0);
-  const inDate = (m: Measure) => listed(m).some(p => p.legalEffectiveTo === null || (p.legalEffectiveTo as string) >= day);
+  // A renewal we have read and filed is not a passed date: the page shows that renewal, so the note must not contradict it.
+  const inDate = (m: Measure) => listed(m).some(p => p.legalEffectiveTo === null || (p.legalEffectiveTo as string) >= day ||
+    renewalCovers(iso2.toUpperCase(), {
+      imposer: p.imposer, relationship: "direct-country-exposure", legalStatus: "active",
+      legalEffectiveTo: p.legalEffectiveTo as string, officialGuidanceUrl: p.officialGuidanceUrl,
+    }, day));
   const endDatePassed = [...new Set(active.filter(m => !inDate(m)).map(m => m.authority))].sort();
   const systems = (channel: Measure["channel"]) =>
     new Set(active.filter(m => m.channel === channel).map(m => m.authority)).size;
@@ -206,10 +212,13 @@ export function minimumScoreSentence(
   result: { score: number | null; underlyingScore: number | null; minimumScore: CountryRiskMinimumScore | null },
 ): string | null {
   if (!result.minimumScore?.applied || result.underlyingScore === null) return null;
-  const passed = (result.minimumScore.endDatePassed ?? []).map(authority => authority === "OFAC" ? "US" : authority);
+  return `Raised from ${result.underlyingScore.toFixed(1)} to our ${result.minimumScore.value.toFixed(1)} minimum because it is ${result.minimumScore.reason}.${endDatePassedNote(result.minimumScore)}`;
+}
+
+/** What a reader is told when a counted measure's end date in our record has passed. Starts with a space; empty otherwise. */
+export function endDatePassedNote(minimum: CountryRiskMinimumScore | null | undefined): string {
+  const passed = (minimum?.endDatePassed ?? []).map(authority => authority === "OFAC" ? "US" : authority);
+  if (!passed.length) return "";
   const many = passed.length > 1;
-  const check = passed.length
-    ? ` The end ${many ? "dates" : "date"} in our record for the ${passed.join(" and ")} ${many ? "measures have" : "measure has"} passed. We keep the minimum until the official source, which we read every week, shows ${many ? "the measures have" : "the measure has"} ended.`
-    : "";
-  return `Raised from ${result.underlyingScore.toFixed(1)} to our ${result.minimumScore.value.toFixed(1)} minimum because it is ${result.minimumScore.reason}.${check}`;
+  return ` The end ${many ? "dates" : "date"} in our record for the ${passed.join(" and ")} ${many ? "measures have" : "measure has"} passed. We keep the minimum until the official source, which we read every week, shows ${many ? "the measures have" : "the measure has"} ended.`;
 }

@@ -88,6 +88,19 @@ describe("compare view model", () => {
     expect(sentence).not.toMatch(/under sectoral sanctions/);
   });
 
+  it("says when a counted measure's end date has passed, beside the minimum it explains", () => {
+    const view = buildCompareView(getCountryByIso2("BY")!, getCountryByIso2("FR")!);
+    const [belarus, france] = view.a.country.iso2 === "BY" ? [view.a, view.b] : [view.b, view.a];
+    const minimum = belarus.view.riskV3.minimumScore!;
+    expect(minimum.applied).toBe(true);
+    const lapsed = { ...belarus, view: { ...belarus.view, riskV3: { ...belarus.view.riskV3, minimumScore: { ...minimum, endDatePassed: ["EU"] as const } } } };
+    const note = " The end date in our record for the EU measure has passed. We keep the minimum until the official source, which we read every week, shows the measure has ended.";
+    expect(buildVerdict(lapsed, france)).toContain(`driven by a ${minimum.value.toFixed(1)} minimum score, because Belarus is ${minimum.reason}.${note}`);
+    expect(buildVerdict(france, lapsed)).toContain(note);
+    const inDate = { ...belarus, view: { ...belarus.view, riskV3: { ...belarus.view.riskV3, minimumScore: { ...minimum, endDatePassed: undefined } } } };
+    expect(buildVerdict(inDate, france)).not.toContain("end date");
+  });
+
   it("carries a deterministic verdict sentence", () => {
     const view = buildCompareView(GB, US);
     expect(view.verdict).toMatch(/RegActions|withheld|higher-risk/);

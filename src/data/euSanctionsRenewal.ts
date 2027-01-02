@@ -56,6 +56,12 @@ export function decisionFor(iso2: string, programme: Programme) {
 
 export type EuRenewal = NonNullable<ReturnType<typeof decisionFor>>;
 
+/** True when a renewal on file applies to the programme on that day. The page makes the same test before it shows one. */
+export function renewalCovers(iso2: string, programme: Programme, day: string): boolean {
+  const renewal = decisionFor(iso2, programme);
+  return Boolean(renewal && day >= renewal.checkedOn && day >= renewal.effectiveFrom && day <= renewal.appliesUntil);
+}
+
 export function renewalText(d: EuRenewal) {
   const until = new Date(d.appliesUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   return `EU decision ${d.decision} extended the measures until ${until}. ${d.scope}. Check current measures and screen named parties before proceeding.`;

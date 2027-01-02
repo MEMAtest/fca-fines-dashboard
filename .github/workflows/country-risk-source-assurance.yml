@@ -383,12 +383,23 @@ jobs:
             });
             const existing = issues.find((issue) => !issue.pull_request && issue.title === title);
             if (existing) {
+              // An edited body notifies nobody. Add a comment when the list is not the one already there.
+              const listed = (text) => (text || '').replace(/\r\n/g, '\n').split('\n\nWorkflow: ')[0].trim();
+              const changed = listed(existing.body) !== listed(body);
               await github.rest.issues.update({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: existing.number,
                 body,
               });
+              if (changed) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  body: `The list has changed.\n\n${body}`,
+                });
+              }
             } else {
               await github.rest.issues.create({
                 owner: context.repo.owner,

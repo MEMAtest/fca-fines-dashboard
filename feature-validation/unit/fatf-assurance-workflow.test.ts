@@ -54,6 +54,12 @@ describe("FATF source-assurance workflow", () => {
     expect(job).toContain("if: steps.end_dates.outcome == 'success'");
     expect(job).toContain("state: 'closed'");
     expect(job).not.toContain("exit 1");
+    // An edited issue notifies nobody, so a list that has changed is also posted as a comment.
+    const open = job.slice(job.indexOf("name: Open or update the end-dates issue"), job.indexOf("name: Close the end-dates issue when none is left"));
+    expect(open).toContain("const changed = listed(existing.body) !== listed(body);");
+    expect(open).toMatch(/if \(changed\) \{\n\s+await github\.rest\.issues\.createComment/);
+    // A check that could not run still opens the issue, and never reads as "none left".
+    expect(open).toContain("The weekly check of end dates in the sanctions record could not run.");
   });
 
   it("closes the weekly sanctions promotion alert after a recovered run", () => {

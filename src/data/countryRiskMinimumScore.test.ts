@@ -126,8 +126,9 @@ describe("minimum country scores", () => {
       expect(countryRiskMinimumScoreV4(iso2, 4, amended, false, asOf, null), iso2)
         .toEqual(countryRiskMinimumScoreV4(iso2, 4, approved(iso2), false, asOf, null));
     }
-    const reviewDay = new Date("2026-12-29T12:00:00Z");
-    const amendedLater = approved("BY").map(p => p.imposer === "EU" ? { ...p, legalEffectiveFrom: "2027-02-24" } : p);
+    // Even on the day the measures were reviewed, which is the first day the rule applies.
+    const reviewDay = new Date(`${countryRiskMinimumScoreV4("BY", 4.7, approved("BY"), false, asOf)!.checkedAt}T12:00:00Z`);
+    const amendedLater = approved("BY").map(p => p.imposer === "EU" ? { ...p, legalEffectiveFrom: "2099-01-01" } : p);
     expect(countryRiskMinimumScoreV4("BY", 4.7, amendedLater, false, reviewDay)).toMatchObject({ value: 7, applied: true });
 
     // On the published record: the day after every end date it holds, and long after, each minimum is what it is today.

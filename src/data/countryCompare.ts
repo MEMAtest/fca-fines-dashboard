@@ -30,6 +30,7 @@ import {
 import { type RiskBand as ScoreBand } from "./countryRiskScore.js";
 import { countryRiskV3BandLabel } from "./countryRiskV3Presentation.js";
 import { CURRENT_COUNTRY_RISK_METHODOLOGY_VERSION } from "./countryRiskMethodology.js";
+import { endDatePassedNote } from "./countryRiskMinimumScore.js";
 import { isEuTaxListed } from "./euTaxList.js";
 import { getEgmontCover, getEgmontMember } from "./egmontMembership.js";
 import { governanceHeadlineFigures } from "./countryRiskGovernancePresentation.js";
@@ -420,7 +421,8 @@ export function buildVerdict(a: CompareSide, b: CompareSide): string {
       return `${a.country.name} and ${b.country.name} have similar scores (${a.score.toFixed(1)} vs ${b.score.toFixed(1)} out of 10). Check each country's restrictions and recommended checks separately.${legalStatusCaveat(hi, lo)}`;
     }
     const driver = topDriver(hi.view, lo.view);
-    return `${hi.country.name} currently carries the higher assessed risk (${hi.score!.toFixed(1)} vs ${lo.score!.toFixed(1)} on the RegActions 0-10 scale)${driver ? `, driven by ${driver}` : ""}.${legalStatusCaveat(hi, lo)}`;
+    const minimum = hi.view.riskV3.minimumScore;
+    return `${hi.country.name} currently carries the higher assessed risk (${hi.score!.toFixed(1)} vs ${lo.score!.toFixed(1)} on the RegActions 0-10 scale)${driver ? `, driven by ${driver}` : ""}.${minimum?.applied ? endDatePassedNote(minimum) : ""}${legalStatusCaveat(hi, lo)}`;
   }
 
   // One scored, one withheld.
