@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessCountryRiskReadiness } from "./countryRiskReadiness.js";
+import { assessCountryRiskReadiness, assessCountryRiskRelease } from "./countryRiskReadiness.js";
 import type { CountryRiskV2Result } from "./countryRiskV2.js";
 import type { CountryRiskSourceStatus } from "./countryRiskSources.js";
 
@@ -44,5 +44,29 @@ describe("country-risk default readiness", () => {
     expect(assessCountryRiskReadiness([result("insufficient-data", null)], [source("current")]).readyForDefault).toBe(false);
     expect(assessCountryRiskReadiness([result("complete", 4)], [source("stale")]).readyForDefault).toBe(false);
     expect(assessCountryRiskReadiness([result("complete", 0)], [source("current")]).readyForDefault).toBe(false);
+  });
+});
+
+describe("the gate for the weekly and monthly updates", () => {
+  const uncovered = { ...result("complete", 4), sanctionsCoverageComplete: false };
+
+  it("passes complete and provisional results whose sanctions coverage is complete", () => {
+    expect(assessCountryRiskRelease([result("complete", 4), result("provisional", 5)], [source("current")]))
+      .toMatchObject({ readyForDefault: true, reasons: [], coverage: { total: 2, provisional: 1 } });
+  });
+
+  it("refuses a jurisdiction whose sanctions coverage is incomplete, even when it has a score", () => {
+    expect(assessCountryRiskRelease([result("complete", 4), uncovered, uncovered], [source("current")]))
+      .toMatchObject({ readyForDefault: false, reasons: ["2 jurisdictions lack complete sanctions coverage"] });
+  });
+
+  it("still refuses a jurisdiction with no score, a source out of date and a zero headline", () => {
+    expect(assessCountryRiskRelease([result("insufficient-data", null)], [source("current")]).readyForDefault).toBe(false);
+    expect(assessCountryRiskRelease([result("complete", 4)], [source("stale")]).readyForDefault).toBe(false);
+    expect(assessCountryRiskRelease([result("complete", 0)], [source("current")]).readyForDefault).toBe(false);
+  });
+
+  it("gives every reason at once", () => {
+    expect(assessCountryRiskRelease([result("insufficient-data", null), uncovered], [source("stale")]).reasons).toHaveLength(3);
   });
 });

@@ -125,8 +125,8 @@ Promotion is transactional and content-addressed. The generated snapshot records
 `externalValidation: not-independently-validated`; those labels must not be
 silently upgraded.
 
-The current coverage model contains all 214 canonical jurisdictions by four
-imposers, or 856 explicit cells. A zero sanctions pillar is available only after
+The current coverage model contains all 218 canonical jurisdictions by four
+imposers, or 872 explicit cells. A zero sanctions pillar is available only after
 all four cells are present in the promoted snapshot.
 
 ## Score runs, evidence and validation
@@ -138,8 +138,15 @@ npm run country-risk:validate
 ```
 
 The release gate allows the methodology's explicit `provisional` state, but
-fails when any scored source is unhealthy, any jurisdiction has fewer than two
-pillars, or any unexplained 0.0 headline score appears.
+fails when any scored source is unhealthy, the published method cannot rate a
+jurisdiction, a jurisdiction lacks complete sanctions coverage, or any
+unexplained 0.0 headline score appears.
+
+Since January 2027 the gate judges the published method, not this one
+(`scripts/country-risk/lib/releaseGate.ts`). This model holds no 2024 World Bank
+figures for a place added after it was retired, so it reports Kiribati,
+Micronesia, Tuvalu and Puerto Rico as `insufficient-data`. That is recorded in
+the run and does not stop an update. A test runs the gate on every change.
 
 Persisted runs are content-addressed and idempotent. PostgreSQL retains:
 
