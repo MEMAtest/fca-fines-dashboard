@@ -4,7 +4,7 @@ import { pageCountries } from "../../../src/data/countryView.js";
 import { reviewRoute } from "../../../src/data/countrySanctionsReview.js";
 import { incomeForAudit } from "./incomeGroupsFY27.js";
 import { compareWeights, diagnose, reviewAge } from "../diagnose-v4.js";
-import { RECORD_MOMENT } from "../../../src/test/recordMoment.js";
+import { DATES_TO_CHECK, RECORD_MOMENT } from "../../../src/test/recordMoment.js";
 
 // The scope review follows the programme snapshot and must not be backdated. The weekly update replaces that
 // snapshot and then runs this file, so the day is taken from the snapshot, never fixed.
@@ -44,9 +44,10 @@ describe("offline v4 weight diagnostics", () => {
     expect(result.underlyingScore).toBe(4.5);
     const beforeReview = new Date("2026-12-28");
     expect(computeCountryRiskV3("RU", { asOf: beforeReview }).minimumScore?.value).toBe(7);
-    expect(reviewRoute(result.overlays.sanctions, asOf)).toMatchObject({
-      route: "multi-authority-sector-review", broadAuthorities: ["EU", "OFAC", "UK"],
-    });
+    // While one of Russia's recorded end dates is out, the route asks for the dates to be checked instead.
+    expect(reviewRoute(result.overlays.sanctions, asOf)).toMatchObject(DATES_TO_CHECK.includes("RU")
+      ? { route: "verify-instrument-dates" }
+      : { route: "multi-authority-sector-review", broadAuthorities: ["EU", "OFAC", "UK"] });
   });
 
   it("can activate a previously non-binding minimum and excludes incomplete profiles", () => {

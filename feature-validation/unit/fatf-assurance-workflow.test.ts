@@ -33,6 +33,20 @@ describe("FATF source-assurance workflow", () => {
     expect(workflow).toMatch(/source-health:\n    name: Country risk source health and alerting\n    if: always\(\)/);
   });
 
+  it("warns about end dates in the sanctions record without failing the weekly run", () => {
+    const job = workflow.slice(workflow.indexOf("\n  end-dates-weekly:"), workflow.indexOf("\n  fatf-weekly-fragile:"));
+    // It reads the record the weekly promotion has just published, and can be run by itself.
+    expect(job).toContain("needs: sanctions-weekly-fragile-evidence");
+    expect(job).toContain("inputs.lane == 'weekly' || inputs.lane == 'all' || inputs.lane == 'end-dates')");
+    expect(job).toContain("ref: main");
+    expect(job).toMatch(/id: end_dates\n        continue-on-error: true/);
+    expect(job).toContain("run: npm run country-risk:check-end-dates");
+    expect(job).toContain("if: steps.end_dates.outcome == 'failure'");
+    expect(job).toContain("if: steps.end_dates.outcome == 'success'");
+    expect(job).toContain("state: 'closed'");
+    expect(job).not.toContain("exit 1");
+  });
+
   it("closes the weekly sanctions promotion alert after a recovered run", () => {
     const artifact = workflow.indexOf("name: sanctions-legal-evidence-review");
     const openAlert = workflow.indexOf("name: Open or update the sanctions promotion alert");

@@ -83,16 +83,22 @@ describe("country checks after the V4.2 change of method", () => {
       expect(decision.treatmentHeadline, country.iso2).toBe(canonical.treatmentHeadline);
       expect(decision.enhancedScope, country.iso2).toBe(canonical.enhancedScope);
       expect(decision.enhancedScopeOutsideEu, country.iso2).toBe(canonical.enhancedScopeOutsideEu);
-      expect(decision.treatmentChecklist, country.iso2).toEqual(canonical.treatmentChecklist);
+      // A comprehensive programme whose dates need checking is not claimed as current. Its first check becomes the
+      // general one, which still asks for prohibitions, licences and exemptions before any dealing.
+      const general = "Check prohibitions, licences and exemptions before any dealing and screen every party";
+      expect(decision.treatmentChecklist, country.iso2).toEqual(hub.sanctionsCoverageComplete ? canonical.treatmentChecklist
+        : canonical.treatmentChecklist.map(line => line.includes("(comprehensive programme)") ? general : line));
       if (hub.sanctionsCoverageComplete) continue;
       pending.push(country.iso2);
       expect(hub.riskCurrent.asOf).toBe(when.toISOString());
       expect(hub.publicSurface.asOf).toBe(when.toISOString());
       expect(hub.sanctionsTier).toBeUndefined();
       expect(decision.enhancedScopeOutsideEu).toBe("every");
-      expect(decision.treatment).toContain("senior approval");
+      // The treatment keeps its own opening words (senior approval for most, restriction or prohibition for Iran)
+      // and adds the sanctions check to them.
+      expect(decision.treatment, country.iso2).toContain(canonical.treatment.split(". ")[0]);
       expect(decision.treatment).toContain("Check the current sanctions position");
-      expect(decision.treatmentChecklist.join(" ")).toContain("Screen parties, owners and cargo");
+      expect(decision.treatmentChecklist.join(" "), country.iso2).toMatch(/Screen parties, owners and cargo|screen every party/);
       expect(decision.treatmentOverlays.join(" ")).toContain("not complete");
       expect(hub.sectorExposure.find((item) => item.sector === "Trade & export controls")?.rationale)
         .toContain("Verify sanctions dates");

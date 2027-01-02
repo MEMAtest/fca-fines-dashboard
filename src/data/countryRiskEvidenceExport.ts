@@ -175,7 +175,8 @@ export function countryRiskEvidenceRows(bundle: CountryRiskEvidenceBundle): Coun
       rows.push({
         section: "score",
         key: "minimum-score",
-        value: `${minimum.value.toFixed(1)}/10 minimum (${minimum.reason}); score before the minimum ${valueText(bundle.v3.underlyingScore)}/10`,
+        value: `${minimum.value.toFixed(1)}/10 minimum (${minimum.reason}); score before the minimum ${valueText(bundle.v3.underlyingScore)}/10${
+          minimum.endDatePassed?.length ? `; the end date in our record has passed for ${minimum.endDatePassed.map(a => a === "OFAC" ? "US" : a).join(" and ")}, and the measure counts until the official source shows it has ended` : ""}`,
         status: minimum.applied ? "applied" : "already-met",
         scored: "true",
         effectiveAt: bundle.v3.asOf,

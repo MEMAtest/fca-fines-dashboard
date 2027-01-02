@@ -4,6 +4,7 @@ import { countryRecommendedChecks } from "./countryRecommendedChecks.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
 import { buildCountryHubView, pageCountries } from "./countryView.js";
 import { decisionFor } from "./euSanctionsRenewal.js";
+import { SANCTIONS_APPROVED_STATUS } from "./sanctionsApprovedData.js";
 import { endBefore, OPEN_RENEWALS, regimeUrl, RENEWALS, renewalState, shiftDay, type Renewal } from "../test/euRenewals.js";
 import { RECORD_MOMENT } from "../test/recordMoment.js";
 
@@ -82,6 +83,10 @@ describe("EU renewals on the published record", () => {
   it("knows every end date the record gives for a renewed regime", () => {
     // "unknown" is a date the entry does not recognise: the renewal would have silently stopped being shown.
     for (const renewal of RENEWALS) expect(renewalState(renewal), renewal[0]).not.toBe("unknown");
+    // A renewal is matched by the map's address for its regime. If the record stopped giving addresses in this form,
+    // every renewal would go unmatched without any date looking wrong.
+    const addresses = SANCTIONS_APPROVED_STATUS.flatMap(place => place.programs.map(p => p.officialGuidanceUrl ?? ""));
+    expect(addresses.filter(address => /^https:\/\/sanctionsmap\.eu\/api\/v1\/regime\/\d+\?lang=en$/.test(address)).length).toBeGreaterThan(20);
   });
 
   it.each(titled(OPEN_RENEWALS))("shows %s regime %i its decision while the record gives the old end date", (iso2, regime, renewal) => {

@@ -106,14 +106,7 @@ describe("treatment checklists", () => {
 
   it("keeps the trigger review and rationale in every activity and copy when pending measures widen enhanced checks", () => {
     const when = RECORD_MOMENT;
-    for (const { country } of positions) {
-      const view = buildCountryHubView(country, when);
-      const upgraded = view.decision.retainTriggerReview;
-      // Only a place whose recorded dates need checking is widened. Guinea and Niger are for as long as theirs do.
-      if (upgraded) expect(DATES_TO_CHECK, country.iso2).toContain(country.iso2);
-      if (country.iso2 === "GN" || country.iso2 === "NE") expect(upgraded, country.iso2).toBe(DATES_TO_CHECK.includes(country.iso2));
-      if (!upgraded) continue;
-      const { position } = buildHubModel(country, view, undefined, []);
+    const widened = (name: string, iso2: string, position: Position) => {
       for (const activity of ACTIVITIES) {
         for (const answers of [{}, ...answerSets(activity.id)]) {
           const checks = checksFor(activity.id, answers, position);
@@ -123,18 +116,28 @@ describe("treatment checklists", () => {
           expect(review.evidence).toEqual(["Risk assessment", "Approval record", "Source of funds evidence", "Source of wealth evidence"]);
           expect(review.caution).toContain("even if you find no trigger");
           const text = checklistText({
-            country: country.name, activity, rating: "High", level: "Enhanced", date: "1 Jan 2027",
+            country: name, activity, rating: "High", level: "Enhanced", date: "1 Jan 2027",
             sanctions: position.sanctionsLine, checks, work: { ...EMPTY_WORK, answers, done: [enhanced.key] },
           });
           expect(text).toContain("[x] Apply enhanced checks");
           expect(text).toContain("[ ] Review risk triggers and record the decision");
           for (const phrase of ["Look for a trigger", "evidence of funds and wealth", "senior approval", "monitor more closely", "Record what you decided and why in the risk assessment"]) {
-            expect(text, `${country.iso2} ${activity.id}`).toContain(phrase);
+            expect(text, `${iso2} ${activity.id}`).toContain(phrase);
           }
           if (activity.id === "trade") expect(text).toContain("Get evidence of who is paying and how");
         }
       }
+    };
+    for (const { country } of positions) {
+      const view = buildCountryHubView(country, when);
+      const upgraded = view.decision.retainTriggerReview;
+      // Only a place whose recorded dates need checking is widened. Guinea and Niger are for as long as theirs do.
+      if (upgraded) expect(DATES_TO_CHECK, country.iso2).toContain(country.iso2);
+      if (country.iso2 === "GN" || country.iso2 === "NE") expect(upgraded, country.iso2).toBe(DATES_TO_CHECK.includes(country.iso2));
+      if (upgraded) widened(country.name, country.iso2, buildHubModel(country, view, undefined, []).position);
     }
+    // The same checks on an example that does not depend on the record: a place read on triggers, then widened.
+    widened("Guinea", "example", { ...positionOf("GN"), enhanced: "every", retainTriggerReview: true, callForAction: false });
   });
 
   it("writes the country's name as a sentence needs it, without moving saved ticks", () => {

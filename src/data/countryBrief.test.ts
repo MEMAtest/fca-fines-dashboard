@@ -3,6 +3,7 @@ import { buildCountryView, buildCountryHubView, pageCountries } from "./countryV
 import { countryBrief } from "./countryBrief.js";
 import { getCountryByIso2 } from "./countries.js";
 import { OPEN_RENEWALS, renewalOpen } from "../test/euRenewals.js";
+import { DATES_TO_CHECK, RECORD_MOMENT } from "../test/recordMoment.js";
 
 const when = new Date("2026-12-27T12:00:00Z");
 const summary = (iso: string) => countryBrief(buildCountryView(getCountryByIso2(iso)!), when);
@@ -35,8 +36,13 @@ describe("Country onboarding summary", () => {
     const ru = summary("RU");
     expect(ru.context).toMatch(/suspended.*29 Jan 2026.*Dec 2019/);
     expect(ru.sources.some(s => s.url.endsWith("/Russian-Federation.html"))).toBe(true);
-    expect(ru.restriction).toContain("US, UK and EU");
-    expect(ru.checks).toContain("payment route");
+    // Who restricts Russia is stated on a day its recorded dates cover. A start date is the date of the latest
+    // consolidated act, so a fixed day falls before it as soon as the EU amends one.
+    const today = countryBrief(buildCountryView(getCountryByIso2("RU")!), RECORD_MOMENT);
+    if (!DATES_TO_CHECK.includes("RU")) {
+      expect(today.restriction).toContain("US, UK and EU");
+      expect(today.checks).toContain("payment route");
+    } else expect(today.restriction).toContain("could not confirm which restrictions still apply");
     expect(summary("SZ").context).toContain("Aug 2022");
     expect(summary("KP").context).toContain("countermeasures");
     expect(summary("LY").context).toContain("don’t have a dated assessment");

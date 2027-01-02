@@ -31,6 +31,8 @@ export interface CountryRiskMinimumScore {
   checkedAt: string;
   /** Scope evidence for our policy, not a finding about a particular payment. */
   evidence?: ReadonlyArray<{ authority: string; reference: string; url: string }>;
+  /** Authorities whose measure still counts although the end date in our record has passed. */
+  endDatePassed?: ReadonlyArray<"EU" | "UK" | "OFAC">;
 }
 
 export function hasBroadSanctionsFromUsUkEu(programs: ReadonlyArray<{ imposer: string; tier: SanctionsTier }>): boolean {
@@ -104,6 +106,8 @@ type Measure = {
 
 // Scope is established by the cited provisions, not by programme counts, name
 // matches, the presence of a listed party or a generic financial activity tag.
+// Only measures in force on SCOPE_REVIEW belong here. One that is adopted but does not apply yet
+// is added on the day it applies: nothing below waits for a start date.
 const reviewed: ReadonlyMap<string, readonly Measure[]> = new Map<string, readonly Measure[]>([
   ["BY", [
     { authority: "EU", programme: "Restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
@@ -162,12 +166,19 @@ function scopeMinimum(
   if (!measures || !Number.isFinite(asOf.getTime())) return incumbent;
   const day = asOf.toISOString().slice(0, 10);
   if (day < SCOPE_REVIEW) return incumbent;
-  const active = measures.filter(m => programs.some(p =>
+  // The dates in the record describe the text we last read, not the measure. The start is the date of the latest
+  // consolidated act, which moves on with every amendment, and the EU's map can show a renewal months late. So a
+  // date never switches a reviewed measure off, and a rating never falls because our record is behind: the
+  // measure counts until the record stops listing its programme as in force.
+  const listed = (m: Measure) => programs.filter(p =>
     p.imposer === m.authority && p.program === m.programme &&
     p.relationship === "direct-country-exposure" && p.legalStatus === "active" &&
     (p.tier === "comprehensive" || p.tier === "sectoral") && p.measures?.includes("financial-restriction") &&
-    (p.legalEffectiveFrom === null || (p.legalEffectiveFrom && p.legalEffectiveFrom <= day)) &&
-    (p.legalEffectiveTo === null || (p.legalEffectiveTo && p.legalEffectiveTo >= day))));
+    (p.legalEffectiveFrom === null || Boolean(p.legalEffectiveFrom)) &&
+    (p.legalEffectiveTo === null || Boolean(p.legalEffectiveTo)));
+  const active = measures.filter(m => listed(m).length > 0);
+  const inDate = (m: Measure) => listed(m).some(p => p.legalEffectiveTo === null || (p.legalEffectiveTo as string) >= day);
+  const endDatePassed = [...new Set(active.filter(m => !inDate(m)).map(m => m.authority))].sort();
   const systems = (channel: Measure["channel"]) =>
     new Set(active.filter(m => m.channel === channel).map(m => m.authority)).size;
   const reserves = systems("reserves") >= 2;
@@ -186,6 +197,7 @@ function scopeMinimum(
     value, applied: underlyingScore < value, reason,
     sourceUrl: active[0].url, checkedAt: SCOPE_REVIEW,
     evidence: active.map(({authority, reference, url}) => ({authority, reference, url})),
+    ...(endDatePassed.length ? { endDatePassed } : {}),
   };
 }
 
@@ -194,5 +206,10 @@ export function minimumScoreSentence(
   result: { score: number | null; underlyingScore: number | null; minimumScore: CountryRiskMinimumScore | null },
 ): string | null {
   if (!result.minimumScore?.applied || result.underlyingScore === null) return null;
-  return `Raised from ${result.underlyingScore.toFixed(1)} to our ${result.minimumScore.value.toFixed(1)} minimum because it is ${result.minimumScore.reason}.`;
+  const passed = (result.minimumScore.endDatePassed ?? []).map(authority => authority === "OFAC" ? "US" : authority);
+  const many = passed.length > 1;
+  const check = passed.length
+    ? ` The end ${many ? "dates" : "date"} in our record for the ${passed.join(" and ")} ${many ? "measures have" : "measure has"} passed. We keep the minimum until the official source, which we read every week, shows ${many ? "the measures have" : "the measure has"} ended.`
+    : "";
+  return `Raised from ${result.underlyingScore.toFixed(1)} to our ${result.minimumScore.value.toFixed(1)} minimum because it is ${result.minimumScore.reason}.${check}`;
 }

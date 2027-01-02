@@ -19,7 +19,10 @@ describe("country-risk source registry", () => {
   });
 
   it("automatically marks feeds stale when their operational cadence is missed", () => {
-    const future = countryRiskSourcesAsOf(new Date("2028-01-01T00:00:00.000Z"));
+    // Two years after the newest evidence here was gathered. A fixed day stops being the future: this test gates
+    // the weekly update, and "1 January 2028" would have refused every update from late 2027.
+    const newest = Math.max(...COUNTRY_RISK_SOURCES.map((source) => Date.parse(source.retrievedAt ?? "")).filter(Number.isFinite));
+    const future = countryRiskSourcesAsOf(new Date(newest + 730 * 86_400_000));
     expect(future.find((source) => source.id === "fatf-lists")?.state).toBe("stale");
     expect(future.find((source) => source.id === "fatf-assessments")?.state).toBe("stale");
     for (const methodology of ["v2", "v3"] as const) {

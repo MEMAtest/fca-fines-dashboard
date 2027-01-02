@@ -38,7 +38,8 @@ function sqlClient(minuteCount = 1, dayCount = 1, licenceType = "non_commercial"
         licence_type: licenceType,
         minute_limit: 60,
         daily_limit: 10_000,
-        expires_at: "2027-03-09T00:00:00.000Z",
+        // A key in date whenever the tests run: a fixed day here started failing them once it passed.
+        expires_at: new Date(Date.now() + 90 * 86_400_000).toISOString(),
       }];
     }
     if (query.includes("WITH increments")) return [{ minute_count: minuteCount, day_count: dayCount }];

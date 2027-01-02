@@ -27,7 +27,9 @@ async function call(method: string, body?: unknown) {
   await handler({ method, query: {}, body, headers: { "content-type": "application/json", host: "regactions.com", origin: "https://regactions.com" } } as unknown as VercelRequest, res as unknown as VercelResponse);
   return seen;
 }
-const good = { country: "PA", level: "high", reason: "No local staff to check papers", reviewOn: "2027-06-30", account: "reader@example.com" };
+// A review date must be ahead of today: a fixed one started refusing these decisions once it passed.
+const reviewOn = new Date(Date.now() + 180 * 86_400_000).toISOString().slice(0, 10);
+const good = { country: "PA", level: "high", reason: "No local staff to check papers", reviewOn, account: "reader@example.com" };
 
 describe("a firm's own country ratings", () => {
   beforeEach(() => { db.rows.length = 0; db.member = 7; db.down = false; vi.spyOn(console, "error").mockImplementation(() => undefined); });
@@ -37,7 +39,7 @@ describe("a firm's own country ratings", () => {
     await call("POST", { ...good, level: null, reason: "We opened an office there", reviewOn: null });
     const { decisions } = (await call("GET")).body;
     expect(decisions.map((item: { id: number; level: string | null }) => [item.id, item.level])).toEqual([[2, null], [1, "high"]]);
-    expect(decisions[1]).toMatchObject({ reason: good.reason, reviewOn: "2027-06-30", seen: { score: expect.any(Number), lists: expect.arrayContaining(["US drug list"]) } });
+    expect(decisions[1]).toMatchObject({ reason: good.reason, reviewOn, seen: { score: expect.any(Number), lists: expect.arrayContaining(["US drug list"]) } });
   });
 
   it("belongs to one reader", async () => {
