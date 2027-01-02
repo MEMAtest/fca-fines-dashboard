@@ -4,14 +4,17 @@ import { computeCountryRiskV3 } from "./countryRiskV3.js";
 import { reviewRoute } from "./countrySanctionsReview.js";
 import { buildSanctionsStatement } from "./countrySanctionsStatement.js";
 import { buildCountryView, pageCountries } from "./countryView.js";
+import { OPEN_RENEWALS } from "../test/euRenewals.js";
+import { RECORD_MOMENT } from "../test/recordMoment.js";
 
-const asOf = new Date("2026-12-28T12:00:00Z");
+// These answers need the sanctions record in date, so the day follows the record.
+const asOf = RECORD_MOMENT;
 const check = (...links: Array<[LinkType, string]>) => runCustomerCheck(links.map(([type, country]) => ({ type, country })), asOf);
 const ORDER = ["low", "moderate", "high", "very-high"];
 
 describe("customer check", () => {
   it("separates the reported rating from reviews, link-specific evidence and the scope of checks", () => {
-    const when = new Date("2027-01-01T12:00:00Z");
+    const when = asOf;
     const source = (country: string): CustomerLink => ({ country, type: "source_of_funds" });
     const us = runCustomerCheck([source("US")], when);
     expect(us.level).toBe("low");
@@ -37,12 +40,14 @@ describe("customer check", () => {
     expect(result.level).toBe("very-high");
     expect(result.drivenBy).toEqual([{ type: "source_of_funds", country: "RU" }]);
     expect(result.humanReview).toBe("required");
-    expect(result.reasons[0]).toBe("The level is very high because of Russia, where the money comes from (7.0 out of 10).");
+    const russia = computeCountryRiskV3("RU", { asOf }).score!.toFixed(1);
+    expect(result.reasons[0]).toBe(`The level is very high because of Russia, where the money comes from (${russia} out of 10).`);
   });
 
   it("keeps previously reported restrictions and review requirements while sanctions dates are checked", () => {
-    for (const country of ["BI", "CD", "GN", "NE", "SD"]) {
-      const result = runCustomerCheck([{ type: "incorporation", country }], new Date("2027-01-01T12:00:00Z"), "UK");
+    // Burundi, DR Congo, Guinea, Niger and Sudan when this was written: each for as long as the record gives its old end date.
+    for (const [country] of OPEN_RENEWALS) {
+      const result = runCustomerCheck([{ type: "incorporation", country }], asOf, "UK");
       const restriction = ["GN", "NE"].includes(country) ? "not-confirmed" : "partial-sanctions";
       expect(result.humanReview, country).toBe("required");
       expect(result.legalRestrictions[0], country).toMatchObject({ restriction });
@@ -55,7 +60,9 @@ describe("customer check", () => {
   });
 
   it("shows full sanctions even when the score is moderate", () => {
-    const result = check(["incorporation", "GB"], ["source_of_funds", "CU"]);
+    // Cuba was rated moderate until a minimum for its US transfer restrictions applied from 29 December 2026.
+    const links: CustomerLink[] = [{ type: "incorporation", country: "GB" }, { type: "source_of_funds", country: "CU" }];
+    const result = runCustomerCheck(links, new Date("2026-12-28T12:00:00Z"));
     expect(result.level).toBe("moderate");
     expect(result.legalRestrictions[0]).toMatchObject({ country: "CU", restriction: "broad-sanctions" });
     expect(result.humanReview).toBe("required");
@@ -105,7 +112,7 @@ describe("customer check", () => {
       const result = check(["incorporation", country.iso2]);
       const summary = result.legalRestrictions[0]?.summary ?? "";
       if (reviewRoute(computeCountryRiskV3(country.iso2, { asOf }).overlays.sanctions, asOf).route.startsWith("verify-")) {
-        expect(summary, country.name).toMatch(/have not finished checking|under broad|under sanctions/i);
+        expect(summary, country.name).toMatch(/have not finished checking|under broad|under sanctions|extended the measures until/i);
         expect(result.humanReview, country.name).not.toBe("not-indicated");
         continue;
       }

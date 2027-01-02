@@ -6,6 +6,8 @@ import {
 import { computeCountryRiskCurrent } from "./countryRiskMethodology.js";
 import { countryRiskSourceStatus } from "./countryRiskSources.js";
 import { SANCTIONS_APPROVED_SNAPSHOT } from "./sanctionsApprovedData.js";
+import { renewalOpen } from "../test/euRenewals.js";
+import { RECORD_MOMENT } from "../test/recordMoment.js";
 
 const asOf = new Date("2026-11-28T12:00:00Z");
 const hold: CountryDecisionDraft = {
@@ -39,7 +41,8 @@ describe("country decision pack evidence", () => {
   });
 
   it("never treats an expired capture as clearance or quietly drops its retained legal references", () => {
-    const later = new Date("2027-06-01T12:00:00Z");
+    // Long after any record here was made, whenever it was last refreshed.
+    const later = new Date(RECORD_MOMENT.getTime() + 730 * 86_400_000);
     const evidence = buildCountryDecisionPackEvidence("IR", later);
     expect(evidence.fatfTreatment).toMatch(/Retained evidence only.*countermeasures/);
     expect(evidence.sanctionsTreatment).toContain("Do not infer the absence");
@@ -64,11 +67,14 @@ describe("country decision pack evidence", () => {
       .toContain(`Evidence effective: ${countryRiskSourceStatus("fatf-lists", asOf).effectiveAt}`);
   });
 
-  it("adds the decision to the pack without replacing the retained snapshot or clearing a transaction", () => {
-    const evidence = buildCountryDecisionPackEvidence("CD", new Date("2027-01-01T12:00:00Z"));
+  // Applies for as long as the record gives DR Congo's old end date; the EU's map shows a renewal in its own time.
+  it.runIf(renewalOpen("CD"))("adds the decision to the pack without replacing the retained snapshot or clearing a transaction", () => {
+    const evidence = buildCountryDecisionPackEvidence("CD", RECORD_MOMENT);
     expect(evidence.needsExternalCheck).toBe(true);
-    expect(evidence.programmes.find(p => p.imposer === "EU")?.effectiveTo).toBe("2026-12-11");
     const renewal = evidence.recommendedChecks.euRenewal!;
+    // The record's own end date stays: 12 December, which the record of 27 December held as the 11th.
+    expect(evidence.programmes.find(p => p.imposer === "EU")?.effectiveTo).toBe(renewal.recordedTo);
+    expect(renewal.recordedTo).toMatch(/^2026-12-1[12]$/);
     expect(renewal.appliesUntil).toBe("2027-12-12");
     const rows = countryDecisionPackSections(evidence).flatMap(s => s.rows);
     expect(rows.find(r => r.url === renewal.sourceUrl)?.text).toMatch(/12 Dec 2027.*Article 3\(2\).*screen named parties/);

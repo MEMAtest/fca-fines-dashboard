@@ -7,6 +7,9 @@ const recordPageview = vi.hoisted(() => vi.fn());
 const recordProductFunnelEvent = vi.hoisted(() => vi.fn(async () => ({ recorded: true })));
 vi.mock("./analytics.js", () => ({ recordPageview }));
 vi.mock("./productFunnel.js", () => ({ recordProductFunnelEvent }));
+// The page view handler asks the database which network a visit came from. No database is set where the full
+// suite runs (the monthly country update), and asking for one there stopped the view being recorded at all.
+vi.mock("../db.js", async (original) => ({ ...(await original<typeof import("../db.js")>()), getSqlClient: () => async () => [] }));
 
 const { default: pageview } = await import("../../api/pageview.js");
 const { default: productEvents } = await import("../../api/product-events.js");

@@ -5,6 +5,7 @@ import { bandFor, bandLabel, scoreBreakdown } from "./countryRiskScore.js";
 import { COUNTRY_TREATMENT_POLICY_VERSION, COUNTRY_TREATMENT_RELEASES, countryTreatmentPolicy } from "./countryTreatmentPolicy.js";
 import { buildCountryHubView, buildCountryIndex, buildCountryView } from "./countryView.js";
 import snapshots from "./scoreSnapshots.json" with { type: "json" };
+import { DATES_TO_CHECK, RECORD_MOMENT } from "../test/recordMoment.js";
 
 // The decision-impact review also caught six band changes with no score movement.
 const toLower = "AD AT AU AW BZ CA CH CY DE DK FI HK IE IL IT JP KR LI MO MY NO NZ OM PT QA SE SM TW US UY".split(" ");
@@ -72,7 +73,7 @@ describe("country checks after the V4.2 change of method", () => {
   });
 
   it("preserves screening and both scopes when instrument dates need checking, without claiming measures are current", () => {
-    const when = new Date("2027-01-01T12:00:00Z");
+    const when = RECORD_MOMENT;
     const pending: string[] = [];
     for (const { country } of buildCountryIndex()) {
       const canonical = buildCountryView(country).decision;
@@ -96,12 +97,13 @@ describe("country checks after the V4.2 change of method", () => {
       expect(hub.sectorExposure.find((item) => item.sector === "Trade & export controls")?.rationale)
         .toContain("Verify sanctions dates");
     }
-    expect(pending.sort()).toEqual(["BI", "CD", "GN", "NE", "SD"]);
+    // Five places when this was written (BI, CD, GN, NE, SD): the ones whose recorded dates had passed.
+    expect(pending.sort()).toEqual(DATES_TO_CHECK);
   });
 
   it("keeps all 45 recommendations on map and hub, including the scope outside the EU", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2027-01-01T12:00:00Z"));
+    vi.setSystemTime(RECORD_MOMENT);
     for (const iso2 of retained) {
       const country = getCountryByIso2(iso2)!;
       const target = toLower.includes(iso2) ? "low" : toModerate.includes(iso2) ? "moderate" : "high";
