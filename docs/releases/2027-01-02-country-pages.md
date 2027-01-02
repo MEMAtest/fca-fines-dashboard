@@ -50,6 +50,8 @@ A second change on 2 January finishes this.
 
 **A weekly warning.** When an end date in the record has passed, or passes within a week, and no renewal is on file, the weekly update now opens an issue that names the place and says what to do (`scripts/country-risk/check-end-dates.ts`). Until now nothing told us: from the day after the date, the place's page simply said its sanctions check was not complete. The issue closes by itself. Venezuela's EU measures are the next to end, on 10 January 2027.
 
+**The weekly update publishes only the sanctions record.** Since 28 December the site build rewrites the article and chart figures from the database, and the weekly update builds with the database set. Its first run after that, on 2 January, published four rewritten article files together with the record, though none of its tests read them. Nothing was wrong in them this time: every test passes on that commit. The update is now limited to the record's two files, and a test fails if that limit is removed or names a file that does not exist.
+
 These were rehearsed against the record the update will publish with the calendar at 3 January, 1 February, 1 March, 1 June and 1 November 2027, 1 January 2028 and 1 January 2029, with every end date passed and with every EU act amended.
 
 ## Integration

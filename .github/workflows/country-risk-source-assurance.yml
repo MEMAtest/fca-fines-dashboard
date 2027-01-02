@@ -150,6 +150,11 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: automation/country-risk-snapshot
           delete-branch: true
+          # Only the record this lane promotes. The build above also rewrites article and chart figures from the
+          # database, and no test in this lane reads those: they must not reach main through this update.
+          add-paths: |
+            src/data/sanctionsApprovedData.ts
+            src/data/euSanctionsRegimeData.ts
           commit-message: "data(country-risk): promote official-source snapshot"
           title: "data(country-risk): promote official-source snapshot"
           body: |

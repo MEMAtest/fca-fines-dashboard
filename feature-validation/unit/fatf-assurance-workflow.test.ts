@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const workflow = readFileSync(".github/workflows/country-risk-source-assurance.yml", "utf8");
@@ -31,6 +31,15 @@ describe("FATF source-assurance workflow", () => {
       "if: always() && ((github.event_name == 'schedule' && github.event.schedule == '31 7 1 * *') || inputs.lane == 'monthly' || inputs.lane == 'all')",
     );
     expect(workflow).toMatch(/source-health:\n    name: Country risk source health and alerting\n    if: always\(\)/);
+  });
+
+  it("publishes only the sanctions record from the weekly update", () => {
+    // The weekly build rewrites article and chart figures from the database. No test in that lane reads them, so
+    // they must not reach main through it. A wrong path here would publish nothing and raise no alert.
+    const step = workflow.slice(workflow.indexOf("branch: automation/country-risk-snapshot"), workflow.indexOf("title: \"data(country-risk): promote official-source snapshot\""));
+    const paths = /add-paths: \|\n((?: {12}\S+\n)+)/.exec(step)?.[1].trim().split(/\s+/);
+    expect(paths).toEqual(["src/data/sanctionsApprovedData.ts", "src/data/euSanctionsRegimeData.ts"]);
+    for (const path of paths!) expect(existsSync(path), path).toBe(true);
   });
 
   it("warns about end dates in the sanctions record without failing the weekly run", () => {
