@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchFines } from "../api.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { NotFound, NOT_FOUND_SEO } from "./NotFound.js";
 import type { FineRecord } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { EvidenceTrigger } from "../components/EvidenceTrigger.js";
@@ -29,7 +30,10 @@ export function YearHub() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useSEO({
+  // A year with no fines has no page, whether it was typed wrongly (1850) or has none yet (the first days of January).
+  const missing = !(year > 0) || (!loading && !error && records.length === 0);
+
+  useSEO(missing ? NOT_FOUND_SEO : {
     title: Number.isFinite(year)
       ? `FCA Fines ${year} | Complete List, Largest Penalties and Totals`
       : "FCA Fines by Year",
@@ -111,6 +115,8 @@ export function YearHub() {
       </div>
     );
   }
+
+  if (missing) return <NotFound />;
 
   return (
     <div className="hub-page">

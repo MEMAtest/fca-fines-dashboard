@@ -4064,13 +4064,15 @@ function generateSitemapUrlset(pages: PageMeta[]): string {
   return lines.join("\n") + "\n";
 }
 
-function generateSitemapIndex(sections: SitemapSection[]): string {
+/** Each section carries the date of its newest page, so Google knows which ones to read again. */
+function generateSitemapIndex(sections: Array<{ section: SitemapSection; lastmod: string | null }>): string {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...sections.flatMap((section) => [
+    ...sections.flatMap(({ section, lastmod }) => [
       "  <sitemap>",
       `    <loc>${BASE_URL}/sitemap-${section}.xml</loc>`,
+      ...(lastmod ? [`    <lastmod>${lastmod}</lastmod>`] : []),
       "  </sitemap>",
     ]),
     "</sitemapindex>",
@@ -4081,14 +4083,15 @@ function generateSitemapIndex(sections: SitemapSection[]): string {
 function generateSitemapDocuments(pages: PageMeta[]): Map<string, string> {
   const eligible = sitemapEligiblePages(pages);
   const documents = new Map<string, string>();
-  const populatedSections: SitemapSection[] = [];
+  const populatedSections: Array<{ section: SitemapSection; lastmod: string | null }> = [];
 
   for (const section of SITEMAP_SECTIONS) {
     const sectionPages = eligible.filter(
       (page) => sitemapSectionForPath(page.path) === section,
     );
     if (sectionPages.length === 0) continue;
-    populatedSections.push(section);
+    const dates = sectionPages.map(sitemapLastmod).filter((date): date is string => date !== null);
+    populatedSections.push({ section, lastmod: dates.sort().pop() ?? null });
     documents.set(
       `sitemap-${section}.xml`,
       generateSitemapUrlset(sectionPages),

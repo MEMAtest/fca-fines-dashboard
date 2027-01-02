@@ -39,10 +39,20 @@ export async function readJSON<T>(path: string, init?: RequestInit): Promise<T> 
     ? await siteFetch(API_BASE, path, init)
     : await fetch(`${API_BASE}${path}`, init);
   if (!response.ok) {
-    throw new Error(`Failed request ${path}`);
+    throw new RequestFailed(path, response.status);
   }
   return response.json() as Promise<T>;
 }
+
+/** Keeps the status, so a page can tell "there is no such firm" from "we could not load it". */
+export class RequestFailed extends Error {
+  constructor(path: string, readonly status: number) {
+    super(`Failed request ${path}`);
+    this.name = "RequestFailed";
+  }
+}
+
+export const isMissing = (error: unknown): boolean => error instanceof RequestFailed && error.status === 404;
 
 // React StrictMode and sibling homepage sections can request identical public
 // aggregates during the same render. Share the in-flight request and retain a

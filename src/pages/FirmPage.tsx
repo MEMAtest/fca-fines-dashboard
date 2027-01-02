@@ -5,8 +5,9 @@ import { plural } from "../utils/plural.js";
 import { formatBreachCategory } from "../utils/labelConversion.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchFirm } from "../api.js";
+import { fetchFirm, isMissing } from "../api.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { NotFound, NOT_FOUND_SEO } from "./NotFound.js";
 import type { FirmDetails } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { EvidenceTrigger } from "../components/EvidenceTrigger.js";
@@ -34,6 +35,7 @@ export function FirmPage() {
   const [firm, setFirm] = useState<FirmDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
 
   const review = fcaReviewFor(firm?.latestDate);
 
@@ -42,7 +44,7 @@ export function FirmPage() {
     return `/dashboard?year=0&search=${encodeURIComponent(firm.name)}&scope=firm`;
   }, [firm]);
 
-  useSEO({
+  useSEO(missing ? NOT_FOUND_SEO : {
     title: firm
       ? firmSeo(firm).title
       : "Firm Enforcement History | Regulatory Penalties",
@@ -68,11 +70,16 @@ export function FirmPage() {
     async function load() {
       setLoading(true);
       setError(null);
+      setMissing(false);
       try {
         const res = await fetchFirm(stableFirmSlug, 250);
         if (!mounted) return;
         setFirm(res.data);
       } catch (e) {
+        if (isMissing(e)) {
+          if (mounted) setMissing(true);
+          return;
+        }
         console.error(e);
         if (mounted)
           setError("Unable to load this firm right now. Please try again.");
@@ -121,6 +128,8 @@ export function FirmPage() {
       </div>
     );
   }
+
+  if (missing) return <NotFound />;
 
   return (
     <div className="hub-page">

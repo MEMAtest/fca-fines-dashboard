@@ -2,8 +2,9 @@ import { Waiting } from "../components/Waiting.js";
 import { plural } from "../utils/plural.js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchBreach } from "../api.js";
+import { fetchBreach, isMissing } from "../api.js";
 import { useSEO } from "../hooks/useSEO.js";
+import { NotFound, NOT_FOUND_SEO } from "./NotFound.js";
 import type { BreachDetails } from "../types.js";
 import { buildFineRecordEvidence } from "../utils/evidenceCase.js";
 import { EvidenceTrigger } from "../components/EvidenceTrigger.js";
@@ -20,9 +21,10 @@ export function BreachHub() {
   const [data, setData] = useState<BreachDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
   const category = data?.category ?? null;
 
-  useSEO({
+  useSEO(missing ? NOT_FOUND_SEO : {
     title: category
       ? `${formatBreachCategory(category.name)} Enforcement Actions | Cases, Totals and Largest Penalties (2013-2026)`
       : "Enforcement Actions by Breach Category",
@@ -44,12 +46,17 @@ export function BreachHub() {
     async function load() {
       setLoading(true);
       setError(null);
+      setMissing(false);
       setData(null);
       try {
         const res = await fetchBreach(stableBreachSlug, 10, 10);
         if (!mounted) return;
         setData(res.data);
       } catch (e) {
+        if (isMissing(e)) {
+          if (mounted) setMissing(true);
+          return;
+        }
         console.error(e);
         if (mounted) setError("Unable to load this topic. Please try again.");
       } finally {
@@ -82,6 +89,8 @@ export function BreachHub() {
       </div>
     );
   }
+
+  if (missing) return <NotFound />;
 
   return (
     <div className="hub-page">
