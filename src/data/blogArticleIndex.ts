@@ -389,7 +389,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "sfc-fines-enforcement-guide",
     "title": "Securities and Futures Commission (SFC) Fines & Enforcement Guide",
-    "excerpt": "Securities and Futures Commission (SFC) enforcement analysis covering 255 tracked actions across 2020-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
+    "excerpt": "Securities and Futures Commission (SFC) enforcement analysis covering 256 tracked actions across 2020-2026. Covers public source structure, enforcement priorities, and practical monitoring takeaways for compliance teams.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -434,7 +434,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "sebi-fines-enforcement-guide",
     "title": "Securities and Exchange Board of India (SEBI) Fines & Enforcement Guide",
-    "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 453 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Securities and Exchange Board of India (SEBI) enforcement analysis covering 457 tracked actions across 2022-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -488,7 +488,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "mas-fines-enforcement-guide",
     "title": "Monetary Authority of Singapore (MAS) Fines & Enforcement Guide",
-    "excerpt": "Monetary Authority of Singapore (MAS) enforcement analysis covering 23 tracked actions across 2023-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Monetary Authority of Singapore (MAS) enforcement analysis covering 42 tracked actions across 2023-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",
@@ -551,7 +551,7 @@ export const BLOG_ARTICLE_INDEX: BlogArticleCard[] = [
   {
     "slug": "fmanz-fines-enforcement-guide",
     "title": "Financial Markets Authority (FMANZ) Fines & Enforcement Guide",
-    "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 104 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
+    "excerpt": "Financial Markets Authority (FMANZ) enforcement analysis covering 105 tracked actions across 2015-2026. Includes notes on what the record covers and how to use it in compliance monitoring.",
     "category": "Regulatory Intelligence",
     "date": "27 March 2026",
     "dateISO": "2026-03-27T00:00:00.000Z",

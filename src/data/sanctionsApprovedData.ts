@@ -71,12 +71,12 @@ export interface ApprovedSanctionsCoverageCell {
 }
 
 export const SANCTIONS_APPROVED_SNAPSHOT: ApprovedSanctionsSnapshotMetadata = {
-  "version": "sanctions-2026-12-27-a941304611e7",
+  "version": "sanctions-2027-01-02-f2c87652334e",
   "coverageComplete": true,
-  "effectiveAt": "2026-12-27",
-  "generatedAt": "2026-12-27T06:41:54.332Z",
-  "sha256": "a941304611e7a5941c6ac446e4aa1dc59e521cc6582e419f8ec3f8d0e0d96c78",
-  "sourceReportSha256": "d5f59315809d8257fd527bd26f43771712242016fedc7a91e984342ecb42b292",
+  "effectiveAt": "2027-01-02",
+  "generatedAt": "2027-01-02T05:49:49.019Z",
+  "sha256": "f2c87652334e49e75baa669ef1837fd75fabecab0e3ce3668b8c8869d1b73137",
+  "sourceReportSha256": "c8e6e4a753694330135e960175ae1571fa876994cf280a024242a67dcacb19f7",
   "candidateCount": 116,
   "approvedCount": 106,
   "rejectedCount": 10,
@@ -85,29 +85,29 @@ export const SANCTIONS_APPROVED_SNAPSHOT: ApprovedSanctionsSnapshotMetadata = {
     {
       "id": "eu-resources",
       "url": "https://sanctionsmap.eu/api/v1/regime?lang=en",
-      "retrievedAt": "2026-12-27T06:40:36.043Z",
+      "retrievedAt": "2027-01-02T05:48:20.628Z",
       "rawSha256": "87ca74ba28e235491fd505abbbddc64f6688d8b583685051a52f22b659ddd883",
       "fingerprint": "b8d9a1cc730aebd8da55ca02495a26402cb857c4af4631d1f130bf6658b12a3d"
     },
     {
       "id": "ofac-programmes",
       "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
-      "retrievedAt": "2026-12-27T06:40:34.545Z",
-      "rawSha256": "61527f86f83d174d2873c354cd77db40857b631aaa85735a2c717aa87f90e4f8",
+      "retrievedAt": "2027-01-02T05:48:18.860Z",
+      "rawSha256": "44de13c30251fb289cca6ba246da47c9cc98382577dcf145fb0a5b5949da76fd",
       "fingerprint": "160122ec86790373fde9d6472f36ae99e8a185447544bb71e44d24f8c2e80d06"
     },
     {
       "id": "uk-regimes",
       "url": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
-      "retrievedAt": "2026-12-27T06:40:34.933Z",
-      "rawSha256": "a212c896bcdbdaabbf13f27849baf682ae4c9cb26e699374d8f962a25306669c",
+      "retrievedAt": "2027-01-02T05:48:19.158Z",
+      "rawSha256": "67ab8195ad941d1b3e96e1fa5d105119e8c0bfb38a2223173e7fe0f3bce7090d",
       "fingerprint": "99c593f83bad903a3f31beaab0783ba46ff49a4a8998ec43f7a046e2010717d3"
     },
     {
       "id": "un-consolidated-list",
       "url": "https://scsanctions.un.org/resources/xml/en/name/consolidated.xml",
-      "retrievedAt": "2026-12-27T06:40:35.152Z",
-      "rawSha256": "7565d34424f24a929f447477f0d59582af7e5e2f1b1891644ae3a5400b5ef80c",
+      "retrievedAt": "2027-01-02T05:48:20.344Z",
+      "rawSha256": "3a021b8c590a7aa31a65b7157adbe01f62798fea1f499361fc099159827acd7c",
       "fingerprint": "293d47ec8abcf223a380298c33afa4bd0dc55b68d323edae28a3f492ee6ca41a"
     }
   ],
@@ -125,13 +125,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures imposed with respect to the Taliban",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02011R0753-20240913&qid=1751294529505",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02011R0753-20240913&qid=1751294529505",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EU) No 753/2011",
@@ -152,13 +152,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Afghanistan-Related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/recent-actions/20220211/",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/recent-actions/20220211/",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Issuance of Executive Order Protecting Certain Property of Da Afghanistan Bank for the Benefit of the People of Afghanistan",
@@ -173,20 +173,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "import-restriction"
         ],
-        "evidenceLocator": "Afghanistan-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 5b9296f64db2df2e4aab4d47ac1cd939f70409092ffffcf76a4537ac252e32bf"
+        "evidenceLocator": "Afghanistan-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 d40f07fab59d0e68411466496202df29bcc72f5118d09b88ee99c69663f246a2"
       },
       {
         "imposer": "UK",
         "tier": "targeted",
         "program": "Afghanistan sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/948",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/948",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Afghanistan (Sanctions) (EU Exit) Regulations 2020",
@@ -203,35 +203,33 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Afghanistan sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 12c7dfdfd2ef787392332f413dac7ba27463c565e41b55c57c7a3dd39db18810"
+        "evidenceLocator": "Afghanistan sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 7a7945947d35af4de2a3ad26519bc9aa3e36cc04d9c9138f7f39259a599ae21e"
       },
       {
         "imposer": "UN",
         "tier": "targeted",
         "program": "1988 Taliban sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/1988(2011)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/1988(2011)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/1988(2011)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/1988(2011)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/1988",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
-          "export-restriction",
-          "financial-restriction",
-          "transport-restriction",
+          "asset-freeze",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 1988 (2011) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 8afbd4639d619fd052356f4883c33ccd44d3aa5f4aa891b3234047c5222416bf"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 1988 (2011) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 469238eb47ccf6e4b9a0d2ed02c1c2f8deca30014385da4a5ab3d145789e850a"
       }
     ]
   },
@@ -243,20 +241,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of the situation in Bosnia and Herzegovina",
         "sourceUrl": "https://data.europa.eu/eli/dec/2011/173/2026-03-31",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/dec/2011/173/2026-03-31",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "31.03.2026 consolidated basic legal act - 2011/173/CFSP",
         "legalInstrumentUrl": "https://data.europa.eu/eli/dec/2011/173/2026-03-31",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/4?lang=en",
         "legalEffectiveFrom": "2026-03-31",
-        "legalEffectiveTo": "2027-03-30",
+        "legalEffectiveTo": "2027-03-31",
         "measures": [
           "asset-freeze",
           "travel-ban"
@@ -268,13 +266,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Bosnia and Herzegovina sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/608/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/608/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Bosnia and Herzegovina (Sanctions) (EU Exit) Regulations 2020",
@@ -289,7 +287,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Bosnia and Herzegovina sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 c6744d1078b80f8714821e09743b8c7fefc99825ef8fa0ac7eb71a394e5c7377"
+        "evidenceLocator": "Bosnia and Herzegovina sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 cee08d731fe96fbb1eec36aed6b33a283ee0ee2541949249e98dd465fbe9ea96"
       }
     ]
   },
@@ -301,20 +299,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Burundi",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02015R1755-20250924",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02015R1755-20250924",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "24.09.2025 consolidated basic legal act - (EU) 2015/1755",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02015R1755-20250924",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/7?lang=en",
         "legalEffectiveFrom": "2025-09-24",
-        "legalEffectiveTo": "2026-10-30",
+        "legalEffectiveTo": "2026-10-31",
         "measures": [
           "asset-freeze",
           "financial-restriction",
@@ -332,20 +330,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Belarus and the involvement of Belarus in the Russian aggression against Ukraine",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0765-20261015",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0765-20261015",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "15.10.2026 consolidated basic legal act - (EC) No 765/2006",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0765-20261015",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/2?lang=en",
         "legalEffectiveFrom": "2026-10-15",
-        "legalEffectiveTo": "2027-02-27",
+        "legalEffectiveTo": "2027-02-28",
         "measures": [
           "arms-embargo",
           "asset-freeze",
@@ -364,13 +362,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Belarus Sanctions",
         "sourceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr548_main_02.tpl",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr548_main_02.tpl",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "31 CFR Part 548",
@@ -382,20 +380,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "commodity-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "Belarus Sanctions; official evidence page and linked legal-source inventory; source SHA-256 b9188c997fbb05fe9ca1808601f20b2a01950a02cb6d161fc6b32a873a8d041c"
+        "evidenceLocator": "Belarus Sanctions; official evidence page and linked legal-source inventory; source SHA-256 b396fccaf56e933e882794239dff0fd72929dfdedd1afc92750dff1b12f909ba"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Republic of Belarus sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/600/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/600/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Republic of Belarus (Sanctions) (EU Exit) Regulations 2019",
@@ -414,7 +412,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Republic of Belarus sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 cb2108edd1f85faf2257b08f35403dc115056e6f9f2c24a271d9452b54ce520d"
+        "evidenceLocator": "Republic of Belarus sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 1eb693e8599b456a4f65b87ea8c981a18370575cb4606a0b4a11100377ca30a5"
       }
     ]
   },
@@ -426,20 +424,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in the Democratic Republic of the Congo",
         "sourceUrl": "https://data.europa.eu/eli/reg/2005/1183/2025-12-10",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/reg/2005/1183/2025-12-10",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "10.12.2025 consolidated basic legal act - (EC) No 1183/2005",
         "legalInstrumentUrl": "https://data.europa.eu/eli/reg/2005/1183/2025-12-10",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/11?lang=en",
         "legalEffectiveFrom": "2025-12-10",
-        "legalEffectiveTo": "2026-12-11",
+        "legalEffectiveTo": "2026-12-12",
         "measures": [
           "arms-embargo",
           "asset-freeze",
@@ -455,13 +453,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Democratic Republic of the Congo-Related Sanctions",
         "sourceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr547_main_02.tpl",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr547_main_02.tpl",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "31 CFR Part 547",
@@ -474,20 +472,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "commodity-restriction",
           "financial-restriction"
         ],
-        "evidenceLocator": "Democratic Republic of the Congo-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 8a6a698996ad912e721f3a8f98f3545704008a8a72534e4a7f698af4a088ebaa"
+        "evidenceLocator": "Democratic Republic of the Congo-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 4dcc74ccd7dc41cb478c2272818c2b2a3fd110cab17fb726df8af247a183da8f"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Democratic Republic of the Congo sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/433/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/433/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Democratic Republic of the Congo (Sanctions) (EU Exit) Regulations 2019",
@@ -504,37 +502,33 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Democratic Republic of the Congo sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 f763dbf21e7b70ef6cd32f3b288cbada4995843c29682da09488500b32d4e83e"
+        "evidenceLocator": "Democratic Republic of the Congo sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 27ca0f9f429e5ab8b5465fd3c261e0f03cdcb5c0784a72c8899cae19c577310c"
       },
       {
         "imposer": "UN",
         "tier": "sectoral",
         "program": "1533 Democratic Republic of the Congo sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/1533(2004)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/1533(2004)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-24T00:14:22.350Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/1533(2004)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/1533(2004)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/1533",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
           "asset-freeze",
-          "commodity-restriction",
-          "export-restriction",
-          "financial-restriction",
-          "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 1533 (2004) concerning the Democratic Republic of the Congo | Security Council; official evidence page and linked legal-source inventory; source SHA-256 304b465ea78535054ec12c17e99794348c4ca3eaf89c4588a30f9b687c9c915e"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 1533 (2004) concerning the Democratic Republic of the Congo | Security Council; official evidence page and linked legal-source inventory; source SHA-256 d7a6cece27713904596aeecddbaf0e1d60c8dd8c48ca61fad9ba59842f385cc8"
       }
     ]
   },
@@ -546,13 +540,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in the Central African Republic",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0224-20250326",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0224-20250326",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "26.03.2025 consolidated basic legal act - (EU) No 224/2014",
@@ -575,13 +569,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Central African Republic Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/recent-actions/20220928_33/",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/recent-actions/20220928_33/",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Issuance of Central African Republic Sanctions Regulations and Western Balkans Stabilization Regulations",
@@ -593,20 +587,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "asset-freeze",
           "commodity-restriction"
         ],
-        "evidenceLocator": "Central African Republic Sanctions; official evidence page and linked legal-source inventory; source SHA-256 064254194aafb0053e67354ae176452907954f2f52baebdbfb69b18218d9c94e"
+        "evidenceLocator": "Central African Republic Sanctions; official evidence page and linked legal-source inventory; source SHA-256 9bd5f804764c7fcf440b3dbd9356844b45170b0113363585cd4681a849f9ed40"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Central African Republic sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/616/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/616/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Central African Republic (Sanctions) (EU Exit) Regulations 2020",
@@ -624,38 +618,33 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Central African Republic sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 611634f1e1c48cebbaefe124c5416993d1f6720450d038a7d0c982ab906455b7"
+        "evidenceLocator": "Central African Republic sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 3a8c5bc858ff94a49d5ea3ec5cf5f8e3b31ac6a7bfdd4fce2a14b0675b9d078a"
       },
       {
         "imposer": "UN",
         "tier": "sectoral",
         "program": "2745 Central African Republic sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/2745(2024)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/2745(2024)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/2745(2024)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/2745(2024)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/2745",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
           "asset-freeze",
-          "commodity-restriction",
-          "export-restriction",
-          "financial-restriction",
-          "services-restriction",
-          "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee pursuant to resolution 2745 (2024) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 88fe064ed9ed9bf0da75f2797c93b95e51d4d2b9999da0fe71bd4a4e7dfa34e6"
+        "evidenceLocator": "Security Council Committee pursuant to resolution 2745 (2024) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 cc6704f346b2d297361dfd23cf22cdf2b71339befd55ffbf1f1ae436279379d1"
       }
     ]
   },
@@ -667,13 +656,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Specific restrictive measures in relation to the events at the Tiananmen Square protests of 1989",
         "sourceUrl": "https://sanctionsmap.eu/api/v1/regime/10?lang=en",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://sanctionsmap.eu/api/v1/regime/10?lang=en",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Official EU programme guidance: Specific restrictive measures in relation to the events at the Tiananmen Square protests of 1989",
@@ -691,13 +680,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Chinese Military Companies Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/recent-actions/20220215/",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/recent-actions/20220215/",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Issuance of Chinese Military-Industrial Complex Sanctions Regulations; Amendment of the Weapons of Mass Destruction Proliferators Sanctions Regulations",
@@ -710,20 +699,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "commodity-restriction",
           "financial-restriction"
         ],
-        "evidenceLocator": "Chinese Military Companies Sanctions; official evidence page and linked legal-source inventory; source SHA-256 20f2d78429b5a53d5cae5fbd1fd0e0dbdd726f94d9886a6512ba52ce666dac26"
+        "evidenceLocator": "Chinese Military Companies Sanctions; official evidence page and linked legal-source inventory; source SHA-256 c189c360c6336a11bd39d17a99260dad795d1084992b0419d5301436ac4facba"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "UK arms embargo on mainland China and Hong Kong",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2008/3231/schedule/4/part/4/made",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2008/3231/schedule/4/part/4/made",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Schedule 4 Part 4 of the Export Control Order 2008",
@@ -737,7 +726,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "UK arms embargo on mainland China and Hong Kong; official evidence page and linked legal-source inventory; source SHA-256 eb97261993b1074a139af51769708b2b34166b115b8e9a56b483d7b77be98635"
+        "evidenceLocator": "UK arms embargo on mainland China and Hong Kong; official evidence page and linked legal-source inventory; source SHA-256 5e100a055d9a79aab89f795e8084f015ba0b18bc428a577c0b6be0a3a2c9ba52"
       }
     ]
   },
@@ -749,13 +738,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "comprehensive",
         "program": "Cuba Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/cuba_fact_sheet_20200923.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/cuba_fact_sheet_20200923.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: Broad ordinary trade and financial dealings are restricted. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "September 2020 FACT SHEET: Treasury Amends Regulations to Restrict Revenue Sources to the Cuban Regime",
@@ -769,7 +758,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "import-restriction"
         ],
-        "evidenceLocator": "Cuba Sanctions; official evidence page and linked legal-source inventory; source SHA-256 78171ed01bcd6ac12de79dccf13ae8a0f4b9df7528ce4004d432352c46ab52bb"
+        "evidenceLocator": "Cuba Sanctions; official evidence page and linked legal-source inventory; source SHA-256 39d1acc7cb3c19ae3e6baf072ca77cb819e506c79f28a5e0312c15b53f3ceaed"
       }
     ]
   },
@@ -781,20 +770,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of the situation in Guinea",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02009R1284-20240913",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02009R1284-20240913",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EU) No 1284/2009",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02009R1284-20240913",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/14?lang=en",
         "legalEffectiveFrom": "2024-09-13",
-        "legalEffectiveTo": "2026-10-26",
+        "legalEffectiveTo": "2026-10-27",
         "measures": [
           "asset-freeze",
           "travel-ban"
@@ -806,13 +795,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Guinea sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/1145/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/1145/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Guinea (Sanctions) (EU Exit) Regulations 2019",
@@ -827,7 +816,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Guinea sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 75f294a2816f239ed647ee61cecdecdd381469b33e24375df47c5011169fa2e2"
+        "evidenceLocator": "Guinea sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 e41ab4f20cca0df805a009f61a8e16822d7bba9540fb3ba3dacfc959635b611d"
       }
     ]
   },
@@ -839,13 +828,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of the situation in Guinea-Bissau",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012R0377-20250924",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012R0377-20250924",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "24.09.2025 consolidated basic legal act - (EU) No 377/2012",
@@ -864,13 +853,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Republic of Guinea-Bissau sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/554/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/554/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Republic of Guinea-Bissau (Sanctions) (EU Exit) Regulations 2019",
@@ -886,32 +875,31 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Republic of Guinea-Bissau sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 01aeaae7dd4391136e4a589fe67e27d71c4f6c56fd407736173eba8202a913c7"
+        "evidenceLocator": "Republic of Guinea-Bissau sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 03c2e577ee71c1796dd6281960a3713b1ffba9a640868a2df71cd5b4a0510f4b"
       },
       {
         "imposer": "UN",
         "tier": "targeted",
         "program": "2048 Guinea-Bissau sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/2048(2012)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/2048(2012)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/2048(2012)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/2048(2012)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/2048",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
-          "financial-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 2048 (2012) concerning Guinea-Bissau | Security Council; official evidence page and linked legal-source inventory; source SHA-256 afcd23bad093b7e85c4bbf64accdef45f4add8e872aa5389bd668e017803e322"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 2048 (2012) concerning Guinea-Bissau | Security Council; official evidence page and linked legal-source inventory; source SHA-256 9c5066cd3d91cac99e2459cf25c32b9af41d71a66c002998b9a376b832b49431"
       }
     ]
   },
@@ -923,13 +911,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Hong Kong-Related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/2026-01/PLAW-116publ149.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/2026-01/PLAW-116publ149.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Hong Kong Autonomy Act, H.R. 7440 (Public Law No. 116-149) (HKAA)",
@@ -942,20 +930,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "commodity-restriction",
           "import-restriction"
         ],
-        "evidenceLocator": "Hong Kong-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 10872fb3fe059602f4cee488aadf79a57b19a7da88aebd4e267f2872d9f540ff"
+        "evidenceLocator": "Hong Kong-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 4e0bfd68f62dc0cee152c9753a3e334392ccba1ebd8933d4f436a2995e189bbe"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "UK arms embargo on mainland China and Hong Kong",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2008/3231/schedule/4/part/4/made",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2008/3231/schedule/4/part/4/made",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Schedule 4 Part 4 of the Export Control Order 2008",
@@ -969,7 +957,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "UK arms embargo on mainland China and Hong Kong; official evidence page and linked legal-source inventory; source SHA-256 eb97261993b1074a139af51769708b2b34166b115b8e9a56b483d7b77be98635"
+        "evidenceLocator": "UK arms embargo on mainland China and Hong Kong; official evidence page and linked legal-source inventory; source SHA-256 5e100a055d9a79aab89f795e8084f015ba0b18bc428a577c0b6be0a3a2c9ba52"
       }
     ]
   },
@@ -981,13 +969,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Prohibiting the satisfying of certain claims by the Haitian authorities",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31994R1264",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31994R1264",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "30.05.1994 consolidated basic legal act - (EC) No 1264/94",
@@ -1005,13 +993,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Haiti",
         "sourceUrl": "https://data.europa.eu/eli/reg/2022/2309/2025-12-15",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/reg/2022/2309/2025-12-15",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "15.12.2025 consolidated basic legal act - (EU) 2022/2309",
@@ -1033,13 +1021,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Haiti sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2022/1281/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2022/1281/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Haiti (Sanctions) Regulations 2022",
@@ -1056,37 +1044,33 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Haiti Sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 e9e1012ab1b5a05dc26bbccf63e5a19c66175571afad3d5c9a8864c9eabd0507"
+        "evidenceLocator": "Haiti Sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 e4ff8aeb80a52631acbd564395538623d51954311089b7aef3655444ef782c2b"
       },
       {
         "imposer": "UN",
         "tier": "targeted",
         "program": "2653 Haiti sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/2653(2022)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/2653(2022)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/2653(2022)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/2653(2022)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/2653",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
           "asset-freeze",
-          "export-restriction",
-          "financial-restriction",
-          "services-restriction",
-          "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 2653 (2022) concerning Haiti | Security Council; official evidence page and linked legal-source inventory; source SHA-256 029e41bec573494a3de6c6764655293c42187b28de224f1ce06ba093e10538dc"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 2653 (2022) concerning Haiti | Security Council; official evidence page and linked legal-source inventory; source SHA-256 441d353801095fca6bdfc6029f01972aacd323e05a0c1e86285ced6b0825637e"
       }
     ]
   },
@@ -1098,13 +1082,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures on Iraq",
         "sourceUrl": "https://data.europa.eu/eli/reg/2003/1210/2025-12-24",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/reg/2003/1210/2025-12-24",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "24.12.2025 consolidated basic legal act - (EC) No 1210/2003",
@@ -1127,13 +1111,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Iraq-Related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/FR_amended_Iraq_Stabilization_Regulations_122717.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/FR_amended_Iraq_Stabilization_Regulations_122717.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "82 FR 61450-17",
@@ -1148,20 +1132,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "import-restriction"
         ],
-        "evidenceLocator": "Iraq-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 44ed8b0d2a53035be5598c1b24d28a6319ce1b79c5d4939f4da7234f31d5453a"
+        "evidenceLocator": "Iraq-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 f4eeaee92ee4688508497e02140517c843ccf215675523e3381fe8b4fe82c4ed"
       },
       {
         "imposer": "UK",
         "tier": "targeted",
         "program": "Iraq sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/707/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/707/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Iraq (Sanctions) (EU Exit) Regulations 2020",
@@ -1178,34 +1162,32 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "import-restriction",
           "services-restriction"
         ],
-        "evidenceLocator": "Iraq sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 0dc9b2adb04f746b06ba35e0160f40e344bc3f187b2b2df3eca3365967f6f293"
+        "evidenceLocator": "Iraq sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 fa14681fa6305bb12da35b2fd5dbca9264439ef644975cc62d0ca1bd65da830a"
       },
       {
         "imposer": "UN",
         "tier": "targeted",
         "program": "1518 Iraq sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/1518(2003)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/1518(2003)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/1518(2003)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/1518(2003)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/1518",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
-          "asset-freeze",
-          "export-restriction",
-          "financial-restriction"
+          "asset-freeze"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 1518 (2003) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 f554646675288b8f582edac3c230d5b7f6103a217304818b887e05138f2db35a"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 1518 (2003) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 8bc8aac145b7fb03c94badb86b10df09630b6684fb13f48bc94f684da8430dc2"
       }
     ]
   },
@@ -1217,20 +1199,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in relation to serious human rights violations in Iran",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02011R0359-20260724",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02011R0359-20260724",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "24.07.2026 consolidated basic legal act - (EU) No 359/2011",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02011R0359-20260724",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/17?lang=en",
         "legalEffectiveFrom": "2026-07-24",
-        "legalEffectiveTo": "2027-04-12",
+        "legalEffectiveTo": "2027-04-13",
         "measures": [
           "asset-freeze",
           "export-restriction",
@@ -1245,13 +1227,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in relation to the non-proliferation of weapons of mass destruction",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012R0267-20260801",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012R0267-20260801",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "01.08.2026 consolidated basic legal act - (EU) No 267/2012",
@@ -1274,20 +1256,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of Iran’s military support to Russia’s war of aggression against Ukraine and to armed groups and entities in the Middle East and the Red Sea region",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R1529-20260801",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R1529-20260801",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "01.08.2026 consolidated basic legal act - (EU) 2023/1529",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R1529-20260801",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/56?lang=en",
         "legalEffectiveFrom": "2026-08-01",
-        "legalEffectiveTo": "2027-10-08",
+        "legalEffectiveTo": "2027-10-09",
         "measures": [
           "asset-freeze",
           "export-restriction",
@@ -1303,13 +1285,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "comprehensive",
         "program": "Iran Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/hr2194.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/hr2194.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: Broad ordinary trade and financial dealings are restricted. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Comprehensive Iran Sanctions, Accountability, and Divestment Act of 2010, Public Law 111-195, As Amended Through Public Law 112-239, Enacted January 2, 2013",
@@ -1324,20 +1306,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "import-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "Iran Sanctions; official evidence page and linked legal-source inventory; source SHA-256 b9ffab757b761a61380040313914fef68dc2412f5ae3985867d2e36b91ad3163"
+        "evidenceLocator": "Iran Sanctions; official evidence page and linked legal-source inventory; source SHA-256 bb7e6665fea58374d026e98f04af79e7cadde56953d6f54ee7840d2993e0ef52"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Iran nuclear sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/461/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/461/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019",
@@ -1356,20 +1338,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Iran nuclear sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 5f0f9696aaa58fadbb295759a3992d89ec9dd561f02a0601ee0d76867175dd2b"
+        "evidenceLocator": "Iran nuclear sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 83a9910bd3fa9cb820bbcc6d62b1e45d74bc863935d5b7e4dfb9cd7d81f2ffa5"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Iran sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2023/1314/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2023/1314/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Iran (Sanctions) Regulations 2023",
@@ -1385,37 +1367,35 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Iran sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 dd1bf1415a6145254ed562c70d5288fefedcdfdb4fc97ff0e09178d8a18a5c9e"
+        "evidenceLocator": "Iran sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 2da24dda84e3e6604a7549955768bc24e553386820434c09f37bb3c47bb92470"
       },
       {
         "imposer": "UN",
         "tier": "sectoral",
         "program": "1737 Iran sanctions",
-        "sourceUrl": "https://docs.un.org/S/RES/1696(2006)",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/1737(2006)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://docs.un.org/S/RES/1696(2006)",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/1737(2006)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "1696 (2006)",
-        "legalInstrumentUrl": "https://docs.un.org/S/RES/1696(2006)",
+        "legalInstrumentId": "S/RES/1737(2006)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/1737(2006)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/1737",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
           "asset-freeze",
-          "export-restriction",
           "financial-restriction",
           "services-restriction",
-          "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 1737 (2006) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 a22907d862466e5da6afb37709db2e5da241788e3ebf05989b139137b4b83309"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 1737 (2006) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 f1c80c296c84cde9c94ca915ea023c532a4ff3b7c43557f89c8bb6e233a2f215"
       }
     ]
   },
@@ -1427,13 +1407,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in relation to the non-proliferation of the weapons of mass destruction",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02017R1509-20251217",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02017R1509-20251217",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "17.12.2025 consolidated basic legal act - (EU) 2017/1509",
@@ -1459,13 +1439,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "comprehensive",
         "program": "North Korea Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/114publ122.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/114publ122.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: Broad ordinary trade and financial dealings are restricted. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "North Korean Sanctions and Policy Enhancement Act of 2016, Public Law 114-122, 130 Stat. 93",
@@ -1480,20 +1460,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "import-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "North Korea Sanctions; official evidence page and linked legal-source inventory; source SHA-256 65ab4acd71313dedefec6ebe3ddacf177947dc8eb98405119b4e6bf24e8a9e89"
+        "evidenceLocator": "North Korea Sanctions; official evidence page and linked legal-source inventory; source SHA-256 d3b3953470b44ad9493cdb5d297d7c359abbe78bd93450a4b7b592f0c7d2c0fa"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Democratic People's Republic of Korea sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/411/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/411/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Democratic People’s Republic of Korea (Sanctions) (EU Exit) Regulations 2019",
@@ -1512,36 +1492,39 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Democratic People's Republic of Korea sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 03d819c43a64f78c82df9b06324b07b46b9c7744eb97623296e7a736f424835e"
+        "evidenceLocator": "Democratic People's Republic of Korea sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 47ad726ce7c1758d23f8c0a1b0896193dc4809e7ad33909775032a2f1c17eb3e"
       },
       {
         "imposer": "UN",
         "tier": "sectoral",
         "program": "1718 DPRK sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/1718(2006)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/1718(2006)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/1718(2006)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/1718(2006)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/1718",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
+          "asset-freeze",
           "commodity-restriction",
           "export-restriction",
           "financial-restriction",
+          "import-restriction",
+          "services-restriction",
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 1718 (2006) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 2316de6603896bf5c263c63eb7a09f9704c0254c47706e589f46189e6037040a"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 1718 (2006) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 4e29b5914859196e62161441b6955723b1b1585d98408d3bb0d0c7bb9cf92128"
       }
     ]
   },
@@ -1553,13 +1536,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in relation to the 14 February 2005 terrorist bombing in Beirut, Lebanon",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0305-20240913",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0305-20240913",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EC) No 305/2006",
@@ -1578,13 +1561,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in relation to the UN Security Council Resolution 1701 (2006) on Lebanon",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R1412-20240913",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R1412-20240913",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EC) No 1412/2006",
@@ -1605,20 +1588,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of the situation in Lebanon",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02021R1275-20240913",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02021R1275-20240913",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EU) 2021/1275",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02021R1275-20240913",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/51?lang=en",
         "legalEffectiveFrom": "2024-09-13",
-        "legalEffectiveTo": "2027-07-30",
+        "legalEffectiveTo": "2027-07-31",
         "measures": [
           "asset-freeze",
           "travel-ban"
@@ -1630,13 +1613,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Lebanon-Related Sanctions",
         "sourceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr549_main_02.tpl",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr549_main_02.tpl",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "31 CFR Part 549",
@@ -1648,20 +1631,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "asset-freeze",
           "commodity-restriction"
         ],
-        "evidenceLocator": "Lebanon-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 ca10e44fa31b6ccb6b7742da66049ccb002a96c1f5bfa942a8ba45a70b83520d"
+        "evidenceLocator": "Lebanon-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 f32bb2f056eff49d44027327cc2af07c3179f0eeb2bb2ed72fbc3497fec62c2b"
       },
       {
         "imposer": "UK",
         "tier": "targeted",
         "program": "Lebanon sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/612/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/612/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Lebanon (Sanctions) (EU Exit) Regulations 2020",
@@ -1677,33 +1660,32 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "services-restriction"
         ],
-        "evidenceLocator": "Lebanon sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 3aad2b61153467644e02a5d119c1796c4c57f996b26306d650aabe4052c1572a"
+        "evidenceLocator": "Lebanon sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 183367516ea57ee527bf8e16b3c29e39be41746605dce219ad0767928ee13a6a"
       },
       {
         "imposer": "UN",
         "tier": "targeted",
         "program": "1636 Lebanon sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/1636(2005)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/1636(2005)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-24T00:14:22.350Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/1636(2005)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/1636(2005)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/1636",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
-          "export-restriction",
-          "financial-restriction",
+          "asset-freeze",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 1636 (2005) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 45e16749ddb47ede3df213f0e6bbd9d7e0b350837d9f0de545fe25e8b3f5958f"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 1636 (2005) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 bb21027413ff5f20aa678e640924e5a1f8cdd8d22c144d5f879df0f4921e63cc"
       }
     ]
   },
@@ -1715,13 +1697,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Prohibiting the satisfying of certain claims in relation to transactions that have been prohibited by the UN Security Council Resolution 883 (1993) and related resolutions",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31993R3275",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31993R3275",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "29.11.1993 consolidated basic legal act - (EC) No 3275/93",
@@ -1739,13 +1721,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Libya",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02016R0044-20260616",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02016R0044-20260616",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "16.06.2026 consolidated basic legal act - (EU) 2016/44",
@@ -1770,13 +1752,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Libya Sanctions",
         "sourceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?c=ecfr&SID=536d46786b2cf91e15af320ee7f1008a&tpl=/ecfrbrowse/Title31/31cfr570_main_02.tpl",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?c=ecfr&SID=536d46786b2cf91e15af320ee7f1008a&tpl=/ecfrbrowse/Title31/31cfr570_main_02.tpl",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "31 CFR Part 570",
@@ -1788,20 +1770,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "asset-freeze",
           "commodity-restriction"
         ],
-        "evidenceLocator": "Libya Sanctions; official evidence page and linked legal-source inventory; source SHA-256 389e4119f02dce05ddf81ca3c2012cd80ef350bfc45d3eeab3e8bf7254427806"
+        "evidenceLocator": "Libya Sanctions; official evidence page and linked legal-source inventory; source SHA-256 32c14613e2d49ba37160a3ebc4f2e77652ed0d8573d4c7c71d850baf9f584124"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Libya sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/1665/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/1665/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Libya (Sanctions) (EU Exit) Regulations 2020",
@@ -1820,24 +1802,24 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Libya sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 24d10838e04d535fb163c178a3e5d025822e10db468be2305d35e75e7257e509"
+        "evidenceLocator": "Libya sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 9c8c99e296326a9b1f0a99ddc4348227372856f2bf89dc3ab55491a3bdaa0fcd"
       },
       {
         "imposer": "UN",
         "tier": "sectoral",
         "program": "1970 Libya sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/1970(2011)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/1970(2011)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/1970(2011)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/1970(2011)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/1970",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
@@ -1845,13 +1827,9 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "arms-embargo",
           "asset-freeze",
           "commodity-restriction",
-          "export-restriction",
-          "financial-restriction",
-          "services-restriction",
-          "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 1970 (2011) concerning Libya | Security Council; official evidence page and linked legal-source inventory; source SHA-256 d4c42bf48e0a3f9618f364f6a7aeeb22d4111d0af427587816b5034772c61f1c"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 1970 (2011) concerning Libya | Security Council; official evidence page and linked legal-source inventory; source SHA-256 b9692ac529a9abc18d81220fb8d60540195a52939953720e94c43e220d8fa45c"
       }
     ]
   },
@@ -1863,13 +1841,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Prohibiting the satisfying of certain claims in relation to transactions that have been prohibited by the UN Security Council Resolution  757(1992) and related resolutions",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31994R1733",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31994R1733",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "11.07.1994 consolidated basic legal act - (EC) No 1733/94",
@@ -1892,13 +1870,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of the situation in Mali",
         "sourceUrl": "https://data.europa.eu/eli/reg/2017/1770/2025-12-03",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/reg/2017/1770/2025-12-03",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "03.12.2025 consolidated basic legal act - (EU) 2017/1770",
@@ -1917,13 +1895,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Mali-Related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/recent-actions/20200206/",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/recent-actions/20200206/",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Publication of Mali Sanctions Regulations",
@@ -1935,20 +1913,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "asset-freeze",
           "commodity-restriction"
         ],
-        "evidenceLocator": "Mali-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 ed8e45d8397040fed539586aa58dac0663398b3e15c3bd6f71477151eda38571"
+        "evidenceLocator": "Mali-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 254d556497d366a31632cc453dd0cad92e6060a1b3496affa02dcc098f69b184"
       },
       {
         "imposer": "UK",
         "tier": "targeted",
         "program": "Mali sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/705/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/705/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Mali (Sanctions) (EU Exit) Regulations 2020",
@@ -1963,7 +1941,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Mali sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 b53a515c5bcee9f69d1e76f31660866568ad78f412f487be6fcd4eefb35c07c3"
+        "evidenceLocator": "Mali sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 54f09ef8531af1ffe0ddf1fc8becf14c0c4014deefe27da7668de55f85d703a6"
       }
     ]
   },
@@ -1975,20 +1953,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Myanmar/Burma",
         "sourceUrl": "https://data.europa.eu/eli/reg/2013/401/2026-04-29",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/reg/2013/401/2026-04-29",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "29.04.2026 consolidated basic legal act - (EU) No 401/2013",
         "legalInstrumentUrl": "https://data.europa.eu/eli/reg/2013/401/2026-04-29",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/8?lang=en",
         "legalEffectiveFrom": "2026-04-29",
-        "legalEffectiveTo": "2027-04-29",
+        "legalEffectiveTo": "2027-04-30",
         "measures": [
           "arms-embargo",
           "asset-freeze",
@@ -2004,13 +1982,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Burma-Related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/14014.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/14014.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Executive Order 14014",
@@ -2024,20 +2002,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "import-restriction"
         ],
-        "evidenceLocator": "Burma-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 e2999776c9c20de7160f0b84f612005ab7e0820d430c657c7c3f34578837749b"
+        "evidenceLocator": "Burma-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 2d064542b479d2d55ee4e69646fb50726dd464aefe085188d4cb182b4a7087cc"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Myanmar sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2021/496/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2021/496/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Myanmar (Sanctions) Regulations 2021",
@@ -2054,7 +2032,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Myanmar sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 1924c5a6eebd90aee7867c9dc8e1b8387f713b01030df1dc353bc22e162510f8"
+        "evidenceLocator": "Myanmar sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 c213568742531928d1f3fe6b075d134ea0c7eeefb2791d5d118da771e2663bea"
       }
     ]
   },
@@ -2066,20 +2044,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of the situation in Niger",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R2406-20240913",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R2406-20240913",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EU) 2023/2406",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R2406-20240913",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/58?lang=en",
         "legalEffectiveFrom": "2024-09-13",
-        "legalEffectiveTo": "2026-10-23",
+        "legalEffectiveTo": "2026-10-24",
         "measures": [
           "asset-freeze",
           "travel-ban"
@@ -2096,20 +2074,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of the situation in Nicaragua",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02019R1716-20251001",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02019R1716-20251001",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "01.10.2025 consolidated basic legal act - (EU) 2019/1716",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02019R1716-20251001",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/48?lang=en",
         "legalEffectiveFrom": "2025-10-01",
-        "legalEffectiveTo": "2027-10-14",
+        "legalEffectiveTo": "2027-10-15",
         "measures": [
           "asset-freeze",
           "travel-ban"
@@ -2121,13 +2099,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Nicaragua-Related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/nica_2021.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/nica_2021.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Reinforcing Nicaragua's Adherence to Conditions for Electoral Reform Act of 2021, Public Law 117-54",
@@ -2139,20 +2117,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "asset-freeze",
           "commodity-restriction"
         ],
-        "evidenceLocator": "Nicaragua-related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 99fe3d484ee9dc92b5a08da990c362fd7734419e6e720cb0a2b81968ee0b7f67"
+        "evidenceLocator": "Nicaragua-related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 21e8d8e92824cf0b92b69f6d52555336b7ffc1db974066186f163ea69cbd7597"
       },
       {
         "imposer": "UK",
         "tier": "targeted",
         "program": "Nicaragua sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/610/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/610/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Nicaragua (Sanctions) (EU Exit) Regulations 2020",
@@ -2167,7 +2145,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Nicaragua sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 5da38c3439806b2e2db2453dc5a9388121a36ee49f8c1b85d0469101ecc8c2d5"
+        "evidenceLocator": "Nicaragua sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 4778efacc4b0d2a19cae5ad0bde52a3c447b6123d2f675a94c49f5fae45a3426"
       }
     ]
   },
@@ -2179,13 +2157,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Prohibiting the satisfying of certain claims in relation to transactions that have been prohibited by the UN Security Council Resolution 757(1992) and related resolutions",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31994R1733",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31994R1733",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "11.07.1994 consolidated basic legal act - (EC) No 1733/94",
@@ -2208,20 +2186,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of Russia's actions destabilising the situation in Ukraine (sectoral restrictive measures)",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0833-20261127",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0833-20261127",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "27.11.2026 consolidated basic legal act - (EU) No 833/2014",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0833-20261127",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/26?lang=en",
         "legalEffectiveFrom": "2026-11-27",
-        "legalEffectiveTo": "2029-12-18",
+        "legalEffectiveTo": "2029-12-19",
         "measures": [
           "arms-embargo",
           "commodity-restriction",
@@ -2239,20 +2217,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of Russia's destabilising activities",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R2642-20260924",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R2642-20260924",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "24.09.2026 consolidated basic legal act - (EU) 2024/2642",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R2642-20260924",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/63?lang=en",
         "legalEffectiveFrom": "2026-09-24",
-        "legalEffectiveTo": "2027-10-08",
+        "legalEffectiveTo": "2027-10-09",
         "measures": [
           "asset-freeze",
           "travel-ban"
@@ -2264,20 +2242,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Russia",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1485-20260928",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1485-20260928",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "28.09.2026 - consolidated basic legal act - 2024/1485",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1485-20260928",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/61?lang=en",
         "legalEffectiveFrom": "2026-09-28",
-        "legalEffectiveTo": "2027-05-27",
+        "legalEffectiveTo": "2027-05-28",
         "measures": [
           "asset-freeze",
           "export-restriction",
@@ -2292,13 +2270,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Russia-related Sanctions",
         "sourceUrl": "https://congress.gov/115/plaws/publ44/PLAW-115publ44.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://congress.gov/115/plaws/publ44/PLAW-115publ44.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Public Law 115-44",
@@ -2309,20 +2287,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "measures": [
           "commodity-restriction"
         ],
-        "evidenceLocator": "Russia-related Sanctions Programs; official evidence page and linked legal-source inventory; source SHA-256 c29477ec9c2c6dc3f71694d320b9b9d44436f166e4eac6e5aea50cdbc6bbbca0"
+        "evidenceLocator": "Russia-related Sanctions Programs; official evidence page and linked legal-source inventory; source SHA-256 34c1b7dfd9d30d356692a6c57758705e4a92f66c754d4285b5839cb401fd9804"
       },
       {
         "imposer": "OFAC",
         "tier": "sectoral",
         "program": "Russian Harmful Foreign Activities Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/20221205_Price_cap_determination.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/20221205_Price_cap_determination.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Price Cap on Crude Oil of Russian Federation Origin",
@@ -2337,20 +2315,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "import-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "Russian Harmful Foreign Activities Sanctions; official evidence page and linked legal-source inventory; source SHA-256 a929c561623cc2b124857fee0abdb1244b431e92e7ba1838d30c9dc4f217ea79"
+        "evidenceLocator": "Russian Harmful Foreign Activities Sanctions; official evidence page and linked legal-source inventory; source SHA-256 316b4290570675dd9c2813f67dfbac16a801f984929c4183e8197a04eb9319a0"
       },
       {
         "imposer": "OFAC",
         "tier": "sectoral",
         "program": "Ukraine-/Russia-related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/eo13662_directive1_20170929.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/eo13662_directive1_20170929.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Directive 1 as Amended Under Executive Order 13662",
@@ -2364,20 +2342,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "financial-restriction",
           "import-restriction"
         ],
-        "evidenceLocator": "Ukraine-/Russia-related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 07feaccf55c870c41b2d0a8bc1120b7ed2b372039c298c3c65b66553c2aa841c"
+        "evidenceLocator": "Ukraine-/Russia-related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 f02d12a11d15d75539dd7affeac4930ee62746362ad38c0b74c630afc116f996"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Russia sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/855/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/855/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Russia (Sanctions) (EU Exit) Regulations 2019",
@@ -2396,7 +2374,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Russia sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 1ac28330657b46633501755e7695f89238c0a723efb81e966197612e5356e060"
+        "evidenceLocator": "Russia sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 bdc083170138d6e79818090ff46b3d008ac891430a9695611a23db7b839667a1"
       }
     ]
   },
@@ -2408,20 +2386,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in view of activities undermining the stability and the political transition of Sudan",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R2147-20260715",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R2147-20260715",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "15.07.2026 consolidated basic legal act (EU) 2023/2147",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02023R2147-20260715",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/57?lang=en",
         "legalEffectiveFrom": "2026-07-15",
-        "legalEffectiveTo": "2026-10-09",
+        "legalEffectiveTo": "2026-10-10",
         "measures": [
           "asset-freeze",
           "travel-ban"
@@ -2433,13 +2411,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Sudan",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0747-20260622",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R0747-20260622",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "22.06.2026 consolidated basic legal act - (EU) No 747/2014",
@@ -2462,13 +2440,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Sudan and Darfur Sanctions",
         "sourceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr546_main_02.tpl",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr546_main_02.tpl",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "31 CFR Part 546",
@@ -2484,20 +2462,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "import-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "Sudan and Darfur Sanctions; official evidence page and linked legal-source inventory; source SHA-256 1d7496e797cbcefa2b0218b2476fa23858bc5d5b67a7cfdafaa99d07236f3965"
+        "evidenceLocator": "Sudan and Darfur Sanctions; official evidence page and linked legal-source inventory; source SHA-256 fce7378d6612c12744dead0c2d2cddc5596a3ef02d557f779c088add43ce6b33"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Sudan sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/753/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/753/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Sudan (Sanctions) (EU Exit) Regulations 2020",
@@ -2514,35 +2492,33 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Sudan sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 8400986188be623ec18e64c2b4274ad57e13fe93b46806b65253d63e792642b0"
+        "evidenceLocator": "Sudan sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 b6d7b5e689b95b28156d80e5ef248b2771b316af5e1f628b780bb88a64e480c7"
       },
       {
         "imposer": "UN",
         "tier": "sectoral",
         "program": "1591 Sudan sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/1591(2005)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/1591(2005)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/1591(2005)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/1591(2005)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/1591",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
-          "commodity-restriction",
-          "financial-restriction",
-          "transport-restriction",
+          "asset-freeze",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 1591 (2005) concerning the Sudan | Security Council; official evidence page and linked legal-source inventory; source SHA-256 b85ca23e15d1a131c9a7804d988ad9700b3816cd29f79d39af44e9ff63c11d68"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 1591 (2005) concerning the Sudan | Security Council; official evidence page and linked legal-source inventory; source SHA-256 1a7b8a65a75ffd3c45fb8f90387869f94f97a7ce1a08c476522b17995fdc6304"
       }
     ]
   },
@@ -2554,13 +2530,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Somalia",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02010R0356-20240913",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02010R0356-20240913",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EU) No 356/2010",
@@ -2583,18 +2559,18 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "imposer": "OFAC",
         "tier": "targeted",
         "program": "Somalia Sanctions",
-        "sourceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr551_main_02.tpl",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://ofac.treasury.gov/recent-actions/20261230/",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
-        "evidenceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr551_main_02.tpl",
+        "evidenceUrl": "https://ofac.treasury.gov/recent-actions/20261230/",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "31 CFR Part 551",
-        "legalInstrumentUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr551_main_02.tpl",
+        "legalInstrumentId": "Issuance of Executive Order Addressing Threats to the United States Posed by the Situation in Somalia; Issuance of Somalia General License",
+        "legalInstrumentUrl": "https://ofac.treasury.gov/recent-actions/20261230/",
         "officialGuidanceUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information/somalia-sanctions",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
@@ -2603,20 +2579,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "commodity-restriction",
           "financial-restriction"
         ],
-        "evidenceLocator": "Somalia Sanctions; official evidence page and linked legal-source inventory; source SHA-256 c9f966616c4db20ead604892667d53ab425f7544b029beed8c7a3b652380d056"
+        "evidenceLocator": "Somalia Sanctions; official evidence page and linked legal-source inventory; source SHA-256 225b92b855b6081bb6b758f577cf79837bc227549cb21dc0674a19bf4632ea84"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Somalia sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/642/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/642/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Somalia (Sanctions) (EU Exit) Regulations 2020",
@@ -2635,24 +2611,24 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Somalia sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 5e15465fb8b9b70b29dd75e8476f320e2d288b8c9d6e83af9419dc765e7ab062"
+        "evidenceLocator": "Somalia sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 4b0f33f65b89d6c0509e79023b64d2a0497016242956fd1a13cf73b4f193cce5"
       },
       {
         "imposer": "UN",
         "tier": "sectoral",
         "program": "Al-Shabaab / Somalia sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/2713(2023)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/2713(2023)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/2713(2023)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/2713(2023)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/2713",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
@@ -2660,14 +2636,9 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "arms-embargo",
           "asset-freeze",
           "commodity-restriction",
-          "export-restriction",
-          "financial-restriction",
-          "import-restriction",
-          "services-restriction",
-          "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee pursuant to resolution 2713 (2023) concerning Al-Shabaab | Security Council; official evidence page and linked legal-source inventory; source SHA-256 5ee821000b51f51d29a765551f14b4a07f8f3b24c5951dccef27067a8e08821a"
+        "evidenceLocator": "Security Council Committee pursuant to resolution 2713 (2023) concerning Al-Shabaab | Security Council; official evidence page and linked legal-source inventory; source SHA-256 1963885b506980026c7974e0d54f7358911747fd4068472f2e98fc3069cbfa19"
       }
     ]
   },
@@ -2679,13 +2650,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in South Sudan",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02015R0735-20260624",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02015R0735-20260624",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "24.06.2026 consolidated basic legal act - (EU) 2015/735",
@@ -2708,13 +2679,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "South Sudan-Related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/faqs/topic/1566",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/faqs/topic/1566",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Question on Executive Order 13664",
@@ -2726,20 +2697,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "asset-freeze",
           "commodity-restriction"
         ],
-        "evidenceLocator": "South Sudan-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 da334d5e72dc6790a8efb9e50623ccdab7885135fd39009fd9dff6dcb17e6b99"
+        "evidenceLocator": "South Sudan-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 758666c364a163fd4846a8a578d4d6749765952fa106a1b66bcbd31d0522054e"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "South Sudan sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/438/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/438/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "South Sudan (Sanctions) (EU Exit) Regulations 2019",
@@ -2756,38 +2727,33 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "South Sudan sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 0029f88987810bd08aa4d360b9b0074983dc516271176447c2a6d47fbe2f2659"
+        "evidenceLocator": "South Sudan sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 4572bd0c8d0fe875ef7c00c4a5cc228da3c2954d4c646614e0d28aa29d0d577f"
       },
       {
         "imposer": "UN",
         "tier": "sectoral",
         "program": "2206 South Sudan sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/2206(2015)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/2206(2015)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-24T00:14:22.350Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/2206(2015)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/2206(2015)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/2206",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
           "asset-freeze",
-          "commodity-restriction",
-          "export-restriction",
-          "financial-restriction",
-          "services-restriction",
-          "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 2206 (2015) concerning South Sudan | Security Council; official evidence page and linked legal-source inventory; source SHA-256 28f407602b1790c1666bb852599f5bdef1151f75a8b43b4c6cde7b01e343e874"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 2206 (2015) concerning South Sudan | Security Council; official evidence page and linked legal-source inventory; source SHA-256 a7ece521341fc470f885e3e2267b565f4386d2934c069233ebbeb121928c0ac8"
       }
     ]
   },
@@ -2799,20 +2765,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures against Syria",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012R0036-20260520",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012R0036-20260520",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "20.05.2025 consolidated basic legal act - (EU) No 36/2012",
         "legalInstrumentUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02012R0036-20260520",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/32?lang=en",
         "legalEffectiveFrom": "2025-05-20",
-        "legalEffectiveTo": "2027-05-31",
+        "legalEffectiveTo": "2027-06-01",
         "measures": [
           "arms-embargo",
           "asset-freeze",
@@ -2829,13 +2795,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Restrictive measures in relation to the 14 February 2005 terrorist bombing in Beirut, Lebanon",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0305-20240913",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R0305-20240913",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EC) No 305/2006",
@@ -2854,13 +2820,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Promoting Accountability for Assad and Regional Stabilization Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/2025-02/pl118_50_illicit_captagon_trafficking_suppression_act_division_p.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/2025-02/pl118_50_illicit_captagon_trafficking_suppression_act_division_p.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Illicit Captagon Trafficking Suppression Act, Public Law No: 118-50, 138 Stat. 992",
@@ -2875,20 +2841,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "import-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "Promoting Accountability for Assad and Regional Stabilization Sanctions (PAARSS); official evidence page and linked legal-source inventory; source SHA-256 613be6e3bbef7f93ef2747181ecf52648cb8ced841c2ceff30ddb3145a804e05"
+        "evidenceLocator": "Promoting Accountability for Assad and Regional Stabilization Sanctions (PAARSS); official evidence page and linked legal-source inventory; source SHA-256 43f43b14169041a30f0ba348d494752e5790c4bcf55173b560820ad715b42a1e"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Syria cultural property sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/1233/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/1233/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Syria (United Nations Sanctions) (Cultural Property) (EU Exit) Regulations 2020",
@@ -2904,20 +2870,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "import-restriction",
           "services-restriction"
         ],
-        "evidenceLocator": "Syria cultural property sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 bb7f58800425c002ff69445d8ea5f49e733d955816335b5410becc4f3f7a8e39"
+        "evidenceLocator": "Syria cultural property sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 3fc44b7935f5a08050d6b8c6d472438ae63e247cb64b2bf0b1305ee304e1e4b0"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Syria sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/792/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/792/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Syria (Sanctions) (EU Exit) Regulations 2019",
@@ -2936,7 +2902,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Syria sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 6a3779688bab215fb82a83d1947fa40128e73a6cbadf4de51bcd090abfee3f82"
+        "evidenceLocator": "Syria sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 376d1c9b4a5ecae93626ac1258bb369ca305739f4bd5db138c57632c9eacbfe2"
       }
     ]
   },
@@ -2948,20 +2914,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Misappropriation of state funds of Tunisia",
         "sourceUrl": "https://data.europa.eu/eli/reg/2011/101/2026-01-31",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/reg/2011/101/2026-01-31",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "31.01.2026 consolidated basic legal act - (EU) No 101/2011",
         "legalInstrumentUrl": "https://data.europa.eu/eli/reg/2011/101/2026-01-31",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/33?lang=en",
         "legalEffectiveFrom": "2026-01-31",
-        "legalEffectiveTo": "2027-01-30",
+        "legalEffectiveTo": "2027-01-31",
         "measures": [
           "asset-freeze"
         ],
@@ -2977,20 +2943,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Venezuela",
         "sourceUrl": "https://data.europa.eu/eli/reg/2017/2063/2025-12-17",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/reg/2017/2063/2025-12-17",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "17.12.2025 consolidated basic legal act - (EU) 2017/2063",
         "legalInstrumentUrl": "https://data.europa.eu/eli/reg/2017/2063/2025-12-17",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/44?lang=en",
         "legalEffectiveFrom": "2025-12-17",
-        "legalEffectiveTo": "2027-01-09",
+        "legalEffectiveTo": "2027-01-10",
         "measures": [
           "arms-embargo",
           "asset-freeze",
@@ -3006,13 +2972,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Venezuela-Related Sanctions",
         "sourceUrl": "https://ofac.treasury.gov/system/files/126/vz_sector_determination_defense_20190509.pdf",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://ofac.treasury.gov/system/files/126/vz_sector_determination_defense_20190509.pdf",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Determination Pursuant to Executive Order 13850 of November 1, 2018, as Amended",
@@ -3027,20 +2993,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "import-restriction",
           "transport-restriction"
         ],
-        "evidenceLocator": "Venezuela-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 a93eac30eb74f565b3fc7f1642d09a23343bd83b45cd564f637e1d9b0ddebe56"
+        "evidenceLocator": "Venezuela-Related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 d6d15ac639ed7ccf721aa52937e389a994f4942a1e07b8cd69b2a560c23b8740"
       },
       {
         "imposer": "UK",
         "tier": "sectoral",
         "program": "Venezuela sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/135/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/135/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Venezuela (Sanctions) (EU Exit) Regulations 2019",
@@ -3057,7 +3023,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Venezuela sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 10e1cae2e7bf2decfbcd62422873db80ea361ea9e729da4d8f693638ad1d17f0"
+        "evidenceLocator": "Venezuela sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 4fe33c1abf5bb5ef6921beab2f582c4583a07f513cb206055be272e82c59cbb2"
       }
     ]
   },
@@ -3069,13 +3035,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures in view of the situation in Yemen",
         "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R1352-20240913",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R1352-20240913",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "13.09.2024 consolidated basic legal act - (EU) No 1352/2014",
@@ -3097,13 +3063,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "targeted",
         "program": "Yemen-Related Sanctions",
         "sourceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr552_main_02.tpl",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
         "evidenceUrl": "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr552_main_02.tpl",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "31 CFR Part 552",
@@ -3116,20 +3082,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "commodity-restriction",
           "financial-restriction"
         ],
-        "evidenceLocator": "Yemen-related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 c9bd0ae16f65b7835578ce9ecf78f92d401a2bbcd374ada62e85422ca2ee872e"
+        "evidenceLocator": "Yemen-related Sanctions; official evidence page and linked legal-source inventory; source SHA-256 b1f03ca4c901f5ce6bd2a00c7a0f887fd6405cbb35b58de80ddbde7bdefe0be6"
       },
       {
         "imposer": "UK",
         "tier": "targeted",
         "program": "Yemen sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2020/1278/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2020/1278/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Yemen (Sanctions) (EU Exit) (No. 2) Regulations 2020",
@@ -3147,38 +3113,33 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Yemen sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 ff41396c9c65c0ffc549f942246090fdf0abf093d28778dffa9ea80c6d16fa17"
+        "evidenceLocator": "Yemen sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 526243e60a65bbbc61081d2fb12f43d2560ad7918916ae217b2f6ee943140dd7"
       },
       {
         "imposer": "UN",
         "tier": "targeted",
         "program": "2140 Yemen sanctions",
-        "sourceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
-        "reviewed": "2026-12",
+        "sourceUrl": "https://docs.un.org/en/S/RES/2140(2014)",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://main.un.org/securitycouncil/en/sanctions/information",
-        "evidenceUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "evidenceUrl": "https://docs.un.org/en/S/RES/2140(2014)",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-24T00:14:22.350Z",
+        "reviewedAt": "2027-01-02T03:58:09.618Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: The active direct programme is principally designation-led. External practitioner validation is not claimed.",
         "legalStatus": "active",
-        "legalInstrumentId": "Background",
-        "legalInstrumentUrl": "https://main.un.org/securitycouncil/en/content/2231/background",
+        "legalInstrumentId": "S/RES/2140(2014)",
+        "legalInstrumentUrl": "https://docs.un.org/en/S/RES/2140(2014)",
         "officialGuidanceUrl": "https://main.un.org/securitycouncil/en/sanctions/2140",
         "legalEffectiveFrom": null,
         "legalEffectiveTo": null,
         "measures": [
           "arms-embargo",
           "asset-freeze",
-          "commodity-restriction",
-          "export-restriction",
-          "financial-restriction",
-          "services-restriction",
-          "transport-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Security Council Committee established pursuant to resolution 2140 (2014) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 4b1ecc1086f75170f52d953d229b360eecaaa5cd141521b58275155a78c08d87"
+        "evidenceLocator": "Security Council Committee established pursuant to resolution 2140 (2014) | Security Council; official evidence page and linked legal-source inventory; source SHA-256 67005e6772af0ec2420c2327cafd800882d63dc01cb6c95c8803c063866c7e71"
       }
     ]
   },
@@ -3190,20 +3151,20 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Restrictive measures concerning an arms embargo in view of the situation in Zimbabwe",
         "sourceUrl": "https://data.europa.eu/eli/reg/2004/314/2026-02-19",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://sanctionsmap.eu/api/v1/regime?lang=en",
         "evidenceUrl": "https://data.europa.eu/eli/reg/2004/314/2026-02-19",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "Prepared measure-specific legal facts reproduce the published deterministic tier. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "19.02.2026 consolidated basic legal act - (EC) No 314/2004",
         "legalInstrumentUrl": "https://data.europa.eu/eli/reg/2004/314/2026-02-19",
         "officialGuidanceUrl": "https://sanctionsmap.eu/api/v1/regime/40?lang=en",
         "legalEffectiveFrom": "2026-02-19",
-        "legalEffectiveTo": "2027-02-19",
+        "legalEffectiveTo": "2027-02-20",
         "measures": [
           "arms-embargo",
           "export-restriction",
@@ -3217,13 +3178,13 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
         "tier": "sectoral",
         "program": "Zimbabwe sanctions",
         "sourceUrl": "https://www.legislation.gov.uk/uksi/2019/604/contents",
-        "reviewed": "2026-12",
+        "reviewed": "2027-01",
         "relationship": "direct-country-exposure",
         "catalogueUrl": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
         "evidenceUrl": "https://www.legislation.gov.uk/uksi/2019/604/contents",
         "reviewedBy": "RegActions deterministic sanctions classifier v2",
         "reviewerOrganisation": "RegActions automated evidence system",
-        "reviewedAt": "2026-12-27T06:40:46.257Z",
+        "reviewedAt": "2027-01-02T05:48:30.969Z",
         "reviewNote": "The programme is present in the current official catalogue and the versioned scope rule reproduces the published tier from the linked measure-specific evidence. Classification: A material class of ordinary transactions is restricted beyond named targets. External practitioner validation is not claimed.",
         "legalStatus": "active",
         "legalInstrumentId": "Zimbabwe (Sanctions) (EU Exit) Regulations 2019",
@@ -3240,7 +3201,7 @@ export const SANCTIONS_APPROVED_STATUS: ApprovedCountrySanctions[] = [
           "services-restriction",
           "travel-ban"
         ],
-        "evidenceLocator": "Zimbabwe sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 a90a0e32bd29ab816d44660c0f7f038daa38490aa86d23cc0e592f3fe8771673"
+        "evidenceLocator": "Zimbabwe sanctions: guidance; official evidence page and linked legal-source inventory; source SHA-256 345991e84e1be21caa00e3ff4c81d35e800c856d14af440c3d4ca6d1282aec8c"
       }
     ]
   }
@@ -3568,7 +3529,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/2745(2024)"
     ]
   },
   {
@@ -3712,7 +3673,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/1533(2004)"
     ]
   },
   {
@@ -4144,7 +4105,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/2048(2012)"
     ]
   },
   {
@@ -4289,7 +4250,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/1970(2011)"
     ]
   },
   {
@@ -4838,7 +4799,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://www.ecfr.gov/cgi-bin/text-idx?SID=5eae22affe2e3675b6deaa3fb796eb7a&tpl=/ecfrbrowse/Title31/31cfr551_main_02.tpl"
+      "https://ofac.treasury.gov/recent-actions/20261230/"
     ]
   },
   {
@@ -4865,7 +4826,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/2713(2023)"
     ]
   },
   {
@@ -4937,7 +4898,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/2206(2015)"
     ]
   },
   {
@@ -4974,7 +4935,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/1591(2005)"
     ]
   },
   {
@@ -5803,7 +5764,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/2653(2022)"
     ]
   },
   {
@@ -6379,7 +6340,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/1988(2011)"
     ]
   },
   {
@@ -6883,7 +6844,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/1718(2006)"
     ]
   },
   {
@@ -9918,7 +9879,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://docs.un.org/S/RES/1696(2006)"
+      "https://docs.un.org/en/S/RES/1737(2006)"
     ]
   },
   {
@@ -9954,7 +9915,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/1518(2003)"
     ]
   },
   {
@@ -10101,7 +10062,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/1636(2005)"
     ]
   },
   {
@@ -10391,7 +10352,7 @@ export const SANCTIONS_APPROVED_COVERAGE: ApprovedSanctionsCoverageCell[] = [
     "state": "active-direct",
     "regimeCount": 1,
     "evidenceUrls": [
-      "https://main.un.org/securitycouncil/en/content/2231/background"
+      "https://docs.un.org/en/S/RES/2140(2014)"
     ]
   },
   {
